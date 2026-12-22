@@ -23,9 +23,9 @@ LANCE_UPDATE_ISSUED=$(date +%s)
 LANCE_UPDATE_COMMIT=$(git rev-parse --verify "$tag^{commit}")
 export LANCE_UPDATE_ISSUED LANCE_UPDATE_COMMIT LANCE_UPDATE_STATE=active
 export LANCE_UPDATE_SEQUENCE="$LANCE_UPDATE_ISSUED" LANCE_UPDATE_EXPIRES=$((LANCE_UPDATE_ISSUED + 7*86400))
-bash tools/write-update-manifest.sh "$apk" "$repository" stable "$notes"
-
 manifest="$(dirname "$apk")/Lance_Certo_Atualizacao.lcu"
+bash tools/write-update-manifest.sh "$apk" "$repository" stable "$notes" > "$manifest.novo"
+mv -- "$manifest.novo" "$manifest"
 if [[ "${3:-}" == --publicar ]]; then
   gh release upload "$tag" "$manifest" --repo "$repository" --clobber
 fi

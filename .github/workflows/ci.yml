@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   technical:
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -27,6 +28,7 @@ jobs:
           python3 tools/build-collections.py
           git diff --exit-code -- app/raw/collections.js
   browser-functional:
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -53,6 +55,7 @@ jobs:
       - name: Administração
         run: bash tools/test-browser.sh admin
   browser-visual:
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -71,6 +74,7 @@ jobs:
       - name: Geometria, responsividade e acessibilidade
         run: bash tools/test-browser.sh visual
   android-unsigned:
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

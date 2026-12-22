@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   site:
-    if: github.event.repository.visibility == 'public' || vars.LANCE_ENABLE_PRIVATE_CI == 'true'
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

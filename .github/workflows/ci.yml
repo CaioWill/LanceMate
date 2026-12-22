@@ -23,6 +23,8 @@ jobs:
       - run: npm test --prefix online
       - run: node --test tests/tournaments.cjs tests/chess-clock.cjs
       - run: node tests/position-studies.cjs
+      - run: node tests/asset-lists.cjs
+      - run: node tests/android-assets.cjs
       - run: bash tools/test-update.sh
       - run: |
           python3 tools/build-collections.py

@@ -38,6 +38,7 @@ Na rede local, sem internet: `npm ci --prefix online --omit=dev` e depois `node 
 ```sh
 npm ci --prefix online && npm test --prefix online      # regras no servidor e políticas SQL
 node tests/position-studies.cjs                          # conteúdo dos estudos de posição
+node tests/asset-lists.cjs                               # arquivos da página no cache offline e na rede local
 bash tools/test-update.sh                                # manifesto de atualização Android (requer JDK)
 npm install --no-save playwright axe-core
 bash tools/test-browser.sh jogo                          # também: dados aprender online admin visual

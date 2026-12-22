@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Explicit inventory: each browser suite must belong to exactly one group.
+jogo=(regression features chess-clock-browser premove-browser quick-play-browser hostile-input-browser board-squares-layout-browser)
+dados=(history-store-browser history-pagination-browser backup-browser restore-recovery-browser session-persistence-browser notifications-browser)
+aprender=(curriculum-browser calculation-browser notebook-browser tutor-browser diagnostic-browser training-application-browser collections-browser puzzle-alternatives position-studies-browser)
+online=(welcome-browser player-profile-browser achievements-browser rooms-browser rewards-browser google-account-browser password-recovery-browser email-code-browser simultaneous-browser social-browser contributions-browser sync-browser study-browser lan-browser broadcast-catalog-browser broadcast-spectator-browser broadcast-stream-browser)
+admin=(admin-browser mobile-admin-browser)
+visual=(account-return-browser achievement-layout-browser appearance-layout-browser layout-panels-browser arena-layout-browser arena-session-layout-browser arena-setup-layout-browser auth-layout-browser board-accessibility-browser capacity-layout-browser compact-shell-browser curriculum-layout-browser diagnostic-layout-browser endgames-layout-browser fen-editor-layout-browser global-list-geometry-browser global-navigation-browser history-layout-browser journey-browser library-geometry-browser lobby-layout-browser local-game-layout-browser network-game-layout-browser notebook-layout-browser openings-layout-browser physical-clock-layout-browser play-hub-layout-browser profile-layout-browser puzzle-layout-browser reading-layout-browser settings-layout-browser simul-layout-browser social-layout-browser tournament-layout-browser)
+all=("${jogo[@]}" "${dados[@]}" "${aprender[@]}" "${online[@]}" "${admin[@]}" "${visual[@]}")
+# Fail on omitted/duplicate/missing browser suite, including future additions.
+inventory=$(printf '%s\n' "${all[@]}" | sort)
+expected=$( { for f in tests/*-browser.cjs; do basename "$f" .cjs; done; printf '%s\n' regression features puzzle-alternatives; } | sort)
+if [[ "$inventory" != "$expected" ]]; then
+  diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$inventory") || true
+  printf 'Inventário de suítes divergente.\n' >&2; exit 1
+fi
+case "${1:-}" in
+  jogo) tests=("${jogo[@]}");;
+  dados) tests=("${dados[@]}");;
+  aprender) tests=("${aprender[@]}");;
+  online) tests=("${online[@]}");;
+  admin) tests=("${admin[@]}");;
+  visual) tests=("${visual[@]}");;
+  list) printf '%s\n' "${all[@]}"; exit 0;;
+  *) printf 'Uso: bash tools/test-browser.sh {jogo|dados|aprender|online|admin|visual|list}\n' >&2; exit 2;;
+esac
+
+# Mandatory accessibility dependency, even when a suite has a legacy optional branch.
+if [[ -z "${LANCE_AXE_SOURCE:-}" ]]; then
+  LANCE_AXE_SOURCE=$(node -p 'require.resolve("axe-core/axe.min.js")')
+fi
+if [[ ! -s "$LANCE_AXE_SOURCE" ]]; then
+  printf 'axe-core indisponível: %s\n' "$LANCE_AXE_SOURCE" >&2; exit 1
+fi
+export LANCE_AXE_SOURCE
+
+# Port zero lets the kernel choose a free loopback port, including on local runners.
+server_log=$(mktemp)
+suite_log=$(mktemp)
+python3 -u tools/ci-fixture-server.py > "$server_log" 2>&1 &
+server_pid=$!
+
+cleanup() {
+  local result=$?
+  kill "$server_pid" 2>/dev/null || true
+  wait "$server_pid" 2>/dev/null || true
+  if ((result != 0)); then tail -15 "$server_log" >&2; fi
+  rm -f -- "$server_log" "$suite_log"
+}
+trap cleanup EXIT
+
+port=
+for ((attempt=0;attempt<100;attempt++)); do
+  port=$(sed -n 's/^Serving HTTP on 127\.0\.0\.1 port \([0-9]\+\).*/\1/p' "$server_log")
+  if [[ -n "$port" ]]; then break; fi
+  if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+  sleep .1
+done
+if [[ -z "$port" ]]; then
+  printf 'Servidor HTTP local indisponível.\n' >&2
+  exit 1
+fi
+export LANCE_TEST_URL="http://127.0.0.1:$port/"
+export LANCE_TEST_LAN_IP=127.0.0.1
+export LANCE_SKIP_LICHESS="${LANCE_SKIP_LICHESS:-1}"
+
+for test in "${tests[@]}"; do
+  printf '\nIniciando %s\n' "$test"
+  start=$SECONDS
+  # Larger complete matrices need a bounded but realistic per-suite ceiling.
+  limit=240
+  case "$test" in *layout-browser|account-return-browser|global-list-geometry-browser|library-geometry-browser|journey-browser) limit=480;; esac
+  if timeout --kill-after=5s "${limit}s" node "tests/$test.cjs" 2>&1 | tee "$suite_log"; then
+    # Every optional axe path must emit its entire expected matrix.
+    expected_axe=0
+    case "$test" in
+      account-return-browser|reading-layout-browser) expected_axe=36;;
+      board-accessibility-browser) expected_axe=2;;
+      appearance-layout-browser) expected_axe=216;;
+      history-layout-browser) expected_axe=180;;
+      profile-layout-browser|settings-layout-browser) expected_axe=144;;
+      achievement-layout-browser|auth-layout-browser) expected_axe=252;;
+      capacity-layout-browser) expected_axe=72;;
+      social-layout-browser) expected_axe=432;;
+    esac
+    if grep -q 'LANCE_AXE_SOURCE' "tests/$test.cjs"; then
+      actual_axe=$(grep -c '^PASS axe' "$suite_log" || true)
+      if ((expected_axe==0 || actual_axe!=expected_axe)); then
+        printf 'axe-core incompleto em %s: %s/%s\n' "$test" "$actual_axe" "$expected_axe" >&2; exit 1
+      fi
+      printf 'axe-core %s: %s/%s\n' "$test" "$actual_axe" "$expected_axe"
+    fi
+    printf '%s passou em %ss\n' "$test" "$((SECONDS-start))"
+  else
+    result=$?
+    printf '%s falhou após %ss, código %s\n' "$test" "$((SECONDS-start))" "$result" >&2
+    exit "$result"
+  fi
+done

@@ -1,0 +1,7 @@
+project_id = "lance-certo"
+
+[auth]
+enable_signup = false
+
+[functions.rooms]
+verify_jwt = false

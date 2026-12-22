@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const assert=require("node:assert/strict");
+const {createHash}=require("node:crypto");
+const fs=require("node:fs/promises");
+const path=require("node:path");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
+  try {
+    const ctx=await browser.newContext({serviceWorkers:"block"});
+    const app="https://lancemate.test";
+    const auth="https://testlance.supabase.co";
+    const authKey="sb_publishable_test_only_0000000000000";
+    const owner="10000000-0000-4000-8000-000000000001";
+    const another="10000000-0000-4000-8000-000000000002";
+    const linkToken="local.first.signature";
+    const loggedOut=[];
+    let enabled=true, signupsDisabled=true, linkChallenge, loginChallenge, linkCallback, wrongIdentity=true, linked=false, pkceCount=0;
+    const provider="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({
+      redirect_uri:auth+"/auth/v1/callback",response_type:"code"
+    });
+    const authCode="synthetic-google-code-01";
+    const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GET, POST, OPTIONS",
+      "access-control-allow-headers":"content-type, apikey, authorization"};
+    const verifyChallenge=(params,challenge)=>{
+      assert.equal(params.get("provider"),"google");
+      assert.equal(params.get("code_challenge_method"),"s256");
+      const callback=new URL(params.get("redirect_to"));
+      assert.equal(callback.origin,app);
+      assert.equal(callback.pathname,"/raw/google-callback.html");
+      assert.match(callback.searchParams.get("flow"),/^[A-Za-z0-9_-]{32}$/);
+      assert.match(params.get("code_challenge"),/^[A-Za-z0-9_-]{43}$/);
+      challenge(params.get("code_challenge"));
+      return callback;
+    };
+    const returnToApp=(route,callback)=>route.fulfill({contentType:"text/html",
+      body:"<!doctype html><script>location.replace("+JSON.stringify(callback.href)+")</script>"});
+    const tokens=(id,access=linkToken)=>({access_token:access,refresh_token:"fake-refresh-token",
+      expires_in:3600,user:{id,identities:access===linkToken?[{provider:"email"}]:[{provider:"email"},{provider:"google"}]}});
+    await ctx.route(app+"/**",async route=>{
+      const url=new URL(route.request().url());
+      if (url.pathname==="/raw/online.json") {
+        return route.fulfill({json:{url:auth,publishableKey:authKey,googleOAuth:enabled}});
+      }
+      const file=url.pathname==="/"?"/index.html":url.pathname;
+      if (!/^\/(index\.html|(?:core|raw)\/[\w.-]+)$/.test(file)) return route.fulfill({status:404});
+      const type=file.endsWith(".js")?"application/javascript":file.endsWith(".html")?"text/html":
+        file.endsWith(".svg")?"image/svg+xml":"application/octet-stream";
+      const body=await fs.readFile(path.join(__dirname,"../app",file));
+      return route.fulfill({body,contentType:type});
+    });
+    await ctx.route(auth+"/**",async route=>{
+      const request=route.request(),url=new URL(request.url());
+      const send=(json,status=200)=>route.fulfill({json,headers:cors,status});
+      if (request.method()==="OPTIONS") return route.fulfill({headers:cors,status:204});
+      if (url.pathname==="/auth/v1/authorize") {
+        const callback=verifyChallenge(url.searchParams,challenge=>{loginChallenge=challenge;});
+        callback.searchParams.set("code",authCode);
+        return returnToApp(route,callback);
+      }
+      assert.equal(request.headers().apikey,authKey);
+      if (url.pathname==="/auth/v1/settings") return send({disable_signup:signupsDisabled,external:{google:true}});
+      if (url.pathname==="/auth/v1/user/identities/authorize") {
+        assert.equal(request.method(),"GET");
+        assert.equal(request.headers().authorization,"Bearer "+linkToken);
+        assert.equal(url.searchParams.get("skip_http_redirect"),"true");
+        linkCallback=verifyChallenge(url.searchParams,challenge=>{linkChallenge=challenge;});
+        linkCallback.searchParams.set("code",authCode);
+        linked=true;
+        return send({url:provider});
+      }
+      if (url.pathname==="/auth/v1/token"&&url.searchParams.get("grant_type")==="password") {
+        assert.equal(request.postDataJSON().email,"owner@example.org");
+        return send(tokens(owner));
+      }
+      if (url.pathname==="/auth/v1/token"&&url.searchParams.get("grant_type")==="pkce") {
+        const data=request.postDataJSON();
+        assert.equal(request.headers().authorization,undefined);
+        assert.equal(data.auth_code,authCode);
+        assert.equal(createHash("sha256").update(data.code_verifier).digest("base64url"),linked?linkChallenge:loginChallenge);
+        pkceCount++;
+        return send(tokens(linked&&wrongIdentity?another:owner,"local.oauth.signature"));
+      }
+      if (url.pathname==="/auth/v1/logout") {
+        assert.equal(url.searchParams.get("scope"),"local");
+        loggedOut.push(request.headers().authorization);
+        return route.fulfill({headers:cors,status:204});
+      }
+      if (url.pathname==="/functions/v1/rooms") {
+        assert.equal(request.headers().authorization,"Bearer local.oauth.signature");
+        const action=request.postDataJSON();
+        if (action.type==="matchState") return send({queue:"idle"});
+        // The notice center looks for invitations when an account is connected.
+        if (action.type==="socialState") return send({profile:null,contacts:[],blocked:[],invites:[]});
+        assert.equal(action.type,"matchmake");
+        assert.equal(action.speed,"rapid");
+        assert.equal(action.competitive,false);
+        return send({queue:"waiting"});
+      }
+      throw new Error("Rota de teste inesperada");
+    });
+    await ctx.route("https://accounts.google.com/**",route=>returnToApp(route,linkCallback));
+    const page=await ctx.newPage();
+    async function openAccount() {
+      await openWorkspace(page,app);
+      await openSettings(page);
+      await page.locator("#settingsOpenAccount").click();
+      await page.locator("#roomLogin").waitFor();
+    }
+    await openAccount();
+    await page.locator("#roomGoogle").click();
+    try {await page.getByText("Você entrou com Google.",{exact:true}).waitFor({timeout:7000});}
+    catch (error) {
+      console.error(await page.evaluate(()=>[document.querySelector("#roomStatus")?.textContent,
+        googleAttempt?.started,googleAttempt?.authorized,googleAttempt?.exchangeStarted]));
+      for (const popup of ctx.pages().filter(tab=>tab!==page)) {
+        console.error(new URL(popup.url()).origin,new URL(popup.url()).pathname,
+          await popup.locator("#googleCallbackStatus").textContent({timeout:1000}).catch(()=>null));
+      }
+      throw error;
+    }
+    assert.equal(await page.evaluate(()=>onlineRoom.session.userId),owner);
+    await page.locator("#roomLogout").click();
+    await page.locator("#roomLogin [name=email]").fill("owner@example.org");
+    await page.locator("#roomLogin [name=password]").fill("synthetic-test-password");
+    await page.locator("#roomLogin button[type=submit], #roomLogin button:not([type])").click();
+    await page.locator("#roomGoogleLink").waitFor();
+    await page.evaluate(()=>{window.sessionBeforeGoogle=onlineRoom.session;});
+    await page.locator("#roomGoogleLink").click();
+    await page.getByText("Não foi possível concluir a autenticação com Google.",{exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>[onlineRoom.session.userId,onlineRoom.session.token]),[owner,linkToken]);
+    wrongIdentity=false;
+    await page.locator("#roomGoogleLink").click();
+    await page.getByText("Conta Google vinculada.",{exact:true}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>[onlineRoom.session.userId,onlineRoom.session.token,
+      onlineRoom.session===window.sessionBeforeGoogle,onlineRoom.session.googleLinked]),[owner,linkToken,true,true]);
+    assert.equal(await page.locator("#roomGoogleLink").count(),0);
+    await page.getByText("Google vinculado",{exact:true}).waitFor();
+    assert.deepEqual(loggedOut,Array(3).fill("Bearer local.oauth.signature"));
+    assert.equal(pkceCount,3);
+    assert.equal(await page.evaluate(()=>JSON.stringify({...sessionStorage,...localStorage}).includes("local.oauth.signature")),false);
+    signupsDisabled=false;
+    // The account now survives a reload; leave it explicitly before the next sign-in attempt.
+    await page.locator("#roomLogout:visible").click();
+    await page.locator("#roomLogin").waitFor();
+    await openAccount();
+    await page.locator("#roomGoogle").click();
+    await page.getByText("Não foi possível concluir a autenticação com Google.",{exact:true}).waitFor();
+    assert.equal(pkceCount,3);
+    enabled=false;
+    await openAccount();
+    assert.equal(await page.locator("#roomGoogle,#roomGoogleLink,#roomSignup").count(),0);
+    enabled=true;
+    signupsDisabled=true;
+    linked=false;
+    await openWorkspace(page,app);
+    await page.locator('[data-t="jogar"]').click();
+    await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupOpen").click();
+    await page.getByText("A busca começa após entrar.",{exact:true}).waitFor();
+    await page.locator("#roomGoogle").click();
+    await page.locator("#matchCancel").waitFor();
+    assert.equal(await page.evaluate(()=>onlineRoom.session.userId),owner);
+    assert.equal(pkceCount,4);
+    const android=await ctx.newPage();
+    await android.addInitScript(()=>{
+      const requests=new Map();
+      window.LanceFiles={};
+      window.LanceGoogle={
+        open(url,flow) {window.nativeGoogleLaunch={url,flow};return true;},
+        cancel(flow) {window.nativeGoogleCanceled=flow;}
+      };
+      window.LanceOnline={
+        begin(id,path,token) {requests.set(id,{path,token});return true;},
+        append(id,bytes) {requests.get(id).body=JSON.parse(atob(bytes));return true;},
+        commit(id) {
+          const request=requests.get(id);
+          let data;
+          if (request.path==="/auth/v1/settings") data={disable_signup:true,external:{google:true}};
+          else {
+            if (request.path!=="/auth/v1/token?grant_type=pkce"||request.token) throw new Error("Rota nativa inesperada");
+            window.nativeExchange=request.body;
+            data={access_token:"local.native.signature",refresh_token:"fake-refresh-token",expires_in:3600,
+              user:{id:"10000000-0000-4000-8000-000000000001",identities:[{provider:"google"}]}};
+          }
+          request.bytes=new TextEncoder().encode(JSON.stringify(data));
+          setTimeout(()=>window.lanceOnlineReady(id,200,request.bytes.length),0);
+          return true;
+        },
+        readChunk(id,offset) {return btoa(String.fromCharCode(...requests.get(id).bytes.slice(offset,offset+12288)));},
+        cancel(id) {requests.delete(id);}
+      };
+    });
+    await openWorkspace(android,app);
+    await openSettings(android);
+    await android.locator("#settingsOpenAccount").click();
+    await android.locator("#roomGoogle").click();
+    await android.waitForFunction(()=>window.nativeGoogleLaunch);
+    const launch=await android.evaluate(()=>window.nativeGoogleLaunch);
+    const params=new URL(launch.url).searchParams;
+    assert.equal(params.get("redirect_to"),"io.github.caiowill.lancemate://auth/google?flow="+launch.flow);
+    await android.evaluate(code=>lanceGoogleResult("wrong-flow",code),authCode);
+    assert.equal(await android.evaluate(()=>Boolean(window.nativeExchange)),false);
+    await android.evaluate(({flow,code})=>lanceGoogleResult(flow,code),{flow:launch.flow,code:authCode});
+    await android.getByText("Você entrou com Google.",{exact:true}).waitFor();
+    const exchanged=await android.evaluate(()=>window.nativeExchange);
+    assert.equal(exchanged.auth_code,authCode);
+    assert.equal(createHash("sha256").update(exchanged.code_verifier).digest("base64url"),params.get("code_challenge"));
+    assert.equal(await android.evaluate(()=>onlineRoom.session.userId),owner);
+    const firstAccess=await ctx.newPage();
+    await firstAccess.addInitScript(()=>localStorage.removeItem("lcFirstAccess"));
+    await firstAccess.goto(app);
+    await firstAccess.locator("#welcomeGoogle").click();
+    await firstAccess.locator("#welcomeRecover").waitFor();
+    assert.deepEqual(await firstAccess.evaluate(()=>[tab,onlineRoom.session.userId]),["aprender",owner]);
+    console.log("Google Web: redirecionamento com PKCE, vínculo autenticado, recusa de outra identidade e configuração desabilitada.");
+    console.log("Google Android simulado: navegador externo, retorno correlacionado e troca PKCE pela ponte.");
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

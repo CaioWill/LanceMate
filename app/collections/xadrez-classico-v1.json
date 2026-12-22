@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "xadrez-classico-v1",
+  "type": "games",
+  "title": "Xadrez clássico · Xeque duplo",
+  "license": "CC-BY-SA-4.0",
+  "items": [
+    {
+      "id": "reti-tartakower-1910",
+      "name": "Réti × Tartakower",
+      "event": "Viena, 1910",
+      "theme": "Ataque com xeque duplo",
+      "result": "1–0",
+      "source": "https://en.wikipedia.org/wiki/Double_check",
+      "moves": ["e4","c6","d4","d5","Nc3","dxe4","Nxe4","Nf6","Qd3","e5","dxe5","Qa5+","Bd2","Qxe5","O-O-O","Nxe4","Qd8+","Kxd8","Bg5+","Kc7","Bd8#"],
+      "chapters": [
+        {"ply": 0, "text": "A partida começa com a Caro–Kann. Acompanhe a abertura da coluna d e observe como o roque grande pode colocar a torre diretamente nessa coluna."},
+        {"ply": 15, "text": "O roque grande deixa a torre em d1 e o bispo em d2. A torre ainda está bloqueada pelo próprio bispo, mas as peças já formam a base de um xeque descoberto."},
+        {"ply": 18, "text": "Depois de capturar a dama, o rei preto fica em d8, alinhado com a torre branca. Réti tira o bispo de d2 com xeque e abre, no mesmo lance, a linha da torre."},
+        {"ply": 21, "text": "Na partida, o rei saiu para c7 e recebeu Bd8#. A torre sustenta o bispo em d8. Se o rei tivesse recuado para e8, Td8 teria dado mate com o apoio do bispo de g5."}
+      ],
+      "exercise": {
+        "ply": 16,
+        "moves": ["Qd8+","Kxd8","Bg5+"],
+        "question": "Qual lance atrai o rei preto para a coluna da sua torre?",
+        "feedback": "Dd8+ força a captura em d8. Bg5+ é xeque duplo: o bispo ataca o rei pela diagonal enquanto a torre ataca pela coluna d.",
+        "takeaway": "Procure alinhamentos escondidos. Uma peça que sai com xeque pode liberar a linha de outra e obrigar o rei a se mover.",
+        "terms": ["Xeque descoberto","Rede de mate"]
+      }
+    }
+  ]
+}

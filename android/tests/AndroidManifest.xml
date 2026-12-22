@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="br.com.lancecerto.startupcheck">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application android:label="Lance Certo startup test" />
+    <instrumentation android:name="br.com.lancecerto.test.StartupCheck"
+        android:targetPackage="br.com.lancecerto.aprender" />
+</manifest>

@@ -1,0 +1,93 @@
+name: Verificações
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  technical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --prefix online
+      - run: npm test --prefix online
+      - run: node --test tests/tournaments.cjs tests/chess-clock.cjs
+      - run: node tests/position-studies.cjs
+      - run: bash tools/test-update.sh
+      - run: |
+          python3 tools/build-collections.py
+          git diff --exit-code -- app/raw/collections.js
+  browser-functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --prefix online
+      - run: npm install --no-save playwright@1.56.1 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verificar inventário de suítes
+        run: bash tools/test-browser.sh list
+      - name: Jogo, Arena e relógio
+        run: bash tools/test-browser.sh jogo
+      - name: Histórico, backup e restauração
+        run: bash tools/test-browser.sh dados
+      - name: Currículo, tutor e coleções
+        run: bash tools/test-browser.sh aprender
+      - name: Partidas em rede e sincronização
+        run: bash tools/test-browser.sh online
+      - name: Administração
+        run: bash tools/test-browser.sh admin
+  browser-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --prefix online
+      - run: npm install --no-save playwright@1.56.1 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verificar inventário de suítes
+        run: bash tools/test-browser.sh list
+      - name: Geometria, responsividade e acessibilidade
+        run: bash tools/test-browser.sh visual
+  android-unsigned:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: bash tools/prepare-ci-android.sh
+      - run: |
+          bash tools/test-update.sh
+          LANCE_UNSIGNED=1 bash tools/build-apk.sh aprender
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lance-certo-unsigned
+          path: release/Lance_Certo_unsigned.apk
+          if-no-files-found: error
+          retention-days: 2

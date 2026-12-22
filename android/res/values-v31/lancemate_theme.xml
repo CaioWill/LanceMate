@@ -1,0 +1,7 @@
+<resources>
+    <style name="LanceMateTheme" parent="LanceMateBase">
+        <item name="android:windowSplashScreenBackground">@color/lancemate_window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/lancemate_monogram</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/lancemate_icon_background</item>
+    </style>
+</resources>

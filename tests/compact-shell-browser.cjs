@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
+const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(url).origin;
+(async()=>{const b=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});try{
+for(const [width,height,touch] of [[320,640,true],[390,844,true],[800,1280,true],[1280,800,true],[950,790,false],[1440,900,false]])for(const theme of ["dark","light"]){
+const c=await b.newContext({viewport:{width,height},hasTouch:touch,serviceWorkers:"block"});await c.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
+try{
+await p.goto(url);await p.evaluate(async theme=>{await historyReady;document.querySelector("#welcomeOffline")?.click();document.querySelector("#welcomeSkip")?.click();prefs.appearance=theme;applyPrefs()},theme);
+for(const [tab,selector] of [["analysis","#analysisHub .shell-tasks"],["more","#morePage .shell-tasks"],["config","#settings"],["profile","#playerProfile"],["achievements","#achievementsPage"],["online","#roomArea"]]){
+await p.evaluate(tab=>selectTab(tab,{account:tab==="online"}),tab);
+const m=await p.evaluate(selector=>{const main=document.querySelector("#appMain"),s=getComputedStyle(main),r=document.querySelector(selector).getBoundingClientRect();return{width:r.width,usable:main.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),overflow:Math.max(main.scrollWidth-main.clientWidth,document.documentElement.scrollWidth-innerWidth),compact:compactPlayQuery.matches}},selector);
+assert(m.overflow<=1,JSON.stringify(m));if(m.compact)assert(Math.abs(m.width-m.usable)<=2,JSON.stringify(m));
+}
+await p.evaluate(()=>selectTab("jogar"));await p.locator('[data-m="fixed"]').click();await p.locator('[data-level="iris"]').click();await p.locator('[data-direct-group="2"][data-direct-option="2"]').click();const original=await p.evaluate(()=>[setup.mode,setup.bot.id,setup.group,setup.time]);const compact=await p.evaluate(()=>compactPlayQuery.matches);assert.equal(await p.locator("#playConfigDialog").evaluate(e=>e.open),compact);
+if(compact){await p.setViewportSize({width:1500,height:900});await p.waitForFunction(()=>!document.querySelector("#playConfigDialog").open);assert(await p.locator("#playConfig").isVisible());await p.setViewportSize({width,height});await p.waitForFunction(()=>document.querySelector("#playConfigDialog").open);assert.deepEqual(await p.evaluate(()=>[setup.mode,setup.bot.id,setup.group,setup.time]),original);assert.equal(await p.locator("#playConfigDialog #setupBack").count(),1);assert.equal(await p.locator("#playConfig #setupBack").count(),1);for(let i=0;i<3;i++)await p.locator("#setupBack").click();assert.equal(await p.evaluate(()=>setup.mode),null);assert.equal(await p.evaluate(()=>document.activeElement.dataset.m),"fixed");}
+await p.evaluate(()=>selectTab("jogar"));await p.locator('[data-m="2p"]').click();await p.locator('[data-direct-group="2"][data-direct-option="2"]').click();await p.locator("#startConfigured").click();await p.locator("#abandonGame").click();const sizes=await p.evaluate(()=>["#cancelLeave","#confirmLeave"].map(id=>{const r=document.querySelector(id).getBoundingClientRect();return[r.width,r.height]}));assert(sizes[0].every((v,i)=>Math.abs(v-sizes[1][i])<=1),JSON.stringify(sizes));await p.locator("#cancelLeave").click();assert(await p.evaluate(()=>matchOpen&&!outcome));await p.locator("#abandonGame").click();await p.locator("#confirmLeave").click();assert.deepEqual(errors,[]);console.log("PASS",width,height,touch,theme);
+}finally{await c.close()}}
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

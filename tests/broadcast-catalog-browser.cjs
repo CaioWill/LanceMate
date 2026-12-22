@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
+const {openWorkspace,openPlayDestination}=require("./navigation-helpers.cjs");
+const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(url).origin;
+const active={id:"Active01",name:"Campeonato internacional de xadrez clássico",info:{players:"Ana Pereira, Bruno Costa"}},future={id:"Future01",name:"Próximo campeonato"},past={id:"Closed01",name:"Campeonato encerrado"};
+const round={id:"Round001",name:"Rodada 1",finished:true};
+const pgn='[Event "Fixture"]\n[White "Ana Pereira"]\n[Black "Bruno Costa"]\n[WhiteElo "2400"]\n[BlackElo "2350"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0';
+(async()=>{const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});try{
+for(const [width,height] of [[320,640],[390,820],[844,390],[800,1000],[1080,690],[1280,850]])for(const theme of ["dark","light"])for(const language of ["pt-BR","en","es"]){
+const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:"block",bypassCSP:true,colorScheme:theme});
+const page=await ctx.newPage();page.setDefaultTimeout(8000);const errors=[];page.on("pageerror",e=>errors.push(e.message));let mode="ok",calls=[];
+await ctx.route("**/*",async r=>{const u=new URL(r.request().url());if(u.origin===origin)return r.continue();if(u.origin!=="https://lichess.org"||!u.pathname.startsWith("/api/broadcast/"))return r.abort();calls.push(u.pathname);assert(!r.request().headers().authorization);if(mode==="error")return r.fulfill({status:429,body:"",headers:{"access-control-allow-origin":"*"}});if(mode==="offline")return r.abort();const data=u.pathname.endsWith("/top")?mode==="empty"?{active:[],upcoming:[],past:{currentPageResults:[]}}:{active:[{tour:active}],upcoming:[{tour:future},{tour:active}],past:{currentPageResults:[{tour:past}]}}:{tour:active,rounds:mode==="empty"?[]:[round]};return r.fulfill({status:200,headers:{"access-control-allow-origin":"*"},contentType:u.pathname.endsWith(".pgn")?"text/plain":"application/json",body:u.pathname.endsWith(".pgn")?mode==="empty"?"":pgn:JSON.stringify(data)});});
+try{
+await openWorkspace(page,url);await page.evaluate(({theme,language})=>{prefs.appearance=theme;prefs.language=language;applyPrefs()},{theme,language});await openPlayDestination(page,"playOpenLive");
+const done=()=>page.waitForFunction(()=>!broadcast.loading);
+const layout=async()=>{const m=await page.evaluate(()=>{const p=document.querySelector("#liveArea"),r=e=>e.getBoundingClientRect(),v=e=>e.getClientRects().length>0,g=p.querySelector(".live-catalog-actions"),gr=r(g),rs=[...g.querySelectorAll("button")].filter(v).map(r);return {overflow:document.documentElement.scrollWidth-innerWidth,area:p.scrollWidth-p.clientWidth,bad:[...p.querySelectorAll("button")].filter(v).filter(e=>r(e).height<43||e.scrollWidth-e.clientWidth>2).map(e=>[e.id,e.textContent.slice(0,60),r(e).height,e.scrollWidth-e.clientWidth]),symmetry:rs.every(x=>{const row=rs.filter(y=>Math.abs(x.top-y.top)<2);return row.length===1?Math.abs(x.width-gr.width)<=2:row.length===2&&Math.abs(row[0].width-row[1].width)<=2&&Math.abs(row[0].height-row[1].height)<=2})}});assert(m.overflow<=1&&m.area<=1&&m.symmetry&&!m.bad.length,JSON.stringify(m));};
+await done();await layout();
+const cards=await page.locator(".broadcast-events > .panel").evaluateAll(elements=>elements.map(e=>{const r=e.getBoundingClientRect(),t=e.querySelector(".task")?.getBoundingClientRect();return {top:r.top,w:r.width,h:r.height,button:t?.height}}));
+if(cards.length===3&&cards.every(c=>Math.abs(c.top-cards[0].top)<2)) for(const c of cards) assert(Math.abs(c.w-cards[0].w)<=1&&Math.abs(c.h-cards[0].h)<=1&&Math.abs(c.button-cards[0].button)<=1,JSON.stringify(cards));
+assert.equal(await page.locator("[data-live-tour]").count(),3);assert.deepEqual(await page.locator(".live-count").allTextContents(),["1","1","1"]);
+mode="error";await page.locator("#liveReload").click();await done();assert(await page.locator("#liveArea .err").isVisible());assert.equal(await page.locator("[data-live-tour]").count(),3);await layout();
+await page.locator('[data-live-tour="Active01"]').click();await done();assert(await page.locator("#liveRetryTour").isVisible());await layout();
+mode="ok";await page.locator("#liveRetryTour").click();await done();assert.equal(await page.locator("[data-live-round]").count(),1);await layout();
+await page.locator('[data-live-round="Round001"]').click();await done();assert.equal(await page.locator("[data-live-game]").count(),1);assert.match(await page.locator("[data-live-game]").textContent(),/Ana Pereira × Bruno Costa.*2400 \/ 2350.*1-0/);await layout();
+mode="offline";await page.locator("#liveUpdate").click();await done();assert(await page.locator("#liveArea .err").isVisible());assert.equal(await page.locator("[data-live-game]").count(),1);
+mode="ok";await page.locator("#liveUpdate").click();await done();await page.locator("[data-live-game]").click();assert(await page.locator("#liveEval").isVisible());assert.equal(await page.evaluate(()=>broadcast.game.moves.length),4);await page.locator("#liveBack").click();await layout();await page.locator("#liveBackRound").click();assert.equal(await page.locator("[data-live-round]").count(),1);await page.locator("#liveBackList").click();assert.equal(await page.locator("[data-live-tour]").count(),3);assert.equal(await page.locator('[data-live-tour="Active01"]').evaluate(e=>e===document.activeElement),true);
+mode="empty";await page.locator("#liveReload").click();await done();assert.equal(await page.locator(".live-catalog-empty").count(),3);await page.evaluate(()=>{prefs.textSize="extra";applyPrefs();renderBroadcast()});await layout();
+assert(calls.includes("/api/broadcast/top")&&calls.includes("/api/broadcast/Active01")&&calls.includes("/api/broadcast/round/Round001.pgn"));assert.deepEqual(errors,[]);console.log("PASS",width,height,theme,language);
+}catch(e){console.log("FAIL",width,height,theme,language,e.message);if(process.env.EVIDENCE)await page.screenshot({path:process.env.EVIDENCE+"/falha-"+width+"-"+theme+"-"+language+".png"}).catch(()=>{});process.exitCode=1;}finally{await ctx.close()}
+}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

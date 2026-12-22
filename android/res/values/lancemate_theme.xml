@@ -1,0 +1,10 @@
+<resources>
+    <color name="lancemate_icon_background">#172123</color>
+    <color name="lancemate_window_background">#F5F3ED</color>
+    <style name="LanceMateBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lancemate_window_background</item>
+    </style>
+    <style name="LanceMateTheme" parent="LanceMateBase">
+        <item name="android:windowBackground">@drawable/lancemate_launch</item>
+    </style>
+</resources>

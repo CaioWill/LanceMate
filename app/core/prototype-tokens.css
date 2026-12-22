@@ -1,0 +1,242 @@
+/* Approved LanceMate prototype. Token and component rules copied in delivery order. */
+
+/* styles.css */
+:root{color-scheme:dark;--bg:#131b1d;--nav:#192325;--panel:#202b2d;--raised:#283537;--line:#39484a;--text:#f0f1e9;--muted:#b4c2bd;--sub:#92a5a1;--accent:#c6e58a;--accentInk:#233019;--positive:#b8df95;--danger:#ffaaa0;--warn:#e8c38b;--boardlight:#e8e3cc;--boarddark:#688b7e;--highlight:#b8d66c;--radius:10px;--boardSize:560px;--navwidth:228px;--font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+html[data-theme=light]{color-scheme:light;--bg:#f6f5ef;--nav:#eaece3;--panel:#fffef9;--raised:#e6eae1;--line:#c8d0c6;--text:#202d2a;--muted:#465951;--sub:#576960;--accent:#315e46;--accentInk:#fff;--positive:#306b42;--danger:#a1332a;--warn:#80561a;--boardlight:#f0e8d1;--boarddark:#719084;--highlight:#bedb71}
+html[data-board=madeira]{--boardlight:#f0dcb9;--boarddark:#9d7052}
+html[data-board=azul]{--boardlight:#e1e8ec;--boarddark:#64839b}
+
+/* proposta2.css */
+:root{--bg:#f5f3ed;--panel:#fffdf8;--nav:#eeebe3;--raised:#e9e5db;--text:#1d302b;--muted:#43564e;--sub:#53665d;--line:#d5d9cf;--accent:#27654f;--onaccent:#fff;--warn:#92601e;--navwidth:220px;--boardSize:560px;--boardLight:#e9e4d1;--boardDark:#729083;--fontScale:1}
+:root[data-theme=dark]{--bg:#171f20;--panel:#1e2929;--nav:#131b1c;--raised:#293736;--text:#edf0e7;--muted:#c0ccc2;--sub:#a3b3a9;--line:#394b46;--accent:#b8d99a;--onaccent:#1f3022;--warn:#e0b775}
+:root[data-theme=light]{--bg:#f5f3ed;--panel:#fffdf8;--nav:#eeebe3;--raised:#e9e5db;--text:#1d302b;--muted:#43564e;--sub:#53665d;--line:#d5d9cf;--accent:#27654f;--onaccent:#fff;--warn:#92601e}
+/* Match the global text-size preference and the existing root font scale. */
+:root[data-text-size="large"]{--fontScale:1.125}
+:root[data-text-size="extra"]{--fontScale:1.25}
+
+/* proposta3.css */
+:root{--game-board-max:720px}
+
+/* refinamento.css */
+html[data-theme=dark][data-season=christmas]{--bg:#291b23;--nav:#34232b;--panel:#3b2931;--raised:#294a3a;--line:#866673;--text:#fff1e8;--muted:#d9c8ca;--sub:#c9b7bf;--accent:#a3d5b0;--season-detail:#edc889;--accentInk:#182e22;--onaccent:#182e22}
+html[data-theme=light][data-season=christmas]{--bg:#faf0ef;--nav:#f0e0e3;--panel:#fffaf7;--raised:#dcebdd;--line:#aa848e;--text:#38232b;--muted:#624b53;--sub:#705861;--accent:#226247;--season-detail:#88601c;--accentInk:#fff;--onaccent:#fff}
+html[data-theme=dark][data-season=halloween]{--bg:#211d27;--nav:#2b2434;--panel:#342a3e;--raised:#42354c;--line:#65556f;--accent:#ffc17f;--accentInk:#31201b;--onaccent:#31201b}
+html[data-theme=light][data-season=halloween]{--bg:#faf4ee;--nav:#f0e5db;--panel:#fffaf4;--raised:#eee4ec;--line:#cebbcd;--accent:#834313;--accentInk:#fff;--onaccent:#fff}
+html[data-theme=dark][data-season=newyear]{--bg:#17212e;--nav:#202e41;--panel:#29394d;--raised:#344962;--line:#546980;--accent:#e5d3a1;--accentInk:#2c281b;--onaccent:#2c281b}
+html[data-theme=light][data-season=newyear]{--bg:#f6f4ee;--nav:#e7eaf0;--panel:#fffdf8;--raised:#e8eaf0;--line:#c1c8d3;--accent:#65501d;--accentInk:#fff;--onaccent:#fff}
+html[data-theme=dark][data-season=chess]{--bg:#16232e;--nav:#203441;--panel:#29404f;--raised:#365366;--line:#557184;--accent:#bcdcf0;--accentInk:#1d3442;--onaccent:#1d3442}
+html[data-theme=light][data-season=chess]{--bg:#f1f5f6;--nav:#e0e9ed;--panel:#fffdf9;--raised:#e2ecf1;--line:#b9cad1;--accent:#285575;--accentInk:#fff;--onaccent:#fff}
+html[data-theme=dark][data-season=junina]{--bg:#27221f;--nav:#342a25;--panel:#40352e;--raised:#4f4036;--line:#716054;--accent:#f0c18f;--accentInk:#312419;--onaccent:#312419}
+html[data-theme=light][data-season=junina]{--bg:#f9f3e9;--nav:#eee5d6;--panel:#fffdf8;--raised:#f0e5d5;--line:#cbbca6;--accent:#77452c;--accentInk:#fff;--onaccent:#fff}
+
+/* lancemate.css */
+html[data-board=ardosia]{--boardlight:#ede9d8;--boarddark:#677f91}
+html[data-board=marfim]{--boardlight:#f4e4c8;--boarddark:#9c7665}
+html[data-lm-palette=aurora][data-season=""][data-theme=dark]{--bg:#151f2c;--nav:#1d2938;--panel:#253446;--raised:#304258;--line:#465a72;--accent:#c3c9f3;--onaccent:#1c2940}
+html[data-lm-palette=aurora][data-season=""][data-theme=light]{--bg:#f2f4fb;--nav:#e3e7f2;--panel:#fff;--raised:#e8edf9;--line:#bec8dd;--accent:#405987;--onaccent:#fff}
+html[data-lm-palette=estudio][data-season=""][data-theme=dark]{--bg:#182426;--nav:#1c2d2e;--panel:#253b3d;--raised:#314b4c;--line:#526d6b;--accent:#e0d2a8;--onaccent:#242f2c}
+html[data-lm-palette=estudio][data-season=""][data-theme=light]{--bg:#f1f3ed;--nav:#e2ebe3;--panel:#fffef9;--raised:#e9efe6;--line:#acbdb0;--accent:#345d51;--onaccent:#fff}
+
+/* final.css */
+.lm-original-glyph{display:block;font-size:inherit;line-height:1;font-family:"Lance Chess Pieces","DejaVu Sans",Arial Unicode MS,sans-serif}
+.lm-original-glyph.w{color:#fdf5e3;text-shadow:0 0 1px #222,1px 1px #27302c,-1px -1px #27302c}
+.lm-original-glyph.b{color:#23312c;text-shadow:0 0 1px #fff}
+:root[data-season=""][data-theme=dark][data-lm-palette=folha]{--accent:#78ce99;--onaccent:#172d23}
+:root[data-season=""][data-theme=dark][data-lm-palette=oceano]{--accent:#81cce5;--onaccent:#142d37}
+:root[data-season=""][data-theme=dark][data-lm-palette=cobre]{--accent:#F0B28D;--onaccent:#352219}
+:root[data-season=""][data-theme=light][data-lm-palette=folha]{--accent:#21764b;--onaccent:#fff}
+:root[data-season=""][data-theme=light][data-lm-palette=oceano]{--accent:#166b8a;--onaccent:#fff}
+:root[data-season=""][data-theme=light][data-lm-palette=cobre]{--accent:#A34C2D;--onaccent:#fff}
+.final-fab{position:fixed;z-index:24;display:grid;place-items:center;width:56px;height:56px;border-radius:20px;border:1px solid var(--line);background:var(--accent);color:var(--accentInk);box-shadow:0 4px 14px #0004;touch-action:none;cursor:grab}
+.final-fab svg{width:26px;height:26px}
+.final-fab.dragging{cursor:grabbing;box-shadow:0 6px 18px #0006}
+.final-fab:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+button.final-fab{background:var(--accent)!important;color:var(--accentInk,#233019)!important;border:1px solid var(--line)!important;padding:0!important;min-height:56px!important;z-index:25}
+button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
+
+/* styles.css and proposta2.css — task rows */
+.task{display:flex;align-items:center;gap:14px;width:100%;padding:15px 3px;border-bottom:1px solid var(--line);border-radius:0;justify-content:flex-start;min-height:70px}
+.task .taskicon{width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--accent);background:var(--panel)}
+.task .tasktext{flex:1;text-align:left;min-width:0}
+.task .tasktext strong{display:block;font-weight:650}
+.task .tasktext span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.task,.explorelist .task,.playextra .task,.readingpage .task{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:13px 3px;min-height:64px}
+.task .tasktext strong{font-size:15px}
+.task .tasktext span{font-size:13px}
+.task .taskicon{background:var(--raised);color:var(--accent);border-radius:7px}
+.explorelist{max-width:840px;margin-top:10px}
+@media(max-width:700px){.task{gap:9px}.task .taskicon{width:36px;height:36px}}
+
+/* styles.css — Base tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 20px;scrollbar-width:thin}
+.tabs button{white-space:nowrap;border-radius:0;position:relative;color:var(--muted);padding:10px 15px}
+.tabs button.active{color:var(--accent);box-shadow:inset 0 -3px var(--accent);font-weight:750}
+/* proposta2.css — Aprender */
+.learnhead{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:0 0 20px}
+.learnhead h1,.playhead h1{margin:4px 0 0}
+.tabs{gap:6px;border-bottom:1px solid var(--line);margin:0 0 22px;flex-wrap:wrap}
+.tabs button{border-radius:0;border:0;border-bottom:2px solid transparent;font-weight:650;padding:11px 14px;min-height:44px}
+.tabs button.active{border-bottom-color:var(--accent);color:var(--accent);background:transparent}
+.journeygrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.7fr);gap:38px;align-items:start}
+.startband{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);padding:26px;border-radius:6px}
+.startband h2{font-size:clamp(25px,3vw,37px);margin:8px 0}
+.startband p{max-width:54ch;margin:8px 0 18px}
+.startband .primary{min-height:48px;display:flex;width:fit-content;max-width:100%;padding-inline:20px}
+.startband .quiet{margin-top:6px}
+.journeyaside{border-left:1px solid var(--line);padding-left:24px}
+.journeyaside h2{font-size:23px;margin:0}
+@media(max-width:1099px){.journeygrid{grid-template-columns:1fr;gap:24px}.journeyaside{border-left:0;padding:18px 0 0;border-top:1px solid var(--line)}}
+@media(max-width:759px){.learnhead{margin-bottom:14px;align-items:center}.tabs{margin-bottom:17px}.tabs button{flex:1;padding:11px 8px}.startband{padding:18px}.startband .primary{width:100%;min-height:49px}.startband .quiet{width:100%;justify-content:center;font-size:13px}.startband h2{font-size:28px}.startband p{font-size:15px}}
+
+/* refinamento.css — Aprender */
+.tabs.equal4,.tabs.learn-tabs4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;overflow:visible}
+.tabs.equal4 button,.tabs.learn-tabs4 button{min-width:0;white-space:normal;text-align:center;justify-content:center;min-height:48px;padding:10px 8px}
+
+/* proposta2.css — Sala de jogo e Partida rápida */
+.journeyaside .task,.explorelist .task,.playextra .task,.readingpage .task{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:13px 3px;min-height:64px}
+.playgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.8fr);gap:40px;align-items:start}
+.playhead{margin-bottom:20px}
+.playchoice{display:grid;border-top:1px solid var(--line)}
+.playrow{display:grid;grid-template-columns:29px minmax(0,1fr) 20px;gap:14px;text-align:left;align-items:center;min-height:77px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 12px}
+.playrow.selected{background:var(--raised);color:var(--accent)}
+.playrow span{display:grid;gap:5px}
+.playrow strong{font-size:17px}
+.playrow small{font-size:13px;color:var(--muted)}
+.play-config{background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:6px}
+.play-config h2{margin:6px 0 18px}
+.play-config .primary,.play-config>.secondary{width:100%;margin-top:12px;min-height:48px}
+.pacegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 18px}
+.pace{background:transparent;border:1px solid var(--line);border-radius:5px;min-height:44px;padding:7px}
+.pace.selected{background:var(--raised);border-color:var(--accent);color:var(--accent);font-weight:bold}
+.playextra{margin-top:24px}
+@media (min-width:760px) and (max-width:1099px) and (orientation:portrait){
+  .playgrid{grid-template-columns:1fr}
+  .play-config{max-width:650px}
+  .journeyaside>h2,.journeyaside>.lede,.journeyaside>hr,.journeyaside>h3{grid-column:1/-1}
+}
+@media (max-width:759px){
+  .learnhead h1{font-size:33px}
+  .learnhead>.quiet{font-size:13px;padding:6px 4px}
+  .playgrid{display:flex;flex-direction:column;gap:18px}
+  .playgrid>*{width:100%}
+  .playchoice{grid-template-columns:1fr 1fr;gap:6px;border:0}
+  .playrow{display:grid;grid-template-columns:23px minmax(0,1fr);gap:8px;min-height:89px;border:1px solid var(--line);border-radius:5px;padding:10px 8px}
+  .playrow>svg:last-child{display:none}
+  .playrow strong{font-size:14px}
+  .playrow small{font-size:11px;line-height:1.25}
+  .playextra{margin-top:12px}
+  .playgrid>div{display:contents}
+  .playchoice{order:0}
+  .play-config{order:1;padding:17px}
+  .playextra{order:2}
+}
+
+/* final.css — Sala de jogo e Partida rápida */
+.final-quick-normal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.final-quick-normal button{min-height:44px}
+.learnhead+.final-quick-normal,.playhead+.final-quick-normal,.pagehead+.final-quick-normal{margin-top:8px;margin-bottom:16px}
+.final-quick-normal .small{line-height:1.3;text-align:right}
+@media(max-width:480px){
+  .final-quick-normal{padding:8px}
+}
+
+/* styles.css — Arena e Transmissões */
+.competition button.primary{background:var(--accent);color:var(--accentInk);font-weight:750;border-color:var(--accent)}
+.competition button.secondary{border-color:var(--line);background:var(--panel)}
+.competition .pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:26px}
+.competition .pagehead .actions{flex:none}
+.competition .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.competition .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
+.competition .tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;font-size:11px;padding:3px 7px;line-height:1.4;color:var(--muted);white-space:nowrap}
+.competition .tag.good{color:var(--positive)}
+.competition .tag.warn{color:var(--warn)}
+.competition .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.competition .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.competition .between{justify-content:space-between}
+.competition .moves{display:grid;grid-template-columns:34px 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:5px;overflow:hidden;margin:10px 0}
+.competition .moves>*{background:var(--panel);padding:8px;min-height:35px;border-radius:0}
+.competition .moves button{justify-content:start}
+.competition .moves .active{color:var(--accent);font-weight:750;background:var(--raised)}
+.competition .arena-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.competition .arena-grid .panel{padding:12px}
+.competition .field{min-width:0}
+@media(max-width:700px){
+  .competition .pagehead{display:block;margin-bottom:18px}
+  .competition .pagehead .actions{margin-top:12px}
+  .competition .panel{padding:15px}
+  .competition .arena-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .competition .arena-grid .panel{padding:6px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .competition .pagehead{margin-bottom:10px}
+}
+
+/* proposta2.css — Arena e Transmissões */
+.competition .panel{padding:20px}
+.competition .field{font-size:14px;margin:12px 0}
+@media (max-width:759px){
+  .competition .panel{padding:15px}
+}
+
+/* proposta2.css — Cabeçalhos, partida e leitura em foco */
+.focus-heading{text-align:center;display:grid;gap:1px;min-width:0;line-height:1.15}
+.focus-heading b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus-heading small{font-size:9px;color:var(--sub);letter-spacing:.1em}
+.backfocus{justify-self:start}
+@media (max-width:759px){
+  .focus-heading b{font-size:14px}
+}
+
+/* proposta3.css — Cabeçalhos, partida e leitura em foco */
+.game-top3{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:44px}
+.game-top3>div{flex:1;min-width:0}
+.bookline3{justify-content:space-between;margin-bottom:6px}
+.booknav3{justify-content:center;margin-top:8px}
+.bookread3{min-width:0;max-width:720px}
+.bookread3 h2{margin:8px 0;font-size:clamp(22px,3vw,34px)}
+@media(max-width:1099px) and (orientation:portrait){
+  .game-top3{grid-row:1}
+  .game-top3{min-height:36px}
+  .bookread3{width:100%}
+  .bookread3{display:flex;flex-direction:column}
+  .bookline3{margin-bottom:4px}
+  .booknav3{margin-top:6px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .game-top3{min-height:36px}
+  .bookline3{gap:3px;font-size:12px}
+  .bookread3 h2{font-size:20px}
+  .bookline3{flex-wrap:nowrap;min-height:36px;gap:3px;justify-content:space-between}
+  .booknav3{flex-wrap:nowrap;gap:4px}
+  .bookline3{grid-column:2;grid-row:1;margin:0;min-height:40px}
+  .booknav3{grid-column:2;grid-row:2;margin:0;min-height:44px}
+  .bookread3{grid-column:2;grid-row:3;overflow:auto;height:100%;display:flex;flex-direction:column;padding-right:4px}
+  .bookread3 h2{font-size:18px}
+}
+
+/* proposta2.css — Controles de revisão sob o tabuleiro */
+body[data-focus-view="review"] .gamecontrols{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:4px;padding:3px 0}
+body[data-focus-view="review"] .gamecontrols button{flex:1;gap:5px;font-size:12px;min-width:0;padding:8px 3px}
+
+/* proposta3.css — Estado e ações de partida online */
+#roomControls .game-state3{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+#roomControls .game-actions3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#roomControls .game-actions3 button{min-height:44px}
+body[data-focus-view="game"] .playerdot3{display:block;width:18px;height:18px;border:1px solid var(--muted);border-radius:50%;flex-shrink:0;background:#101515}
+body[data-focus-view="game"] .playerdot3.w{background:#f3eedb}
+body[data-focus-view="game"] .turn-indicator3{width:8px;height:8px;background:var(--accent);border-radius:50%}
+
+/* proposta3.css — Comentários e ferramentas da Biblioteca */
+body[data-focus-view="book"] .bookcomment3{border-left:3px solid var(--accent);padding:12px 0 12px 16px;margin:14px 0;line-height:1.65;font-size:17px}
+body[data-focus-view="book"] .bookcomment3 h3{font-size:23px;margin:8px 0}
+body[data-focus-view="book"] .bookcomment3 p{margin:8px 0}
+body[data-focus-view="book"] .bookextras3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body[data-focus-view="book"] .bookextras3 button{min-height:44px}
+
+/* proposta2.css — Exercício da Biblioteca */
+body[data-focus-view="book"] .insight{margin:24px 0}
+body[data-focus-view="book"] .insight{border-left:3px solid var(--accent);background:var(--raised);padding:15px 18px;margin:18px 0;border-radius:0 5px 5px 0}
+body[data-focus-view="book"] .insight p{margin:6px 0 0}
+
+/* I06.3: legacy consumers of accentInk share the canonical foreground. */
+html[data-theme][data-season=""] { --accentInk:var(--onaccent); }

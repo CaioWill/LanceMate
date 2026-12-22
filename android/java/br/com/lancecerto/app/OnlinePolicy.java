@@ -1,0 +1,95 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+package br.com.lancecerto.app;
+
+final class OnlinePolicy {
+    static final String NATIVE_ORIGIN = "https://appassets.androidplatform.net";
+    static final String LOGIN = "/auth/v1/token?grant_type=password";
+    static final String REFRESH = "/auth/v1/token?grant_type=refresh_token";
+    static final String SIGNUP = "/auth/v1/signup";
+    static final String LOGOUT = "/auth/v1/logout?scope=local";
+    static final String RECOVER = "/auth/v1/recover";
+    static final String VERIFY_RECOVERY = "/auth/v1/verify";
+    static final String CHANGE_PASSWORD = "/auth/v1/user";
+    static final String ROOMS = "/functions/v1/rooms";
+    static final String SYNC = ROOMS + "?sync=1";
+    static final String COMMUNITY = ROOMS + "?community=1";
+    private static final String ADMIN = "/rest/v1/rpc/lance_admin_";
+    static final int CHUNK = 12 * 1024;
+    static final int SYNC_REQUEST = 512 * 1024 + 4096;
+    static final int SYNC_RESPONSE = 576 * 1024;
+    final String origin;
+    final String key;
+    final boolean allowSignup;
+    final boolean realtime;
+    final boolean googleOAuth;
+    final boolean emailRecovery;
+
+    OnlinePolicy(String origin, String key, boolean allowSignup, boolean realtime) {
+        this(origin,key,allowSignup,realtime,false);
+    }
+
+    OnlinePolicy(String origin, String key, boolean allowSignup, boolean realtime, boolean googleOAuth) {
+        this(origin,key,allowSignup,realtime,googleOAuth,false);
+    }
+
+    OnlinePolicy(String origin, String key, boolean allowSignup, boolean realtime, boolean googleOAuth, boolean emailRecovery) {
+        if (origin==null || !origin.matches("https://[a-z0-9]+\\.supabase\\.co/?")
+                || key==null || !key.matches("sb_publishable_[A-Za-z0-9_-]{15,180}")) {
+            throw new IllegalArgumentException("Configuração inválida.");
+        }
+        this.origin=origin.endsWith("/")?origin.substring(0,origin.length()-1):origin;
+        this.key=key;
+        this.allowSignup=allowSignup;
+        this.realtime=realtime;
+        this.googleOAuth=googleOAuth&&!allowSignup;
+        this.emailRecovery=emailRecovery;
+    }
+
+    static String contentSecurityPolicy(OnlinePolicy realtimePolicy) {
+        String sockets = realtimePolicy!=null && realtimePolicy.realtime
+                ? " wss://" + realtimePolicy.origin.substring("https://".length()) + "/realtime/v1/websocket"
+                : "";
+        return "connect-src " + NATIVE_ORIGIN + sockets + "; frame-src 'none'; object-src 'none'; base-uri 'none'";
+    }
+
+    boolean permits(String path, String token) {
+        if (LOGIN.equals(path) || REFRESH.equals(path) || SIGNUP.equals(path) && allowSignup
+                || emailRecovery&&(RECOVER.equals(path)||VERIFY_RECOVERY.equals(path))
+                || googleOAuth&&(GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.EXCHANGE.equals(path))) {
+            return token!=null && token.isEmpty();
+        }
+        return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path)
+                || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
+                || path!=null && path.matches("/auth/v1/factors/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/(?:challenge|verify)")
+                || emailRecovery&&CHANGE_PASSWORD.equals(path)
+                || googleOAuth&&GoogleOAuthPolicy.isLink(path))
+                && token!=null && token.length()<=8192
+                && token.matches("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
+    }
+
+    private static boolean adminRead(String path) {
+        return (ADMIN+"entry").equals(path) || (ADMIN+"access").equals(path)
+                || (ADMIN+"reports").equals(path) || (ADMIN+"report_history").equals(path)
+                || (ADMIN+"contributions").equals(path) || (ADMIN+"audit").equals(path);
+    }
+    static boolean readOnly(String path) {
+        return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path);
+    }
+
+    static String method(String path) {
+        return CHANGE_PASSWORD.equals(path)?"PUT":readOnly(path)?"GET":"POST";
+    }
+
+    static int requestLimit(String path) {
+        if (SYNC.equals(path)) return SYNC_REQUEST;
+        if (COMMUNITY.equals(path)) return 14*1024;
+        return ROOMS.equals(path)?3000:4096;
+    }
+
+    static int responseLimit(String path) {
+        if (SYNC.equals(path)) return SYNC_RESPONSE;
+        if (COMMUNITY.equals(path)) return 512*1024;
+        if (adminRead(path)) return 512*1024;
+        return 64*1024;
+    }
+}

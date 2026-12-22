@@ -1,0 +1,161 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+const {app, BrowserWindow, dialog, ipcMain, protocol, session, nativeTheme}=require("electron");
+const {createHash}=require("node:crypto");
+const fs=require("node:fs/promises");
+const path=require("node:path");
+const {installStockfish,stockfishPath}=require("./stockfish-package.cjs");
+const {analyzePosition}=require("./stockfish-native.cjs");
+
+const scheme="lance-certo";
+const entry=scheme+"://app/index.html";
+const assetRoot=app.isPackaged?path.join(app.getAppPath(),"app"):path.resolve(__dirname,"../app");
+const types={
+  ".html":"text/html; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8",
+  ".mjs":"text/javascript; charset=utf-8",
+  ".json":"application/json",
+  ".onnx":"application/octet-stream",
+  ".wasm":"application/wasm",
+  ".woff2":"font/woff2",
+  ".css":"text/css; charset=utf-8",
+  ".svg":"image/svg+xml",
+  ".png":"image/png"
+};
+
+app.setName("Lance Certo");
+app.enableSandbox();
+protocol.registerSchemesAsPrivileged([{scheme,privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
+
+function assetName(url) {
+  if (url.protocol!==scheme+":"||url.host!=="app"||url.username||url.password) return null;
+  if (url.pathname==="/"||url.pathname==="/index.html") return "index.html";
+  const file=url.pathname.slice(1);
+  if (!/^(?:core|raw|runtime|collections)\/(?:[\w-]+\/)*[\w.-]+$/.test(file)) return null;
+  return types[path.extname(file)]?file:null;
+}
+
+async function installProtocol() {
+  const html=await fs.readFile(path.join(assetRoot,"index.html"));
+  const scripts=html.toString("utf8").replace(/\r\n?/g,"\n")
+    .matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
+  const hashes=Array.from(scripts).filter(([,attributes])=>!/\b(?:src|type)\s*=/i.test(attributes))
+    .map(([,,script])=>"'sha256-"+createHash("sha256").update(script).digest("base64")+"'");
+  const config=await fs.readFile(path.join(assetRoot,"raw/online.json"),"utf8").then(JSON.parse).catch(()=>null);
+  const project=typeof config?.url==="string"&&/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)?config.url:"";
+  const policy=[
+    "default-src 'none'",
+    "script-src 'self' 'wasm-unsafe-eval' "+hashes.join(" "),
+    "script-src-attr 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "worker-src 'self'",
+    "font-src 'self'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "connect-src 'self' https://lichess.org"+(project?" "+project+" "+project.replace("https:","wss:"):""),
+    "object-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'none'"
+  ].join("; ");
+  protocol.handle(scheme,async request=>{
+    const file=assetName(new URL(request.url));
+    if (!file) return new Response(null,{status:404});
+    if (request.method!=="GET") return new Response(null,{status:405});
+    try {
+      const contents=file==="index.html"?html:await fs.readFile(path.join(assetRoot,file));
+      return new Response(contents,{headers:{
+        "Content-Type":types[path.extname(file)],"Content-Security-Policy":policy,
+        "X-Content-Type-Options":"nosniff"
+      }});
+    } catch (error) {
+      return new Response(null,{status:error.code==="ENOENT"?404:500});
+    }
+  });
+}
+
+function registerStockfish() {
+  const engineDir=path.join(app.getPath("userData"),"engines");
+  const supported=process.platform==="linux"&&process.arch==="x64";
+  let operation;
+  const register=(channel,handler)=>ipcMain.handle("stockfish:"+channel,(event,...args)=>{
+    const frame=event.senderFrame;
+    if (frame?.url!==entry||frame!==event.sender.mainFrame) throw new Error("Origem inválida.");
+    return handler(event.sender,...args);
+  });
+  register("status",async()=>({supported,installed:supported&&
+    Boolean((await fs.lstat(stockfishPath(engineDir)).catch(()=>null))?.isFile()),progress:operation?.progress??null}));
+  register("cancel",sender=>{
+    if (operation?.owner===sender) operation.controller.abort();
+  });
+  const run=(channel,action)=>register(channel,async(sender,...args)=>{
+    if (!supported||operation) return {ok:false};
+    const controller=new AbortController();
+    const cancel=()=>controller.abort();
+    operation={owner:sender,controller};
+    sender.once("destroyed",cancel);
+    try { return await action(sender,controller.signal,...args); }
+    catch (_) { return {ok:false,cancelled:controller.signal.aborted}; }
+    finally { sender.removeListener("destroyed",cancel);operation=null; }
+  });
+  run("install",async(sender,signal,language)=>{
+    const [message,detail,cancel,download]=language==="en"?[
+      "Download the full Stockfish 19?","The official download uses 81.4 MB. The engine works offline and may use more memory than Lite.","Cancel","Download"
+    ]:language==="es"?[
+      "¿Descargar Stockfish 19 completo?","La descarga oficial usa 81,4 MB. El motor funciona sin conexión y puede usar más memoria que Lite.","Cancelar","Descargar"
+    ]:[
+      "Baixar o Stockfish 19 completo?","O download oficial usa 81,4 MB. O motor fica disponível offline e pode usar mais memória que o Lite.","Cancelar","Baixar"
+    ];
+    const {response}=await dialog.showMessageBox(BrowserWindow.fromWebContents(sender),{
+      type:"question",message,detail,buttons:[cancel,download],defaultId:0,cancelId:0
+    });
+    if (response!==1||signal.aborted) return {ok:false,cancelled:true};
+    operation.progress=0;
+    await installStockfish(engineDir,{signal,onProgress:({bytes,total})=>{
+      operation.progress=Math.floor(bytes*100/total);
+    }});
+    return {ok:true};
+  });
+  run("analyze",async(_sender,signal,fen)=>({ok:true,...await analyzePosition(engineDir,fen,signal)}));
+  app.on("will-quit",()=>operation?.controller.abort());
+}
+
+function openWindow() {
+  const window=new BrowserWindow({
+    width:1200,height:850,minWidth:375,minHeight:520,autoHideMenuBar:true,
+    backgroundColor:nativeTheme.shouldUseDarkColors?"#171f20":"#f5f3ed",
+    webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false,
+      preload:path.join(__dirname,"preload.cjs")}
+  });
+  window.webContents.on("will-navigate",event=>event.preventDefault());
+  window.webContents.on("will-attach-webview",event=>event.preventDefault());
+  window.webContents.setWindowOpenHandler(()=>({action:"deny"}));
+  return window.loadURL(entry);
+}
+
+function startupFailure() {
+  dialog.showErrorBox("LanceMate","Não foi possível abrir o aplicativo. Confira a integridade do pacote.");
+  app.exit(1);
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("second-instance",()=>{
+    const window=BrowserWindow.getAllWindows()[0];
+    if (window?.isMinimized()) window.restore();
+    window?.focus();
+  });
+  app.whenReady().then(async()=>{
+    // Only the app's own page may show notifications; every other permission stays denied.
+    const notices=(contents,permission)=>permission==="notifications"&&contents?.getURL()===entry;
+    session.defaultSession.setPermissionCheckHandler(notices);
+    session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>reply(notices(contents,permission)));
+    await installProtocol();
+    registerStockfish();
+    await openWindow();
+    app.on("activate",()=>{
+      if (!BrowserWindow.getAllWindows().length) openWindow().catch(startupFailure);
+    });
+  }).catch(startupFailure);
+  app.on("window-all-closed",()=>{if (process.platform!=="darwin") app.quit();});
+}

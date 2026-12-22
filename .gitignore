@@ -1,0 +1,16 @@
+release/
+dist/
+local/
+node_modules/
+*.p12
+*.jks
+*.keystore
+.env
+.env.*
+*-build.log
+supabase/.temp/
+online/supabase/.temp/
+
+__pycache__/
+_site/
+ENTREGA_FINAL.md

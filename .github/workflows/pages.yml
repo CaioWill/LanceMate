@@ -1,0 +1,44 @@
+name: Preparar site do Lance Certo
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar no GitHub Pages após aprovação
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  site:
+    if: github.event.repository.visibility == 'public' || vars.LANCE_ENABLE_PRIVATE_CI == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/build-website.py _site --repository "$GITHUB_REPOSITORY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lance-certo-site
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 2
+      - if: inputs.publicar && github.event.repository.visibility == 'public' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site/
+  publicar:
+    if: inputs.publicar && github.event.repository.visibility == 'public' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: publicar

@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Selection only. No saved accounts, engine or network. The UI proof opens both real boards.
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
+const env=vm.createContext({
+  readSaved:(_,fallback)=>fallback,THEMES:{material:"Perda de material"},prefs:{trainingConfigured:"no"},
+  playerStudy:{curriculum:()=>({}),legacyDeviceOnly:()=>true},
+  libraryName:x=>x.name,repertoireItems:()=>[],dueLessons:()=>[]
+});
+const run=code=>vm.runInContext(code,env);
+for(const file of ["raw/curriculum","raw/diagnostic","raw/endgame-translations","core/i18n","core/tutor","core/curriculum","core/diagnostic","core/progress","core/learning-home"]){
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"../app",file+".js"),"utf8"),env,{filename:file});
+}
+let reviewed,scheduled,library;
+env.trainingEvidence=()=>reviewed;
+env.curriculumReviewDue=()=>scheduled;
+env.dueLibraryGames=()=>library?[library]:[];
+env.trainingTotals=()=>({week:{done:0}});
+const matches=run("CURRICULUM_RECOMMENDATIONS"),lessons=run("CURRICULUM_LESSONS");
+let scenarios=0,provenance=0;
+for(const lang of ["pt-BR","en","es"]){
+  run("uiLanguage="+JSON.stringify(lang));
+  for(const unit of matches){
+    const reasons=[{variant:"pgn",initialFen:"given"},{variant:"diagnostic"},{initialFen:"given"},{}].map(game=>
+      env.curriculumRecommendationReason({unit,game,evidence:{square:"e1",pawn:"a3",entry:"b4"}}));
+    assert.equal(new Set(reasons).size,4);
+    assert.match(reasons[0],/^Imported game|^Partida importada/);
+    for(const line of reasons){assert.doesNotMatch(line,/\{|\}|undefined|partida sua|your recent games|tus partidas/);provenance++;}
+  }
+  const unit=matches[0];
+  const signal={label:"Mate em um lance",count:1,probe:"mate-in-one",initialAnswer:"found"};
+  library={name:"Partida A"};
+  scheduled=[{id:"king-pawn-opposition",lesson:lessons["king-pawn-opposition"]}];
+  reviewed={priority:{...signal,count:2},answers:["found"],timeEvidence:{repeat:{ply:2}},practice:true,
+    theme:"material",gamesWithTheme:2,puzzleDue:true,diagnosticReview:{stage:"example",title:"Lição A",index:4},
+    recommendations:new Map([[unit.id,{unit,game:{variant:"pgn"}}]]),application:{title:"Lição B"},observation:signal,count:2};
+  function check(expected){
+    const a=env.journeyNext([]),b=env.trainingFocus(reviewed,scheduled,library,env.trainingOpeningReview());
+    assert.equal(a.kind,expected);assert.equal(b.kind,expected);
+    for(const key of ["title","action","reason"]){
+      assert(a[key]);assert.equal(a[key],b[key]);assert.doesNotMatch(b[key],/\{|\}|undefined/);
+    }
+    assert.equal(typeof b.start,"function");scenarios++;
+  }
+  check("priority");reviewed.priority=null;
+  check("diagnostic");reviewed.answers=Array(run("DIAGNOSTIC_TASKS.length")).fill("found");
+  check("clock");reviewed.timeEvidence.repeat=null;
+  check("practice");reviewed.practice=false;
+  check("recall");scheduled=[];
+  check("diagnostic-review");reviewed.diagnosticReview.stage="transfer";check("diagnostic-review");reviewed.diagnosticReview=null;
+  check("recommendation");reviewed.recommendations.clear();
+  check("application");reviewed.application=null;
+  check("probe");reviewed.observation=null;
+  check("library");library=null;
+  env.repertoireItems=()=>[{id:"group",title:"Centro",lines:[{id:"later",title:"futura"},{id:"now",title:"Rei"}]}];
+  env.openingProgress=k=>({pv:1,due:k==="group:now"?100:Date.now()+86400000});
+  env.dueLessons=()=>[{k:0,li:-1,p:{due:150},v:{n:"Linha"}}];
+  env.OP=[{id:"base",nome:"Defesa"}];env.openingPassage=text=>({text});
+  check("puzzle-review");reviewed.puzzleDue=false;
+  check("opening-review");assert.equal(env.trainingOpeningReview().key,"group:now");
+  env.repertoireItems=()=>[];
+  check("opening-review");assert.equal(env.trainingOpeningReview().key,"base:base");
+  env.dueLessons=()=>[];
+  assert.equal(env.trainingFocus(reviewed,scheduled,library),null);
+  assert.equal(env.journeyNext([]).kind,"plan");
+  reviewed.answers=[];reviewed.count=0;assert.equal(env.journeyNext([]).kind,"initial");
+}
+console.log("OK •",scenarios,"escolhas, 2 estados sem atividade por idioma,",provenance,"justificativas de origem em PT-BR/EN/ES");

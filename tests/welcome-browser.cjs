@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
+const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
+  try {
+    async function fresh(setup) {
+      const context=await browser.newContext({viewport:{width:360,height:740},serviceWorkers:"block"});
+      if (setup) await context.addInitScript(setup);
+      const page=await context.newPage();
+      await page.goto(base);
+      await page.evaluate(()=>historyReady);
+      return page;
+    }
+    const page=await fresh();
+    const welcome=page.getByRole("region",{name:"Boas-vindas ao LanceMate"});
+    await welcome.waitFor();
+    assert(await page.locator("#appMain").isHidden());
+    assert(await page.locator("#appNav").isHidden());
+    assert(await page.locator("#quickPlay").isHidden());
+    for (const [width,height] of [[360,740],[850,390],[800,1200],[1180,780]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>document.fonts.ready);
+      assert(await welcome.evaluate(region=>region.scrollWidth===region.clientWidth&&
+        [...region.querySelectorAll("button")].every(btn=>btn.getBoundingClientRect().height>=44)));
+      if (process.env.LANCE_WELCOME_REVIEW_DIR) {
+        await page.screenshot({path:process.env.LANCE_WELCOME_REVIEW_DIR+"/"+width+".png"});
+      }
+    }
+    await welcome.getByRole("button",{name:"Continuar offline sem conta"}).click();
+    const paths=page.getByRole("region",{name:"Como você quer começar?"});
+    assert(await page.locator("#welcomeHeading").evaluate(node=>document.activeElement===node));
+    await page.reload();
+    await paths.waitFor();
+    await paths.getByRole("button",{name:/Sou iniciante/}).click();
+    await page.waitForFunction(()=>learnSection==="encyclopedia");
+    assert.equal(await page.evaluate(()=>learnSection),"encyclopedia");
+    await page.reload();
+    await page.locator("#welcomePanel").waitFor({state:"hidden"});
+    assert(await page.locator("#appNav").isVisible());
+    const basic=await fresh();
+    await basic.locator("#welcomeOffline").click();
+    await basic.locator("[data-welcome-path=basic]").click();
+    await basic.waitForFunction(()=>studio?.diagnostic);
+    assert.deepEqual(await basic.evaluate(()=>[learnSection,studio.diagnostic,studio.index]),["training",true,0]);
+    const game=await fresh();
+    await game.locator("#welcomeOffline").click();
+    await game.locator("[data-welcome-path=game]").click();
+    await game.waitForFunction(()=>mode==="diagnostic"&&matchOpen);
+    assert.deepEqual(await game.evaluate(()=>[mode,matchOpen,BS.assessment.model]),["diagnostic",true,"Maia-3 5M"]);
+    const update=await fresh(()=>{window.LanceFiles={initialInstallation:()=>false};});
+    assert(await update.locator("#welcomePanel").isHidden());
+    const installation=await fresh(()=>{window.LanceFiles={initialInstallation:()=>true};});
+    await installation.locator("#welcomeOffline").waitFor();
+    assert.equal(await installation.locator("#welcomeEmail,#welcomeGoogle").count(),2);
+    assert(await installation.locator("#welcomeEmail").isDisabled());
+    assert(await installation.locator("#welcomeGoogle").isDisabled());
+    const existing=await fresh(()=>{localStorage.setItem("lcPrefs",JSON.stringify({palette:"oceano"}));});
+    assert(await existing.locator("#welcomePanel").isHidden());
+    assert.equal(await existing.evaluate(()=>prefs.palette),"oceano");
+
+    const ctx=await browser.newContext({serviceWorkers:"block"});
+    const signed=await ctx.newPage(), supabase="https://testlance.supabase.co";
+    await signed.route("**/raw/online.json",route=>route.fulfill({json:{
+      url:supabase,publishableKey:"sb_publishable_test_only_0000000000000"
+    }}));
+    await signed.route(supabase+"/auth/v1/token?grant_type=password",route=>{
+      assert.equal(route.request().postDataJSON().email,"test@example.org");
+      return route.fulfill({json:{access_token:"local.fake.signature",refresh_token:"refresh@example.org",expires_in:3600,
+        user:{id:"10000000-0000-4000-8000-000000000001"}}});
+    });
+    await signed.goto(base);
+    await signed.locator("#welcomeEmail").click();
+    await signed.locator("#roomLogin").waitFor();
+    assert(await signed.locator("#appNav").isHidden());
+    await signed.locator("#roomBack").click();
+    assert.equal(await signed.locator("#welcomeHeading").evaluate(node=>document.activeElement===node),true);
+    await signed.locator("#welcomeEmail").click();
+    assert.equal(await signed.locator("#welcomeSignup").count(),0);
+    let privateSignupRequests=0;
+    await signed.route(supabase+"/auth/v1/signup",route=>{privateSignupRequests++;return route.fulfill({status:403,json:{}});});
+    await signed.evaluate(()=>roomLogin(document.querySelector("#roomLogin"),true));
+    assert.equal(privateSignupRequests,0);
+    assert.equal(await signed.locator("#roomSignup").count(),0);
+    await signed.locator('#roomLogin [name=email]').fill("test@example.org");
+    await signed.locator('#roomLogin [name=password]').fill("synthetic-password");
+    await signed.locator('#roomLogin button[type=submit]').click();
+    await signed.locator("#welcomeRecover").waitFor();
+    assert.equal(await signed.evaluate(()=>onlineRoom.session?.userId),"10000000-0000-4000-8000-000000000001");
+    // Public registration is tested only with synthetic responses; the private configuration is unchanged.
+    const registration=await browser.newContext({serviceWorkers:"block"});
+    const applicant=await registration.newPage();
+    await applicant.route("**/raw/online.json",route=>route.fulfill({json:{url:supabase,publishableKey:"sb_publishable_test_only_0000000000000",allowSignUp:true,googleOAuth:true}}));
+    let signupRequests=0;
+    await applicant.route(supabase+"/auth/v1/signup",route=>{
+      signupRequests++;
+      assert.deepEqual(route.request().postDataJSON(),{email:"new@example.org",password:"synthetic-long-password"});
+      return route.fulfill({json:{user:{id:"10000000-0000-4000-8000-000000000002"}}});
+    });
+    await applicant.goto(base);
+    await applicant.locator("#welcomeEmail:enabled").waitFor();
+    assert.equal(await applicant.locator("#welcomeEmail").textContent(),"Entrar ou criar conta com e-mail");
+    assert(await applicant.locator("#welcomeGoogle").isDisabled());
+    await applicant.locator("#welcomeEmail").click();
+    await applicant.locator("#roomSignup").waitFor();
+    await applicant.locator("#roomSignup").click();
+    const signup=applicant.locator("#roomSignupForm");
+    await signup.locator("[name=email]").fill("new@example.org");
+    await signup.locator("[name=password]").fill("synthetic-long-password");
+    await signup.locator("[name=confirm]").fill("synthetic-long-password");
+    await signup.locator("button[type=submit]").click();
+    await applicant.locator("#roomStatus").getByText(/siga as instruções enviadas/).waitFor();
+    assert.equal(signupRequests,1);
+    assert.equal(await applicant.evaluate(()=>Boolean(onlineRoom.session)),false);
+    await registration.close();
+    console.log("Primeiro acesso: offline, caminhos existentes, instalação atualizada, conta privada, recuperação voluntária e cadastro simulado sob autorização.");
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

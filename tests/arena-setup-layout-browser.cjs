@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||'playwright');
+const url=process.env.LANCE_TEST_URL||'http://127.0.0.1:3780/',origin=new URL(url).origin;
+(async()=>{const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:['--no-sandbox']});try{
+for(const [width,height] of [[320,640],[390,820],[844,390],[800,1000],[950,790],[1080,690],[1280,850]])for(const theme of ['dark','light'])for(const language of ['pt-BR','en','es']){
+const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',colorScheme:theme});
+await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+const p=await ctx.newPage();p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+try{
+await p.goto(url);await p.evaluate(async({theme,language})=>{await historyReady;document.querySelector('#welcomeOffline')?.click();document.querySelector('#welcomeSkip')?.click();prefs.appearance=theme;prefs.language=language;applyPrefs();selectTab('arena')},{theme,language});
+const geometry=async()=>{const m=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect(),v=e=>e.getClientRects().length>0,group=document.querySelector('.arena-start-actions'),gr=r(group),rs=[...group.querySelectorAll('button')].filter(v).map(r),min=21*parseFloat(getComputedStyle(document.documentElement).fontSize);return{overflow:document.documentElement.scrollWidth-innerWidth,main:document.querySelector('main').scrollWidth-document.querySelector('main').clientWidth,bad:[...document.querySelectorAll('.arena-setup button,.arena-setup select,.arena-setup summary')].filter(v).filter(e=>r(e).height<43||e.scrollWidth-e.clientWidth>2).map(e=>[e.id,e.textContent.slice(0,40),r(e).height,e.scrollWidth-e.clientWidth]),symmetry:rs.every(x=>{const row=rs.filter(y=>Math.abs(y.top-x.top)<2);return row.length===1?Math.abs(x.width-gr.width)<=2:gr.width>=min-1&&row.length===2&&Math.abs(row[0].width-row[1].width)<=2&&Math.abs(row[0].height-row[1].height)<=2;})}});assert(m.overflow<=1&&m.main<=1&&m.symmetry&&!m.bad.length,JSON.stringify(m));};
+const choose=(id,val)=>p.locator('#'+id).selectOption(val);
+const summary=()=>p.locator('#arenaSummary dd').allTextContents();
+await geometry();const header=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect(),h=r(document.querySelector("#competitionHeading")),t=r(document.querySelector("#competitionTitle")),b=r(document.querySelector("#competitionBack"));return {w:b.width,h:b.height,right:h.right-b.right,overflow:document.querySelector("#appMain").scrollWidth-document.querySelector("#appMain").clientWidth,titleWidth:t.width,headingWidth:h.width}});assert(header.w>=44&&header.w<=200&&header.h>=44&&Math.abs(header.right)<=2&&header.overflow<=1&&header.titleWidth>=header.headingWidth*.5,JSON.stringify(header));assert.equal(await p.locator('#arenaFormat option').count(),6);
+const count=await p.locator('#arenaCount option').last().getAttribute('value')||await p.locator('#arenaCount option').last().textContent();assert.equal(Number(count),await p.evaluate(()=>arenaBudget()));
+await choose('arenaCount',count);await choose('arenaTime','10+5');await choose('arenaRating','1800');await choose('arenaColors','w');await p.locator('#arenaCustom summary').click();assert.equal(await p.locator('.arena-board-pref').count(),Number(count));await geometry();
+await choose('arenaBoardRating1','1400');await choose('arenaBoardTime1','3+2');await choose('arenaBoardColor1','b');assert.equal((await summary()).at(-1),'1 / '+count);
+await choose('arenaTime','5');assert.equal(await p.locator('#arenaBoardTime0').inputValue(),'5');assert.equal(await p.locator('#arenaBoardTime1').inputValue(),'3+2');
+await choose('arenaRating','2200');assert.equal(await p.locator('#arenaBoardRating0').inputValue(),'2200');assert.equal(await p.locator('#arenaBoardRating1').inputValue(),'1400');
+await choose('arenaFormat','survival');assert(await p.locator('#arenaCountRow').isHidden());assert(await p.locator('#arenaCustom').isHidden());assert.equal((await summary())[1],'1');await geometry();
+await choose('arenaFormat','timed');await choose('arenaDuration','30');assert.equal((await summary())[1],'1');assert.match((await summary()).at(-1),/30/);await geometry();
+await choose('arenaFormat','swiss');assert(await p.locator('#arenaRatingRow').isHidden());assert(await p.locator('#arenaHumanRow').isVisible());await choose('arenaCount','4');await choose('arenaRounds','2');assert.equal((await summary()).at(-1),'2');await geometry();
+await p.locator('#arenaHuman').uncheck();assert.equal(await p.locator('[data-arena-rating]').count(),4);await geometry();
+const cup=id=>p.locator('[data-cup-format="'+id+'"]').click();await cup('robin');await geometry();await cup('knockout');await geometry();assert.deepEqual(await p.locator('#arenaCount option').allTextContents(),await p.evaluate(()=>[2,4,8].filter(n=>n<=arenaBudget()*2).map(String)));
+// Tournaments have their own screen; return to the Arena before choosing its format again.
+await p.evaluate(()=>selectTab('arena'));await choose('arenaFormat','simultaneous');await choose('arenaCount','2');await choose('arenaTime','5');await choose('arenaColors','w');await choose('arenaRating','2200');await p.locator('#arenaCustom summary').click();await choose('arenaBoardRating1','1400');await choose('arenaBoardTime1','3+2');await choose('arenaBoardColor1','w');await geometry();
+await p.evaluate(()=>{prefs.textSize='extra';applyPrefs()});await geometry();
+const before=await p.evaluate(()=>JSON.stringify(RT));await p.locator('#arenaStart').click();assert.deepEqual(await p.evaluate(()=>arena.session.boards.map(b=>[b.rating,b.time,b.human])),[[2200,[5,0],'w'],[1400,[3,2],'w']]);assert.equal(await p.evaluate(()=>JSON.stringify(RT)),before);assert.deepEqual(errors,[]);console.log('PASS',width,height,theme,language);
+}catch(e){console.log('FAIL',width,height,theme,language,e.message);if(process.env.EVIDENCE)await p.screenshot({path:process.env.EVIDENCE+'/falha-'+width+'-'+theme+'-'+language+'.png'}).catch(()=>{});process.exitCode=1;}finally{await ctx.close()}
+}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

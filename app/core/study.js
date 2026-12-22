@@ -254,11 +254,11 @@ function renderLibraryMenu(menu) {
       '<button class="primary library-read" type="button" data-master="'+index+'" aria-label="'+escapeHTML(action+' — '+libraryName(game))+'">'+
       learnIcon("arrow",true)+escapeHTML(action)+'</button></div></article>';
   })():"";
-  const shortcuts=[['board','Estudos de posição','Veja a posição, pense e depois confira a explicação.','studies'],
-    ['note','Enciclopédia','Consulte regras e conceitos com exemplos.','encyclopedia'],
+  const shortcuts=[['note','Enciclopédia','Consulte regras e conceitos com exemplos.','encyclopedia'],
     ['note','Caderno de estudos','Guarde posições, anotações e dúvidas para estudar com o tutor.','notebook'],
     ['download','Coleções opcionais','Instale puzzles e partidas comentadas para usar offline.','collections'],
-    ['board','Meu repertório','Treine linhas próprias e importe ou exporte PGN.','repertoire']];
+    ['board','Meu repertório','Treine linhas próprias e importe ou exporte PGN.','repertoire'],
+    ['board','Estudos de posição','Veja a posição, pense e depois confira a explicação.','studies']];
   menu.insertAdjacentHTML("beforeend",'<header class="learnhead library-catalog-head"><div><div class="eyebrow">'+uiText("Acervo de formação")+'</div><h1>'+uiText("Biblioteca")+'</h1></div>'+
     '<button class="quiet" type="button" id="libraryImport" title="'+escapeHTML(uiText("Importar PGN para o histórico"))+'">'+learnIcon("download",true)+uiText("Importar PGN")+'</button></header>'+
     '<div class="library-shelf">'+(due.length?'<section class="settings-card library-review-card"><h2>'+uiText("Revisão da Biblioteca")+'</h2>'+

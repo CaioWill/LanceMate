@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const assert=require("node:assert/strict");
 const {openWorkspace}=require("./navigation-helpers.cjs");
-const {sections}=require("./integration/settings-geometry.cjs");
+const {sections}=require("./settings-geometry.cjs");
 async function verifyAppearanceLayout(p,{url,width,height,theme,language,errors=[],axeSource}){
  await openWorkspace(p,url);await p.evaluate(({theme,language})=>{prefs.appearance=theme;prefs.language=language;prefs.board="grafite";prefs.pieces="chessnut";prefs.palette="oceano";prefs.botName="Fixture Maia";prefs.premove="on";savePrefs();applyPrefs();selectTab("config")},{theme,language});
  const area=p.locator(".appearance-card"),sel=key=>area.locator('[data-pref="'+key+'"]');

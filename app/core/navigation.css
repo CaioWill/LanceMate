@@ -1703,6 +1703,8 @@ body[data-focus-view="game"] #appMain.local-game.workspace.concentration {
 @media(max-width:380px) {
  #arenaArea .tournament-format-grid > button { flex-basis:100%!important; }
  .tournament-overview { padding:10px; }
+ /* Wider system fonts must wrap the standings headers instead of clipping the panel. */
+ .tournament-table thead th { white-space:normal; overflow-wrap:anywhere; }
 }
 
 /* BLOCO 21 — simultaneous online setup and session, reusing lobby and Arena vocabulary. */

@@ -68,6 +68,7 @@ export LANCE_TEST_URL="http://127.0.0.1:$port/"
 export LANCE_TEST_LAN_IP=127.0.0.1
 export LANCE_SKIP_LICHESS="${LANCE_SKIP_LICHESS:-1}"
 
+failed=()
 for test in "${tests[@]}"; do
   printf '\nIniciando %s\n' "$test"
   start=$SECONDS
@@ -90,7 +91,7 @@ for test in "${tests[@]}"; do
     if grep -q 'LANCE_AXE_SOURCE' "tests/$test.cjs"; then
       actual_axe=$(grep -c '^PASS axe' "$suite_log" || true)
       if ((expected_axe==0 || actual_axe!=expected_axe)); then
-        printf 'axe-core incompleto em %s: %s/%s\n' "$test" "$actual_axe" "$expected_axe" >&2; exit 1
+        printf 'axe-core incompleto em %s: %s/%s\n' "$test" "$actual_axe" "$expected_axe" >&2; failed+=("$test"); continue
       fi
       printf 'axe-core %s: %s/%s\n' "$test" "$actual_axe" "$expected_axe"
     fi
@@ -98,6 +99,10 @@ for test in "${tests[@]}"; do
   else
     result=$?
     printf '%s falhou após %ss, código %s\n' "$test" "$((SECONDS-start))" "$result" >&2
-    exit "$result"
+    failed+=("$test")
   fi
 done
+# Every suite runs, so one failure never hides the next one.
+if ((${#failed[@]})); then
+  printf '\nSuítes com falha (%s): %s\n' "${#failed[@]}" "${failed[*]}" >&2; exit 1
+fi

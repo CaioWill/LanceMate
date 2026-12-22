@@ -44,6 +44,8 @@ jobs:
       - run: npm ci --prefix online
       - run: npm install --no-save playwright@1.56.1 axe-core@4.14.1
       - run: npx playwright install --with-deps chromium
+      # Ubuntu runners block unprivileged user namespaces, which the Chromium sandbox needs.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Verificar inventário de suítes
         run: bash tools/test-browser.sh list
       - name: Jogo, Arena e relógio
@@ -71,6 +73,8 @@ jobs:
       - run: npm ci --prefix online
       - run: npm install --no-save playwright@1.56.1 axe-core@4.14.1
       - run: npx playwright install --with-deps chromium
+      # Ubuntu runners block unprivileged user namespaces, which the Chromium sandbox needs.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Verificar inventário de suítes
         run: bash tools/test-browser.sh list
       - name: Geometria, responsividade e acessibilidade

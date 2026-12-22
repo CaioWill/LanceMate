@@ -25,13 +25,13 @@ O APK assinado sai como `release/LanceMate-vX.Y.Z.apk`, com a versão de `androi
 
 O app consulta `releases/latest` no GitHub, então só enxerga a versão estável mais recente. Rascunhos, pré-lançamentos e tags fora do formato `vX.Y.Z` são recusados.
 
-O manifesto vale por sete dias, para que uma cópia antiga não esconda uma atualização. Para renovar o da versão publicada, sem recompilar o APK:
+O manifesto vale por um ano. Se nenhuma versão nova sair nesse prazo, renove o da versão publicada, sem recompilar o APK:
 
 ```sh
-bash tools/renew-update.sh dist/LanceMate-v1.0.0.apk CaioWill/LanceMate --publicar
+bash tools/renew-update.sh dist/LanceMate-v1.0.1.apk CaioWill/LanceMate --publicar
 ```
 
-Com o manifesto vencido, o app continua funcionando e avisa que a consulta expirou.
+Com o manifesto vencido, o app continua funcionando e só deixa de oferecer aquela versão.
 
 ## Computador (Linux e Windows)
 

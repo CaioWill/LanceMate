@@ -2203,17 +2203,17 @@ public final class StartupCheck extends Instrumentation {
                 try { transfer.set(begin.invoke(updates,true)); }
                 catch (ReflectiveOperationException error) { throw new AssertionError(error); }
             });
-            AlertDialog dialog=awaitUpdateDialog(app,updatesField,"Descargando el APK…");
+            AlertDialog dialog=awaitUpdateDialog(app,updatesField,"Descargando…");
             Object task=transfer.get();
             accessible(task.getClass(),"report",long.class,long.class).invoke(task,40L,100L);
-            awaitUpdateDialog(app,updatesField,"Descargando el APK · 40%");
+            awaitUpdateDialog(app,updatesField,"Descargando · 40%");
             byte[] data=new byte[40*1024];
             ByteArrayOutputStream output=new ByteArrayOutputStream();
             Method copy=accessible(updates.getClass(),"copy",InputStream.class,OutputStream.class,long.class,
                     boolean.class,task.getClass(),MessageDigest.class);
             copy.invoke(null,new ByteArrayInputStream(data),output,(long)data.length,true,task,MessageDigest.getInstance("SHA-256"));
             if (!java.util.Arrays.equals(data,output.toByteArray())) throw new AssertionError("Conteúdo copiado incorreto.");
-            awaitUpdateDialog(app,updatesField,"Verificando el APK…");
+            awaitUpdateDialog(app,updatesField,"Casi listo…");
             runOnMainSync(()->dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick());
             Field cancelled=task.getClass().getDeclaredField("cancelled");
             cancelled.setAccessible(true);

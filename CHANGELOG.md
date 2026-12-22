@@ -2,6 +2,18 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.0.1 — 2026-12-22
+
+### Alterado
+
+- Atualizar no Android ficou simples: ao abrir, o aplicativo procura uma versão nova sozinho e mostra um aviso. Toque em Atualizar e confirme a instalação.
+- As novidades de cada versão ficam em "Saiba mais", só para quem quiser ler.
+- O aviso não aparece no meio de uma partida ou atividade. "Agora não" adia por um dia.
+
+### Corrigido
+
+- As atualizações continuam disponíveis para quem fica mais de uma semana sem abrir o aplicativo.
+
 ## v1.0.0 — 2026-12-22
 
 Primeira versão oficial do LanceMate, para Android e Linux, em português, inglês e espanhol.

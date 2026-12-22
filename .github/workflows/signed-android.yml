@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(python3 -c 'from xml.etree import ElementTree; print(ElementTree.parse("android/AndroidManifest.xml").getroot().attrib["{http://schemas.android.com/apk/res/android}versionName"])')
-          bash tools/release-notes.sh "v$version" > "$RUNNER_TEMP/lance-release-notes.txt"
+          bash tools/release-notes.sh "v$version" --simples > "$RUNNER_TEMP/lance-release-notes.txt"
       - name: Compilar APK sem assinatura
         id: package
         env:
@@ -101,7 +101,7 @@ jobs:
           printf '%s\n' "$LC_SIGNING_PASSWORD" > "$signing_dir/password"
           unset LC_SIGNING_STORE LC_SIGNING_PASSWORD
           LANCE_UPDATE_ISSUED=$(date +%s)
-          export LANCE_UPDATE_ISSUED LANCE_UPDATE_EXPIRES=$((LANCE_UPDATE_ISSUED + 7*86400)) LANCE_UPDATE_STATE=active
+          export LANCE_UPDATE_ISSUED LANCE_UPDATE_EXPIRES=$((LANCE_UPDATE_ISSUED + 365*86400)) LANCE_UPDATE_STATE=active
           export LANCE_UPDATE_SEQUENCE="$LANCE_UPDATE_ISSUED" LANCE_UPDATE_COMMIT="$GITHUB_SHA"
           export LANCE_KEYSTORE="$signing_dir/aprender.p12" LANCE_KEY_PASSWORD_FILE="$signing_dir/password"
           bash tools/sign-release-apk.sh "$RUNNER_TEMP/lance-sign-input/Lance_Certo_unsigned.apk" \

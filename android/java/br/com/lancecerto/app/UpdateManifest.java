@@ -16,7 +16,7 @@ final class UpdateManifest {
     static final String FILE = "Lance_Certo_Atualizacao.lcu";
     static final String MAGIC = "LANCE-UPDATE-1";
     static final String MAGIC_V2 = "LANCE-UPDATE-2";
-    static final long MAX_VALIDITY = 7L * 86400;
+    static final long MAX_VALIDITY = 366L * 86400;
     static final String APK_PATTERN = "[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\\.apk";
     static final String PACKAGE_PATTERN = "br\\.com\\.lancecerto\\.(aprender|app)";
     final String repository, channel, packageName, name, apk, hash, notes;

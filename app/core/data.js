@@ -14,7 +14,7 @@ async function withUpdateFileOperation(work) {
 // An explicit Settings-only gate, fail closed if startup/storage/context is uncertain.
 window.lanceUpdateSafe=()=>{
   try {
-    return tab==="config" && !document.documentElement.dataset.startup && !document.querySelector("dialog[open]")
+    return !document.body.dataset.focusView && !document.body.dataset.entry && !document.documentElement.dataset.startup && !document.querySelector("dialog[open]")
       && Boolean(historyStore) && !failedHistoryWrites.size && !updateHistoryPending && !updateFileOperations
       && !arena.session && !onlineRoom.queued && !onlineRoom.pending && !onlineRoom.simultaneous
       && (!onlineRoom.room || onlineRoom.room.status==="over") && !lock
@@ -422,7 +422,7 @@ function bindFileTools(panel) {
     catch (error) { const status=$("#syncUndoStatus"); if (status) status.textContent=error.message; }
   });
   if (window.LanceFiles?.openUpdates) {
-    panel.insertAdjacentHTML("beforeend",'<section class="settings-card"><h2>'+uiText("Versão Android")+'</h2><p class="local-data-description">'+uiText("Consulte as atualizações pelo aplicativo Android.")+'</p><button type="button" class="settings-action" id="androidUpdates">'+uiText("Atualizações")+'</button><p id="androidUpdateStatus" class="local-data-status" role="status"></p></section>');
+    panel.insertAdjacentHTML("beforeend",'<section class="settings-card"><h2>'+uiText("Atualizações")+'</h2><p class="local-data-description">'+uiText("O app procura atualizações sozinho quando você abre.")+'</p><button type="button" class="settings-action" id="androidUpdates">'+uiText("Verificar atualizações")+'</button><p id="androidUpdateStatus" class="local-data-status" role="status"></p></section>');
     $("#androidUpdates").onclick=()=>window.LanceFiles.openUpdates();
     window.LanceFiles.requestUpdateStatus?.();
   }

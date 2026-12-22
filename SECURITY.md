@@ -9,7 +9,7 @@ Use o relato privado de vulnerabilidades do GitHub (aba **Security → Report a 
 - **Android:** a WebView lê o app de uma origem interna, sem acesso a arquivos, não navega para fora e aplica política de conteúdo. A sessão salva é cifrada com chave do Android Keystore. Pontes nativas aceitam listas fechadas de rotas e tamanhos.
 - **Computador:** Electron com `sandbox`, isolamento de contexto, sem Node na página, navegação e novas janelas bloqueadas.
 - **Servidor:** RLS em todas as tabelas, funções `security definer` com `search_path` fixo, lances e relógios validados no servidor, limites por conta, administração com papel verificado no banco, TOTP (AAL2) e trilha de auditoria.
-- **Atualização no Android:** o app consulta a versão estável no GitHub; o manifesto assinado vincula repositório, pacote, versão, tamanho e SHA-256 e vale por sete dias; versões antigas são recusadas e o Android pede confirmação para instalar.
+- **Atualização no Android:** o app consulta a versão estável no GitHub; o manifesto assinado vincula repositório, pacote, versão, tamanho e SHA-256 e vale por um ano; versões antigas são recusadas e o Android pede confirmação para instalar.
 - **Atualização no computador:** só há aviso, a pedido do usuário, com link para a página da release. O programa não baixa nem executa instaladores.
 - **Conteúdo importado:** PGN, nomes e coleções entram como texto; coleções são conferidas por tamanho e SHA-256.
 

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 # Explicit inventory: each browser suite must belong to exactly one group.
 jogo=(regression features chess-clock-browser premove-browser quick-play-browser hostile-input-browser board-squares-layout-browser)
-dados=(history-store-browser history-pagination-browser backup-browser restore-recovery-browser session-persistence-browser notifications-browser)
+dados=(history-store-browser history-pagination-browser backup-browser restore-recovery-browser session-persistence-browser notifications-browser update-notice-browser)
 aprender=(curriculum-browser calculation-browser notebook-browser tutor-browser diagnostic-browser training-application-browser collections-browser puzzle-alternatives position-studies-browser)
 online=(welcome-browser player-profile-browser achievements-browser rooms-browser rewards-browser google-account-browser password-recovery-browser email-code-browser simultaneous-browser social-browser contributions-browser sync-browser study-browser lan-browser broadcast-catalog-browser broadcast-spectator-browser broadcast-stream-browser)
 admin=(admin-browser mobile-admin-browser)

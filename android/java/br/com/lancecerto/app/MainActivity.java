@@ -164,6 +164,7 @@ public final class MainActivity extends Activity {
         resumed=true;
         Notifier.onScreen=true;
         getWindow().getDecorView().postDelayed(checkForUpdates,2000);
+        if (updates!=null) updates.resume();
     }
 
     @Override

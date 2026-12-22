@@ -60,7 +60,7 @@ async function googleRead(attempt,path,token) {
 async function googleAuthorization(attempt,params) {
   const settings=await googleRead(attempt,"/auth/v1/settings");
   if (settings.disable_signup!==true||settings.external?.google!==true) {
-    throw new Error("Configuração Google incompatível com a beta privada");
+    throw new Error("Configuração Google incompatível com este aplicativo");
   }
   if (!attempt.session) {
     return attempt.config.url+"/auth/v1/authorize?"+params;

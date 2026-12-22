@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const {app, BrowserWindow, dialog, ipcMain, protocol, session, nativeTheme}=require("electron");
+const {app, BrowserWindow, dialog, ipcMain, protocol, session, nativeTheme, shell}=require("electron");
 const {createHash}=require("node:crypto");
 const fs=require("node:fs/promises");
 const path=require("node:path");
 const {installStockfish,stockfishPath}=require("./stockfish-package.cjs");
 const {analyzePosition}=require("./stockfish-native.cjs");
+const {RELEASES,checkRelease}=require("./update-check.cjs");
 
 const scheme="lance-certo";
 const entry=scheme+"://app/index.html";
@@ -73,13 +74,45 @@ async function installProtocol() {
   });
 }
 
+function ownPage(event) {
+  const frame=event.senderFrame;
+  if (frame?.url!==entry||frame!==event.sender.mainFrame) throw new Error("Origem inválida.");
+}
+
+// Notice only: the player downloads and installs the new package from the releases page.
+function registerUpdates() {
+  let checking=false;
+  ipcMain.handle("updates:version",event=>{ownPage(event);return app.getVersion();});
+  ipcMain.handle("updates:check",async(event,language)=>{
+    ownPage(event);
+    if (checking) return {state:"busy"};
+    checking=true;
+    try {
+      const version=await checkRelease(app.getVersion());
+      if (!version) return {state:"current"};
+      const [message,detail,later,open]=language==="en"?[
+        "Version "+version+" is available","Your browser will open the releases page on GitHub. Nothing is downloaded or installed by this app.","Not now","Open page"
+      ]:language==="es"?[
+        "La versión "+version+" está disponible","El navegador abrirá la página de versiones en GitHub. Esta aplicación no descarga ni instala nada.","Ahora no","Abrir página"
+      ]:[
+        "A versão "+version+" está disponível","O navegador vai abrir a página de versões no GitHub. Este aplicativo não baixa nem instala nada.","Agora não","Abrir página"
+      ];
+      const {response}=await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender),{
+        type:"info",message,detail,buttons:[later,open],defaultId:1,cancelId:0
+      });
+      if (response===1) await shell.openExternal(RELEASES);
+      return {state:"available",version};
+    } catch (_) { return {state:"unavailable"}; }
+    finally { checking=false; }
+  });
+}
+
 function registerStockfish() {
   const engineDir=path.join(app.getPath("userData"),"engines");
   const supported=process.platform==="linux"&&process.arch==="x64";
   let operation;
   const register=(channel,handler)=>ipcMain.handle("stockfish:"+channel,(event,...args)=>{
-    const frame=event.senderFrame;
-    if (frame?.url!==entry||frame!==event.sender.mainFrame) throw new Error("Origem inválida.");
+    ownPage(event);
     return handler(event.sender,...args);
   });
   register("status",async()=>({supported,installed:supported&&
@@ -152,6 +185,7 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>reply(notices(contents,permission)));
     await installProtocol();
     registerStockfish();
+    registerUpdates();
     await openWindow();
     app.on("activate",()=>{
       if (!BrowserWindow.getAllWindows().length) openWindow().catch(startupFailure);

@@ -15,7 +15,7 @@ async function verifyAppearanceLayout(p,{url,width,height,theme,language,errors=
  assert.deepEqual(await p.locator(".settings-index [data-settings-target]").evaluateAll(nodes=>nodes.map(n=>n.dataset.settingsTarget)),sections);
  assert(index.count===sections.length&&index.equalHeight&&index.full&&index.overflow<=1,JSON.stringify(index));
  assert.equal(await area.locator("[data-appearance-open]").count(),3);
- assert.equal(await area.locator('select[data-pref]:not([data-pref="appearance"])').count(),0);
+ assert.equal(await area.locator('select[data-pref]:not([data-pref="appearance"],[data-pref="navStyle"])').count(),0);
  assert.equal(await area.locator(".appearance-gallery:visible").count(),0);
  await check();await axe(".appearance-card","initial");
  for(const key of ["palette","board","pieces"]){

@@ -11,7 +11,10 @@ const {Chess}=require(process.env.CHESS_JS_PATH||path.join(__dirname,"../online/
 const MOVE=/(?<![\w-])(O-O-O|O-O|[KQRBN][a-h1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?|[a-h][18]=[QRBN][+#]?)(?![\w-])/g;
 const SQUARE=/(?<![a-zA-Z0-9])[a-h][1-8](?![0-9])/g;
 // Authoring apparatus, proof bookkeeping and internal identifiers never reach the player.
-const INTERNAL=/testemunh|testigo|witness|neste universo|compromet|compromisso|rubrica|rubric|sintétic|sintétic|synthetic|hipotétic|hipotétic|hypothetic|pendente|pendiente|pending|avaliação independente|registr[eo] |lacuna|fixture|\bgate\b|\bautor(al|ia)\b|\bL[1-4]\b|\b[A-Z]{1,2}\d\d(\.|-)?[uv]?\d*\b|payload|history unknown|história unknown/i;
+const INTERNAL=/testemunh|testigo|witness|neste universo|compromet|compromisso|rubrica|rubric|sintétic|sintétic|synthetic|hipotétic|hipotétic|hypothetic|pendente|pendiente|pending|avaliação independente|registr[eo] |lacuna|fixture|\bgate\b|\bautor(al|ia)\b|\bL[1-4]\b|\b[A-Z]{1,2}\d\d(\.|-)?[uv]?\d*\b|payload|history unknown|história unknown|\bcorpus\b|dossi[eê]r?\b|dosier|\bWDL\b|\bFEN\b|isGameOver|\bEP\b|predicad|\bpredicate|ragchess|candidatos indicados|listed candidates|assessment|inédit|exposição (?:instrucional|conhecida)|known (?:instructional )?exposure|certific|certify|horizonte|\bhorizon\b|semilance|medias? jugadas? examin|contadores editoriais|editorial counters|contadores editoriales|\bteto ilustrativo\b/i;
+// "Peões pendentes" is the Portuguese name of hanging pawns, not an unfinished task.
+const playerText=text=>text.replace(/peões pendentes/gi,"peões");
+const ILLEGAL=/ilega(?:l|is|les)|illegal/i;
 // Two or more moves written in a row, which can be replayed on the board.
 const RUN=/(?:(?<![\w-])(?:O-O-O|O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?(?![\w-])(?: |(?=[.,;:)?!])|$)){2,}/g;
 const APPARATUS=/\bC[12]\b|[Aa]utoanális|[Ss]elf-analysis|[Aa]utoanálisis|[Pp]refix|[Pp]refij|\b[Uu]niversos?\b|\bUniverse\b|\buniverse\b|\b[Ff]olhas?\b|\b[Hh]ojas?\b|\bleaf\b|\b(?:the|these|both|two|all|their) leaves\b|\bleaves (?:differ|are)\b|\braiz\b|\braíz\b|\broot\b|\bcheque\b(?! de pago)/;
@@ -29,6 +32,9 @@ function flipped(fen) {
 }
 const tokens=(text,pattern)=>[...text.matchAll(pattern)].map(match=>match[0]).sort();
 
+const bare=san=>san.replace(/[+#]$/,"");
+const board=game=>game.fen().split(" ").slice(0,4).join(" ");
+
 /** Returns the reasons why a study cannot be shown; an empty list admits it. */
 function problems(item) {
   const found=[];
@@ -43,6 +49,33 @@ function problems(item) {
       if (!move(game,san)) {found.push("lance ilegal na linha: "+line.join(" "));break;}
       positions.push(game.fen());
     }
+  }
+  // Moves played before the diagram: each order must be legal and reach exactly this position.
+  for (const line of item.before||[]) {
+    const game=new Chess(), reached=[game.fen()];
+    let broken=false;
+    for (const san of line) {
+      if (!move(game,san)) {found.push("lance ilegal na ordem anterior: "+line.join(" "));broken=true;break;}
+      reached.push(game.fen());
+    }
+    if (broken) continue;
+    if (board(game)!==board(root)) {found.push("a ordem anterior não chega ao diagrama: "+line.join(" "));continue;}
+    positions.push(...reached);
+  }
+  // A move shown as impossible must really be impossible after the legal moves before it,
+  // and every language has to say so.
+  const impossible=new Set();
+  for (const line of item.illegal||[]) {
+    const game=load(item.fen), last=line[line.length-1];
+    if (!line.length||line.slice(0,-1).some(san=>{const done=move(game,san);if(done)positions.push(game.fen());return !done;}))
+      {found.push("sequência inválida antes do lance impossível: "+line.join(" "));continue;}
+    if (game.moves().some(san=>bare(san)===bare(last))||move(game,last)) {found.push("lance dito impossível é legal: "+line.join(" "));continue;}
+    impossible.add(bare(last));
+    LANGUAGES.forEach((language,index)=>{
+      const text=(item.question?.[index]||"")+" "+(item.reason?.[index]||"");
+      const cited=/^[a-h][1-8]$/.test(last)?tokens(text,SQUARE):tokens(text,MOVE);
+      if (!ILLEGAL.test(text)||!cited.some(san=>bare(san)===bare(last))) found.push("lance impossível sem aviso em "+language+": "+last);
+    });
   }
   for (const text of [...(item.question||[]).slice(0,1),...(item.reason||[]).slice(0,1)]) {
     for (const [run] of String(text).matchAll(RUN)) {
@@ -59,10 +92,12 @@ function problems(item) {
   const legal=new Set();
   for (const fen of positions) for (const game of [load(fen),flipped(fen)])
     if (game) for (const san of game.moves()) legal.add(san.replace(/[+#]$/,""));
+  for (const san of impossible) legal.add(san);
   for (const field of ["title","question","reason"]) {
     if (!Array.isArray(item[field])||item[field].length!==3||!item[field].every(text=>typeof text==="string"&&text.trim()))
       {found.push("faltam idiomas em "+field);continue;}
-    item[field].forEach((text,index)=>{
+    item[field].forEach((raw,index)=>{
+      const text=playerText(raw);
       if (INTERNAL.test(text)) found.push("linguagem interna em "+field+" "+LANGUAGES[index]+": "+text.match(INTERNAL)[0]);
       if (APPARATUS.test(text)) found.push("linguagem de autoria em "+field+" "+LANGUAGES[index]+": "+text.match(APPARATUS)[0]);
       if (field==="title") return;

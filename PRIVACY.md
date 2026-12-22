@@ -16,6 +16,8 @@ As salas privadas usam Auth do Supabase configurado pelo operador. Para você co
 
 Em builds Android com repositório configurado, o aplicativo pode verificar atualizações automaticamente ao abrir ou voltar ao primeiro plano. Você também pode iniciar a verificação manualmente. O GitHub recebe a requisição e os dados normais da conexão, como o endereço IP. Histórico de consultas e adiamentos fica no aparelho.
 
+No computador, o aplicativo consulta o GitHub apenas quando você toca em "Verificar atualizações".
+
 Na área online, o nome de usuário e o avatar são exibidos aos jogadores com quem você tem contato ou joga. Você escolhe se outras pessoas podem enviar solicitações pelo nome. A equipe de moderação pode acessar denúncias, seus motivos e partidas relacionadas. E-mails de login ficam no serviço de autenticação.
 
 A sincronização é opcional e acionada pelo usuário. O servidor guarda até 512 KiB em uma cópia privada da conta. Só as categorias selecionadas são enviadas. Histórico de partidas locais pode incluir nomes e anotações. Ratings online, tokens, sessões, APKs e arquivos de coleções ficam fora dessa cópia. A área Sincronização permite apagar a cópia da conta. Antes de receber dados, o app guarda uma cópia de recuperação das categorias afetadas neste aparelho.

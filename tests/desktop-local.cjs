@@ -35,6 +35,36 @@ const {installStockfish,stockfishPath}=require("../desktop/stockfish-package.cjs
       return [Boolean(bot&&chess.move(bot)),analysis?.source,Boolean(analysis?.best)];
     });
     assert.deepEqual(engines,[true,"Stockfish 19 Lite",true]);
+    // The update card asks GitHub only after a press, and only opens the fixed releases page.
+    await runtime.evaluate(({dialog,shell})=>{
+      const seen=globalThis.lanceSeen={requests:[],dialogs:[],opened:[]};
+      globalThis.fetch=async url=>{
+        seen.requests.push(url);
+        if (seen.offline) throw new Error("offline");
+        return new Response(JSON.stringify({tag_name:seen.tag,draft:false,prerelease:false,html_url:"https://elsewhere.invalid"}));
+      };
+      dialog.showMessageBox=async(_window,options)=>{seen.dialogs.push(options.message);return {response:seen.answer};};
+      shell.openExternal=async url=>{seen.opened.push(url);};
+    });
+    await page.evaluate(()=>{selectTab("config");draw();});
+    await page.locator('[data-settings-target="settingsAccount"]').click();
+    const card=page.locator("#desktopUpdates");
+    await card.waitFor();
+    const version=await runtime.evaluate(({app})=>app.getVersion());
+    await page.locator("#desktopVersion").filter({hasText:version}).waitFor();
+    assert.deepEqual(await runtime.evaluate(()=>lanceSeen.requests),[]);
+    for (const [state,expected] of [
+      [{tag:"v"+version},"Você já tem a versão mais recente."],
+      [{tag:"v99.0.0",answer:0},"Versão 99.0.0 disponível"],
+      [{tag:"v99.0.0",answer:1},"Versão 99.0.0 disponível"],
+      [{offline:true},"Não foi possível consultar a atualização."]
+    ]) {
+      await runtime.evaluate((_electron,next)=>Object.assign(lanceSeen,next),state);
+      await card.click();
+      await page.locator("#desktopUpdateStatus").filter({hasText:expected}).waitFor();
+    }
+    assert.deepEqual(await runtime.evaluate(()=>[lanceSeen.requests.length,lanceSeen.dialogs,lanceSeen.opened]),
+      [4,["A versão 99.0.0 está disponível","A versão 99.0.0 está disponível"],["https://github.com/CaioWill/LanceMate/releases/latest"]]);
     if (process.env.LANCE_STOCKFISH_ARCHIVE||process.env.LANCE_STOCKFISH_ONLINE==="1") {
       await page.locator('[data-t="aprender"]').click();
       await openLearnSection(page,"lab");

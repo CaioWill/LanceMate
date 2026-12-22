@@ -28,7 +28,20 @@ final class UpdateManifest {
     }
 
     static boolean validChannel(String channel) {
-        return "stable".equals(channel) || "beta".equals(channel);
+        return "stable".equals(channel);
+    }
+
+    /** Official releases use one tag shape only: v followed by three numbers. */
+    static boolean validTag(String tag) {
+        return tag != null && tag.length() <= 40
+                && tag.matches("v(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)");
+    }
+
+    String tag() { return "v"+name; }
+
+    static URL latestReleaseUrl(String repo) throws MalformedURLException {
+        if (!validRepository(repo)) throw new MalformedURLException("Origem da atualização inválida.");
+        return new URL("https://api.github.com/repos/"+repo+"/releases/latest");
     }
 
     private UpdateManifest(String[] fields, String payloadHash) {
@@ -36,9 +49,7 @@ final class UpdateManifest {
         if ((!v2 && (fields.length != 11 || !MAGIC.equals(fields[0]))) || !validRepository(fields[1])
                 || !validChannel(fields[2]) || !fields[3].matches(PACKAGE_PATTERN)
                 || !fields[4].matches("[1-9][0-9]{0,9}")
-                || !fields[5].matches(fields[2].equals("stable")
-                    ? "[0-9]+\\.[0-9]+(?:\\.[0-9]+)?" : "[0-9]+\\.[0-9]+(?:\\.[0-9]+)?-beta[0-9]+")
-                || fields[5].length() > 50 || !fields[6].matches(APK_PATTERN)
+                || !validTag("v"+fields[5]) || !fields[6].matches(APK_PATTERN)
                 || !fields[7].matches("[1-9][0-9]{0,8}") || !fields[8].matches("[a-f0-9]{64}")
                 || !fields[fields.length-1].isEmpty()) throw new IllegalArgumentException("Metadados inválidos.");
 
@@ -113,11 +124,11 @@ final class UpdateManifest {
 
     boolean active() { return "active".equals(state); }
 
-    static URL assetUrl(String repo, String channel, String asset) throws MalformedURLException {
-        if (!validRepository(repo) || !validChannel(channel) || !(FILE.equals(asset) || asset.matches(APK_PATTERN))) {
+    static URL assetUrl(String repo, String tag, String asset) throws MalformedURLException {
+        if (!validRepository(repo) || !validTag(tag) || !(FILE.equals(asset) || asset.matches(APK_PATTERN))) {
             throw new MalformedURLException("Origem da atualização inválida.");
         }
-        return new URL("https://github.com/"+repo+"/releases/download/lance-"+channel+"/"+asset);
+        return new URL("https://github.com/"+repo+"/releases/download/"+tag+"/"+asset);
     }
 
     static boolean allowedDownload(URL url) {

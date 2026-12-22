@@ -9,7 +9,7 @@ dados=(history-store-browser history-pagination-browser backup-browser restore-r
 aprender=(curriculum-browser calculation-browser notebook-browser tutor-browser diagnostic-browser training-application-browser collections-browser puzzle-alternatives position-studies-browser)
 online=(welcome-browser player-profile-browser achievements-browser rooms-browser rewards-browser google-account-browser password-recovery-browser email-code-browser simultaneous-browser social-browser contributions-browser sync-browser study-browser lan-browser broadcast-catalog-browser broadcast-spectator-browser broadcast-stream-browser)
 admin=(admin-browser mobile-admin-browser)
-visual=(account-return-browser achievement-layout-browser appearance-layout-browser layout-panels-browser arena-layout-browser arena-session-layout-browser arena-setup-layout-browser auth-layout-browser board-accessibility-browser capacity-layout-browser compact-shell-browser curriculum-layout-browser diagnostic-layout-browser endgames-layout-browser fen-editor-layout-browser global-list-geometry-browser global-navigation-browser history-layout-browser journey-browser library-geometry-browser lobby-layout-browser local-game-layout-browser network-game-layout-browser notebook-layout-browser openings-layout-browser physical-clock-layout-browser play-hub-layout-browser profile-layout-browser puzzle-layout-browser reading-layout-browser settings-layout-browser simul-layout-browser social-layout-browser tournament-layout-browser)
+visual=(account-return-browser achievement-layout-browser appearance-layout-browser layout-panels-browser arena-layout-browser arena-session-layout-browser arena-setup-layout-browser auth-layout-browser board-accessibility-browser capacity-layout-browser compact-shell-browser curriculum-layout-browser diagnostic-layout-browser endgames-layout-browser fen-editor-layout-browser global-list-geometry-browser global-navigation-browser history-layout-browser journey-browser library-geometry-browser lobby-layout-browser local-game-layout-browser nav-style-browser network-game-layout-browser notebook-layout-browser openings-layout-browser physical-clock-layout-browser play-hub-layout-browser profile-layout-browser puzzle-layout-browser reading-layout-browser settings-layout-browser simul-layout-browser social-layout-browser tournament-layout-browser)
 all=("${jogo[@]}" "${dados[@]}" "${aprender[@]}" "${online[@]}" "${admin[@]}" "${visual[@]}")
 # Fail on omitted/duplicate/missing browser suite, including future additions.
 inventory=$(printf '%s\n' "${all[@]}" | sort)
@@ -81,6 +81,7 @@ for test in "${tests[@]}"; do
     case "$test" in
       account-return-browser|reading-layout-browser) expected_axe=36;;
       board-accessibility-browser) expected_axe=2;;
+      nav-style-browser) expected_axe=22;;
       appearance-layout-browser) expected_axe=216;;
       history-layout-browser) expected_axe=180;;
       profile-layout-browser|settings-layout-browser) expected_axe=144;;

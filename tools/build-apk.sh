@@ -21,12 +21,14 @@ fi
 case "$distribution" in
   development) ;;
   private)
-    if [[ "$profile" != aprender || -n "$repository" ]]; then
-      echo 'Perfil privado exige Aprender e distribuição manual.' >&2; exit 2
+    if [[ "$profile" != aprender ]]; then
+      echo 'Perfil privado exige Aprender.' >&2; exit 2
     fi ;;
   *) echo 'Perfil de distribuição inválido.' >&2; exit 2 ;;
 esac
 profile_validator=tools/android-distribution-profile.py
+# Self-update stays off unless the repository is named explicitly; the validator checks it inside the APK.
+export LANCE_UPDATE_REPOSITORY="$repository"
 # The repository ships no server. Put your own in local/online.json (ignored by git) or set LANCE_ONLINE_CONFIG.
 baseline=${LANCE_ONLINE_CONFIG:-app/raw/online.json}
 [[ -v LANCE_ONLINE_CONFIG || ! -f local/online.json ]] || baseline=local/online.json
@@ -35,7 +37,7 @@ case "$profile" in
   aprender)
     expected_cert=95971c60af9288393dfaab957ab69c9e85b120990b254c80e051a7ca1be90fee
     version=$(python3 -c 'from xml.etree import ElementTree; print(ElementTree.parse("android/AndroidManifest.xml").getroot().attrib["{http://schemas.android.com/apk/res/android}versionName"])')
-    file="Lance_Certo_Aprender_${version}.apk"
+    file="LanceMate-v${version}.apk"
     ;;
   original)
     : "${LANCE_KEYSTORE:?Informe o caminho da chave original do aplicativo}"
@@ -52,7 +54,7 @@ trap 'rm -r -- "$temp"' EXIT
 delivery=release
 mkdir -p "$temp/classes" "$temp/dex" "$temp/assets" "$delivery"
 cp app/index.html "$temp/assets/index.html"
-cp -R app/core app/runtime app/raw "$temp/assets/"
+cp -R app/core app/runtime app/raw app/collections "$temp/assets/"
 cp "$baseline" "$temp/assets/raw/online.json"
 cp -R legal "$temp/assets/legal"
 python3 "$profile_validator" prepare "$distribution" "$profile" "$baseline" "$temp/assets/raw/online.json"

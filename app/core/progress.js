@@ -973,7 +973,7 @@ function statsContent() {
     statTable("Resultados por cor e ritmo",statsGroup(selected,({game,color})=>
       uiText(color==="w"?"Brancas":"Pretas")+" · "+(game.time?uiText(game.time):uiText("Ritmo não registrado"))))+
     statTable("Resultados por adversário",statsGroup(selected,({game,color})=>game.m==="bot"?
-      game.opponent||uiText(game.variant==="fixed"?"Bot fixo":"Bot adaptativo"):game.players?.[color==="w"?1:0]||uiText("Jogo local")))+
+      (game.variant==="fixed"?game.opponent||uiText("Bot fixo"):botOpponent(game)):game.players?.[color==="w"?1:0]||uiText("Jogo local")))+
     statTable("Resultados por nível do bot",statsBotLevels(selected),"Níveis nominais dos bots fixos, sem equivalência com rating humano. Partidas contra outros adversários não entram.")+
     statTable("Resultados por abertura",statsGroup(selected,({game,color})=>Array.isArray(game.eco)?
       game.eco.join(" · ")+" · "+uiText(color==="w"?"Brancas":"Pretas"):null));

@@ -4,11 +4,13 @@
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
 import zipfile
 
+REPOSITORY = "assets/update-repository"
 FIELDS = {"url", "publishableKey", "allowSignUp", "realtime"}
 
 def require(condition, reason):
@@ -81,8 +83,12 @@ def main():
         with zipfile.ZipFile(a.target) as z:
             require(z.namelist().count("assets/raw/online.json") == 1, "missing or duplicate APK config")
             require(z.getinfo("assets/raw/online.json").file_size <= 4096, "APK config too large")
-            if a.profile == "private":
-                require("assets/update-repository" not in z.namelist(), "private manual profile cannot include update repository")
+            # The APK may only consult the repository named for this build, and none when it was not named.
+            repository = os.environ.get("LANCE_UPDATE_REPOSITORY", "")
+            require(z.namelist().count(REPOSITORY) == (1 if repository else 0), "unexpected update repository")
+            if repository:
+                require(re.fullmatch(r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}", repository), "invalid update repository")
+                require(z.read(REPOSITORY) == (repository + "\n").encode(), "update repository mismatch")
             validate(z.read("assets/raw/online.json"), want)
     print("PASS distribution profile", a.profile, a.action, "canonical SHA256", digest(want))
 

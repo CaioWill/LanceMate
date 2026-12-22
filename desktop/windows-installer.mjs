@@ -9,8 +9,7 @@ const directory=import.meta.dirname;
 const release=path.resolve(directory,"../release/desktop");
 const payload=path.join(release,"Lance Certo-win32-x64");
 const {version}=JSON.parse(await readFile(path.join(directory,"package.json"),"utf8"));
-const releaseName=version.replace(/\.0-beta\.(\d+)$/,"-beta$1");
-const output=path.join(release,"Lance_Certo_Desktop_"+releaseName+"_Windows_x64_Setup.exe");
+const output=path.join(release,"LanceMate-v"+version+"-windows-x64-setup.exe");
 for (const file of ["lance-certo.exe","resources/app.asar","LICENSES.chromium.html"]) {
   if (!(await stat(path.join(payload,file))).isFile()) throw new Error("Arquivo esperado no pacote: "+file);
 }

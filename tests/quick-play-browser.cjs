@@ -23,7 +23,10 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     for (const [width,height] of [[320,640],[800,1200],[1180,780],[390,850]]) {
       await page.setViewportSize({width,height});
       const bounds=await nav.boundingBox();
-      assert(width>=1100?bounds.width===220:bounds.width===width&&bounds.y>height/2);
+      // Floating capsule: inside the screen, centred, with a gap on both sides and below.
+      const left=bounds.x, right=width-bounds.x-bounds.width;
+      assert(width>=1100?bounds.width===220:
+        left>=8&&Math.abs(left-right)<=1&&bounds.y>height/2&&height-bounds.y-bounds.height>=8);
       assert(await nav.evaluate(element=>element.scrollWidth===element.clientWidth));
       assert(await nav.locator("button[data-t]:visible").evaluateAll(buttons=>buttons.every(button=>{
         const rect=button.getBoundingClientRect();

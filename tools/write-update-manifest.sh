@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ $# != 4 ]]; then
-  echo 'Uso: bash tools/write-update-manifest.sh APK proprietário/repo stable|beta NOTAS.txt' >&2
+  echo 'Uso: bash tools/write-update-manifest.sh APK proprietário/repo stable NOTAS.txt' >&2
   exit 2
 fi
 apk=$(realpath "$1")
@@ -15,6 +15,7 @@ channel=$3
 : "${LANCE_UPDATE_COMMIT:?Informe SHA completo da build aprovada}"
 : "${LANCE_UPDATE_STATE:?Informe active ou suspended}"
 notes=$(realpath "$4")
+[[ "$channel" == stable ]] || { echo 'O único canal é stable.' >&2; exit 2; }
 cd "$(dirname "$0")/.."
 
 android=${LANCE_ANDROID_BUILD_TOOLS:-../android-build/android-15}

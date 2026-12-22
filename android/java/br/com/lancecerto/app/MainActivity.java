@@ -314,7 +314,7 @@ public final class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         // HTTP requests are intercepted, while CSP limits the document's WebSocket.
-        // Native relays handle online actions, broadcasts and collections.
+        // Native relays handle online actions and broadcasts.
         settings.setBlockNetworkLoads(false);
 
         view.addJavascriptInterface(new LocalFiles(), "LanceFiles");
@@ -363,15 +363,6 @@ public final class MainActivity extends Activity {
                 String path = uri.getEncodedPath();
                 if (path != null && path.startsWith("/assets/live/")) {
                     return readBroadcast(path.substring("/assets/live".length()));
-                }
-                if (path != null && path.startsWith("/assets/collections/")) {
-                    String name=path.substring("/assets/collections/".length());
-                    try {
-                        return new WebResourceResponse("application/json","UTF-8",200,"OK",NO_STORE,
-                                new ByteArrayInputStream(AndroidUpdates.readCollection(MainActivity.this,name)));
-                    } catch (IOException unavailable) {
-                        return emptyResponse(503,"Unavailable");
-                    }
                 }
                 return readAppAsset(path,APP_PATH.equals(path)?documentHeaders:ASSET_HEADERS);
             }
@@ -514,7 +505,7 @@ public final class MainActivity extends Activity {
     }
 
     private WebResourceResponse readAppAsset(String path,Map<String,String> headers) {
-        if (path == null || !path.matches("/assets/(index\\.html|(?:core|runtime|raw)/[A-Za-z0-9][A-Za-z0-9._-]*"
+        if (path == null || !path.matches("/assets/(index\\.html|(?:core|runtime|raw|collections)/[A-Za-z0-9][A-Za-z0-9._-]*"
                 + "|raw/achievement-art/[a-z]+\\.svg|raw/seasonal-brand/(?:christmas|halloween|newyear|chess|junina)-(?:light|dark)\\.svg|raw/recognition-rewards/(?:avatars/(?:cavalo|dama|torre)|frames/(?:aurora|bronze|folha))\\.svg)")) {
             return emptyResponse(404,"Not Found");
         }
@@ -548,7 +539,7 @@ public final class MainActivity extends Activity {
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(8000);
             connection.setReadTimeout(streaming ? 90000 : 12000);
-            connection.setRequestProperty("User-Agent","LanceCerto-Android/1.5");
+            connection.setRequestProperty("User-Agent","LanceMate-Android");
             int status = connection.getResponseCode();
             if (status != 200) return broadcastError(status == 429 ? 429 : 502);
             if (streaming) {

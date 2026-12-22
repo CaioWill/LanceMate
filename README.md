@@ -6,6 +6,10 @@
 
 ![Tela de jogo](website/assets/play-pt-BR-light-phone.webp)
 
+## Baixar
+
+A versão mais recente está em [Releases](https://github.com/CaioWill/LanceMate/releases/latest): APK para Android e `.deb` para Linux de 64 bits. As mudanças de cada versão estão em [CHANGELOG.md](CHANGELOG.md).
+
 ## O que há no app
 
 - **Aprender:** unidades interativas (oposição, regra do quadrado, Lucena, Philidor, cálculo de mate), estudos de posição, puzzles, aberturas, finais, biblioteca de partidas comentadas, caderno de estudos e plano de treino.

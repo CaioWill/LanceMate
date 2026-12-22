@@ -27,12 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(python3 -c 'from xml.etree import ElementTree; print(ElementTree.parse("android/AndroidManifest.xml").getroot().attrib["{http://schemas.android.com/apk/res/android}versionName"])')
-          awk -v heading="## $version" '
-            $0 == heading || index($0, heading " — ") == 1 { selected = 1; next }
-            selected && /^## / { exit }
-            selected && (NF || started) { print; started = 1 }
-            END { if (!started) exit 1 }
-          ' CHANGELOG.md > "$RUNNER_TEMP/lance-release-notes.txt"
+          bash tools/release-notes.sh "v$version" > "$RUNNER_TEMP/lance-release-notes.txt"
       - name: Compilar APK sem assinatura
         id: package
         env:
@@ -56,12 +51,6 @@ jobs:
         run: |
           python3 tools/build-collections.py
           git diff --exit-code -- app/raw/collections.js
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: lance-certo-colecoes
-          path: app/collections/*.json
-          if-no-files-found: error
-          retention-days: 7
   sign:
     needs: build
     runs-on: ubuntu-24.04
@@ -111,6 +100,9 @@ jobs:
           printf '%s' "$LC_SIGNING_STORE" | base64 --decode > "$signing_dir/aprender.p12"
           printf '%s\n' "$LC_SIGNING_PASSWORD" > "$signing_dir/password"
           unset LC_SIGNING_STORE LC_SIGNING_PASSWORD
+          LANCE_UPDATE_ISSUED=$(date +%s)
+          export LANCE_UPDATE_ISSUED LANCE_UPDATE_EXPIRES=$((LANCE_UPDATE_ISSUED + 7*86400)) LANCE_UPDATE_STATE=active
+          export LANCE_UPDATE_SEQUENCE="$LANCE_UPDATE_ISSUED" LANCE_UPDATE_COMMIT="$GITHUB_SHA"
           export LANCE_KEYSTORE="$signing_dir/aprender.p12" LANCE_KEY_PASSWORD_FILE="$signing_dir/password"
           bash tools/sign-release-apk.sh "$RUNNER_TEMP/lance-sign-input/Lance_Certo_unsigned.apk" \
             "$GITHUB_REPOSITORY" "$RUNNER_TEMP/lance-sign-input/lance-release-notes.txt" release
@@ -118,8 +110,8 @@ jobs:
         with:
           name: lance-certo-aprender-assinado
           path: |
-            release/Lance_Certo_Aprender_*.apk
-            release/SHA256SUMS.txt
+            release/LanceMate-v*.apk
+            release/LanceMate-v*.apk.sha256
             release/Lance_Certo_Atualizacao.lcu
           if-no-files-found: error
           retention-days: 7

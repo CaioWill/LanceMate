@@ -13,13 +13,14 @@ Os SVGs de `app/raw/achievement-art/`, as peças `app/raw/atelier-*.svg` e `app/
 | PGlite | 0.6.3, somente testes SQL | Apache-2.0, com PostgreSQL sob PostgreSQL License. [Fonte](https://github.com/electric-sql/pglite). |
 | Electron | 45.8.2, runtime desktop | MIT, com avisos de dependências no `LICENSES.chromium.html` do runtime. [Fonte e artefatos de origem](https://github.com/electron/electron/releases/tag/v45.8.2). |
 | Electron Packager | 20.3.1, somente empacotamento | BSD-2-Clause. [Fonte](https://github.com/electron/packager). As versões transitivas e respectivas licenças declaradas estão em `desktop/package-lock.json`. |
+| plist | 6.0.1, somente empacotamento | MIT. [Fonte](https://github.com/TooTallNate/plist.js). |
 | NSIS | 3.10, instalador Windows | Zlib, com CPL-1.0 e exceção de vinculação para o módulo LZMA. [Licenças do NSIS](https://nsis.sourceforge.io/License). |
 | ECO e puzzles | EPD e conjunto de exercícios do Lichess | CC0 1.0. [Aberturas](https://github.com/lichess-org/chess-openings) e [puzzles](https://database.lichess.org/#puzzles). |
 | Cburnett e Chessnut | Peças existentes | GPL-2.0 ou posterior e Apache-2.0, respectivamente. Avisos no HTML. [Origem](https://github.com/lichess-org/lila/blob/master/COPYING.md). |
 | Nunito | 3.602, subconjunto latino em WOFF2 a partir do TTF variável | OFL-1.1. [Revisão do Google Fonts](https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/nunito) e [aviso](legal/Nunito-OFL.txt). |
 | DejaVu Sans | 2.37, símbolos de xadrez U+265A–U+265F em WOFF2 | Avisos Bitstream Vera e Arev no [arquivo de licença](legal/DejaVu-LICENSE.txt). [Release oficial](https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37). |
 
-Os dois subconjuntos são gerados por `tools/build-fonts.py` com verificação SHA-256 dos TTFs. A receita está em [BUILD.md](BUILD.md). O histórico anterior à beta47 conserva dois blobs de fontes incorporadas. O SHA-256 do Nunito é `ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793` e o do DejaVu é `58940c21a6d3185eb02e6b321f4cda922b184a22cc964de1b40738f8e994d437`. A comparação identificou os mesmos contornos e métricas padrão nos caracteres mapeados do Nunito e uma diferença na representação de um contorno do glifo de cavalo no DejaVu. A receita antiga permanece desconhecida. A beta47 usa subconjuntos derivados diretamente dos arquivos oficiais.
+Os dois subconjuntos são gerados por `tools/build-fonts.py` com verificação SHA-256 dos TTFs. A receita está em [BUILD.md](BUILD.md). O SHA-256 do Nunito é `ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793` e o do DejaVu é `58940c21a6d3185eb02e6b321f4cda922b184a22cc964de1b40738f8e994d437`.
 
 Os avisos integrais dos motores e do runtime estão em `legal/`. Os componentes GPL e AGPL mantêm suas licenças. O código próprio segue AGPL-3.0-only. A fonte correspondente dos componentes GPL e AGPL está nos endereços indicados na tabela.
 

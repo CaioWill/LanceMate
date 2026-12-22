@@ -15,7 +15,7 @@ final class UpdatePolicyTest {
     static KeyPair key;
     static int passed;
     static String payload(long code,long seq,long issued,long expiry,String state) {
-        return String.join("\n",UpdateManifest.MAGIC_V2,REPO,"beta",PKG,Long.toString(code),"1.5-beta"+code,
+        return String.join("\n",UpdateManifest.MAGIC_V2,REPO,"stable",PKG,Long.toString(code),"1.0."+code,
                 "candidate.apk","32768",HASH,Base64.getEncoder().encodeToString("Synthetic".getBytes(StandardCharsets.UTF_8)),
                 Long.toString(seq),Long.toString(issued),Long.toString(expiry),COMMIT,state,"");
     }
@@ -25,7 +25,7 @@ final class UpdatePolicyTest {
         sig.initSign(signer.getPrivate());sig.update(bytes);
         return (Base64.getEncoder().encodeToString(bytes)+"\n"+Base64.getEncoder().encodeToString(sig.sign())+"\n").getBytes(StandardCharsets.US_ASCII);
     }
-    static UpdateManifest parse(String p) throws Exception {return UpdateManifest.verify(sign(p,key),key.getPublic(),REPO,"beta",PKG);}
+    static UpdateManifest parse(String p) throws Exception {return UpdateManifest.verify(sign(p,key),key.getPublic(),REPO,"stable",PKG);}
     static void allow(UpdateManifest m,long now,UpdateManifest prior,long revoked) throws Exception {
         m.enforce(now,prior==null?0:prior.versionCode,prior==null?0:prior.sequence,
             prior==null?"":prior.payloadHash,revoked,prior==null?"":prior.artifactIdentity(),prior==null?0:NOW);
@@ -41,10 +41,10 @@ final class UpdatePolicyTest {
         String active=payload(76,10,NOW-10,NOW+3600,"active");
         UpdateManifest a=parse(active);allow(a,NOW,null,0);check(a.active()&&a.versionCode==76&&a.commit.equals(COMMIT),"signed V2");
         allow(a,NOW,a,0);check(true,"same exact envelope idempotent");
-        reject(()->UpdateManifest.verify(sign(active,generator.generateKeyPair()),key.getPublic(),REPO,"beta",PKG),"wrong signature");
-        reject(()->UpdateManifest.verify(sign(active,key),key.getPublic(),REPO,"stable",PKG),"wrong channel");
-        reject(()->UpdateManifest.verify(sign(active,key),key.getPublic(),REPO,"beta","br.com.lancecerto.app"),"wrong package");
-        reject(()->UpdateManifest.verify(sign(active,key),key.getPublic(),"other/repo","beta",PKG),"wrong repo");
+        reject(()->UpdateManifest.verify(sign(active,generator.generateKeyPair()),key.getPublic(),REPO,"stable",PKG),"wrong signature");
+        reject(()->UpdateManifest.verify(sign(active,key),key.getPublic(),REPO,"beta",PKG),"wrong channel");
+        reject(()->UpdateManifest.verify(sign(active,key),key.getPublic(),REPO,"stable","br.com.lancecerto.app"),"wrong package");
+        reject(()->UpdateManifest.verify(sign(active,key),key.getPublic(),"other/repo","stable",PKG),"wrong repo");
         reject(()->allow(parse(payload(75,11,NOW-10,NOW+3600,"active")),NOW,a,0),"lower version");
         reject(()->allow(parse(payload(77,9,NOW-10,NOW+3600,"active")),NOW,a,0),"lower sequence replay");
         reject(()->allow(parse(active.replace("U3ludGhldGlj","T3RoZXI=")),NOW,a,0),"same sequence different payload");
@@ -60,12 +60,14 @@ final class UpdatePolicyTest {
         reject(()->allow(parse(payload(76,12,NOW-10,NOW+3600,"active")),NOW,suspended,76),"revoked code cannot reactivate");
         UpdateManifest repaired=parse(payload(77,12,NOW-10,NOW+3600,"active"));allow(repaired,NOW,suspended,76);
         check(repaired.active()&&!repaired.sameArtifact(a),"higher code recovery");
-        String legacy=String.join("\n",UpdateManifest.MAGIC,REPO,"beta",PKG,"76","1.5-beta76","candidate.apk","32768",HASH,"","");
+        String legacy=String.join("\n",UpdateManifest.MAGIC,REPO,"stable",PKG,"76","1.0.76","candidate.apk","32768",HASH,"","");
         reject(()->allow(parse(legacy),NOW,null,0),"V1 not authorized for new install");
-        check(a.matchesApk(PKG,76,"1.5-beta76",32768,HASH),"artifact match");
-        check(!a.matchesApk(PKG,76,"1.5-beta76",32768,HASH.replace('a','c')),"tampered hash rejected");
-        check(!a.matchesApk(PKG,76,"1.5-beta76",32767,HASH),"truncated archive rejected");
-        URL start=UpdateManifest.assetUrl(REPO,"beta",a.apk);
+        check(a.tag().equals("v1.0.76"),"release tag comes from the signed name");
+        check(!UpdateManifest.validChannel("beta")&&UpdateManifest.validChannel("stable"),"stable is the only channel");
+        check(a.matchesApk(PKG,76,"1.0.76",32768,HASH),"artifact match");
+        check(!a.matchesApk(PKG,76,"1.0.76",32768,HASH.replace('a','c')),"tampered hash rejected");
+        check(!a.matchesApk(PKG,76,"1.0.76",32767,HASH),"truncated archive rejected");
+        URL start=UpdateManifest.assetUrl(REPO,a.tag(),a.apk);
         check(UpdateManifest.allowedRedirect(start,new URL("https://release-assets.githubusercontent.com/file?temporary=1")),"approved HTTPS redirect");
         for(String url:new String[]{"http://release-assets.githubusercontent.com/file","https://evil.invalid/file","https://github.com/login","https://github.com:444/file","https://user@github.com/file","https://release-assets.githubusercontent.com/file#x"})
             check(!UpdateManifest.allowedRedirect(start,new URL(url)),"reject redirect "+url);

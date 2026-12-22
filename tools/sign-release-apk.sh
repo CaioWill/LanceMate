@@ -30,20 +30,18 @@ expected=95971c60af9288393dfaab957ab69c9e85b120990b254c80e051a7ca1be90fee
 package=$("$android/aapt" dump badging "$apk" | sed -n '1p')
 [[ "$package" == "package: name='br.com.lancecerto.aprender' "* ]]
 version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" <<< "$package")
-[[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-beta[0-9]+)?$ ]]
-channel=stable
-if [[ "$version" == *-beta* ]]; then channel=beta; fi
+[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
 
 stage=$(mktemp -d "$(dirname "$delivery")/lance-publish.XXXXXXXX")
 trap 'rm -r -- "$stage"' EXIT
-name="Lance_Certo_Aprender_${version}.apk"
+name="LanceMate-v${version}.apk"
 "$android/apksigner" sign --ks "$key" --ks-key-alias "$alias" --ks-pass "file:$password" \
   --v1-signing-enabled false --v4-signing-enabled false --out "$stage/$name" "$apk"
 verification=$("$android/apksigner" verify --print-certs "$stage/$name")
 [[ "$verification" == *"Signer #1 certificate SHA-256 digest: $expected"* &&
    "$verification" != *"Signer #2 certificate"* ]]
-bash "$(dirname "$0")/write-update-manifest.sh" "$stage/$name" "$repository" "$channel" "$notes" \
+bash "$(dirname "$0")/write-update-manifest.sh" "$stage/$name" "$repository" stable "$notes" \
   > "$stage/Lance_Certo_Atualizacao.lcu"
-(cd "$stage" && sha256sum "$name" > SHA256SUMS.txt)
+(cd "$stage" && sha256sum "$name" > "$name.sha256")
 mv -T "$stage" "$delivery"
 trap - EXIT

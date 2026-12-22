@@ -7,3 +7,7 @@ contextBridge.exposeInMainWorld("LanceDesktopEngine",{
   analyze:fen=>ipcRenderer.invoke("stockfish:analyze",fen),
   cancel:()=>ipcRenderer.invoke("stockfish:cancel")
 });
+contextBridge.exposeInMainWorld("LanceDesktopUpdates",{
+  version:()=>ipcRenderer.invoke("updates:version"),
+  check:language=>ipcRenderer.invoke("updates:check",language)
+});

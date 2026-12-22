@@ -426,6 +426,22 @@ function bindFileTools(panel) {
     $("#androidUpdates").onclick=()=>window.LanceFiles.openUpdates();
     window.LanceFiles.requestUpdateStatus?.();
   }
+  if (window.LanceDesktopUpdates) {
+    panel.insertAdjacentHTML("beforeend",'<section class="settings-card"><h2>'+uiText("Versão para computador")+'</h2><p class="local-data-description" id="desktopVersion"></p><button type="button" class="settings-action" id="desktopUpdates">'+uiText("Verificar atualizações")+'</button><p id="desktopUpdateStatus" class="local-data-status" role="status"></p></section>');
+    const button=$("#desktopUpdates"), status=$("#desktopUpdateStatus");
+    window.LanceDesktopUpdates.version().then(version=>{
+      const label=$("#desktopVersion");
+      if (label) label.textContent=uiText("Versão instalada {version}. A consulta ao GitHub só acontece quando você tocar no botão.",{version});
+    }).catch(()=>{});
+    button.onclick=async()=>{
+      button.disabled=true;status.textContent=uiText("Verificando no GitHub…");
+      const reply=await window.LanceDesktopUpdates.check(uiLanguage).catch(()=>({state:"unavailable"}));
+      button.disabled=false;
+      status.textContent=reply.state==="current"?uiText("Você já tem a versão mais recente."):
+        reply.state==="available"?uiText("Versão {version} disponível na página de versões do GitHub.",{version:reply.version}):
+        uiText("Não foi possível consultar a atualização. Tente novamente com conexão.");
+    };
+  }
   const input=$("#localImport"), backupStatus=$("#fileStatus"), pgnStatus=$("#pgnFileStatus");
   let format,busy=false;
   const controls=["#backupExport","#backupOpen","#pgnOpen"].map(id=>panel.querySelector(id));

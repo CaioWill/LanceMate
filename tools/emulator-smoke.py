@@ -23,7 +23,7 @@ client.connect(rsa_keys=[PythonRSASigner.FromRSAKeyPath(args.key)],auth_timeout_
 def shell(command,seconds=30):
     return client.shell(command,transport_timeout_s=seconds,read_timeout_s=seconds,timeout_s=seconds).strip()
 print(shell("getprop ro.build.version.sdk; getprop sys.boot_completed"),flush=True)
-for apk in (() if args.skip_install else (f"Lance_Certo_Aprender_{version}.apk","startup-check.apk")):
+for apk in (() if args.skip_install else (f"LanceMate-v{version}.apk","startup-check.apk")):
     remote="/data/local/tmp/"+apk
     client.push(str(root/"release"/apk),remote,transport_timeout_s=50,read_timeout_s=150)
     outcome=shell("pm install -r "+shlex.quote(remote),120)

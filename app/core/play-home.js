@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* playhead, playgrid, playrow and task follow play3 in the approved delivery. */
 const PLAY_HUB_ROWS=[
-  ["bot","target","Bot adaptativo","Maia · acompanha sua força local"],
+  ["bot","target","Maia","Bot adaptativo · acompanha sua força local"],
   ["fixed","board","Bots fixos","Maia · escolha o nível"],
   ["mirror","board","Bot de repertório","Experimental · escolhas do histórico"],
   ["online","globe","Online","Partida com outras pessoas"],
@@ -22,7 +22,7 @@ function renderPlayHub(hub,mode) {
     const selected=id===current;
     const attribute=id==="online"||id==="lan"?"data-network":"data-m";
     return '<button type="button" class="playrow'+(selected?' selected':'')+'" '+attribute+'="'+id+
-      '" aria-pressed="'+selected+'">'+learnIcon(icon)+'<span><strong>'+uiText(name)+'</strong><small>'+
+      '" aria-pressed="'+selected+'">'+learnIcon(icon)+'<span><strong>'+(id==="bot"?escapeHTML(modeTitle(id,true)):uiText(name))+'</strong><small>'+
       uiText(detail)+'</small></span>'+learnIcon(selected?"check":"chevron",true)+'</button>';
   });
   const tools=PLAY_HUB_TOOLS.map(([id,icon,name,detail])=>

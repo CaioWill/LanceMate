@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use strict";
-// Android serves only listed asset types; every file packaged from app/raw must be one of them.
+// Android serves only listed asset types; every file packaged from app/raw and app/collections must be one of them.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -18,7 +18,9 @@ const special=paths.filter(literal=>literal.startsWith("/assets/raw/")).map(patt
 const exact=literals("equals"), extensions=literals("endsWith");
 const walk=directory=>fs.readdirSync(directory,{withFileTypes:true}).flatMap(entry=>
   entry.isDirectory()?walk(path.join(directory,entry.name)):[path.join(directory,entry.name)]);
-const refused=walk(path.join(root,"app/raw")).map(file=>"/assets/"+path.relative(path.join(root,"app"),file)).filter(asset=>
+const packaged=["app/raw","app/collections"].flatMap(directory=>walk(path.join(root,directory)));
+assert.match(fs.readFileSync(path.join(root,"tools/build-apk.sh"),"utf8"),/cp -R app\/core app\/runtime app\/raw app\/collections /);
+const refused=packaged.map(file=>"/assets/"+path.relative(path.join(root,"app"),file)).filter(asset=>
   !allowed.test(asset)||!(extensions.some(extension=>asset.endsWith(extension))||exact.includes(asset)||special.some(rule=>rule.test(asset))));
 assert.deepEqual(refused,[]);
-console.log("Android: todos os arquivos de app/raw têm tipo e caminho aceitos.");
+console.log("Android: todos os arquivos de app/raw e app/collections têm tipo e caminho aceitos.");

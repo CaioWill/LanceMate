@@ -38,9 +38,13 @@ import java.util.function.IntConsumer;
 
 import javax.net.ssl.HttpsURLConnection;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 final class AndroidUpdates {
     private static final long DAY = 86400000L;
     private static final long RETRY_DELAY = 3600000L;
+    private static final int MAX_RELEASE_INFO = 256*1024;
     private final MainActivity activity;
     private final SharedPreferences prefs;
     private final String repository;
@@ -70,7 +74,7 @@ final class AndroidUpdates {
         } catch (IOException unavailable) { return null; }
     }
 
-    // No trusted beta authority is installed in this build. Preferences are not grants.
+    // Stable is the only channel. A saved preference never enables another one.
     private String selectedChannel() {
         String saved=prefs.getString("channel","stable");
         if (!UpdateChannelPolicy.allowed(saved)) {
@@ -86,7 +90,7 @@ final class AndroidUpdates {
     private boolean requireRelease(UpdateManifest release) {
         if (allowedRelease(release)) return true;
         discardReady();
-        show(text(R.string.update_beta_unavailable));
+        show(text(R.string.update_recheck_failed));
         return false;
     }
 
@@ -95,7 +99,7 @@ final class AndroidUpdates {
         if (repository==null) return text(R.string.update_channel_unconfigured);
         String state=prefs.getString("status-"+channel,"");
         String seen=prefs.getString("seen-"+channel,"");
-        String label="beta".equals(channel)?text(R.string.channel_beta):text(R.string.channel_stable);
+        String label=text(R.string.channel_stable);
         if ("available".equals(state)) {
             try { if (prefs.getLong("highest-"+channel,0)<=code(installed())) return label+" · "+text(R.string.update_last_current); }
             catch (PackageManager.NameNotFoundException ignored) { return label+" · "+text(R.string.version_unknown); }
@@ -150,7 +154,7 @@ final class AndroidUpdates {
     private void chooseChannel(String version) {
         selectedChannel();
         dialog = new AlertDialog.Builder(activity).setTitle(text(R.string.updates_title,version))
-                .setMessage(text(R.string.channel_stable)+"\n\n"+text(R.string.update_beta_unavailable))
+                .setMessage(text(R.string.update_source))
                 .setPositiveButton(text(R.string.check_updates),(box,which)->check("stable",false))
                 .setNeutralButton(text(R.string.history),(box,which)->history(version))
                 .setNegativeButton(text(R.string.close),null).show();
@@ -158,12 +162,11 @@ final class AndroidUpdates {
 
     private void history(String version) {
         StringBuilder history=new StringBuilder(text(R.string.version_installed,version));
-        for (String channel : new String[]{"stable","beta"}) {
-            long checked=prefs.getLong("checked-"+channel,0);
-            if (checked == 0) continue;
-            history.append("\n\n").append("stable".equals(channel)?text(R.string.channel_stable):text(R.string.channel_beta))
-                    .append(" · ").append(DateFormat.getDateTimeInstance(DateFormat.DEFAULT,DateFormat.DEFAULT,activity.nativeLocale()).format(new Date(checked)))
-                    .append('\n').append(text(R.string.verified_version,prefs.getString("seen-"+channel,"")));
+        long checked=prefs.getLong("checked-stable",0);
+        if (checked != 0) {
+            history.append("\n\n").append(text(R.string.channel_stable)).append(" · ")
+                    .append(DateFormat.getDateTimeInstance(DateFormat.DEFAULT,DateFormat.DEFAULT,activity.nativeLocale()).format(new Date(checked)))
+                    .append('\n').append(text(R.string.verified_version,prefs.getString("seen-stable","")));
         }
         String requested=prefs.getString("requested","");
         if (!requested.isEmpty()) history.append("\n\n").append(text(R.string.installer_last_version,requested));
@@ -191,11 +194,7 @@ final class AndroidUpdates {
     }
 
     private void check(String channel, boolean automatic) {
-        if (!UpdateChannelPolicy.allowed(channel)) {
-            selectedChannel();
-            if (!automatic) show(text(R.string.update_beta_unavailable));
-            return;
-        }
+        if (!UpdateChannelPolicy.allowed(channel)) return;
         final Transfer task;
         if (automatic) {
             task=new Transfer();
@@ -228,6 +227,11 @@ final class AndroidUpdates {
                     recordStatus(channel,"unavailable");
                     if (!automatic) showRetry(text(R.string.update_access_denied),channel);
                 });
+            } catch (ExpiredRelease expired) {
+                finish(task,()->{
+                    recordStatus(channel,"unavailable");
+                    if (!automatic) showRetry(text(R.string.update_expired),channel);
+                });
             } catch (MissingRelease missing) {
                 finish(task,()->{
                     recordStatus(channel,"unavailable");
@@ -252,11 +256,15 @@ final class AndroidUpdates {
         if (!UpdateChannelPolicy.allowed(channel)) throw new AccessDenied();
         PublicKey key=CertificateFactory.getInstance("X.509")
                 .generateCertificate(new ByteArrayInputStream(signer(current))).getPublicKey();
-        byte[] envelope=readRemote(UpdateManifest.assetUrl(repository,channel,UpdateManifest.FILE),task);
+        // GitHub only says which release is the latest. The signed manifest decides what may be installed.
+        String tag=latestTag(task);
+        byte[] envelope=readRemote(UpdateManifest.assetUrl(repository,tag,UpdateManifest.FILE),task);
         UpdateManifest m=UpdateManifest.verify(envelope,key,repository,channel,activity.getPackageName());
+        if (!m.tag().equals(tag)) throw new GeneralSecurityException("Manifesto de outra versão.");
         synchronized (this) {
             task.check();
             long now=System.currentTimeMillis()/1000;
+            if (m.expires>0 && m.expires<=now) throw new ExpiredRelease();
             m.enforce(now,prefs.getLong("highest-"+channel,0),prefs.getLong("serial-"+channel,0),
                     prefs.getString("payload-"+channel,""),prefs.getLong("revoked-"+channel,0),
                     prefs.getString("artifact-"+channel,""),prefs.getLong("policy-now-"+channel,0));
@@ -322,7 +330,7 @@ final class AndroidUpdates {
                 UpdateManifest authorized=revalidate(release,task);
                 draft=File.createTempFile("lance-download-",".apk",activity.getCacheDir());
                 MessageDigest digest=MessageDigest.getInstance("SHA-256");
-                URL url=UpdateManifest.assetUrl(repository,release.channel,release.apk);
+                URL url=UpdateManifest.assetUrl(repository,release.tag(),release.apk);
                 HttpsURLConnection connection=connect(url,task);
                 try (InputStream source=connection.getInputStream(); OutputStream output=Files.newOutputStream(draft.toPath())) {
                     long reported=connection.getContentLengthLong();
@@ -549,18 +557,40 @@ final class AndroidUpdates {
         return signers[0].toByteArray();
     }
 
-    static byte[] readCollection(Activity activity,String name) throws IOException {
-        String repository=readRepository(activity);
-        if (repository==null || !name.matches("[a-z0-9-]{3,65}-v[1-9][0-9]*\\.json")) {
-            throw new IOException("Origem de coleções não configurada.");
-        }
-        URL url=new URL("https://github.com/"+repository+"/releases/download/lance-colecoes/"+name);
-        Transfer task=new Transfer();
-        HttpsURLConnection connection=connect(url,task);
-        try (InputStream input=connection.getInputStream(); ByteArrayOutputStream output=new ByteArrayOutputStream()) {
-            copy(input,output,512*1024,false,task,null);
-            return output.toByteArray();
+    /** Asks the public GitHub API for the newest non-draft, non-prerelease tag. No account or token is used. */
+    private String latestTag(Transfer task) throws IOException {
+        URL url=UpdateManifest.latestReleaseUrl(repository);
+        task.check();
+        HttpsURLConnection connection=(HttpsURLConnection)url.openConnection();
+        task.connection=connection;
+        prepare(connection);
+        connection.setRequestProperty("Accept","application/vnd.github+json");
+        try {
+            task.check();
+            int status=connection.getResponseCode();
+            if (status==401 || status==403 || status==429) throw new AccessDenied();
+            if (status==404) throw new MissingRelease();
+            if (status!=200) throw new IOException("Consulta indisponível.");
+            ByteArrayOutputStream output=new ByteArrayOutputStream();
+            try (InputStream input=connection.getInputStream()) { copy(input,output,MAX_RELEASE_INFO,false,task,null); }
+            JSONObject release=new JSONObject(new String(output.toByteArray(),StandardCharsets.UTF_8));
+            String tag=release.optString("tag_name","");
+            if (release.optBoolean("draft",true) || release.optBoolean("prerelease",true) || !UpdateManifest.validTag(tag))
+                throw new MissingRelease();
+            return tag;
+        } catch (JSONException invalid) {
+            throw new IOException("Resposta inválida.",invalid);
         } finally { connection.disconnect(); }
+    }
+
+    private static void prepare(HttpsURLConnection connection) {
+        connection.setInstanceFollowRedirects(false);
+        connection.setUseCaches(false);
+        connection.setConnectTimeout(12000);
+        connection.setReadTimeout(15000);
+        connection.setRequestProperty("Accept-Encoding","identity");
+        // The default agent names the phone model; GitHub does not need it.
+        connection.setRequestProperty("User-Agent","LanceMate");
     }
 
     private static byte[] readRemote(URL url, Transfer task) throws IOException {
@@ -577,17 +607,13 @@ final class AndroidUpdates {
             if (!UpdateManifest.allowedDownload(url)) throw new IOException("Origem de download inválida.");
             HttpsURLConnection connection=(HttpsURLConnection)url.openConnection();
             task.connection=connection;
-            connection.setInstanceFollowRedirects(false);
-            connection.setUseCaches(false);
-            connection.setConnectTimeout(12000);
-            connection.setReadTimeout(15000);
-            connection.setRequestProperty("Accept-Encoding","identity");
+            prepare(connection);
             boolean keep=false;
             try {
                 task.check();
                 int status=connection.getResponseCode();
                 if (status==200) { keep=true; return connection; }
-                if (status==401 || status==403) throw new AccessDenied();
+                if (status==401 || status==403 || status==429) throw new AccessDenied();
                 if (status==404) throw new MissingRelease();
                 String location=connection.getHeaderField("Location");
                 if ((status!=301 && status!=302 && status!=303 && status!=307 && status!=308)
@@ -606,6 +632,7 @@ final class AndroidUpdates {
     }
 
     private static final class AccessDenied extends IOException { private static final long serialVersionUID=1L; }
+    private static final class ExpiredRelease extends GeneralSecurityException { private static final long serialVersionUID=1L; }
     private static final class SuspendedRelease extends GeneralSecurityException { private static final long serialVersionUID=1L; }
 
     private static final class MissingRelease extends IOException {

@@ -14,13 +14,33 @@ Para assinar, informe `LANCE_KEYSTORE`, `LANCE_KEY_PASSWORD_FILE`, `LANCE_KEY_AL
 
 Servidor online: `local/online.json` é usado quando existe; `LANCE_ONLINE_CONFIG=/caminho/arquivo.json` tem prioridade. O perfil `private` exige um servidor com cadastro público desligado.
 
-Atualizações pelo próprio app: defina `LANCE_UPDATE_REPOSITORY=proprietário/repositório` na compilação e publique, na mesma release, o APK e o manifesto gerado por `tools/write-update-manifest.sh`. O canal beta usa a tag `lance-beta` e o estável `lance-stable`.
+O APK assinado sai como `release/LanceMate-vX.Y.Z.apk`, com a versão de `android/AndroidManifest.xml`.
+
+### Atualização pelo próprio app
+
+1. Compile com `LANCE_UPDATE_REPOSITORY=proprietário/repositório`. Sem essa variável, o APK não procura atualizações.
+2. Descreva a versão em `CHANGELOG.md`, na seção `## vX.Y.Z`.
+3. Gere o manifesto assinado `Lance_Certo_Atualizacao.lcu` com `tools/write-update-manifest.sh`.
+4. Publique a release com a tag `vX.Y.Z`, o APK, o `.sha256` e o `.lcu`.
+
+O app consulta `releases/latest` no GitHub, então só enxerga a versão estável mais recente. Rascunhos, pré-lançamentos e tags fora do formato `vX.Y.Z` são recusados.
+
+O manifesto vale por sete dias, para que uma cópia antiga não esconda uma atualização. Para renovar o da versão publicada, sem recompilar o APK:
+
+```sh
+bash tools/renew-update.sh dist/LanceMate-v1.0.0.apk CaioWill/LanceMate --publicar
+```
+
+Com o manifesto vencido, o app continua funcionando e avisa que a consulta expirou.
 
 ## Computador (Linux e Windows)
 
 ```sh
 cd desktop && npm ci && npm run package -- linux    # ou win32
+cd .. && bash desktop/deb.sh                         # release/desktop/LanceMate-vX.Y.Z-linux-amd64.deb
 ```
+
+O instalador para Windows (`node desktop/windows-installer.mjs`) exige o `makensis` e o pacote `win32` já gerado. O `.deb` e o instalador não têm assinatura digital. O programa do computador apenas avisa sobre versões novas e abre a página da release.
 
 ## Site e versão web
 

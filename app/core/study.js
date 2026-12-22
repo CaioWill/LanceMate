@@ -572,7 +572,7 @@ function libraryScore(panel,game,index) {
     if (score.open&&active) list.scrollTop=Math.max(0,active.offsetTop-list.clientHeight/2);
   };
   score.ontoggle=()=>{
-    if (!score.isConnected) return;
+    if (!score.isConnected||!master) return; // toggle is asynchronous; the reader may be closed.
     master.scoreOpen=score.open;
     reveal();
   };

@@ -445,6 +445,10 @@ function renderBroadcastCatalog(panel) {
     panel.querySelectorAll("[data-live-round]").forEach(button=>button.onclick=()=>fetchBroadcastRound(rounds.find(item=>item.id===button.dataset.liveRound)));
   } else {
     const failed=Boolean(error)&&!events.length;
+    if(failed&&!loading) {
+      panel.replaceChildren();
+      appWindows.notice(panel,{title:"Transmissões indisponíveis agora",text:error,buttons:[{id:"liveReload",label:"Tentar de novo",main:true,act:()=>fetchBroadcastTourList()}]});
+    } else {
     panel.innerHTML=status+'<div class="action-grid live-catalog-actions">'+button("liveReload",failed?"Tentar novamente":"Buscar campeonatos",true)+'</div>'+
       '<div class="broadcast-events"'+(failed||loading&&!events.length?' hidden':'')+'>'+["Em andamento","Próximos","Encerrados"].map((kind,i)=>{
         const items=events.filter(item=>item.kind===kind);
@@ -456,6 +460,7 @@ function renderBroadcastCatalog(panel) {
     $("#liveReload").disabled=loading;
     $("#liveReload").onclick=fetchBroadcastTourList;
     panel.querySelectorAll("[data-live-tour]").forEach(button=>button.onclick=()=>openBroadcastTour(button.dataset.liveTour));
+    }
   }
   if(focus) {
     const replacement=focus.classList.contains("live-catalog-status")?panel.querySelector("#liveReload:not(:disabled)")||panel.querySelector(".live-catalog-status"):focus.id?document.getElementById(focus.id):

@@ -73,7 +73,7 @@ const types={".js":"application/javascript",".html":"text/html; charset=utf-8","
     assert.deepEqual((await measure()).board,before.board);
 
     // Settings: left side, another order, hidden moves. All survive a reload.
-    await openSettings(page);
+    await openSettings(page,"settingsPlay");
     await page.locator("#layoutSide").selectOption("left");
     await page.locator("#layoutWidth").selectOption("400");
     await page.locator('.layout-settings [data-group="moves"] [data-move="-1"]').click();
@@ -87,7 +87,7 @@ const types={".js":"application/javascript",".html":"text/html; charset=utf-8","
     after=await measure();sound(after,"left");
     assert.ok(after.panel[0]<after.board[0],"panel on the left");assert.ok(Math.abs(after.panel[1]-400)<=2);
     assert.equal(await page.evaluate(()=>document.querySelector("#rv").firstElementChild.id),"reviewMoves");
-    await openSettings(page);
+    await openSettings(page,"settingsPlay");
     await page.locator("#layoutMovesShown").uncheck();
     await load();await review();
     assert.equal(await page.locator("#reviewMoves").isVisible(),false);
@@ -101,7 +101,7 @@ const types={".js":"application/javascript",".html":"text/html; charset=utf-8","
     await page.waitForFunction(()=>document.body.dataset.layoutSide==="left");
 
     // "Restaurar padrões de jogo" also restores the panels.
-    await openSettings(page);
+    await openSettings(page,"settingsPlay");
     await page.locator("#gameDefaults").click();
     assert.equal(await page.evaluate(()=>localStorage.getItem("lcLayout")),null);
     assert.equal(await page.locator("#layoutSide").inputValue(),"right");

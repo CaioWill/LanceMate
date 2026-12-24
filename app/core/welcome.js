@@ -49,11 +49,11 @@ function dismissWelcome() {
   if (welcomeStage) setWelcomeStage("done");
 }
 
-function openWelcomeAccount(google) {
+function openWelcomeAccount(create) {
   if (!welcomeConfig) return;
   onlineRoom.config=welcomeConfig;
   selectTab("online",{account:true,fromWelcome:true});
-  if (google&&!onlineRoom.session) startGoogleAccount(false);
+  if (create) accountEntry.open();
   else $("#roomLogin [name=email]")?.focus();
   if (onlineRoom.session) finishWelcomeAuth();
 }
@@ -64,6 +64,7 @@ function returnToWelcome() {
 }
 
 function finishWelcomeAuth() {
+  if (accountEntry.arrived()) return true;
   if (!welcomeAuth||!onlineRoom.session||tab!=="online"||!onlineRoom.accountView) return false;
   setWelcomeStage("paths");
   if (welcomeCourse==="english") {LanceCourse.go("english");return true;}
@@ -96,14 +97,13 @@ function renderWelcome() {
   if (!visible) return;
   const focusedId=panel.contains(document.activeElement)?document.activeElement.id:"";
   const paths=welcomeStage==="paths", config=welcomeConfig;
-  const google=config?.googleOAuth&&location.protocol==="https:"&&isSecureContext&&
-    (window.LanceFiles?Boolean(window.LanceGoogle&&window.LanceOnline):typeof BroadcastChannel==="function");
+  const ways=newAccount.ways(config),create=ways.google||ways.email;
   panel.classList.toggle("welcome-paths-panel",paths);
   panel.innerHTML='<header class="welcome-heading"><div class="welcome-brand shell-brand">'+
     '<img src="./raw/lancemate-monogram.svg" width="38" height="38" alt="">'+
     '<span><strong>LanceMate</strong><small>'+uiText("Evolua a cada lance.")+'</small></span></div>'+
     '<h1 id="welcomeHeading" tabindex="-1">'+uiText(paths?"Como você quer começar?":"Boas-vindas ao LanceMate")+'</h1>'+
-    '<p>'+uiText(paths?"Escolha onde começar. Você pode explorar outras atividades quando quiser.":welcomeCourse==="english"?"Aprenda inglês com frases, cartões e um tutor que lembra dos seus erros. Você pode começar sem conta.":"Aprenda, pratique e jogue xadrez no seu ritmo. Você pode começar sem conta.")+'</p>'+'</header>'+
+    '<p>'+uiText(paths?"Escolha onde começar. Você pode explorar outras atividades quando quiser.":(welcomeCourse==="english"?"Aprenda inglês com frases, cartões e um tutor que lembra dos seus erros.":"Aprenda, pratique e jogue xadrez no seu ritmo.")+(create?"":" Você pode começar sem conta."))+'</p>'+'</header>'+
     (paths?'<div class="shell-tasks welcome-paths">'+[
       ["beginner","learn","Sou iniciante","Veja como cada peça anda e chegue à sua primeira partida."],
       ["basic","target","Sei o básico","Experimente o diagnóstico de regras, tática e finais."],
@@ -116,9 +116,10 @@ function renderWelcome() {
       LanceCourse.COURSES.map(course=>'<button type="button" id="welcomeCourse-'+course.id+'" data-welcome-course="'+course.id+'" aria-pressed="'+(welcomeCourse===course.id)+'"><span class="course-tile">'+course.tile+'</span><strong>'+uiText(course.name)+'</strong></button>').join("")+'</div>'+
       '<div class="welcome-actions" role="group" aria-label="'+uiText("Opções de acesso")+'">'+
       // Without an account service there is nothing to offer: the only door is the open one.
-      (google?'<button type="button" class="auth-alternative auth-google-button" id="welcomeGoogle">'+googleButtonLabel()+'</button>':"")+
-      (config?'<button type="button" class="auth-alternative" id="welcomeEmail">'+uiText(config.allowSignUp?"Entrar ou criar conta com e-mail":"Entrar com e-mail")+'</button>':"")+
-      '<button type="button" class="auth-primary" id="welcomeOffline">'+uiText(config?"Continuar offline sem conta":"Começar")+'</button>'+'</div>');
+      (config?'<div class="welcome-account">'+(create?'<button type="button" class="auth-primary" id="welcomeSignup">'+uiText("Criar conta")+'</button>':"")+
+        '<button type="button" class="auth-alternative" id="welcomeEmail">'+uiText("Entrar")+'</button></div>':"")+
+      '<button type="button" class="'+(create?"auth-alternative":"auth-primary")+'" id="welcomeOffline">'+uiText(config?"Começar sem conta":"Começar")+'</button>'+
+      (create?'<p>'+uiText("A conta serve para jogar pela internet e levar seu progresso para outro aparelho. Quase tudo funciona sem ela.")+'</p>':"")+'</div>');
   // The focused welcome screen hides appMain; mirror only the real history
   // warning here, not the retry control for queued writes.
   const historyNotice=document.createElement("div");
@@ -134,7 +135,7 @@ function renderWelcome() {
   for (const button of panel.querySelectorAll("[data-welcome-course]")) {
     button.onclick=()=>{welcomeCourse=button.dataset.welcomeCourse;renderWelcome();};
   }
-  if ($("#welcomeGoogle")) $("#welcomeGoogle").onclick=()=>openWelcomeAccount(true);
+  if ($("#welcomeSignup")) $("#welcomeSignup").onclick=()=>openWelcomeAccount(true);
   if ($("#welcomeEmail")) $("#welcomeEmail").onclick=()=>openWelcomeAccount(false);
   if ($("#welcomeOffline")) $("#welcomeOffline").onclick=()=>{
     setWelcomeStage("paths");

@@ -95,7 +95,7 @@
   border-top: 1px solid var(--shell-line);
   overflow: visible;
 }
-#appNav button[data-t], #appNav #navNotices {
+#appNav button[data-t], #appNav :is(#navNotices,#navShare,#navReports) {
   min-height: 56px;
   gap: 4px;
   border: 0;
@@ -110,8 +110,8 @@
   color: var(--shell-accent);
   font-weight: 750;
 }
-#appNav button[data-t]:is(:active,.pressing),#appNav #navNotices:active { background: var(--shell-selection); }
-@media (hover:hover) and (pointer:fine) { #appNav button[data-t]:hover,#appNav #navNotices:hover { background: var(--shell-selection); } }
+#appNav button[data-t]:is(:active,.pressing),#appNav :is(#navNotices,#navShare,#navReports):active { background: var(--shell-selection); }
+@media (hover:hover) and (pointer:fine) { #appNav button[data-t]:hover,#appNav :is(#navNotices,#navShare,#navReports):hover { background: var(--shell-selection); } }
 #appNav #appNavBrand, #appNav .desktop-destinations { display: none; }
 .shell-tasks .task { color: var(--shell-text); }
 .shell-tasks .task:active { background: var(--shell-selection); border-radius: 7px; }
@@ -145,7 +145,7 @@
   #appNav #appNavBrand { display: flex; flex-direction: row; flex: 0 0 auto; margin: 0 0 18px; padding-inline: 8px; }
   #appNav .desktop-destinations { display: grid; gap: 5px; }
   .desktop-destinations p { padding: 0 12px; font-size: 11px; letter-spacing: .1em; color: var(--shell-muted); text-transform: uppercase; }
-  #appNav button[data-t], #appNav #navNotices { width: 100%; min-height: 48px; flex: 0 0 auto; flex-direction: row; justify-content: start; gap: 10px; padding-inline: 12px; font-size: 14px; }
+  #appNav button[data-t], #appNav :is(#navNotices,#navShare,#navReports) { width: 100%; min-height: 48px; flex: 0 0 auto; flex-direction: row; justify-content: start; gap: 10px; padding-inline: 12px; font-size: 14px; }
   #appNav .mobile-destination { display: none!important; }
   body>main { grid-column: 2; grid-row: 2; min-height: 0; height: 100%; }
   main.workspace { --board-size: min(45vw,calc(100dvh - 210px),620px); }
@@ -242,7 +242,7 @@ body[data-entry="account"] .auth-shell { margin: 0; }
 #playSetup .play-config h2 { margin: 6px 0 18px; font-size: clamp(20px,2.4vw,29px); }
 #playSetup .play-config .primary { background: var(--accent); color: var(--onaccent); }
 .play-home .playrow small { font-weight: 400; }
-.play-home .task:active,.play-home .playrow:focus-visible { background: var(--raised); border-radius: 7px; }
+.play-home .task:active,.play-home .playrow:focus-visible:where([data-keys] *) { background: var(--raised); border-radius: 7px; }
 @media (hover:hover) and (pointer:fine) { .play-home .task:hover,.play-home .playrow:hover { background: var(--raised); border-radius: 7px; } }
 /* Intrinsic fit: preserve the compact horizontal shortcut when both
    elements fit, and let the complete elements wrap instead of squeezing text. */
@@ -1083,11 +1083,11 @@ body[data-focus-view="opening"] #msg .bb { width:100%; min-width:0; overflow-wra
    Keep the original text inset inside the button, not outside its hit area. */
 .opening-catalog #openingResults { border:1px solid var(--line); border-radius:7px; background:var(--panel); padding:0; }
 .opening-catalog #openingResults button.it { padding-inline:20px; }
-@media (hover:hover) and (pointer:fine) { .opening-catalog #openingResults button:last-child:not(:is(:hover,:focus-visible,:active,.selected,[aria-pressed="true"],[aria-selected="true"])) { border-bottom-color:transparent; } }
-@media not all and (hover:hover) and (pointer:fine) { .opening-catalog #openingResults button:last-child:not(:is(:focus-visible,:active,.selected,[aria-pressed="true"],[aria-selected="true"])) { border-bottom-color:transparent; } }
+@media (hover:hover) and (pointer:fine) { .opening-catalog #openingResults button:last-child:not(:is(:hover,:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"],[aria-selected="true"])) { border-bottom-color:transparent; } }
+@media not all and (hover:hover) and (pointer:fine) { .opening-catalog #openingResults button:last-child:not(:is(:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"],[aria-selected="true"])) { border-bottom-color:transparent; } }
 /* The progress track is a functional indicator, not a separate dark surface.
    Its outline remains visible at 0%; the accent fill is unchanged. */
-.opening-catalog #lib button.it:is(:focus-visible,:active) .bar { background:transparent; box-shadow:inset 0 0 0 1px var(--muted); }
+.opening-catalog #lib button.it:is(:focus-visible:where([data-keys] *),:active) .bar { background:transparent; box-shadow:inset 0 0 0 1px var(--muted); }
 @media (hover:hover) and (pointer:fine) { .opening-catalog #lib button.it:hover .bar { background:transparent; box-shadow:inset 0 0 0 1px var(--muted); } }
 /* B35.6.3 — independent text and metadata blocks; no implicit grid placement. */
 .opening-choice { position:relative; } /* contém o texto oculto das barras na área rolável */
@@ -1345,9 +1345,18 @@ body[data-focus-view="notebook"] #msg .bb { min-width:0; overflow-wrap:anywhere;
 #playSetup .setup-options button.on { background:var(--raised); color:var(--accent); border-color:var(--accent); }
 #playSetup .bot-tier { margin:12px 0; }
 #playSetup .bot-tier h3 { margin:0 0 8px; color:var(--muted); font-size:14px; }
-#playSetup .bot-levels button { background:transparent; border:1px solid var(--line); border-radius:6px; box-shadow:none; justify-content:space-between; }
-#playSetup .bot-levels button strong { color:var(--accent); }
-#playSetup .setup-back { display:block; width:100%; background:transparent; color:var(--muted); margin:12px 0 0; border:1px solid var(--line); border-radius:6px; }
+/* The bots of a level are one list, as in Settings, and not a pile of buttons. */
+#playSetup#playSetup .bot-levels { display:grid; grid-template-columns:minmax(0,1fr); gap:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+#playSetup#playSetup .bot-levels.action-grid button { display:flex; align-items:center; width:100%; min-height:50px; margin:0; padding:8px 14px; background:transparent; border:0; border-radius:0; box-shadow:none; justify-content:space-between; font-size:1rem; }
+#playSetup#playSetup .bot-levels.action-grid button + button { border-top:1px solid var(--line); }
+#playSetup#playSetup .bot-levels button:active { background:var(--raised); }
+#playSetup#playSetup .bot-levels button:focus-visible { outline-offset:-3px; }
+@media(hover:hover) and (pointer:fine) { #playSetup#playSetup .bot-levels button:hover { background:var(--raised); } }
+#playSetup#playSetup .bot-levels button strong { color:var(--accent); }
+#playSetup .setup-head { margin:0 0 4px; }
+#playSetup .play-config .setup-head > h2 { margin:0; font-size:1.3rem; }
+#playSetup .setup-head > .setup-back[hidden] { display:none; }
+#playSetup#playSetup#playSetup .play-config .setup-head ~ :is(.setup-context,[role=status]) { text-align:center; text-align-last:center; text-wrap:balance; }
 #playSetup #startConfigured { min-height:48px; border:1px solid var(--line); border-radius:6px; }
 #playSetup #startConfigured.on { background:var(--accent); color:var(--onaccent); }
 #playSetup #startConfigured:disabled { opacity:1; background:var(--raised); color:var(--muted); }
@@ -1866,13 +1875,12 @@ body[data-focus-view="game"] #appMain.local-game.workspace.concentration {
 #leaveDialog .leave-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; gap:8px; }
 #leaveDialog .leave-actions > button { width:100%; min-width:0; min-height:44px; height:auto; align-self:stretch; padding:10px; margin:0; white-space:normal; overflow-wrap:anywhere; }
 @media(max-width:340px) { #leaveDialog .leave-actions { grid-template-columns:minmax(0,1fr); } }
-#playConfigDialog { box-sizing:border-box; width:min(760px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); padding:0; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); overflow:auto; }
+#playConfigDialog { box-sizing:border-box; width:min(760px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); padding:0; border:1px solid var(--line); border-radius:18px; background:var(--panel); color:var(--text); overflow:auto; }
 #playConfigDialog::backdrop { background:#0009; }
 #playSetup.compact-play .playgrid { display:block; }
 #playSetup.compact-play .playgrid > div { display:block; }
 #playSetup.compact-play .playgrid > .play-config { display:none; }
 #playSetup.compact-play #playConfigDialog > .play-config { display:block; width:100%; max-width:none; padding:24px; border:0; margin:0; }
-#playSetup.compact-play #playConfigDialog .setup-back { min-height:44px; }
 #playSetup.compact-play .playextra { margin-top:24px; }
 @media(max-width:480px) { #playSetup.compact-play #playConfigDialog > .play-config { padding:16px; } }
 @media (max-width:1099px), (max-width:1366px) and (pointer:coarse) {
@@ -2018,15 +2026,13 @@ body[data-focus-view="game"] #appMain.local-game.workspace.concentration {
 @media (hover:hover) and (pointer:fine) { #liveArea .live-catalog-rows .task:hover {
   background:var(--raised); border-color:var(--line); border-radius:7px;
 } }
-@media(min-width:760px) {
- .playchoice { border-top:0; }
- #playSetup .playrow { border-top:1px solid transparent; border-bottom:1px solid var(--line); }
- #playSetup .playrow:first-child { border-top-color:var(--line); }
- @media (hover:hover) and (pointer:fine) { #playSetup .playrow:not(:is(:hover,:focus-visible,:active,.selected,[aria-pressed="true"])):has(+ .playrow:is(:hover,:focus-visible,:active,.selected,[aria-pressed="true"])) { border-bottom-color:transparent; } }
- @media not all and (hover:hover) and (pointer:fine) { #playSetup .playrow:not(:is(:focus-visible,:active,.selected,[aria-pressed="true"])):has(+ .playrow:is(:focus-visible,:active,.selected,[aria-pressed="true"])) { border-bottom-color:transparent; } }
- #playSetup .playrow:is(:focus-visible,:active,.selected,[aria-pressed="true"]) { background:var(--raised); border-top-color:var(--line); border-bottom-color:var(--line); border-radius:7px; }
- @media (hover:hover) and (pointer:fine) { #playSetup .playrow:hover { background:var(--raised); border-top-color:var(--line); border-bottom-color:var(--line); border-radius:7px; } }
-}
+.playchoice { border-top:0; }
+#playSetup .playrow { border-top:1px solid transparent; border-bottom:1px solid var(--line); }
+#playSetup .playrow:first-child { border-top-color:var(--line); }
+@media (hover:hover) and (pointer:fine) { #playSetup .playrow:not(:is(:hover,:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"])):has(+ .playrow:is(:hover,:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"])) { border-bottom-color:transparent; } }
+@media not all and (hover:hover) and (pointer:fine) { #playSetup .playrow:not(:is(:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"])):has(+ .playrow:is(:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"])) { border-bottom-color:transparent; } }
+#playSetup .playrow:is(:focus-visible:where([data-keys] *),:active,.selected,[aria-pressed="true"]) { background:var(--raised); border-top-color:var(--line); border-bottom-color:var(--line); border-radius:7px; }
+@media (hover:hover) and (pointer:fine) { #playSetup .playrow:hover { background:var(--raised); border-top-color:var(--line); border-bottom-color:var(--line); border-radius:7px; } }
 /* Compact physical clock: one status, one equal-size row of controls in portrait. */
 #physicalClockPlay .clockcontrol { container-type:inline-size; gap:8px; max-height:48dvh; }
 #physicalClockPlay .clockface time { font-size:clamp(28px,min(21vw,16dvh,64cqh),160px); }
@@ -2174,7 +2180,7 @@ body[data-workspace-menu="open"] #appNav button[data-t] span { text-align:start;
 #hl .history-open { display:flex; gap:12px; align-items:center; padding:10px 8px; border:1px solid transparent; border-radius:7px; min-width:0; text-align:start; }
 #hl .history-open .tasktext { flex:1; min-width:0; overflow-wrap:anywhere; }
 #hl .history-open .tasktext span { display:block; color:var(--muted); font-weight:400; line-height:1.4; }
-#hl .history-open:is(:focus-visible,:active) { border-color:var(--line); border-radius:7px; background:var(--raised); }
+#hl .history-open:is(:focus-visible:where([data-keys] *),:active) { border-color:var(--line); border-radius:7px; background:var(--raised); }
 @media (hover:hover) and (pointer:fine) { #hl .history-open:hover { border-color:var(--line); border-radius:7px; background:var(--raised); } }
 #hl .history-entry-head .st { width:44px; min-height:44px; border:1px solid var(--line); border-radius:7px; padding:0; color:var(--text); }
 #hl .history-color { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:center; }
@@ -2210,8 +2216,8 @@ body[data-workspace-menu="open"] #appNav button[data-t] span { text-align:start;
 /* Match the established catalog width instead of the narrow legacy main column. */
 #appMain.history-workspace { max-width:1100px; padding:24px 28px 60px; }
 #hl .history-overview .profile button,#hl #historyLoadStats { border:1px solid var(--line); border-radius:7px; padding:8px 12px; min-height:44px; }
-@media (hover:hover) and (pointer:fine) { #hl .history-open:not(:is(:hover,:focus-visible,:active)) { border-color:transparent; } }
-@media not all and (hover:hover) and (pointer:fine) { #hl .history-open:not(:is(:focus-visible,:active)) { border-color:transparent; } }
+@media (hover:hover) and (pointer:fine) { #hl .history-open:not(:is(:hover,:focus-visible:where([data-keys] *),:active)) { border-color:transparent; } }
+@media not all and (hover:hover) and (pointer:fine) { #hl .history-open:not(:is(:focus-visible:where([data-keys] *),:active)) { border-color:transparent; } }
 @media(max-width:759px) { #appMain.history-workspace { padding:20px 17px 60px; } }
 
 /* Revisão 27.1 — readable results at the actual available card width. */
@@ -2362,10 +2368,6 @@ body[data-workspace-menu="open"] #appNav button[data-t] span { text-align:start;
 #settings .own-look-open { margin-top:12px; }
 .own-look { box-sizing:border-box; width:min(calc(100vw - 24px),440px); max-height:calc(100dvh - 24px); overflow:auto; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); }
 .own-look::backdrop { background:#0009; }
-.own-look-head { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; margin-bottom:12px; }
-.own-look-head h2 { margin:0; font-size:1.1rem; text-align:center; overflow-wrap:anywhere; }
-.own-look-head button { width:44px; min-height:44px; padding:0; display:grid; place-items:center; background:transparent; color:var(--text); }
-.own-look-head svg { position:static; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
 .own-look-board { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); width:min(100%,264px); aspect-ratio:1; margin:0 auto 12px; overflow:hidden; border:1px solid var(--line); border-radius:6px; background:center/100% 100% no-repeat; }
 .own-look-board > span { display:grid; place-items:center; aspect-ratio:1; min-width:0; font-size:26px; line-height:1; }
 .own-look-board.with-image > span { background:none; }
@@ -2419,21 +2421,11 @@ details[data-phase-accuracy] p:not(:last-child) { text-align:start; }
 }
 
 /* Revisão 29.1: one visual picker per preference, not a select plus a gallery. */
-#settings .settings-index { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); grid-auto-rows:1fr; gap:8px; }
-#settings .settings-index button { width:100%; height:100%; min-width:0; min-height:44px; text-align:center; white-space:normal; overflow-wrap:normal; padding:9px 8px; }
-@media(max-width:849px) {
- #settings .settings-index:has([data-settings-target="settingsHelp"]) { grid-template-columns:repeat(auto-fit,minmax(min(100%,max(10.5rem,50% - 4px)),1fr)); }
- #settings .settings-index [data-settings-target="settingsHelp"]:last-child:nth-child(odd) { grid-column:1/-1; }
-}
 #settings .help-card h3 { margin:0; overflow-wrap:anywhere; }
 #settings .help-card p:not([role="status"]) { text-align:justify; text-align-last:start; hyphens:auto; }
 #settingsTechText { width:100%; min-height:9em; field-sizing:content; box-sizing:border-box; resize:vertical; font:inherit; background:var(--raised); color:var(--text); border:1px solid var(--line); border-radius:7px; padding:8px; margin-bottom:8px; }
 #settingsTechStatus:empty { display:none; }
 #settingsTechStatus { scroll-margin-block:8px 76px; }
-@media(min-width:850px) {
- #settings .settings-index { grid-template-columns:minmax(0,1fr); grid-auto-rows:1fr; }
- #settings .settings-index button { text-align:start; }
-}
 #settings .appearance-pickers { display:grid; gap:8px; min-width:0; }
 #settings .appearance-picker { display:grid; grid-template-columns:76px minmax(0,1fr) 16px; align-items:center; gap:10px; width:100%; min-width:0; min-height:72px; padding:10px; border:1px solid var(--line); border-radius:7px; color:var(--text); background:var(--panel); text-align:start; white-space:normal; }
 #settings .appearance-picker > :first-child { justify-self:center; }
@@ -2441,13 +2433,11 @@ details[data-phase-accuracy] p:not(:last-child) { text-align:start; }
 #settings .appearance-picker-copy > span { font-size:12px; color:var(--muted); }
 #settings .appearance-picker-copy strong { font-size:15px; font-weight:650; }
 #settings .appearance-picker-arrow { font-size:24px; color:var(--muted); text-align:center; }
-#settings .appearance-picker:focus-visible { background:var(--raised); }
+#settings .appearance-picker:focus-visible:where([data-keys] *) { background:var(--raised); }
 @media (hover:hover) and (pointer:fine) { #settings .appearance-picker:hover { background:var(--raised); } }
 #appearanceChoiceDialog { box-sizing:border-box; width:min(720px,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); container-type:inline-size; }
 #appearanceChoiceDialog::backdrop { background:#0009; }
-#appearanceChoiceDialog .appearance-dialog-head { display:grid; gap:12px; margin-bottom:12px; }
-#appearanceChoiceDialog #appearanceChoiceBack { width:100%; min-height:44px; padding:8px; border:1px solid var(--line); border-radius:7px; }
-#appearanceChoiceDialog h2 { margin:0; font-size:21px; text-align:center; }
+#appearanceChoiceDialog h2 { font-size:1.1rem; }
 #appearanceChoiceDialog .appearance-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @container (min-width:32rem) {
  #appearanceChoiceDialog .appearance-gallery { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -2482,10 +2472,10 @@ details[data-phase-accuracy] p:not(:last-child) { text-align:start; }
 #settings .settings-action-grid > :last-child:nth-child(odd) { grid-column:1/-1; }
 #settings .settings-action { display:flex; align-items:center; justify-content:center; width:100%; min-width:0; min-height:44px; padding:10px 12px; margin:0; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); text-align:center; white-space:normal; overflow-wrap:anywhere; }
 #settings .settings-action:enabled { cursor:pointer; }
-#settings .settings-action:enabled:is(:focus-visible,:active),#settings :is(#appearanceReset,.appearance-picker,.settings-index button):enabled:is(:focus-visible,:active) {
+#settings .settings-action:enabled:is(:focus-visible,:active),#settings :is(#appearanceReset,.appearance-picker):enabled:is(:focus-visible,:active) {
  background:var(--raised); border-color:var(--accent); color:var(--text);
 }
-@media (hover:hover) and (pointer:fine) { #settings .settings-action:enabled:hover,#settings :is(#appearanceReset,.appearance-picker,.settings-index button):enabled:hover {
+@media (hover:hover) and (pointer:fine) { #settings .settings-action:enabled:hover,#settings :is(#appearanceReset,.appearance-picker):enabled:hover {
  background:var(--raised); border-color:var(--accent); color:var(--text);
 } }
 #settings .settings-action:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -2527,7 +2517,7 @@ details[data-phase-accuracy] p:not(:last-child) { text-align:start; }
 .local-restore-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .local-restore-actions button { min-width:0; min-height:44px; border:1px solid var(--line); background:var(--bg); color:var(--text); border-radius:7px; padding:8px; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
 .local-restore-actions .local-restore-confirm { border-color:var(--danger); color:var(--danger); }
-.local-restore-actions button:is(:focus-visible,:active) { background:var(--raised); border-color:var(--accent); }
+.local-restore-actions button:is(:focus-visible:where([data-keys] *),:active) { background:var(--raised); border-color:var(--accent); }
 @media (hover:hover) and (pointer:fine) { .local-restore-actions button:hover { background:var(--raised); border-color:var(--accent); } }
 .local-restore-actions button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 @media(max-width:340px) { .local-restore-dialog { padding:14px; } .local-restore-actions { grid-template-columns:minmax(0,1fr); } }
@@ -2556,31 +2546,27 @@ details[data-phase-accuracy] p:not(:last-child) { text-align:start; }
 #welcomePanel .welcome-paths > button[data-welcome-path] svg { position:static; inset:auto; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
 #welcomePanel .welcome-path-copy { min-width:0; display:grid; gap:4px; line-height:1.45; }
 #welcomePanel .welcome-path-copy small { font-size:.85rem; font-weight:400; }
-#welcomePanel .welcome-paths > button:enabled:is(:focus-visible,:active) { background:var(--raised); border-color:var(--accent); }
+#welcomePanel .welcome-paths > button:enabled:is(:focus-visible:where([data-keys] *),:active) { background:var(--raised); border-color:var(--accent); }
 @media (hover:hover) and (pointer:fine) { #welcomePanel .welcome-paths > button:enabled:hover { background:var(--raised); border-color:var(--accent); } }
 #welcomePanel .welcome-paths > button:focus-visible { outline-offset:2px; }
 @media (orientation:landscape) and (max-height:550px) {
  #welcomePanel:not(.welcome-paths-panel) { width:min(100%,48rem); }
 }
 /* Form controls stay full-width; provider/recovery actions have distinct purposes. */
-.auth-shell,.auth-recovery { min-width:0; overflow-wrap:anywhere; }
-.auth-shell .auth-surface,.auth-recovery.auth-surface { border-radius:14px; padding:clamp(12px,4vw,24px); background:var(--panel); border:1px solid var(--line); box-shadow:none; }
-.auth-shell .auth-heading { min-width:0; gap:12px; }
-.auth-shell .auth-heading > div { min-width:0; }
-.auth-shell .auth-form,.auth-recovery .auth-form { gap:12px; }
-:is(.auth-shell,.auth-recovery) .auth-form :is(input,button) { min-width:0; width:100%; font:inherit; }
-:is(.auth-shell,.auth-recovery) .auth-form input { border:1px solid var(--line); color:var(--text); background:var(--bg); }
-:is(.auth-shell,.auth-recovery) button { border:1px solid var(--line); border-radius:7px; padding:10px 12px; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
-:is(.auth-shell,.auth-recovery) button:enabled:not(.auth-primary):is(:focus-visible,:active) { background:var(--raised); border-color:var(--accent); }
-@media (hover:hover) and (pointer:fine) { :is(.auth-shell,.auth-recovery) button:enabled:not(.auth-primary):hover { background:var(--raised); border-color:var(--accent); } }
-:is(.auth-shell,.auth-recovery) button.auth-primary { color:var(--onaccent); background:var(--accent); border-color:var(--accent); font-weight:750; }
-:is(.auth-shell,.auth-recovery) :is(button,input):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-:is(.auth-shell,.auth-recovery) button:disabled { cursor:default; opacity:.65; }
-.auth-shell #roomBack,.auth-recovery [data-social-close] { width:100%; background:var(--bg); color:var(--text); }
-.auth-recovery { box-sizing:border-box; margin:auto; width:min(28rem,calc(100vw - 24px)); max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); }
-.auth-recovery::backdrop { background:#0009; }
-.auth-recovery .social-status:not(:empty),.auth-shell #roomStatus:not(:empty) { padding:10px; border:1px solid var(--line); border-radius:7px; color:var(--text); overflow-wrap:anywhere; }
-.auth-recovery .social-status:empty { display:none; }
+.auth-shell { min-width:0; overflow-wrap:anywhere; }
+.auth-shell .auth-surface { border-radius:14px; padding:clamp(12px,4vw,24px); background:var(--panel); border:1px solid var(--line); box-shadow:none; }
+.auth-shell .auth-form { gap:12px; }
+.auth-shell .auth-form :is(input,button) { min-width:0; width:100%; font:inherit; }
+.auth-shell .auth-form input { border:1px solid var(--line); color:var(--text); background:var(--bg); }
+.auth-shell button { border:1px solid var(--line); border-radius:7px; padding:10px 12px; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+.auth-shell button:enabled:not(.auth-primary):is(:focus-visible:where([data-keys] *),:active) { background:var(--raised); border-color:var(--accent); }
+@media (hover:hover) and (pointer:fine) { .auth-shell button:enabled:not(.auth-primary):hover { background:var(--raised); border-color:var(--accent); } }
+.auth-shell button.auth-primary { color:var(--onaccent); background:var(--accent); border-color:var(--accent); font-weight:750; }
+.auth-shell :is(button,input):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.auth-shell button:disabled { cursor:default; opacity:.65; }
+.auth-shell #roomBack { width:100%; background:var(--bg); color:var(--text); }
+.auth-recovery::backdrop,.account-privacy-dialog::backdrop { background:#0009; }
+.auth-shell #roomStatus:not(:empty) { padding:10px; border:1px solid var(--line); border-radius:7px; color:var(--text); overflow-wrap:anywhere; }
 
 body[data-entry="account"] #appMain { align-content:safe center; }
 body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,28rem); }
@@ -2597,26 +2583,26 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 :is(#welcomeHistoryStatus,#historyWriteStatus) .history-warning-heading svg { position:static;inset:auto;display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
 :is(#welcomeHistoryStatus,#historyWriteStatus) p { margin:8px 0 0; color:var(--text); text-align:justify; text-align-last:left; hyphens:auto; }
 
-#welcomePanel .welcome-actions .auth-google-button,.auth-shell .auth-form .auth-google-button { display:grid; grid-template-columns:20px minmax(0,1fr) 20px; align-items:center; column-gap:10px; background:#fff; color:#1f1f1f; border:1px solid #747775; font-family:Roboto,system-ui,sans-serif; font-size:14px; font-weight:500; padding:10px 12px; }
+.auth-shell .entry-body .auth-google-button { display:grid; grid-template-columns:20px minmax(0,1fr) 20px; align-items:center; column-gap:10px; background:#fff; color:#1f1f1f; border:1px solid #747775; font-family:Roboto,system-ui,sans-serif; font-size:14px; font-weight:500; padding:10px 12px; }
 .auth-google-button img { display:block; width:20px; height:20px; object-fit:contain; }
 .auth-google-button span { text-align:center; min-width:0; }
-#welcomePanel .welcome-actions .auth-google-button:enabled:active,.auth-shell .auth-form .auth-google-button:enabled:is(:active,:focus-visible) { background:#f2f2f2; color:#1f1f1f; border-color:#747775; }
-@media (hover:hover) and (pointer:fine) { #welcomePanel .welcome-actions .auth-google-button:enabled:hover,.auth-shell .auth-form .auth-google-button:enabled:hover { background:#f2f2f2; color:#1f1f1f; border-color:#747775; } }
+.auth-shell .entry-body .auth-google-button:enabled:is(:active,:focus-visible:where([data-keys] *)) { background:#f2f2f2; color:#1f1f1f; border-color:#747775; }
+@media (hover:hover) and (pointer:fine) { .auth-shell .entry-body .auth-google-button:enabled:hover { background:#f2f2f2; color:#1f1f1f; border-color:#747775; } }
 
 /* 31.3.1 — password visibility inside the input, with an independent touch target. */
 .auth-password-field { display:grid; min-width:0; gap:.22rem; }
 .auth-password-field label { min-width:0; }
 .auth-password-control { position:relative; min-width:0; }
-:is(.auth-shell,.auth-recovery) .auth-form .auth-password-control input { display:block; padding-inline-end:52px; }
-:is(.auth-shell,.auth-recovery) .auth-form .auth-password-toggle {
+.auth-shell :is(.auth-form,.entry-body) .auth-password-control input { display:block; padding-inline-end:52px; }
+.auth-shell :is(.auth-form,.entry-body) .auth-password-toggle {
  position:absolute; inset-block:0; inset-inline-end:0; width:44px; min-width:44px; min-height:44px;
  display:grid; place-items:center; padding:0; border:0; border-radius:7px;
  background:transparent; color:var(--muted); box-shadow:none;
 }
 .auth-password-toggle svg { position:static; inset:auto; display:block; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
-:is(.auth-shell,.auth-recovery) .auth-form .auth-password-toggle:enabled:is(:focus-visible,:active) { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0; }
-@media (hover:hover) and (pointer:fine) { :is(.auth-shell,.auth-recovery) .auth-form .auth-password-toggle:enabled:hover { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0; } }
-:is(.auth-shell,.auth-recovery) .auth-form .auth-password-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+.auth-shell :is(.auth-form,.entry-body) .auth-password-toggle:enabled:is(:focus-visible:where([data-keys] *),:active) { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0; }
+@media (hover:hover) and (pointer:fine) { .auth-shell :is(.auth-form,.entry-body) .auth-password-toggle:enabled:hover { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0; } }
+.auth-shell :is(.auth-form,.entry-body) .auth-password-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
 .auth-hint { margin:0; color:var(--muted); line-height:1.45; overflow-wrap:anywhere; }
 
 
@@ -2701,7 +2687,12 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 @media(min-width:700px) { #communityPage .community-main { justify-self:center; width:auto; min-width:min(100%,320px); } }
 .social-b32 .social-status:not(:empty) { margin:12px 0; padding:10px; border:1px solid var(--line); border-radius:8px; color:var(--text); overflow-wrap:anywhere; text-align:start; }
 .social-b32 .social-status:empty { margin:0; }
-.social-b32 > form[method=dialog] { margin:10px 0 0; }
+.social-b32 .social-status[data-wrong] { border-color:var(--danger); }
+/* What happened, and then the way out. */
+.social-b32:has(.social-again) .social-status { order:1; }
+.social-b32:has(.social-again) .social-content { order:2; }
+.social-b32 button.social-again { width:100%; min-height:48px; border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:750; }
+@media (hover:hover) and (pointer:fine) { .social-b32 button.social-again:enabled:hover { background:color-mix(in srgb,var(--accent),var(--bg) 8%); color:var(--onaccent); } }
 @media (max-width:1099px) { .social-b32 .social-content { scrollbar-width:none; } }
 .social-b32 .social-section { container-type:inline-size; }
 @container (width < 17rem) {
@@ -2713,7 +2704,7 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 
 /* 32.1 — account dialogs adopt B32 geometry; do not change auth or the
    embedded ratings list on the previously approved personal profile. */
-.social-dialog.social-b32:is(.account-ratings-dialog,.account-sync-dialog,.account-privacy-dialog) {
+.social-dialog.social-b32:is(.account-ratings-dialog,.account-sync-dialog) {
  width:min(calc(100vw - 32px),32rem);
 }
 .account-ratings-dialog .social-content > dl {
@@ -2733,32 +2724,10 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 .account-sync-dialog .sync-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .account-sync-dialog .sync-actions .sync-wide { grid-column:1/-1; }
 .account-sync-dialog .social-status:not(:empty),.account-ratings-dialog .social-status:not(:empty) { margin:4px 4px 0; background:var(--panel); }
-.social-b32:is(.account-ratings-dialog,.account-sync-dialog,.account-privacy-dialog) > form[method=dialog] { margin-inline:4px; }
 .account-sync-dialog .social-content:empty,.account-ratings-dialog .social-content:empty { padding:0; }
-.account-privacy-dialog .account-privacy-note { display:grid; gap:8px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-.account-privacy-dialog .account-privacy-note p { margin:0; text-align:start; line-height:1.5; }
-.account-privacy-dialog .account-delete { display:grid; gap:12px; }
-.account-privacy-dialog .account-delete .auth-password-control input {
- box-sizing:border-box; display:block; width:100%; min-height:44px; padding:8px 52px 8px 10px;
- border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text);
-}
-.account-privacy-dialog .account-delete button.auth-password-toggle {
- position:absolute; inset-block:0; inset-inline-end:0; width:44px; min-width:44px; min-height:44px;
- display:grid; place-items:center; padding:0; border:0; background:transparent; color:var(--mute); box-shadow:none;
-}
-.account-privacy-dialog .account-delete button.auth-password-toggle:is(:focus-visible,:active) {
- background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0;
-}
-@media (hover:hover) and (pointer:fine) { .account-privacy-dialog .account-delete button.auth-password-toggle:hover {
- background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0;
-} }
-.account-privacy-dialog .account-delete button.auth-password-toggle:focus-visible { outline-offset:-3px; }
-.account-privacy-dialog .account-google-note { margin:0; padding-top:12px; border-top:1px solid var(--line); text-align:start; line-height:1.5; }
-.account-privacy-dialog .account-google-delete { display:flex; align-items:center; justify-content:center; gap:10px; }
-.account-privacy-dialog .account-google-delete img { flex:none; }
-.social-b32 button.account-danger { border-color:var(--danger); color:var(--danger); font-weight:750; }
-.social-b32 button.account-danger:active { background:color-mix(in srgb,var(--bg),var(--danger) 10%); }
-@media (hover:hover) and (pointer:fine) { .social-b32 button.account-danger:hover { background:color-mix(in srgb,var(--bg),var(--danger) 10%); } }
+button.account-danger { border-color:var(--danger); color:var(--danger); font-weight:750; }
+button.account-danger:active { background:color-mix(in srgb,var(--bg),var(--danger) 10%); }
+@media (hover:hover) and (pointer:fine) { button.account-danger:hover { background:color-mix(in srgb,var(--bg),var(--danger) 10%); } }
 @media (max-width:360px) {
  .account-sync-dialog .sync-actions { grid-template-columns:minmax(0,1fr); }
 }
@@ -2766,16 +2735,6 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 .account-ratings-dialog .social-content:focus-visible { outline:2px solid var(--pri); outline-offset:-2px; border-radius:10px; }
 
 /* 32.2 — account hub: a single return action before all account content. */
-.account-hub .account-hub-back { display:grid; margin:0 0 12px; }
-.account-hub .account-hub-back #roomBack { display:grid; grid-template-columns:22px minmax(0,1fr) 22px;
- align-items:center; gap:8px; box-sizing:border-box; width:100%; min-height:44px; margin:0;
- padding:8px 12px; border:1px solid var(--line); border-radius:9px; background:var(--panel);
- color:var(--text); font-weight:700; text-align:center; }
-.account-hub .account-hub-back #roomBack svg { position:static; inset:auto; grid-column:1; grid-row:1; width:20px; height:20px; justify-self:center; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
-.account-hub .account-hub-back #roomBack span { grid-column:2; grid-row:1; text-align:center; }
-.account-hub .account-hub-back #roomBack:active { background:color-mix(in srgb,var(--panel),var(--pri) 12%); }
-@media (hover:hover) and (pointer:fine) { .account-hub .account-hub-back #roomBack:hover { background:color-mix(in srgb,var(--panel),var(--pri) 12%); } }
-.account-hub .account-hub-back #roomBack:focus-visible { outline:2px solid var(--pri); outline-offset:2px; }
 
 
 /* B35.2 — seasonal layer uses the existing Appearance card. */
@@ -2858,7 +2817,7 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
  body:not([data-entry="welcome"],[data-entry="account"]):not([data-focus-view]) #appMain:has(> #settings:not([hidden])) {
    --page-gutter:28px; padding-inline:28px max(28px,calc(100% - 1320px + 28px));
  }
- #settings .settings-layout { grid-template-columns:minmax(160px,200px) minmax(0,1fr); gap:20px; }
+ #settings .settings-layout { gap:20px; }
 }
 /* CG-CONFIG-01: title alignment follows the existing two-column breakpoint;
    the desktop-only width/padding rules above remain unchanged. */
@@ -2866,9 +2825,6 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
  #appMain:has(> #settings:not([hidden])) > #ttl { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
  #settings .settings-sidebar { position:sticky; top:0; min-width:0; }
  #settings .settings-index-title { display:block; margin:0 0 8px; padding:0 8px; font-size:1.15rem; line-height:1.4; font-weight:750; overflow-wrap:anywhere; }
- #settings .settings-index { position:static; }
- #settings .settings-group:first-child > h2 { margin-top:0; line-height:1.4; }
- #appMain:has(> #settings:not([hidden])):has(> #ttl:focus-visible) .settings-index-title { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
 }
 #appMain :is(.journey-home .task,.study-catalog .task,#analysisHub .task,#morePage .task,.playextra .task) { min-height:76px; }
 #appMain.study-catalog .explorelist:has(#openStudio) { max-width:none; }
@@ -2908,22 +2864,6 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 
 /* I03.1 — informational notice. B32.2 return geometry, 27.2 reading
    typography, 29.4 one separator between independent header and body. */
-/* The same approved B32.2 button composition for top returns in this notice
-   and clock configuration only; session controls and other dialogs unchanged. */
-#physicalClock:not(.clock-session) #physicalClockClose.dialog-top-back {
- display:grid; grid-template-columns:22px minmax(0,1fr) 22px; align-items:center;
- gap:8px; box-sizing:border-box; width:100%; min-height:44px; margin:0;
- padding:8px 12px; border:1px solid var(--muted); border-radius:9px; background:var(--panel);
- color:var(--text); font-weight:700; text-align:center; cursor:pointer;
-}
-#physicalClockHeader .dialog-top-back svg { position:static; inset:auto; grid-column:1; grid-row:1; width:20px; height:20px; justify-self:center; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
-.dialog-top-back span { grid-column:2; grid-row:1; text-align:center; min-width:0; }
-#physicalClock:not(.clock-session) #physicalClockClose.dialog-top-back { background:var(--bg); }
-#physicalClock:not(.clock-session) #physicalClockClose.dialog-top-back:active { background:color-mix(in srgb,var(--panel),var(--pri) 12%); }
-@media (hover:hover) and (pointer:fine) { #physicalClock:not(.clock-session) #physicalClockClose.dialog-top-back:hover { background:color-mix(in srgb,var(--panel),var(--pri) 12%); } }
-#physicalClock:not(.clock-session) #physicalClockClose.dialog-top-back:focus-visible { outline:2px solid var(--pri); outline-offset:2px; }
-#physicalClock:not(.clock-session) #physicalClockHeader { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
-#physicalClock:not(.clock-session) #physicalClockClose { grid-row:1; }
 #physicalClock:not(.clock-session) #physicalClockSetup .clock-instruction { text-align:justify; text-align-last:start; hyphens:auto; }
 /* Extremely short viewports: let the whole composition scroll rather than
    collapse the reading area to zero. The first control remains at the top. */
@@ -3050,9 +2990,6 @@ body #appMain.arena-workspace .arena-session-filters details { width:100%; }
 #appMain button.content-report-action:active { background:transparent;color:color-mix(in srgb,var(--accent),var(--text) 15%); }
 #appMain button.content-report-action:focus-visible { outline:3px solid var(--accent);outline-offset:-3px; }
 body[data-focus-view="book"] #learnActivity > .content-report-row:has(>.learn-credit) { order:3; }
-.content-report-header { display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center; }
-.content-report-header h2 { margin:0;overflow-wrap:anywhere; }
-.content-report-header button { min-height:44px; }
 .content-report-dialog .social-content { min-width:0;overflow:auto; }
 .content-report-kinds,.content-report-tools { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
 .content-report-dialog .content-report-kinds button { padding:10px 8px;text-align:center;overflow-wrap:anywhere; }
@@ -3077,8 +3014,7 @@ body[data-focus-view="book"] #learnActivity > .content-report-row:has(>.learn-cr
 .content-report-dialog button { min-height:44px;white-space:normal; }
 
 .content-report-dialog.social-b32[open] { grid-template-rows:auto minmax(0,1fr) auto; }
-.content-report-header h2 { min-width:0;font-size:1.05rem; }
-.content-report-header form { margin:0; }
+.content-report-dialog .window-head h2 { min-width:0;font-size:1.05rem; }
 
 
 /* I01.1: the normal invitation and continuation share the same flex contract. */
@@ -3133,15 +3069,6 @@ body[data-focus-view="book"] #bookFocusLine > #backToLearnList { display:none; }
 /* I06.1 — approved unified theme gallery, scoped to the existing picker. */
 #settings .theme-divider { width:90%; height:0; border:0; border-top:1px solid var(--line); margin:12px auto; }
 #settings #appearanceChoiceDialog.unified-themes { width:min(calc(100vw - 24px),440px); padding:12px; background:var(--panel); }
-#appearanceChoiceDialog.unified-themes .appearance-dialog-head { grid-template-columns:44px minmax(0,1fr); align-items:center; gap:8px; margin:0 0 12px; position:relative; padding-bottom:12px; }
-#appearanceChoiceDialog.unified-themes .appearance-dialog-head::after { content:""; position:absolute; bottom:0; left:5%; right:5%; height:1px; background:var(--line); }
-#appearanceChoiceDialog.unified-themes #appearanceChoiceBack { width:44px; height:44px; padding:0; display:grid; place-items:center; border:0; background:transparent; }
-#appearanceChoiceDialog.unified-themes #appearanceChoiceBack svg { width:20px; height:20px; }
-#appearanceChoiceDialog.unified-themes h2 { font-size:1.1rem; text-align:start; }
-@container(min-width:21rem) {
- #appearanceChoiceDialog.unified-themes .appearance-dialog-head { grid-template-columns:44px minmax(0,1fr) 44px; }
- #appearanceChoiceDialog.unified-themes h2 { text-align:center; }
-}
 #settings #appearanceChoiceDialog.unified-themes h3 { margin:0 0 8px; font-size:1rem; }
 #settings #appearanceChoiceDialog.unified-themes .appearance-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
 #settings #appearanceChoiceDialog.unified-themes .appearance-gallery button { min-height:76px; gap:8px; font-size:.9rem; box-shadow:none; }
@@ -3158,10 +3085,6 @@ body[data-focus-view="book"] #bookFocusLine > #backToLearnList { display:none; }
 #settings .theme-selection-note { font-size:.8rem; text-align:justify; text-align-last:start; hyphens:auto; }
 #settings .appearance-section #seasonalMode { width:100%; min-height:44px; }
 #settings .appearance-section label[for=seasonalMode]+.appearance-picker { margin-top:12px; }
-#appearanceChoiceDialog.unified-themes #appearanceChoiceBack svg { position:static; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
-#appearanceChoiceDialog.unified-themes #appearanceChoiceBack { color:var(--text); }
-#appearanceChoiceDialog.unified-themes #appearanceChoiceBack:active { background:var(--raised); }
-@media (hover:hover) and (pointer:fine) { #appearanceChoiceDialog.unified-themes #appearanceChoiceBack:hover { background:var(--raised); } }
 
 /* The approved settings composition has label above each full-width select. */
 #settings .theme-settings { display:grid; gap:12px; min-width:0; }
@@ -3216,7 +3139,6 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 #historyWriteStatus #retryHistoryWrite{margin-top:8px;min-height:44px;width:100%}
 .notebook-feedback:empty{display:none}
 .notebook-feedback:not(:empty){margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--panel)}
-.account-unavailable p{text-align:justify;text-align-last:left;hyphens:auto}
 /* I06.5 R2: local opt-in dialog; never change board overlay SVG positioning. */
 dialog.diagnostic-intro {
  box-sizing:border-box;position:fixed;inset:0;margin:auto;
@@ -3349,20 +3271,26 @@ dialog.diagnostic-intro .social-status:empty {display:none}
 [data-notice-count][hidden],[data-admin-count][hidden] { display:none; }
 #appNav button[data-t]:has(.nav-count:not([hidden])) { position:relative; }
 #appNav .nav-count { position:absolute; top:3px; left:calc(50% + 5px); min-width:18px; padding:1px 5px; font-size:11px; }
+/* The number stays at the right end of the item, apart from the name, as in Notificações. */
+#appNav #navAdmin { padding-inline-end:7px; gap:9px; }
+#appNav #navAdmin .notice-count { flex:none; margin:0 0 0 auto; }
 #noticeCenter { box-sizing:border-box; width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); font-family:var(--font); line-height:1.5; }
 #noticeCenter::backdrop { background:#0009; }
-#noticeCenter .notice-head { display:grid; gap:12px; margin-bottom:12px; }
-#noticeCenter .notice-head h2 { margin:0; text-align:center; }
 #noticeCenter .notice-list { display:grid; gap:8px; }
 #noticeCenter .notice-empty { margin:8px 0; color:var(--muted); text-align:center; }
 #noticeCenter button { min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); font:inherit; white-space:normal; overflow-wrap:anywhere; }
 #noticeCenter button:enabled { cursor:pointer; }
-#noticeCenter button:disabled { opacity:.55; }
 #noticeCenter .notice-item { display:grid; gap:2px; padding:12px; text-align:start; }
 #noticeCenter .notice-item[data-read=false] { border-inline-start:4px solid var(--accent); }
 #noticeCenter .notice-item time { color:var(--muted); font-size:13px; }
-#noticeCenter .notice-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
-#noticeCenter .notice-actions > :last-child:nth-child(odd) { grid-column:1/-1; }
+/* What can be adjusted, as a row of a list with what is on now. */
+#noticeCenter #noticeAdjust { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; margin-bottom:12px; padding:10px 3px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; text-align:start; }
+#noticeCenter #noticeAdjust :is(strong,small) { display:block; }
+#noticeCenter #noticeAdjust small { color:var(--muted); }
+#noticeCenter #noticeAdjust .taskicon { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--line); border-radius:7px; background:var(--raised); color:var(--accent); }
+#noticeCenter #noticeAdjust svg { position:static; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+#noticeCenter .notice-actions:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+#noticeCenter .notice-actions:has(>[hidden]) > * { grid-column:1/-1; }
 @media(max-width:359px) { #noticeCenter .notice-actions { grid-template-columns:minmax(0,1fr); } }
 /* Why the rules do not allow a move. move-refusal.js places it outside the board. */
 #moveRefusal { position:fixed; z-index:6; box-sizing:border-box; margin:0; padding:10px 14px; border-radius:10px; background:var(--panel); color:var(--text); border:1px solid var(--line); font-family:var(--font); font-size:calc(15px*var(--fontScale,1)); line-height:1.4; text-align:start; box-shadow:0 6px 18px #0005; pointer-events:none; }
@@ -3391,7 +3319,7 @@ dialog.diagnostic-intro .social-status:empty {display:none}
     cursor:col-resize; touch-action:none;
   }
   #layoutDivider::after { content:""; position:absolute; top:40%; bottom:40%; left:5px; width:4px; border-radius:4px; background:var(--line); }
-  #layoutDivider:is(:focus-visible,:active)::after { background:var(--accent); }
+  #layoutDivider:is(:focus-visible:where([data-keys] *),:active)::after { background:var(--accent); }
   @media (hover:hover) and (pointer:fine) { #layoutDivider:hover::after { background:var(--accent); } }
   #layoutDivider:focus-visible { outline:2px solid var(--accent); outline-offset:0; }
   body[data-layout-width] #appMain.workspace:not(.concentration):not(.competition),
@@ -3565,7 +3493,7 @@ dialog.diagnostic-intro .social-status:empty {display:none}
 .online-games .online-games-sites label { position:relative; display:grid; place-items:center; min-height:48px; border:1px solid var(--line); border-radius:7px; }
 .online-games .online-games-sites input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
 .online-games .online-games-sites label:has(input:checked) { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:700; }
-.online-games .online-games-sites label:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
+.online-games .online-games-sites label:has(input:focus-visible:where([data-keys] *)) { outline:3px solid var(--accent); outline-offset:2px; }
 .online-games select { width:100%; min-width:0; min-height:44px; margin:4px 0 12px; box-sizing:border-box; }
 .online-games .online-games-use { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; min-height:48px; margin-bottom:12px; }
 .online-games .online-games-use input { width:24px; min-height:24px; height:24px; margin:0; }
@@ -3594,7 +3522,6 @@ dialog.diagnostic-intro .social-status:empty {display:none}
 #shareApp .share-qr { position:static; inset:auto; display:block; aspect-ratio:1; width:min(260px,100%); margin:auto; border-radius:6px; }
 #shareApp .share-address { color:var(--muted); font-size:.92em; overflow-wrap:anywhere; user-select:all; }
 #shareApp button { min-width:0; min-height:48px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); font:inherit; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
-#shareApp #shareBack { width:100%; }
 #shareApp .primary { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:700; }
 #shareApp .share-actions { display:grid; gap:10px; margin-top:12px; }
 #shareApp #shareStatus { min-height:1.5em; }

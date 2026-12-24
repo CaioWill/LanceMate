@@ -64,7 +64,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await openLearnSection(page,"training");
     await questions.locator(position).waitFor();
 
-    await openSettings(page);
+    await openSettings(page,"settingsAccount");
     await page.locator("#pgnOpen").click();
     await page.locator("#localImport").setInputFiles({
       name:"estudo.pgn",mimeType:"text/plain",buffer:Buffer.from('[Result "*"]\n\n1. e4 e5 2. Nf3 *')

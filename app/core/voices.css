@@ -40,7 +40,7 @@
 .voice-manner { font-size:.875rem; color:var(--muted); overflow-wrap:anywhere; }
 #settings .voice-check { position:static; width:24px; height:24px; fill:none; stroke:var(--accent); stroke-width:2.500; stroke-linecap:round; stroke-linejoin:round; visibility:hidden; }
 #settings [data-current] .voice-check { visibility:visible; }
-.voice-play:focus-visible,.voice-pick:focus-visible::after { outline:3px solid var(--focus,var(--accent)); outline-offset:2px; }
+.voice-play:focus-visible:where([data-keys] *),.voice-pick:focus-visible:where([data-keys] *)::after { outline:3px solid var(--focus,var(--accent)); outline-offset:2px; }
 .voice-pick:focus-visible { outline:0; }
 .voice-pack { display:grid; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--raised); }
 #appMain #settings #appearanceChoiceDialog .voice-pack p { margin:0; text-align:center; text-align-last:center; text-wrap:balance; }

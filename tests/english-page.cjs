@@ -40,6 +40,6 @@ function inCourse(page) {
 // A seção "Inglês" das Configurações do app, com os controles do curso.
 async function courseSettings(p) {
   const page=p.app||p;
-  await page.evaluate(()=>openShellDestination("config"));await page.locator("#englishSize").waitFor();return page;
+  await page.evaluate(()=>settingsPages.open("settingsEnglish"));await page.locator("#englishSize").waitFor();return page;
 }
 module.exports={inCourse,frameOf,courseSettings};

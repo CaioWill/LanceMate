@@ -86,4 +86,21 @@ final class GoogleOAuthPolicy {
         String code = fields.getOrDefault("code","");
         return code.matches("[A-Za-z0-9_-]{16,256}") ? code : null;
     }
+
+    /** Why the server refused, in one of four words, or null when this is not the answer to the open request. */
+    static String refusal(String address,String flow) {
+        int fragment = address == null ? -1 : address.indexOf('#');
+        URI result = uri(fragment < 0 ? address : address.substring(0,fragment));
+        if (result == null || !"io.github.caiowill.lancemate".equals(result.getScheme())
+                || !"auth".equals(result.getRawAuthority()) || !"/google".equals(result.getRawPath())
+                || !validFlow(flow)) return null;
+        Map<String,String> fields = query(result);
+        if (fields == null || !flow.equals(fields.get("flow")) || fields.containsKey("code")
+                || !fields.containsKey("error")) return null;
+        String said = fields.getOrDefault("error_description","");
+        if (said.contains("lance_account_exists")) return "exists";
+        if (said.contains("lance_signup_busy")) return "busy";
+        if (said.contains("lance_signup_")) return "closed";
+        return "access_denied".equals(fields.get("error")) ? "cancelled" : "failed";
+    }
 }

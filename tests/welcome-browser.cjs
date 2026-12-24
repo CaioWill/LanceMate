@@ -70,7 +70,7 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     assert(await update.locator("#welcomePanel").isHidden());
     const installation=await fresh(()=>{window.LanceFiles={initialInstallation:()=>true};});
     await installation.locator("#welcomeOffline").waitFor();
-    assert.equal(await installation.locator("#welcomeEmail,#welcomeGoogle").count(),0);
+    assert.equal(await installation.locator("#welcomeEmail,#welcomeSignup").count(),0);
     const learner=await fresh();
     await learner.locator("[data-welcome-course=english]").click();
     await learner.locator("#welcomeOffline").click();
@@ -101,7 +101,7 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     assert.equal(await signed.locator("#welcomeSignup").count(),0);
     let privateSignupRequests=0;
     await signed.route(supabase+"/auth/v1/signup",route=>{privateSignupRequests++;return route.fulfill({status:403,json:{}});});
-    await signed.evaluate(()=>roomLogin(document.querySelector("#roomLogin"),true));
+    assert.equal(await signed.evaluate(()=>{accountEntry.open();return newAccount.email({email:"new@example.org",password:"synthetic-long-password"});}),"closed");
     assert.equal(privateSignupRequests,0);
     assert.equal(await signed.locator("#roomSignup").count(),0);
     await signed.locator('#roomLogin [name=email]').fill("test@example.org");
@@ -112,7 +112,7 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     // Public registration is tested only with synthetic responses; the private configuration is unchanged.
     const registration=await browser.newContext({serviceWorkers:"block"});
     const applicant=await registration.newPage();
-    await applicant.route("**/raw/online.json",route=>route.fulfill({json:{url:supabase,publishableKey:"sb_publishable_test_only_0000000000000",allowSignUp:true,googleOAuth:true}}));
+    await applicant.route("**/raw/online.json",route=>route.fulfill({json:{url:supabase,publishableKey:"sb_publishable_test_only_0000000000000",allowSignUp:true,emailSignupCode:true}}));
     let signupRequests=0;
     await applicant.route(supabase+"/auth/v1/signup",route=>{
       signupRequests++;
@@ -121,17 +121,14 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     });
     await applicant.goto(base);
     await applicant.locator("#welcomeEmail:enabled").waitFor();
-    assert.equal(await applicant.locator("#welcomeEmail").textContent(),"Entrar ou criar conta com e-mail");
-    assert.equal(await applicant.locator("#welcomeGoogle").count(),0);
-    await applicant.locator("#welcomeEmail").click();
-    await applicant.locator("#roomSignup").waitFor();
-    await applicant.locator("#roomSignup").click();
+    assert.deepEqual(await applicant.locator(".welcome-actions button").allTextContents(),["Criar conta","Entrar","Começar sem conta"]);
+    await applicant.locator("#welcomeSignup").click();
+    await applicant.locator("#entryAdult").click();
     const signup=applicant.locator("#roomSignupForm");
     await signup.locator("[name=email]").fill("new@example.org");
     await signup.locator("[name=password]").fill("synthetic-long-password");
-    await signup.locator("[name=confirm]").fill("synthetic-long-password");
     await signup.locator("button[type=submit]").click();
-    await applicant.locator("#roomStatus").getByText(/siga as instruções enviadas/).waitFor();
+    await applicant.locator("#signupConfirm").waitFor();
     assert.equal(signupRequests,1);
     assert.equal(await applicant.evaluate(()=>Boolean(onlineRoom.session)),false);
     await registration.close();

@@ -1,4 +1,4 @@
-const {chooseQuickCorner,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,openSettings,openSettingsSection,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -9,7 +9,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");
-    await openSettings(page);
+    await openSettings(page,"settingsPlay");
     const preference=page.locator('[data-pref="premove"]');
     assert.equal(await preference.inputValue(),"off");
     await preference.selectOption("on");
@@ -18,6 +18,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     assert.deepEqual(await page.evaluate(()=>[1,5,10,0].map(minutes=>botResponseDelay(minutes))),[120,250,450,450]);
     await delay.selectOption("0");
     assert.equal(await page.evaluate(()=>botResponseDelay(10)),0);
+    await openSettingsSection(page,"settingsLook");
     await page.locator('[data-appearance-open="pieces"]').click();
     await page.locator('#appearanceChoiceDialog [data-appearance-value="chessnut"]').click();
     await page.evaluate(()=>{

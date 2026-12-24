@@ -24,7 +24,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       }));
       await historyStore.replace(games,revision);
     });
-    await openSettings(page);
+    await openSettings(page,"settingsAccount");
     const downloadWait=page.waitForEvent("download",{timeout:30000});
     await page.locator("#backupExport").click();
     const download=await downloadWait;

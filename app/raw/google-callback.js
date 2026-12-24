@@ -11,7 +11,9 @@
   if (otherFlows.length||!/^[A-Za-z0-9_-]{32}$/.test(flow??"")||typeof BroadcastChannel!=="function") return;
   const channel=new BroadcastChannel("lc-google-"+flow);
   if (!launching) {
-    channel.postMessage({type:"return",code:codes.length===1?codes[0]:null});
+    const said=url.searchParams.get("error_description")??"",refused=url.searchParams.get("error");
+    const reason=/lance_account_exists/.test(said)?"exists":/lance_signup_busy/.test(said)?"busy":/lance_signup_/.test(said)?"closed":refused==="access_denied"?"cancelled":null;
+    channel.postMessage({type:"return",code:codes.length===1?codes[0]:null,reason});
     channel.close();
     return;
   }

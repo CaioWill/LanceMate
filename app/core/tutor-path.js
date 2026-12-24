@@ -85,16 +85,20 @@ function tutorPointsOf(game) {
 // The same, counting too what was given away with the game already decided: how often it happens, not how much it cost.
 function tutorPointsSeen(game) {
   const count=new Map(tutorPointsOf(game)), color=historyColor(game);
-  if (game.an?.some(row=>row.given)) try {
-    const board=recordStart(game.initialFen);
-    for (const [index,row] of game.an.entries()) {
-      if (row.given&&!row.provisional&&row.san===game.mv[index]&&recordTurn(game,index)===color) {
-        const point=tutorCause(board,row)?.point;
-        if (point&&point!=="unclear") count.set(point,(count.get(point)??0)+1);
+  if (game.an?.some(row=>row.given)) for (const point of tutorMemory.of(game).get("given:"+color,()=>{
+    const points=[];
+    try {
+      const board=recordStart(game.initialFen);
+      for (const [index,row] of game.an.entries()) {
+        if (row.given&&!row.provisional&&row.san===game.mv[index]&&recordTurn(game,index)===color) {
+          const point=tutorCause(board,row)?.point;
+          if (point&&point!=="unclear") points.push(point);
+        }
+        if (!board.move(game.mv[index])) break;
       }
-      if (!board.move(game.mv[index])) break;
-    }
-  } catch (_) {}
+    } catch (_) {}
+    return points;
+  })) count.set(point,(count.get(point)??0)+1);
   return count;
 }
 /* Where the player stands in each study */

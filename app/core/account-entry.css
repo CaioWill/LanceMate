@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* "Criar conta" and "Entrar": one question per screen, in the middle, with one full button. */
+.entry-page { box-sizing:border-box; width:100%; max-width:30rem; min-width:0; margin-inline:auto; }
+/* The arrow stays at the top while the screens change. */
+body[data-entry="account"] #appMain:has(.entry-page) { display:flex; flex-direction:column; align-items:center; }
+body[data-entry="account"] #appMain > #roomArea:not([hidden]):has(.entry-page) { display:grid; flex:1 0 auto; width:min(100%,30rem); }
+body[data-entry="account"] .entry-page { grid-template-rows:auto 1fr; }
+.entry-top { min-height:44px; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
+.entry-top img { justify-self:center; }
+body:not([data-entry="account"]) .entry-top { display:none; }
+.auth-shell .entry-top #roomBack { display:grid; place-items:center; width:44px; min-height:44px; height:44px; margin:0; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--panel); color:var(--text); }
+.entry-body,.entry-body > form { display:grid; gap:14px; align-content:center; min-width:0; }
+.entry-body { padding:8px 4px 28px; }
+:is(#appMain #roomArea .entry-page,.entry-window) .entry-body :is(h2,p) { margin:0; overflow-wrap:anywhere; hyphens:none; text-align:center; text-align-last:center; text-wrap:balance; }
+.entry-body h2 { font-size:1.6rem; line-height:1.2; font-weight:800; letter-spacing:-.01em; }
+.entry-body h2:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:6px; }
+.entry-body h2:focus:not(:where([data-keys] *)) { outline:none; }
+:is(#appMain #roomArea .entry-page,.entry-window) .entry-body .entry-text { margin-bottom:8px; color:var(--muted); line-height:1.45; }
+.entry-address { overflow-wrap:anywhere; }
+.entry-text .entry-address { display:block; color:var(--text); }
+:is(.entry-page,.entry-window) :is(.entry-art,.entry-box,.entry-top) svg { position:static; inset:auto; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.entry-top svg { width:20px; height:20px; stroke-width:2; }
+.entry-art { justify-self:center; display:grid; place-items:center; width:84px; height:84px; margin-bottom:4px; border-radius:26px; background:color-mix(in srgb,var(--accent) 15%,var(--bg)); color:var(--accent); }
+.entry-art svg { width:44px; height:44px; }
+.auth-shell .entry-body button:where(.entry-button) { box-sizing:border-box; width:100%; min-height:56px; margin:0; padding:10px 16px; border:1px solid var(--field,var(--line)); border-radius:16px; background:var(--panel); color:var(--text); font:inherit; font-size:1.05rem; font-weight:750; }
+.auth-shell .entry-body button.auth-primary { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:800; }
+.auth-shell .entry-body .auth-google-button { font-size:1rem; }
+.auth-shell .entry-body #roomGoogleCancel { min-height:48px; border-radius:16px; background:var(--panel); color:var(--text); }
+.auth-shell .entry-body #roomGoogleCancel[hidden] { display:none; }
+.auth-shell .entry-body button.entry-link { justify-self:center; width:auto; min-height:48px; margin:0; padding:6px 12px; border:0; background:none; color:var(--accent); font:inherit; font-weight:700; }
+.auth-shell .entry-body button.entry-link:disabled { color:var(--muted); opacity:1; }
+.entry-body button:focus-visible,.entry-body :is(input,summary,a):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (hover:hover) and (pointer:fine) {
+ :is(.entry-choice,.auth-shell .entry-body) button:is(.primary,.auth-primary):enabled:hover { background:color-mix(in srgb,var(--accent),var(--bg) 8%); }
+ :is(#appMain .entry-choice,#settings .settings-card .entry-choice,.auth-shell .entry-body) button:not(.primary,.auth-primary,.auth-google-button,.entry-link,.auth-password-toggle):enabled:hover { background:var(--raised); }
+ .auth-shell .entry-body button.entry-link:enabled:hover { text-decoration:underline; }
+}
+.entry-or { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; color:var(--muted); font-size:.92rem; }
+.entry-or::before,.entry-or::after { content:""; height:1px; background:var(--line); }
+.entry-note { color:var(--muted); font-size:.92rem; line-height:1.5; }
+.entry-field,.entry-body .auth-password-field label { display:grid; gap:7px; min-width:0; margin:0; padding:0; font-weight:700; }
+.entry-body .auth-password-field { gap:7px; }
+.auth-shell .entry-body input:where(:not([name=code])) { box-sizing:border-box; width:100%; min-width:0; min-height:54px; margin:0; padding:10px 14px; border:1.5px solid var(--field,var(--line)); border-radius:14px; background:var(--panel); color:var(--text); font:inherit; font-size:1.05rem; font-weight:500; }
+.entry-at { position:relative; display:block; }
+.entry-at::before { content:"@"; position:absolute; inset-inline-start:15px; top:50%; transform:translateY(-50%); color:var(--muted); }
+.auth-shell .entry-body .entry-at input { padding-inline-start:36px; }
+:is(#appMain #roomArea .entry-page,.entry-window) .entry-body .entry-hint { display:flex; justify-content:space-between; gap:12px; margin-top:-6px; color:var(--muted); font-size:.9rem; line-height:1.4; text-align:start; text-align-last:start; text-wrap:wrap; }
+.entry-hint b { flex:none; color:var(--muted); white-space:nowrap; }
+.entry-hint b[data-enough] { color:var(--accent); }
+.entry-hint b[data-enough]::after { content:" ✓"; }
+.auth-shell .entry-body #roomStatus { padding:0; border:0; color:var(--muted); font-size:.95rem; line-height:1.4; }
+.auth-shell .entry-body #roomStatus[data-wrong] { color:var(--danger); font-weight:650; }
+.entry-body #roomStatus:empty { display:none; }
+.entry-code .adm-squares { margin:2px 0 0; }
+.entry-box { display:grid; grid-template-columns:24px minmax(0,1fr); gap:12px; padding:13px 14px; border:1px solid var(--line); border-radius:14px; background:var(--panel); font-size:.95rem; line-height:1.45; }
+:is(#appMain #roomArea .entry-page,.entry-window) .entry-body .entry-box p { text-align:start; text-align-last:start; text-wrap:wrap; }
+.entry-box svg { width:24px; height:24px; color:var(--accent); }
+.entry-pair { display:flex; flex-wrap:wrap; justify-content:space-around; gap:4px; }
+.auth-shell .entry-body .entry-pair button { padding-inline:6px; white-space:nowrap; }
+.entry-privacy { border:1px solid var(--line); border-radius:14px; background:var(--panel); font-size:.95rem; line-height:1.5; }
+.entry-privacy summary { min-height:48px; box-sizing:border-box; padding:12px 14px; font-weight:700; cursor:pointer; }
+:is(#appMain #roomArea .entry-page,.entry-window) .entry-body .entry-privacy p { padding:0 14px 12px; color:var(--muted); text-align:start; text-align-last:start; text-wrap:wrap; }
+.entry-privacy a { color:var(--accent); font-weight:700; }
+/* The pair in Perfil, in Conta e dados and on the first screen. */
+.entry-choice,#welcomePanel .welcome-account { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:10px; }
+#settings .settings-card > h3:first-child { margin-top:0; }
+#settings .settings-card > p + .entry-choice { margin-top:12px; }
+.entry-choice button { box-sizing:border-box; cursor:pointer; width:100%; min-width:0; min-height:48px; margin:0; font-weight:700; }
+#settings .entry-choice button:not(.primary) { border:1px solid var(--line); background:var(--bg); color:var(--text); }
+.entry-choice button.primary { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:800; }
+#welcomePanel .welcome-actions > p { margin:2px 4px 0; color:var(--muted); font-size:.9rem; line-height:1.45; text-align:center; text-align-last:center; text-wrap:balance; }
+/* The windows of the account: the whole screen on a phone, a card on a tablet. */
+dialog.entry-window { box-sizing:border-box; width:min(100vw,30rem); max-width:none; height:fit-content; max-height:calc(100dvh - 24px); margin:auto; padding:16px 18px calc(24px + env(safe-area-inset-bottom)); overflow:auto; border:1px solid var(--line); border-radius:24px; background:var(--bg); color:var(--text); }
+dialog.entry-window[open] { display:grid; gap:12px; align-content:start; }
+.entry-window .entry-body { padding:0; border:0; border-radius:0; background:none; }
+.entry-window .entry-body label { grid-template-columns:minmax(0,1fr); justify-items:stretch; }
+.entry-window .entry-body[aria-busy=true] { opacity:.75; }
+.entry-window p.entry-text { margin:0 0 6px; color:var(--muted); line-height:1.45; text-align:center; text-align-last:center; text-wrap:balance; }
+.entry-window .social-content { order:1; min-width:0; margin:0; padding:0; overflow:visible; }
+.entry-window .social-status { margin:0; padding:0; border:0; color:var(--muted); font-size:.95rem; line-height:1.4; text-align:center; text-align-last:center; text-wrap:balance; }
+.entry-window .social-status[data-wrong] { color:var(--danger); font-weight:650; }
+.entry-window .social-status:empty { display:none; }
+.auth-shell .entry-body button.account-danger { border-color:var(--danger); background:transparent; color:var(--danger); }
+@media(max-width:600px) { dialog.entry-window { width:100vw; height:100dvh; max-height:none; margin:0; border:0; border-radius:0; } }
+/* While the first copy goes, only its name and what is happening. */
+.sync-first :is(.social-content,form) { display:none; }
+@media(min-width:760px) {
+ .entry-page .entry-body { align-self:center; padding:32px 36px 28px; border:1px solid var(--line); border-radius:24px; background:color-mix(in srgb,var(--panel) 45%,var(--bg)); }
+}
+@media(min-width:760px) and (max-height:820px) { .entry-page .entry-body { gap:12px; padding:22px 36px 18px; } .entry-art { width:64px; height:64px; border-radius:20px; } .entry-art svg { width:34px; height:34px; } }
+/* With the keyboard open, or on a small phone, the drawing gives way to the question. */
+@media(max-height:700px) and (max-width:759px),(max-height:480px) { .entry-art { display:none; } .entry-body { align-content:start; gap:11px; } }

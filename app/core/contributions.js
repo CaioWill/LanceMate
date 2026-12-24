@@ -21,8 +21,11 @@ function renderCommunity() {
   panel.innerHTML='<p class="community-intro">'+uiText("Sugira conteúdo, conte uma falha e acompanhe a resposta da equipe.")+'</p>';
   if (contributionAccountContext(session,config)) {communityList(panel,session,config);return;}
   const card=document.createElement("section");card.className="settings-card community-door";panel.append(card);
-  const say=(title,text)=>{card.innerHTML='<h2>'+uiText(title)+'</h2><p>'+uiText(text)+'</p>';};
-  const away=()=>say("Comunidade indisponível","Agora não dá para falar com a equipe. O resto do app continua funcionando.");
+  // What is missing takes the place of the card, always with something to do next.
+  const instead=(...what)=>{const box=appWindows.notice(panel,...what);card.remove();return box;};
+  const play={label:"Voltar para Mais",act:()=>selectTab("more")};
+  const away=again=>instead({title:"Comunidade indisponível",text:"Agora não dá para falar com a equipe. O resto do app continua funcionando.",
+    buttons:again?[{id:"communityAgain",label:"Tentar de novo",main:true,act:renderCommunity},play]:[play]});
   if (onlineRoom.lan||config&&!config.community||!config&&window.LanceFiles&&!window.LanceOnline) {away();return;}
   if (!config) {
     const here=communityView={element:card,session};
@@ -31,14 +34,12 @@ function renderCommunity() {
       if (communityView!==here||tab!=="community") return;
       onlineRoom.config??=found;
       if (onlineRoom.config) {renderCommunity();return;}
-      away();
-      const again=document.createElement("button");again.type="button";again.className="community-main";again.id="communityAgain";again.textContent=uiText("Tentar de novo");again.onclick=renderCommunity;card.append(again);
+      away(true);
     });
     return;
   }
-  say("Entre para participar","A resposta da equipe chega na sua conta. Sem conta, o resto do app funciona normalmente.");
-  const enter=document.createElement("button");enter.type="button";enter.className="community-main";enter.id="communityEnter";enter.textContent=uiText("Entrar na sua conta");
-  enter.onclick=()=>{selectTab("online",{account:true,community:true});$("#ttl").focus({preventScroll:true});};card.append(enter);
+  instead({icon:"ask",title:"Entre para participar",text:"A resposta da equipe chega na sua conta. Sem conta, o resto do app funciona normalmente.",
+    buttons:[{id:"communityEnter",label:"Entrar na sua conta",main:true,act:()=>{selectTab("online",{account:true,community:true});$("#ttl").focus({preventScroll:true});}}]});
 }
 function communityLeave() {
   const old=communityView;communityView=null;

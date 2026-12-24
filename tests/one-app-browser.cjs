@@ -31,10 +31,15 @@ const DIFFERENT={
       return [...document.querySelectorAll("#appHeader button, #appHeader img, #appHeader strong, #appHeader small")].filter(node=>node.checkVisibility()).map(node=>[node.id||node.tagName,node.id==="courseSwitch"?"":node.textContent.trim(),...box(node)]);});
     out.menu=await seen(page,"#appNav button[data-t]");
     await page.evaluate(()=>openShellDestination("more"));out.more=await seen(page,"#morePage button strong");out.moreText=await seen(page,"#morePage button");
-    await page.evaluate(()=>openShellDestination("config"));if(course==="english")await page.locator("#englishSize").waitFor();
-    out.tiles=await seen(page,"[data-settings-target]");out.titles=await seen(page,"#settings :is(h2,h3)");
-    out.notices=await seen(page,"#settings .notify-category strong");
-    out.controls=await page.evaluate(()=>[...document.querySelectorAll("#settings :is(select,input,button,textarea,summary)")].filter(node=>node.checkVisibility()&&!node.closest('[data-only],[data-settings-target]')).map(node=>node.id||node.dataset.pref||node.dataset.notify||node.textContent.trim()));
+    await page.evaluate(()=>openShellDestination("config"));if(course==="english")await page.locator("#englishSize").waitFor({state:"attached"});
+    out.tiles=await seen(page,"[data-settings-target] strong");out.titles=[];out.notices=[];out.controls=[];
+    // cada assunto em sua tela
+    for(const id of await page.locator("[data-settings-target]").evaluateAll(list=>list.map(node=>node.dataset.settingsTarget))){
+    await page.evaluate(id=>settingsPages.open(id),id);
+    // no celular, o nome do assunto é o título da tela
+    if(!await page.locator("#"+id).isVisible())out.titles.push(await page.locator("#ttl").textContent());
+    out.titles.push(...await seen(page,"#settings :is(h2,h3)"));out.notices.push(...await seen(page,"#settings .notify-category strong"));
+    out.controls.push(...await page.evaluate(()=>[...document.querySelectorAll("#settings :is(select,input,button,textarea,summary)")].filter(node=>node.checkVisibility()&&!node.closest('[data-only],[data-settings-target]')).map(node=>node.id||node.dataset.pref||node.dataset.notify||node.textContent.trim())));}
     out.course=await page.evaluate(()=>document.documentElement.dataset.course);assert.equal(out.course,course,"abrir Mais e Configurações não troca de curso");
     return out;
   };
@@ -65,10 +70,10 @@ const DIFFERENT={
       await frame.locator("[data-a=focus]").click();assert.equal(await page.locator("#appNav").isVisible(),false,"no exercício, o topo e o menu saem");assert.equal(await page.locator("#appHeader").isVisible(),false);
       assert.equal(await page.evaluate(()=>lanceNativeBack()),true);await page.locator("#appNav").waitFor();
       const y=await frame.evaluate(()=>{const main=document.querySelector(".en-main");main.scrollTop=300;return main.scrollTop;});
-      await page.locator("#appNav [data-t=more]").click();await page.locator("#moreSettings").click();await page.locator("#englishSize").waitFor();
-      await page.locator('#settings [data-pref="appearance"]').selectOption("dark");await page.locator('#settings [data-pref="textSize"]').selectOption("large");await page.locator("#englishSize").selectOption("20");
+      await page.locator("#appNav [data-t=more]").click();await page.locator("#moreSettings").click();await page.locator("#englishSize").waitFor({state:"attached"});const part=id=>page.evaluate(id=>settingsPages.open(id),id);await part("settingsLook");
+      await page.locator('#settings [data-pref="appearance"]').selectOption("dark");await part("settingsAccess");await page.locator('#settings [data-pref="textSize"]').selectOption("large");await part("settingsEnglish");await page.locator("#englishSize").selectOption("20");
       assert.deepEqual(await frame.evaluate(()=>[document.documentElement.dataset.theme,document.documentElement.dataset.textSize,JSON.parse(localStorage.lcEnglish).size]),["dark","large",20],"tema e letra chegam ao curso na hora");
-      await page.locator('#settings [data-pref="motion"]').selectOption("off");
+      await part("settingsAccess");await page.locator('#settings [data-pref="motion"]').selectOption("off");
       assert.deepEqual(await frame.evaluate(()=>{const button=document.querySelector("button");button.style.transition="opacity 1s";return [document.documentElement.dataset.motion,getComputedStyle(button).transitionProperty];}),["off","none"],"Animações: Desativado vale também no curso");
       await page.locator("#appNav [data-part=tutor]").click();await frame.getByText("Seu tutor").waitFor();
       await page.locator("#appNav [data-part=aprender]").click();await frame.locator(".en-hero").waitFor();

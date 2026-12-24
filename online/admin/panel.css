@@ -11,6 +11,8 @@ main,.admin-header,.admin-preferences{width:min(100%,46rem);margin-inline:auto;p
 main{padding-block:8px 24px}
 h1,h2,p{margin:0}
 h1{padding:12px 0;font-size:1.5rem;line-height:1.25;text-align:center}
+main>.adm-back{float:left;position:relative;z-index:1;margin:5px -44px 0 0}
+main>.adm-back~h1{padding-inline:48px}
 h1:focus{outline:0}
 h1:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:8px}
 .admin-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}

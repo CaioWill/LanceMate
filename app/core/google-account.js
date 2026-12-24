@@ -8,8 +8,8 @@ const googleCodePattern=/^[A-Za-z0-9_-]{16,256}$/;
 function googleButtonLabel(text="Continuar com Google") {
   return '<img src="./raw/google-signin-mark.png" width="20" height="20" alt="" aria-hidden="true"><span>'+uiText(text)+'</span>';
 }
-function googleAccountAvailable() {
-  return Boolean(onlineRoom.config?.googleOAuth&&location.protocol==="https:"&&isSecureContext&&
+function googleAccountAvailable(config=onlineRoom.config) {
+  return Boolean(config?.googleOAuth&&location.protocol==="https:"&&isSecureContext&&
     (window.LanceGoogle&&window.LanceOnline||
      !window.LanceFiles&&!window.LanceOnline&&typeof BroadcastChannel==="function"));
 }
@@ -46,6 +46,15 @@ function bindGoogleCancel(container) {
   };
   container.after(button);
 }
+// The person has five minutes in the Google window; the server has twelve seconds for each answer.
+async function googleWait(attempt,task) {
+  let late=false;
+  const timer=setTimeout(()=>{late=true;attempt.controller.abort();},12000);
+  try {return await task;}
+  catch (error) {throw late||!error?.status&&!navigator.onLine?Object.assign(new Error("Sem resposta"),{silent:true}):error;}
+  finally {clearTimeout(timer);}
+}
+const googleFailure=error=>error?.silent?"Não deu para falar com o servidor. Confira a internet e tente de novo.":"Não foi possível concluir a autenticação com Google.";
 async function googleRead(attempt,path,token) {
   const {url,key}=attempt.config,signal=attempt.controller.signal;
   const headers={apikey:key};
@@ -57,8 +66,9 @@ async function googleRead(attempt,path,token) {
   return response.json();
 }
 async function googleAuthorization(attempt,params) {
-  const settings=await googleRead(attempt,"/auth/v1/settings");
-  if (settings.disable_signup!==true||settings.external?.google!==true) {
+  const settings=await googleWait(attempt,googleRead(attempt,"/auth/v1/settings"));
+  // Whether a new account may be born is decided by the server at that moment; here it only matters that Google is on.
+  if (settings.external?.google!==true) {
     throw new Error("Configuração Google incompatível com este aplicativo");
   }
   if (!attempt.session||attempt.onProof) {
@@ -68,7 +78,7 @@ async function googleAuthorization(attempt,params) {
     await roomRefreshSession(attempt.session);
   }
   params.set("skip_http_redirect","true");
-  const result=await googleRead(attempt,"/auth/v1/user/identities/authorize?"+params,attempt.session.token);
+  const result=await googleWait(attempt,googleRead(attempt,"/auth/v1/user/identities/authorize?"+params,attempt.session.token));
   const target=new URL(result.url);
   if (target.origin!=="https://accounts.google.com"||!target.pathname.startsWith("/o/oauth2/")||
       target.username||target.password||target.hash||
@@ -77,13 +87,31 @@ async function googleAuthorization(attempt,params) {
       target.searchParams.get("response_type")!=="code") throw new Error("Destino Google inválido");
   return target.href;
 }
-async function finishGoogleAccount(attempt,code) {
+// The server says why it did not let someone in. Only these words reach the app; the rest is a plain failure.
+const GOOGLE_REFUSALS={
+  exists:"Este e-mail já tem conta. Entre com e-mail e senha e depois vincule o Google em Conta.",
+  closed:"Contas novas estão fechadas agora. Quem já tem conta entra normalmente.",
+  busy:"Muitas contas foram criadas agora há pouco. Tente de novo mais tarde.",
+  cancelled:"Autenticação Google cancelada."
+};
+Object.assign(UI_MESSAGES,{
+  "Este e-mail já tem conta. Entre com e-mail e senha e depois vincule o Google em Conta.":["This email already has an account. Sign in with email and password, then link Google in Account.","Este correo ya tiene una cuenta. Entra con correo y contraseña y luego vincula Google en Cuenta."],
+  "Contas novas estão fechadas agora. Quem já tem conta entra normalmente.":["New accounts are closed right now. If you already have one, sign in as usual.","Las cuentas nuevas están cerradas ahora. Si ya tienes una, entra como siempre."],
+  "Muitas contas foram criadas agora há pouco. Tente de novo mais tarde.":["Many accounts were created just now. Try again later.","Se crearon muchas cuentas hace poco. Inténtalo más tarde."]
+});
+async function finishGoogleAccount(attempt,code,reason) {
   if (attempt.exchangeStarted||googleAttempt!==attempt||onlineRoom.config!==attempt.config) return;
   attempt.exchangeStarted=true;
+  if (!code&&Object.hasOwn(GOOGLE_REFUSALS,reason??"")) {
+    stopGoogleAccount();
+    if (!attempt.session&&accountEntry.refused(reason)) return;
+    googleStatus(GOOGLE_REFUSALS[reason],attempt.status);
+    return;
+  }
   try {
     if (typeof code!=="string"||!googleCodePattern.test(code)) throw new Error("Retorno inválido");
-    const result=await roomFetch("/auth/v1/token?grant_type=pkce",
-      {auth_code:code,code_verifier:attempt.verifier},attempt.controller.signal,undefined,false,attempt.config);
+    const result=await googleWait(attempt,roomFetch("/auth/v1/token?grant_type=pkce",
+      {auth_code:code,code_verifier:attempt.verifier},attempt.controller.signal,undefined,false,attempt.config));
     const session=roomSession(result);
     const current=attempt===googleAttempt&&onlineRoom.session===attempt.session&&onlineRoom.config===attempt.config;
     const valid=session.userId&&session.refreshToken&&session.googleLinked&&
@@ -114,10 +142,10 @@ async function finishGoogleAccount(attempt,code) {
       if (onlineRoom.searchIntent) void resumeMatchSearch();
       else void roomEnter();
     }
-  } catch (_) {
+  } catch (error) {
     if (googleAttempt!==attempt) return;
     stopGoogleAccount();
-    googleStatus("Não foi possível concluir a autenticação com Google.",attempt.status);
+    googleStatus(googleFailure(error),attempt.status);
   }
 }
 async function startGoogleAuthorization(attempt,callback) {
@@ -132,11 +160,11 @@ async function startGoogleAuthorization(attempt,callback) {
     if (attempt.native) {
       if (!window.LanceGoogle.open(url,attempt.flow)) throw new Error("O navegador recusou a autenticação");
     } else attempt.channel.postMessage({type:"navigate",url});
-  } catch (_) {
+  } catch (error) {
     if (googleAttempt!==attempt) return;
     attempt.channel?.postMessage({type:"failed"});
     stopGoogleAccount();
-    googleStatus("Não foi possível concluir a autenticação com Google.",attempt.status);
+    googleStatus(googleFailure(error),attempt.status);
   }
 }
 function startGoogleAccount(link) {
@@ -171,7 +199,7 @@ function openGoogleAttempt(onProof,status) {
     attempt.channel=new BroadcastChannel("lc-google-"+flow);
     attempt.channel.onmessage=({data})=>{
       if (googleAttempt!==attempt||onlineRoom.session!==session) return;
-      if (data?.type==="return"&&attempt.authorized) finishGoogleAccount(attempt,data.code);
+      if (data?.type==="return"&&attempt.authorized) finishGoogleAccount(attempt,data.code,data.reason);
       else if (data?.type==="ready"&&!attempt.started) {
         startGoogleAuthorization(attempt,callback);
       }
@@ -182,9 +210,9 @@ function openGoogleAttempt(onProof,status) {
   googleStatus("Conclua a autenticação na janela do Google.",status);
 }
 
-window.lanceGoogleResult=(flow,code)=>{
+window.lanceGoogleResult=(flow,code,reason)=>{
   const attempt=googleAttempt;
   if (attempt?.native&&attempt.authorized&&attempt.flow===flow&&onlineRoom.session===attempt.session) {
-    finishGoogleAccount(attempt,code);
+    finishGoogleAccount(attempt,code,reason);
   }
 };

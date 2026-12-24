@@ -50,7 +50,7 @@ const host="https://testlance.supabase.co",key="sb_publishable_test_only_0000000
         return route.fulfill({json:result.data,status:result.status});
       });
       await openWorkspace(page,base);
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref=language]').selectOption(language);
       await page.locator('[data-t="jogar"]').click();
       await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();

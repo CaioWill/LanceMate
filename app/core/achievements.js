@@ -35,12 +35,11 @@ function recognitionBindBack(){
 }
 function recognitionUnavailable(message,canRetry=false){
   const panel=$("#achievementsPage");
-  panel.innerHTML=recognitionHeader()+'<section class="auth-surface achievement-hero"><h2 class="achievement-overview">'+uiText("Sua coleção")+'</h2><p role="status">'+uiText(message)+'</p><p>'+uiText("Você pode jogar e estudar sem conta. O que está neste aparelho não vai para a conta sem você pedir.")+'</p><div class="achievement-segments">'+
-    (canRetry?'<button type="button" id="recognitionRetry">'+uiText("Tentar novamente")+'</button>':"")+
-    '<button type="button" class="primary" id="recognitionSignIn">'+uiText("Abrir conta")+'</button></div></section>';
+  panel.innerHTML=recognitionHeader();
   recognitionBindBack();
-  $("#recognitionSignIn").onclick=()=>{selectTab("online",{account:true});profileAuth=true;roomRender()};
-  if($("#recognitionRetry"))$("#recognitionRetry").onclick=renderAchievements;
+  appWindows.notice(panel,{icon:canRetry?"away":"medal",title:canRetry?"Conquistas indisponíveis agora":"Sua coleção",text:message,buttons:[
+    ...(canRetry?[{id:"recognitionRetry",label:"Tentar de novo",main:true,act:renderAchievements}]:[]),
+    {id:"recognitionSignIn",label:"Abrir conta",main:!canRetry,act:()=>{selectTab("online",{account:true});profileAuth=true;roomRender()}}]});
 }
 async function renderAchievements(){
   const panel=$("#achievementsPage"),scope=recognitionPlace();
@@ -112,7 +111,7 @@ function recognitionPaint(view){
       });
     };
   }
-  if($("#recognitionAppearance"))$("#recognitionAppearance").onclick=()=>selectTab("config");
+  if($("#recognitionAppearance"))$("#recognitionAppearance").onclick=()=>settingsPages.open("settingsLook");
 }
 async function recognitionPreference(view,focusId,change){
   if(recognitionView!==view||!recognitionCurrent(view.scope))return;

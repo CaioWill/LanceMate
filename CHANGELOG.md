@@ -2,6 +2,35 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.2.2 — 2026-12-24
+
+### Adicionado
+
+- **Criar conta, no app do Android.** Está na primeira tela, em Meu perfil e em Conta e dados, ao lado de Entrar. Dá para usar o Google ou o e-mail, que recebe um código de 6 números. Depois você escolhe um apelido e decide se quer guardar uma cópia do progresso. A conta é grátis, só para quem tem 18 anos ou mais, e quase tudo continua funcionando sem ela.
+- **Administração no menu lateral.** Com o tablet deitado e no computador, quem é da equipe encontra a Administração logo abaixo de Ajuda, com o número do que está esperando. Quem não é da equipe não vê nada de novo.
+- **Contas novas, na Administração.** Em Servidor, o dono vê se o cadastro está aberto, quantas contas entraram, e abre ou fecha com o código do autenticador.
+- **Compartilhar e Meus relatos no menu lateral.** O menu do lado agora oferece o mesmo que Mais, e rola até o fim com letra grande ou tela baixa.
+
+### Alterado
+
+- **Todo erro de conta tem saída.** Conta indisponível, contas novas fechadas, muita gente ao mesmo tempo ou servidor sem resposta abrem uma tela que diz o que houve, tenta de novo de verdade e deixa continuar sem conta.
+- **A área da conta tem um desenho só.** Conta, Meu perfil e Conta e dados viraram listas com desenho, nome e seta, como em Configurações. Recuperar senha e Privacidade da conta ganharam o visual de Criar conta, e o código entra nos mesmos seis quadrados. Vincular Google, sair e apagar a conta funcionam como antes.
+- **Perfil e amigos, Sincronização e Ratings** voltam pela setinha ao lado do título e, quando não carregam, têm o botão Tentar de novo.
+- **Entrar ficou mais simples,** com uma pergunta por tela e o mesmo desenho de Criar conta. As versões 1.2.0 e 1.2.1 não entram mais com Google: atualize o app ou entre com e-mail e senha.
+- **A ligação em inglês diz que quem responde é uma inteligência artificial,** não uma pessoa, e que ela pode errar. Está antes de baixar e na hora de escolher o personagem.
+- **Aprender, Jogar, Analisar e Mais abrem na hora**, mesmo com muitas partidas analisadas. Cada tela volta como você deixou, na mesma altura, e outro toque no mesmo ícone leva ao começo. A próxima atividade continua sendo escolhida do mesmo jeito.
+- **A confirmação da Administração ficou mais fácil.** São seis quadrados, e dá para colar o código em qualquer um deles, até com espaço no meio. A tela diz quando ele está errado ou vencido e explica o que fazer sem o autenticador. A segurança é a mesma.
+- **Configurações virou uma lista.** Cada assunto abre em sua própria tela, e a linha de baixo mostra a escolha de agora, como "Escuro · Verde LanceMate". O Voltar devolve a lista na altura em que estava. No tablet deitado e no computador, a lista fica à esquerda e o assunto à direita. Nenhum ajuste saiu nem mudou de nome.
+- **Jogar também é uma lista no celular,** com o texto inteiro, no lugar das caixas em duas colunas.
+- **Voltar é a setinha redonda ao lado do título em todas as janelas,** como já era nas telas: Notificações, Compartilhar, Relógio presencial, Meus relatos, Tabuleiro, Peças, Temas, vozes e as da conta.
+- **Nova partida, Conquistas, Comunidade e Transmissões com o mesmo desenho do resto.** As janelas de Nova partida têm a setinha no título e os bots em lista. Quando algo não abre, a tela diz o que houve e oferece tentar de novo.
+- **Notificações ficou mais limpa.** Marcar como lidos e Limpar avisos só aparecem quando há o que marcar ou limpar. Ajustar notificações é uma linha de lista e abre os ajustes certos.
+
+### Corrigido
+
+- **A linha em volta de títulos e botões não aparece mais para quem toca na tela.** Ela acendia depois de escrever em um campo e depois do Voltar do Android. Agora é só de quem anda com teclado físico, com Tab ou setas, e some no toque seguinte. O leitor de tela continua anunciando o título de cada tela.
+- **Na ligação em inglês, a resposta começa mais cedo.** O balanço da cabeça da personagem atrasava a IA. Agora ela fica quieta, piscando, enquanto escuta e pensa, e se mexe enquanto fala.
+
 ## v1.2.1 — 2026-12-24
 
 ### Adicionado

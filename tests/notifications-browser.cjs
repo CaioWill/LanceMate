@@ -127,14 +127,14 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     await page.evaluate(()=>{notifications.clear();notifications.notify("review",{key:"r1b"});});await page.locator("#noticeBanner button").last().click();
 
     // Preferences persist and a disabled category records nothing.
-    await openSettings(page);
+    await openSettings(page,"settingsNotify");
     await page.locator('[data-notify="review"]').uncheck();
     await page.locator("#notifyDetails").selectOption("on");
     await page.locator("#notifyStudyAt").selectOption("19:00");
     await load();
     assert.deepEqual(await page.evaluate(()=>{const s=notifications.settings();return [s.categories.review,s.details,s.studyAt];}),[false,true,"19:00"]);
     assert.equal(await page.evaluate(()=>notifications.notify("review",{key:"r2"})),false);
-    await openSettings(page);
+    await openSettings(page,"settingsNotify");
     await page.locator("#notifyDefaults").click();
     assert.deepEqual(await page.evaluate(()=>{const s=notifications.settings();return [s.categories.review,s.details,s.studyAt,s.system,s.quiet];}),
       [true,false,"",false,true]);
@@ -262,7 +262,7 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     assert.deepEqual(native.screen,{tab:"aprender",section:"training"});
 
     // Settings say what is in the way, with the screen that solves it, and send a real test.
-    await openSettings(page);
+    await openSettings(page,"settingsNotify");
     const status=page.locator("#notifyStatus"),fix=page.locator("#notifyFix");
     for (const [state,permission,text,action] of [
       [{blocked:[]},"denied","O Android está bloqueando os avisos do LanceMate.","app"],
@@ -303,7 +303,7 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
       onlineRoom.session=keep.session;window.roomAuthorized=keep.ask;window.roomFetch=keep.send;return {...result,known:log.some(item=>item==="invite0")};});
     assert.deepEqual(closed.first,[1,true,true,true],"one code is enough");assert.equal(closed.text,true);assert.deepEqual(closed.off,[false,true],"switched off, it only pauses");assert.deepEqual(closed.again,[true,1]);
     assert.deepEqual(closed.out,["",false,["/rest/v1/rpc/lance_notice_forget",{code:"ab".repeat(32)},null]],"signing out cancels the code");assert.deepEqual(closed.old,[2,false,""],"a server without the proposal is asked once");assert.equal(closed.known,true);
-    await openSettings(page);
+    await openSettings(page,"settingsNotify");
     // In the browser the test is also a real notice.
     await page.evaluate(()=>{delete window.LanceNotify;window.systemNotices.length=0;});
     await page.locator("#notifyTest").click();

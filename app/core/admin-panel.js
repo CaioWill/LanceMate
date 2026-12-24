@@ -24,6 +24,16 @@ const ADMIN_CONTENT_KINDS={resposta:"Minha resposta estava certa",portugues:"O p
   texto:"Texto mal escrito",traducao:"Tradução errada",conceito:"Explicação errada",posicao:"Posição ou lance errado",solucao:"Solução errada",incompleto:"Falta alguma coisa",acessibilidade:"Difícil de ler ou usar",creditos:"Crédito errado",outro:"Outra coisa"};
 const ADMIN_FAULT_KINDS={test:"Teste do app",error:"Erro na tela",promise:"Erro na tela",file:"Arquivo",closed:"O app fechou",frozen:"O app travou",screen:"A tela parou"};
 const ADMIN_TEXT={
+  "Contas novas":["New accounts","Cuentas nuevas"],"Com o Google":["With Google","Con Google"],"Com e-mail e senha":["With email and password","Con correo y contraseña"],"Aberto":["Open","Abierto"],"Fechado":["Closed","Cerrado"],
+  "1 conta nova hoje.":["1 new account today.","1 cuenta nueva hoy."],"{n} contas novas hoje.":["{n} new accounts today.","{n} cuentas nuevas hoy."],
+  "Na última hora":["In the last hour","En la última hora"],"Nas últimas 24 horas":["In the last 24 hours","En las últimas 24 horas"],
+  "O banco de dados está quase cheio. Nenhuma conta nova entra até sobrar lugar.":["The database is almost full. No new account gets in until there is room.","La base de datos está casi llena. Ninguna cuenta nueva entra hasta que haya espacio."],
+  "Fechar cadastro":["Close sign-up","Cerrar registro"],"Abrir com o Google":["Open with Google","Abrir con Google"],"Abrir com e-mail e senha":["Open with email and password","Abrir con correo y contraseña"],
+  "Fechar o cadastro":["Close sign-up","Cerrar el registro"],"Ninguém mais cria conta. Quem já tem conta continua entrando.":["Nobody else can create an account. People who have one keep signing in.","Nadie más podrá crear una cuenta. Quien ya tiene una sigue entrando."],
+  "Abrir o cadastro":["Open sign-up","Abrir el registro"],"Qualquer pessoa vai poder criar conta com o Google.":["Anyone will be able to create an account with Google.","Cualquier persona podrá crear una cuenta con Google."],
+  "Qualquer pessoa vai poder criar conta com e-mail e senha.":["Anyone will be able to create an account with email and password.","Cualquier persona podrá crear una cuenta con correo y contraseña."],
+  "Cadastro fechado.":["Sign-up closed.","Registro cerrado."],"Cadastro aberto.":["Sign-up open.","Registro abierto."],"O cadastro já tinha mudado. Confira como está agora.":["Sign-up had already changed. Check how it is now.","El registro ya había cambiado. Revisa cómo está ahora."],
+  "Você abriu o cadastro":["You opened sign-up","Abriste el registro"],"{who} abriu o cadastro":["{who} opened sign-up","{who} abrió el registro"],"Você fechou o cadastro":["You closed sign-up","Cerraste el registro"],"{who} fechou o cadastro":["{who} closed sign-up","{who} cerró el registro"],
   "Falhas do app":["App faults","Fallos de la app"],"Teste do app":["App test","Prueba de la app"],"Erro na tela":["Screen error","Error en la pantalla"],"Arquivo":["File","Archivo"],"O app fechou":["The app closed","La app se cerró"],"O app travou":["The app froze","La app se congeló"],"A tela parou":["The screen stopped","La pantalla se detuvo"],
   "Resolvidas":["Resolved","Resueltas"],"Testes":["Tests","Pruebas"],"Nenhuma falha esperando.":["No faults waiting.","No hay fallos en espera."],"Nenhuma falha aqui ainda.":["No faults here yet.","Aún no hay fallos aquí."],"Nenhum teste recebido ainda.":["No tests received yet.","Aún no se recibieron pruebas."],
   "1 vez":["1 time","1 vez"],"{n} vezes":["{n} times","{n} veces"],"1 aparelho":["1 device","1 dispositivo"],"{n} aparelhos":["{n} devices","{n} dispositivos"],"Primeira vez em {day}":["First seen on {day}","Primera vez el {day}"],"Versões":["Versions","Versiones"],"Aparelhos":["Devices","Dispositivos"],"Detalhes":["Details","Detalles"],
@@ -73,7 +83,12 @@ const ADMIN_TEXT={
   "Tudo certo":["All good","Todo bien"],"Atenção":["Watch","Atención"],"Perto do limite":["Near the limit","Cerca del límite"],"Sem medição":["Not measured","Sin medición"],
   "Medição ainda não ligada":["Measurement not turned on yet","La medición aún no está activada"],
   "Não carregou":["Did not load","No se cargó"],"Tentar de novo":["Try again","Intentar de nuevo"],
-  "Código do autenticador":["Authenticator code","Código del autenticador"],"Abra seu aplicativo autenticador e digite os seis números.":["Open your authenticator app and type the six digits.","Abre tu aplicación de autenticación y escribe los seis números."],
+  "Código do autenticador":["Authenticator code","Código del autenticador"],"Confirme que é você":["Confirm it is you","Confirma que eres tú"],
+  "Digite os 6 números que aparecem agora no seu aplicativo autenticador.":["Type the 6 digits your authenticator app shows now.","Escribe los 6 números que muestra ahora tu aplicación de autenticación."],
+  "O código troca a cada 30 segundos.":["The code changes every 30 seconds.","El código cambia cada 30 segundos."],"Código certo. Abrindo…":["Right code. Opening…","Código correcto. Abriendo…"],
+  "Não estou com o autenticador":["I do not have the authenticator with me","No tengo el autenticador conmigo"],
+  "O código fica no aplicativo autenticador que você ligou à sua conta. Sem ele, a Administração não abre. Se você trocou de celular ou perdeu o aplicativo, fale com quem cuida do LanceMate.":["The code is in the authenticator app you connected to your account. Without it, Administration does not open. If you changed phones or lost the app, talk to whoever looks after LanceMate.","El código está en la aplicación de autenticación que conectaste a tu cuenta. Sin él, la Administración no se abre. Si cambiaste de móvil o perdiste la aplicación, habla con quien cuida de LanceMate."],
+  "Abra seu aplicativo autenticador e digite os seis números.":["Open your authenticator app and type the six digits.","Abre tu aplicación de autenticación y escribe los seis números."],
   "Autenticador":["Authenticator","Autenticador"],"Autenticador {n}":["Authenticator {n}","Autenticador {n}"],"Confirmar":["Confirm","Confirmar"],
   "Código errado ou vencido. Tente com o código que aparece agora.":["Wrong or expired code. Try the code shown now.","Código incorrecto o vencido. Prueba con el código que aparece ahora."],
   "Por segurança, confirme de novo. O que você escreveu continua aqui.":["For safety, confirm again. What you wrote is still here.","Por seguridad, confirma de nuevo. Lo que escribiste sigue aquí."],
@@ -168,14 +183,49 @@ const ADMIN_RESOURCES={history_segments:"Cópias do histórico",storage:"Arquivo
 const ADMIN_ROLES={owner:"Proprietário",administrator:"Administrador",moderator:"Moderador",contributor:"Colaborador"};
 const ADMIN_GRANTS=[["reports.review","Ler e decidir denúncias","ler e decidir denúncias"],["community.review","Ler e responder sugestões e relatos de conteúdo","ler e responder sugestões e relatos de conteúdo"],["audit.read","Ver o histórico da equipe","ver o histórico da equipe"]];
 
-/* options: language() · user (own account id) · factors:[{id,label}] · confirmed (code already accepted) · rpc(name,body) · elevate(factor,code)
-   title(text) · leave() or null · lost(message) · pending(number) · tests:{open(body,status),hint()} or null · capacityWrites */
-function createAdminPanel(root,options) {
-  const slot=()=>{const language=options.language();return language.startsWith("en")?0:language.startsWith("es")?1:-1;};
-  const t=(key,values={})=>{
-    const phrase=slot()<0?key:ADMIN_TEXT[key]?.[slot()]??key;
-    return phrase.replace(/\{(\w+)\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);
+const adminSlot=language=>language.startsWith("en")?0:language.startsWith("es")?1:-1;
+const adminWords=language=>(key,values={})=>{
+  const slot=adminSlot(language()), phrase=slot<0?key:ADMIN_TEXT[key]?.[slot]??key;
+  return phrase.replace(/\{(\w+)\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);
+};
+/* "Confirm it is you": the same in the app, over a task that was interrupted and in the web panel. The six squares are in code-squares.js.
+   verify(factor,code) asks the server; explain(error) gives a sentence, or nothing when the code itself was refused. */
+function adminCodeForm({t,factors,title,text,verify,explain,done,cancel,alive=()=>true}) {
+  const make=(tag,className,words)=>{const item=document.createElement(tag);if(className)item.className=className;if(words)item.textContent=words;return item;};
+  const draw=path=>{const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),line=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");line.setAttribute("d",path);svg.append(line);return svg;};
+  const form=make("form","adm-code"),shield=make("span","adm-shield"),heading=make("h2","",title),why=make("p","adm-code-text",text);
+  const choose=document.createElement("select"),squares=codeSquares(t("Código do autenticador"),()=>form.requestSubmit(),()=>{if(form.dataset.state==="wrong")state("");}),{row,code}=squares;
+  const hint=make("p","adm-code-note",t("O código troca a cada 30 segundos.")),fail=make("p","adm-code-note adm-error"),submit=make("button","adm-primary",t("Confirmar"));
+  const lost=make("button","adm-link",t("Não estou com o autenticador")),help=make("p","adm-code-help",t("O código fica no aplicativo autenticador que você ligou à sua conta. Sem ele, a Administração não abre. Se você trocou de celular ou perdeu o aplicativo, fale com quem cuida do LanceMate."));
+  shield.append(draw("M12 3l7.500 3v5.500c0 4.700-3.200 8-7.500 9.500-4.300-1.500-7.500-4.800-7.500-9.500V6zM8.800 12l2.300 2.300 4.200-4.400"));
+  factors.forEach((factor,index)=>choose.add(new Option(factor.label||t("Autenticador {n}",{n:index+1}),factor.id)));
+  choose.setAttribute("aria-label",t("Autenticador"));choose.hidden=factors.length<2;
+  submit.type="submit";fail.setAttribute("role","alert");lost.type="button";help.hidden=true;
+  lost.setAttribute("aria-expanded","false");lost.onclick=()=>{help.hidden=!help.hidden;lost.setAttribute("aria-expanded",String(!help.hidden));if(!help.hidden)help.scrollIntoView({block:"nearest"});};
+  const state=(value,message="")=>{form.dataset.state=value;fail.textContent=value==="wrong"?message:"";hint.hidden=Boolean(fail.textContent);hint.textContent=t(value==="right"?"Código certo. Abrindo…":"O código troca a cada 30 segundos.");
+    const waiting=["checking","right"].includes(value);code.readOnly=submit.disabled=waiting;submit.textContent=t(waiting?"Verificando…":"Confirmar");};
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(code.readOnly)return;
+    if(!/^\d{6}$/.test(code.value)){code.focus();return;}
+    const value=code.value;state("checking");
+    try{await verify(choose.value,value);}
+    catch(error){
+      if(!alive()||error.name==="AbortError")return;
+      squares.clear();state("wrong",explain(error)||t("Código errado ou vencido. Tente com o código que aparece agora."));code.focus();return;
+    }
+    if(!alive())return;
+    state("right");done();
   };
+  if(cancel){const leave=make("button","adm-code-back");leave.type="button";leave.setAttribute("aria-label",t("Voltar"));leave.append(draw(ADMIN_ICONS.back));leave.onclick=cancel;form.append(leave);}
+  form.append(shield,heading,why,choose,row,hint,fail,submit,lost,help);
+  state("");
+  return Object.assign(form,{start:()=>code.focus()});
+}
+/* options: language() · user (own account id) · factors:[{id,label}] · confirmed (code already accepted) · rpc(name,body) · elevate(factor,code)
+   title(text) · leave() or null · placeBack(button), beside the title · lost(message) · pending(number) · tests:{open(body,status),hint()} or null · capacityWrites */
+function createAdminPanel(root,options) {
+  const slot=()=>adminSlot(options.language()), t=adminWords(options.language);
   const node=(tag,text,className)=>{const item=document.createElement(tag);if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;};
   const button=(text,action,className)=>{const item=node("button",text,className);item.type="button";item.onclick=action;return item;};
   const icon=name=>{
@@ -186,7 +236,7 @@ function createAdminPanel(root,options) {
   const group=(className,...children)=>{const box=node("div",undefined,className);box.append(...children);return box;};
   const status=node("p",undefined,"adm-status"),body=node("div",undefined,"adm-body"),backButton=button("",()=>back(),"adm-back");
   status.setAttribute("role","status");
-  root.classList.add("adm");root.replaceChildren(backButton,status,body);
+  root.classList.add("adm");root.replaceChildren(status,body);
 
   let access=null,features=new Set(),place={area:null,step:null},turn=0,closed=false,asking=null,person=null,notice=null,capacityTimer=null;
   const names=new Map(),lists={reports:null,contributions:null,staff:null,audit:null},home=new Map();
@@ -265,37 +315,14 @@ function createAdminPanel(root,options) {
   const stale=kind=>!lists[kind]||Date.now()-Math.min(...Object.values(lists[kind]).flat().map(list=>list.at||Infinity))>60000;
 
   // ---- Authenticator code
-  function codeForm(title,text,done,cancel) {
-    const form=node("form",undefined,"adm-code"),heading=node("h2",title),label=node("label",t("Código do autenticador")),code=node("input"),fail=node("p",undefined,"adm-error"),choose=node("select"),submit=node("button",t("Confirmar"),"adm-primary");
-    code.type="text";code.inputMode="numeric";code.autocomplete="one-time-code";code.required=true;code.spellcheck=false;submit.type="submit";fail.setAttribute("role","alert");
-    options.factors.forEach((factor,index)=>choose.add(new Option(factor.label||t("Autenticador {n}",{n:index+1}),factor.id)));
-    choose.setAttribute("aria-label",t("Autenticador"));choose.hidden=options.factors.length<2;label.append(code);
-    let busy=false;
-    // Pasted text may bring spaces; the sixth digit already confirms.
-    code.oninput=()=>{const digits=code.value.replace(/\D/g,"").slice(0,6);if(code.value!==digits)code.value=digits;if(digits.length===6)form.requestSubmit();};
-    form.onsubmit=async event=>{
-      event.preventDefault();
-      if(busy||!/^\d{6}$/.test(code.value))return;
-      busy=true;fail.textContent="";submit.disabled=true;submit.textContent=t("Verificando…");code.readOnly=true;
-      const value=code.value;
-      try{await options.elevate(choose.value,value);}
-      catch(error){
-        if(closed)return;
-        busy=false;submit.disabled=false;submit.textContent=t("Confirmar");code.readOnly=false;code.value="";
-        fail.textContent=error.status===429||error.status===401&&error.code!=="mfa_verification_failed"||offline(error)&&error.name!=="Error"?explain(error):t("Código errado ou vencido. Tente com o código que aparece agora.");
-        code.focus();return;
-      }
-      if(!closed)done();
-    };
-    form.append(heading,node("p",text),choose,label,fail,group("adm-actions",submit,...(cancel?[button(t("Cancelar"),cancel)]:[])));
-    return Object.assign(form,{start:()=>code.focus()});
-  }
+  const codeForm=(title,text,done,cancel)=>adminCodeForm({t,factors:options.factors,title,text,done,cancel,verify:options.elevate,alive:()=>!closed,
+    explain:error=>error.status===429||error.status===401&&error.code!=="mfa_verification_failed"||offline(error)&&error.name!=="Error"?explain(error):""});
   // Over the current screen, so nothing already written is lost.
   function askCode(title,text) {
     return asking??=new Promise(resolve=>{
       const dialog=node("dialog",undefined,"adm adm-dialog"),finish=answer=>{dialog.close();dialog.remove();resolve(answer);};
       const form=codeForm(title,text,()=>finish(true),()=>finish(false));
-      form.querySelector("h2").id="admDialogTitle";dialog.setAttribute("aria-labelledby","admDialogTitle");
+      dialog.classList.add("adm-ask");form.querySelector("h2").id="admDialogTitle";dialog.setAttribute("aria-labelledby","admDialogTitle");
       dialog.addEventListener("cancel",event=>{event.preventDefault();finish(false);});
       dialog.append(form);root.append(dialog);dialog.showModal();form.start();
     }).finally(()=>{asking=null;});
@@ -307,7 +334,7 @@ function createAdminPanel(root,options) {
     catch(error){
       if(!refused(error)||error.status===401||closed)throw error;
       if(!fresh){
-        if(!await askCode(t("Código do autenticador"),t("Por segurança, confirme de novo. O que você escreveu continua aqui.")))throw stopped();
+        if(!await askCode(t("Confirme que é você"),t("Por segurança, confirme de novo. O que você escreveu continua aqui.")))throw stopped();
         try{return await run();}catch(again){if(!refused(again))throw again;}
       }
       await recheck();throw stopped();
@@ -331,10 +358,15 @@ function createAdminPanel(root,options) {
     if(closed)return;
     if(area&&!may(area)){area=null;step=null;}
     turn++;place={area,step};clearInterval(capacityTimer);say("");body.replaceChildren();body.className="adm-body";
-    backButton.replaceChildren(icon("back"),node("span",t("Voltar")));backButton.hidden=!area&&!options.leave;
     options.title(t(step?titles[step]:area?ADMIN_AREAS.find(([id])=>id===area)[1]:"Administração"),focus,place);
+    placeBack(!area&&!options.leave);
     void ({reports:step==="find"?playerScreen:()=>queueScreen("reports","waiting"),contributions:()=>queueScreen("contributions","waiting"),content:()=>contentScreen("new"),faults:()=>faultScreen("new"),staff:step==="add"?addScreen:staffScreen,capacity:step==="details"?capacityDetails:capacityScreen,
       tests:()=>options.tests.open(body,status),audit:auditScreen}[area]??homeScreen)(turn);
+  }
+  // The app has its own place for this button: the round arrow beside the title.
+  function placeBack(hidden) {
+    backButton.replaceChildren(icon("back"),node("span",t("Voltar")));backButton.hidden=hidden;
+    options.placeBack?.(backButton);
   }
   function back() {
     if(asking)return true;
@@ -346,7 +378,7 @@ function createAdminPanel(root,options) {
   }
   function end(message) {if(closed)return;close();options.lost(message);}
   function close() {
-    closed=true;turn++;clearInterval(capacityTimer);root.classList.remove("adm");root.replaceChildren();
+    closed=true;turn++;clearInterval(capacityTimer);backButton.remove();root.classList.remove("adm");root.replaceChildren();
     for(const key of Object.keys(lists))lists[key]=null;
     names.clear();home.clear();person=null;access=null;
   }
@@ -834,8 +866,39 @@ function createAdminPanel(root,options) {
   }
   let capacity=null;
   const readCapacity=async()=>{capacity=await rpc("capacity");};
+  // New accounts: open or closed, how many came in, and the owner's switch. A server without it shows nothing here.
+  async function signupCard(mark,place) {
+    let state;
+    try{state=await rpc("signups");}catch(error){if(alive(mark)&&!missing(error)&&!error.stopped)failure(place,error,()=>signupCard(mark,place));return;}
+    if(!alive(mark))return;
+    const card=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),actions=group("adm-actions");fail.setAttribute("role","alert");card.dataset.signups="";
+    const way=(label,open)=>{const line=group("adm-barline",node("strong",t(label)),node("span",t(open?"Aberto":"Fechado")));line.dataset.open=String(open);return line;};
+    const count=(label,used,total)=>{const line=group("adm-barline",node("span",t(label)),node("span",t("{used} de {total}",{used:amount(used),total:amount(total)})));return line;};
+    card.append(heading(t("Contas novas")),way("Com o Google",state.google),way("Com e-mail e senha",state.email),
+      node("p",state.today===1?t("1 conta nova hoje."):t("{n} contas novas hoje.",{n:amount(state.today)}),"adm-muted"),
+      count("Na última hora",state.hour,state.hourly),count("Nas últimas 24 horas",state.day,state.daily));
+    if(state.full)card.append(node("p",t("O banco de dados está quase cheio. Nenhuma conta nova entra até sobrar lugar."),"adm-answer"));
+    const change=async(google,email,title,text,done)=>{
+      if(card.dataset.busy)return;
+      card.dataset.busy="1";fail.textContent="";say("");
+      try{
+        await guard(()=>rpc("signups_set",{open_google:google,open_email:email,seen_google:state.google,seen_email:state.email}),{fresh:{title:t(title),text:t(text)}});
+        if(!alive(mark))return;
+        lists.audit=null;await signupCard(mark,place);announce(t(done));place.querySelector("h2")?.focus({preventScroll:true});
+      }catch(error){
+        if(!alive(mark)||error.stopped)return;
+        if(error.status===401)return end(explain(error));
+        if(error.code==="P0409"){await signupCard(mark,place);announce(t("O cadastro já tinha mudado. Confira como está agora."));return;}
+        fail.textContent=explain(error);
+      }finally{delete card.dataset.busy;}
+    };
+    if(!state.google)actions.append(button(t("Abrir com o Google"),()=>change(true,state.email,"Abrir o cadastro","Qualquer pessoa vai poder criar conta com o Google.","Cadastro aberto.")));
+    if(!state.email)actions.append(button(t("Abrir com e-mail e senha"),()=>change(state.google,true,"Abrir o cadastro","Qualquer pessoa vai poder criar conta com e-mail e senha.","Cadastro aberto.")));
+    if(state.google||state.email)actions.append(button(t("Fechar cadastro"),()=>change(false,false,"Fechar o cadastro","Ninguém mais cria conta. Quem já tem conta continua entrando.","Cadastro fechado."),"adm-danger"));
+    card.append(actions,fail);place.replaceChildren(card);
+  }
   async function capacityScreen(mark) {
-    const box=group("adm-cards");body.append(box);
+    const accounts=group("adm-cards"),box=group("adm-cards");body.append(accounts,box);void signupCard(mark,accounts);
     const paint=()=>{
       const state=capacityState(capacity),worst=state.worst,light=group("adm-card adm-light",node("span",undefined,"adm-lamp"),heading(t(state.word)));light.dataset.colour=state.colour;
       const label=worst&&(worst.label?t(worst.label):t(ADMIN_RESOURCES[worst.id]??"Um item do servidor"));
@@ -885,6 +948,7 @@ function createAdminPanel(root,options) {
     if(row.action==="player.measure")return d.days?say("Você suspendeu {person}","{who} suspendeu {person}"):say("Você avisou {person}","{who} avisou {person}");
     if(row.action==="player.lift")return say("Você desfez um aviso ou uma suspensão","{who} desfez um aviso ou uma suspensão");
     if(row.action==="staff.change")return !d.after?say("Você tirou {person} da equipe","{who} tirou {person} da equipe"):!d.before?say("Você colocou {person} na equipe","{who} colocou {person} na equipe"):say("Você mudou o acesso de {person}","{who} mudou o acesso de {person}");
+    if(row.action==="signup.rules"){const open=(d.after?.google&&!d.before?.google)||(d.after?.email&&!d.before?.email);return open?say("Você abriu o cadastro","{who} abriu o cadastro"):say("Você fechou o cadastro","{who} fechou o cadastro");}
     if(row.action.startsWith("capacity."))return say("Você mudou os limites do servidor","{who} mudou os limites do servidor");
     if(row.action==="owner.bootstrap")return say("Você virou proprietário","{who} virou proprietário");
     if(row.action==="owner.recover")return t("A propriedade passou para outra conta");
@@ -908,7 +972,9 @@ function createAdminPanel(root,options) {
 
   // ---- Entry
   async function enter(area=null) {
-    const mark=++turn;say("");body.replaceChildren(node("p",t("Carregando…"),"adm-muted"));
+    const mark=++turn;say("");
+    // The right code stays on the screen until the first screen is ready.
+    if(!body.querySelector(".adm-code"))body.replaceChildren(node("p",t("Carregando…"),"adm-muted"));
     try{await readAccess();if(alive(mark)){options.entered?.();go(area);}}
     catch(error){
       if(!alive(mark)||error.stopped)return;
@@ -917,9 +983,9 @@ function createAdminPanel(root,options) {
     }
   }
   function start() {
-    options.title(t("Administração"),true,place);backButton.replaceChildren(icon("back"),node("span",t("Voltar")));backButton.hidden=!options.leave;
+    options.title(t("Administração"),true,place);placeBack(!options.leave);
     if(options.confirmed)return enter();
-    const form=codeForm(t("Código do autenticador"),t("Abra seu aplicativo autenticador e digite os seis números."),()=>void enter(),null);
+    const form=codeForm(t("Confirme que é você"),t("Digite os 6 números que aparecem agora no seu aplicativo autenticador."),()=>void enter(),null);
     body.replaceChildren(form);form.start();
   }
   start();

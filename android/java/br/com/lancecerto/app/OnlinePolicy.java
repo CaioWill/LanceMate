@@ -7,8 +7,9 @@ final class OnlinePolicy {
     static final String REFRESH = "/auth/v1/token?grant_type=refresh_token";
     static final String SIGNUP = "/auth/v1/signup";
     static final String LOGOUT = "/auth/v1/logout?scope=local";
+    static final String RESEND = "/auth/v1/resend";
     static final String RECOVER = "/auth/v1/recover";
-    static final String VERIFY_RECOVERY = "/auth/v1/verify";
+    static final String VERIFY = "/auth/v1/verify";
     static final String CHANGE_PASSWORD = "/auth/v1/user";
     static final String ROOMS = "/functions/v1/rooms";
     static final String SYNC = ROOMS + "?sync=1";
@@ -49,7 +50,7 @@ final class OnlinePolicy {
         this.key=key;
         this.allowSignup=allowSignup;
         this.realtime=realtime;
-        this.googleOAuth=googleOAuth&&!allowSignup;
+        this.googleOAuth=googleOAuth;
         this.emailRecovery=emailRecovery;
     }
 
@@ -77,8 +78,8 @@ final class OnlinePolicy {
     }
 
     boolean permits(String path, String token) {
-        if (LOGIN.equals(path) || REFRESH.equals(path) || SIGNUP.equals(path) && allowSignup
-                || emailRecovery&&(RECOVER.equals(path)||VERIFY_RECOVERY.equals(path))
+        if (LOGIN.equals(path) || REFRESH.equals(path) || allowSignup&&(SIGNUP.equals(path)||RESEND.equals(path))
+                || emailRecovery&&RECOVER.equals(path) || (emailRecovery||allowSignup)&&VERIFY.equals(path)
                 || googleOAuth&&(GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.EXCHANGE.equals(path))) {
             return token!=null && token.isEmpty();
         }
@@ -88,7 +89,7 @@ final class OnlinePolicy {
                 || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
                 || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
                 // The team screen. The server requires the owner and a recent authenticator code.
-                || (ADMIN+"set_member").equals(path)
+                || (ADMIN+"set_member").equals(path) || (ADMIN+"signups_set").equals(path)
                 || (ADMIN+"decide_content").equals(path) || (ADMIN+"block_reporter").equals(path)
                 || (ADMIN+"unblock_reporter").equals(path)
                 || (ADMIN+"measure").equals(path) || (ADMIN+"lift").equals(path)
@@ -96,7 +97,8 @@ final class OnlinePolicy {
                 // Marks one alert as read. Changing limits stays in the web panel.
                 || (ADMIN+"capacity_read").equals(path)
                 || path!=null && path.matches("/auth/v1/factors/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/(?:challenge|verify)")
-                || emailRecovery&&CHANGE_PASSWORD.equals(path)
+                // A new account writes its password again after the code; see new-account.js.
+                || (emailRecovery||allowSignup)&&CHANGE_PASSWORD.equals(path)
                 || googleOAuth&&GoogleOAuthPolicy.isLink(path))
                 && token!=null && token.length()<=8192
                 && token.matches("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
@@ -112,7 +114,8 @@ final class OnlinePolicy {
                 || (ADMIN+"content_waiting").equals(path) || (ADMIN+"measures").equals(path)
                 || (ADMIN+"find").equals(path) || (ADMIN+"report_queue").equals(path)
                 || (ADMIN+"measure_replies").equals(path) || (ADMIN+"faults").equals(path)
-                || (ADMIN+"faults_waiting").equals(path) || (ADMIN+"test_runs").equals(path);
+                || (ADMIN+"faults_waiting").equals(path) || (ADMIN+"test_runs").equals(path)
+                || (ADMIN+"signups").equals(path);
     }
     static boolean readOnly(String path) {
         return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path);

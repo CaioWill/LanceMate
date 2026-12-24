@@ -4,18 +4,19 @@ function openPasswordRecovery() {
   stopGoogleAccount();
   const login=$("#roomLogin"), config=onlineRoom.config, epoch=onlineRoom.epoch;
   const modal=openSocialDialog("Recuperar senha");
-  modal.classList.add("auth-surface","auth-recovery");
+  modal.classList.add("auth-recovery");
+  accountEntry.dress(modal,"key",accountEntry.words("Vamos mandar um código de 6 números para o seu e-mail."));
   const content=modal.querySelector(".social-content"), status=modal.querySelector(".social-status");
   const sameContext=()=>login.isConnected&&!onlineRoom.session&&onlineRoom.config===config&&onlineRoom.epoch===epoch;
   const stillOpen=()=>modal.open&&sameContext();
-  const neutral=uiText("Se houver uma conta para este e-mail e o envio estiver disponível, você receberá um código.");
+  const say=(text,wrong=false)=>{status.textContent=text?uiText(text):"";status.toggleAttribute("data-wrong",wrong);if(wrong)status.scrollIntoView({block:"nearest"});};
   modal.addEventListener("close",()=>{
     for(const input of modal.querySelectorAll("input"))input.value="";
     if(sameContext())login.elements.email.focus();
   },{once:true});
-  content.innerHTML='<form id="recoveryEmail" class="auth-form"><label>'+uiText("E-mail")+
+  content.innerHTML='<form id="recoveryEmail" class="entry-body"><label class="entry-field">'+uiText("E-mail")+
     '<input type="email" name="email" autocomplete="email" maxlength="254" required></label>'+
-    '<button type="submit" class="auth-primary">'+uiText("Enviar código de recuperação")+'</button></form>';
+    '<button type="submit" class="entry-button auth-primary">'+uiText("Receber o código")+'</button></form>';
   const form=content.querySelector("form");
   const address=form.elements.email;
   address.value=login.elements.email.value;
@@ -28,7 +29,7 @@ function openPasswordRecovery() {
     address.readOnly=true;
     submit.disabled=true;
     form.setAttribute("aria-busy","true");
-    status.textContent=uiText("Enviando código…");
+    say("Enviando…");
     if(emailSendAllowed(config,"recovery",email)){
       rememberEmailSend(config,"recovery",email);
       try {
@@ -38,14 +39,16 @@ function openPasswordRecovery() {
       }
     }
     if (!stillOpen()) return;
-    status.textContent=neutral;
-    content.innerHTML='<form id="recoveryReset" class="auth-form"><label>'+uiText("Código recebido por e-mail")+
-      '<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>'+
-      passwordFieldMarkup("Nova senha","password","new-password")+
-      passwordFieldMarkup("Confirme a nova senha","confirm","new-password")+passwordRuleMarkup()+
-      '<button type="submit" class="auth-primary">'+uiText("Alterar senha")+'</button>'+
-      '<button type="button" id="recoveryResend">'+uiText("Reenviar código")+'</button></form>';
-    const reset=content.querySelector("form"), {code,password,confirm}=reset.elements;
+    say("");
+    accountEntry.dress(modal,"code",accountEntry.words("Se este e-mail tem conta, os 6 números chegam em instantes.")+' <b class="entry-address">'+escapeHTML(email)+'</b>');
+    content.innerHTML='<form id="recoveryReset" class="entry-body entry-code" novalidate>'+
+      passwordFieldMarkup("Nova senha","password","new-password")+accountEntry.hint()+
+      passwordFieldMarkup("Confirme a nova senha","confirm","new-password")+
+      '<button type="submit" class="entry-button auth-primary">'+uiText("Trocar a senha")+'</button>'+accountEntry.sender()+
+      '<button type="button" id="recoveryResend" class="entry-link">'+uiText("Enviar outro")+'</button></form>';
+    const reset=content.querySelector("form"),{password,confirm}=reset.elements;
+    const squares=codeSquares(uiText("Código de 6 números"),()=>password.focus(),()=>{if(reset.dataset.state==="wrong"){reset.dataset.state="";say("");}}),{code}=squares;
+    reset.prepend(squares.row);accountEntry.count(reset);
     bindPasswordVisibility(reset);
     let busy=false;
     function lock(value){
@@ -56,35 +59,35 @@ function openPasswordRecovery() {
     reset.querySelector("#recoveryResend").onclick=async()=>{
       if(!stillOpen()||busy)return;
       if(!emailSendAllowed(config,"recovery",email)){
-        status.textContent=uiText("Aguarde um minuto antes de solicitar outro código.");return;
+        say("Aguarde um minuto antes de solicitar outro código.",true);return;
       }
       rememberEmailSend(config,"recovery",email);
-      code.value="";lock(true);status.textContent=uiText("Enviando código…");
+      squares.clear();lock(true);say("Enviando…");
       try{await roomFetch("/auth/v1/recover",{email},AbortSignal.timeout(12000),undefined,false,config);}catch(_){}
-      if(stillOpen()){lock(false);status.textContent=neutral;code.focus();}
+      if(stillOpen()){lock(false);say("Se este e-mail tem conta, os 6 números chegam em instantes.");code.focus();}
     };
     code.focus();
     reset.onsubmit=async submitEvent=>{
       submitEvent.preventDefault();
       if (!stillOpen()||busy) return;
+      if (code.value.length<6) {code.focus();return;}
       if (password.value!==confirm.value) {
-        status.textContent=uiText("As senhas não coincidem.");
+        say("As senhas não coincidem.",true);
         confirm.focus();
         return;
       }
       if (!validNewPasswordInput(password.value)) {
-        status.textContent=uiText("A senha deve ter pelo menos 15 caracteres e no máximo 72 bytes UTF-8.");
+        say(accountEntry.weakness(password.value),true);
         password.focus();
         return;
       }
       lock(true);
       const newPassword=password.value,token=code.value;
-      password.value=confirm.value=code.value="";
-      status.textContent=uiText("Verificando…");
+      password.value=confirm.value="";squares.clear();password.dispatchEvent(new Event("input"));
+      say("Verificando…");
       let recoverySession, changed=false;
       try {
         const result=await roomFetch("/auth/v1/verify",{email,token,type:"recovery"},AbortSignal.timeout(12000),undefined,false,config);
-        code.value="";
         recoverySession=roomSession(result);
         if (!stillOpen()) return;
         if (!recoverySession.userId||result.user?.email?.toLowerCase()!==email) throw new Error("Identidade inesperada");
@@ -92,7 +95,7 @@ function openPasswordRecovery() {
         if(updated?.id!==recoverySession.userId)throw new Error("Identidade inesperada");
         changed=true;
       } catch (_) {
-        if (stillOpen()) status.textContent=uiText("Não foi possível alterar a senha. Confira o código ou solicite outro e tente uma senha diferente.");
+        if (stillOpen()) {reset.dataset.state="wrong";say("Não deu para trocar a senha. Confira os números, peça outro código ou use uma senha diferente.",true);}
       } finally {
         if (recoverySession) await revokeAuthGrant(recoverySession,config);
         if(stillOpen()){

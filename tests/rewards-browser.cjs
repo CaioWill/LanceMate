@@ -15,7 +15,7 @@ try{
  const awards=()=>p.evaluate(async()=>(await recognitionTransaction(recognitionScope())).awards.map(a=>a.id).sort());
  const poll=async wanted=>{for(let i=0;i<100;i++){if(JSON.stringify(await awards())===JSON.stringify(wanted))return;await p.waitForTimeout(50)}assert.deepEqual(await awards(),wanted)};
  const match=async time=>{await p.evaluate(async time=>{selectTab("jogar");mode="2p";timeChoice=time;newGame();for(const move of ["e4","c5","Bc4","a6","Qh5","a5","Qxf7#"])await fmove(move);await historyWrites},time)};
- const openChoice=async key=>{await p.evaluate(()=>selectTab("config"));await p.locator('#settings [data-appearance-open="'+key+'"]').click();await dialog.waitFor()};
+ const openChoice=async key=>{await p.evaluate(()=>settingsPages.open("settingsLook"));await p.locator('#settings [data-appearance-open="'+key+'"]').click();await dialog.waitFor()};
  const closeChoice=async()=>{await p.evaluate(()=>window.lanceNativeBack());await dialog.waitFor({state:"hidden"})};
  const option=id=>dialog.locator('[data-appearance-value="'+id+'"]');
 

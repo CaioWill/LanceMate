@@ -99,13 +99,16 @@ const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celula
           if (item.when) await page.evaluate(({id})=>{if (!$('[data-help="'+id+'"]')) HELP_ITEMS.find(item=>item.id===id).when="";helpPaint();},item);
           await page.locator('#help-'+item.id+' [data-help-go="'+go+'"]').click();
           if (typeof seen==="string") {
-            await page.waitForFunction(id=>document.getElementById(id)?.checkVisibility(),seen);
-            assert.equal(await page.evaluate(()=>document.activeElement.id),seen,where+" "+go);
-            assert.ok(await page.evaluate(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.top>=0&&r.top<innerHeight;},seen),where+" "+go+" is on the screen");
+            // On a phone the name of the subject is the title of the screen; beside the list it is the title of the column.
+            const place=seen!=="settingsVoices"&&width<850?"ttl":seen;
+            assert.ok(await page.evaluate(id=>document.getElementById(id).closest(".settings-group").checkVisibility(),seen),where+" "+go);
+            assert.equal(await page.evaluate(()=>document.activeElement.id),place,where+" "+go);
+            if(place==="ttl")assert.equal(await page.locator("#ttl").textContent(),await page.locator("#"+seen).textContent(),where+" "+go);
+            assert.ok(await page.evaluate(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.top>=0&&r.top<innerHeight;},place),where+" "+go+" is on the screen");
           } else await page.waitForFunction(seen).catch(()=>assert.fail(where+" "+go+" did not open"));
           assert.equal(await page.evaluate("tab"),tab,where+" "+go);
         }
-        await page.evaluate(()=>{for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();selectTab("config");});
+        await page.evaluate(()=>{for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();settingsPages.open("settingsHelp");});
         await page.locator("#settingsHelpOpen").click();assert.equal(await page.evaluate("tab"),"help");
         await page.locator("#helpTeam").click();await shot("equipe");
         assert.ok((await page.locator(".help-address").textContent()).includes("github.com/CaioWill/LanceMate"));

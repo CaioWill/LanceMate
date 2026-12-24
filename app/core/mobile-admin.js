@@ -12,13 +12,12 @@ function stopMobileAdmin() {
   adminView?.panel?.close();
   adminView?.lifecycle.abort();
   adminView=null;
-  $("#moreAdmin").hidden=true;
   $("#mobileAdmin").replaceChildren();
 }
 // The number beside "Mais" and "Administração". It belongs to one account and goes away with it.
 function adminBadge() {
   const count=adminWaiting.user&&adminWaiting.user===onlineRoom.session?.userId?adminWaiting.count:0;
-  for(const node of $$("[data-admin-count]")){node.hidden=!count;node.textContent=count>9?"9+":String(count);node.setAttribute("aria-label",uiText(count===1?"1 coisa espera por você":"{n} coisas esperam por você",{n:count}));}
+  for(const node of $$("[data-admin-count]")){node.hidden=!count;node.textContent=count>9?"9+":count?String(count):"";node.setAttribute("aria-label",uiText(count===1?"1 coisa espera por você":"{n} coisas esperam por você",{n:count}));}
 }
 const adminToken=token=>{try{return JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));}catch(_){return {};}};
 // Quiet check, only for who already opened the administration here and still has a confirmed session.
@@ -44,19 +43,41 @@ async function adminCheckWaiting() {
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void adminCheckWaiting();});
 
-async function renderMore() {
-  const view={session:onlineRoom.lan?null:onlineRoom.session,lifecycle:new AbortController()};
-  adminView=view;adminBadge();
-  $("#moreAdmin").hidden=true;
-  if (!view.session||!onlineRoom.config) return;
+/* Who may see the entry: the row in "Mais" and, with the menu at the side, an item of its own below Ajuda. The server answers for
+   this account and answers again at every operation; here it only shows or hides the way in. */
+let adminAccess={user:null,factors:[]},adminAsked={user:null,again:0};
+const adminSession=()=>onlineRoom.lan||!onlineRoom.config?null:onlineRoom.session;
+function adminEntries() {
+  const user=adminSession()?.userId,open=Boolean(user&&adminAccess.user===user&&adminAccess.factors.length);
+  $("#moreAdmin").hidden=$("#navAdmin").hidden=!open;
+  adminBadge();
+}
+async function adminFindEntry() {
+  const session=adminSession();
+  adminEntries();
+  if (!session) {adminAccess={user:null,factors:[]};adminAsked={user:null,again:0};return;}
+  adminAsked={user:session.userId,again:Infinity};
+  const view={session,lifecycle:new AbortController()};
   try {
     const factors=await adminRPC(view,"entry");
-    if (view!==adminView||!Array.isArray(factors)) return;
-    view.factors=factors.map(factor=>factor?.factor_id).filter(id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id));
-    $("#moreAdmin").hidden=!view.factors.length;
-    if(view.factors.length)void adminCheckWaiting();
-    else if(view.session.userId&&readSaved("lcAdminEntry","")===view.session.userId)localStorage.removeItem("lcAdminEntry");
-  } catch (_) { /* Offline or unavailable. Keep the entry hidden. */ }
+    if (session!==adminSession()||!Array.isArray(factors)) return;
+    adminAccess={user:session.userId,factors:factors.map(factor=>factor?.factor_id).filter(id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))};
+    if(adminAccess.factors.length)void adminCheckWaiting();
+    else if(session.userId&&readSaved("lcAdminEntry","")===session.userId)localStorage.removeItem("lcAdminEntry");
+  } catch (error) {
+    // Offline or unavailable: what was known in this session stays. A refusal takes the entry away.
+    if ([401,403].includes(error.status)) {if (adminAccess.user===session.userId) adminAccess.factors=[];}
+    else if (adminAsked.user===session.userId) adminAsked.again=Date.now()+60000;
+  }
+  adminEntries();
+}
+function renderMore() {void adminFindEntry();}
+// With the menu at the side nobody passes through "Mais": one question for each account while the app is open. A renewed session
+// does not ask again; without an answer from the server, at most one new try a minute, when the person changes screen.
+function adminWatchSession() {
+  const session=adminSession();
+  if (session&&(adminAsked.user!==session.userId||Date.now()>=adminAsked.again)&&desktopShellQuery.matches) void adminFindEntry();
+  else if (!session||adminAccess.user!==session.userId) adminEntries();
 }
 
 const adminScript=source=>document.querySelector('script[src="'+source+'"]')?Promise.resolve():new Promise((done,fail)=>{
@@ -67,9 +88,13 @@ async function adminLoadScreens() {
   await adminScript("./core/capacity-admin.js");await adminScript("./core/admin-panel.js");
 }
 async function openMobileAdmin() {
-  const view=adminView;
-  if (tab!=="more"||view?.session!==onlineRoom.session||!view?.factors?.length) return;
-  tab="admin";view.title=uiText("Administração");
+  const session=adminSession();
+  if (tab==="admin"||!session||adminAccess.user!==session.userId||!adminAccess.factors.length) return;
+  // From the side menu, "back" returns to the screen that was open. From "Mais", to "Mais".
+  const beside=tab!=="more";
+  if (beside) selectTab("more");
+  const view=adminView={session,lifecycle:new AbortController(),factors:adminAccess.factors,beside,title:uiText("Administração")};
+  tab="admin";
   draw();
   $("#ttl").focus({preventScroll:true});
   try{await adminLoadScreens();}
@@ -82,18 +107,22 @@ async function openMobileAdmin() {
     async elevate(factor,code) {await adminElevate(view,factor,code);view.session.adminConfirmed=true;},
     entered() {if(view.session.userId)try{writeSaved("lcAdminEntry",view.session.userId);}catch(_){}},
     title(text,focus) {view.title=text;draw();$("#appMain").scrollTop=0;if(focus)$("#ttl").focus({preventScroll:true});},
-    leave:()=>contextualRun(()=>selectTab("more")),
+    placeBack(button) {if(view===adminView&&tab==="admin"){button.id="adminBack";screenBack(button);}},
+    leave:adminExit,
     lost(message) {if(view===adminView)adminLeave(message);},
     pending(count) {adminWaiting={user:view.session.userId,count,at:Date.now()};adminBadge();},
     tests:{open:(body,status)=>adminOpenTests(view,body,status),hint:adminTestHint}
   });
 }
+function adminExit() {
+  if (!adminView?.beside||!contextualBack()) contextualRun(()=>selectTab("more"));
+}
 // Access ended while the screen was open: everything loaded is gone and one sentence says why.
 function adminLeave(message) {
-  adminView?.lifecycle.abort();adminView={title:uiText("Administração")};adminWaiting={user:null,count:0,at:0};adminBadge();
+  adminView?.lifecycle.abort();adminView={title:uiText("Administração"),beside:adminView?.beside};adminAccess={user:null,factors:[]};adminAsked={user:null,again:0};adminEntries();adminWaiting={user:null,count:0,at:0};adminBadge();
   const text=document.createElement("p"),back=document.createElement("button");
-  text.setAttribute("role","alert");text.textContent=message;back.type="button";back.textContent=uiText("Voltar");back.onclick=()=>selectTab("more");
-  $("#mobileAdmin").replaceChildren(text,back);draw();
+  text.setAttribute("role","alert");text.textContent=message;back.type="button";back.id="adminBack";back.textContent=uiText("Voltar");back.onclick=adminExit;
+  $("#mobileAdmin").replaceChildren(text);draw();screenBack(back);
 }
 const adminBack=()=>Boolean(adminView?.panel&&!adminView.panel.closed&&adminView.panel.back());
 

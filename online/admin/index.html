@@ -7,9 +7,11 @@
   <meta name="referrer" content="no-referrer">
   <title>Administração · LanceMate</title>
   <link rel="stylesheet" href="./panel.css">
+  <link rel="stylesheet" href="./code-squares.css">
   <link rel="stylesheet" href="./admin-panel.css">
   <script src="./capacity-admin.js" defer></script>
   <script src="./player-find.js" defer></script>
+  <script src="./code-squares.js" defer></script>
   <script src="./admin-panel.js" defer></script>
   <script type="module" src="./panel.js"></script>
 </head>
@@ -38,12 +40,7 @@
     <button id="enroll" type="button" data-tr="Gerar chave">Gerar chave</button>
     <p id="setup-key" hidden><span data-tr="Adicione esta chave no autenticador, como código baseado em tempo. Não mostre a ninguém.">Adicione esta chave no autenticador, como código baseado em tempo. Não mostre a ninguém.</span> <code></code></p>
   </section>
-  <form id="verify" class="admin-auth" hidden>
-    <h2 id="verify-title" data-tr="Código do autenticador">Código do autenticador</h2>
-    <label id="factor-label"><span data-tr="Autenticador">Autenticador</span> <select name="factor"></select></label>
-    <label><span data-tr="Seis números">Seis números</span> <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
-    <div class="actions"><button type="submit" data-tr="Confirmar">Confirmar</button><button id="cancel" type="button" data-tr="Cancelar">Cancelar</button></div>
-  </form>
+  <section id="verify" class="adm" hidden></section>
   <section id="recovery" class="admin-auth" hidden>
     <h2 data-tr="Autenticador confirmado">Autenticador confirmado</h2>
     <p data-tr="Deixe esta tela aberta enquanto a conta é definida no servidor, em até cinco minutos.">Deixe esta tela aberta enquanto a conta é definida no servidor, em até cinco minutos.</p>

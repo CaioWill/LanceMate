@@ -22,10 +22,11 @@ function openShare() {
   document.getElementById("shareApp")?.remove();
   const dialog=document.createElement("dialog"),send=shareSender();
   dialog.id="shareApp";dialog.lang=uiLanguage;dialog.setAttribute("aria-labelledby","shareTitle");
-  dialog.innerHTML='<div class="share-head"><button type="button" id="shareBack">'+uiText("Voltar")+'</button><h2 id="shareTitle">'+uiText("Compartilhar o LanceMate")+'</h2></div>'+
+  dialog.innerHTML='<div class="share-head"><button type="button" id="shareBack">'+uiText("Voltar")+'</button><h2 id="shareTitle">'+uiText("Compartilhar")+'</h2></div>'+
     '<div class="share-code">'+shareQR()+'<p>'+uiText("Aponte a câmera do outro celular.")+'</p><p class="share-address">'+SHARE_URL+'</p></div>'+
     '<div class="share-actions">'+(send?'<button type="button" id="shareSend" class="primary">'+uiText("Enviar link")+'</button>':"")+
     '<button type="button" id="shareCopy">'+uiText("Copiar link")+'</button></div><p id="shareStatus" role="status"></p>';
+  windowBack(dialog.querySelector("#shareBack"));
   document.body.append(dialog);
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   const status=dialog.querySelector("#shareStatus");
@@ -43,6 +44,7 @@ function openShare() {
   dialog.showModal();
 }
 Object.assign(UI_MESSAGES,{
+  "Compartilhar":["Share","Compartir"],
   "Compartilhar o LanceMate":["Share LanceMate","Compartir LanceMate"],
   "Link e QR code":["Link and QR code","Enlace y código QR"],
   "QR code do endereço {address}":["QR code for the address {address}","Código QR de la dirección {address}"],

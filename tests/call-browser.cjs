@@ -11,8 +11,8 @@ const EAR=`self.onmessage=({data})=>postMessage({id:data.id,ok:1,texto:"",conf:0
 const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":72265148};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[];
-  const open=async({width=384,height=781,able=true,has=1,facts={},letter="normal",look="light",sound=null}={})=>{
-    const c=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});
+  const open=async({width=384,height=781,able=true,has=1,facts={},letter="normal",look="light",sound=null,motion="reduce"}={})=>{
+    const c=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:"block",reducedMotion:motion});
     await c.addInitScript(({able,has,facts,TOTAL,letter,look,sound})=>{
       if(!localStorage.semente){localStorage.semente=1;localStorage.lcFirstAccess='"done"';localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({textSize:letter,appearance:look});}
       if(window.top!==window)return;
@@ -32,7 +32,7 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
       }
       window.LanceCall={able:()=>able,facts:()=>JSON.stringify({android:35,arm64:true,dotprod:true,memTotal:7400,memLivre:3800,espaco:90000,bateria:80,carregando:false,economia:false,quente:false,...facts}),
         open(){ia.abriu++;setTimeout(()=>ia.modo==="nao abre"?window.lanceCall("error",0,"start"):window.lanceCall("ready",0,0),10);},
-        ask(id){ia.pedidos++;if(ia.modo==="cai")return setTimeout(()=>window.lanceCall("error",0,"gone"),10);setTimeout(()=>{window.lanceCall("part",id,F[ia.pedidos%F.length]);window.lanceCall("done",id,0);},15);},stop(){},close(){ia.fechou++;}};
+        ask(id){ia.pedidos++;ia.pensando=(ia.pensando||0)+1;setTimeout(()=>{ia.pensando--;},15);if(ia.modo==="cai")return setTimeout(()=>window.lanceCall("error",0,"gone"),10);setTimeout(()=>{window.lanceCall("part",id,F[ia.pedidos%F.length]);window.lanceCall("done",id,0);},15);},stop(){},close(){ia.fechou++;}};
     },{able,has,facts,TOTAL,letter,look,sound});
     await c.route("**/core/voices-worker.js",r=>r.fulfill({contentType:"text/javascript",body:VOICE}));
     await c.route("**/core/call-ear-worker.js",r=>r.fulfill({contentType:"text/javascript",body:EAR}));
@@ -61,7 +61,7 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
 
   { // quem não pode nem fica sabendo
     const p=await open({able:false});assert.equal(await p.f.locator("button[data-a=ligar]").count(),0);
-    await p.evaluate(()=>openShellDestination("config"));await p.waitForTimeout(300);assert.equal(await p.locator("#englishCall").isVisible().catch(()=>false),false);
+    await p.evaluate(()=>settingsPages.open("settingsEnglish"));await p.waitForTimeout(300);assert.equal(await p.locator("#englishCall").isVisible().catch(()=>false),false);
     await p.context().close();ok("sem o programa da ligação, nada aparece no curso nem nas configurações");
   }
   { // toque duplo com os arquivos ainda chegando: uma tela só, e ela sai por inteiro
@@ -135,8 +135,17 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
       const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),f=b(".lig-palco"),p=b(".lig-placa"),x=b(".lig-aviso");return {aviso:x.left>=f.right&&innerWidth-x.right<20,nome:p.top>f.height*.7&&p.bottom<=innerHeight&&p.right<=f.right};});assert.deepEqual(c,{aviso:true,nome:true},"deitado, nada em cima do rosto em "+width);await q.context().close();}
     ok("viva-voz: botão, fone, próxima ligação, e o som volta ao normal nos três fins");
   }
+  { // a cabeça parada enquanto a IA abre, escuta e pensa: balançando, a tela tirava processador dela
+    const p=await open({motion:"no-preference"}),head=()=>p.evaluate(()=>[...new Set([...document.querySelectorAll("#callStage .lig-vivo .cab")].map(e=>getComputedStyle(e).animationPlayState))].join());
+    await enter(p);await stage(p,"[data-q=kai]").click();await stage(p,"h1").filter({hasText:"Kai"}).waitFor();assert.equal(await head(),"paused","na página da pessoa");
+    await p.evaluate(()=>{window.cenas=new Set();new MutationObserver(()=>{const f=document.querySelector("#callStage .lig-fala"),h=document.querySelector("#callStage .lig-vivo .cab");if(h)cenas.add((f?f.dataset.k||"fala":"chamando")+(ia.pensando?" pensando":"")+" "+getComputedStyle(h).animationPlayState);}).observe(document.querySelector("#callStage"),{subtree:true,childList:true,attributes:true});});
+    await stage(p,"[data-a=liga]").click();await stage(p,".lig-fala[data-k=vez]").waitFor();assert.equal(await head(),"paused","na vez da pessoa");
+    await p.waitForTimeout(100);const seen=await p.evaluate(()=>[...cenas]);assert(seen.includes("chamando paused")&&!seen.includes("chamando running"),seen.join());assert(seen.some(x=>/running$/.test(x)),"ela balança quando fala: "+seen.join());
+    await write(p,"I like music and I like soccer.");await p.waitForTimeout(100);const all=await p.evaluate(()=>[...cenas]);assert(all.some(x=>/pensando paused/.test(x))&&!all.some(x=>/pensando running/.test(x)),"parada enquanto a IA pensa: "+all.join());
+    await p.context().close();ok("a cabeça só balança enquanto a pessoa fala");
+  }
   { // configurações: esquecer e apagar o pacote
-    const p=await open();await p.evaluate(()=>{localStorage.lcCall=JSON.stringify({kai:["He likes rice."],vezes:2});openShellDestination("config");});await p.locator("#englishCall").scrollIntoViewIfNeeded();
+    const p=await open();await p.evaluate(()=>{localStorage.lcCall=JSON.stringify({kai:["He likes rice."],vezes:2});settingsPages.open("settingsEnglish");});await p.locator("#englishCall").scrollIntoViewIfNeeded();
     await p.locator("#englishCallForget").click();assert.equal(await p.evaluate(()=>localStorage.lcCall||""),"");
     const erase=()=>p.locator("#englishCallErase");await erase().click();assert.ok(await p.evaluate(()=>pacotes["ligacao-en-1"].got>0));await erase().click();
     await p.waitForFunction(()=>!pacotes["ligacao-en-1"].got&&!pacotes["ouvido-en-1"].got);assert.ok(await p.evaluate(()=>pacotes["vozes-en-1"].got>0));await p.context().close();ok("configurações: esquece o que lembram, apaga o pacote em dois toques e deixa as vozes");

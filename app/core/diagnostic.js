@@ -56,31 +56,32 @@ function diagnosticTimeEvidence(reviewed,now=Date.now()) {
     const line=JSON.stringify([game.c,game.mv]);
     if (playedLines.has(line)) continue;
     playedLines.add(line);
-    const position=recordStart();
-    const byClock={enough:{total:0,errors:0},low:{total:0,errors:0}};
-    const comparable=[];
-    let remaining=game.assessment.initialMs;
-    for (const [index,value] of game.assessment.plies.entries()) {
-      if (typeof value==="number") {
-        const before=remaining;
-        remaining=value;
-        const row=game.an[index];
-        if (row?.source===STOCKFISH_SOURCE&&row.provisional===false&&row.san===game.mv[index]&&
-            [0,1,2,4,5,6].includes(row.cls)&&position.moves().length>1) {
-          const group=before<LOW_CLOCK_MS?byClock.low:byClock.enough;
-          group.total++;
-          if (row.cls>=5) {
-            group.errors++;
-            if (group===byClock.low&&tutorReferenceMove(position,row.b)) {
-              const item={game,ply:index+1,before,spent:before-value,key:diagnosticPositionKey(position)};
-              example??=item;
-              comparable.push(item);
+    const {byClock,slow}=tutorMemory.of(game).get("clock",()=>{
+      const position=recordStart();
+      const byClock={enough:{total:0,errors:0},low:{total:0,errors:0}}, slow=[];
+      let remaining=game.assessment.initialMs;
+      for (const [index,value] of game.assessment.plies.entries()) {
+        if (typeof value==="number") {
+          const before=remaining;
+          remaining=value;
+          const row=game.an[index];
+          if (row?.source===STOCKFISH_SOURCE&&row.provisional===false&&row.san===game.mv[index]&&
+              [0,1,2,4,5,6].includes(row.cls)&&position.moves().length>1) {
+            const group=before<LOW_CLOCK_MS?byClock.low:byClock.enough;
+            group.total++;
+            if (row.cls>=5) {
+              group.errors++;
+              if (group===byClock.low&&tutorReferenceMove(position,row.b))
+                slow.push({ply:index+1,before,spent:before-value,key:diagnosticPositionKey(position)});
             }
           }
         }
+        if (!position.move(game.mv[index])) break;
       }
-      if (!position.move(game.mv[index])) break;
-    }
+      return {byClock,slow};
+    });
+    const comparable=slow.map(item=>({game,...item}));
+    example??=comparable[0]??null;
     enough.total+=byClock.enough.total;
     enough.errors+=byClock.enough.errors;
     low.total+=byClock.low.total;
@@ -135,23 +136,26 @@ function diagnosticMateMisses(games) {
       row.source===STOCKFISH_SOURCE&&row.b?.san?.endsWith("#")&&
       row.san===game.mv[index]&&recordTurn(game,index)===historyColor(game);
     if (!game.an.some(candidate)) continue;
-    const position=recordStart();
-    for (const [index,row] of game.an.entries()) {
-      const best=candidate(row,index)&&tutorReferenceMove(position,row.b);
-      let mate=false;
-      if (best) {
+    const memory=tutorMemory.of(game), miss=memory.get("mate-missed",()=>{
+      for (const [index,row] of game.an.entries()) {
+        if (!candidate(row,index)) continue;
+        const position=memory.board(index);
+        if (!position) break;
+        const best=tutorReferenceMove(position,row.b);
+        if (!best) continue;
         position.move(best);
-        mate=position.in_checkmate();
+        const mate=position.in_checkmate();
         position.undo();
+        if (!mate) continue;
+        const key=diagnosticPositionKey(position), played=position.move(game.mv[index]);
+        if (!played) break;
+        const other=!position.in_checkmate();
+        position.undo();
+        if (other) return {ply:index+1,key};
       }
-      const key=mate?diagnosticPositionKey(position):null;
-      const played=position.move(game.mv[index]);
-      if (!played) break;
-      if (mate&&!position.in_checkmate()) {
-        misses.push({game,ply:index+1,key});
-        break;
-      }
-    }
+      return null;
+    });
+    if (miss) misses.push({game,...miss});
   }
   return misses;
 }

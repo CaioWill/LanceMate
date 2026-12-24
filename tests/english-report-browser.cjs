@@ -23,7 +23,7 @@ const VERSION=fs.readFileSync(path.join(__dirname,"../android/AndroidManifest.xm
   const D=p=>p.evaluate(()=>JSON.parse(localStorage.lcEnglish)),tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),
     // a janela é a do app, igual nos dois cursos
     W=p=>p.app.locator(".content-report-dialog"),R=p=>p.evaluate(()=>JSON.parse(localStorage.lcContentReports||"[]")),
-    pick=(p,k)=>W(p).locator({guardar:".social-primary",fechar:".content-report-header form button"}[k]||`[data-kind=${k}]`).click();
+    pick=(p,k)=>W(p).locator({guardar:".social-primary",fechar:"[data-social-close]"}[k]||`[data-kind=${k}]`).click();
   const seed=async(p,d)=>{await p.evaluate(s=>sessionStorage.setItem("seed",s),JSON.stringify(d));await p.reload();await p.locator(".en-nav,.en-starts").first().waitFor();};
   const ses=(items,extra={})=>({v:2,began:true,unit:"1",steps:{1:6},mode:"escrever",...extra,ses:{title:"t",items,i:0,hit:{},add:0,res:[],st:"ask",try:0}});
   try{

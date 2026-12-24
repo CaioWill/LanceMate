@@ -121,7 +121,7 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
       ["en",/Caro/,/\?$/],
       ["es",/Caro/,/¿/]
     ]) {
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);
       await openCenter();
       await page.locator('[data-collection="'+gamesPack+'"] [data-collection-action="open"]').click();
@@ -133,7 +133,7 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
       await page.locator("#libraryExercise").click();
       assert.match(await passage.last().textContent(),question);
     }
-    await openSettings(page);
+    await openSettings(page,"settingsAccess");
     await page.locator('[data-pref="language"]').selectOption("pt-BR");
     await openCenter();
     await games.getByRole("button",{name:"Remover coleção"}).click();
@@ -146,7 +146,7 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
       ["es","Ajedrez clásico · Jaque doble","Instalar archivo","El tamaño del archivo no coincide con el de esta colección.",
         "Ajedrez clásico · Jaque doble: instalación y verificación completadas.","Colección eliminada. Se ha conservado tu progreso."]
     ]) {
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);
       await openCenter();
       assert.equal(await page.locator("#learnMenu").getAttribute("lang"),language);

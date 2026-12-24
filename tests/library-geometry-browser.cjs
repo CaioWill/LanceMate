@@ -23,7 +23,7 @@ assert.equal(focusedEdges.topRadius,focusedEdges.bottomRadius);
 if(!touch){await target.hover();assert.deepEqual(await edges(),focusedEdges);}
 assert(await p.locator("#libraryResourcesHeading").isVisible());await p.locator(".library-shortcuts>.task").first().click();assert.equal(await p.evaluate(()=>learnSection),"encyclopedia");
 await p.evaluate(()=>{selectTab("jogar");document.querySelector('[data-m="bot"]').click()});
-const compact=await p.evaluate(()=>compactPlayQuery.matches);assert.equal(await p.locator("#setupBack").count(),1);if(compact){assert.equal(await p.locator("#playConfigDialog #playConfig > #setupBack:last-child").count(),1);assert.equal(await p.locator("#playConfig #setupBack").count(),1);}
+const compact=await p.evaluate(()=>compactPlayQuery.matches);assert.equal(await p.locator("#setupBack").count(),1);if(compact){assert.equal(await p.locator("#playConfigDialog #playConfig > .setup-head > #setupBack.window-back").count(),1);assert.equal(await p.locator("#playConfig #setupBack").count(),1);}
 await p.locator('[data-direct-group="1"][data-direct-option="3"]').click();assert.equal(await p.locator("#setupBack").count(),1);await p.locator("#setupBack").click();assert.equal(await p.evaluate(()=>setup.group),null);if(compact){await p.locator("#setupBack").click();assert.equal(await p.evaluate(()=>setup.mode),null);}else{assert(await p.locator("#setupBack").isHidden());assert.equal(await p.evaluate(()=>setup.mode),"bot");}assert.deepEqual(errors,[]);console.log("PASS",width,height,touch,theme,language);
 }finally{await c.close()}}
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

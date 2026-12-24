@@ -62,7 +62,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
       });
       await openWorkspace(page,base);
       if (language!=="pt-BR") {
-        await openSettings(page);
+        await openSettings(page,"settingsAccess");
         await page.locator('[data-pref=language]').selectOption(language);
       }
       if (arena) await openPlayDestination(page,"playOpenArena");

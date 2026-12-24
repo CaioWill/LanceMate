@@ -18,7 +18,7 @@ function contextualFocus(){
 }
 function contextualSnapshot(){
  const route=contextualRoute();if(!route)return null;
- return {route,tab,course:appShell.course(),part:tab==="english"?appShell.part():null,section:tab==="aprender"?learnSection:null,mode:learnMode,
+ return {route,tab,course:appShell.course(),part:tab==="english"?appShell.part():null,settings:tab==="config"?settingsPages.current():"",section:tab==="aprender"?learnSection:null,mode:learnMode,
   tutor:document.querySelector("[data-tutor-tab][aria-pressed=true]")?.dataset.tutorTab??null,
   scroll:$("#appMain").scrollTop,focus:contextualFocus(),identity:playerIdentity.capture(),restore:restoreMarker()};
 }
@@ -69,6 +69,7 @@ function contextualRestore(s){
  contextualActivityOrigin=null;
  contextualRun(()=>{
   if(tab!==s.tab)selectTab(s.tab);
+  if(s.tab==="config")settingsPages.show(s.settings);
   if(s.tab==="english")appShell.show(s.part);
   else if(s.course!==appShell.course()){appShell.setCourse(s.course);draw();}
   if(s.tab==="aprender"){

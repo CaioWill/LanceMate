@@ -51,7 +51,7 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
  await p.locator('#roomLogin button[type=submit]').click();
  await p.locator("#roomSocial").waitFor();
  if(process.env.LANCE_AXE_SOURCE)await p.addScriptTag({path:process.env.LANCE_AXE_SOURCE});
- const modal=p.locator(".social-b32");
+ const modal=p.locator("dialog.settings-card.social-dialog");
  for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,850],[1440,900]]){
   await p.setViewportSize({width,height});
   async function check(state){
@@ -71,7 +71,7 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
    });
    assert(geometry.overflow<=1&&geometry.bounds&&geometry.closeVisible&&geometry.controls&&geometry.symmetric,JSON.stringify({state,width,height,theme,locale,geometry}));
    if(process.env.LANCE_AXE_SOURCE){
-    const violations=await p.evaluate(async()=> (await axe.run({include:[[".social-b32"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
+    const violations=await p.evaluate(async()=> (await axe.run({include:[["dialog.settings-card.social-dialog"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
     assert.deepEqual(violations,[],JSON.stringify({state,width,height,theme,locale,violations}));
     console.log("PASS axe",state,width,height,theme,locale);
    }
@@ -103,7 +103,10 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
   assert.equal(await modal.locator("#syncDelete").count(),0);await check("sync-empty");
   syncError=true;await p.evaluate(()=>openSync());await modal.locator(".social-status").waitFor();
   await p.waitForFunction(()=>document.querySelector(".account-sync-dialog .social-status")?.textContent===uiText("Serviço indisponível."));
-  await check("sync-error");syncError=false;
+  await check("sync-error");
+  // A load that fails has a way to try again, and it works.
+  await p.evaluate(()=>openSync());syncError=false;
+  await modal.locator(".social-again").click();await modal.locator("#syncUpload").waitFor();assert.equal(await modal.locator(".social-again").count(),0);await check("sync-again");
   await p.evaluate(()=>openAccountPrivacy());
   const password=modal.locator("[name=password]"),eye=modal.locator(".auth-password-toggle");
   assert.equal(await password.getAttribute("maxlength"),"256");

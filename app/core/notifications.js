@@ -23,9 +23,9 @@ const notifications=(()=>{
     champion:{category:"tournament",title:"Torneio concluído",body:"O torneio da arena terminou.",open:"arena"},
     study:{category:"study",title:"Horário de estudo",body:"Chegou o horário que você escolheu. Estude quando puder.",open:"study"},
     review:{category:"review",title:"Revisões disponíveis",body:"Há revisões prontas para quando você quiser.",detail:"Revisões prontas: {count}.",open:"review"},
-    update:{category:"update",title:"Atualização disponível",body:"Uma nova versão pode ser instalada em Configurações.",open:"config"},
-    test:{category:"study",title:"Aviso de teste",body:"Os avisos do LanceMate estão chegando neste aparelho.",open:"config"},
-    damaged:{category:"update",title:"Uma parte do que estava salvo não abriu",body:"Ela ficou guardada à parte e o app começou outra no lugar. Se você tem uma cópia de segurança, restaure em Configurações.",open:"config"},
+    update:{category:"update",title:"Atualização disponível",body:"Uma nova versão pode ser instalada em Configurações.",open:"settingsAccount"},
+    test:{category:"study",title:"Aviso de teste",body:"Os avisos do LanceMate estão chegando neste aparelho.",open:"settingsNotify"},
+    damaged:{category:"update",title:"Uma parte do que estava salvo não abriu",body:"Ela ficou guardada à parte e o app começou outra no lugar. Se você tem uma cópia de segurança, restaure em Configurações.",open:"settingsAccount"},
     refreshed:{category:"update",title:"Nova versão carregada",body:"Reabra o aplicativo para usar a versão nova.",open:"config"}
   };
   const STUDY_TIMES=["","07:00","08:00","12:00","18:00","19:00","20:00","21:00"];
@@ -151,6 +151,7 @@ const notifications=(()=>{
         } catch (_) {}
         if(english)openShellDestination("english",open==="review"?"tutor":"aprender");else openDestination("training");
       } else if(open==="training"){selectTab("aprender");openLearn("training");}
+      else if(open.startsWith("settings"))settingsPages.open(open);
       else selectTab(open);
     });
   }
@@ -212,7 +213,7 @@ const notifications=(()=>{
     const type=window.LanceNotify?.takeOpen?.();
     if(type&&Object.hasOwn(TYPES,type))openDestination(TYPES[type].open);
   }
-  const DESTINATIONS=["social","online","arena","training","config","study","review"];
+  const DESTINATIONS=["social","online","arena","training","config","settingsAccount","settingsNotify","study","review"];
 
   function badge() {
     const count=unread();
@@ -242,8 +243,10 @@ const notifications=(()=>{
       row.onclick=()=>{read(item.id);dialog.close();openDestination(open);};
       body.append(row);
     }
-    dialog.querySelector("#noticeReadAll").disabled=!unread();
-    dialog.querySelector("#noticeClear").disabled=!items.length;
+    // What cannot be done now is not shown.
+    dialog.querySelector("#noticeReadAll").hidden=!unread();
+    dialog.querySelector(".notice-actions").hidden=!items.length;
+    dialog.querySelector("#noticeAdjust small").textContent=uiText("Avisos fora do aplicativo")+": "+uiText(value.system?"Ativado":"Desativado");
   }
   function openCenter() {
     closeBanner();
@@ -252,19 +255,19 @@ const notifications=(()=>{
     dialog.id="noticeCenter";dialog.lang=uiLanguage;
     dialog.setAttribute("aria-labelledby","noticeCenterTitle");
     dialog.innerHTML='<div class="notice-head"><button type="button" id="noticeBack">'+uiText("Voltar")+'</button>'+
-      '<h2 id="noticeCenterTitle">'+uiText("Notificações")+'</h2></div><div class="notice-list"></div>'+
+      '<h2 id="noticeCenterTitle">'+uiText("Notificações")+'</h2></div>'+
+      '<button type="button" id="noticeAdjust"><span class="taskicon">'+learnIcon("bell")+'</span><span><strong>'+uiText("Ajustar notificações")+'</strong><small></small></span>'+learnIcon("chevron",true)+'</button>'+
+      '<div class="notice-list"></div>'+
       '<div class="notice-actions"><button type="button" id="noticeReadAll">'+uiText("Marcar como lidos")+'</button>'+
-      '<button type="button" id="noticeClear">'+uiText("Limpar avisos")+'</button>'+
-      '<button type="button" id="noticeAdjust">'+uiText("Ajustar notificações")+'</button></div>';
+      '<button type="button" id="noticeClear">'+uiText("Limpar avisos")+'</button></div>';
+    windowBack(dialog.querySelector("#noticeBack"));
     document.body.append(dialog);
     dialog.addEventListener("close",()=>dialog.remove(),{once:true});
     dialog.querySelector("#noticeBack").onclick=()=>dialog.close();
-    dialog.querySelector("#noticeReadAll").onclick=()=>{read();renderCenter(dialog);};
+    dialog.querySelector("#noticeReadAll").onclick=()=>{read();renderCenter(dialog);dialog.querySelector("#noticeBack").focus();};
     dialog.querySelector("#noticeClear").onclick=()=>{clear();renderCenter(dialog);dialog.querySelector("#noticeBack").focus();};
     dialog.querySelector("#noticeAdjust").onclick=()=>{
-      dialog.close();selectTab("config");
-      const heading=document.getElementById("settingsNotify");
-      heading?.scrollIntoView({block:"start"});heading?.focus({preventScroll:true});
+      dialog.close();settingsPages.open("settingsNotify");
     };
     renderCenter(dialog);
     dialog.showModal();

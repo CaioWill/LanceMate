@@ -24,7 +24,7 @@ const HOST="https://testlance.supabase.co",KEY="sb_publishable_test_only_0000000
     const p=inCourse(await c.newPage());p.setDefaultTimeout(10000);p.on("pageerror",e=>errors.push(e.message));await p.goto(EN);await p.locator(".en-nav").waitFor();return {p,c,sent,net};
   };
   const tap=(p,a)=>p.locator(`[data-a=${a}]`).first().click(),W=p=>p.app.locator(".content-report-dialog"),R=p=>p.evaluate(()=>JSON.parse(localStorage.lcContentReports||"[]")),
-    shut=async p=>{await W(p).locator(".content-report-header form button").click();await W(p).waitFor({state:"detached"});},
+    shut=async p=>{await W(p).locator("[data-social-close]").click();await W(p).waitFor({state:"detached"});},
     write=async(p,kind,text="")=>{await tap(p,"relatar");await W(p).waitFor();await W(p).locator(`[data-kind=${kind}]`).click();if(text)await W(p).locator("textarea").fill(text);},
     send=p=>W(p).getByRole("button",{name:"Enviar relato"}).click();
   try{

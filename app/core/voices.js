@@ -225,7 +225,7 @@ const appVoices=(()=>{
     const dialog=$("#appearanceChoiceDialog");language=which;house().wanted="";wipe=false;note="";
     dialog.classList.add("unified-themes","voice-window");
     $("#appearanceChoiceTitle").textContent=uiText(which==="pt"?"Voz em português":"Voz em inglês");
-    $("#appearanceChoiceBack").innerHTML=learnIcon("back");$("#appearanceChoiceBack").setAttribute("aria-label",uiText("Voltar"));
+    windowBack($("#appearanceChoiceBack"));
     draw();
     dialog.onclose=()=>{stop();deviceVoice.stop();dialog.classList.remove("voice-window");opener=opener.isConnected?opener:document.getElementById(opener.id);opener?.setAttribute("aria-expanded","false");opener?.focus({preventScroll:true});};
     opener.setAttribute("aria-expanded","true");dialog.showModal();dialog.scrollTop=0;

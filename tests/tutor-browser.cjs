@@ -51,7 +51,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
 
     const pgn='[White "Análise de teste"]\n[Black "Defesa"]\n[SetUp "1"]\n'+
       '[FEN "4k3/8/8/8/8/3q4/7P/3R2K1 w - - 0 1"]\n[Result "*"]\n\n1. h3 Qxd1+ 2. Kh2 *';
-    await openSettings(page);
+    await openSettings(page,"settingsAccount");
     await page.locator("#pgnOpen").click();
     await page.locator("#localImport").setInputFiles({
       name:"tutor.pgn",mimeType:"text/plain",buffer:Buffer.from(pgn)
@@ -93,7 +93,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       ["en","Tutor’s review","Note saved.",/Better was Rxd3|Rxd3 was much better/,/The rook on d1 was already under attack\. You played h3|the reason does not fit in one sentence/,/Provisional evaluation/],
       ["es","Revisión del tutor","Nota guardada.",/Mejor era Txd3|Txd3 era mucho mejor/,/La torre en d1 ya estaba[^.]*\. Jugaste h3|el motivo no cabe en una frase/,/Evaluación provisional/]
     ]) {
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);
       await openHistory(page);
       await page.locator(".history-open").first().click();
@@ -131,7 +131,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       await page.evaluate(()=>{R.an=[{...R.an[0],cls:null,provisional:true},...R.an.slice(1)];go(1);});
       assert.match(await page.locator("#msg").textContent(),provisional);
     }
-    await openSettings(page);
+    await openSettings(page,"settingsAccess");
     await page.locator('[data-pref="textSize"]').selectOption("extra");
     await openHistory(page);
     await page.locator(".history-open").first().click();

@@ -28,7 +28,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const analyzeEndgame=async (fen,side,moveText)=>{
       const pgn='[White "Teste"]\n[Black "Defesa"]\n[SetUp "1"]\n'+
         '[FEN "'+fen+'"]\n[Result "*"]\n\n'+moveText+' *';
-      await openSettings(page);
+      await openSettings(page,"settingsAccount");
       await page.locator("#pgnOpen").click();
       await page.locator("#localImport").setInputFiles({
         name:"final.pgn",mimeType:"text/plain",buffer:Buffer.from(pgn)
@@ -48,7 +48,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     };
     const pgn='[White "Teste"]\n[Black "Defesa"]\n[SetUp "1"]\n'+
       '[FEN "8/3k4/8/4K3/3P4/8/8/8 w - - 0 1"]\n[Result "*"]\n\n1. d5 *';
-    await openSettings(page);
+    await openSettings(page,"settingsAccount");
     await page.locator("#pgnOpen").click();
     await page.locator("#localImport").setInputFiles({
       name:"oposicao.pgn",mimeType:"text/plain",buffer:Buffer.from(pgn)
@@ -361,7 +361,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await next();
 
     for (const [language,title] of [["en","Opposition and key squares"],["es","Oposición y casillas clave"]]) {
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);
       await goToAppTab(page,"aprender");
       await start();

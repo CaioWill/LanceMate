@@ -47,6 +47,7 @@ const key="sb_publishable_test_only_0000000000000";
       });
       await page.route(host+"/**",async route=>{
         const action=route.request().postDataJSON();
+        if (new URL(route.request().url()).pathname==="/rest/v1/rpc/lance_admin_entry") return route.fulfill({json:[]});
         if (new URL(route.request().url()).pathname==="/auth/v1/token") return route.fulfill({json:{access_token:id,user:{id}}});
         assert.equal(route.request().headers().authorization,"Bearer "+id);
         if (route.request().url().endsWith("/rest/v1/rpc/lance_my_measures")) return route.fulfill({status:404,json:{}});
@@ -99,7 +100,7 @@ const key="sb_publishable_test_only_0000000000000";
           players:{w:await profile(white_id),b:await profile(black_id)}}});
       });
       await openWorkspace(page,base);
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator("[data-pref=language]").selectOption(language);
       await page.locator('[data-t="jogar"]').click();
       await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();

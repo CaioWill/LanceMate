@@ -6,7 +6,16 @@ async function goToAppTab(page,tab) {
   await target.first().click();
 }
 
-async function openSettings(page) {
+// section: the subject of the list to open, by the id of its title ("settingsAccount").
+async function openSettings(page,section) {
+  await openSettingsList(page);
+  if (section) await openSettingsSection(page,section);
+}
+const openSettingsSection=async(page,section)=>{
+  if (await page.locator('.settings-layout[data-view="page"]').count()) await page.evaluate(()=>window.lanceNativeBack());
+  await page.locator('[data-settings-target="'+section+'"]').click();
+};
+async function openSettingsList(page) {
   const sidebar=page.locator("#settingsNav");
   const menu=page.locator("#workspaceOptions:visible[aria-expanded=false]");
   if (await menu.count()) await menu.click();
@@ -84,4 +93,4 @@ async function acceptQuestions(page) {
   await page.addInitScript(watch);await page.evaluate(watch);
 }
 
-module.exports={acceptQuestions,giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openHistory,openPlayDestination,openWorkspace};
+module.exports={acceptQuestions,giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openSettingsSection,openHistory,openPlayDestination,openWorkspace};

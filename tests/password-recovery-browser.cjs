@@ -22,7 +22,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       const file=url.pathname==="/"?"/index.html":url.pathname;
       if (!/^\/(index\.html|(?:core|raw)\/[\w.-]+)$/.test(file)) return route.fulfill({status:404});
       const type=file.endsWith(".js")?"application/javascript":file.endsWith(".html")?"text/html":
-        file.endsWith(".svg")?"image/svg+xml":"application/octet-stream";
+        file.endsWith(".svg")?"image/svg+xml":file.endsWith(".css")?"text/css":"application/octet-stream";
       return route.fulfill({contentType:type,body:await readFile(path.join(__dirname,"../app",file))});
     });
     const cors={"access-control-allow-origin":base,"access-control-allow-methods":"POST, PUT, OPTIONS",
@@ -62,7 +62,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     });
     async function account() {
       await openWorkspace(page,base);
-      await openSettings(page);
+      await openSettings(page,"settingsAccount");
       await page.locator("#settingsOpenAccount").click();
       await page.locator("#roomLogin").waitFor();
     }
@@ -70,10 +70,10 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await page.locator('#roomLogin [name=email]').fill(address);
       await page.getByRole("button",{name:"Esqueci minha senha"}).click();
       assert.equal(await page.locator("#recoveryEmail [name=email]").inputValue(),address);
-      await page.getByRole("button",{name:"Enviar código de recuperação"}).click();
+      await page.getByRole("button",{name:"Receber o código"}).click();
       const reset=page.locator("#recoveryReset");
       await reset.waitFor();
-      return page.locator(".social-status").textContent();
+      return (await page.locator(".auth-recovery").innerText()).replace(address,"");
     }
     await account();
     const login=page.locator("#roomLogin");
@@ -84,15 +84,15 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
           .every(control=>control.getBoundingClientRect().height>=44)));
     }
     await page.setViewportSize({width:360,height:740});
-    await page.waitForFunction(()=>document.querySelector(".auth-heading img")?.naturalWidth>0);
+    await page.waitForFunction(()=>document.querySelector("#roomGoogle img")?.naturalWidth>0);
     await login.getByRole("button",{name:"Continuar com Google"}).waitFor();
     if (process.env.LANCE_AUTH_REVIEW_IMAGE) await page.screenshot({path:process.env.LANCE_AUTH_REVIEW_IMAGE});
     const unknown=await requestCode("other@example.org");
-    await page.getByRole("button",{name:"Fechar"}).click();
+    await page.locator(".auth-recovery [data-social-close]").click();
     assert.equal(await requestCode(email),unknown);
     const form=page.locator("#recoveryReset");
     const set=(name,value)=>form.locator('[name="'+name+'"]').fill(value);
-    const submit=()=>form.getByRole("button",{name:"Alterar senha"}).click();
+    const submit=()=>form.getByRole("button",{name:"Trocar a senha"}).click();
     await set("code","456789");
     await set("password",newPassword);
     await set("confirm",newPassword+"-different");
@@ -101,7 +101,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     assert.equal(verified,0);
     await set("confirm",newPassword);
     await submit();
-    await page.getByText(/Não foi possível alterar a senha/).waitFor();
+    await page.getByText(/Não deu para trocar a senha/).waitFor();
     assert.equal(updated,0);
     await set("code","123456");
     await set("password",newPassword);

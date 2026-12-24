@@ -3,6 +3,17 @@
 /* The app's own window that rises from the bottom, and what is made with it: the list that opens from any <select>.
    The <select> stays in the page and keeps the value: the choice is written in it and it sends input and change, as if
    the browser had done it. The page never knows which list was open. appAsk is the question of yes or no, in place of confirm(). */
+/* The way back of every window: one round arrow beside the title, as on the screens. The button keeps its own work. */
+function windowBack(button,head=button.parentElement) {
+  head.classList.add("window-head");button.classList.add("window-back");
+  button.setAttribute("aria-label",uiText("Voltar"));button.innerHTML=learnIcon("back",true);
+  return button;
+}
+Object.assign(UI_MESSAGES,{
+  "Conquistas indisponíveis agora":["Achievements unavailable right now","Logros no disponibles ahora"],
+  "Transmissões indisponíveis agora":["Broadcasts unavailable right now","Transmisiones no disponibles ahora"],
+  "Voltar para Mais":["Back to More","Volver a Más"]
+});
 const appWindows=(()=>{
   const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>', DOUBLE=350;
   let count=0;
@@ -124,7 +135,7 @@ const appWindows=(()=>{
   },true);
 
   /* ---------- the picture, the words and the buttons of a window that says one thing ---------- */
-  const ICONS={ask:"M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"};
+  const ICONS={away:"M7 18a4 4 0 0 1-.500-8A6 6 0 0 1 18 9.500a4.200 4.200 0 0 1-.500 8.500zM12 10.500v3M12 15.700v.200",medal:"M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10M8.500 13l-1.500 8 5-3 5 3-1.500-8",ask:"M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"};
   function say(body,{icon="ask",title,text,buttons}) {
     const ball=document.createElement("div"), heading=document.createElement("h2"), words=document.createElement("p"), row=document.createElement("div");
     ball.className="app-window-ball";ball.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[icon]+'"/></svg>';
@@ -149,6 +160,15 @@ const appWindows=(()=>{
     });
   }
 
-  return Object.freeze({open,choose,nameOf,say,ask,ICONS});
+  /* The same picture, words and buttons on a screen, for when something is not available: never only a sentence, always a way to go on. */
+  function notice(host,{icon="away",title,text,buttons}) {
+    const box=document.createElement("section");box.className="page-notice";host.append(box);
+    const {heading,words,row}=say(box,{icon,title:uiText(title),text:uiText(text),buttons:buttons.map(button=>({...button,label:uiText(button.label)}))});
+    heading.tabIndex=-1;words.setAttribute("role","status");
+    [...row.children].forEach((button,index)=>{if (buttons[index].id) button.id=buttons[index].id;});
+    return box;
+  }
+
+  return Object.freeze({open,choose,nameOf,say,ask,notice,ICONS});
 })();
 const appAsk=window.appFaultsAsk=appWindows.ask; // app-faults.js asks once whether it may tell the team about failures

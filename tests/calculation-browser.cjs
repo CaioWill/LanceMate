@@ -105,7 +105,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
     const fen="6Q1/8/8/8/8/8/3K4/5k2 w - - 0 1";
     const pgn='[White "Teste"]\n[Black "Defesa"]\n[SetUp "1"]\n[FEN "'+fen+'"]\n[Result "1/2-1/2"]\n\n1. Qg3 1/2-1/2';
-    await openSettings(page);
+    await openSettings(page,"settingsAccount");
     await page.locator("#pgnOpen").click();
     await page.locator("#localImport").setInputFiles({name:"calculo.pgn",mimeType:"text/plain",buffer:Buffer.from(pgn)});
     await page.waitForFunction(fen=>H.some(game=>game.initialFen===fen),fen);

@@ -36,7 +36,7 @@ try{
  }
  await p.evaluate(()=>{prefs.textSize="normal";applyPrefs();draw()});
 
- await p.evaluate(()=>selectTab("config"));await justified("#appMain .settings-card p");await check();
+ for(const id of ["settingsLook","settingsPlay","settingsNotify","settingsAccount"]){await p.evaluate(id=>settingsPages.open(id),id);await justified("#appMain .settings-card p");await check();}
  await p.evaluate(async()=>{await addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"]});selectTab("hist");});await p.locator("#historyFilterStatus").waitFor();const layout=await p.locator("#hl .history-overview").evaluate(e=>{const [a,b]=[...e.children].map(n=>n.getBoundingClientRect());return {stack:b.top>=a.bottom&&Math.abs(a.width-b.width)<=1,full:Math.abs(a.width-e.clientWidth)<=1}});assert(layout.stack&&layout.full,JSON.stringify(layout));await check();
  if(process.env.LANCE_AXE_SOURCE){const v=await p.evaluate(async()=>(await axe.run({include:[["#hl"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>v.id));assert.deepEqual(v,[]);console.log("PASS axe",width,height,theme,language);}
  await p.evaluate(()=>selectTab("jogar"));await p.locator("#openPhysicalClock").click();await p.locator("#physicalClockSetup button[type=submit]").click();assert.notEqual(await p.locator("#physicalClockStatus").evaluate(e=>getComputedStyle(e).textAlign),"justify");await p.locator("#physicalClockClose").click();

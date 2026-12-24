@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {chooseQuickCorner,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,openSettings,openSettingsSection,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -75,7 +75,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.mouse.up();
     assert.deepEqual(await state(),["aprender",false]);
     assert((await stored()).positions.landscape[0]===0);
-    await openSettings(page);
+    await openSettings(page,"settingsLook");
     const appearance=page.locator(".appearance-card");
     const preview=appearance.locator("#appearanceFullBoard");
     for (const [width,height] of [[320,640],[850,390],[1180,780]]) {
@@ -100,6 +100,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.locator('#appearanceChoiceDialog [data-appearance-value="grafite"]').click();
     assert.notEqual(await boardColor(),before);
     await page.setViewportSize({width:850,height:390});
+    await openSettingsSection(page,"settingsPlay");
     await page.locator("#quickPlayPosition").selectOption("0,1");
     assert.deepEqual((await stored()).positions.landscape,[0,1]);
     await page.locator("#quickPlayReset").click();
@@ -125,7 +126,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     }}));
     await openWorkspace(landing,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");
     for (const [style,id] of [["normal","quickPlayConventional"],["floating","quickPlay"]]) {
-      await openSettings(landing);
+      await openSettings(landing,"settingsPlay");
       await landing.locator('[data-pref="quickMode"]').selectOption("online");
       await landing.locator("#quickPlayStyle").selectOption(style);
       await landing.locator('[data-t="jogar"]').click();

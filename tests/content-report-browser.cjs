@@ -31,7 +31,7 @@ const APP=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",FOTOS=process.env
     let {context,page}=await open();await ready(page);await mark(page);const box=dialog(page);
     assert.equal(await box.locator("h2").textContent(),"O que está errado?");assert(await box.getByRole("button",{name:/^(Enviar|Guardar) relato$/}).isDisabled());
     await box.getByText("Mande só problemas de verdade. Quem usar para brincadeira ou ofensa pode ser bloqueado.").waitFor();await shot(page,"xadrez-formulario");
-    await box.locator("summary").click();const facts=await box.locator("dd").allTextContents();assert(facts.length>=2&&facts.at(-1)==="1.2.1");await box.getByText("Suas partidas, respostas e conta não vão junto.").waitFor();
+    await box.locator("summary").click();const facts=await box.locator("dd").allTextContents();assert(facts.length>=2&&facts.at(-1)===await page.evaluate(()=>CR_VERSION));await box.getByText("Suas partidas, respostas e conta não vão junto.").waitFor();
     await box.locator("[data-kind=texto]").click();assert.equal(await box.locator("[data-kind=texto]").getAttribute("aria-pressed"),"true");await box.locator("textarea").fill("Falta uma vírgula. <img src=x onerror=alert(1)>");
     await box.getByRole("button",{name:"Enviar relato"}).click();await box.getByText("Obrigado! A equipe vai olhar.").waitFor({timeout:6000});await shot(page,"xadrez-enviado");
     let list=await saved(page);assert.deepEqual(list.map(row=>row.estado),["enviado"]);assert.equal(sent.length,1);
@@ -55,7 +55,7 @@ const APP=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",FOTOS=process.env
     await box.getByRole("button",{name:"Voltar"}).click();assert(await page.locator("#moreReports").isHidden());await context.close();
 
     // 5. O relato chega ao painel, com o texto como texto, e é resolvido lá
-    const panelOrigin="https://admin.lance.test",web=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}),panel=await web.newPage(),server=adminServer({role:"owner",features:true}),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css"];panel.setDefaultTimeout(15000);panel.on("pageerror",error=>errors.push(error.message));
+    const panelOrigin="https://admin.lance.test",web=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}),panel=await web.newPage(),server=adminServer({role:"owner",features:true}),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css","code-squares.js","code-squares.css"];panel.setDefaultTimeout(15000);panel.on("pageerror",error=>errors.push(error.message));
     const token=aal=>["none",{sub:USER,aal}].map(value=>Buffer.from(JSON.stringify(value)).toString("base64url")).join(".")+".signature";
     await panel.route(panelOrigin+"/**",async route=>{const name=new URL(route.request().url()).pathname.slice(1);if(name===".env.panel.json")return route.fulfill({json:{url:host,publishableKey:key}});return route.fulfill({contentType:{html:"text/html",js:"text/javascript",css:"text/css"}[name.split(".").at(-1)],body:await fs.readFile(path.join(__dirname,shared.includes(name)?"../app/core":"../online/admin",name))});});
     await panel.route(host+"/**",async route=>{

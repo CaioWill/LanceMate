@@ -121,7 +121,7 @@ const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
     const other = await context.newPage();
     await other.goto(page.url());
     await other.evaluate(()=>historyReady);
-    await openSettings(page);
+    await openSettings(page,"settingsAccount");
     await page.locator('#backupOpen').click();
     await page.locator('#localImport').setInputFiles({
       name: 'backup.json', mimeType: 'application/json',

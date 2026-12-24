@@ -376,10 +376,11 @@ public final class MainActivity extends Activity {
         if (!Intent.ACTION_VIEW.equals(intent.getAction()) || web==null || googleFlow==null
                 || SystemClock.elapsedRealtime()>googleExpiresAt || !APP_URL.equals(web.getUrl())) return;
         String code=GoogleOAuthPolicy.returnedCode(intent.getDataString(),googleFlow);
-        if (code==null) return;
+        String refusal=code==null?GoogleOAuthPolicy.refusal(intent.getDataString(),googleFlow):"";
+        if (refusal==null) return;
         String flow=googleFlow;
         googleFlow=null;
-        web.evaluateJavascript("window.lanceGoogleResult?.("+JSONObject.quote(flow)+","+JSONObject.quote(code)+")",null);
+        web.evaluateJavascript("window.lanceGoogleResult?.("+JSONObject.quote(flow)+","+JSONObject.quote(code==null?"":code)+","+JSONObject.quote(refusal)+")",null);
     }
 
     private final class GoogleBrowser {

@@ -390,11 +390,32 @@ async function syncJoin(modal,id) {
 async function openSync() {
   const modal=openSocialDialog("Sincronização");
   modal.classList.add("social-b32","account-sync-dialog");
-  const response=await socialSend({type:"syncRead"},modal,SYNC_ENDPOINT);
+  await fillSync(modal);
+}
+
+async function fillSync(modal) {
+  const response=await socialLoad({type:"syncRead"},modal,()=>fillSync(modal),SYNC_ENDPOINT);
   if (!response) return;
   modal.joined={};
   try { await syncJoinedReadAll(modal); await renderSync(modal,syncCloudState(response)); }
-  catch (error) { modal.querySelector(".social-status").textContent=errorText(error); }
+  catch (error) { modal.querySelector(".social-status").textContent=errorText(error);socialAgain(modal,()=>fillSync(modal)); }
+}
+
+/* The first copy of a new account, from "Criar conta": everything this device has goes, by the same path as "Enviar seleção".
+   True only when, at the end, the two sides are equal. */
+async function syncFirstCopy() {
+  await openSync();
+  const modal=socialDialog;
+  if (!modal?.classList.contains("account-sync-dialog")) return false;
+  modal.classList.add("sync-first");
+  try {
+    const boxes=()=>[...modal.querySelectorAll("[data-sync-group]")],send=modal.querySelector("#syncUpload");
+    if (!send) return false;
+    const chosen=boxes().filter(box=>!box.disabled&&!box.closest("label").querySelector("small[data-empty]"));
+    for (const box of chosen) box.checked=true;
+    if (chosen.length) await send.onclick();
+    return chosen.every(({dataset})=>boxes().find(box=>box.dataset.syncGroup===dataset.syncGroup)?.disabled);
+  } finally {if (modal.open) modal.close();}
 }
 
 async function renderSync(modal,cloud) {
@@ -424,7 +445,7 @@ async function renderSync(modal,cloud) {
     (modified&&!Number.isNaN(modified.valueOf())?'<p>'+uiText("Última alteração na conta")+" · "+escapeHTML(modified.toLocaleString(uiLanguage))+'</p>':"")+'</div>'+
     '<fieldset class="sync-categories"><legend>'+uiText("Categorias")+'</legend>'+groups.map(({id,remote,empty,identical})=>
       '<label><input type="checkbox" data-sync-group="'+id+'"'+(identical?' disabled':'')+'><span>'+
-      escapeHTML(uiText((SYNC_GROUPS[id]??SYNC_JOINED[id]).name))+' <small>'+uiText(id==="history"&&manifest?"cópia segmentada na conta":joined.includes(id)&&identical&&!remote?"sem dados":identical?"iguais":
+      escapeHTML(uiText((SYNC_GROUPS[id]??SYNC_JOINED[id]).name))+' <small'+(empty&&!remote?' data-empty':'')+'>'+uiText(id==="history"&&manifest?"cópia segmentada na conta":joined.includes(id)&&identical&&!remote?"sem dados":identical?"iguais":
         joined.includes(id)&&remote&&!empty?"os dois se juntam, nada se apaga":remote?(empty?"disponível na conta":"cópias diferentes"):(empty?"sem dados":"só neste aparelho"))+'</small></span></label>').join("")+
     '</fieldset><div class="action-grid sync-actions"><button id="syncUpload">'+uiText("Enviar seleção")+'</button><button id="syncDownload">'+uiText("Receber seleção")+'</button>'+
     '<button id="syncRefresh" class="sync-wide">'+uiText("Comparar novamente")+'</button>'+

@@ -83,7 +83,7 @@ const ENGLISH={v:2,began:true,unit:"c5",steps:{c5:6},mode:"escrever",modes:{c5:"
     /* backup dos dois cursos pela tela, e o da versão 1.0.1, sem inglês */
     {
       const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:"block",acceptDownloads:true}),page=await context.newPage();page.on("pageerror",error=>errors.push(error.message));
-      const settings=async()=>{await page.evaluate(()=>openShellDestination("config"));await page.locator("#backupExport").waitFor();};
+      const settings=async()=>{await page.evaluate(()=>settingsPages.open("settingsAccount"));await page.locator("#backupExport").waitFor();};
       const ready=async()=>{await page.waitForFunction(()=>typeof historyReady!=="undefined"&&typeof ownLook!=="undefined");await page.evaluate(()=>historyReady);};
       await openWorkspace(page,base);
       await page.evaluate(async english=>{
@@ -96,7 +96,7 @@ const ENGLISH={v:2,began:true,unit:"c5",steps:{c5:6},mode:"escrever",modes:{c5:"
       const {readFile}=require("node:fs/promises"),{gunzipSync}=require("node:zlib"),raw=await readFile(file),pack=JSON.parse(raw[0]===31?gunzipSync(raw):raw);
       // Outro aparelho, vazio: volta tudo dos dois cursos.
       const restore=async(name,buffer,target)=>{
-        await target.evaluate(()=>openShellDestination("config"));await target.locator("#backupOpen").waitFor();
+        await target.evaluate(()=>settingsPages.open("settingsAccount"));await target.locator("#backupOpen").waitFor();
         await target.locator("#backupOpen").click();await target.locator("#localImport").setInputFiles({name,mimeType:/gz$/.test(name)?"application/gzip":"application/json",buffer});
         const go=target.locator('dialog[open] button[value="restore"]');await go.waitFor({timeout:30000}).catch(async()=>{throw Error("não restaurou: "+await target.locator("#fileStatus").innerText());});
         await Promise.all([target.waitForEvent("load"),go.click()]);

@@ -1,4 +1,4 @@
-const {acceptQuestions,goToAppTab,openHistory,openPlayDestination,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {acceptQuestions,goToAppTab,openHistory,openPlayDestination,openSettings,openSettingsSection,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {execFileSync}=require("node:child_process");
 const {readFile}=require("node:fs/promises");
@@ -440,7 +440,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  console.log("Repertório offline: PGN validado e exportado, prova aceita linha alternativa, revisão cadastrada e dados preservados.");
 
  const pgn=Buffer.from('[Event "Treino"]\n[White "Ana"]\n[Black "Bia"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0');
- await openSettings(p);
+ await openSettings(p,"settingsAccount");
  await p.locator("#pgnOpen").click();
  await p.locator("#localImport").setInputFiles({name:"treino.pgn",mimeType:"text/plain",buffer:pgn});
  await p.waitForFunction(()=>H[0]?.variant==="pgn");
@@ -474,7 +474,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert.equal(await p.evaluate(()=>H[0].an.length),4);
  const startingFen="6k1/8/8/8/8/8/6p1/K7 b - - 0 42";
  const customPgn='[Event "Promoção"]\n[SetUp "1"]\n[FEN "'+startingFen+'"]\n[Result "*"]\n\n42... g1=Q+ 43. Ka2 *';
- await openSettings(p);
+ await openSettings(p,"settingsAccount");
  await p.locator("#pgnOpen").click();
  await p.locator("#localImport").setInputFiles({name:"promocao.pgn",mimeType:"text/plain",buffer:Buffer.from(customPgn)});
  await p.waitForFunction(fen=>H[0]?.initialFen===fen,startingFen);
@@ -490,7 +490,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.waitForFunction(()=>H[0].an?.length===2);
  assert.deepEqual(await p.evaluate(()=>[H[0].eco,recordTurn(H[0],0),recordTurn(H[0],1)]),[null,"b","w"]);
  assert.equal(await p.evaluate(pgn=>{try {importPGN(pgn);return false;}catch (_) {return true;}},customPgn.replace('[SetUp "1"]\n','')),true);
- const [download]=await Promise.all([p.waitForEvent("download"),openSettings(p).then(()=>p.locator("#backupExport").click())]);
+ const [download]=await Promise.all([p.waitForEvent("download"),openSettings(p,"settingsAccount").then(()=>p.locator("#backupExport").click())]);
  assert.equal(download.suggestedFilename(),"Lance_Certo_Backup.json");
  const backup=await readFile(await download.path(),"utf8");
  assert.equal(await p.evaluate(content=>validateBackup(content).lc.$training[trainingDate(Date.now())].endings,backup),6);
@@ -524,7 +524,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert.deepEqual(errors,[]);
  console.log("FEN, finais, variante reversível, nota e marcador, importação PGN, análise completa e backup: aprovados no navegador.");
 
- await openSettings(p);
+ await openSettings(p,"settingsAccess");
  await p.locator('[data-pref=language]').selectOption('en');
  await openPlayDestination(p,"playOpenArena");
  assert.equal(await p.locator('#arenaFormat option:checked').textContent(),'Simul');
@@ -562,7 +562,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert(boards[1]>=2);
  assert.deepEqual([boards[0],boards[2]],[2,0]);
  assert.equal(await p.locator(".arena-boards button").count(),3);
- await openSettings(p);
+ await openSettings(p,"settingsAccess");
  const remaining=await p.evaluate(()=>arena.session.boards.map(board=>[board.anchor,arenaClock(board)]));
  assert(remaining.every(([anchor])=>anchor===null));
  const previousSize=await p.locator('[data-pref=textSize]').inputValue();
@@ -586,7 +586,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert(await p.locator('#arenaControls').evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1));
  await p.setViewportSize(viewport);
  await p.locator('#arenaStop').click();
- await openSettings(p);
+ await openSettings(p,"settingsAccess");
  await p.locator('[data-pref=language]').selectOption('pt-BR');
  await p.locator('[data-pref=textSize]').selectOption(previousSize);
  await openPlayDestination(p,"playOpenArena");
@@ -771,10 +771,10 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
  assert.deepEqual(await p.evaluate(()=>[outcome.headline,clock.left.b]),["Empate",180000]);
 
  await c.setOffline(true);
- await openSettings(p);
- await p.locator('[data-pref="language"]').selectOption("en");
+ await openSettings(p,"settingsAccess");
+ await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption("en");
  assert.equal(await p.locator("html").getAttribute("lang"),"en");
- await p.getByRole("button",{name:"Export backup",exact:true}).waitFor();
+ await openSettingsSection(p,"settingsAccount");await p.getByRole("button",{name:"Export backup",exact:true}).waitFor();
  await p.getByRole("button",{name:"Play",exact:true}).click();
  await p.getByRole("button",{name:/^Local multiplayer/}).click();
  await p.getByRole("button",{name:"Untimed",exact:true}).click();
@@ -789,8 +789,8 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
  await p.getByText("Black wins",{exact:true}).waitFor();
  assert.deepEqual(await p.evaluate(()=>[H[0].r,H[0].finish.reason,H[0].mv.at(-1)]),
    ["Pretas venceram","Xeque-mate","Qh4#"]);
- await openSettings(p);
- await p.locator('[data-pref="language"]').selectOption("es");
+ await openSettings(p,"settingsAccess");
+ await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption("es");
  await p.reload();
  await p.evaluate(()=>historyReady);
  assert.equal(await p.locator("html").getAttribute("lang"),"es");
@@ -806,15 +806,15 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
  assert.equal(await p.evaluate(()=>g.history().join()),"e4");
  await p.getByRole("button",{name:"Abandonar partida",exact:true}).click();
  await p.getByRole("button",{name:"Abandonar",exact:true}).click();
- await openSettings(p);
- await p.locator('[data-pref="language"]').selectOption("pt-BR");
+ await openSettings(p,"settingsAccess");
+ await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption("pt-BR");
  assert.equal(await p.locator("html").getAttribute("lang"),"pt-BR");
- await p.getByRole("button",{name:"Exportar backup",exact:true}).waitFor();
+ await openSettingsSection(p,"settingsAccount");await p.getByRole("button",{name:"Exportar backup",exact:true}).waitFor();
  for (const [language,section,filterName,back,notes,exercise,correct,solution,next] of [
    ["en","Library","Theme","Return to game","My notes","Review exercise","You found the move played in the game.","Show sequence on the board","Next in variation"],
    ["es","Biblioteca","Tema","Volver a la partida","Mis notas","Repasar ejercicio","Encontraste la jugada de la partida.","Ver secuencia en el tablero","Siguiente en la variante"]
  ]) {
-   await p.locator('[data-pref="language"]').selectOption(language);
+   await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await goToAppTab(p,"aprender");
    await openLearnSection(p,"masters");
    assert.equal(await p.locator("#ttl").textContent(),section);
@@ -895,13 +895,13 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
      assert.equal(await p.locator('.study-tools p span[lang="'+language+'"]').last().textContent(),
        await p.evaluate(()=>libraryPassage(libraryLesson(master.game).question).text));
    }
-   await openSettings(p);
+   await openSettings(p,"settingsAccess");
  }
  for (const [language,concept,title,wrong,right] of [
    ["en","Checks from behind","Rooks: the Philidor defence",/must be far away/,/As far away as possible/],
    ["es","Jaques por detrás","Torres: la defensa de Philidor",/debe estar lejos/,/Lo más lejos posible/]
  ]) {
-   await p.locator('[data-pref="language"]').selectOption(language);
+   await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    assert(await p.evaluate(()=>{
      const material=[...STUDIES.map(({title})=>title),...CONCEPTS.flatMap(({title,text})=>[title,text])];
      return material.every(text=>UI_MESSAGES[text]?.length===2&&UI_MESSAGES[text].every(translation=>translation.trim()));
@@ -922,13 +922,13 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    assert.match(await feedback.textContent(),right);
    await p.locator("#guideReset").click();
    assert.equal(await p.evaluate(()=>g.fen()),initial);
-   await openSettings(p);
+   await openSettings(p,"settingsAccess");
  }
  for (const [language,title,king,error,countError,epError] of [
    ["en","Board editor","white king",/must have two kings/,/Enter a halfmove count/,/matches the side to move/],
    ["es","Editor de tablero","rey de las blancas",/debe tener dos reyes/,/Introduce un contador/,/bando al que le toca jugar/]
  ]) {
-   await p.locator('[data-pref="language"]').selectOption(language);
+   await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await goToAppTab(p,"aprender");
    await openLearnSection(p,"lab");
    await p.locator("#openStudio").click();
@@ -969,13 +969,13 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    assert.equal(await p.locator("#studioFen").inputValue(),fen);
    await playSquare("e5","d6");
    assert(await p.evaluate(()=>g.history({verbose:true})[0]?.flags.includes("e")&&!g.get("d5")));
-   await openSettings(p);
+   await openSettings(p,"settingsAccess");
  }
  for (const [language,minLabel,random,invalid,title,perfect,review] of [
    ["en","Minimum rating",/^Random/,/Enter a valid rating range/,"Mate in 1","Perfect!",/^Review puzzles/],
    ["es","Rating mínimo",/^Aleatorio/,/Introduce un intervalo de rating válido/,"Mate en 1","¡Perfecto!",/^Repasar problemas/]
  ]) {
-   await p.locator('[data-pref="language"]').selectOption(language);
+   await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await goToAppTab(p,"aprender");
    await openLearnSection(p,"puzzles");
    await p.getByLabel(minLabel,{exact:true}).fill("994");
@@ -1003,7 +1003,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    assert(await p.evaluate(()=>puzzle.review&&puzzle.id==="0YPQY"));
    await playSquare("d4","h4");
    assert.equal(await p.evaluate(()=>progressData.rating),rating);
-   await openSettings(p);
+   await openSettings(p,"settingsAccess");
  }
  await p.evaluate(()=>{
    window.trainingHistoryBackup=H;
@@ -1019,7 +1019,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    ["es","Plan de hoy","Tiempo disponible","Evolución local","Período","Resultados por rival",
      /victorias 0% → 100%/,"Rating adaptativo de 1170 a 1210"]
  ]) {
-   await p.locator('[data-pref="language"]').selectOption(language);
+   await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await goToAppTab(p,"aprender");
    await openLearnSection(p,"training");
    await p.getByRole("heading",{name:plan,exact:true}).waitFor();
@@ -1032,7 +1032,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    await p.getByRole("img",{name:chart,exact:true}).waitFor();
    await p.locator("#statsContent").getByText(groups,{exact:true}).click();
    assert(await p.locator("#statsContent details[open] table").isVisible());
-   await openSettings(p);
+   await openSettings(p,"settingsAccount");
  }
  await p.evaluate(()=>{H=window.trainingHistoryBackup;statsPeriod="all";});
  await p.locator("#pgnOpen").click();
@@ -1043,7 +1043,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    ["en","My mistakes","My side","Favorite","Export PGN",/White wins.*2 moves/,/Your games analyzed:/],
    ["es","Mis errores","Mi color","Favorito","Exportar PGN",/Ganan las blancas.*2 jugadas/,/Tus partidas analizadas:/]
  ]) {
-   await p.locator('[data-pref="language"]').selectOption(language);
+   await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await openHistory(p);
    assert.equal(await p.locator("#hl").getAttribute("lang"),language);
    await p.locator("#hl .profile").waitFor();
@@ -1061,9 +1061,9 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    assert.match(savedPGN,/\[White "Helena"\][\s\S]*\[Black "Diego"\][\s\S]*\[Result "1-0"\]/);
    await card.locator(".history-open").click();
    assert.deepEqual(await p.evaluate(()=>[tab,R.g.r,R.g.mine,R.g.mv.length]),["rev","Brancas venceram","w",4]);
-   await openSettings(p);
+   await openSettings(p,"settingsAccess");
  }
- await p.locator('[data-pref="language"]').selectOption("pt-BR");
+ await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption("pt-BR");
  console.log("Idiomas offline: puzzles, treino, estatísticas e Histórico com revisão e PGN preservados.");
  assert.deepEqual(errors,[]);
  } finally {await browser.close();}

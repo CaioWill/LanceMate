@@ -4,7 +4,7 @@
  * Nunca entram partida, tabuleiro da pessoa ou conta: só a referência do material público. A resposta do exercício
  * só vai quando a pessoa escolhe "Minha resposta estava certa", e a janela avisa. O curso de inglês pede a mesma
  * janela por LanceShell.report (english-report.js diz o que está na tela dele). */
-const CR_VERSION="1.2.1",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
+const CR_VERSION="1.2.2",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
 const CR_KINDS=Object.freeze({
  texto:["Texto mal escrito","Badly written text","Texto mal escrito"],traducao:["Tradução errada","Wrong translation","Traducción incorrecta"],
  conceito:["Explicação errada","Wrong explanation","Explicación incorrecta"],posicao:["Posição ou lance errado","Wrong position or move","Posición o jugada incorrecta"],
@@ -151,7 +151,7 @@ function crAdoptSaved(){
 }
 /* Muda só os estados, sobre a lista atual: um relato novo ou apagado durante o envio não se perde nem volta. */
 const crStates=rows=>{const states=new Map(rows.map(row=>[row.id,row.estado]));crSave(crList().map(row=>states.has(row.id)?{...row,estado:states.get(row.id)}:row));};
-function crMore(){const entry=document.querySelector("#moreReports");if(entry)entry.hidden=!crList().length;}
+function crMore(){const none=!crList().length;for(const entry of document.querySelectorAll("#moreReports,#navReports"))entry.hidden=none;}
 let crConfig=null,crSending=null;
 const crReady=()=>crConfig??=LanceReports.config().then(config=>{if(!config)crConfig=null;return config;});
 /* Só quem já abriu a Administração aqui manda com a conta: a equipe não tem limite por dia. Os outros nunca mandam a conta. */
@@ -174,8 +174,8 @@ function contentReportInvalidate(){if(activeContentReport?.open)activeContentRep
 const crNode=(tag,text,className)=>{const item=document.createElement(tag);if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;};
 const crButtonText=(text,action,className)=>{const item=crNode("button",text,className);item.type="button";item.onclick=action;return item;};
 function crDialog(title){
- const modal=openSocialDialog(title),body=modal.querySelector(".social-content"),heading=modal.querySelector("h2"),back=modal.querySelector("form"),header=crNode("header",undefined,"content-report-header");
- modal.classList.add("social-b32","content-report-dialog");heading.before(header);header.append(heading,back);back.querySelector("button").textContent=uiText("Voltar");heading.tabIndex=-1;
+ const modal=openSocialDialog(title),body=modal.querySelector(".social-content"),heading=modal.querySelector("h2");
+ modal.classList.add("social-b32","content-report-dialog");heading.tabIndex=-1;
  return {modal,body,heading,status:modal.querySelector(".social-status")};
 }
 function contentReportOpen(context,opener,resolve=()=>context){

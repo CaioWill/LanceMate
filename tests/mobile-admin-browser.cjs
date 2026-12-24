@@ -20,7 +20,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     // ---- Owner, server as it is today (no names, no single count)
     let server=adminServer({role:"owner"}),work=await app(server);
     let {page,panel,errors,tap,named}=work;
-    const badge=page.locator("#appNav [data-admin-count]"),answer=(value,index=0)=>panel.locator('[data-answer="'+value+'"]').nth(index);
+    const badge=page.locator("#appNav [data-t=more] [data-admin-count]"),answer=(value,index=0)=>panel.locator('[data-answer="'+value+'"]').nth(index);
     await page.locator("#moreAdmin").waitFor();assert(await badge.isHidden());
     await page.locator("#moreAdmin").click();
     const code=panel.locator("input[autocomplete=one-time-code]");
@@ -72,7 +72,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await answer("duplicate").click();await panel.locator("textarea").fill("Já está em Configurações.");await named("Enviar resposta").click();await work.status("Resposta enviada.");
     assert.equal(server.writes.at(-1)[1].reply,"Já está em Configurações.");await panel.getByText("Nenhuma sugestão esperando.").waitFor();
     await panel.locator("[data-tab=done]").click();await panel.locator(".adm-card").nth(2).waitFor();await named("Marcar como feita").first().click();await named("Enviar resposta").click();await work.status("Resposta enviada.");
-    await panel.locator(".adm-back").click();await work.ready();
+    await page.locator("#adminBack").click();await work.ready();
 
     // Team: today by account code; removing always asks for a new code
     taps=0;await tap("[data-area=staff]");await panel.locator(".adm-card").nth(1).waitFor();const before=server.codes;
@@ -84,7 +84,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.deepEqual(server.writes.at(-1)[1],{target:PEOPLE.duda,new_role:"moderator",grants:["reports.review"]});assert.equal(server.codes,before+1);
     await named(/^Mudar/,false).last().click();await panel.locator("[data-role^=administrator]").click();await named("Confirmar").click();await dialog.locator("input").fill("123456");await work.status(/mudou/);
     assert.equal(server.staff.at(-1).member_role,"administrator");assert.equal(server.codes,before+2);
-    await panel.locator(".adm-back").click();await work.ready();
+    await page.locator("#adminBack").click();await work.ready();
 
     // Server: one screen, four bars; details collapsed; alerts can be read
     await panel.locator("[data-area=capacity]").click();await panel.locator(".adm-light").waitFor();
@@ -96,19 +96,19 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.evaluate(()=>lanceNativeBack());assert.equal(await page.locator("#ttl").textContent(),"Servidor");
     server.capacity=null;await page.evaluate(()=>lanceNativeBack());await work.ready();assert.equal(await work.line("capacity"),"Medição ainda não ligada");
     await panel.locator("[data-area=capacity]").click();await panel.getByText("A medição do servidor ainda não foi ligada").waitFor();assert.equal(await panel.locator("[role=alert]:not(:empty)").count(),0);
-    await panel.locator(".adm-back").click();await work.ready();
+    await page.locator("#adminBack").click();await work.ready();
 
     // History in sentences, codes only in the details
     await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();
     const story=await panel.locator(".adm-history li>p").allTextContents();
     assert(story.some(text=>/^Você colocou uma pessoa na equipe, /.test(text)),story.join("|"));assert(story.some(text=>/^Você arquivou uma denúncia, hoje às /.test(text)));assert.doesNotMatch(story.join(),/0000-/);
     // One area out: only its line says so, with its own button
-    await panel.locator(".adm-back").click();await work.ready();server.down.add("staff");
-    await page.evaluate(()=>{adminView.panel.go("audit");});await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+120000;});await panel.locator(".adm-back").click();await work.ready();
+    await page.locator("#adminBack").click();await work.ready();server.down.add("staff");
+    await page.evaluate(()=>{adminView.panel.go("audit");});await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+120000;});await page.locator("#adminBack").click();await work.ready();
     assert.match(await work.line("staff"),/Não carregou\. Sem internet/);assert.equal(await panel.locator(".adm-retry").count(),1);assert.match(await work.line("reports"),/1 esperando/);
     server.down.clear();await panel.locator(".adm-retry").click();await work.ready();assert.equal(await panel.locator(".adm-retry").count(),0);
     // Leaving and coming back does not ask again; another account leaves nothing behind
-    await panel.locator(".adm-back").click();await page.locator("#moreAdmin").click();await work.ready();
+    await page.locator("#adminBack").click();await page.locator("#moreAdmin").click();await work.ready();
     await page.evaluate(()=>selectTab("more"));assert.equal(await panel.textContent(),"");assert.equal(await page.locator("#moreAdmin [data-admin-count]").textContent(),"1");
     server.member=false;await page.locator("#moreProfile").click();await page.evaluate(()=>{onlineRoom.session=null;selectTab("more");});
     assert(await page.locator("#moreAdmin").isHidden());assert(await badge.isHidden());
@@ -119,13 +119,32 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     server=adminServer({role:"owner",features:true});work=await app(server);({page,panel,errors,tap,named}=work);await work.enter();
     assert.equal(server.calls.includes("reports"),false);
     await panel.locator("[data-area=reports]").click();await panel.getByText(/^Contra bia/).waitFor();
-    await panel.locator("[data-tab=done]").click();await panel.getByText(/Por bia/).waitFor();await panel.locator(".adm-back").click();
+    await panel.locator("[data-tab=done]").click();await panel.getByText(/Por bia/).waitFor();await page.locator("#adminBack").click();
     taps=0;await tap("[data-area=staff]");await panel.getByRole("heading",{name:"ana"}).waitFor();await tap(named("Adicionar pessoa"));await panel.locator("form input").fill("dud");
     await tap(panel.locator(".adm-list .adm-row"));await tap("[data-role^=moderator] >> nth=1");await panel.getByText("duda vai poder ler e responder sugestões e relatos de conteúdo.").waitFor();await tap(named("Confirmar"));await work.status("Pronto. duda já pode entrar na Administração.");assert.equal(taps,5);
     await named("Adicionar pessoa").click();await panel.locator("form input").fill("zzz");await panel.getByText("Ninguém com esse nome.").waitFor();
     // The code of the account keeps working in the same field, and shows whose it is before anything is chosen.
     await panel.locator("form input").fill(PEOPLE.duda.slice(0,20));await panel.getByText("Esse código não está completo.").waitFor();
     await panel.locator("form input").fill(PEOPLE.duda);await panel.locator(".adm-list .adm-row strong").getByText("duda",{exact:true}).waitFor();
+    assert.deepEqual(errors,[]);await work.context.close();
+
+    // ---- New accounts, with the proposed migration: what is open, the switch and its code, and a screen that got old
+    server=adminServer({role:"owner",features:true,signups:{google:true,email:false,today:3,hour:4,hourly:60,day:7,daily:200,email_hour:1,email_hourly:25,full:false}});work=await app(server);({page,panel,errors,named}=work);await work.enter();
+    await panel.locator("[data-area=capacity]").click();const card=panel.locator("[data-signups]");await card.waitFor();
+    assert.deepEqual(await card.locator(".adm-barline").allTextContents(),["Com o GoogleAberto","Com e-mail e senhaFechado","Na última hora4 de 60","Nas últimas 24 horas7 de 200"]);
+    assert.deepEqual(await card.getByRole("button").allTextContents(),["Abrir com e-mail e senha","Fechar cadastro"]);await card.getByText("3 contas novas hoje.").waitFor();
+    // Giving up on the code changes nothing; opening always asks for a new one
+    const ask=page.locator("dialog.adm-dialog"),codesBefore=server.codes;await named("Abrir com e-mail e senha").click();await ask.waitFor();assert.match(await ask.textContent(),/Qualquer pessoa vai poder criar conta com e-mail e senha/);
+    await page.keyboard.press("Escape");await ask.waitFor({state:"detached"});assert.equal(server.signups.email,false);assert.equal(server.writes.length,0);
+    await named("Abrir com e-mail e senha").click();await ask.locator("input").fill("123456");await work.status("Cadastro aberto.");assert.equal(server.codes,codesBefore+1);
+    assert.deepEqual(server.writes.at(-1),["signups_set",{open_google:true,open_email:true,seen_google:true,seen_email:false}]);assert.deepEqual(await card.getByRole("button").allTextContents(),["Fechar cadastro"]);
+    await named("Fechar cadastro").click();await ask.locator("input").fill("123456");await work.status("Cadastro fechado.");assert.deepEqual([server.signups.google,server.signups.email],[false,false]);
+    // Someone changed it in the panel of the server while this screen was open
+    server.signups.email=true;await named("Abrir com o Google").click();await ask.locator("input").fill("123456");await work.status(/já tinha mudado/);assert.equal(server.signups.google,false);
+    assert.deepEqual(await card.getByRole("button").allTextContents(),["Abrir com o Google","Fechar cadastro"]);
+    server.signups.full=true;await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=capacity]").click();await card.getByText(/quase cheio/).waitFor();
+    await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();
+    assert.deepEqual((await panel.locator(".adm-history li>p").allTextContents()).slice(0,2).map(text=>text.split(",")[0]),["Você fechou o cadastro","Você abriu o cadastro"]);
     assert.deepEqual(errors,[]);await work.context.close();
 
     // ---- Moderator, suggestions only, administrator and an ordinary account
@@ -135,18 +154,18 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       assert(!server.calls.some(name=>name.startsWith("capacity")||name==="staff"));await work.context.close();
     }
     server=adminServer({member:false});work=await app(server);await work.page.waitForTimeout(300);assert(await work.page.locator("#moreAdmin").isHidden());
-    assert(await work.page.locator("#appNav [data-admin-count]").isHidden());assert.equal(await work.page.evaluate(()=>typeof createAdminPanel),"undefined");assert.deepEqual(server.calls,["entry"]);await work.context.close();
+    assert(await work.page.locator("#appNav [data-t=more] [data-admin-count]").isHidden());assert.equal(await work.page.evaluate(()=>typeof createAdminPanel),"undefined");assert.deepEqual(server.calls,["entry"]);await work.context.close();
 
     // ---- Lost access, expired session, offline, own suggestion, changed by someone else, unknown account
     server=adminServer({role:"moderator"});work=await app(server);({page,panel,errors,named}=work);await work.enter();
     server.own=id("d",1);await panel.locator("[data-area=contributions]").click();await panel.locator('[data-id="'+id("d",1)+'"] [data-answer=declined]').click();await named("Enviar resposta").click();
     await panel.getByText("Esta sugestão é sua. Outra pessoa da equipe precisa responder.").waitFor();assert.match(await panel.locator("textarea").inputValue(),/Obrigado pela ideia/);
     server.suggestions[1].revision++;await panel.locator('[data-id="'+id("d",2)+'"] [data-answer=accepted]').click();await named("Enviar resposta").last().click();await work.status(/Outra pessoa mexeu/);
-    await panel.locator(".adm-back").click();await work.ready();await panel.locator("[data-area=reports]").click();await panel.locator(".adm-card").first().waitFor();
+    await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=reports]").click();await panel.locator(".adm-card").first().waitFor();
     server.down.add("*");await panel.locator("[data-answer=dismissed]").first().click();await named("Falta de prova").click();await panel.getByText("Sem internet. Tente de novo quando a conexão voltar.").waitFor();server.down.clear();
     server.permissions=["community.review"];await named("Falta de prova").click();await page.locator("dialog.adm-dialog input").fill("123456");await work.status("Sua conta não tem mais acesso a esta área.");
     assert.deepEqual(await panel.locator(".adm-row").evaluateAll(rows=>rows.map(row=>row.dataset.area)),["contributions","content","faults"]);
-    server.denied=true;await panel.locator("[data-area=contributions]").click();await panel.locator(".adm-back").click();await work.page.evaluate(()=>adminView.panel.go("contributions"));
+    server.denied=true;await panel.locator("[data-area=contributions]").click();await page.locator("#adminBack").click();await work.page.evaluate(()=>adminView.panel.go("contributions"));
     await work.page.waitForTimeout(200);await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+120000;});await page.evaluate(()=>adminView.panel.go("contributions"));await page.locator("dialog.adm-dialog input").fill("123456");
     await panel.getByText("Sua conta não tem acesso à administração.").waitFor();assert.equal(await panel.locator(".adm-card,.adm-row").count(),0);
     assert.deepEqual(errors,[]);await work.context.close();
@@ -156,24 +175,83 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     // ---- Nothing waiting and 200 waiting
     server=adminServer({many:0});server.capacity.resources.forEach(item=>{item.level=0;item.percent=10;item.used=1;item.availability="fresh";});server.capacity.unread=0;work=await app(server);await work.enter();
     assert.equal(await work.panel.locator("h2").first().textContent(),"Tudo em dia");assert.equal(await work.line("staff"),"Só você, por enquanto");
-    await work.panel.locator("[data-area=reports]").click();await work.panel.getByText("Nenhuma denúncia esperando.").waitFor();await work.panel.locator(".adm-back").click();await work.panel.locator("[data-area=audit]").click();await work.panel.getByText("Nada registrado ainda.").waitFor();await work.context.close();
+    await work.panel.locator("[data-area=reports]").click();await work.panel.getByText("Nenhuma denúncia esperando.").waitFor();await work.page.locator("#adminBack").click();await work.panel.locator("[data-area=audit]").click();await work.panel.getByText("Nada registrado ainda.").waitFor();await work.context.close();
     server=adminServer({many:200});work=await app(server);await work.enter();assert.match(await work.line("reports"),/^200\+? esperando resposta$/);
     await work.panel.locator("[data-area=reports]").click();await work.panel.locator(".adm-card").first().waitFor();const shown=await work.panel.locator(".adm-card").count();assert(shown>=50&&shown<=200);
     while(await work.named("Mostrar mais").count()){const count=await work.panel.locator(".adm-card").count();await work.named("Mostrar mais").click();await work.page.waitForFunction(count=>document.querySelectorAll("#mobileAdmin .adm-card").length>count||![...document.querySelectorAll("#mobileAdmin button")].some(item=>item.textContent==="Mostrar mais"),count);}
     assert.equal(await work.panel.locator(".adm-card").count(),200);await work.context.close();
     console.log("Papéis, acesso perdido, sessão vencida, sem internet, lista vazia e lista com 200 denúncias.");
 
+    // ---- The code screen: one field under six squares
+    {
+    server=adminServer({role:"owner"});work=await app(server);({page,panel}=work);
+    await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
+    const field=panel.locator("input[autocomplete=one-time-code]"),form=panel.locator(".adm-code"),shown=()=>panel.locator(".adm-cells i").allTextContents().then(list=>list.join(""));
+    const spots=()=>panel.locator(".adm-cells i").evaluateAll(cells=>cells.map(cell=>{const box=cell.getBoundingClientRect();return [box.left+box.width/2,box.top+box.height/2];}));
+    const open=async()=>{await page.evaluate(()=>{selectTab("more");if(onlineRoom.session)onlineRoom.session.adminConfirmed=false;});await page.locator("#moreAdmin").click();await field.waitFor();};
+    await open();
+    for (const [x,y] of await spots()) assert.equal(await page.evaluate(([x,y])=>document.elementFromPoint(x,y).autocomplete,[x,y]),"one-time-code");
+    await page.evaluate(()=>navigator.clipboard.writeText("123 456"));
+    for (let square=0;square<6;square++) { // a finger on any square, with something typed before or not
+      await field.fill(square%2?"98":"");
+      const before=server.codes;await page.mouse.click(...(await spots())[square]);await page.keyboard.press("ControlOrMeta+V");await work.ready();
+      assert.equal(server.codes,before+1);await open();
+    }
+    await field.fill("12");await page.mouse.click(...(await spots())[0]);await page.keyboard.type("3");assert.equal(await shown(),"123"); // always added at the end
+    await page.keyboard.press("Backspace");assert.equal(await shown(),"12");
+    await panel.locator(".adm-link").click();assert.match(await panel.locator(".adm-code-help").textContent(),/Sem ele, a Administração não abre/);assert(await form.isVisible());
+    const refuse=reply=>page.route("**/verify",reply,{times:1}),note=()=>panel.locator(".adm-code-note:not([hidden])").first().textContent();
+    let release;await refuse(async route=>{await new Promise(done=>{release=done;});await route.fulfill({status:429,json:{error_code:"over_request_rate_limit"}});});
+    await field.fill("123456");await panel.locator("[data-state=checking]").waitFor();assert(await field.evaluate(node=>node.readOnly));assert(await panel.locator(".adm-primary").isDisabled());
+    while(!release)await page.waitForTimeout(20);release();await panel.getByText("Muitas tentativas. Espere um pouco e tente de novo.").waitFor();assert.equal(await shown(),"");
+    await refuse(route=>route.abort("internetdisconnected"));await field.fill("123456");await panel.getByText("Sem internet. Tente de novo quando a conexão voltar.").waitFor();
+    await page.keyboard.type("1");assert.equal(await form.getAttribute("data-state"),"");assert.equal(await panel.locator(".adm-error").textContent(),"");
+    // Keyboard open: only the squares and the button, and the menu gives way
+    await page.setViewportSize({width:390,height:440});assert(await page.locator("#appNav").isHidden());assert(await panel.locator(".adm-shield").isHidden());
+    const bottom=await panel.locator(".adm-code .adm-primary").evaluate(node=>node.getBoundingClientRect().bottom);assert(bottom<=440,"button at "+bottom);
+    await page.setViewportSize({width:390,height:844});assert(await page.locator("#appNav").isVisible());
+    await page.locator("#adminBack").click();assert.equal(await page.evaluate(()=>tab),"more");
+    // Two authenticators: the choice of the app, and the chosen one is used
+    await page.route("**/lance_admin_entry",route=>route.fulfill({json:[1,2].map(n=>({factor_id:"00000000-0000-4000-8000-00000000000"+n}))}));
+    await page.evaluate(()=>adminFindEntry());await page.locator("#moreAdmin").click();await field.waitFor();
+    await panel.locator("select").selectOption({index:1});const asked=page.waitForRequest(/factors.*challenge/);await field.fill("123456");assert.match((await asked).url(),/0002\/challenge/);
+    assert.deepEqual(work.errors.filter(text=>!/unexpected/.test(text)),[]);await work.context.close();
+    console.log("Código: colar em qualquer quadrado, estados, teclado aberto, dois autenticadores.");
+    }
+
+    // ---- Menu at the side: an item of its own, only for the team
+    server=adminServer({role:"owner"});work=await app(server,{width:1180,height:760});({page,panel}=work);
+    const side=page.locator("#navAdmin");await side.waitFor();assert.equal(await side.evaluate(node=>node.previousElementSibling.dataset.t),"help");
+    await page.locator("#appNav [data-t=profile]").click();await side.click();
+    await panel.locator("input[autocomplete=one-time-code]").fill("123456");await work.ready();
+    assert.equal(await side.getAttribute("aria-current"),"page");assert.equal(await side.locator("[data-admin-count]").textContent(),"4");
+    await panel.locator("[data-area=reports]").click();await panel.locator(".adm-card").first().waitFor();
+    await page.setViewportSize({width:760,height:1180});assert(await side.isHidden());assert.equal(await page.locator("#ttl").textContent(),"Denúncias");assert(await panel.locator(".adm-card").first().isVisible());
+    await page.setViewportSize({width:1180,height:760});assert(await side.isVisible());
+    await page.locator("#adminBack").click();await work.ready();await page.locator("#adminBack").click();assert.equal(await page.evaluate(()=>tab),"profile"); // where it was opened from
+    await side.click();await work.ready();await page.evaluate(()=>roomLogout());await page.waitForFunction(()=>!onlineRoom.session);await page.evaluate(()=>selectTab("aprender"));assert(await side.isHidden());
+    assert.deepEqual(work.errors,[]);await work.context.close();
+    server=adminServer({member:false});work=await app(server,{width:1180,height:760,stay:true});await work.page.evaluate(()=>{window.renderMore=()=>{};});await work.login();
+    // A common account is asked about once while the app is open: not at every screen, nor when the session is renewed.
+    await work.page.waitForTimeout(400);const asked=()=>server.calls.filter(name=>name==="entry").length,first=asked();assert(first>=1&&first<=2,"perguntas ao entrar: "+first);
+    for(const to of ["aprender","jogar","profile","analysis"])await work.page.evaluate(to=>selectTab(to),to);
+    await work.page.evaluate(()=>{onlineRoom.session={...onlineRoom.session};selectTab("aprender");selectTab("jogar");});await work.page.waitForTimeout(400);
+    assert.equal(asked(),first);assert(await work.page.locator("#navAdmin").isHidden());await work.context.close();
+    console.log("Menu lateral: entrada, número, girar com o painel aberto, sair e conta comum.");
+
     // ---- Sizes, themes, large text and languages: nothing cut, every button easy to touch
     for (const [width,height,theme,language,scale] of [[320,640,"light","pt-BR","extra"],[390,844,"dark","en"],[844,390,"light","es"],[800,1200,"dark","pt-BR"],[1280,850,"light","en"]]) {
-      server=adminServer({role:"owner"});work=await app(server,{width,height,theme,language,scale});({page,panel}=work);await work.enter();
+      server=adminServer({role:"owner"});work=await app(server,{width,height,theme,language,scale});({page,panel}=work);
       const check=async name=>{const cut=await page.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll("#mobileAdmin :is(button,summary,input:not([type=checkbox]),textarea)")].filter(node=>node.getClientRects().length).filter(node=>{const box=node.getBoundingClientRect();return box.height<43.5||box.right>innerWidth+1||box.left<-1||node.matches("button")&&node.scrollWidth-node.clientWidth>2;}).map(node=>node.textContent||node.type)]);assert.deepEqual(cut,[0],[width,language,name].join(" "));
         if(process.env.LANCE_AXE_SOURCE){if(!await page.evaluate(()=>typeof axe!=="undefined"))await page.addScriptTag({path:process.env.LANCE_AXE_SOURCE});assert.deepEqual(await page.evaluate(async()=>(await axe.run("#mobileAdmin",{runOnly:["wcag2a","wcag2aa","wcag21aa"]})).violations.map(item=>[item.id,item.nodes[0].target.join(" "),item.nodes[0].failureSummary])),[],[width,theme,language,name].join(" "));}
         if(language!=="pt-BR")assert.doesNotMatch(await panel.textContent(),/ção|ões|Você|Denúncia|Sugest[ãõ]|Equipe\b|Esperando\b|undefined/,language+" "+name);};
+      await page.locator("#moreAdmin").click();const code=panel.locator("input[autocomplete=one-time-code]");await code.pressSequentially("482");await check("code");await panel.locator(".adm-code").evaluate(form=>form.querySelector(".adm-link").click());await check("help");
+      await code.fill("000000");await panel.locator("[data-state=wrong]").waitFor();await check("wrong");await code.fill("123456");await work.ready();
       await check("home");
       for (const area of ["reports","contributions","staff","capacity","audit"]) {
         await panel.locator('[data-area="'+area+'"]').click();await panel.locator(".adm-card,.adm-history").first().waitFor();if(area!=="reports"&&area!=="contributions"||language==="pt-BR")await check(area);
-        if(area==="staff"){await panel.locator(".adm-primary").first().click();await check("add");await panel.locator(".adm-back").click();}
-        await panel.locator(".adm-back").click();await work.ready();
+        if(area==="staff"){await panel.locator(".adm-primary").first().click();await check("add");await page.locator("#adminBack").click();}
+        await page.locator("#adminBack").click();await work.ready();
       }
       assert.deepEqual(work.errors,[]);await work.context.close();
     }

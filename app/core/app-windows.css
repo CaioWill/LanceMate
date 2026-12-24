@@ -32,16 +32,16 @@ dialog.app-window::backdrop { background:rgb(20 30 26/.46); animation:app-window
 
 /* A window that says one thing and asks for an answer. */
 .app-say .app-window-body { padding:0 20px 20px; text-align:center; }
-.app-window .app-window-ball { display:grid; place-items:center; width:68px; height:68px; margin:6px auto 12px; border-radius:50%; background:color-mix(in srgb,var(--accent) 14%,var(--panel)); color:var(--accent); }
-.app-window .app-window-ball svg { position:static; width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+:is(.app-window,.page-notice) .app-window-ball { display:grid; place-items:center; width:68px; height:68px; margin:6px auto 12px; border-radius:50%; background:color-mix(in srgb,var(--accent) 14%,var(--panel)); color:var(--accent); }
+:is(.app-window,.page-notice) .app-window-ball svg { position:static; width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .app-say .app-window-body h2 { margin:0 0 4px; font-size:calc(21px*var(--fontScale,1)); line-height:1.25; font-weight:750; text-wrap:balance; overflow-wrap:anywhere; color:var(--text); }
 .app-say .app-window-body p { margin:0 auto 18px; max-width:36ch; font-size:calc(16px*var(--fontScale,1)); line-height:1.45; text-align:center; text-align-last:center; text-wrap:balance; color:var(--muted); }
-.app-window .app-window-buttons { display:grid; gap:8px; }
-.app-window .app-window-buttons.two { grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(140px*var(--fontScale,1))),1fr)); }
-.app-window .app-window-buttons button { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-weight:650; font-size:calc(16px*var(--fontScale,1)); line-height:1.25; text-align:center; overflow-wrap:anywhere; cursor:pointer; }
-.app-window .app-window-buttons button.main { border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
-.app-window .app-window-buttons button:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
-@media(max-height:430px) { .app-window .app-window-ball { width:44px; height:44px; margin:0 auto 6px; } .app-window .app-window-ball svg { width:24px; height:24px; } .app-say .app-window-body p { margin-bottom:10px; max-width:none; } }
+:is(.app-window,.page-notice) .app-window-buttons { display:grid; gap:8px; }
+:is(.app-window,.page-notice) .app-window-buttons.two { grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(140px*var(--fontScale,1))),1fr)); }
+:is(.app-window,.page-notice) .app-window-buttons button { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-weight:650; font-size:calc(16px*var(--fontScale,1)); line-height:1.25; text-align:center; overflow-wrap:anywhere; cursor:pointer; }
+:is(.app-window,.page-notice) .app-window-buttons button.main { border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
+:is(.app-window,.page-notice) .app-window-buttons button:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+@media(max-height:430px) { :is(.app-window,.page-notice) .app-window-ball { width:44px; height:44px; margin:0 auto 6px; } :is(.app-window,.page-notice) .app-window-ball svg { width:24px; height:24px; } .app-say .app-window-body p { margin-bottom:10px; max-width:none; } }
 
 /* The closed box: the same arrow everywhere, in place of the one of each browser. */
 select:not([multiple]) {
@@ -102,3 +102,9 @@ select:not([multiple]) {
 .app-form :is(input,textarea,select) { box-sizing:border-box; width:100%; min-width:0; min-height:46px; margin:0; padding:10px 13px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); font:inherit; font-weight:400; font-size:max(16px,calc(16px*var(--fontScale,1))); }
 .app-form textarea { min-height:104px; resize:vertical; }
 .app-form :is(input,textarea)::placeholder { color:var(--muted); opacity:1; }
+
+/* The same, on a screen: what is not available now and what can be done. */
+#appMain#appMain#appMain .page-notice { display:block; width:100%; max-width:440px; box-sizing:border-box; margin:clamp(8px,5dvh,48px) auto 0; padding:0 4px 16px; text-align:center; }
+#appMain#appMain#appMain .page-notice h2 { margin:0 0 4px; font-size:calc(21px*var(--fontScale,1)); line-height:1.25; font-weight:750; text-align:center; text-wrap:balance; overflow-wrap:anywhere; color:var(--text); }
+#appMain#appMain#appMain .page-notice p { margin:0 auto 18px; max-width:38ch; font-size:calc(16px*var(--fontScale,1)); line-height:1.45; text-align:center; text-align-last:center; text-wrap:balance; color:var(--muted); }
+#appMain#appMain#appMain .page-notice .app-window-buttons button { border-radius:12px; min-height:50px; }

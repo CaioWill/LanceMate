@@ -159,7 +159,7 @@ function renderLibraryMenu(menu) {
     renderLearnMenu();
     $("#libraryTopic").focus({preventScroll:true});
   };
-  $("#libraryImport").onclick=()=>{selectTab("config");$("#pgnOpen")?.focus();$("#pgnOpen")?.click();};
+  $("#libraryImport").onclick=()=>{settingsPages.open("pgnOpen");$("#pgnOpen")?.click();};
   bookShelfActions(menu);
   if (due.length) $("#libraryReview").onclick=()=>openMaster(due[0],true);
   menu.querySelectorAll("[data-master]").forEach(button=>button.onclick=()=>openMaster(games[button.dataset.master]));

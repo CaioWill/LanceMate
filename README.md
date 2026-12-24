@@ -55,7 +55,7 @@ No iPhone, use a versão do navegador. Ainda não testamos nele, e não há app 
 
 ## Como está o projeto
 
-O app está pronto para usar. Jogar com outra pessoa pela internet está em teste fechado. Só isso vai pedir conta, e ela ainda não pode ser criada. Lances e resultados das aulas foram conferidos por programas, mas nenhum professor de xadrez revisou o conteúdo ainda. O que vem depois está no [roteiro](docs/roteiro.md).
+O app está pronto para usar. Só jogar pela internet e levar o progresso para outro aparelho pedem conta. Ela é grátis, para quem tem 18 anos ou mais, e por enquanto só existe no app do Android. Lances e resultados das aulas foram conferidos por programas, mas nenhum professor de xadrez revisou o conteúdo ainda. O que vem depois está no [roteiro](docs/roteiro.md).
 
 ## Como ajudar
 

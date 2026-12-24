@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The six squares of code-squares.js. Colours come from each page's theme. */
+:is(.adm .adm-code,.auth-shell .entry-code) .adm-squares { position:relative; display:block; width:100%; margin:16px 0 4px; }
+.adm-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* The real field covers the whole row and shows nothing of its own. */
+:is(.adm .adm-code,.auth-shell .entry-code) .adm-squares input { position:absolute; z-index:1; inset:0; box-sizing:border-box; width:100%; max-width:none; height:100%; min-height:0; margin:0; padding:0; border:0; border-radius:14px; background:transparent!important; box-shadow:none; color:transparent; -webkit-text-fill-color:transparent; caret-color:transparent; font-size:1.75rem; letter-spacing:.6em; text-align:start; outline:none; appearance:none; transition:background-color 99999s; }
+.adm-squares input::selection { background:transparent; color:transparent; }
+.adm-cells { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) 14px repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
+.adm-cells i { display:grid; place-items:center; box-sizing:border-box; height:62px; border:1.5px solid var(--field,var(--line)); border-radius:14px; background:var(--panel); color:var(--text); font-size:1.75rem; font-style:normal; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
+.adm-cells b { align-self:center; height:3px; border-radius:3px; background:var(--line); }
+.adm-squares input:focus ~ .adm-cells i.next { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent); }
+.adm-squares input:focus ~ .adm-cells i.next::after { content:""; width:2px; height:28px; border-radius:2px; background:var(--accent); }
+[data-state=wrong] .adm-cells i { border-color:var(--danger); }
+[data-state=right] .adm-cells i { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--panel)); }
+[data-state=checking] .adm-cells { opacity:.6; }

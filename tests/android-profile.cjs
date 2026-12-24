@@ -8,6 +8,10 @@ try {
   assert.deepEqual(build(server),{...server,googleOAuth:true});
   assert.deepEqual(build({...server,reports:true,community:true}),{...server,reports:true,community:true,googleOAuth:true},"the parts of the server that are on arrive in the app");
   assert.deepEqual(build({url:"",publishableKey:"",allowSignUp:false,realtime:false},"development"),{url:"",publishableKey:"",allowSignUp:false,realtime:false},"without a server the app is offline");
+  const accounts={allowSignUp:true,emailSignupCode:true,emailRecovery:true,googleSignUp:true};
+  assert.deepEqual(build({...server,...accounts}),{...server,...accounts,googleOAuth:true},"new accounts by both ways");
+  assert.deepEqual(build({...server,googleSignUp:true}),{...server,googleSignUp:true,googleOAuth:true},"only Google");
+  for(const half of [{...accounts,emailSignupCode:false},{...accounts,emailRecovery:false},{emailSignupCode:true}])assert.equal(build({...server,...half}),null,"no sign-up by email without the code and the way back: "+JSON.stringify(half));
   for(const wrong of [{reports:"true"},{community:1},{other:true},{serviceKey:"x"},{url:"http://testlance.supabase.co"},{publishableKey:"sb_secret_0000000000000000000"},{allowSignUp:true}])assert.equal(build({...server,...wrong}),null,JSON.stringify(Object.keys(wrong)));
   const {realtime,...missing}=server;assert.equal(build(missing),null);
 } finally {fs.rmSync(dir,{recursive:true});}

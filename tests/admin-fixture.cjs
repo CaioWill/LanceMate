@@ -22,6 +22,8 @@ function adminServer(options={}) {
   const record=(action,subject,details)=>s.audit.unshift({id:(s.audit[0]?.id??0)+1,action,actor:USER,subject,at:new Date().toISOString(),details});
   // Content reports (proposal 030). Without them the server answers as today: the function does not exist.
   s.content=options.content??null;s.blocks=[];
+  // New accounts (proposal 042), absent unless the test asks for them.
+  s.signups=options.signups??null;
   // Warnings and suspensions (proposal 029), also absent unless the test asks for them.
   s.measures=options.measures??null;
   const page=(rows,key,last,size)=>{const from=last?rows.findIndex(row=>row[key]===last)+1:0;return rows.slice(from,from+size);};
@@ -37,7 +39,7 @@ function adminServer(options={}) {
     if(name==="verify"){if(body.code!==s.goodCode)return no(422,"mfa_verification_failed");s.codes++;s.level=2;s.codeAt=Date.now();return yes(s.auth());}
     if(name==="entry")return yes(s.member?[{factor_id:FACTOR}]:[]);
     const need={reports:"reports.review",report_queue:"reports.review",report_history:"reports.review",review_report:"reports.review",contributions:"community.review",review_contribution:"community.review",audit:"audit.read",staff:"staff.manage",set_member:"staff.manage"}[name];
-    if(!s.level||s.denied||!s.member||need&&!s.permissions.includes(need)||name.startsWith("capacity")&&s.role!=="owner")return no(403,"42501");
+    if(!s.level||s.denied||!s.member||need&&!s.permissions.includes(need)||(name.startsWith("capacity")||name.startsWith("signups"))&&s.role!=="owner")return no(403,"42501");
     if(["review_report","review_contribution","set_member"].includes(name)){if(Date.now()-s.codeAt>300000)return no(403,"42501");s.writes.push([name,body]);}
     const content=["content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting"].includes(name);
     if(content&&!s.content)return no(404,"PGRST202");if(content&&!s.permissions.includes("community.review"))return no(403,"42501");
@@ -101,6 +103,13 @@ function adminServer(options={}) {
         record("staff.change",body.target,{before:old?{role:old.member_role,permissions:old.permissions}:null,after:body.new_role?{role:body.new_role,permissions:body.grants}:null});return yes();
       }
       case "audit":return yes(page(s.audit,"id",body.before_id,50));
+      case "signups":return s.signups?yes(s.signups):no(404,"PGRST202");
+      case "signups_set":
+        if(!s.signups)return no(404,"PGRST202");
+        if(Date.now()-s.codeAt>300000)return no(403,"42501");
+        if((body.open_google||body.open_email)&&(body.seen_google!==s.signups.google||body.seen_email!==s.signups.email))return no(409,"P0409");
+        s.writes.push([name,body]);record("signup.rules",USER,{before:{google:s.signups.google,email:s.signups.email},after:{google:body.open_google,email:body.open_email}});
+        Object.assign(s.signups,{google:body.open_google,email:body.open_email});return yes(s.signups);
       case "capacity":return s.capacity?yes(s.capacity):no(404,"PGRST202");
       case "capacity_read":for(const item of s.capacity.alerts)if(body.target_id===null||item.id===body.target_id)item.read=true;s.capacity.unread=s.capacity.alerts.filter(item=>!item.read).length;return yes();
       case "capacity_config":s.writes.push([name,body]);return yes();

@@ -68,7 +68,7 @@ const measure=p=>p.evaluate(()=>{
         }
 
         // The choice lives in Settings, Appearance; it applies at once and survives a reload.
-        await p.evaluate(()=>{selectTab("config");draw();});
+        await p.evaluate(()=>{settingsPages.open("settingsLook");draw();});
         const select=p.locator('.settings-group[aria-labelledby="settingsLook"] [data-pref="navStyle"]');
         assert.equal(await select.inputValue(),"floating");
         assert.deepEqual(await select.locator("option").evaluateAll(options=>options.map(o=>o.value)),["floating","classic"]);
@@ -86,7 +86,7 @@ const measure=p=>p.evaluate(()=>{
         await p.addInitScript(()=>document.addEventListener("readystatechange",()=>{window.firstNavStyle??=document.documentElement.dataset.navStyle;}));
         await p.reload();await p.evaluate(()=>historyReady);
         assert.deepEqual(await p.evaluate(()=>[window.firstNavStyle,document.documentElement.dataset.navStyle,prefs.navStyle]),["classic","classic","classic"]);
-        await p.evaluate(()=>{selectTab("config");draw();});
+        await p.evaluate(()=>{settingsPages.open("settingsLook");draw();});
         await select.selectOption("floating");await settle(p);
         assert.equal(await p.evaluate(()=>document.documentElement.dataset.navStyle),"floating");
 
@@ -113,7 +113,7 @@ const measure=p=>p.evaluate(()=>{
       assert.equal(await row.locator("strong").textContent(),"Maia");assert.equal(await row.locator("small").textContent(),detail);
       assert.deepEqual(await p.evaluate(()=>{mode="bot";return [modeTitle("bot",true),opponentName(),historyTitle({m:"bot",mv:[]}),historyTitle({m:"bot",opponent:"Bot adaptativo",mv:[]}),historyTitle({m:"bot",opponent:"Zeca",mv:[]})];}),
         ["Maia","Maia","Maia","Maia","Zeca"]);
-      await p.evaluate(()=>{selectTab("config");draw();});
+      await p.evaluate(()=>{settingsPages.open("settingsPlay");draw();});
       assert.equal(await p.locator("#botName").getAttribute("placeholder"),"Maia");assert.equal(await p.locator("#botName").inputValue(),"");
       assert.equal(await p.locator('[data-pref=quickMode] option[value=bot]').textContent(),"Maia");
     }

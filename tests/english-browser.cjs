@@ -216,7 +216,7 @@ const ok=t=>console.log("ok "+t);
     /* 11. backup leva o inglês; backup antigo, sem o inglês, não apaga nada */
     const mine=await D(p);
     await p.app.evaluate(()=>LanceCourse.go("chess"));await p.waitForURL(u=>!/english/.test(u.href));await p.evaluate(()=>historyReady);
-    await openSettings(p);
+    await openSettings(p,"settingsAccount");
     const wait=p.waitForEvent("download",{timeout:30000});await p.locator("#backupExport").click();
     const file=await readFile(await (await wait).path()),pack=JSON.parse(file[0]===31?gunzipSync(file):file);
     assert.deepEqual(pack.values.lcEnglish.M.done,mine.M.done);assert("lcCourse" in pack.values);

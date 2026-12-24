@@ -13,7 +13,7 @@ import zipfile
 REPOSITORY = "assets/update-repository"
 FIELDS = {"url", "publishableKey", "allowSignUp", "realtime"}
 # Parts that need something on the server first. Absent means off.
-OPTIONAL = {"reports", "community"}
+OPTIONAL = {"reports", "community", "googleSignUp", "emailSignupCode", "emailRecovery"}
 
 def require(condition, reason):
     if not condition:
@@ -53,7 +53,10 @@ def expected(raw, profile, edition):
     obj = base(raw)
     if profile == "private":
         require(edition == "aprender", "private requires Aprender")
-        require(obj["url"] and obj["allowSignUp"] is False, "private profile needs a server with public sign-up off")
+        require(obj["url"], "private profile needs a server")
+        # Sign-up by email only exists with the code that proves the address and with a way back for a lost password.
+        require(obj["allowSignUp"] is (obj.get("emailSignupCode") is True), "email sign-up and its code go together")
+        require(not obj["allowSignUp"] or obj.get("emailRecovery") is True, "email sign-up needs password recovery")
         obj["googleOAuth"] = True
     return obj
 

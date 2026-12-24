@@ -63,8 +63,8 @@ try{for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,
    }
    console.log("PASS password eyes",selector,width,height,theme,language);
   }
-  assert.equal(await p.locator("#welcomeSignup").count(),0);assert(await p.locator("#welcomeGoogle").isEnabled());
-  assert.deepEqual(await p.locator(".welcome-actions button").evaluateAll(b=>b.map(e=>e.id)),["welcomeGoogle","welcomeEmail","welcomeOffline"]);
+  assert.equal(await p.locator("#welcomeSignup").count(),0);
+  assert.deepEqual(await p.locator(".welcome-actions button").evaluateAll(b=>b.map(e=>e.id)),["welcomeEmail","welcomeOffline"]);
   assert(await p.locator("#welcomeHeading").evaluate(e=>getComputedStyle(e).textAlign==="center"));
   assert(await p.locator(".welcome-brand").evaluate(e=>Math.abs((e.getBoundingClientRect().left+e.getBoundingClientRect().right)/2-(e.parentElement.getBoundingClientRect().left+e.parentElement.getBoundingClientRect().right)/2)<=1));
   await check("#welcomePanel","welcome");
@@ -75,21 +75,18 @@ try{for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,
   await p.locator("#recoveryEmail input").fill("test@example.org");await p.locator("#recoveryEmail button").click();await p.locator("#recoveryReset").waitFor();await check(".auth-recovery","reset");await passwordControls("#recoveryReset",2);
   await p.locator(".auth-recovery [data-social-close]").click();
   // Isolated presentation only: the private config remains unchanged in deployment.
-  await p.evaluate(()=>{onlineRoom.config={...onlineRoom.config,allowSignUp:true,googleOAuth:false,emailSignupCode:true};roomRender();});
-  await p.locator("#roomSignup").click();await check(".auth-shell","signup");
-  await passwordControls("#roomSignupForm",2);
-  await p.locator("#roomBack").click();await p.locator("#roomLogin").waitFor();
-  await p.locator("#roomConfirmEmail").click();await check(".auth-signup-confirm","confirm");
-  await p.locator(".auth-signup-confirm [data-social-close]").click();
-  await p.locator("#roomSignup").click();
+  await p.evaluate(()=>{onlineRoom.config={...onlineRoom.config,allowSignUp:true,googleSignUp:true,emailSignupCode:true};roomRender();});
+  await p.locator("#roomSignup").click();await check(".entry-page","age");
+  await p.locator("#entryAdult").click();await check(".entry-page","ways");
+  await p.locator("#entryEmail").click();await check(".entry-page","signup");
+  await passwordControls("#roomSignupForm",1);
   const signup=p.locator("#roomSignupForm");
   await signup.locator("[name=email]").fill("synthetic@example.org");
   await signup.locator("[name=password]").fill("synthetic passphrase");
-  await signup.locator("[name=confirm]").fill("synthetic passphrase");
   await signup.locator("button[type=submit]").click();
-  await p.locator("#signupConfirm").waitFor();
-  assert.equal(await p.locator("#signupConfirm [name=email]").inputValue(),"synthetic@example.org");
-  await p.locator(".auth-signup-confirm [data-social-close]").click();
+  await p.locator("#signupConfirm").waitFor();await check(".entry-page","confirm");
+  assert((await p.locator(".entry-page").textContent()).includes("synthetic@example.org"));
+  for(const [arrow,next] of [["code","email"],["email","ways"],["ways","signin"]]){await p.locator('.entry-page[data-step="'+arrow+'"] #roomBack').click();await p.locator('.entry-page[data-step="'+next+'"]').waitFor();}
   await p.locator("#roomBack").click();
   await p.locator("#welcomeOffline").click();await check("#welcomePanel","paths");
   assert.equal(await p.locator("[data-welcome-path]").count(),3);

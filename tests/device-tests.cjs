@@ -12,7 +12,7 @@ const needed=new Set([
   ...fs.readdirSync(path.join(root,"android/java/br/com/lancecerto/app")),
   ...[...part(html,"const LEARN_SECTIONS = {","\n};").matchAll(/^ {2}([a-z]+):\[/gm)].map(match=>match[1]),
   ...[...part(html,"const PLAY_MODES = [","\n];").matchAll(/id:"([^"]+)"/g)].map(match=>match[1]),
-  ...[...part(html,"const destinations=[[","]];").matchAll(/\["(settings[A-Za-z]+)"/g)].map(match=>match[1]),
+  ...[...part(read("app/core/settings-pages.js"),"const PAGES={","\n  };").matchAll(/^ {4}(settings[A-Za-z]+):\[/gm)].map(match=>match[1]),
   ...[...part(html,'<nav id="appNav"',"</nav>").matchAll(/data-t="([a-z]+)"/g)].map(match=>match[1]),
   ...[...part(read("app/core/tournaments.js"),"const TOURNAMENT_FORMATS","};").matchAll(/([a-z]+):"/g)].map(match=>match[1]),
   ...[...part(read("app/core/admin-panel.js"),"const ADMIN_AREAS=[","\n];").matchAll(/\["([a-z]+)"/g)].map(match=>match[1])

@@ -34,6 +34,7 @@ await p.evaluate(()=>selectTab("profile"));await active(width>=1100?"profile":"m
 await p.evaluate(()=>selectTab("achievements"));await active(width>=1100?"achievements":"more");await safe();
 await p.evaluate(()=>selectTab("more"));await active("more");await safe();
 await p.evaluate(()=>selectTab("config"));await active(width>=1100?"config":"more");
+await p.evaluate(()=>settingsPages.open("settingsPlay"));
 await p.locator("#quickPlayStyle").selectOption("normal");await settle();assert(await p.locator("#quickPlay").isHidden());assert(await p.locator("#quickConventional").isVisible());
 await p.locator("#quickPlayStyle").selectOption("floating");await safe();
 await p.locator("#quickPlayPosition").selectOption("0,0");await safe();assert.deepEqual(await p.evaluate(()=>quickPlayPositions[quickPlayCorner()]),[0,0]);

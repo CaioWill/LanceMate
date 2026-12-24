@@ -93,7 +93,7 @@ const endings=[
     }),[0,0,0,0]);
     for (const [language,text] of [["en","Defences found: 1. Missed opportunities: 1."],
       ["es","Defensas encontradas: 1. Oportunidades perdidas: 1."]]) {
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);
       await training();
       assert.match(await card.textContent(),new RegExp(text.replaceAll(".","\\.")));

@@ -25,7 +25,7 @@ Partidas, progresso, anotações e preferências ficam no aparelho. O app não t
 - procurar versão nova, no GitHub;
 - buscar suas partidas públicas no Lichess ou no Chess.com;
 - ver transmissões do Lichess;
-- conta e partidas online, para quem participa do teste fechado.
+- conta e partidas pela internet, se você criar uma conta.
 
 O texto completo está em [Privacidade](../PRIVACY.md).
 
@@ -47,7 +47,15 @@ Android 8 ou mais novo, com o Android System WebView atualizado (versão 111 ou 
 
 ## Posso jogar com outras pessoas pela internet?
 
-Ainda não é aberto. As contas e as partidas online estão em teste fechado. Hoje dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um computador fazendo a ponte, na rede de casa.
+Sim, no app do Android e com uma conta, que é grátis. O site e o app do Linux ainda não têm contas. Sem conta dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um computador fazendo a ponte, na rede de casa.
+
+## Como crio uma conta?
+
+No app do Android, toque em **Criar conta** na primeira tela, em Meu perfil ou em Configurações → Conta e dados. Dá para usar o Google ou o seu e-mail. Pelo e-mail, chegam 6 números para digitar no app. Se não chegarem, olhe também o spam: quem envia é `lancemate.app@gmail.com`.
+
+## Por que a conta é só para maiores de 18 anos?
+
+Por causa da lei que protege crianças e adolescentes na internet. Contas de menores precisam ser ligadas à de um responsável, e o LanceMate ainda não tem isso. O app faz a pergunta e não guarda a resposta. Aulas, exercícios, inglês e partidas contra o app funcionam sem conta.
 
 ## O tutor usa inteligência artificial?
 

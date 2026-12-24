@@ -4,6 +4,13 @@ const LEARN_ICONS={
   "flip": "<path d=\"M5 8h14l-4-4m4 12H5l4 4\"/>",
   "wifi": "<path d=\"M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0\"/><circle cx=\"12\" cy=\"19.5\" r=\".6\"/>",
   "voice": "<path d=\"M4 9.5v5h3.5l5 4v-13l-5 4z\"/><path class=\"voice-on\" d=\"M16 9a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11\"/><path class=\"voice-off\" d=\"m16 9.5 5 5m0-5-5 5\"/>",
+  "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4\"/>",
+  "person": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.5-6 8-6s8 2 8 6\"/>",
+  "lock": "<rect x=\"4\" y=\"10\" width=\"16\" height=\"11\" rx=\"2.5\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5\"/>",
+  "sync": "<path d=\"M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5\"/>",
+  "upload": "<path d=\"M12 16V4M7 9l5-5 5 5M4 16v5h16v-5\"/>",
+  "leave": "<path d=\"M14 4H5v16h9M10 12h10M16 8l4 4-4 4\"/>",
+  "chat": "<path d=\"M4 5h16v11H10l-5 4v-4H4z\"/>",
   "back": "<path d=\"m15 5-7 7 7 7\"/>",
   "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18z\"/>",
   "users": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M2 20v-2a7 7 0 0 1 14 0v2m1-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5\"/>",
@@ -38,17 +45,33 @@ function learnTask(icon,title,detail,section,action="") {
 
 /* The home surface uses the same bounded sample and recommendation criteria as the tutor.
    Share only the sample for the current history-write generation, not derived pedagogical decisions. */
-let journeySample=null;
+let journeySample=null, journeyLoaded=false;
 function loadJourneyTrainingGames() {
   if(!playerStudy.available())return Promise.resolve([]);
   if (analysesReady) return loadTrainingGames();
   if (journeySample?.writes===historyWrites&&journeySample.history===H) return journeySample.promise;
   const sample={writes:historyWrites,history:H};
-  sample.promise=loadTrainingGames().catch(error=>{if(journeySample===sample)journeySample=null;throw error;});
+  sample.promise=loadTrainingGames().then(async games=>{await journeyWarm(games);journeyLoaded=true;return sample.games=games;}).catch(error=>{if(journeySample===sample)journeySample=null;throw error;});
   journeySample=sample;
   return sample.promise;
 }
-function journeyNext(games) {
+/* The games are read one at a time, with rests, before the screen needs them: reading twenty at once stops the app. */
+async function journeyWarm(games) {
+  for (const game of games) for (const read of [trainingEvidence,tutorPaths]) {
+    if(tutorMemory.of(game).get("warm:"+read.name,()=>({})).done)continue;
+    await new Promise(rest=>setTimeout(rest));
+    if(gameInProgress())return;
+    try {playerStudy.reading(()=>read([game]));tutorMemory.of(game).get("warm:"+read.name,()=>({})).done=true;} catch (_) {}
+  }
+}
+// After a game was analysed. Without this the first visit to Aprender would do it.
+const journeyAhead=()=>void loadJourneyTrainingGames().then(games=>analysesReady?journeyWarm(games):null).catch(()=>{});
+document.addEventListener("tutor-game-read",({detail})=>{void journeyWarm([detail]).then(()=>{if(!autoAnalysis.state().left)journeyAhead();});});
+// What can be read at once. After the first load the analyses stay with the games of the list, even after an exercise was saved.
+const journeyKnown=()=>analysesReady&&!updateHistoryPending||journeyLoaded&&basicHistoryReady?H:
+  journeySample?.writes===historyWrites&&journeySample.history===H?journeySample.games:null;
+const journeyNext=games=>playerStudy.reading(()=>journeyChoice(games));
+function journeyChoice(games) {
   const data=trainingEvidence(games), answers=data.answers;
   const practiced=Object.keys(CURRICULUM_LESSONS).filter(id=>curriculumProgress(id).practiceAt).length;
   const dueUnits=curriculumReviewDue(),due=dueUnits.map(item=>item.id);
@@ -60,8 +83,20 @@ function journeyNext(games) {
   if(prefs.trainingConfigured==="yes"||answers.length||practiced||total||data.count||data.waiting||data.sideless)return {...base,...tutorPrimaryStep(data,null)};
   return {...base,kind:"initial",start:plan};
 }
+/* Coming back shows the same screen at once. What it depends on is compared first, and the activity is worked out again
+   after the screen is painted: only what really changed is replaced. */
+let learningHome=null;
+function learningHomeKey() {
+  let saved="";
+  try {saved=["lc","lcLibrary","lcNotebook","lcRepertoire","lcPuzzles",ENGLISH_NOTICE,"lcEnglish","lcCourse"].map(key=>localStorage.getItem(key)??"").join("\n");} catch (_) {}
+  // The first four are the games. When only they changed and are still being read, what was on the screen stays until then.
+  return [H,H.length,H[0]?.an,historyWrites,playerStudy.row(),playerStudy.available(),analysesReady,updateHistoryPending,uiLanguage,learnMode,Boolean(welcomeStage),trainingDate(Date.now(),0),JSON.stringify(prefs),saved];
+}
 function renderLearningHome(menu) {
-  const studyAuthority=playerStudy.capture();
+  const key=learningHomeKey();
+  const same=from=>Boolean(learningHome)&&key.every((part,index)=>index<from||part===learningHome.key[index]);
+  if (same(0)||H.length&&!journeyKnown()&&same(4)) {learningHome.key=key;return learningHome.again(menu);}
+  let studyAuthority=playerStudy.capture();
   const explore=learnMode==="explore";
   const exploreRows=[
     ["target","openings"],["puzzle","puzzles"],["learn","endings"],["library","masters"],["note","notebook"],
@@ -85,12 +120,15 @@ function renderLearningHome(menu) {
     '<section role="region" aria-label="'+uiText("Explorar")+'" class="explorelist"'+(explore?'':' hidden')+'>'+exploreRows.join("")+'</section>';
   placeEnglishNotice(menu.querySelector(".journeygrid"));
   const content=menu.querySelector("#journeyContent");
+  let shown=null, status=null;
   const renderNext=next=>{
+    status?.remove();status=null;
     const initial=next.kind==="initial", direct=!initial&&next.kind!=="plan";
     const active=document.activeElement;
     const focus=content.contains(active)?["data-learn-action","data-section","data-learn-mode","data-journey-note"].map(attr=>[attr,active.getAttribute(attr)]).find(([,value])=>value!==null):null;
     const reading=guideInProgress();
-    content.innerHTML=(reading?'<section class="journey-resume">'+'<button type="button" class="task" data-learn-action="resume-guide"><span class="taskicon">'+learnIcon("learn")+'</span><span class="tasktext"><strong>'+uiText("Continuar de onde parou")+'</strong><span>'+escapeHTML(reading.name)+'</span></span>'+learnIcon("chevron",true)+'</button></section>':"")+'<section class="startband" data-journey-state="'+next.kind+'"><div class="eyebrow">'+uiText(initial?"Seu professor de xadrez":next.kind==="priority"||next.kind==="recommendation"?"Plano ajustado pelo tutor":"Próxima atividade")+'</div><h2>'+escapeHTML(initial?uiText("Vamos começar de onde você está."):next.title)+'</h2><p>'+escapeHTML(initial?uiText("O tutor organiza sua formação com base na experiência, objetivos e evidências. Você não precisa escolher a próxima aula sozinho."):next.reason+(playerStudy.available()&&["priority","recommendation","library","probe","practice","clock","puzzle-review"].includes(next.kind)?" "+uiText("Com base no que está neste aparelho."):""))+'</p><div class="journey-actions action-grid action-grid-adaptive">'+
+    const fresh=document.createElement("div");
+    fresh.innerHTML=(reading?'<section class="journey-resume">'+'<button type="button" class="task" data-learn-action="resume-guide"><span class="taskicon">'+learnIcon("learn")+'</span><span class="tasktext"><strong>'+uiText("Continuar de onde parou")+'</strong><span>'+escapeHTML(reading.name)+'</span></span>'+learnIcon("chevron",true)+'</button></section>':"")+'<section class="startband" data-journey-state="'+next.kind+'"><div class="eyebrow">'+uiText(initial?"Seu professor de xadrez":next.kind==="priority"||next.kind==="recommendation"?"Plano ajustado pelo tutor":"Próxima atividade")+'</div><h2>'+escapeHTML(initial?uiText("Vamos começar de onde você está."):next.title)+'</h2><p>'+escapeHTML(initial?uiText("O tutor organiza sua formação com base na experiência, objetivos e evidências. Você não precisa escolher a próxima aula sozinho."):next.reason+(playerStudy.available()&&["priority","recommendation","library","probe","practice","clock","puzzle-review"].includes(next.kind)?" "+uiText("Com base no que está neste aparelho."):""))+'</p><div class="journey-actions action-grid action-grid-adaptive">'+
       '<button class="primary" type="button" '+(direct?'data-learn-action="journey-next"':'data-section="training"')+'>'+learnIcon("arrow")+uiText(initial?"Montar meu plano":"Continuar")+'</button>'+
       (initial?'<button class="quiet" type="button" data-learn-mode="explore">'+uiText("Explorar sem configurar")+'</button>':direct?'<button class="quiet" type="button" data-section="training">'+uiText("Ver plano de hoje")+'</button>':"")+'</div>'+
       (initial?"":autoAnalysis.line())+
@@ -119,10 +157,19 @@ function renderLearningHome(menu) {
     }
     questions.insertAdjacentHTML("beforeend",'<div class="sectionhead"><h2>'+uiText("Estudo livre")+'</h2></div>'+learnTask("learn","Calcular sem mover peças","Avaliação de todas as defesas","","visualize"));
     questions.lastElementChild.onclick=()=>{contextualDirectActivity(()=>{openLearn("curriculum");openCurriculumStage(MATE_CALCULATION_ID,"visualize");});};
-    content.append(questions);
+    fresh.append(questions);
+    const nextButton=fresh.querySelector('[data-learn-action="journey-next"]');if(nextButton)nextButton.onclick=()=>{if(playerStudy.personalCurrent(studyAuthority))return next.start(nextButton,studyAuthority);};
+    const html=fresh.innerHTML;
+    if (html===shown) {
+      // The same words, but each button opens what was found now.
+      const buttons=[...content.querySelectorAll("button:not(.content-report-action)")];
+      fresh.querySelectorAll("button").forEach((button,index)=>{if(button.onclick&&buttons[index])buttons[index].onclick=button.onclick;});
+      return;
+    }
+    shown=html;
+    content.replaceChildren(...fresh.childNodes);
     bind();
     if(focus)[...content.querySelectorAll("button")].find(button=>button.getAttribute(focus[0])===focus[1])?.focus({preventScroll:true});
-    const nextButton=content.querySelector('[data-learn-action="journey-next"]');if(nextButton)nextButton.onclick=()=>{if(playerStudy.personalCurrent(studyAuthority))return next.start(nextButton,studyAuthority);};
     if(!explore){const card=content.querySelector(".startband");contentReportAction(card,()=>tab==="aprender"&&learnSection==="home"&&learnMode==="path"&&card.isConnected?crIncomplete("tutor","journey-guidance"):null);}
   };
   function bind(){
@@ -145,12 +192,32 @@ function renderLearningHome(menu) {
       contextualDirectActivity(()=>{openLearn("training");openDiagnosticProgress();});
     };
   }
-  renderNext(journeyNext(H));
+  const showing=()=>content.isConnected&&tab==="aprender"&&learnSection==="home"&&learnMode===(explore?"explore":"path");
+  const saved=()=>!explore&&(!analysesReady||updateHistoryPending)&&H.length&&playerStudy.available();
+  const load=()=>loadJourneyTrainingGames().then(games=>{if(showing())renderNext(journeyNext(games));}).catch(()=>{if(status?.isConnected)status.textContent=uiText("Não foi possível abrir as análises salvas.");});
+  const known=journeyKnown();
+  renderNext(journeyNext(known??H));
   placeQuickPlayConventional(menu.querySelector(".learnhead"));
-  if(!explore&&(!analysesReady||updateHistoryPending)&&H.length&&playerStudy.available()){
-    const status=document.createElement("p");status.className="small";status.setAttribute("role","status");status.textContent=uiText("Carregando análises salvas…");content.prepend(status);
-    loadJourneyTrainingGames().then(games=>{if(content.isConnected&&tab==="aprender"&&learnSection==="home"&&learnMode==="path")renderNext(journeyNext(games));}).catch(()=>{if(status.isConnected)status.textContent=uiText("Não foi possível abrir as análises salvas.");});
+  if(!known&&saved()){
+    status=document.createElement("p");status.className="small";status.setAttribute("role","status");status.textContent=uiText("Carregando análises salvas…");content.prepend(status);
+    load();
   }
+  const nodes=[...menu.childNodes].filter(node=>node!==quickConventional);
+  let checking=0;
+  const again=place=>{
+    studyAuthority=playerStudy.capture();
+    if (nodes.some(node=>node.parentNode!==place)) place.replaceChildren(...nodes);
+    placeQuickPlayConventional(place.querySelector(".learnhead"));
+    if (checking===TK) return;
+    const token=checking=TK;
+    requestAnimationFrame(()=>setTimeout(()=>{
+      if (checking===token) checking=0;
+      if (TK!==token||!showing()) return;
+      if (saved()) load(); else renderNext(journeyNext(H));
+    }));
+  };
+  learningHome={key,again};
+  if(known&&saved())again(menu);
 }
 
 

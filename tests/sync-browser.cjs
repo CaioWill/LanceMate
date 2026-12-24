@@ -26,6 +26,7 @@ const key="sb_publishable_test_only_0000000000000";
       await page.route("**/raw/online.json",route=>route.fulfill({json:{url:host,publishableKey:key}}));
       async function service(urlPath,action,token) {
         const url=new URL(urlPath,host);
+        if (url.pathname==="/rest/v1/rpc/lance_admin_entry") return {status:200,json:[]};
         if (url.pathname==="/auth/v1/token") return {status:200,json:{access_token:id}};
         assert.equal(token,id);
         if (action.type==="matchState") return {status:200,json:{queue:"idle"}};
@@ -98,7 +99,7 @@ const key="sb_publishable_test_only_0000000000000";
         });
       }
       await openWorkspace(page,base);
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref=language]').selectOption(language);
       await page.evaluate(async ([botName,mv,language,performance,localAnalysis])=>{
         writeSaved("lcPrefs",{botName,language,performance});
@@ -204,7 +205,7 @@ const key="sb_publishable_test_only_0000000000000";
       .map(({game})=>game).filter(game=>validAnalysis(game))
       .map(({d,mv,analysisLevel,an})=>({d,mv,analysisLevel,an})));
     assert.deepEqual(cached,[{d:"Teste",mv:["e4","e5"],analysisLevel:"deep",an:[{san:"e4"},{san:"e5"}]}]);
-    await openSettings(b);
+    await openSettings(b,"settingsAccount");
     await b.locator("#syncUndo").click();
     await b.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.mv[0]==="d4");
     assert.equal(await b.evaluate(()=>trainingTotals().today.counts.endings),0);
@@ -277,7 +278,7 @@ const key="sb_publishable_test_only_0000000000000";
       return [entries.length,entries.at(-1).game.d,entries.at(-1).game.notes[0].slice(-3),
         prefs.botName,prefs.performance,readSaved("lcQuickPlayLayout",null)];
     }),[400,"Jogo 399","399","Tabuleiro A","light",layout]);
-    await openSettings(d);
+    await openSettings(d,"settingsAccount");
     await d.locator("#syncUndo").click();
     await d.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.mv.join()==="Nf3");
     assert.deepEqual(await d.evaluate(()=>[prefs.botName,prefs.performance,readSaved("lcQuickPlayLayout",null)]),
@@ -317,7 +318,7 @@ const key="sb_publishable_test_only_0000000000000";
     assert.equal(await e.evaluate(()=>!!onlineRoom.session&&onlineRoom.session===window.originalNotebookSession),true);
     assert.deepEqual((await db.query("select public.lance_sync($1,'syncRead',null,null) as data",[ana])).rows[0].data,remoteNotebook);
     await e.locator("[data-social-close]").click();
-    await openSettings(e);
+    await openSettings(e,"settingsAccount");
     await e.locator("#syncUndo").click();
     await e.getByText("Caderno recuperado neste aparelho.").waitFor();
     assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[independent]);

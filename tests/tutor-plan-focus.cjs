@@ -2,8 +2,8 @@
 // Selection only. No saved accounts, engine or network. The UI proof opens both real boards.
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
 const env=vm.createContext({
-  readSaved:(_,fallback)=>fallback,prefs:{trainingConfigured:"no"},
-  playerStudy:{curriculum:()=>({}),available:()=>true},
+  document:{addEventListener(){}},readSaved:(_,fallback)=>fallback,prefs:{trainingConfigured:"no"},
+  playerStudy:{curriculum:()=>({}),reading:work=>work(),available:()=>true},
   DAY:86400000,libraryName:x=>x.name,repertoireItems:()=>[],dueLessons:()=>[]
 });
 const run=code=>vm.runInContext(code,env);
@@ -35,7 +35,7 @@ for(const lang of ["pt-BR","en","es"]){
     puzzleDue:true,diagnosticReview:{stage:"example",title:"Lição A",index:4},
     recommendations:new Map([[unit.id,{unit,game:{variant:"pgn"}}]]),application:{title:"Lição B"},observation:signal,count:2};
   function check(expected){
-    const a=env.journeyNext([]),b=env.trainingFocus(reviewed,scheduled,library,env.trainingOpeningReview());
+    const a=run("journeyNext")([]),b=env.trainingFocus(reviewed,scheduled,library,env.trainingOpeningReview());
     assert.equal(a.kind,expected);assert.equal(b.kind,expected);
     for(const key of ["title","action","reason"]){
       assert(a[key]);assert.equal(a[key],b[key]);assert.doesNotMatch(b[key],/\{|\}|undefined/);
@@ -73,7 +73,7 @@ for(const lang of ["pt-BR","en","es"]){
   check("opening-review");assert.equal(env.trainingOpeningReview().key,"base:base");
   env.dueLessons=()=>[];
   assert.equal(env.trainingFocus(reviewed,scheduled,library),null);
-  assert.equal(env.journeyNext([]).kind,"free");
-  reviewed.answers=[];reviewed.count=0;assert.equal(env.journeyNext([]).kind,"initial");
+  assert.equal(run("journeyNext")([]).kind,"free");
+  reviewed.answers=[];reviewed.count=0;assert.equal(run("journeyNext")([]).kind,"initial");
 }
 console.log("OK •",scenarios,"escolhas, 2 estados sem atividade por idioma,",provenance,"justificativas de origem em PT-BR/EN/ES");

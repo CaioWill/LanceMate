@@ -16,7 +16,7 @@ const make=(page,kind,options={})=>page.evaluate(async({kind,options})=>{
     const context=await browser.newContext({viewport:{width:390,height:844},locale:"pt-BR",serviceWorkers:"block"}),page=await context.newPage(),errors=[];
     page.on("pageerror",error=>errors.push(error.message));page.on("console",message=>{if(message.type()==="error"&&!message.location().url.endsWith("/raw/online.json"))errors.push(message.text()+" "+message.location().url);}); // the test server has no server address
     await openWorkspace(page,url);
-    const settings=()=>page.evaluate(()=>selectTab("config")),dialog=page.locator("dialog.own-look"),status=dialog.locator(".own-look-status"),input=dialog.locator("input[type=file]");
+    const settings=()=>page.evaluate(()=>settingsPages.open("settingsLook")),dialog=page.locator("dialog.own-look"),status=dialog.locator(".own-look-status"),input=dialog.locator("input[type=file]");
     const create=async kind=>{await page.locator('[data-appearance-open="'+kind+'"]').click();await page.locator(".own-look-open").click();await dialog.waitFor();};
     const file=(buffer,name="a.png",mimeType="image/png")=>input.setInputFiles({name,mimeType,buffer});
     const saved=()=>page.evaluate(()=>localStorage.getItem("lcOwnLook"));
@@ -107,7 +107,7 @@ const make=(page,kind,options={})=>page.evaluate(async({kind,options})=>{
 
     // ---- screens: sizes, themes, languages, big text
     for(const [width,height,theme,language,textSize] of [[320,640,"light","es","extra"],[844,390,"dark","en","normal"],[1280,800,"light","pt-BR","large"],[390,844,"dark","pt-BR","normal"]]){
-      await page.setViewportSize({width,height});await page.evaluate(values=>{Object.assign(prefs,values);savePrefs();applyPrefs();selectTab("jogar");selectTab("config");},{appearance:theme,language,textSize});
+      await page.setViewportSize({width,height});await page.evaluate(values=>{Object.assign(prefs,values);savePrefs();applyPrefs();selectTab("jogar");settingsPages.open("settingsLook");},{appearance:theme,language,textSize});
       for(const kind of ["pieces","board"]){
         await create(kind);
         const bad=await dialog.evaluate(node=>{const box=node.getBoundingClientRect();return [node.scrollWidth>node.clientWidth+1&&"wide",(box.left<0||box.right>innerWidth||box.bottom>innerHeight+1)&&"outside",...[...node.querySelectorAll("button")].filter(b=>b.offsetParent&&(b.getBoundingClientRect().height<43.5||b.scrollWidth>b.clientWidth+1)).map(b=>b.textContent||b.dataset.slot)].filter(Boolean);});

@@ -42,7 +42,7 @@ run(`
   const state={saved:{},answers:["found","found","missed","found","found","found"],probe:null};
   const readSaved=(k,v)=>state.saved[k]??v,writeSaved=(k,v)=>{state.saved[k]=v};
   const localStorage={getItem:k=>JSON.stringify(state.saved[k])??null};
-  const playerStudy={available:()=>true,capture:()=>1,
+  const playerStudy={available:()=>true,reading:work=>work(),capture:()=>1,
     personalCurrent:a=>a===1,bindPlan(){},curriculum:id=>id==="training-diagnostic-v1"?
       {answers:state.answers}:id==="training-diagnostic-probe-mate-in-one-v1"?{answer:state.probe}:{}};
   const playerIdentity={capture:()=>1,sameReturnOwner:(a,b)=>a===b};
@@ -81,7 +81,7 @@ run([
   between("const MASTER_GAMES =","const LEARN_SECTIONS ="),
   between("const PUZZLE_LEVELS =","let learnSection=")
 ].join("\n"),"index.html");
-for (const file of ["raw/tutor-paths","core/puzzle-tutor","core/tutor-cause","core/tutor-voice","core/tutor-board","core/tutor-path","core/tutor-student"]) run(read(file+".js"),file);
+for (const file of ["raw/tutor-paths","core/puzzle-tutor","core/tutor-memory","core/tutor-cause","core/tutor-voice","core/tutor-board","core/tutor-path","core/tutor-student"]) run(read(file+".js"),file);
 run("var historyTitle=()=>\"Partida\";tutorStudyMistakes=()=>new Map();tutorRating=()=>null;tutorRefState=()=>({first:0,last:0,missed:0});","study-double");
 run(`
   // Only replace unrelated renderers, retaining renderTraining and its own actions.

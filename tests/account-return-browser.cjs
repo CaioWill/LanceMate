@@ -72,7 +72,7 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
  await back.click();await p.waitForFunction(()=>tab==="aprender");
  for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,850],[1440,900]]){
   await p.setViewportSize({width,height});
-  await openSettings(p);
+  await openSettings(p,"settingsAccount");
   await p.locator("#settingsOpenAccount").click();await check("config");
   if(process.env.LANCE_AXE_SOURCE){
    const violations=await p.evaluate(async()=> (await axe.run({include:[[".account-hub"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));

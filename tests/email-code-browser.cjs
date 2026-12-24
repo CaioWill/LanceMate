@@ -24,6 +24,7 @@ try{
     if(hold){delayed=()=>send(grant());return;}
     if(body.token!=="123456")return send({},403);
     return send(grant(wrongIdentity?"other@example.org":email));}
+   if(u.pathname==="/auth/v1/user"){assert.deepEqual(body,{password:"synthetic long passphrase"});return send({id});}
    if(u.pathname==="/auth/v1/logout"){calls.logout++;assert.equal(r.request().headers().authorization,"Bearer synthetic.grant.token");assert.equal(u.search,"?scope=local");return r.fulfill({status:204,headers});}
    if(u.pathname==="/auth/v1/recover"){calls.recover++;assert.deepEqual(body,{email});return send({});}
    return send({},400);
@@ -37,35 +38,33 @@ try{
  async function login(){await p.goto(base);await p.evaluate(()=>historyReady);await p.locator("#welcomeEmail:enabled").waitFor();await p.locator("#welcomeEmail").click();await p.locator("#roomLogin").waitFor();}
  await login();assert.equal(await p.locator("#roomConfirmEmail,#roomSignup").count(),0);assert.equal(calls.signup,0);
  allowed=true;await login();
- assert(await p.evaluate(()=>signupCodeAvailable()));
- assert(await p.evaluate(()=>{window.LanceOnline={};const denied=!signupCodeAvailable();delete window.LanceOnline;return denied;}));
- await p.locator("#roomSignup").click();
+ await p.locator("#roomSignup").click();await p.locator("#entryAdult").click();
  const signup=p.locator("#roomSignupForm");
  await signup.locator("[name=email]").fill(email);
  await signup.locator("[name=password]").fill("synthetic long passphrase");
- await signup.locator("[name=confirm]").fill("synthetic long passphrase");
  await signup.locator("button[type=submit]").click();
  const form=p.locator("#signupConfirm");await form.waitFor();
- assert.equal(calls.signup,1);assert.equal(await form.locator("[name=email]").inputValue(),email);
- const resend=form.locator("#signupResend");
- await resend.click();await p.getByText("Aguarde um minuto antes de solicitar outro código.",{exact:true}).waitFor();assert.equal(calls.resend,0);
+ assert.equal(calls.signup,1);assert((await p.locator(".entry-address").first().textContent()).includes(email));
+ const resend=p.locator("#signupResend");
+ assert.equal(await resend.isDisabled(),true);assert.match(await resend.textContent(),/\((1:00|0:5\d)\)/);assert.equal(calls.resend,0);
  // Simulate passage of 60 seconds in the fixture's in-memory UX timer.
- await p.evaluate(()=>authEmailSendTimes.get(onlineRoom.config).clear());
- await resend.click();await p.locator(".auth-signup-confirm .social-status").getByText(/siga as instruções enviadas/).waitFor();assert.equal(calls.resend,1);
- await resend.click();assert.equal(calls.resend,1);
- const submit=async code=>{await form.locator("[name=code]").fill(code);await form.locator("button[type=submit]").click();};
- await submit("654321");await p.getByText(/Não foi possível confirmar/).waitFor();assert.equal(calls.logout,0);
- wrongIdentity=true;await submit("123456");await p.getByText(/Não foi possível confirmar/).waitFor();await p.waitForFunction(()=>document.querySelector("#signupConfirm")?.getAttribute("aria-busy")==="false");assert.equal(calls.logout,1);
- wrongIdentity=false;await submit("123456");await p.getByText("E-mail confirmado. Entre na sua conta.",{exact:true}).waitFor();
- assert.equal(calls.logout,2);assert.equal(await p.evaluate(()=>onlineRoom.session),null);assert(await p.locator("#roomLogin [name=password]").evaluate(e=>document.activeElement===e));
- // Closing during a pending verification discards the late grant.
- await p.locator("#roomConfirmEmail").click();await form.waitFor();
+ const minute=()=>p.evaluate(()=>authEmailSendTimes.get(onlineRoom.config).clear()).then(()=>p.waitForFunction(()=>!document.querySelector("#signupResend").disabled));
+ await minute();await resend.click();await p.getByText("Enviamos outro código. Vale só o mais novo.",{exact:true}).waitFor();assert.equal(calls.resend,1);
+ assert.equal(await resend.isDisabled(),true);
+ // The sixth number sends by itself.
+ const submit=code=>form.locator("[name=code]").fill(code),refused=()=>p.getByText("Código errado ou vencido. Confira os números ou peça outro.",{exact:true}).waitFor();
+ await submit("654321");await refused();assert.equal(calls.logout,0);
+ wrongIdentity=true;await submit("123456");await p.waitForFunction(()=>document.querySelector(".entry-page").getAttribute("aria-busy")==="true"||document.querySelector("#signupConfirm").dataset.state==="wrong");
+ for(let i=0;i<100&&calls.logout<1;i++)await p.waitForTimeout(20);await refused();assert.equal(calls.logout,1);assert.equal(await p.evaluate(()=>onlineRoom.session),null);
+ wrongIdentity=false;
+ // Leaving during a pending verification discards the late grant.
  hold=true;await submit("123456");
  for(let i=0;i<100&&!delayed;i++)await p.waitForTimeout(20);
- assert(delayed);assert.equal(await form.getAttribute("aria-busy"),"true");
- await p.locator(".auth-signup-confirm [data-social-close]").click();await form.waitFor({state:"detached"});
- await delayed();for(let i=0;i<100&&calls.logout<3;i++)await p.waitForTimeout(20);
- assert.equal(calls.logout,3);assert.equal(await p.evaluate(()=>onlineRoom.session),null);
+ assert(delayed);assert.equal(await p.locator(".entry-page").getAttribute("aria-busy"),"true");
+ await p.evaluate(()=>lanceNativeBack());await form.waitFor({state:"detached"});
+ const before=calls.logout;await delayed();for(let i=0;i<100&&calls.logout===before;i++)await p.waitForTimeout(20);
+ assert.equal(calls.logout,before+1);assert.equal(await p.evaluate(()=>onlineRoom.session),null);
+ await p.evaluate(()=>{accountEntry.forget();roomRender();});await p.locator("#roomLogin").waitFor();
  // Recovery resend uses only the existing endpoint and respects the same UX cooldown.
  await p.locator("#roomLogin [name=email]").fill(email);await p.locator("#roomRecover").click();
  await p.locator("#recoveryEmail button[type=submit]").click();await p.locator("#recoveryReset").waitFor();

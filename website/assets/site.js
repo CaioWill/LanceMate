@@ -67,7 +67,7 @@ const strings={
  "g2p":["No mesmo aparelho, com relógio, em torneios de casa ou pela rede local.", "On the same device, with a clock, in home tournaments or over the local network.", "En el mismo dispositivo, con reloj, en torneos de casa o por la red local."],
  "g3":["Reveja qualquer partida", "Review any game", "Revisa cualquier partida"],
  "g3p":["O motor aponta onde a partida mudou. Traga suas partidas do Lichess ou do Chess.com só com o nome de usuário.", "The engine shows where the game turned. Bring your games from Lichess or Chess.com with just the username.", "El motor señala dónde cambió la partida. Trae tus partidas de Lichess o Chess.com solo con el nombre de usuario."],
- "online":["Partidas pela internet estão em teste fechado. Ainda não dá para criar conta.", "Games over the internet are in a closed test. You cannot create an account yet.", "Las partidas por internet están en prueba cerrada. Todavía no se puede crear una cuenta."],
+ "online":["Para jogar pela internet, crie uma conta grátis no app do Android. É preciso ter 18 anos ou mais.", "To play over the internet, create a free account in the Android app. You must be 18 or over.", "Para jugar por internet, crea una cuenta gratis en la aplicación de Android. Debes tener 18 años o más."],
  "getK":["Baixar", "Download", "Descargar"],
  "getH":["Escolha onde usar.", "Choose where to use it.", "Elige dónde usarlo."],
  "androidP":["Android 8 ou mais novo. As próximas versões chegam pelo próprio app, e você confirma antes de instalar.", "Android 8 or newer. The next versions arrive through the app itself, and you confirm before installing.", "Android 8 o más nuevo. Las próximas versiones llegan por la propia app, y tú confirmas antes de instalar."],

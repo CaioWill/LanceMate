@@ -2,7 +2,6 @@
 const ONLINE_PACES={bullet:"Bullet",blitz:"Blitz",rapid:"Rápida",classic:"Clássica"};
 const ONLINE_CLOCKS={bullet:"1+1",blitz:"3+2",rapid:"10+0",classic:"30+15"};
 const savedOnlineLobby=readSaved("lcOnlineLobby",{});
-let accountSignupView=false;
 let roomSessionValue=null,lanSessionValue=null;
 const onlineRoom={config:null,get session(){return this.lan?lanSessionValue:roomSessionValue},set session(value){
   if(this.lan){if(value!==lanSessionValue){lanSessionValue=value;recognitionBoundary();}return;}
@@ -10,7 +9,7 @@ const onlineRoom={config:null,get session(){return this.lan?lanSessionValue:room
 },room:null,position:null,error:"",pending:false,
   poll:0,tick:0,epoch:0,request:null,received:0,connected:false,queued:false,rematchUntil:0,
   simultaneous:null,simulSetup:false,simulAuto:true,simulOptions:[{side:"w",speed:"rapid"},{side:"b",speed:"rapid"}],
-  lan:false,lanReady:false,networkOrigin:null,accountView:false,accountReturn:null,searchIntent:false,privateOptions:false,inviteDraft:"",
+  lan:false,lanReady:false,asked:false,networkOrigin:null,accountView:false,accountReturn:null,searchIntent:false,privateOptions:false,inviteDraft:"",
   lobby:{speed:Object.hasOwn(ONLINE_PACES,savedOnlineLobby.speed) ? savedOnlineLobby.speed : "rapid",
     side:"w",competitive:savedOnlineLobby.competitive===true}};
 
@@ -35,7 +34,8 @@ function roomConfig(config) {
       url.pathname!=="/"||url.search||url.hash||url.port||url.username||url.password||
       !/^sb_publishable_[A-Za-z0-9_-]{15,180}$/.test(config.publishableKey)) return null;
     return {url:url.origin,key:config.publishableKey,allowSignUp:config.allowSignUp===true,realtime:config.realtime===true,
-      googleOAuth:config.googleOAuth===true&&config.allowSignUp!==true,
+      googleOAuth:config.googleOAuth===true,
+      googleSignUp:config.googleSignUp===true&&config.googleOAuth===true,
       emailRecovery:config.emailRecovery===true,
       emailSignupCode:config.emailSignupCode===true&&config.allowSignUp===true,
       community:config.community===true};
@@ -60,6 +60,10 @@ async function roomFetch(path, data, signal, token, details=false, config=online
     if (database) {
       const failure=await response.json().catch(()=>null);
       if (typeof failure?.code==="string"&&/^[0-9A-Z]{5}$/.test(failure.code)) error.code=failure.code;
+    } else if (path.startsWith("/auth/v1/")) {
+      const failure=await response.json().catch(()=>null);
+      const reason=/^lance_signup_[a-z]+$/.test(failure?.msg??"")?failure.msg:failure?.error_code;
+      if (typeof reason==="string"&&/^[a-z_]{1,60}$/.test(reason)) error.code=reason;
     } else if (details&&(response.status===400||response.status===409||
         (response.status===429&&path==="/functions/v1/rooms?community=1"))) {
       const body=await response.json().catch(()=>null);
@@ -86,6 +90,8 @@ function roomSession(result) {
     session.refreshToken=result.refresh_token;
     session.expiresAt=Date.now()+result.expires_in*1000;
   }
+  // The account was born in this very sign-in; both hours are the server's own.
+  if (Math.abs(Date.parse(result.user?.last_sign_in_at)-Date.parse(result.user?.created_at))<60000) session.fresh=true;
   if(typeof recognitionRememberGrant==="function")recognitionRememberGrant(session);
   return session;
 }
@@ -126,6 +132,7 @@ async function exchangeRefreshToken(session,config,previous) {
     throw error;
   }
   const updated=roomSession(result);
+  delete updated.fresh; // a renewal is not an arrival
   if (!updated.refreshToken||!session.userId||updated.userId!==session.userId||
       onlineRoom.config!==config||onlineRoom.session!==previous) {
     // A response for a different identity must never replace the session.
@@ -211,7 +218,7 @@ async function roomEnter() {
   if (tab==="online"&&state.session&&!state.room) {state.error="";await roomSend({type:"matchState"});}
 }
 function roomPause() {
-  accountSignupView=false;
+  accountEntry.forget();
   stopGoogleAccount();
   onlineRoom.searchIntent=false;
   clearPremove();
@@ -296,6 +303,7 @@ async function roomOpen() {
    if(epoch===state.epoch&&tab==="online"&&!state.lan&&!state.config)state.config=config;
   }catch(_){}
  }
+ state.asked=true;
  if(epoch!==state.epoch)return;
   if (tab!=="online") return;
   if (onlineRoom.accountView) {roomRender();return;}
@@ -532,11 +540,10 @@ function roomClocks() {
     }
   }
 }
-async function roomLogin(form,signUp=false) {
-  if (!onlineRoom.config||onlineRoom.pending||signUp&&!onlineRoom.config.allowSignUp) return;
+async function roomLogin(form) {
+  if (!onlineRoom.config||onlineRoom.pending) return;
   stopGoogleAccount();
   const data=new FormData(form), epoch=onlineRoom.epoch, config=onlineRoom.config;
-  let confirmationEmail=null;
   const active=()=>epoch===onlineRoom.epoch&&config===onlineRoom.config&&!onlineRoom.session;
   onlineRoom.pending=true;
   const controller=new AbortController();
@@ -544,35 +551,19 @@ async function roomLogin(form,signUp=false) {
   const timeout=setTimeout(()=>controller.abort(),12000);
   form.setAttribute("aria-busy","true");
   form.querySelectorAll("button").forEach(button=>button.disabled=true);
-  $("#roomStatus").textContent=uiText(signUp?"Criando conta…":"Entrando…");
+  $("#roomStatus").textContent=uiText("Entrando…");
   try {
-    const result=await roomFetch(signUp?"/auth/v1/signup":"/auth/v1/token?grant_type=password",
+    const result=await roomFetch("/auth/v1/token?grant_type=password",
       {email:data.get("email"),password:data.get("password")},controller.signal,undefined,false,config);
     if (!active()) {
       if(typeof result?.access_token==="string") void revokeAuthGrant(roomSession(result),config);
-      return;
-    }
-    if (signUp) {
-      accountSignupView=false;
-      if(typeof result?.access_token==="string") {
-        // Signup must not silently bypass email confirmation.
-        void revokeAuthGrant(roomSession(result),config);
-        onlineRoom.error="Não foi possível concluir o cadastro. Confira os dados e tente novamente.";
-      } else {
-        onlineRoom.error="Se o cadastro estiver disponível, siga as instruções enviadas ao seu e-mail.";
-        if (signupCodeAvailable(config)) {
-          confirmationEmail=String(data.get("email")).trim().toLowerCase();
-          rememberEmailSend(config,"signup",confirmationEmail);
-        }
-      }
       return;
     }
     onlineRoom.session=roomSession(result);
     onlineRoom.error="";
     if (finishWelcomeAuth()||finishProfileAuth()||finishCommunityAuth()) return;
   } catch (error) {
-    if (active()) onlineRoom.error=signUp?
-      "Não foi possível concluir o cadastro. Confira os dados e tente novamente.":error.status===400 ?
+    if (active()) onlineRoom.error=error.status===400 ?
       "Confira o e-mail e a senha de uma conta já cadastrada." : "Não foi possível entrar agora.";
   } finally {
     clearTimeout(timeout);
@@ -583,23 +574,24 @@ async function roomLogin(form,signUp=false) {
       else if (onlineRoom.session&&onlineRoom.searchIntent) void resumeMatchSearch();
       else if (onlineRoom.session&&!onlineRoom.simulSetup) roomEnter();
       else roomRender();
-      if (confirmationEmail&&active()&&$("#roomLogin")) openSignupConfirmation(confirmationEmail);
     }
   }
 }
 const ACCOUNT_ACTIONS={
-  accountProfile:["Meu perfil",()=>openPlayerProfile()],
-  roomSocial:["Perfil e amigos",openSocial],
-  roomCommunity:["Comunidade",()=>openShellDestination("community")],
-  roomSync:["Sincronização",openSync],
-  roomPrivacy:["Privacidade da conta",openAccountPrivacy],
-  roomLogout:["Sair da conta",roomLogout],
-  accountRatings:["Ratings competitivos",openRatings],
+  accountProfile:["Meu perfil",()=>openPlayerProfile(),"person"],
+  roomSocial:["Perfil e amigos",openSocial,"users"],
+  roomCommunity:["Comunidade",()=>openShellDestination("community"),"chat"],
+  roomSync:["Sincronização",openSync,"sync"],
+  roomPrivacy:["Privacidade da conta",openAccountPrivacy,"lock"],
+  roomLogout:["Sair da conta",roomLogout,"leave"],
+  accountRatings:["Ratings competitivos",openRatings,"analysis"],
   accountHistory:["Histórico",()=>{
     selectTab("hist");
     $("#ttl").focus({preventScroll:true});
-  }]
+  },"history"],
+  roomGoogleLink:["Vincular conta Google",()=>startGoogleAccount(true),'<img src="./raw/google-signin-mark.png" alt="">']
 };
+const accountRows=ids=>appRows(ids.filter(id=>id!=="roomCommunity"||onlineRoom.config.community).map(id=>[id,ACCOUNT_ACTIONS[id][0],ACCOUNT_ACTIONS[id][2]]));
 function accountActions(actions=["roomSocial","roomCommunity","roomSync","roomPrivacy","roomLogout"]) {
   return actions.filter(id=>id!=="roomCommunity"||onlineRoom.config.community).map(id=>
     '<button type="button" id="'+id+'">'+uiText(ACCOUNT_ACTIONS[id][0])+'</button>').join("");
@@ -673,8 +665,9 @@ function roomRender() {
   const focused=(room||target.querySelector(".online-lobby"))&&target.contains(document.activeElement)?document.activeElement:null;
   $(room?"#roomArea":"#roomControls").replaceChildren();
   const buttonBack='<button type="button" id="roomBack">'+
-    uiText(welcomeAuth?"Voltar às boas-vindas":profileAuth?"Voltar ao perfil":state.accountView?"Voltar":"Voltar a Jogar")+'</button>';
+    uiText("Voltar a Jogar")+'</button>';
   const offlinePlay='<button type="button" class="primary" id="roomOffline">'+uiText("Jogar contra o app")+'</button>';
+  if (!room&&accountEntry.active()) return accountEntry.render(target);
   const alert='<p id="roomStatus" role="status">'+escapeHTML(uiText(state.error))+'</p>';
   if (room) {
     const status=room.status==="over"?(room.result?uiText("Resultado {result}",{result:room.result})+" · ":"")+roomReason(room.reason):
@@ -742,74 +735,21 @@ function roomRender() {
     if(state.lanReady)renderLanLobby(target,alert,buttonBack);
     else target.innerHTML='<section class="settings-card"><p>'+uiText("Jogar na mesma rede Wi‑Fi não está disponível aqui.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.config||state.accountView&&state.lan) {
-    target.innerHTML=state.accountView?'<section class="settings-card account-unavailable"><h2>'+uiText("Conta indisponível")+'</h2>'+'<p><strong>'+uiText("A conta está indisponível no momento.")+'</strong> '+uiText("Você pode continuar usando os recursos offline.")+'</p></section>'+buttonBack:
-      '<section class="settings-card"><p>'+uiText("Jogar pela internet ainda não está disponível. Enquanto isso, jogue contra o app ou com alguém neste aparelho.")+'</p>'+offlinePlay+'</section>'+buttonBack;
+    if (state.accountView) return accountEntry.unavailable(target);
+    target.innerHTML='<section class="settings-card"><p>'+uiText("Jogar pela internet ainda não está disponível. Enquanto isso, jogue contra o app ou com alguém neste aparelho.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.session) {
-    if(accountSignupView&&state.config.allowSignUp) {
-      renderDedicatedSignup(target,alert,buttonBack);
-      const back=target.querySelector("#roomBack");
-      back.textContent=uiText("Voltar à entrada");
-      if (!document.body.dataset.entry) screenBack(back);
-      back.onclick=()=>{
-        accountSignupView=false;
-        state.epoch++;state.request?.abort();state.pending=false;
-        state.error="";roomRender();
-      };
-      return;
-    }
-    target.innerHTML='<div class="auth-shell"><form id="roomLogin" class="auth-surface auth-form"><header class="auth-heading">'+
-      '<img src="./raw/lancemate-monogram.svg" width="48" height="48" alt=""><div><span>LanceMate</span><h2>'+
-      uiText(state.accountView?"Entrar na sua conta":"Entrar para jogar online")+'</h2></div></header>'+
-      (state.searchIntent?'<p class="auth-intent">'+uiText("A busca começa após entrar.")+'</p>':"")+
-      '<label>'+uiText("E-mail")+'<input type="email" name="email" autocomplete="email" required></label>'+
-      passwordFieldMarkup("Senha","password","current-password")+
-      '<button type="submit" class="auth-primary">'+uiText("Entrar")+'</button>'+
-      (state.config.allowSignUp?'<button type="button" id="roomSignup">'+uiText("Criar conta")+'</button>':'<p class="auth-intent">'+uiText("Contas novas ainda não estão abertas. Sem conta, você estuda e joga contra o app normalmente.")+'</p>')+
-      (googleAccountAvailable()?'<button type="button" id="roomGoogle" class="auth-alternative auth-google-button">'+googleButtonLabel()+'</button>':"")+
-      alert+'</form>'+buttonBack+'</div>';
-    $("#roomLogin").onsubmit=event=>{event.preventDefault();roomLogin(event.target);};
-    if ($("#roomSignup")) $("#roomSignup").onclick=()=>{accountSignupView=true;state.error="";roomRender();};
-    if (signupCodeAvailable(state.config)) {
-      const confirmation=socialControl("Confirmar e-mail",()=>openSignupConfirmation());
-      confirmation.id="roomConfirmEmail";
-      confirmation.className="auth-alternative";
-      $("#roomSignup").after(confirmation);
-    }
-    bindPasswordVisibility($("#roomLogin"));
-    if ($("#roomGoogle")) {
-      const button=$("#roomGoogle");
-      button.onclick=()=>startGoogleAccount(false);
-      bindGoogleCancel(button);
-    }
-    if (state.config.emailRecovery&&location.protocol==="https:"&&isSecureContext) {
-      const recovery=socialControl("Esqueci minha senha",openPasswordRecovery);
-      recovery.id="roomRecover";
-      recovery.className="auth-alternative";
-      $("#roomLogin").append(recovery);
-    }
+    accountEntry.signIn(target);
+    return;
   } else if (state.accountView) {
-    target.innerHTML='<section class="account-hub" aria-labelledby="accountActionsHeading"><div class="account-hub-back">'+
-      '<button type="button" id="roomBack">'+learnIcon("back",true)+'<span>'+uiText("Voltar")+'</span></button></div><h2 id="accountActionsHeading">'+
+    // The same list as Settings: one row for each way to go.
+    target.innerHTML='<section class="account-hub" aria-labelledby="accountActionsHeading"><button type="button" id="roomBack">'+uiText("Voltar")+'</button><h2 class="sr-only" id="accountActionsHeading">'+
       uiText("Conta e dados")+'</h2><div class="account-hub-groups">'+
-      '<section class="settings-card"><h3>'+uiText("Perfil")+'</h3><div class="account-hub-links">'+
-      accountActions(["accountProfile","roomSocial","roomCommunity"])+'</div></section>'+
-      '<section class="settings-card"><h3>'+uiText("Evolução")+'</h3><div class="account-hub-links">'+
-      accountActions(["accountHistory","accountRatings"])+'</div></section>'+
-      '<section class="settings-card"><h3>'+uiText("Dados e privacidade")+'</h3><div class="account-hub-links">'+
-      accountActions(["roomSync","roomPrivacy"])+'</div></section>'+
-      '<section class="settings-card"><h3>'+uiText("Sessão")+'</h3>'+
-      (state.session.googleLinked?'<p class="account-provider">'+uiText("Google vinculado")+'</p>':"")+
-      '<div class="account-hub-links">'+
-      (googleAccountAvailable()&&state.session.userId&&!state.session.googleLinked?
-        '<button type="button" id="roomGoogleLink">'+uiText("Vincular conta Google")+'</button>':"")+
-      accountActions(["roomLogout"])+'</div></section></div>'+alert+'</section>';
+      accountRows(["accountProfile","roomSocial","roomCommunity"])+accountRows(["accountHistory","accountRatings"])+accountRows(["roomSync","roomPrivacy"])+
+      accountRows([...googleAccountAvailable()&&state.session.userId&&!state.session.googleLinked?["roomGoogleLink"]:[],"roomLogout"])+'</div>'+
+      (state.session.googleLinked?'<p class="account-provider">'+uiText("Google vinculado")+'</p>':"")+alert+'</section>';
     bindAccountActions(target);
     measuresNotice(target.querySelector(".account-hub-groups"));
-    if ($("#roomGoogleLink")) {
-      const button=$("#roomGoogleLink");
-      button.onclick=()=>startGoogleAccount(true);
-      bindGoogleCancel(button);
-    }
+    if ($("#roomGoogleLink")) bindGoogleCancel($("#roomGoogleLink"));
   } else if (state.queued) {
     target.innerHTML='<div class="online-lobby lobby-queue"><section class="auth-surface online-queue"><div class="eyebrow">'+uiText("Sala de jogo")+'</div><h2 id="queueHeading" tabindex="-1">'+uiText("Buscando adversário")+'</h2>'+
       '<p class="lobby-selection">'+uiText("Seleção neste dispositivo")+": "+escapeHTML(lobbySelectionText())+'</p><div class="queue-state" data-connected="'+state.connected+'" role="status"><span class="queue-indicator" aria-hidden="true"></span><span>'+uiText(!state.connected?"Reconectando…":"Aguardando um jogador no mesmo ritmo.")+'</span></div>'+
@@ -827,7 +767,7 @@ function roomRender() {
   back.onclick=()=>state.accountView?returnFromAccount():returnFromNetwork();
   if ($("#roomOffline")) $("#roomOffline").onclick=()=>selectTab("jogar");
   // While someone waits in the queue, "back" stays beside "cancel"; in the entry flow there is no title to sit beside.
-  if (!room&&!state.queued&&!document.body.dataset.entry) {target.querySelector(".account-hub-back")?.remove();screenBack(back);}
+  if (!room&&!state.queued&&!document.body.dataset.entry) screenBack(back);
   if (focused) {
     const replacement=focused.id?document.getElementById(focused.id):focused.dataset.roomAction?
       target.querySelector('[data-room-action="'+focused.dataset.roomAction+'"]'):["onlinePace","onlineMode"].includes(focused.name)?target.querySelector('[name="'+focused.name+'"]:checked'):
@@ -980,7 +920,11 @@ function ratingResult(room) {
 async function openRatings() {
   const modal=openSocialDialog("Ratings competitivos");
   modal.classList.add("social-b32","account-ratings-dialog");
-  const data=await socialSend({type:"ratingSummary"},modal);
+  await fillRatings(modal);
+}
+
+async function fillRatings(modal) {
+  const data=await socialLoad({type:"ratingSummary"},modal,()=>fillRatings(modal));
   if (!data) return;
   const body=modal.querySelector(".social-content");
   body.tabIndex=0;

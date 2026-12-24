@@ -49,7 +49,11 @@ O inglês abre dentro da página do app, sem recarregar nada. Uma tela do app nu
 | Topo, menu de baixo, menu do lado e “Mais” | `index.html`, `app-shell.js` |
 | Folha “O que você quer aprender?” | `course.js` |
 | Configurações, tema, letra, idioma e modo de tela | `index.html` |
+| Lista das Configurações, cada assunto em sua tela e quem abre um assunto direto (`settingsPages.open`) | `settings-pages.js` |
 | Conta, sincronização e backup | `data.js`, `account-session.js`, `sync.js` |
+| Criar conta e Entrar: idade, e-mail, código, apelido e primeira cópia (as telas) | `account-entry.js` |
+| Criar conta: a conversa com o servidor | `new-account.js` |
+| Seis quadrados do código, de Criar conta e da Administração | `code-squares.js` |
 | Perfil, Conquistas, Comunidade e Compartilhar | `player-profile.js`, `achievements.js`, `social.js`, `share.js` |
 | Notificações e lembrete de revisão dos dois cursos | `notifications.js`, `english-due.js` |
 | Ajuda | `help.js` |

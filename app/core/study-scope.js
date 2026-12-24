@@ -95,8 +95,15 @@ const playerStudy=(()=>{
   if(!visible(playerIdentity.capture()))await ready();
  }
  function plan(token=capture()){return {...(visible(token)?.row.value.plan??defaults)};}
- function curriculum(id,token=capture()){
-  const c=visible(token)?.row.value.curriculum;
+ // One long reading asks for every lesson many times. Nothing else runs meanwhile, so whose study it is gets checked once.
+ let held;
+ function reading(work){
+  if(held!==undefined)return work();
+  held=visible(capture());
+  try{return work();}finally{held=undefined;}
+ }
+ function curriculum(id,token){
+  const c=(token===undefined&&held!==undefined?held:visible(token??capture()))?.row.value.curriculum;
   return c&&Object.hasOwn(c,id)?structuredClone(c[id]):{};
  }
  async function write(token,modify){
@@ -231,7 +238,7 @@ const playerStudy=(()=>{
   });
  }
  window.addEventListener("storage",e=>{if(e.key===signal)joinedElsewhere(e.newValue);if(e.key===null||e.key===signal||e.key===RESTORE_MARKER)changed();});
- return Object.freeze({capture,available,plan,chooseInitialPath,curriculum,saveCurriculum,bindPlan,configure,selectMode,refresh,changed,backup,prepareBackupRestore,applyBackupRestore,notify,ensure,personalCurrent,returnAllowed,bindPersonalDialog,authorizeOutput});
+ return Object.freeze({capture,available,plan,chooseInitialPath,curriculum,reading,row:()=>visible(playerIdentity.capture())?.row,saveCurriculum,bindPlan,configure,selectMode,refresh,changed,backup,prepareBackupRestore,applyBackupRestore,notify,ensure,personalCurrent,returnAllowed,bindPersonalDialog,authorizeOutput});
 })();
 /* Two records of the same study made into one. Nothing is added up, so joining twice gives the same: what only one side has is kept,
    and of what both have stays the one that went further. */

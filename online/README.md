@@ -56,6 +56,26 @@ Habilite `emailRecovery` no `raw/online.json` da edição autorizada somente ap�
 
 A regressão de navegador cobre o fluxo de interface e o transporte Android tem rotas limitadas a pedido, confirmação de código e senha. O ensaio descartável com GoTrue confirmou código de recuperação, troca na mesma conta, recusa de reutilização e revogação. O Mailpit capturou a mensagem padrão porque o serviço local de templates não respondeu. A entrega do modelo personalizado e a configuração hospedada continuam pendentes. O serviço padrão do Supabase limita os destinatários aos membros da equipe do projeto. Verifique a entrega para as contas autorizadas antes de habilitar o botão. [Modelos de e-mail](https://supabase.com/docs/guides/auth/auth-email-templates) · [SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
+#### Contas novas
+
+A migração opcional [041_new_accounts.sql](supabase/optional/041_new_accounts.sql) deixa criar conta com o Google ou com e-mail e senha, e recusa todo o resto. Ela entra **fechada**: aplicar o arquivo não abre nada.
+
+- **Quem decide é o gancho** `lance_admin.before_user_created`, que o serviço de contas chama antes de criar alguém (Authentication → Hooks → Before User Created). Aceita Google com e-mail confirmado e e-mail com senha. Recusa conta anônima, telefone e qualquer outro provedor. Se ele falhar, recusa.
+- **Tetos de contas por hora e por dia**, no total e por endereço de rede, na tabela `lance_admin.signup_rules`. O endereço e o e-mail não são guardados: só um código embaralhado com um segredo que muda todo dia, por no máximo dois dias.
+- **Segunda trava:** com o gancho desligado por engano, o cadastro por e-mail para, em vez de abrir.
+- **E-mail que já tem conta:** o Google não entra nela sozinho. A pessoa entra com a senha e vincula em Conta. Por e-mail, a resposta é igual à de um endereço novo.
+- **Cadastro por e-mail que ninguém confirmou** some em dois dias, com [schedule-pending-accounts.sql](supabase/ops/schedule-pending-accounts.sql).
+
+A ordem é: a migração, o gancho, "Allow new users to sign up" ainda com as regras fechadas, a prova de que tudo é recusado, e só então `update lance_admin.signup_rules set google=true,email=true`. **Para fechar na hora:** `update lance_admin.signup_rules set google=false,email=false`. No aplicativo, os campos são `googleSignUp`, `allowSignUp`, `emailSignupCode` e `emailRecovery`. Mantenha desligadas a entrada anônima e por telefone. O aplicativo 1.2.0 e o 1.2.1 recusam o Google quando o cadastro do servidor está aberto; e-mail e senha continuam.
+
+A [042_accounts_control.sql](supabase/optional/042_accounts_control.sql) põe o cartão **Contas novas** no painel, em Servidor: o dono vê se o cadastro está aberto, quantas contas entraram, e abre ou fecha com o código do autenticador. Ela também protege o banco do plano grátis: a partir de 350 MB não nascem contas, e a partir de 420 MB a cópia do progresso que cresce espera, sem perder nada no aparelho.
+
+As provas são `node --test online/new-accounts.test.mjs online/accounts-control.test.mjs` e, contra o serviço de contas de verdade em uma instância local descartável, [new-accounts.mjs](security/new-accounts.mjs). No ensaio, outro provedor faz o papel do Google: a entrada com o Google real só se prova com uma pessoa.
+
+#### Confirmação de conta nova por e-mail
+
+Em **Authentication → Email Templates → Confirm signup**, use o modelo [confirmation.html](supabase/templates/confirmation.html) com o assunto `{{ .Token }} é o seu código do LanceMate`. Para a recuperação de senha, o assunto é `{{ .Token }} é o seu código para trocar a senha`. Os dois enviam só o código, sem link. O modelo não diz por quanto tempo o código vale, porque isso muda na configuração do serviço.
+
 #### Preparação do login Google com cadastro fechado
 
 O Auth hospedado confirmou e-mail e Google ativos, verificação de nonce e cadastro público bloqueado. Para preparar um ambiente, use **Google Auth Platform → Branding**, informe LanceMate e os contatos do responsável. Em **Audience**, mantenha o aplicativo externo em teste e inclua somente as contas autorizadas. Em **Clients**, crie um cliente OAuth do tipo **Web application** e cole como URI de redirecionamento autorizada o callback exibido no provedor Google do painel Supabase. Use apenas os escopos de identidade necessários. O aplicativo utiliza a chave publicável do projeto e nunca recebe o segredo do cliente Google. [Google no Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Políticas OAuth do Google](https://developers.google.com/identity/protocols/oauth2/policies)

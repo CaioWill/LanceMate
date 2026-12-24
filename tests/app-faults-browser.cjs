@@ -35,7 +35,7 @@ const APP=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",FOTOS=process.env
     assert.equal(await page.evaluate(()=>appFaults.flush()),"ask");assert.equal(sent.length,0);
 
     // 2. A escolha mora em Conta e dados; ligar manda, e o servidor aceita o que o app escreve
-    await openSettings(page);const box=page.locator("#faultChoice");await box.scrollIntoViewIfNeeded();assert.equal(await box.isChecked(),false);if(FOTOS)await page.screenshot({path:FOTOS+"/falhas-config.png"});
+    await openSettings(page,"settingsAccount");const box=page.locator("#faultChoice");await box.scrollIntoViewIfNeeded();assert.equal(await box.isChecked(),false);if(FOTOS)await page.screenshot({path:FOTOS+"/falhas-config.png"});
     await box.check();assert.equal(await page.evaluate(()=>appFaults.flush()),"sent");assert.equal(sent.length,1);assert.equal(sent[0].report.falhas.length,2);assert.match(sent[0].report.versao,/^\d+\.\d+\.\d+/);assert.match(sent[0].report.navegador,/^Chrome \d+$/);
     // desligar apaga o que esperava
     await fail(page,"x");await page.waitForFunction(()=>JSON.parse(localStorage.lcFaults).list.length===2);await box.uncheck();assert.equal((await kept(page)).length,0);await fail(page,"y");await page.waitForTimeout(200);assert.equal((await kept(page)).length,0);await context.close();
@@ -58,14 +58,14 @@ const APP=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",FOTOS=process.env
     assert.equal((await kept(page)).find(x=>x.tipo==="file").onde,"raw/english-nao-existe.js");assert.equal(await page.evaluate(()=>appFaults.flush()),"sent");await context.close();
 
     // 4. Sem servidor de relatos, não há escolha na tela nem envio
-    ({context,page}=await open({reports:false}));await openWorkspace(page,APP);await openSettings(page);await page.waitForTimeout(200);assert.equal(await page.locator("#faultSettings").isVisible(),false);await context.close();
+    ({context,page}=await open({reports:false}));await openWorkspace(page,APP);await openSettings(page,"settingsAccount");await page.waitForTimeout(200);assert.equal(await page.locator("#faultSettings").isVisible(),false);await context.close();
     assert.equal(sent.length,3);
 
     // 5. No painel: falhas iguais juntas, o texto continua texto, resolve e desfaz; os testes da equipe
     await signIn(ana);const team={v:1,id:"00000000000000aa",origem:"test",passou:65,total:66,versao:"1.2.1",aparelho:"samsung SM-A356E",sistema:"Android 16",navegador:"Chrome 143",idioma:"pt-BR",falhas:[{tipo:"test",nome:"games.bot",onde:"falhou",detalhe:"no answer",vezes:1,dia:"2026-12-24"}]};
     await rows("select public.lance_report_fault('d0000000-0000-4000-8000-000000000001',$1)",[JSON.stringify(team)]);await guest("203.0.113.9");
     await rows("select public.lance_report_fault('d0000000-0000-4000-8000-000000000002',$1)",[JSON.stringify({...team,id:"00000000000000ab",origem:"use",passou:undefined,total:undefined,falhas:[{tipo:"closed",nome:"<img src=x onerror=alert(1)>",onde:"MainActivity.onCreate:12",detalhe:"",vezes:3,dia:"2026-12-24"},{tipo:"error",nome:"RangeError: Fora do limite",onde:"",detalhe:"",vezes:4,dia:"2026-12-24"}]})]);
-    const panelOrigin="https://admin.lance.test",web=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}),panel=await web.newPage(),server=adminServer({role:"owner",features:true}),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css"];panel.setDefaultTimeout(15000);
+    const panelOrigin="https://admin.lance.test",web=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}),panel=await web.newPage(),server=adminServer({role:"owner",features:true}),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css","code-squares.js","code-squares.css"];panel.setDefaultTimeout(15000);
     const token=aal=>["none",{sub:USER,aal}].map(value=>Buffer.from(JSON.stringify(value)).toString("base64url")).join(".")+".signature";
     await panel.route(panelOrigin+"/**",async route=>{const name=new URL(route.request().url()).pathname.slice(1);if(name===".env.panel.json")return route.fulfill({json:{url:host,publishableKey:key}});return route.fulfill({contentType:{html:"text/html",js:"text/javascript",css:"text/css"}[name.split(".").pop()]||"text/plain",body:await fs.readFile(path.join(__dirname,"..",shared.includes(path.basename(name))?"app/core":"online/admin",path.basename(name)))});});
     await panel.route(host+"/**",async route=>{

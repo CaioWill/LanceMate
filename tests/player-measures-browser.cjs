@@ -49,17 +49,17 @@ const audit=async(page,label)=>{
     server.measures[0].higher=false;await press(first,"Confirmar");await status("Suspensão retirada. A pessoa já pode jogar online.");await first.getByText(/^Retirado .*Foi engano$/).waitFor();assert.equal(await first.getByRole("button",{name:"Desfazer"}).count(),0);
     await audit(page,"painel-historico-390");
     server.untouchable=PEOPLE.ana;await press(box,"Enviar aviso");await box.getByText("Você não pode fazer isto com esta conta.").waitFor();
-    await panel.locator(".adm-back").click();await panel.locator("[data-area=audit]").click();await panel.getByText(/Você suspendeu ana/).waitFor();await panel.getByText(/Você avisou ana/).waitFor();await panel.getByText(/Você desfez um aviso ou uma suspensão/).waitFor();
+    await page.locator("#adminBack").click();await panel.locator("[data-area=audit]").click();await panel.getByText(/Você suspendeu ana/).waitFor();await panel.getByText(/Você avisou ana/).waitFor();await panel.getByText(/Você desfez um aviso ou uma suspensão/).waitFor();
     // Someone nobody reported: found while typing, with an empty reason to be written, and no report attached.
-    await panel.locator(".adm-back").click();await panel.locator("[data-area=reports]").click();await panel.getByRole("button",{name:"Procurar jogador",exact:true}).click();
+    await page.locator("#adminBack").click();await panel.locator("[data-area=reports]").click();await panel.getByRole("button",{name:"Procurar jogador",exact:true}).click();
     await panel.locator("form input").pressSequentially("du");await panel.locator(".adm-list .adm-row strong").getByText("duda",{exact:true}).waitFor();await audit(page,"procurar-390");
     await panel.locator(".adm-list .adm-row").click();await panel.getByRole("heading",{name:"O que fazer com duda?"}).waitFor();const found=panel.locator("[data-measures]");
     assert.equal(await found.locator("textarea").inputValue(),"");await press(found,"Enviar aviso");await found.getByText("Escreva o motivo no campo acima.").waitFor();
     server.codeAt=Date.now();await found.locator("textarea").fill("Nome de usuário ofensivo.");await press(found,"Enviar aviso");await status("Aviso enviado.");
     assert.deepEqual(server.writes.at(-1),["measure",{person:PEOPLE.duda,days:null,why:"Nome de usuário ofensivo.",report:null}]);await audit(page,"procurado-390");
-    await panel.getByRole("button",{name:"Procurar outra pessoa",exact:true}).click();await panel.locator("form input").waitFor();await panel.locator(".adm-back").click();await panel.locator("button[data-tab=waiting]").waitFor();
+    await panel.getByRole("button",{name:"Procurar outra pessoa",exact:true}).click();await panel.locator("form input").waitFor();await page.locator("#adminBack").click();await panel.locator("button[data-tab=waiting]").waitFor();
     // An answer waits here for the team: it counts, says to what it answers, and leaves with one touch.
-    server.measures[0].reply="Vou trocar o nome.";server.measures.slice(1).forEach(row=>{row.seen=true;});await panel.locator(".adm-back").click();const line=panel.locator("[data-area=reports]");
+    server.measures[0].reply="Vou trocar o nome.";server.measures.slice(1).forEach(row=>{row.seen=true;});await page.locator("#adminBack").click();const line=panel.locator("[data-area=reports]");
     const waits=server.reports.filter(row=>row.decision==="open").length+1;await line.getByText(waits===1?"1 esperando resposta":waits+" esperando resposta",{exact:true}).waitFor();await line.click();
     const answer=panel.locator("[data-reply]");await answer.getByRole("heading",{name:"duda respondeu"}).waitFor();await answer.getByText("Vou trocar o nome.",{exact:true}).waitFor();await answer.getByText("A equipe escreveu: Nome de usuário ofensivo.").waitFor();await audit(page,"resposta-390");
     server.down.add("reply_seen");await press(answer,"Marcar como lida");await answer.getByText("Sem internet. Tente de novo quando a conexão voltar.").waitFor();server.down.clear();

@@ -24,7 +24,7 @@ const MAP=[
   [/^app\/core\/notifications|^android\/java\/.*\/(Notif|Notice)/,["notices"]],
   [/^android\/java\/.*\/(AndroidUpdates|UpdateCheck)|^app\/sw\.js|^desktop\/update/,["update"]],
   [/^app\/core\/(navigation|prototype-tokens|layout|screens|seasonal|own-look|i18n)|^app\/raw\/(atelier|geometrico|seasonal|nunito|dejavu|lancemate)/,["look"]],
-  [/^app\/core\/(focus-view|touch-press|context-navigation|move-refusal)/,["touch","look"]],
+  [/^app\/core\/(focus-view|touch-press|context-navigation|move-refusal|main-screens)/,["touch","look"]],
   [/^app\/core\/board-editor/,["board"]],
   [/^app\/core\/(test-area|device-test|app-faults)/,["files"]],
   [/^app\/index\.html/,["files","board","look","touch"]],

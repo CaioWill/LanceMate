@@ -11,7 +11,7 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     const context=await browser.newContext({viewport:{width:390,height:840},serviceWorkers:"block"}),page=await context.newPage(),errors=[];
     page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(error.message));page.on("console",item=>{if(item.type()==="error"&&/Content Security/.test(item.text()))errors.push(item.text());});
     let server=adminServer({role:"owner",features:true}),enroll=false,signouts=0,wrongPassword=true;
-    const requested=new Set(),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css"];
+    const requested=new Set(),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css","code-squares.js","code-squares.css"];
     await page.route(panelOrigin+"/**",async route=>{
       const name=new URL(route.request().url()).pathname.slice(1);requested.add(name);
       if(name===".env.panel.json")return route.fulfill({json:{url:project,publishableKey}});
@@ -45,15 +45,15 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     await page.goto(panelOrigin+"/index.html");
     await login();await page.locator("#status").getByText("E-mail ou senha não conferem.").waitFor();
     assert.equal(await page.getByText("detalhe interno de teste").count(),0);assert(await page.locator("#verify").isHidden());
-    await login();await code.fill("000000");await page.locator("#status").getByText(/Código errado ou vencido/).waitFor();assert(!server.calls.includes("access"));
+    await login();await code.fill("000000");await page.locator("#verify").getByText(/Código errado ou vencido/).waitFor();assert(!server.calls.includes("access"));
     await code.fill("123456");await ready(); // the sixth digit confirms and everything loads by itself
     assert.equal(await panel.locator("h2").first().textContent(),"5 coisas esperam por você");
     assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Falhas do app","Equipe","Servidor","Histórico"]);
     // Same actions as in the app, and the browser's Back button
     await panel.locator("[data-area=reports]").click();await heading("Denúncias");await panel.locator("[data-answer=dismissed]").first().click();await button("Falta de prova").click();await status("Decisão registrada.");
     assert.equal(server.writes.at(-1)[1].explanation,"Falta de prova");assert.equal(server.codes,1);
-    await page.goBack();await heading("Administração");await page.goForward();await heading("Denúncias");await panel.locator(".adm-back").click();await ready();
-    await panel.locator("[data-area=contributions]").click();await panel.locator("[data-answer=accepted]").first().click();await button("Enviar resposta").click();await status("Resposta enviada.");await panel.locator(".adm-back").click();await ready();
+    await page.goBack();await heading("Administração");await page.goForward();await heading("Denúncias");await page.locator(".adm-back").click();await ready();
+    await panel.locator("[data-area=contributions]").click();await panel.locator("[data-answer=accepted]").first().click();await button("Enviar resposta").click();await status("Resposta enviada.");await page.locator(".adm-back").click();await ready();
     await panel.locator("[data-area=staff]").click();await button("Adicionar pessoa").click();await panel.locator("form input").fill("cau");await panel.locator(".adm-list .adm-row").click();
     await panel.getByText("Personalizar").click();await panel.locator("input[value='reports.review']").check();await panel.locator("input[value='audit.read']").check();await button("Usar esta escolha").click();
     await panel.getByText("caua vai poder ler e decidir denúncias e ver o histórico da equipe.").waitFor();await button("Confirmar").click();await dialog.locator("input").fill("123456");await status("Pronto. caua já pode entrar na Administração.");
@@ -65,12 +65,12 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     await form.locator("[name=budget]").fill("420000000");await form.locator("[name=reason]").fill("Planejamento fictício");server.capacity.settings.revision++;await form.locator("button").click();
     await page.waitForFunction(()=>!document.querySelector(".capacity-settings[open]"));assert.equal(server.writes.at(-1)[0],"capacity_config");assert.equal(server.writes.at(-1)[1].new_budget,420000000);
     // Content reports: most repeated first, copy, resolve, undo, stop one person and allow again
-    await panel.locator(".adm-back").click();await panel.locator(".adm-back").click();await ready();
+    await page.locator(".adm-back").click();await page.locator(".adm-back").click();await ready();
     assert.equal(await panel.locator("[data-area=content] .adm-rowtext span").textContent(),"Ainda não ligado");assert.equal(await panel.locator(".adm-retry").count(),0);
     const report=(number,sender,more={})=>({id:"f0000000-0000-4000-8000-"+String(number).padStart(12,"0"),sender,state:"new",course:"ingles",unit:"c1",item:"c1.A1",part:"frase",category:"portugues",excerpt:"Eu sou estudante.",expected:"I am a student.",note:"",answer:null,app_version:"1.2.0",language:"pt-BR",received_at:new Date().toISOString(),team:false,...more});
     server.content=[report(1,"x",{item:"c1.A2",excerpt:"Ela é médica.",note:"<img src=x onerror=alert(1)> palavra\nfeia"}),report(2,"y",{category:"resposta",answer:"I'm a student"}),report(3,"z",{team:true}),report(4,"y",{course:"xadrez",unit:"",item:"puzzle:00a1",part:"solution",category:"solucao",excerpt:"",expected:""})];
     await page.evaluate(()=>{window.copied=[];Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied.push(text);}}});});
-    await panel.locator("[data-area=audit]").click();await panel.locator(".adm-back").click();await ready();assert.equal(await panel.locator("[data-area=content] .adm-count").textContent(),"4");
+    await panel.locator("[data-area=audit]").click();await page.locator(".adm-back").click();await ready();assert.equal(await panel.locator("[data-area=content] .adm-count").textContent(),"4");
     await panel.locator("[data-area=content]").click();await heading("Relatos de conteúdo");const cards=panel.locator(".adm-cards>.adm-card[data-item]"),items=()=>cards.evaluateAll(list=>list.map(card=>card.dataset.item));
     await cards.first().waitFor();assert.deepEqual(await items(),["c1.A1","c1.A2","puzzle:00a1"]);const text=await cards.first().innerText();for(const piece of [/2 relatos · 2 pessoas diferentes/,/O app esperava: I am a student\./,/Resposta da pessoa: I'm a student/,/da equipe/])assert.match(text,piece);
     assert.equal(await panel.locator("img").count(),0,"text stays text");assert.match(await cards.nth(1).innerText(),/<img src=x/);
@@ -85,7 +85,7 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     server.codeAt=Date.now()-301000;await suspect.locator("textarea").fill("Mandou ofensas");await suspect.getByRole("button",{name:"30 dias"}).click();await suspect.getByRole("button",{name:"Confirmar impedimento"}).click();
     await dialog.locator("input").fill("123456");await status("Pessoa impedida de mandar relatos.");assert.deepEqual(server.writes.at(-1),["block_reporter",{target:"f0000000-0000-4000-8000-000000000004",reason:"Mandou ofensas",days:30}]);
     await panel.getByRole("heading",{name:"Pessoas impedidas"}).waitFor();assert.match(await suspect.innerText(),/Impedida até/);await button("Permitir de novo").click();await status("A pessoa pode mandar relatos de novo.");assert.equal(server.blocks.length,0);
-    await panel.locator(".adm-back").click();await ready();await panel.locator("[data-area=audit]").click();await panel.getByText(/Você impediu alguém de mandar relatos/).waitFor();await panel.locator(".adm-back").click();await ready();
+    await page.locator(".adm-back").click();await ready();await panel.locator("[data-area=audit]").click();await panel.getByText(/Você impediu alguém de mandar relatos/).waitFor();await page.locator(".adm-back").click();await ready();
     // More than one page: what was decided on the screen never hides what comes next
     const kept=server.content,many=(from,to)=>Array.from({length:to-from+1},(_,index)=>report(100+from+index,"m",{item:"m."+(from+index)}));
     server.content=many(1,30);await panel.locator("[data-area=content]").click();await cards.nth(24).waitFor();for(let left=24;left>21;left--){await cards.first().locator("[data-answer=resolved]").click();await page.waitForFunction(n=>document.querySelectorAll(".adm-card[data-item]").length===n,left);}
@@ -93,10 +93,10 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     server.content=many(1,26);await panel.locator("[data-tab=new]").click();await cards.nth(24).waitFor();await page.waitForFunction(()=>document.querySelectorAll(".adm-card[data-item]").length===25);
     for(let left=24;left>0;left--){await cards.first().locator("[data-answer=resolved]").click();await page.waitForFunction(n=>document.querySelectorAll(".adm-card[data-item]").length===n,left);}
     const last=(await items())[0];await cards.first().locator("[data-answer=resolved]").click();await page.waitForFunction(old=>{const card=document.querySelector(".adm-card[data-item]");return card&&card.dataset.item!==old;},last);assert.equal((await items()).length,1);
-    server.content=kept;await panel.locator(".adm-back").click();await ready();
+    server.content=kept;await page.locator(".adm-back").click();await ready();
     await panel.locator("[data-area=capacity]").click();await button("Ver detalhes").click();await heading("Detalhes do servidor");
     // Language and size, nothing cut
-    await page.locator("#admin-language").selectOption("en");await heading("Server details");await panel.locator(".adm-back").click();await heading("Server");await panel.locator(".adm-back").click();await ready();
+    await page.locator("#admin-language").selectOption("en");await heading("Server details");await page.locator(".adm-back").click();await heading("Server");await page.locator(".adm-back").click();await ready();
     assert.match(await panel.locator("h2").first().textContent(),/things are waiting for you/);
     if(process.env.LANCE_AXE_SOURCE)await page.evaluate(await fs.readFile(process.env.LANCE_AXE_SOURCE,"utf8"));
     for (const [width,height,theme,text,language] of [[320,640,"dark","extra","es"],[390,840,"light","normal","pt-BR"],[1280,850,"dark","large","pt-BR"]]) {
@@ -104,10 +104,10 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
       const cut=async()=>assert.deepEqual(await page.evaluate(()=>[Math.max(0,document.documentElement.scrollWidth-innerWidth),...[...document.querySelectorAll("button,select,summary")].filter(node=>node.getClientRects().length&&(node.getBoundingClientRect().height<43.5||node.getBoundingClientRect().right>innerWidth+1)).map(node=>node.textContent)]),[0],width+" "+language);
       if(process.env.LANCE_AXE_SOURCE)assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa"]})).violations.map(item=>[item.id,item.nodes[0].target.join(" ")])),[],width+" "+theme);
       await cut();if(process.env.LANCE_ADMIN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_ADMIN_REVIEW_DIR+"/web-"+width+"-"+theme+".png",fullPage:true});
-      await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();await cut();await panel.locator(".adm-back").click();await ready();
+      await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();await cut();await page.locator(".adm-back").click();await ready();
       await panel.locator("[data-area=content]").click();await cards.nth(2).waitFor();await panel.locator(".adm-report summary").first().click();await panel.locator(".adm-block>button").first().click();await cut();
       if(process.env.LANCE_AXE_SOURCE)assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa"]})).violations.map(item=>[item.id,item.nodes[0].target.join(" ")])),[],"content "+width+" "+theme);
-      if(process.env.LANCE_ADMIN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_ADMIN_REVIEW_DIR+"/relatos-"+width+"-"+theme+".png",fullPage:true});await panel.locator(".adm-back").click();await ready();
+      if(process.env.LANCE_ADMIN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_ADMIN_REVIEW_DIR+"/relatos-"+width+"-"+theme+".png",fullPage:true});await page.locator(".adm-back").click();await ready();
     }
     assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
     await button("Sair").click();await page.locator("#status").getByText("Você saiu.").waitFor();assert.equal(signouts,1);assert.equal(await panel.textContent(),"");

@@ -4,7 +4,7 @@ Ataques de verdade contra uma **cópia local** do servidor, nunca contra o proje
 
 ## `battery.test.mjs` / `run.mjs` — camada do banco (roda no CI)
 
-Sobe o esquema inteiro (todas as migrações, inclusive as opcionais 027–040) num Postgres em processo (`pglite`, sem Docker) e ataca como um usuário logado e como anônimo:
+Sobe o esquema inteiro (todas as migrações, inclusive as opcionais 027–041) num Postgres em processo (`pglite`, sem Docker) e ataca como um usuário logado e como anônimo:
 
 - **IDOR:** ler sala, estudo, conta, relato ou qualquer tabela de outra pessoa — direto na tabela.
 - **Escalonamento:** chamar **todas** as ~30 funções `lance_admin_*` sem ser da equipe; virar dono; agir como outro usuário.
@@ -29,3 +29,9 @@ Nunca aponte para um projeto de produção.
 ## `panel-network.mjs` — o painel, pela rede (manual)
 
 O dono chama cada leitura do painel pela API, como o app faz, e depois as falhas do app: de fora, com campo a mais e da equipe. Mesmo servidor descartável e mesmas variáveis da `network.mjs`.
+
+## `new-accounts.mjs` — criar conta, pela rede (manual)
+
+Ataca o cadastro com o serviço de contas de verdade: provedor que não é o Google, conta anônima, telefone, e-mail do Google sem confirmar, conta em nome de outra pessoa, tomada de conta pelo e-mail igual, tetos, e uma conta nova tentando ler dados alheios ou o painel. Mesmas variáveis da `network.mjs`. Rode numa instância limpa, antes das outras duas: ela apaga todas as contas do servidor de teste. O servidor descartável precisa da 041, do gancho ligado, da caixa de e-mail local e de um provedor de mentira no lugar do Google; o começo do arquivo diz o que ele espera.
+
+Com o gancho desligado de propósito, `node online/security/new-accounts.mjs --sem-gancho` confere a segunda trava.

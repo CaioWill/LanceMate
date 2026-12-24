@@ -35,7 +35,7 @@ const FAKE=`const off=new Set();self.onmessage=({data})=>{const {id,type}=data;i
     const p=await c.newPage();p.setDefaultTimeout(REAL?60000:15000);p.on("pageerror",e=>errors.push(e.message));
     await p.goto(base);await p.waitForFunction(()=>!document.documentElement.dataset.startup);p.course=course==="english"?await frameOf(p):null;return p;
   };
-  const settings=async p=>{await p.evaluate(()=>openShellDestination("config"));await p.locator("#settingsVoices").waitFor();};
+  const settings=async p=>{await p.evaluate(()=>settingsPages.open("settingsVoices"));await p.locator("#settingsVoices").waitFor();};
   const pick=(p,name)=>p.locator(`[data-voice="${name}"] .voice-pick`).click();
   const current=p=>p.locator("[data-current]").evaluateAll(l=>l.map(x=>x.dataset.voice));
   const close=async(p,id="voiceEnglish")=>{await p.click("#appearanceChoiceBack");await p.waitForFunction(id=>document.activeElement.id===id,id);}; // fechar a janela também cala a amostra

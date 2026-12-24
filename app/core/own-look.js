@@ -120,7 +120,7 @@ const ownLook=(()=>{
     const pieces=kind==="pieces",dialog=document.createElement("dialog"),item=pieces?PIECES:BOARD;
     let draft=pieces?{...look?.pieces}:look?.board||null,busy=false;
     dialog.className="own-look";dialog.setAttribute("aria-labelledby","ownLookTitle");
-    dialog.innerHTML='<div class="own-look-head"><button type="button" data-own="back" aria-label="'+uiText("Voltar")+'">'+learnIcon("back")+'</button><h2 id="ownLookTitle">'+uiText(item.name)+'</h2></div>'+
+    dialog.innerHTML='<div class="own-look-head"><button type="button" data-own="back"></button><h2 id="ownLookTitle">'+uiText(item.name)+'</h2></div>'+
       '<div class="own-look-board" role="img" aria-label="'+uiText("Prévia")+'">'+appearanceBoardPreview()+'</div>'+
       '<p>'+uiText(pieces?"Use uma imagem PNG com fundo transparente: brancas em cima, pretas embaixo, na ordem rei, dama, bispo, cavalo, torre e peão.":"Use uma imagem PNG quadrada, só com o tabuleiro: 8 por 8 casas, sem moldura.")+'</p>'+
       '<button type="button" class="settings-action" data-own="file">'+uiText(pieces?"Escolher imagem com todas":"Escolher imagem")+'</button>'+
@@ -170,7 +170,7 @@ const ownLook=(()=>{
     };
     const finish=()=>{savePrefs();applyPrefs();updateSettingsPreview();dialog.close();};
     dialog.onclose=()=>{dialog.remove();opener?.focus?.({preventScroll:true});};
-    document.body.append(dialog);show();dialog.showModal();
+    windowBack(dialog.querySelector("[data-own=back]"));document.body.append(dialog);show();dialog.showModal();
   }
   return {load,clean,paint,open,has:kind=>Boolean(look?.[kind]),
     // A set is the saved one ("proprias") or the draft of the preview. Whatever is missing comes from the standard pieces.

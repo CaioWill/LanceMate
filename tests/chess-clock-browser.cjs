@@ -34,7 +34,7 @@ const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || "playwright");
     await context.setOffline(true);
     for (const [index, language] of languages.entries()) {
       await page.reload();
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       const languageSelect = page.locator('[data-pref="language"]');
       await languageSelect.selectOption(language);
       await page.locator('[data-t="jogar"]').click();

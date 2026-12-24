@@ -331,18 +331,19 @@ function trainingSquareApplications(reviewed) {
   for (const game of reviewed) {
     if (game.variant==="pgn"||game.initialFen||!Number.isFinite(game.playedAt)||game.playedAt<=practiced||
         !["Empate","Brancas venceram","Pretas venceram"].includes(game.r)) continue;
-    const color=historyColor(game), position=recordStart();
-    for (const [index,row] of game.an.entries()) {
-      if (position.turn()===color&&row?.san===game.mv[index]&&!row.provisional&&row.source===STOCKFISH_SOURCE) {
+    const memory=tutorMemory.of(game), seen=memory.get("square",()=>{
+      const color=historyColor(game);
+      for (const [index,row] of game.an.entries()) {
+        if (recordTurn(game,index)!==color||row?.san!==game.mv[index]||row.provisional||row.source!==STOCKFISH_SOURCE) continue;
+        const position=memory.board(index);
+        if (!position) break;
         const held=[1,2].includes(row.cls);
         const evidence=held?tutorSquareDecision(position,row,true):tutorSquareOpportunity(position,row);
-        if (evidence) {
-          observations.push({game,ply:index+1,held,key:diagnosticPositionKey(position)});
-          break;
-        }
+        if (evidence) return {ply:index+1,held,key:diagnosticPositionKey(position)};
       }
-      if (!recordMove(position,game.mv[index])) break;
-    }
+      return null;
+    });
+    if (seen) observations.push({game,...seen});
   }
   return observations;
 }
@@ -381,14 +382,16 @@ function tutorPriorityPracticeEligible(item,now=Date.now()){
   const row=game.an[ply-1],due=game.drills?.[ply-1]?.due;
   if(Number.isFinite(due)&&!reviewDue(due,now)||!row||row.provisional||row.source!==STOCKFISH_SOURCE||
     row.san!==game.mv[ply-1]||recordTurn(game,ply-1)!==historyColor(game))return false;
-  try{
-    const position=validatedRecordMoves(game.mv.slice(0,ply-1),game.initialFen);
-    const reference=tutorReferenceMove(position,row.b);
-    if(position.game_over()||!reference)return false;
-    if(item.probe!=="mate-in-one")return true;
-    position.move(reference);
-    return position.in_checkmate();
-  }catch(_){return false;}
+  const kind=tutorMemory.of(game).get("practice:"+ply,()=>{
+    try{
+      const position=validatedRecordMoves(game.mv.slice(0,ply-1),game.initialFen);
+      const reference=tutorReferenceMove(position,row.b);
+      if(position.game_over()||!reference)return "";
+      position.move(reference);
+      return position.in_checkmate()?"mate":"move";
+    }catch(_){return "";}
+  });
+  return item.probe==="mate-in-one"?kind==="mate":Boolean(kind);
 }
 function openTutorPriorityPractice(item){
   if(!tutorPriorityPracticeEligible(item))return;
@@ -425,20 +428,27 @@ function trainingEvidence(history=H) {
       game.an.some((row,ply)=>unit.candidate(row)&&recordTurn(game,ply)===color&&
         (unit.personal?!reviewedMates.has(ply+1):curriculumGameStage(unit,game,ply+1,now))));
     if (!candidates.length) continue;
-    const position=recordStart(game.initialFen);
+    const memory=tutorMemory.of(game);
+    let legal=true;
     for (const [ply,row] of game.an.entries()) {
       if (recordTurn(game,ply)===color) {
         for (const unit of candidates) {
           if (recommendations.has(unit.id)||unit.personal&&reviewedMates.has(ply+1)) continue;
           const stage=unit.personal?null:curriculumGameStage(unit,game,ply+1,now);
           if(!unit.personal&&(!stage||stage==="revisit"&&row?.san!==game.mv[ply]))continue;
-          // A lesson is only suggested by a mistake the tutor itself recognises.
-          if(row.cls>=4&&!curriculumUnitFits(unit,row,tutorTaught(row)?tutorCause(position,row):null))continue;
-          const evidence=unit.match(position,row);
+          if(!unit.candidate(row))continue;
+          const evidence=memory.get("unit:"+unit.id+":"+ply,()=>{
+            const position=memory.board(ply);
+            if(!position)return undefined;
+            // A lesson is only suggested by a mistake the tutor itself recognises.
+            if(row.cls>=4&&!curriculumUnitFits(unit,row,tutorTaught(row)?tutorCause(position,row):null))return null;
+            return unit.match(position,row);
+          });
+          if(evidence===undefined){legal=false;break;}
           if (evidence) recommendations.set(unit.id,{unit,evidence,game,ply:ply+1,...(unit.personal?{mateReview:mateReviews.get(ply+1)}:{stage})});
         }
       }
-      if (candidates.every(unit=>recommendations.has(unit.id))||!recordMove(position,game.mv[ply])) break;
+      if (!legal||candidates.every(unit=>recommendations.has(unit.id))) break;
     }
     if (recommendations.size===pending.length) break;
   }

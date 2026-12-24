@@ -72,6 +72,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
        return route.fulfill({status:204});
      }
      // The server of today: no warnings or suspensions.
+     if (url.pathname==="/rest/v1/rpc/lance_admin_entry") return route.fulfill({json:[]});
      if (url.pathname==="/rest/v1/rpc/lance_my_measures") return route.fulfill({status:404,json:{}});
      if (action.type==="ratingSummary") {
        return route.fulfill({json:{ratings:[{pace:"rapid",rating:1420,games:9,deviation:82}]}});
@@ -114,9 +115,9 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
    if (id==="black") {
      await openSettings(page);
      await page.getByRole("navigation",{name:"Seções de configurações"}).getByRole("button",{name:"Conta e dados"}).click();
-     assert.equal(await page.locator("#settingsAccount").evaluate(node=>node===document.activeElement),true);
+     assert(["settingsAccount","ttl"].includes(await page.evaluate(()=>document.activeElement.id)));
      await page.locator("#settingsOpenAccount").click();
-     await page.getByRole("heading",{name:"Entrar na sua conta"}).waitFor();
+     await page.getByRole("heading",{name:"Entrar",exact:true}).waitFor();
    } else {
      await page.locator('[data-t="jogar"]').click();
      await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();
@@ -138,11 +139,11 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
      await hub.getByRole("button",{name:"Ratings competitivos"}).press("Enter");
      const ratings=page.getByRole("dialog",{name:"Ratings competitivos"});
      await ratings.getByText(/1420.*9 partidas/).waitFor();
-     await ratings.getByRole("button",{name:"Fechar"}).click();
+     await ratings.getByRole("button",{name:"Voltar"}).click();
      await hub.getByRole("button",{name:"Histórico"}).click();
      assert.equal(await page.locator("#ttl").textContent(),"Histórico");
      assert(await page.locator("#ttl").evaluate(node=>node===document.activeElement));
-     await openSettings(page);
+     await openSettings(page,"settingsAccount");
      await page.locator("#settingsOpenAccount").click();
      await hub.waitFor();
      assert.equal(await page.locator("#roomLogin").count(),0);

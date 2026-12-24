@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* A list of ways to go: name, drawing and an arrow. Settings and the account use the same rows (appRows, in settings-pages.js). */
+/* Settings as a list: one row for each subject. With two columns the list is a menu beside the open subject. */
+#settings .settings-index { display:grid; gap:18px; padding-block:4px 8px; }
+:is(#settings .settings-block,.app-rows) { display:grid; border:1px solid var(--line); border-radius:18px; background:var(--panel); overflow:hidden; }
+:is(#settings .settings-index,.app-rows) button { position:relative; display:grid; grid-template-columns:40px minmax(0,1fr) 18px; align-items:center; gap:14px; width:100%; min-width:0; min-height:68px; margin:0; padding:12px 14px; border:0; border-radius:0; background:none; box-shadow:none; color:var(--text); text-align:start; white-space:normal; cursor:pointer; }
+:is(#settings .settings-index,.app-rows) button + button::before { content:""; position:absolute; top:0; inset-inline:68px 0; border-top:1px solid var(--line); pointer-events:none; }
+:is(#settings,.app-rows) .settings-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:color-mix(in srgb,var(--accent) 16%,var(--panel)); color:var(--accent); }
+:is(#settings .settings-index,.app-rows) svg { position:static; inset:auto; transform:none; width:22px; height:22px; margin:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+:is(#settings .settings-index,.app-rows) .settings-go { width:18px; height:18px; color:var(--muted); }
+:is(#settings,.app-rows) .settings-name { display:block; min-width:0; overflow-wrap:anywhere; }
+:is(#settings,.app-rows) .settings-name strong { display:block; font-size:1.05rem; font-weight:700; line-height:1.3; }
+:is(#settings,.app-rows) .settings-name small { display:block; margin-top:1px; font-size:.875rem; font-weight:400; line-height:1.35; color:var(--muted); }
+:is(#settings .settings-index,.app-rows) button:active,:is(#settings .settings-index,.app-rows) button:focus-visible:where([data-keys] *) { background:var(--raised); }
+@media (hover:hover) and (pointer:fine) { :is(#settings .settings-index,.app-rows) button:hover { background:var(--raised); } }
+:is(#settings .settings-index,.app-rows) button:focus-visible { outline-offset:-3px; }
+.settings-icon img { display:block; width:22px; height:22px; }
+.app-rows + .app-rows { margin-top:14px; }
+.account-hub-groups > .app-rows { align-content:start; margin:0; }
+.app-rows .settings-name:not(:has(small)) strong { font-size:1rem; }
+.app-rows button:not(:has(small)) { min-height:60px; }
+.app-rows button:disabled { opacity:.65; cursor:default; }
+#settings .settings-card .app-rows { background:var(--bg); }
+.app-rows #roomGoogleCancel { display:block; min-height:48px; color:var(--accent); font-weight:700; text-align:center; }
+.app-rows #roomGoogleCancel[hidden] { display:none; }
+@media(max-width:849px) {
+ #settings .settings-layout[data-view="list"] .settings-body,#settings .settings-layout[data-view="page"] .settings-sidebar { display:none; }
+ /* The name of the subject is already the title of the screen. */
+ #settings .settings-group > h2 { display:none; }
+}
+@media(min-width:850px) {
+ /* The list is never narrower than its longest word, also with very large text. */
+ #settings .settings-layout { grid-template-columns:minmax(min-content,200px) minmax(0,1fr); }
+ #settings .settings-name,#settings .settings-name strong { overflow-wrap:break-word; }
+ #settings .settings-group > h2 { margin-top:0; line-height:1.4; }
+ #settings .settings-index { gap:14px; padding:0; }
+ #settings .settings-block { gap:4px; border:0; border-radius:0; background:none; }
+ #settings :is(.settings-index,.settings-block) { grid-template-columns:minmax(min-content,1fr); }
+ #settings .settings-index button { grid-template-columns:36px minmax(min-content,1fr); gap:12px; min-height:56px; padding:8px 10px; border-radius:14px; }
+ #settings .settings-index button + button::before,#settings .settings-name small,#settings .settings-index .settings-go { display:none; }
+ #settings .settings-icon { width:36px; height:36px; }
+ #settings .settings-index button[aria-current] { background:color-mix(in srgb,var(--accent) 16%,var(--bg)); }
+}
+#settings .help-card h3 { margin-bottom:10px; }
+#settings .local-data-group details + .app-rows { margin-top:10px; }
+#appearanceChoiceDialog .own-look-open { margin-top:8px; }
+@media(max-width:600px) { #settings #appearanceChoiceDialog { padding:12px; } }
+/* Two doors in a card are two lines with an arrow. */
+#settings .settings-lines { display:grid; margin:0 -4px; }
+#settings .settings-line { display:grid; grid-template-columns:minmax(0,1fr) 18px; align-items:center; gap:12px; width:100%; min-height:52px; margin:0; padding:8px 4px; border:0; border-radius:0; background:none; color:var(--text); font:inherit; font-weight:600; text-align:start; overflow-wrap:anywhere; box-shadow:none; cursor:pointer; }
+#settings .settings-line + .settings-line { border-top:1px solid var(--line); }
+#settings .settings-line:active { background:var(--raised); }
+@media (hover:hover) and (pointer:fine) { #settings .settings-line:hover { background:var(--raised); } }
+#settings .settings-line svg { position:static; inset:auto; width:18px; height:18px; margin:0; fill:none; stroke:var(--muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#settings .settings-line[aria-expanded=true] svg { transform:rotate(90deg); }

@@ -55,7 +55,7 @@ On an iPhone, use the browser version. We have not tested it there yet, and ther
 
 ## Where the project stands
 
-The app is ready to use. Playing with someone over the internet is in a closed test. Only that will ask for an account, and accounts cannot be created yet. The moves and results in the lessons were checked by software, but no chess teacher has reviewed the content yet. What comes next is in the [roadmap](docs/roteiro.md) (in Portuguese).
+The app is ready to use. Only playing over the internet and taking your progress to another device ask for an account. It is free, for people aged 18 or over, and for now it only exists in the Android app. The moves and results in the lessons were checked by software, but no chess teacher has reviewed the content yet. What comes next is in the [roadmap](docs/roteiro.md) (in Portuguese).
 
 ## How to help
 

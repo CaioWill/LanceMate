@@ -11,7 +11,7 @@ const base=process.env.LANCE_TEST_URL,DIR=process.env.LANCE_ADMIN_REVIEW_DIR;
       const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block",hasTouch:width<1000}),page=await context.newPage(),errors=[],name=width+"x"+height;
       page.on("pageerror",error=>errors.push(error.message));
       await openWorkspace(page,base);
-      const choose=async values=>{await page.evaluate(()=>{matchOpen=false;selectTab("config");});for(const [key,value] of Object.entries(values))await page.locator("[data-pref="+key+"]").selectOption(value);};
+      const choose=async values=>{await page.evaluate(()=>{matchOpen=false;settingsPages.open("settingsPlay");});for(const [key,value] of Object.entries(values)){if(key==="motion")await page.evaluate(()=>settingsPages.open("settingsAccess"));await page.locator("[data-pref="+key+"]").selectOption(value);}};
       const play=async()=>{await page.evaluate(()=>{selectTab("jogar");mode="bot";timeChoice=[0,0];const old=maiaMove;maiaMove=async(fen,moves)=>moves[0];newGame();for(const move of ["e4","d5","exd5"])g.move(move);maiaMove=old;draw();});await page.locator("#board .sq").first().waitFor();};
       const look=()=>page.evaluate(()=>{
         const board=document.querySelector("#board").getBoundingClientRect(),square=document.querySelector("#board .sq").getBoundingClientRect(),strips=[...document.querySelectorAll("#playerTop,#playerBottom")].map(node=>node.getBoundingClientRect());
@@ -20,7 +20,7 @@ const base=process.env.LANCE_TEST_URL,DIR=process.env.LANCE_ADMIN_REVIEW_DIR;
       const photo=async label=>{if(DIR)await page.screenshot({path:DIR+"/partida-"+name+"-"+label+".png"});};
       await play();const full=await look();assert.equal(full.captures,1,name);assert.match(full.match,/Rating/);assert.equal(full.overflow<=0,true,name);await photo("grande");
       // On a computer the width of the panel sets the board, so this choice is not even there.
-      if(width>=1100){await page.evaluate(()=>{matchOpen=false;selectTab("config");});assert.equal(await page.locator("[data-pref=boardScale]").isVisible(),false);await page.evaluate(()=>{prefs.boardScale="small";applyPrefs();});await play();assert(Math.abs((await look()).board-full.board)<2);await page.evaluate(()=>{prefs.boardScale="full";applyPrefs();});}
+      if(width>=1100){await page.evaluate(()=>{matchOpen=false;settingsPages.open("settingsPlay");});assert.equal(await page.locator("[data-pref=boardScale]").isVisible(),false);await page.evaluate(()=>{prefs.boardScale="small";applyPrefs();});await play();assert(Math.abs((await look()).board-full.board)<2);await page.evaluate(()=>{prefs.boardScale="full";applyPrefs();});}
       for (const [size,part] of width>=1100?[]:[["medium",.88],["small",.76]]) {
         await choose({boardScale:size});await play();const now=await look();await photo(size);
         assert.equal(now.overflow<=0,true,name+size);assert(Math.abs(now.ratio-1)<.02,name+size+" "+now.ratio);
@@ -33,7 +33,7 @@ const base=process.env.LANCE_TEST_URL,DIR=process.env.LANCE_ADMIN_REVIEW_DIR;
       assert.equal(quiet.captures,0);assert.doesNotMatch(quiet.match,/Rating/);assert(Math.abs(quiet.board-full.board)<2,name+" "+quiet.board+" "+full.board);
       assert.equal(await page.evaluate(()=>calmMotion()),true);
       await page.reload();await page.evaluate(()=>historyReady);assert.deepEqual(await page.evaluate(()=>[prefs.showCaptures,prefs.showRating,prefs.motion,document.documentElement.dataset.motion]),["off","off","off","off"]);
-      await openSettings(page);await page.locator("#gameDefaults").click();assert.deepEqual(await page.evaluate(()=>[prefs.boardScale,prefs.showCaptures,prefs.showRating,prefs.motion]),["full","on","on","off"]);
+      await openSettings(page,"settingsPlay");await page.locator("#gameDefaults").click();assert.deepEqual(await page.evaluate(()=>[prefs.boardScale,prefs.showCaptures,prefs.showRating,prefs.motion]),["full","on","on","off"]);
       assert.deepEqual(errors,[]);await context.close();
     }
     console.log("Durante a partida: tamanho do tabuleiro, peças capturadas, rating e animações em cinco telas, guardados e restaurados.");

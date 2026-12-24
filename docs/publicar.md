@@ -18,7 +18,7 @@ Para assinar, informe `LANCE_KEYSTORE`, `LANCE_KEY_PASSWORD_FILE`, `LANCE_KEY_AL
 
 O APK assinado sai como `release/LanceMate-vX.Y.Z.apk`, com a versão de `android/AndroidManifest.xml`.
 
-Se existir `local/online.json`, o APK sai ligado àquele servidor. `LANCE_ONLINE_CONFIG=/caminho/arquivo.json` tem prioridade. O perfil `private` exige um servidor com cadastro público desligado.
+Se existir `local/online.json`, o APK sai ligado àquele servidor. `LANCE_ONLINE_CONFIG=/caminho/arquivo.json` tem prioridade. O perfil `private` só aceita `"allowSignUp":true` junto com `emailSignupCode` e `emailRecovery`: sem o código por e-mail e sem o jeito de trocar a senha, o app não oferece criar conta. `googleSignUp` oferece criar conta com o Google. Antes de ligar, veja [Contas novas](../online/README.md#contas-novas).
 
 ## Uma versão nova
 

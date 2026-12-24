@@ -30,7 +30,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",axe=process.env.
     await page.goto(base);await page.waitForFunction(()=>!document.documentElement.dataset.startup);return page;
   };
   const card=page=>page.locator("#settingsVoices .voice-line").evaluateAll(list=>list.map(line=>line.innerText.replace(/\s+/g," ")));
-  const window_=async(page,id="voicePortuguese")=>{await page.evaluate(()=>openShellDestination("config"));await page.locator("#settingsVoices").waitFor();await page.click("#"+id);};
+  const window_=async(page,id="voicePortuguese")=>{await page.evaluate(()=>settingsPages.open("settingsVoices"));await page.locator("#settingsVoices").waitFor();await page.click("#"+id);};
   const pick=(page,name)=>page.locator(`[data-voice="${name}"] .voice-pick`).click();
   const read=(page,text)=>page.evaluate(text=>new Promise(done=>{if (!deviceVoice.say(text,"pt-BR",()=>done("fim"))) done("não");}),text);
   try {

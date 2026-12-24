@@ -180,14 +180,14 @@ const physicalClockPanel = (() => {
     dialog.classList.toggle("clock-session",active);
     if(active) {
       selector("Actions").prepend(closeButton);
-      closeButton.classList.remove("dialog-top-back");
+      closeButton.classList.remove("window-back");
+      closeButton.removeAttribute("aria-label");
       closeButton.dataset.uiText="Sair";
       write(closeButton,uiText("Sair"));
     } else {
       selector("Header").prepend(closeButton);
-      closeButton.classList.add("dialog-top-back");
       delete closeButton.dataset.uiText;
-      closeButton.innerHTML=learnIcon("back")+'<span data-ui-text="Voltar">'+escapeHTML(uiText("Voltar"))+'</span>';
+      windowBack(closeButton);
     }
   }
   closeButton.onclick = close;

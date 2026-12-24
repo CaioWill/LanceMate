@@ -134,7 +134,7 @@ window.lanceDeviceCases=(()=>{
     for(const name of ["aprender","cartoes","tutor"]){await page.tab(name);await pause(20);page.layout((label+" "+name).trim());}
     // "Mais" and the settings are the same pages of the app. The side menu of a wide screen has no "Mais": the settings are there.
     for(const [button,name] of shown($("#appNav [data-t=more]"))?[["#appNav [data-t=more]","more"],["#moreSettings","config"]]:[["#appNav [data-t=config]","config"]]){await tap(button);await until(()=>tab===name,"page "+name);need(appShell.course()==="english","the course changed on opening "+name);layout((label+" English "+name).trim());}
-    await until(()=>shown($("#englishSize")),"English section of the settings");await page.tab("aprender");
+    settingsPages.open("settingsEnglish");await until(()=>shown($("#englishSize")),"English section of the settings");await page.tab("aprender");
   }
   const englishScript=(page,name)=>new Promise((done,fail)=>{const script=page.doc.createElement("script");script.src=name;script.onload=done;script.onerror=()=>fail(new Reason(name+" missing"));page.doc.head.append(script);});
   async function englishUnits(page) {
@@ -225,7 +225,7 @@ window.lanceDeviceCases=(()=>{
       need(document.documentElement.dataset.startup===undefined,"start screen still visible");
       need(!area.errors.length,"errors on opening: "+area.errors.slice(0,3).join("; "));
       for(const name of ["aprender","jogar","analysis","more"]){await goTo(name);need($("#appMain").textContent.trim().length>20,"empty page "+name);}
-      openSettings();need($("#settings").textContent.length>200,"empty settings");
+      openSettings();need(shown($("#settings [data-settings-target]")),"empty settings");for(const id of settingsIds()){openSettings(id);need($("#settings").innerText.length>40,"empty settings "+id);}
     },
     async "files.webview"() {
       // The same minimum as WebViewVersion.java. The features are the ones the screens cannot do without.
@@ -645,13 +645,13 @@ window.lanceDeviceCases=(()=>{
     async "data.backup"() {
       await importPGN('[Event "Copia"]\n[Result "*"]\n\n1. c4 c5 *\n',()=>{});await savedGames();
       const course={v:2,began:true,unit:"c3",cards:{building:{lv:3,due:1,n:3,err:0}}};area.local.set("lcEnglish",JSON.stringify(course));
-      openSettings();const count=area.files.length;await tap("#backupExport");
+      openSettings("settingsAccount");const count=area.files.length;await tap("#backupExport");
       const file=await until(()=>area.files.slice(count).find(item=>/^json/.test(item.format)),"backup file",15000);
       const bytes=file.format==="json.gz"?Uint8Array.from(atob(file.content),letter=>letter.charCodeAt(0)):new TextEncoder().encode(file.content);
       const total=(await savedHistory()).entries.length;
       const game=H.find(item=>item.mv.join(" ")==="c4 c5");await removeHistoryGame(game);
       need((await savedHistory()).entries.length===total-1,"game removed before restoring");area.local.delete("lcEnglish");
-      openSettings();await tap("#backupOpen").catch(()=>{});
+      openSettings("settingsAccount");await tap("#backupOpen").catch(()=>{});
       await pickFile(file.format==="json.gz"?"copia.json.gz":"copia.json",bytes,"application/gzip");
       const confirm=await until(()=>$('dialog[open] button[value="restore"]'),"restore question",20000);
       area.resume={id:"data.backup",total};
@@ -695,15 +695,15 @@ window.lanceDeviceCases=(()=>{
       notifications.clear();need(!notifications.list().length,"list cleared");
     },
     async "update.button"() {
-      openSettings();const button=[...$$("#settings button")].find(item=>/update|atualiza/i.test(item.id));
+      openSettings("settingsAccount");const button=[...$$("#settings button")].find(item=>/update|atualiza/i.test(item.id));
       need(button,"update button");need(!button.disabled&&button.getClientRects().length,"update button hidden");
     },
     async "look.screens"(progress) {await screens(progress);},
     async "look.choices"() {
-      const original=JSON.stringify(prefs);openSettings();
+      const original=JSON.stringify(prefs);openSettings("settingsAccess");
       for(const [language,word] of [["en","Settings"],["es","Configuración"],["pt-BR","Configurações"]]){await choose('[data-pref="language"]',language);await until(()=>document.documentElement.lang===language,"language "+language);}
-      for(const theme of ["light","dark"]){await choose('[data-pref="appearance"]',theme);await until(()=>document.documentElement.dataset.theme===theme,"theme "+theme);}
-      for(const size of ["extra","normal"]){await choose('[data-pref="textSize"]',size);await until(()=>document.documentElement.dataset.textSize===size,"letters "+size);}
+      openSettings("settingsLook");for(const theme of ["light","dark"]){await choose('[data-pref="appearance"]',theme);await until(()=>document.documentElement.dataset.theme===theme,"theme "+theme);}
+      openSettings("settingsAccess");for(const size of ["extra","normal"]){await choose('[data-pref="textSize"]',size);await until(()=>document.documentElement.dataset.textSize===size,"letters "+size);}
       const looks=new Set();
       const sets=PIECE_SETS.filter(item=>!item.reward);
       for(const {id} of sets){prefs.pieces=id;applyPrefs();await learn("lab");openStudio();await pause(20);looks.add(getComputedStyle($("#board .pc")).backgroundImage+$("#board .pc").innerHTML);}
@@ -714,7 +714,7 @@ window.lanceDeviceCases=(()=>{
       // The images are drawn here and go through the same field the player uses.
       const draw=(width,height,paint)=>{const c=document.createElement("canvas");c.width=width;c.height=height;paint(c.getContext("2d"));return new Promise(done=>c.toBlob(done,"image/png"));};
       const add=async(kind,blob)=>{
-        openSettings();ownLook.open(kind);const dialog=await until(()=>$("dialog.own-look"),"own look screen"),input=dialog.querySelector("input[type=file]"),files=new DataTransfer();
+        openSettings("settingsLook");ownLook.open(kind);const dialog=await until(()=>$("dialog.own-look"),"own look screen"),input=dialog.querySelector("input[type=file]"),files=new DataTransfer();
         files.items.add(new File([blob],"a.png",{type:"image/png"}));input.files=files.files;input.dispatchEvent(new Event("change"));
         const use=dialog.querySelector("[data-own=use]");await until(()=>!use.disabled,"own image accepted: "+dialog.querySelector(".own-look-status").textContent);
         use.click();await until(()=>!$("dialog.own-look"),"own look closed");
@@ -760,10 +760,12 @@ window.lanceDeviceCases=(()=>{
   async function screens(progress,label="") {
     const list=[["learn",()=>learn("home")],["lessons",()=>learn("curriculum")],["puzzles",()=>learn("puzzles")],["openings",()=>learn("openings")],["endings",()=>learn("endings")],
       ["books",()=>learn("book")],["library",()=>learn("masters")],["notebook",()=>learn("notebook")],["plan",()=>learn("training")],["board",async()=>{await learn("lab");openStudio();}],
-      ["play",()=>goTo("jogar")],["analysis",()=>goTo("analysis")],["more",()=>goTo("more")],["settings",async()=>openSettings()],["profile",async()=>openPlayerProfile()]];
+      ["play",()=>goTo("jogar")],["analysis",()=>goTo("analysis")],["more",()=>goTo("more")],["settings",async()=>openSettings()],...settingsIds().map(id=>[id,async()=>openSettings(id)]),["profile",async()=>openPlayerProfile()]];
     for(const [index,[name,open]] of list.entries()){progress(index/list.length);await open();await pause(30);layout((label+" "+name).trim());}
   }
-  function openSettings() {closeAll();if(tab!=="config")openShellDestination("config");if(shown($("#confirmLeave")))$("#confirmLeave").click();}
+  // The list of subjects, or one of them by the id of its title.
+  function openSettings(id) {closeAll();if(tab!=="config")openShellDestination("config");if(shown($("#confirmLeave")))$("#confirmLeave").click();if(id)settingsPages.open(id);else settingsPages.show("");}
+  const settingsIds=()=>["settingsLook",appShell.course()==="english"?"settingsEnglish":"settingsPlay","settingsNotify","settingsAccess","settingsAccount","settingsHelp"];
   return {
     ids:Object.keys(cases),
     cancel() {token++;},

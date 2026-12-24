@@ -24,7 +24,7 @@ function renderPlayHub(hub,mode) {
     if(id==="online"&&roomWaits())detail="Partida em andamento";
     const attribute=id==="online"||id==="lan"?"data-network":"data-m";
     return '<button type="button" class="playrow'+(selected?' selected':'')+'" '+attribute+'="'+id+
-      '" aria-pressed="'+selected+'">'+learnIcon(icon)+'<span><strong>'+(id==="bot"?escapeHTML(modeTitle(id,true)):uiText(name))+'</strong><small>'+
+      '" aria-pressed="'+selected+'"><span class="taskicon">'+learnIcon(icon)+'</span><span><strong>'+(id==="bot"?escapeHTML(modeTitle(id,true)):uiText(name))+'</strong><small>'+
       uiText(detail)+'</small></span>'+learnIcon(selected?"check":"chevron",true)+'</button>';
   });
   const tools=PLAY_HUB_TOOLS.map(([id,icon,name,detail])=>
@@ -44,6 +44,15 @@ function renderPlayHub(hub,mode) {
     setupTimes();
     $("#setupHeading").focus();
   });
+}
+
+/* The room stays as it was left. It is made again only when something it shows has changed. */
+let playHubKept=null;
+const playHubKey=()=>[uiLanguage,H,H.length,H[0]?.an,historyWrites,analysesReady,journeySample?.games,RT.me,modeTitle("bot",true),roomWaits(),arenaWaits(),JSON.stringify(prefs)];
+function playHubReady(hub) {
+  if (!playHubKept||hub.firstElementChild!==playHubKept.head||!$("#mirrorAvailability").hidden||playHubKept.changed()) return false;
+  const key=playHubKey();
+  return key.every((part,index)=>part===playHubKept.key[index]);
 }
 
 function bindDefaultPaces(panel) {
@@ -77,15 +86,20 @@ function bindDefaultPaces(panel) {
     startConfiguredGame(controls[selected]);
   };
   update();
+  const usual=selected;
+  return ()=>selected!==usual;
 }
 
+/* Every window of a new match starts the same way: the round arrow, the title and, below, what was already chosen. */
+const setupHead=(title,context="")=>'<div class="setup-head"><h2 id="setupHeading" tabindex="-1">'+title+'</h2><button type="button" class="setup-back" id="setupBack"></button></div>'+
+  (context?'<p class="setup-context">'+context+'</p>':"");
 function bindNetworkSetup(panel,mode) {
   const local=mode==="lan", waits=!local&&roomWaits();
-  panel.innerHTML='<div class="eyebrow">'+uiText(waits?"Jogar online":"Nova partida")+'</div><h2 id="setupHeading" tabindex="-1">'+
-    uiText(local?"Rede local":waits?"Partida em andamento":"Jogar online")+'</h2><p>'+
+  panel.innerHTML=setupHead(uiText(local?"Rede local":waits?"Partida em andamento":"Jogar online"))+'<p class="setup-context">'+
     uiText(waits?"O relógio da partida continua correndo.":local?"Para jogar no mesmo Wi‑Fi, um computador roda o servidor do LanceMate. Abra no navegador o endereço que ele mostrar.":"Escolha um ritmo e procure um adversário.")+
     '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":waits?"Voltar à partida":"Buscar adversário online")+'</button>'+
-    (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText("Convites e salas")+'</button>')+'</div><button id="setupBack" type="button" class="setup-back">'+uiText("‹ Voltar")+'</button>';
+    (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText("Convites e salas")+'</button>')+'</div>';
+  windowBack($("#setupBack"));
   $("#networkSetupOpen").onclick=()=>{if(local) selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});else {selectTab("online",{network:"online",searchOnline:true,networkTrigger:"networkSetupOpen"});$("#ttl").focus({preventScroll:true});}};
   if($("#networkSetupRooms")) $("#networkSetupRooms").onclick=()=>selectTab("online",{network:"online",networkTrigger:"networkSetupRooms"});
   $("#setupBack").onclick=()=>{if(!playSetupBackAvailable())return;resetSetup();$('#playSetup [data-network="'+mode+'"]').focus({preventScroll:true});};
@@ -152,7 +166,7 @@ function syncPlayConfigPresentation() {
     if(back) {
       back.hidden=inlineRoot;
       back.disabled=inlineRoot;
-      // Existing .setup-back explicitly sets display:block.
+      // The round arrow is drawn with display:grid.
       back.style.display=inlineRoot?"none":"";
     }
   }

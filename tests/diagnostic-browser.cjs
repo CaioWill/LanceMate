@@ -112,7 +112,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.deepEqual(await page.evaluate(()=>[studio.index,studio.review,diagnosticAnswers()]),[0,true,answers]);
     assert.equal(await page.evaluate(()=>JSON.stringify({bot:RT,puzzles:progressData.rating})),initialRating);
     for (const [language,title] of [["en","Initial assessment"],["es","Evaluación inicial"]]) {
-      await openSettings(page);
+      await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);
       await training(page);
       assert.equal(await card.locator("h2").textContent(),title);
@@ -199,7 +199,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       await training(target);
       await target.locator("#trainingHistory").waitFor();
     }
-    await openSettings(page);
+    await openSettings(page,"settingsAccess");
     await page.locator('[data-pref="language"]').selectOption("pt-BR");
     await analyzeMiss(page);
     await page.locator("#diagnosticFollowUp").click();

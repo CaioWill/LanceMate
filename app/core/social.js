@@ -24,8 +24,9 @@ function openSocialDialog(title) {
   modal.lang=uiLanguage;
   title=uiText(title);
   modal.setAttribute("aria-label",title);
-  modal.innerHTML='<h2>'+escapeHTML(title)+'</h2><div class="social-content"></div>'+
-    '<p class="social-status" role="status"></p><form method="dialog"><button data-social-close>'+uiText("Fechar")+'</button></form>';
+  modal.innerHTML='<header><button type="button" data-social-close></button><h2>'+escapeHTML(title)+'</h2></header><div class="social-content"></div>'+
+    '<p class="social-status" role="status"></p>';
+  windowBack(modal.querySelector("[data-social-close]")).onclick=()=>modal.close();
   document.body.append(modal);
   socialDialog=modal;
   modal.addEventListener("close",()=>{
@@ -53,6 +54,7 @@ async function socialSend(action,modal,suffix="",onError=null) {
   const controls=[...modal.querySelectorAll("button:not([data-social-close])")].filter(button=>!button.disabled);
   controls.forEach(button=>button.disabled=true);
   status.textContent=uiText("Consultando…");
+  status.removeAttribute("data-wrong");
   try {
     const data=await roomAuthorized("/functions/v1/rooms"+suffix,action,controller.signal,session,true);
     if (!modal.open||onlineRoom.session!==session) return null;
@@ -61,6 +63,8 @@ async function socialSend(action,modal,suffix="",onError=null) {
   } catch (error) {
     if (modal.open&&onlineRoom.session===session) {
       status.textContent=uiText(error.name==="AbortError"?"A consulta demorou demais.":errorKey(error));
+      status.setAttribute("data-wrong","");
+      status.scrollIntoView({block:"nearest"});
       onError?.(error);
     }
     return null;
@@ -71,6 +75,20 @@ async function socialSend(action,modal,suffix="",onError=null) {
     if (socialWork.get(modal)===task) socialWork.delete(modal);
     if (modal===socialInbox) socialSchedule();
   }
+}
+
+// What fills a window for the first time: when it does not come, the window offers to try again.
+async function socialLoad(action,modal,again,suffix="") {
+  const data=await socialSend(action,modal,suffix);
+  if (!data) socialAgain(modal,again);
+  return data;
+}
+
+function socialAgain(modal,again) {
+  const body=modal.querySelector(".social-content");
+  if (!modal.open||!onlineRoom.session||body.children.length) return;
+  const button=socialControl("Tentar de novo",()=>{button.remove();void again();});
+  button.className="social-again";body.append(button);
 }
 
 async function openSocial() {
@@ -101,7 +119,7 @@ function socialSchedule() {
 
 async function refreshSocial(modal,silent=false) {
   if (!silent) {
-    const data=await socialSend({type:"socialState"},modal);
+    const data=await socialLoad({type:"socialState"},modal,()=>refreshSocial(modal));
     if (data) renderSocial(modal,data,false);
     return;
   }
@@ -306,17 +324,16 @@ async function blockOpponent(room) {
 
 function openAccountPrivacy() {
   const modal=openSocialDialog("Privacidade da conta");
-  modal.classList.add("social-b32","account-privacy-dialog");
+  modal.classList.add("account-privacy-dialog");
+  accountEntry.dress(modal,"gone",accountEntry.words("Apagar a conta remove o perfil, os amigos, os ratings e a cópia do seu progresso.")+' <b>'+accountEntry.words("O que está neste aparelho continua aqui.")+'</b>');
   const body=modal.querySelector(".social-content");
-  body.innerHTML='<div class="account-privacy-note"><p>'+uiText("A exclusão remove sua conta, perfil, contatos, ratings e cópia sincronizada.")+'</p>'+
-    '<p><strong>'+uiText("Seu histórico e progresso locais são preservados.")+'</strong></p>'+
-    '<p>'+uiText("Resultados de partidas concluídas podem permanecer com a outra pessoa, sem o seu perfil.")+'</p></div>'+
-    '<form class="account-delete social-section">'+passwordFieldMarkup("Senha atual","password","current-password")+
-    '<label>'+uiText("Digite EXCLUIR para confirmar")+'<input name="confirmation" pattern="EXCLUIR" maxlength="7" autocomplete="off" required></label>'+
-    '<button class="account-danger" type="submit">'+uiText("Excluir minha conta")+'</button>'+
+  body.innerHTML='<form class="account-delete entry-body"><p class="entry-note">'+uiText("Resultados de partidas concluídas podem permanecer com a outra pessoa, sem o seu perfil.")+'</p>'+
+    passwordFieldMarkup("Senha atual","password","current-password")+
+    '<label class="entry-field">'+uiText("Digite EXCLUIR para confirmar")+'<input name="confirmation" pattern="EXCLUIR" maxlength="7" autocomplete="off" autocapitalize="characters" required></label>'+
+    '<button class="entry-button account-danger" type="submit">'+uiText("Excluir minha conta")+'</button>'+
     (onlineRoom.session?.googleLinked&&googleAccountAvailable()?
-      '<p class="account-google-note">'+uiText("Entra com Google e não usa senha? Escreva EXCLUIR e confirme por aqui.")+'</p>'+
-      '<button type="button" class="auth-google-button account-google-delete">'+googleButtonLabel("Excluir com Google")+'</button>':"")+'</form>';
+      '<p class="entry-note account-google-note">'+uiText("Entra com Google e não usa senha? Escreva EXCLUIR e confirme por aqui.")+'</p>'+
+      '<button type="button" class="auth-google-button entry-button account-google-delete">'+googleButtonLabel("Excluir com Google")+'</button>':"")+'</form>';
   const form=body.querySelector("form");
   const status=modal.querySelector(".social-status");
   const remove=async proof=>{

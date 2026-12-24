@@ -89,7 +89,7 @@ final class NativeOnline {
         task.sent=true;
         byte[] content=task.upload.toByteArray();
         task.upload.reset();
-        if (!validRecoveryBody(task.path,content)) {
+        if (!validAccountBody(policy,task.path,content)) {
             Arrays.fill(content,(byte)0);
             return false;
         }
@@ -197,26 +197,32 @@ final class NativeOnline {
         });
     }
 
-    static boolean validRecoveryBody(String path,byte[] body) {
-        if (!OnlinePolicy.RECOVER.equals(path)&&!OnlinePolicy.VERIFY_RECOVERY.equals(path)&&
-                !OnlinePolicy.CHANGE_PASSWORD.equals(path)) return true;
+    /** Password, code and sign-up requests carry exactly their own fields. Each kind of code needs its own permission. */
+    static boolean validAccountBody(OnlinePolicy policy,String path,byte[] body) {
+        boolean password=OnlinePolicy.CHANGE_PASSWORD.equals(path),signup=OnlinePolicy.SIGNUP.equals(path),
+                resend=OnlinePolicy.RESEND.equals(path),recover=OnlinePolicy.RECOVER.equals(path);
+        if (!password&&!signup&&!resend&&!recover&&!OnlinePolicy.VERIFY.equals(path)) return true;
         try {
             JSONObject payload=new JSONObject(new String(body,StandardCharsets.UTF_8));
-            if (OnlinePolicy.CHANGE_PASSWORD.equals(path)) {
-                Object password=payload.opt("password");
-                return payload.length()==1 && password instanceof String && ((String)password).length()>=8
-                        && ((String)password).getBytes(StandardCharsets.UTF_8).length<=72;
-            }
+            if (password) return payload.length()==1 && newPassword(payload.opt("password"));
             Object email=payload.opt("email");
             if (!(email instanceof String)||((String)email).length()>254||
                     !((String)email).matches("[^\\s@]+@[^\\s@]+")) return false;
-            if (OnlinePolicy.RECOVER.equals(path)) return payload.length()==1;
+            if (recover) return payload.length()==1;
+            if (signup) return payload.length()==2 && newPassword(payload.opt("password"));
+            if (resend) return payload.length()==2 && "signup".equals(payload.opt("type"));
             Object token=payload.opt("token");
-            return payload.length()==3 && "recovery".equals(payload.opt("type")) &&
-                    token instanceof String && ((String)token).matches("[0-9]{6,10}");
+            return payload.length()==3 && token instanceof String && ((String)token).matches("[0-9]{6,10}")
+                    && (policy.emailRecovery&&"recovery".equals(payload.opt("type"))
+                        || policy.allowSignup&&"signup".equals(payload.opt("type")));
         } catch (JSONException invalid) {
             return false;
         }
+    }
+
+    private static boolean newPassword(Object value) {
+        return value instanceof String && ((String)value).length()>=8
+                && ((String)value).getBytes(StandardCharsets.UTF_8).length<=72;
     }
 
     static byte[] read(InputStream source,int limit) throws IOException {

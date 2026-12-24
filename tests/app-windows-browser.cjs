@@ -12,7 +12,7 @@ const LIST="dialog.app-choice[open]",ASK="dialog.app-ask[open]",core=path.join(_
 const QUESTIONS=fs.readdirSync(core).filter(name=>name.endsWith(".js")).flatMap(name=>[...fs.readFileSync(path.join(core,name),"utf8").matchAll(/\{title:\s*"([^"]+\?)",\s*text:\s*"([^"]+)",\s*yes:\s*"([^"]+)"(?:,\s*no:\s*"([^"]+)")?\s*\}/g)].map(([,title,text,yes,no])=>({title,text,yes,...(no?{no}:{})})));
 /* Each screen with a <select>, and how many it has at least. */
 const SCREENS={
-  settings:[()=>openShellDestination("config"),6],play:[()=>selectTab("jogar"),0],
+  look:[()=>settingsPages.open("settingsLook"),2],settings:[()=>settingsPages.open("settingsPlay"),6],notices:[()=>settingsPages.open("settingsNotify"),3],access:[()=>settingsPages.open("settingsAccess"),3],play:[()=>selectTab("jogar"),0],
   arena:[()=>selectTab("arena"),5],puzzles:[()=>{selectTab("aprender");openLearn("puzzles");},2],lab:[()=>{selectTab("aprender");openLearn("lab");},0],
   library:[()=>{selectTab("aprender");openLearn("masters");},1],openings:[()=>{selectTab("aprender");openLearn("openings");},2],
   training:[()=>{selectTab("aprender");openLearn("training");document.querySelectorAll("#appMain details").forEach(node=>{node.open=true;});},0],history:[()=>selectTab("hist"),0]

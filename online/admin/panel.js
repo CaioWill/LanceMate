@@ -23,13 +23,9 @@ const PANEL_TEXT={
   "Antes de entrar, ligue um aplicativo autenticador à sua conta.":["Before entering, connect an authenticator app to your account.","Antes de entrar, conecta una aplicación de autenticación a tu cuenta."],
   "Gerar chave":["Create key","Crear clave"],
   "Adicione esta chave no autenticador, como código baseado em tempo. Não mostre a ninguém.":["Add this key to the authenticator as a time-based code. Do not show it to anyone.","Añade esta clave en el autenticador como código basado en tiempo. No la muestres a nadie."],
-  "Código do autenticador":["Authenticator code","Código del autenticador"],
+  "Confirme que é você":["Confirm it is you","Confirma que eres tú"],
   "Confirme a configuração no autenticador":["Confirm the setup in the authenticator","Confirma la configuración en el autenticador"],
-  "Seis números":["Six digits","Seis números"],
-  "Autenticador":["Authenticator","Autenticador"],
   "Autenticador {number}":["Authenticator {number}","Autenticador {number}"],
-  "Confirmar":["Confirm","Confirmar"],
-  "Cancelar":["Cancel","Cancelar"],
   "Autenticador confirmado":["Authenticator confirmed","Autenticador confirmado"],
   "Deixe esta tela aberta enquanto a conta é definida no servidor, em até cinco minutos.":["Keep this screen open while the account is set on the server, within five minutes.","Deja esta pantalla abierta mientras se define la cuenta en el servidor, en un máximo de cinco minutos."],
   "Abrir o painel":["Open the panel","Abrir el panel"],
@@ -64,12 +60,13 @@ const authMessages=new Map([
   ["mfa_challenge_expired","Código errado ou vencido. Tente com o código que aparece agora."]
 ]);
 
-let config,token,factors=[],unverifiedFactor=null,pendingAction=null,busy=false,preparingRecovery=false,panel=null,lifecycle=new AbortController(),screenTitle="";
+let config,token,factors=[],unverifiedFactor=null,pendingAction=null,busy=false,preparingRecovery=false,panel=null,verificationTitle="",lifecycle=new AbortController(),screenTitle="";
 function translatePanel() {
   document.documentElement.lang=locale();
   for(const node of document.querySelectorAll("[data-tr]"))node.textContent=tr(node.dataset.tr);
   if(statusMessage)byId("status").textContent=tr(statusMessage);
   if(panel)panel.redraw();else title("");
+  if(!byId("verify").hidden)drawVerification();
 }
 function title(text) {
   screenTitle=text;byId("panel-title").textContent=text||tr("Administração");
@@ -98,7 +95,7 @@ function resetSession() {
   lifecycle.abort();lifecycle=new AbortController();
   panel?.close();panel=null;token=null;factors=[];unverifiedFactor=null;pendingAction=null;preparingRecovery=false;
   for(const id of ["logout","enrollment","setup-key","verify","recovery","console"])show(id,false);
-  byId("setup-key").querySelector("code").textContent="";byId("verify").reset();
+  byId("setup-key").querySelector("code").textContent="";byId("verify").replaceChildren();
   byId("login").elements.recovery.checked=false;byId("enroll").disabled=false;
   show("login",Boolean(config));history.replaceState(null,"",location.pathname);title("");
 }
@@ -108,6 +105,8 @@ async function closeSession() {
   try{await request("/auth/v1/logout?scope=local",{session});}
   catch(error){if(error.status!==401)throw new Error("Você saiu aqui, mas o servidor não confirmou.");}
 }
+const explained=error=>error.status===429?"Muitas tentativas. Espere um pouco e tente de novo.":error.status?authMessages.get(error.code)??"Não deu certo. Confira os dados e tente de novo."
+  :error instanceof TypeError||error.name==="TimeoutError"?"Sem internet. Tente de novo quando a conexão voltar.":error.message;
 async function run(operation) {
   if(busy)return;
   busy=true;
@@ -117,8 +116,7 @@ async function run(operation) {
   try{await operation();}
   catch(error){
     if(error.name==="AbortError")return;
-    status(error.status===429?"Muitas tentativas. Espere um pouco e tente de novo.":error.status?authMessages.get(error.code)??"Não deu certo. Confira os dados e tente de novo."
-      :error instanceof TypeError||error.name==="TimeoutError"?"Sem internet. Tente de novo quando a conexão voltar.":error.message);
+    status(explained(error));
   }finally{
     for(const button of buttons)button.removeAttribute("aria-disabled");
     busy=false;if(statusMessage==="Processando…")status("");
@@ -134,12 +132,27 @@ async function elevate(factor,code) {
   if(!uuid(challenge?.id))throw new Error("Não foi possível confirmar agora.");
   acceptToken(await request(path+"/verify",{body:{challenge_id:challenge.id,code}}));
 }
+// The same code screen as in the app (admin-panel.js). It is drawn again when the language changes, keeping what was typed.
+function drawVerification() {
+  const typed=byId("verify").querySelector("input")?.value??"",available=unverifiedFactor?[unverifiedFactor]:factors;
+  const form=adminCodeForm({t:adminWords(locale),factors:available.map((factor,index)=>({id:factor.id,label:factor.friendly_name||tr("Autenticador {number}",{number:index+1})})),
+    title:tr(verificationTitle),text:adminWords(locale)("Digite os 6 números que aparecem agora no seu aplicativo autenticador."),
+    async verify(factor,code) {if(!available.some(entry=>entry.id===factor)||!pendingAction)throw new Error("Digite os seis números do autenticador.");await elevate(factor,code);},
+    explain:error=>tr(explained(error)),alive:()=>form.isConnected,cancel:()=>run(closeSession),
+    done:()=>run(async()=>{
+      if(unverifiedFactor)factors=[unverifiedFactor];
+      unverifiedFactor=null;byId("setup-key").querySelector("code").textContent="";
+      show("setup-key",false);show("enrollment",false);show("verify",false);byId("verify").replaceChildren();
+      const action=pendingAction;pendingAction=null;await action();
+    })});
+  byId("verify").replaceChildren(form);
+  if(typed.length<6){const field=form.querySelector("input");field.value=typed;field.dispatchEvent(new Event("input"));}
+  return form;
+}
 function startVerification(heading,action) {
-  pendingAction=action;
-  const select=byId("verify").elements.factor,available=unverifiedFactor?[unverifiedFactor]:factors;
-  select.replaceChildren(...available.map((factor,index)=>new Option(factor.friendly_name||tr("Autenticador {number}",{number:index+1}),factor.id)));
-  byId("verify-title").dataset.tr=heading;byId("verify-title").textContent=tr(heading);
-  show("factor-label",available.length>1);show("verify",true);byId("verify").elements.code.focus();
+  pendingAction=action;verificationTitle=heading;
+  byId("verify").replaceChildren();
+  const form=drawVerification();show("verify",true);form.start();
 }
 function finishSignIn() {
   if(preparingRecovery){show("recovery",true);byId("recovery-complete").focus();}
@@ -157,7 +170,7 @@ function openPanel() {
       const next=place.area?"#/"+place.area+(place.step?"/"+place.step:""):"";
       if(location.hash!==next)history.pushState(null,"",location.pathname+next);
     },
-    leave:null,tests:null,capacityWrites:true,
+    placeBack:button=>byId("panel-title").before(button),leave:null,tests:null,capacityWrites:true,
     lost(message) {void closeSession().catch(()=>{}).then(()=>{statusMessage="";byId("status").textContent=message;});}
   });
 }
@@ -178,7 +191,7 @@ byId("login").addEventListener("submit",event=>{
       factors=(user.factors??[]).filter(factor=>factor.status==="verified"&&factor.factor_type==="totp"&&uuid(factor.id));
     }catch(error){await closeSession().catch(()=>{});throw error;}
     show("login",false);show("logout",true);
-    if(factors.length)startVerification("Código do autenticador",finishSignIn);
+    if(factors.length)startVerification("Confirme que é você",finishSignIn);
     else{show("enrollment",true);byId("enroll").focus();}
   });
 });
@@ -189,25 +202,6 @@ byId("enroll").addEventListener("click",()=>run(async()=>{
   byId("setup-key").querySelector("code").textContent=factor.totp.secret;byId("enroll").disabled=true;show("setup-key",true);
   startVerification("Confirme a configuração no autenticador",finishSignIn);
 }));
-// Pasted text may bring spaces; the sixth digit already confirms.
-byId("verify").elements.code.addEventListener("input",event=>{
-  const digits=event.target.value.replace(/\D/g,"").slice(0,6);if(event.target.value!==digits)event.target.value=digits;
-  if(digits.length===6)byId("verify").requestSubmit();
-});
-byId("verify").addEventListener("submit",event=>{
-  event.preventDefault();
-  void run(async()=>{
-    const form=byId("verify"),factor=form.elements.factor.value,code=form.elements.code.value;
-    form.elements.code.value="";
-    if(!(unverifiedFactor?[unverifiedFactor]:factors).some(entry=>entry.id===factor)||!/^\d{6}$/.test(code)||!pendingAction)throw new Error("Digite os seis números do autenticador.");
-    await elevate(factor,code);
-    if(unverifiedFactor)factors=[unverifiedFactor];
-    unverifiedFactor=null;byId("setup-key").querySelector("code").textContent="";
-    show("setup-key",false);show("enrollment",false);show("verify",false);
-    const action=pendingAction;pendingAction=null;await action();
-  });
-});
-byId("cancel").addEventListener("click",()=>run(closeSession));
 byId("recovery-complete").addEventListener("click",()=>{preparingRecovery=false;openPanel();});
 byId("logout").addEventListener("click",()=>run(async()=>{await closeSession();status("Você saiu.");byId("login").elements.email.focus();}));
 addEventListener("pagehide",resetSession);

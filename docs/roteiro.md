@@ -14,7 +14,7 @@ Sem datas: o projeto é feito no tempo livre. A lista muda conforme as [issues](
 
 ## Em andamento
 
-- Contas e partidas online, em teste fechado.
+- Contas e partidas pela internet, abertas há pouco.
 
 ## Queremos fazer
 

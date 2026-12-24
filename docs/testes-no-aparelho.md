@@ -13,7 +13,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Função | Códigos | Como | Teste ou motivo |
 |---|---|---|---|
 | Componente do Android que mostra as telas (mínimo 111) | `WebViewVersion.java` | automático e aviso ao abrir | `files.webview` |
-| Abrir o app, páginas do menu | `aprender` `jogar` `analysis` `more` `context-navigation.js` `layout.js` | automático | `files.open` `look.screens` `look.all` |
+| Abrir o app, páginas do menu | `aprender` `jogar` `analysis` `more` `admin` `main-screens.js` `context-navigation.js` `layout.js` | automático | `files.open` `look.screens` `look.all` |
 | Conteúdo guardado no aparelho | `test-area.js` `device-tests.js` `device-test-cases.js` | automático | `files.data` `files.pictures` |
 | Abrir sem internet | `offline` | automático | `files.offline` (no Android os arquivos já vêm dentro do app) |
 | Página inicial de estudo | `home` `learning-home.js` `progress.js` | automático | `look.screens` |
@@ -28,7 +28,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Coleções para baixar | `collections` `collections.js` | automático | `learn.sections` abre a página; instalar uma coleção: `collections-browser`, no computador |
 | Enciclopédia | `encyclopedia` | automático | `learn.sections` |
 | Laboratório e montar posição | `lab` `board-editor.js` | automático | `board.squares` `board.special` `board.editor` |
-| Treino personalizado e tutor | `training` `tutor.js` `tutor-path.js` `tutor-cause.js` `tutor-voice.js` `tutor-board.js` `tutor-student.js` `auto-analysis.js` | automático | `tutor.advice` `tutor.explain` `tutor.coach` |
+| Treino personalizado e tutor | `training` `tutor.js` `tutor-path.js` `tutor-memory.js` `tutor-cause.js` `tutor-voice.js` `tutor-board.js` `tutor-student.js` `auto-analysis.js` | automático | `tutor.advice` `tutor.explain` `tutor.coach` |
 | Avaliação de nível | `diagnostic.js` | fora do app | São muitas partidas curtas com o motor. No computador: `diagnostic-browser` |
 | Estudos por posição, autoria | `position-studies.js` | fora do app | Conferido no computador: `position-studies-browser` |
 | Estudo em grupo | `shared-study.js` | fora do app | Precisa de duas pessoas conectadas. No computador: `study-browser` |
@@ -50,6 +50,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Partida rápida | `quick-play.js` | à mão | Arrastar o botão redondo. No computador: `quick-play-browser` |
 | Lance antecipado | `premove.js` | fora do app | Depende de tempo muito curto. No computador: `premove-browser` |
 | Tocar e arrastar peças | `focus-view.js` `touch-press.js` `board-flat.js` `move-refusal.js` | automático | `touch.menu` `touch.glide`; arrastar com o dedo e com a caneta: à mão |
+| Linha em volta do botão | `focus-keys.js` | à mão | Só aparece com teclado físico: ligar um, apertar Tab e tocar na tela. No computador: `focus-line-browser` |
 | Sala online, sua vez | `online` `rooms.js` `room-realtime.js` `android-online.js` | fora do app | Precisa de duas pessoas e do servidor. No computador: `rooms-browser` |
 | Aviso ou suspensão da equipe | `online` `my-measures.js` | fora do app | Vem do servidor, depois de uma decisão da equipe. No computador, com banco local: `player-measures-browser` |
 | Rede local | `lan.js` | fora do app | Precisa de outro aparelho na mesma rede. No computador: `lan-browser` |
@@ -110,6 +111,8 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Aviso flutuante | `app-notice.js` | à mão | Configurações, Avisos, *Mandar aviso*: ele aparece no alto sem empurrar a tela, a linha diminui e ele sai em seis segundos; arrastar para o lado fecha. No computador: `notifications-browser` |
 | Janelas da atualização | `app-updates.js` `whats-new.js` | à mão | Configurações, *Verificar atualizações*: a janela que aparece é a do app, e não a cinza do Android. No computador: `update-notice-browser` desenha as dez janelas |
 | Ajuda, dos dois cursos | `help` `help.js` | à mão | Abrir pelo Mais, procurar uma palavra e tocar no botão da resposta. No computador: `help-browser` abre as perguntas e os botões, nos três idiomas |
+| Criar conta e Entrar | `account-entry.js` `new-account.js` `code-squares.js` | à mão | Criar uma conta com um e-mail seu e outra com Google: responder a idade, colar o código, escolher o apelido. Tocar em “Ainda não” e ver que o app continua. No computador: `account-entry-browser` faz o caminho inteiro com um servidor de mentira |
+| Lista das Configurações | `settings-pages.js` | à mão | Abrir cada assunto, voltar pela setinha e pelo Voltar do Android: a lista volta na mesma altura. No tablet deitado, a lista fica ao lado. No computador: `settings-pages-browser` abre todos, em sete telas |
 | Botão de atualização | `config` `settingsHelp` | automático | `update.button` |
 | Instalar uma atualização | `AndroidUpdates.java` `UpdateCheckJob.java` `UpdateChannelPolicy.java` `UpdateFileProvider.java` `UpdateManifest.java` `UpdateTiming.java` `UpdateTransfer.java` | fora do app | Troca o próprio app que está testando. No computador: `tools/test-update.sh` |
 | Idioma, tema, letra, peças, tabuleiro | `settingsLook` `settingsAccess` `i18n.js` `seasonal.js` | automático | `look.choices` `look.all` |

@@ -40,7 +40,7 @@ async function admin(browser,{width=390,height=844,role="owner",init,routes,offl
   await page.locator("#mobileAdmin .adm-row").first().waitFor();
   return {context,page,errors,outside};
 }
-const openTests=async page=>{if(await page.locator("[data-test-mode=quick]").count())await page.locator("#mobileAdmin .adm-back").click();await page.locator("[data-area=tests]").click();await page.locator("[data-test-mode=quick]").waitFor();};
+const openTests=async page=>{if(await page.locator("[data-test-mode=quick]").count())await page.locator("#adminBack").click();await page.locator("[data-area=tests]").click();await page.locator("[data-test-mode=quick]").waitFor();};
 const state=page=>page.evaluate(()=>deviceTests.store()[0]);
 async function run(page,mode,{ids,timeout=240000}={}) {
   const earlier=await page.evaluate(()=>deviceTests.store()[0]?.at||0);

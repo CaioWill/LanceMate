@@ -57,7 +57,7 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
  const FALAS=[];
  async function turno(texto,conf){const t0=performance.now(),junta=[];let pr=0;if(texto)FALAS.push({texto,conf});aviso.pensa&&aviso.pensa(texto);
   const eu=sessao,r=await c.ouve(texto,{conf,aoFalar:x=>{if(eu!==sessao)return;if(!pr)pr=performance.now()-t0;junta.push(x);ultima=junta.join(" ");aviso.diz&&aviso.diz(ultima);fala(x);}});
-  if(eu!==sessao||!r)return null;if(!junta.length){aviso.diz&&aviso.diz(r.texto);fala(r.texto,r.vel||1);}ultima=r.texto;nota("troca",JSON.stringify({texto,tipo:r.tipo,resposta:r.texto,ms:Math.round(pr||performance.now()-t0)}));
+  if(eu!==sessao||!r)return null;aviso.livre&&aviso.livre();if(!junta.length){aviso.diz&&aviso.diz(r.texto);fala(r.texto,r.vel||1);}ultima=r.texto;nota("troca",JSON.stringify({texto,tipo:r.tipo,resposta:r.texto,ms:Math.round(pr||performance.now()-t0)}));
   await calou();return r;}
  function acaba(r){
   if(!viva)return;viva=false;sessao++;cala();para&&para();fechaMic();const s=c.resumo();nota("reprovas",JSON.stringify({geradas:c.estado.geradas,prontas:c.estado.prontas,remendos:c.estado.remendos||0,l:c.estado.reprovas}));
@@ -78,11 +78,11 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
    const temMic=await abreMic(eu);if(eu!==sessao){fechaMic();return;}
    await f.p;if(eu!==sessao){return;}c=f.c;feita=null;
    const falta=1800-(performance.now()-t0);if(falta>0)await espera(falta);if(eu!==sessao)return;
-   nota("atendeu",Math.round(performance.now()-t0));viva=true;inicio=Date.now();const o=c.atende();aviso.atendeu&&aviso.atendeu({semMicrofone:!temMic});ultima=o.texto;aviso.diz&&aviso.diz(ultima);mede();await fala(ultima);await calou();
+   nota("atendeu",Math.round(performance.now()-t0));viva=true;inicio=Date.now();const o=c.atende();aviso.atendeu&&aviso.atendeu({semMicrofone:!temMic});ultima=o.texto;aviso.diz&&aviso.diz(ultima);aviso.livre&&aviso.livre();mede();await fala(ultima);await calou();
    while(viva&&eu===sessao){
     const botao=new Promise(ok=>{manda=ok;});aviso.vez&&aviso.vez({ultima,semMicrofone:!mic});
     const r=await(mic?Promise.race([escuta(),botao]):botao);if(!viva||eu!==sessao)return;manda=null;
-    if(r&&r.acao){para&&para();if(r.acao==="ouve"){await fala(r.texto,.88);await calou();continue;}if(r.acao==="devagar")c.estado.lento=true;aviso.diz&&aviso.diz(ultima,true);await fala(ultima,r.acao==="devagar"?.78:.94);await calou();continue;}
+    if(r&&r.acao){para&&para();if(r.acao==="ouve"){await fala(r.texto,.88);await calou();continue;}if(r.acao==="devagar")c.estado.lento=true;aviso.diz&&aviso.diz(ultima,true);aviso.livre&&aviso.livre();await fala(ultima,r.acao==="devagar"?.78:.94);await calou();continue;}
     if(!r)continue;const x=await turno(r.texto,r.conf??1);if(x&&x.fim)return acaba(x);if(!x)return;}
   }catch(e){if(eu!==sessao)return;nota("ERRO",e.stack||e);viva=false;sessao++;cala();fechaMic();feita=null;aviso.erro&&aviso.erro(String(e&&e.message||e));}}
  /* o programa que pensa parou sozinho */

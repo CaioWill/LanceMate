@@ -1,4 +1,4 @@
-const {chooseQuickCorner,goToAppTab,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,goToAppTab,openSettings,openSettingsSection,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
 const url = process.env.LANCE_TEST_URL || 'http://127.0.0.1:3762/Lance_Certo.html';
@@ -81,7 +81,7 @@ async function openingTranslations(p) {
     }));
   })),[]);
 
-  await openSettings(p);
+  await openSettings(p,"settingsAccess");
   await p.locator('[data-pref=language]').selectOption('en');
   await goToAppTab(p,"aprender");
   await openLearnSection(p,"openings");
@@ -139,7 +139,7 @@ async function openingTranslations(p) {
     instructions:/The result does not affect your exam grade/,
     feedback:/Next review in \d+ days?/
   });
-  await openSettings(p);
+  await openSettings(p,"settingsAccess");
   await p.locator('[data-pref=language]').selectOption('es');
   await exam(p,'Apertura española',true,{
     instructions:/El resultado no afecta la nota de la prueba/,
@@ -412,13 +412,14 @@ async function openingTranslations(p) {
       assert.equal(await p.locator('.clock:visible').count(),1);
       await require('./navigation-helpers.cjs').giveUpGame(p);
       await visible(p,'#playSetup');
-      await openSettings(p);
+      await openSettings(p,"settingsAccess");
       await p.locator('[data-pref=textSize]').selectOption('extra');
+      await openSettingsSection(p,'settingsPlay');
       await p.locator('[data-pref=performance]').selectOption('light');
       await p.reload();
       await ready(p);
       assert.equal(await p.locator('html').getAttribute('data-text-size'),'extra');
-      await openSettings(p);
+      await openSettings(p,"settingsPlay");
       assert.equal(await p.locator('[data-pref=performance]').inputValue(),'light');
       if (viewport.width===360) {
         const analyze=()=>p.evaluate(async()=>{
@@ -434,6 +435,7 @@ async function openingTranslations(p) {
         assert.equal(maximum.source,'Stockfish 19 Lite');
         assert.equal(maximum.hash,32);
       }
+      await openSettingsSection(p,'settingsAccess');
       await p.locator('[data-pref=language]').selectOption('es');
       await goToAppTab(p,"aprender");
       await openLearnSection(p,"lab");

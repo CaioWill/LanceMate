@@ -61,7 +61,7 @@ function guideInProgress() {
   const books=CONTENT_INDEX.books.flatMap((book,index)=>book.chapters.map(chapter=>({kind:"book",id:book.id+"/"+chapter.id,section:"book",book:book.id,name:uiText("Livro {number}",{number:index+1})+" · "+lessonText(chapter.title)})));
   const all=[...books,...STUDIES.map(({id,title})=>({kind:"ending",id,section:"endings",name:uiText("Finais")+" · "+uiText(title)})),
     ...CONTENT_INDEX.openings.map(({id,title})=>({kind:"opening",id,section:"openings",name:uiText("Aberturas e defesas")+" · "+lessonText(title)}))];
-  const [found]=all.map(study=>({...study,saved:guideProgress(study.kind,study.id)}))
+  const [found]=playerStudy.reading(()=>all.map(study=>({...study,saved:guideProgress(study.kind,study.id)})))
     .filter(({saved})=>saved.at>0).sort((a,b)=>(b.saved.updatedAt??0)-(a.saved.updatedAt??0));
   return found?{name:found.name,open:()=>contextualDirectActivity(()=>{if (found.book) openBook(found.book);else openLearn(found.section);return openGuide(found.kind,found.id);})}:null;
 }

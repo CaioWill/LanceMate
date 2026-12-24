@@ -17,7 +17,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const another="10000000-0000-4000-8000-000000000002";
     const linkToken="local.first.signature";
     const loggedOut=[];
-    let enabled=true, signupsDisabled=true, linkChallenge, loginChallenge, linkCallback, wrongIdentity=true, linked=false, pkceCount=0;
+    let enabled=true, signupsDisabled=true,refusal=null,silent=false, linkChallenge, loginChallenge, linkCallback, wrongIdentity=true, linked=false, pkceCount=0;
     let proving=false, strangerProof=false;
     const proofToken="local.proof.signature", deletions=[];
     const provider="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({
@@ -49,7 +49,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       const file=url.pathname==="/"?"/index.html":url.pathname;
       if (!/^\/(index\.html|(?:core|raw)\/[\w.-]+)$/.test(file)) return route.fulfill({status:404});
       const type=file.endsWith(".js")?"application/javascript":file.endsWith(".html")?"text/html":
-        file.endsWith(".svg")?"image/svg+xml":"application/octet-stream";
+        file.endsWith(".svg")?"image/svg+xml":file.endsWith(".css")?"text/css":"application/octet-stream";
       const body=await fs.readFile(path.join(__dirname,"../app",file));
       return route.fulfill({body,contentType:type});
     });
@@ -57,12 +57,16 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       const request=route.request(),url=new URL(request.url());
       const send=(json,status=200)=>route.fulfill({json,headers:cors,status});
       if (request.method()==="OPTIONS") return route.fulfill({headers:cors,status:204});
+      if (url.pathname==="/rest/v1/rpc/lance_admin_entry") return send([]);
       if (url.pathname==="/auth/v1/authorize") {
         const callback=verifyChallenge(url.searchParams,challenge=>{loginChallenge=challenge;});
-        callback.searchParams.set("code",authCode);
+        if (refusal) {
+          callback.searchParams.set("error",refusal[0]);callback.searchParams.set("error_code","");callback.searchParams.set("error_description",refusal[1]);
+        } else callback.searchParams.set("code",authCode);
         return returnToApp(route,callback);
       }
       assert.equal(request.headers().apikey,authKey);
+      if (url.pathname==="/auth/v1/settings"&&silent) return;
       if (url.pathname==="/auth/v1/settings") return send({disable_signup:signupsDisabled,external:{google:true}});
       if (url.pathname==="/auth/v1/user/identities/authorize") {
         assert.equal(request.method(),"GET");
@@ -113,7 +117,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const page=await ctx.newPage();
     async function openAccount() {
       await openWorkspace(page,app);
-      await openSettings(page);
+      await openSettings(page,"settingsAccount");
       await page.locator("#settingsOpenAccount").click();
       await page.locator("#roomLogin").waitFor();
     }
@@ -154,14 +158,37 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.locator("#roomLogout:visible").click();
     await page.locator("#roomLogin").waitFor();
     await openAccount();
-    await page.locator("#roomGoogle").click();
-    await page.getByText("Não foi possível concluir a autenticação com Google.",{exact:true}).waitFor();
+    // Why the server did not let someone in: each reason has its own sentence, nothing of the server's text, and no session.
+    for (const [error,said,sentence] of [["access_denied","lance_signup_closed","Contas novas estão fechadas agora"],
+      ["server_error","lance_signup_busy","Muita gente criando conta agora"],
+      ["server_error","database error on committing or rolling back transaction: ERROR: lance_account_exists (SQLSTATE 42501)","Este e-mail já tem conta. Entre com e-mail e senha e depois vincule o Google em Conta."],
+      ["access_denied","The user denied the request","Autenticação Google cancelada."],["server_error","<b>outro</b>","Não foi possível concluir a autenticação com Google."]]) {
+      refusal=[error,said];
+      await page.locator("#roomGoogle").click();
+      // Closed or too many: nothing to correct, so it is a screen of its own, with a way back to "Entrar".
+      const screen=/closed|busy/.test(said);
+      if (screen) await page.locator('.entry-page[data-step="trouble"]').getByRole("heading",{name:sentence,exact:true}).waitFor();
+      else await page.locator("#roomStatus").getByText(sentence,{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>[onlineRoom.session,googleAttempt].some(Boolean)),false);
+      if (screen) {await page.locator("#roomBack").click();await page.locator("#roomGoogle").waitFor();}
+    }
+    refusal=null;
+    // A server that never answers does not leave the person waiting: twelve seconds, a sentence, and the button works again.
+    await page.evaluate(()=>{window.realTimeout=setTimeout;window.setTimeout=(run,wait,...more)=>realTimeout(run,wait===12000?300:wait,...more);});
+    silent=true;
+    for (let k=0;k<2;k++) {
+      await page.locator("#roomStatus").evaluate(node=>{node.textContent="";});
+      await page.locator("#roomGoogle").click();
+      await page.locator("#roomStatus").getByText("Não deu para falar com o servidor. Confira a internet e tente de novo.",{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>[onlineRoom.session,googleAttempt].some(Boolean)),false);
+    }
+    silent=false;
+    await page.evaluate(()=>{window.setTimeout=realTimeout;});
     assert.equal(pkceCount,3);
     enabled=false;
     await openAccount();
     assert.equal(await page.locator("#roomGoogle,#roomGoogleLink,#roomSignup").count(),0);
     enabled=true;
-    signupsDisabled=true;
     linked=false;
     await openWorkspace(page,app);
     await page.locator('[data-t="jogar"]').click();
@@ -201,7 +228,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       };
     });
     await openWorkspace(android,app);
-    await openSettings(android);
+    await openSettings(android,"settingsAccount");
     await android.locator("#settingsOpenAccount").click();
     await android.locator("#roomGoogle").click();
     await android.waitForFunction(()=>window.nativeGoogleLaunch);
@@ -219,13 +246,16 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const firstAccess=await ctx.newPage();
     await firstAccess.addInitScript(()=>localStorage.removeItem("lcFirstAccess"));
     await firstAccess.goto(app);
-    await firstAccess.locator("#welcomeGoogle").click();
+    // The other page of this browser left a session: here nobody has come in yet.
+    await firstAccess.evaluate(()=>historyReady);await firstAccess.waitForFunction(()=>onlineRoom.config);await firstAccess.evaluate(()=>{onlineRoom.session=null;});
+    await firstAccess.locator("#welcomeEmail").click();
+    await firstAccess.locator("#roomGoogle").click();
     await firstAccess.locator("#welcomeRecover").waitFor();
     assert.deepEqual(await firstAccess.evaluate(()=>[tab,onlineRoom.session.userId]),["aprender",owner]);
     // Someone who never uses a password deletes the account by signing in with Google again.
     const leaving=await ctx.newPage();
     await openWorkspace(leaving,app);
-    await openSettings(leaving);
+    await openSettings(leaving,"settingsAccount");
     await leaving.locator("#settingsOpenAccount").click();
     if (!await leaving.evaluate(()=>onlineRoom.session?.userId)) await leaving.locator("#roomGoogle").click();
     await leaving.waitForFunction(()=>onlineRoom.session?.googleLinked);

@@ -26,7 +26,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",address="https:/
       const seen=await sheet.evaluate(dialog=>{
         const box=dialog.querySelector(".share-qr").getBoundingClientRect(),paths=[...dialog.querySelectorAll(".share-qr path")].map(path=>getComputedStyle(path).fill);
         return {box:[box.width,box.height],paths,wide:dialog.scrollWidth-dialog.clientWidth,inside:dialog.getBoundingClientRect().right<=innerWidth&&dialog.getBoundingClientRect().left>=0,
-          low:[...dialog.querySelectorAll("button")].map(item=>Math.round(item.getBoundingClientRect().height)),raw:/undefined|\{\w+\}/.test(dialog.textContent),
+          low:[...dialog.querySelectorAll("button:not(.window-back)")].map(item=>Math.round(item.getBoundingClientRect().height)),raw:/undefined|\{\w+\}/.test(dialog.textContent),
           names:[...dialog.querySelectorAll("button")].map(item=>item.textContent)};
       });
       assert.ok(seen.box[0]>=200&&Math.abs(seen.box[0]-seen.box[1])<1,where+" code "+seen.box);
@@ -38,6 +38,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",address="https:/
         return parts.flatMap(([one,a],index)=>parts.slice(index+1).filter(([,b])=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1).map(([two])=>one+" over "+two));
       }),[],where);
       assert.ok(seen.low.every(value=>value>=48),where+" "+seen.low);
+      assert.equal(await sheet.locator("#shareBack").evaluate(back=>back.getBoundingClientRect().height),44,where+" arrow");
       if (process.env.LANCE_SHOTS) await page.screenshot({path:process.env.LANCE_SHOTS+"/compartilhar-"+[width,language,theme].join("-")+".png"});
       await sheet.locator("#shareCopy").click();
       await page.waitForFunction(()=>document.querySelector("#shareStatus").textContent);

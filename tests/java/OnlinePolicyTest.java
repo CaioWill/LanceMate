@@ -38,7 +38,7 @@ final class OnlinePolicyTest {
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?extra=1",jwt));
             require(OnlinePolicy.method(path).equals("POST"));
         }
-        for (String path : new String[]{"staff","set_member","pending","names","find","report_queue"})
+        for (String path : new String[]{"staff","set_member","signups","signups_set","pending","names","find","report_queue"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
         for (String path : new String[]{"content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting","measures","measure","lift","measure_replies","reply_seen","faults","faults_waiting","test_runs","decide_faults"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
@@ -74,13 +74,23 @@ final class OnlinePolicyTest {
         require(!config.permits(OnlinePolicy.RECOVER,""));
         require(!config.permits(OnlinePolicy.CHANGE_PASSWORD,jwt));
         require(recovery.permits(OnlinePolicy.RECOVER,""));
-        require(recovery.permits(OnlinePolicy.VERIFY_RECOVERY,""));
-        require(!recovery.permits(OnlinePolicy.VERIFY_RECOVERY,jwt));
+        require(recovery.permits(OnlinePolicy.VERIFY,""));
+        require(!recovery.permits(OnlinePolicy.VERIFY,jwt));
         require(!recovery.permits(OnlinePolicy.RECOVER+"?redirect_to=https://other.example",""));
         require(recovery.permits(OnlinePolicy.CHANGE_PASSWORD,jwt));
         require(!recovery.permits(OnlinePolicy.CHANGE_PASSWORD,""));
         require(OnlinePolicy.method(OnlinePolicy.CHANGE_PASSWORD).equals("PUT"));
-        require(OnlinePolicy.method(OnlinePolicy.VERIFY_RECOVERY).equals("POST"));
+        require(OnlinePolicy.method(OnlinePolicy.VERIFY).equals("POST"));
+        // Sign-up by email: the request, the code and the new password, only where it is on, and never with more than that.
+        OnlinePolicy signup=new OnlinePolicy(config.origin,key,true,false,false,false);
+        for (String path : new String[]{OnlinePolicy.SIGNUP,OnlinePolicy.RESEND,OnlinePolicy.VERIFY}) {
+            require(signup.permits(path,"") && !signup.permits(path,jwt) && !signup.permits(path+"?redirect_to=https://other.example",""));
+            require(!config.permits(path,"") && OnlinePolicy.method(path).equals("POST") && !OnlinePolicy.readOnly(path));
+        }
+        require(signup.permits(OnlinePolicy.CHANGE_PASSWORD,jwt) && !signup.permits(OnlinePolicy.CHANGE_PASSWORD,""));
+        require(!signup.permits(OnlinePolicy.RECOVER,"") && !recovery.permits(OnlinePolicy.SIGNUP,"") && !recovery.permits(OnlinePolicy.RESEND,""));
+        for (String path : new String[]{"/auth/v1/otp","/auth/v1/magiclink","/auth/v1/invite","/auth/v1/admin/users"})
+            require(!signup.permits(path,"") && !signup.permits(path,jwt));
         for (String area : new String[]{"capacity","capacity_read"}) {
             require(config.permits("/rest/v1/rpc/lance_admin_"+area,jwt));
             require(!config.permits("/rest/v1/rpc/lance_admin_"+area,""));
@@ -109,7 +119,7 @@ final class OnlinePolicyTest {
                 +"&code_challenge=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
         String link="/auth/v1/user/identities/authorize"+query+"&skip_http_redirect=true";
         require(!disabled.permits(GoogleOAuthPolicy.EXCHANGE,""));
-        require(!openSignup.permits(GoogleOAuthPolicy.SETTINGS,""));
+        require(openSignup.permits(GoogleOAuthPolicy.SETTINGS,"") && openSignup.permits(GoogleOAuthPolicy.EXCHANGE,""));
         require(enabled.permits(GoogleOAuthPolicy.EXCHANGE,""));
         require(!enabled.permits(GoogleOAuthPolicy.EXCHANGE,jwt));
         require(enabled.permits(GoogleOAuthPolicy.SETTINGS,""));
@@ -131,6 +141,17 @@ final class OnlinePolicyTest {
         require(GoogleOAuthPolicy.returnedCode(callback+"&code="+code,flow)==null);
         require(GoogleOAuthPolicy.returnedCode(callback+"#access_token=ignored",flow)==null);
         require(GoogleOAuthPolicy.returnedCode(callback.replace("/google","/other"),flow)==null);
+        // As the server sends them back: in the query and again in the fragment.
+        String refused=GoogleOAuthPolicy.CALLBACK+"?error=access_denied&error_code=&error_description=lance_signup_closed&flow="+flow+"#error=access_denied&error_description=lance_signup_closed&sb=";
+        require("closed".equals(GoogleOAuthPolicy.refusal(refused,flow)) && GoogleOAuthPolicy.returnedCode(refused,flow)==null);
+        require("busy".equals(GoogleOAuthPolicy.refusal(refused.replace("signup_closed","signup_busy"),flow)));
+        require("closed".equals(GoogleOAuthPolicy.refusal(refused.replace("signup_closed","signup_refused"),flow)));
+        require("exists".equals(GoogleOAuthPolicy.refusal(refused.replace("lance_signup_closed","database+error+on+committing%3A+ERROR%3A+lance_account_exists+(SQLSTATE+42501)"),flow)));
+        require("cancelled".equals(GoogleOAuthPolicy.refusal(refused.replace("lance_signup_closed","no"),flow)));
+        require("failed".equals(GoogleOAuthPolicy.refusal(refused.replace("lance_signup_closed","no").replace("access_denied","server_error"),flow)));
+        for (String wrong : new String[]{null,"",refused.replace(flow,flow.replace('1','a')),refused.replace("/google","/other"),
+                refused.replace("lancemate:","other:"),callback,refused.replace("&flow","&code=x&flow")})
+            require(GoogleOAuthPolicy.refusal(wrong,flow)==null);
     }
     private static void require(boolean value) { if (!value) throw new AssertionError("Política online incorreta."); }
 }

@@ -258,7 +258,7 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     assert.equal(native.instead,"Horário de estudo");
     assert.deepEqual(native.reviewed,{listed:true,banner:null});
     assert.deepEqual(native.waiting,{posted:[["round","tournament","Rodada encerrada"]],banner:0});
-    assert.deepEqual(native.dismissed,["invite","contact","turn","matched"]);
+    assert.deepEqual(native.dismissed,["invite","contact","turn","matched","team"]);
     assert.deepEqual(native.screen,{tab:"aprender",section:"training"});
 
     // Settings say what is in the way, with the screen that solves it, and send a real test.

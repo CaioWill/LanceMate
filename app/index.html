@@ -5117,18 +5117,20 @@ function profileHTML() {
     (pending?'<button data-page-action="scan">'+uiText("Analisar partidas pendentes")+'</button>':'')+'<p role="status" id="scan"></p></section>';
 }
 // Games saved before the adaptive bot was named keep their record; only the shown name changes.
+const CODE_NAME=/\b[0-9a-f]{12,}\b/i;
 function botOpponent(game) {
-  if (!game.opponent||game.opponent==="Bot adaptativo") return "Maia";
+  // Some old test games carry a code in place of the name; nobody can read it.
+  if (!game.opponent||game.opponent==="Bot adaptativo"||CODE_NAME.test(game.opponent)) return "Maia";
   return game.opponent==="Bot de repertório"?uiText(game.opponent):game.opponent;
 }
 function historyTitle(game) {
-  if (game.variant==="pgn") return Array.isArray(game.players)?game.players.join(" × "):uiText("Partida importada");
+  if (game.variant==="pgn") return Array.isArray(game.players)&&!game.players.some(name=>CODE_NAME.test(name))?game.players.join(" × "):uiText("Partida importada");
   if (game.variant==="lan") return uiText("Rede local");
   if (game.variant==="diagnostic") return uiText("Partida diagnóstica");
   if (game.variant==="arena") return uiText("Arena")+" · Maia"+(Number.isFinite(game.bot)?" "+game.bot:"");
   if (game.variant==="prova") return [uiText("Prova"),game.opening,game.openingPassed&&uiText("Aprovada")].filter(Boolean).join(" · ");
-  if (game.coached) return uiText("Partida com tutor")+" · "+(game.opponent||"Maia");
-  if (game.variant==="fixed") return (game.opponent||uiText("Bot fixo"))+" · "+Number(game.bot);
+  if (game.coached) return uiText("Partida com tutor")+" · "+botOpponent(game);
+  if (game.variant==="fixed") return (game.opponent&&!CODE_NAME.test(game.opponent)?game.opponent:uiText("Bot fixo"))+" · "+Number(game.bot);
   if (game.m==="bot") return botOpponent(game);
   return uiText("Dois jogadores");
 }

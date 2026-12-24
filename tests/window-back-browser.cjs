@@ -4,7 +4,7 @@
 const assert=require("node:assert/strict"),{chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {openWorkspace}=require("./navigation-helpers.cjs"),{adminServer,signedApp}=require("./admin-fixture.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
-const REPORT={v:1,id:"r1",curso:"xadrez",unidade:"",item:"lab:1",parte:"",categoria:"outro",trecho:"",esperado:"",texto:"Teste",versao:"1.2.2",idioma:"pt-BR",data:"2026-12-24T12:00:00.000Z",estado:"enviado"};
+const REPORT={v:1,id:"r1",curso:"xadrez",unidade:"",item:"lab:1",parte:"",categoria:"outro",trecho:"",esperado:"",texto:"Teste",versao:"1.2.3",idioma:"pt-BR",data:"2026-12-24T12:00:00.000Z",estado:"enviado"};
 // [name, how it opens, the window, its arrow, the button that must take the focus back]
 const WINDOWS=[
   ["Notificações",()=>{document.querySelector("#moreNotices").focus();document.querySelector("#moreNotices").click();},"#noticeCenter","#noticeBack","moreNotices"],

@@ -824,8 +824,10 @@ body[data-focus-view="review"] .review-chart-label { font-variant-numeric:tabula
 .journey-home .journey-list { margin-top:24px; }
 .journey-home .journey-list .small { margin-top:14px; }
 .journey-home .journeyaside .lede { margin:8px 0 16px; }
-.journey-home .journeyaside .separator { border:0; border-top:1px solid var(--line); margin:20px 0; }
-.journey-home .journeyaside h3 { margin:0 0 8px; }
+/* The last row of a list has its own line below it: a second one, between the sections, would be a double line. */
+.journey-home .planextension3 { border-top:0; }
+@media(max-width:1099px) { .journey-home .journeyaside { border-top:0; padding-top:4px; } }
+.journey-home .journeyaside h3 { margin:26px 0 8px; }
 .journey-home .tasktext { min-width:0; overflow-wrap:anywhere; }
 .journey-home .tasktext span { font-weight:400; }
 .journey-home .learnhead .quiet { border:1px solid var(--line); border-radius:7px; max-width:45%; white-space:normal; }

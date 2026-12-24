@@ -2,6 +2,24 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.2.3 — 2026-12-25
+
+### Adicionado
+
+- **Quem entra para a equipe é avisado e liga o autenticador no próprio app.** Antes, a Administração só aparecia para quem já tinha um autenticador, e não havia onde ligar o primeiro. Agora chega um aviso, a Administração aparece em Mais e a tela mostra a chave, com botão de copiar, e confere o primeiro código.
+- **Conta no navegador.** A versão da internet também cria conta e entra, com Google ou e-mail, e leva o progresso para outro aparelho.
+
+### Alterado
+
+- **Os e-mails do código têm um desenho próprio,** com o nome do app, os 6 números grandes e o que fazer se não foi você.
+- **O tutor explica com palavras mais simples** o lance que custou material no fim das trocas.
+
+### Corrigido
+
+- **Os temas comemorativos valem também no curso de inglês,** que mostrava o tema normal.
+- **Aprender não tem mais linhas duplas** nem duas partes chamadas Estudo livre.
+- **Um código de letras e números não aparece mais no lugar do nome do adversário** em partidas antigas de teste.
+
 ## v1.2.2 — 2026-12-24
 
 ### Adicionado

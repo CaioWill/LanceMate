@@ -82,7 +82,7 @@ const TUTOR_PATHS={
   facts:{
     piece:["{move} permite a sequência que começa com {start} e ganha {piece} em {square}.","{move} allows the line that starts with {start} and wins {piece} on {square}.","{move} permite la secuencia que empieza con {start} y gana {piece} en {square}."],
     trade:["{move} permite a sequência que começa com {start} e ganha material.","{move} allows the line that starts with {start} and wins material.","{move} permite la secuencia que empieza con {start} y gana material."],
-    apart:["seguindo as duas linhas até o fim, {move} deixa menos material do que {best}.","following both lines to the end, {move} leaves less material than {best}.","siguiendo las dos líneas hasta el final, {move} deja menos material que {best}."],
+    apart:["no fim das trocas, você ficaria com mais material jogando {best} do que {move}.","when the trades end, you would have more material with {best} than with {move}.","al terminar los cambios, tendrías más material con {best} que con {move}."],
     mate:["{move} permite {reply}, que ameaça mate em um, com {mate}.","{move} allows {reply}, which threatens mate in one, with {mate}.","{move} permite {reply}, que amenaza mate en uno, con {mate}."],
     threat:["{move} permite {reply}, que ameaça {piece} em {square}.","{move} allows {reply}, which threatens {piece} on {square}.","{move} permite {reply}, que amenaza {piece} en {square}."]},
   why:[

@@ -185,3 +185,19 @@ button.adm-back>span { position:absolute; width:1px; height:1px; overflow:hidden
 .adm .capacity-resource .capacity-technical {margin-top:auto;}
 .adm .capacity-settings {background:transparent;box-shadow:none;}
 .adm-error[data-quiet] { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* Whoever has just joined the team: the steps, the key and the first code. */
+.adm-welcome { display:grid; gap:16px; width:100%; max-width:520px; margin:0 auto; }
+.adm .adm-welcome :is(h2,p,li) { hyphens:none; text-align:start; text-align-last:start; }
+.adm .adm-welcome > h2 { font-size:1.45rem; line-height:1.25; }
+.adm-steps { display:grid; gap:12px; margin:0; padding:0; list-style:none; counter-reset:step; }
+.adm-steps li { position:relative; min-height:30px; padding:3px 0 0 42px; line-height:1.45; counter-increment:step; }
+.adm-steps li::before { content:counter(step); position:absolute; left:0; top:0; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:color-mix(in srgb,var(--accent) 16%,var(--panel)); color:var(--accent); font-weight:750; }
+.adm .adm-welcome > button.adm-primary { width:100%; min-height:54px; border-radius:16px; font-weight:800; }
+.adm-key code { display:block; padding:12px; border-radius:12px; background:var(--bg); font-size:1.12rem; line-height:1.5; letter-spacing:.04em; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; }
+.adm-other { display:none; }
+.adm-qr { width:180px; height:180px; padding:8px; border-radius:12px; background:#fff; }
+.adm-warn { color:var(--muted); font-size:.95rem; }
+#mobileAdmin>.adm-welcome>.adm-code.adm-first { min-height:0; align-content:start; max-width:none; padding:16px 0 0; border-top:1px solid var(--line); }
+.adm .adm-welcome .adm-first :is(h2,p) { text-align:center; text-align-last:center; }
+.adm-first :is(.adm-shield,.adm-link,.adm-code-help) { display:none; }
+@media(min-width:760px) { .adm-other { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; } }

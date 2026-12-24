@@ -159,7 +159,7 @@ function tutorStudyMistakes() {
 /* Facts */
 function tutorFact(entry) {
   const stamp=matchDate(entry.game);
-  return uiText("{game}, lance {number}:",{number:recordMoveNumber(entry.game,entry.ply-1).match(/\d+/)[0],
+  return uiText("Sua partida: {game}, lance {number}.",{number:recordMoveNumber(entry.game,entry.ply-1).match(/\d+/)[0],
     game:historyTitle(entry.game)+(stamp?" ("+new Date(stamp).toLocaleDateString(uiLanguage,{day:"2-digit",month:"2-digit"})+")":"")})+" "+tutorStory(entry);
 }
 
@@ -316,7 +316,7 @@ Object.assign(UI_MESSAGES,{
   "Depois":["Later","Después"],"O caminho deste ponto":["The path for this point","El camino de este punto"],"Prática":["Practice","Práctica"],"Capítulo":["Chapter","Capítulo"],"Revisão":["Review","Repaso"],
   "Ver a aula":["See the lesson","Ver la clase"],"Ler o capítulo":["Read the chapter","Leer el capítulo"],"Estudar o final":["Study the ending","Estudiar el final"],"Estudar a abertura":["Study the opening","Estudiar la apertura"],
   "Refazer a sua posição":["Replay your own position","Repetir tu propia posición"],
-  "{game}, lance {number}:":["{game}, move {number}:","{game}, jugada {number}:"],
+  "Sua partida: {game}, lance {number}.":["Your game: {game}, move {number}.","Tu partida: {game}, jugada {number}."],
   "em {date}":["on {date}","el {date}"],"alguns dias depois":["a few days later","unos días después"],"feito":["done","hecho"],
   "Nos puzzles de {theme}, você errou {missed} de {n}.":["In {theme} puzzles, you missed {missed} of {n}.","En los puzzles de {theme}, fallaste {missed} de {n}."],
   "Em “{title}”, você errou {count} respostas.":["In “{title}”, you got {count} answers wrong.","En “{title}”, fallaste {count} respuestas."],

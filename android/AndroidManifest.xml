@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="br.com.lancecerto.aprender"
-    android:versionCode="85" android:versionName="1.2.2">
+    android:versionCode="86" android:versionName="1.2.3">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 14 recusa, com erro, uma tarefa que espera pela rede sem esta permissão. Ela não pede nada à pessoa. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

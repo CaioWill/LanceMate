@@ -993,3 +993,74 @@ function createAdminPanel(root,options) {
     redraw() {if(access)go(place.area,place.step,{focus:false});else if(!closed)start();},
     get area() {return place.area;},get closed() {return closed;},get allowed() {return ADMIN_AREAS.filter(([id])=>may(id)).map(([id])=>id);}});
 }
+
+/* Whoever has just been called to the team and has no authenticator yet. role · key() asks the server for a new key · elevate(factor,code)
+   confirms the first code · done() · title(text) · placeBack(button) · leave(). The key lives only on this screen. */
+Object.assign(ADMIN_TEXT,{
+  "Você entrou para a equipe":["You joined the team","Entraste en el equipo"],
+  "Seu papel é {role}. Falta só ligar um aplicativo autenticador, que mostra um código novo a cada 30 segundos e protege a Administração.":["Your role is {role}. You only need to turn on an authenticator app, which shows a new code every 30 seconds and protects the Administration.","Tu papel es {role}. Solo falta activar una aplicación de autenticación, que muestra un código nuevo cada 30 segundos y protege la Administración."],
+  "Instale um autenticador, como o Google Authenticator. Se você já usa um, serve o mesmo.":["Install an authenticator, such as Google Authenticator. If you already use one, it will do.","Instala un autenticador, como Google Authenticator. Si ya usas uno, sirve el mismo."],
+  "Volte aqui e toque em Criar minha chave.":["Come back here and tap Create my key.","Vuelve aquí y toca Crear mi clave."],
+  "Criar minha chave":["Create my key","Crear mi clave"],"Criando a chave…":["Creating the key…","Creando la clave…"],
+  "Sua chave":["Your key","Tu clave"],"Copiar chave":["Copy key","Copiar clave"],"Chave copiada.":["Key copied.","Clave copiada."],
+  "Não deu para copiar. Segure o dedo na chave e copie.":["It could not be copied. Hold your finger on the key and copy it.","No se pudo copiar. Mantén el dedo sobre la clave y cópiala."],
+  "No autenticador, toque em + e em Inserir chave de configuração.":["In the authenticator, tap + and then Enter a setup key.","En el autenticador, toca + y luego Ingresar clave de configuración."],
+  "Em nome da conta, escreva LanceMate. Cole a chave e salve.":["As the account name, type LanceMate. Paste the key and save.","En el nombre de la cuenta, escribe LanceMate. Pega la clave y guarda."],
+  "Com o app aberto em outro aparelho, dá para apontar a câmera do autenticador para este desenho.":["With the app open on another device, you can point the authenticator's camera at this drawing.","Con la app abierta en otro dispositivo, puedes apuntar la cámara del autenticador a este dibujo."],
+  "Desenho da chave para a câmera":["Drawing of the key for the camera","Dibujo de la clave para la cámara"],
+  "Não mostre a chave a ninguém. Quem tem ela consegue gerar os seus códigos.":["Do not show the key to anyone. Whoever has it can generate your codes.","No muestres la clave a nadie. Quien la tiene puede generar tus códigos."],
+  "Agora o código":["Now the code","Ahora el código"],
+  "Digite os 6 números que o autenticador mostra para LanceMate.":["Type the 6 numbers the authenticator shows for LanceMate.","Escribe los 6 números que muestra el autenticador para LanceMate."],
+  "Esta chave não vale mais. Volte, crie outra e apague a antiga do autenticador.":["This key no longer works. Go back, create another and delete the old one from the authenticator.","Esta clave ya no sirve. Vuelve, crea otra y borra la antigua del autenticador."],
+});
+function createAdminWelcome(root,options) {
+  const t=adminWords(options.language);let closed=false,turn=0,shown=false;
+  const make=(tag,className,words)=>{const item=document.createElement(tag);if(className)item.className=className;if(words)item.textContent=words;return item;};
+  const button=(words,act,className)=>{const item=make("button",className,words);item.type="button";item.onclick=act;return item;};
+  const steps=(...lines)=>{const list=make("ol","adm-steps");for(const line of lines)list.append(make("li","",t(line)));return list;};
+  const body=make("div","adm-body adm-welcome");root.classList.add("adm");root.replaceChildren(body);
+  const offline=error=>!error.status;
+  const place=()=>options.placeBack(button(t("Voltar"),()=>{if(!back())options.leave();}));
+  function intro() {
+    turn++;shown=false;options.title(t("Administração"));place();
+    const heading=make("h2","",t("Você entrou para a equipe")),fail=make("p","adm-error"),create=button(t("Criar minha chave"),()=>void reveal(create,fail),"adm-primary");
+    heading.tabIndex=-1;fail.setAttribute("role","alert");
+    body.replaceChildren(heading,make("p","adm-muted",t("Seu papel é {role}. Falta só ligar um aplicativo autenticador, que mostra um código novo a cada 30 segundos e protege a Administração.",{role:t(ADMIN_ROLES[options.role]||"").toLocaleLowerCase()})),
+      steps("Instale um autenticador, como o Google Authenticator. Se você já usa um, serve o mesmo.","Volte aqui e toque em Criar minha chave."),create,fail);
+    heading.focus({preventScroll:true});
+  }
+  async function reveal(create,fail) {
+    const mark=++turn;create.disabled=true;create.textContent=t("Criando a chave…");fail.textContent="";
+    try{const key=await options.key();if(!closed&&mark===turn)keyScreen(key);}
+    catch(error){
+      if(closed||mark!==turn||error.name==="AbortError")return;
+      create.disabled=false;create.textContent=t("Criar minha chave");
+      fail.textContent=t(error.status===429?"Muitas tentativas. Espere um pouco e tente de novo.":offline(error)?"Sem internet. Tente de novo quando a conexão voltar.":"Não foi possível concluir a operação.");
+    }
+  }
+  function keyScreen({id,secret,picture}) {
+    shown=true;place();
+    const card=make("section","adm-card adm-key"),name=make("h2","",t("Sua chave")),code=make("code","",secret.replace(/(.{4})(?=.)/g,"$1 ")),said=make("p","adm-muted");
+    name.tabIndex=-1;said.setAttribute("role","status");
+    const copy=button(t("Copiar chave"),async()=>{
+      try{await navigator.clipboard.writeText(secret);said.textContent=t("Chave copiada.");}
+      catch(_){said.textContent=t("Não deu para copiar. Segure o dedo na chave e copie.");}
+    });
+    card.append(name,code,copy,said);
+    // The drawing comes from the account service. As the source of an image, nothing inside it runs.
+    if(typeof picture==="string"&&/^data:image\/svg\+xml[;,]/.test(picture)) {
+      const drawing=make("img","adm-qr"),other=make("div","adm-other");drawing.alt=t("Desenho da chave para a câmera");drawing.src=picture;
+      other.append(drawing,make("p","adm-muted",t("Com o app aberto em outro aparelho, dá para apontar a câmera do autenticador para este desenho.")));card.append(other);
+    }
+    const form=adminCodeForm({t,factors:[{id}],title:t("Agora o código"),text:t("Digite os 6 números que o autenticador mostra para LanceMate."),
+      verify:options.elevate,alive:()=>!closed,done:()=>options.done(),
+      explain:error=>error.status===404?t("Esta chave não vale mais. Volte, crie outra e apague a antiga do autenticador."):error.status===429?t("Muitas tentativas. Espere um pouco e tente de novo."):offline(error)?t("Sem internet. Tente de novo quando a conexão voltar."):""});
+    form.classList.add("adm-first");
+    body.replaceChildren(card,steps("No autenticador, toque em + e em Inserir chave de configuração.","Em nome da conta, escreva LanceMate. Cole a chave e salve."),
+      make("p","adm-warn",t("Não mostre a chave a ninguém. Quem tem ela consegue gerar os seus códigos.")),form);
+    name.focus({preventScroll:true});
+  }
+  function back() {if(!shown)return false;intro();return true;}
+  intro();
+  return Object.freeze({back,close(){closed=true;turn++;},redraw(){if(!closed&&!shown)intro();},go(){},area:"welcome",allowed:[],get closed(){return closed;}});
+}

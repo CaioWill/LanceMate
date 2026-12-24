@@ -154,7 +154,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       assert(!server.calls.some(name=>name.startsWith("capacity")||name==="staff"));await work.context.close();
     }
     server=adminServer({member:false});work=await app(server);await work.page.waitForTimeout(300);assert(await work.page.locator("#moreAdmin").isHidden());
-    assert(await work.page.locator("#appNav [data-t=more] [data-admin-count]").isHidden());assert.equal(await work.page.evaluate(()=>typeof createAdminPanel),"undefined");assert.deepEqual(server.calls,["entry"]);await work.context.close();
+    assert(await work.page.locator("#appNav [data-t=more] [data-admin-count]").isHidden());assert.equal(await work.page.evaluate(()=>typeof createAdminPanel),"undefined");assert.deepEqual([...new Set(server.calls)],["entry","invited"]);await work.context.close();
 
     // ---- Lost access, expired session, offline, own suggestion, changed by someone else, unknown account
     server=adminServer({role:"moderator"});work=await app(server);({page,panel,errors,named}=work);await work.enter();

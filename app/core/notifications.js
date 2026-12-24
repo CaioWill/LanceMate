@@ -24,6 +24,7 @@ const notifications=(()=>{
     study:{category:"study",title:"Horário de estudo",body:"Chegou o horário que você escolheu. Estude quando puder.",open:"study"},
     review:{category:"review",title:"Revisões disponíveis",body:"Há revisões prontas para quando você quiser.",detail:"Revisões prontas: {count}.",open:"review"},
     update:{category:"update",title:"Atualização disponível",body:"Uma nova versão pode ser instalada em Configurações.",open:"settingsAccount"},
+    team:{category:"update",title:"Você entrou para a equipe do LanceMate",body:"Toque para ver a Administração. Falta só ligar o autenticador.",open:"more",account:true},
     test:{category:"study",title:"Aviso de teste",body:"Os avisos do LanceMate estão chegando neste aparelho.",open:"settingsNotify"},
     damaged:{category:"update",title:"Uma parte do que estava salvo não abriu",body:"Ela ficou guardada à parte e o app começou outra no lugar. Se você tem uma cópia de segurança, restaure em Configurações.",open:"settingsAccount"},
     refreshed:{category:"update",title:"Nova versão carregada",body:"Reabra o aplicativo para usar a versão nova.",open:"config"}
@@ -156,7 +157,7 @@ const notifications=(()=>{
     });
   }
   const closeBanner=()=>appNotice.drop(notice=>notice.item);
-  const ICONS={invite:"person",contact:"person",turn:"play",matched:"play",round:"cup",champion:"cup",study:"clock",review:"review",update:"down",damaged:"alert",refreshed:"check"};
+  const ICONS={team:"person",invite:"person",contact:"person",turn:"play",matched:"play",round:"cup",champion:"cup",study:"clock",review:"review",update:"down",damaged:"alert",refreshed:"check"};
   function showBanner(item,value,stay=false) {
     const {title,body,open}=describe(item,value);
     appNotice.show({id:"noticeBanner",item,title,body,icon:ICONS[item.type],stay,act(){read(item.id);openDestination(open);},waited(){

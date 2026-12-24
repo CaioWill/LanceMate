@@ -113,9 +113,10 @@ function renderLearningHome(menu) {
     learnTask("target","Diagnóstico opcional","Ajustar ponto de partida","","diagnostic")+
     learnTask("history","Evidências do percurso","O que o tutor já percebeu em você","","evidence")+
     learnTask("analysis","Aprender com suas partidas","Reveja suas decisões","","analysis")+
-    '<hr class="separator"><h3>'+uiText("Estudo livre")+'</h3>'+
+    '<h3>'+uiText("Estudo livre")+'</h3>'+
     learnTask("library","Biblioteca","Livros para ler do começo ao fim e partidas clássicas comentadas.","","library")+
     learnTask("puzzle","Puzzles","Prática adicional","","puzzles")+
+    learnTask("learn","Calcular sem mover peças","Avaliação de todas as defesas","","visualize")+
     '</aside></section>'+
     '<section role="region" aria-label="'+uiText("Explorar")+'" class="explorelist"'+(explore?'':' hidden')+'>'+exploreRows.join("")+'</section>';
   placeEnglishNotice(menu.querySelector(".journeygrid"));
@@ -155,8 +156,6 @@ function renderLearningHome(menu) {
       questions.insertAdjacentHTML("beforeend",learnTask("puzzle","Rever uma oportunidade perdida","Exercício da própria partida","","own-exercise"));
       questions.lastElementChild.onclick=()=>studyCurriculumFromReview(recommendation.unit,recommendation.game,recommendation.ply,recommendation.evidence);
     }
-    questions.insertAdjacentHTML("beforeend",'<div class="sectionhead"><h2>'+uiText("Estudo livre")+'</h2></div>'+learnTask("learn","Calcular sem mover peças","Avaliação de todas as defesas","","visualize"));
-    questions.lastElementChild.onclick=()=>{contextualDirectActivity(()=>{openLearn("curriculum");openCurriculumStage(MATE_CALCULATION_ID,"visualize");});};
     fresh.append(questions);
     const nextButton=fresh.querySelector('[data-learn-action="journey-next"]');if(nextButton)nextButton.onclick=()=>{if(playerStudy.personalCurrent(studyAuthority))return next.start(nextButton,studyAuthority);};
     const html=fresh.innerHTML;
@@ -187,6 +186,7 @@ function renderLearningHome(menu) {
     menu.querySelectorAll('[data-learn-action="notebook"]').forEach(button=>button.onclick=()=>openLearn("notebook"));
     menu.querySelector('[data-learn-action="analysis"]').onclick=()=>openShellDestination("analysis");
     menu.querySelector('[data-learn-action="library"]').onclick=()=>openLearn("masters");
+    menu.querySelector('[data-learn-action="visualize"]').onclick=()=>{contextualDirectActivity(()=>{openLearn("curriculum");openCurriculumStage(MATE_CALCULATION_ID,"visualize");});};
     menu.querySelector('[data-learn-action="puzzles"]').onclick=()=>openLearn("puzzles");
     menu.querySelector('[data-learn-action="diagnostic"]').onclick=()=>{
       contextualDirectActivity(()=>{openLearn("training");openDiagnosticProgress();});

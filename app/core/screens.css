@@ -36,7 +36,7 @@
 body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:not(.workspace) > #ttl:not(.sr-only) { min-height:44px; box-sizing:border-box; margin:0 auto 16px; padding:max(0px,calc((44px - 1.15em)/2)) 48px; }
 /* Settings in two columns: the title is only read aloud, so it takes no room at all. */
 @media(min-width:850px) { body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:not(.workspace):has(> #settings:not([hidden])) > #ttl:not(.sr-only) { min-height:0; margin:0; padding:0; } }
-#appMain:not(.workspace) > :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#analysisHub,#playerProfile,#achievementsPage,#roomArea,#arenaArea,#liveArea) { clear:both; }
+#appMain:not(.workspace) > :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#analysisHub,#playerProfile,#achievementsPage,#communityPage,#roomArea,#arenaArea,#liveArea) { clear:both; }
 /* The same distance from the top everywhere. */
 @media(max-width:1099px) { body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain:not(.workspace):not(.workspace) { padding-top:14px; }
  #appMain:not(.workspace) > #learnMenu { margin-top:0; }
@@ -52,7 +52,7 @@ body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:n
 @media(min-width:561px) { #hl .history-heading .history-bring { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 /* Short text in a narrow column: straight edge on the left, no holes between words. */
 @media(max-width:600px) {
-  #appMain:not(.workspace) :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#playerProfile,#achievementsPage,#roomArea,#arenaArea,#liveArea) p { text-align:start; text-align-last:start; }
+  #appMain:not(.workspace) :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#playerProfile,#achievementsPage,#communityPage,#roomArea,#arenaArea,#liveArea) p { text-align:start; text-align-last:start; }
   #appMain #sidePanel #msg .bb,#appMain #sidePanel #msg .bb :is(p,.reading-prose),#appMain #msg .bb,#appMain #msg .bb :is(p,.reading-prose),#appMain #lesson #sub { text-align:start; text-align-last:start; hyphens:manual; }
   #appMain :is(.review-engine-status,.insight) :is(p,.small) { text-align:start; text-align-last:start; }
 }

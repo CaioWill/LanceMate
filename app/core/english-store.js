@@ -24,7 +24,7 @@ function clean(o){
   if(!["escrever","montar","ouvir"].includes(d.mode))d.mode="escrever";
   if(!["digitar","virar"].includes(d.cardMode))d.cardMode="digitar";
   if(!["hoje","novas","todas"].includes(d.filter))d.filter="todas";
-  if(![5,10,20].includes(d.size))d.size=10;if(d.slow!==2)delete d.slow;
+  if(![5,10,20].includes(d.size))d.size=10;if(d.slow!==2)delete d.slow;for(const k of ["fx","ler"])if(d[k]!==0)delete d[k];   // som do curso: 0 é desligado
   if(typeof d.unit!=="string")d.unit="1";
   if(!Array.isArray(d.reports))d.reports=[];                                 // relatos de problema (english-report.js)
   if(!obj(d.ses)||!Array.isArray(d.ses.items)||!d.ses.items.length||!Number.isInteger(d.ses.i)||d.ses.i<0||d.ses.i>d.ses.items.length-(d.ses.st==="end"?0:1)||!["ask","fb","end"].includes(d.ses.st)||!Array.isArray(d.ses.res)||!obj(d.ses.hit))d.ses=null;

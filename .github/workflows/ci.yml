@@ -41,6 +41,7 @@ jobs:
       - run: node tests/android-assets.cjs
       - run: node tests/android-profile.cjs
       - run: node tests/report-send.cjs
+      - run: node tests/app-faults.cjs
       - run: bash tools/test-update.sh
       - run: |
           python3 tools/build-collections.py
@@ -48,7 +49,7 @@ jobs:
   browser-functional:
     if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,6 +75,25 @@ jobs:
         run: bash tools/test-browser.sh online
       - name: Administração
         run: bash tools/test-browser.sh admin
+  browser-english:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --prefix online
+      - run: npm install --no-save playwright@1.56.1 axe-core@4.14.1
+      - run: npx playwright install --with-deps chromium
+      # Ubuntu runners block unprivileged user namespaces, which the Chromium sandbox needs.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Verificar inventário de suítes
+        run: bash tools/test-browser.sh list
       - name: Curso de inglês e troca de curso
         run: bash tools/test-browser.sh ingles
   browser-visual:

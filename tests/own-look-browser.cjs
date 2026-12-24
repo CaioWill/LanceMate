@@ -14,7 +14,7 @@ const make=(page,kind,options={})=>page.evaluate(async({kind,options})=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
     const context=await browser.newContext({viewport:{width:390,height:844},locale:"pt-BR",serviceWorkers:"block"}),page=await context.newPage(),errors=[];
-    page.on("pageerror",error=>errors.push(error.message));page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
+    page.on("pageerror",error=>errors.push(error.message));page.on("console",message=>{if(message.type()==="error"&&!message.location().url.endsWith("/raw/online.json"))errors.push(message.text()+" "+message.location().url);}); // the test server has no server address
     await openWorkspace(page,url);
     const settings=()=>page.evaluate(()=>selectTab("config")),dialog=page.locator("dialog.own-look"),status=dialog.locator(".own-look-status"),input=dialog.locator("input[type=file]");
     const create=async kind=>{await page.locator('[data-appearance-open="'+kind+'"]').click();await page.locator(".own-look-open").click();await dialog.waitFor();};

@@ -54,7 +54,9 @@ const CAP_TEXT={
  quota_percent:["Percentual da cota","Share of reference quota","Porcentaje de la cuota"],
  budget_percent:["Percentual do orçamento","Share of preventive budget","Porcentaje del presupuesto"],
  threshold:["Limiares (%)","Thresholds (%)","Umbrales (%)"],
- confirm_read:["Marcar todos os alertas do servidor como lidos, inclusive os não carregados? Isso não resolve os problemas.","Mark all server alerts as read, including those not loaded? This does not resolve the issues.","¿Marcar todas las alertas del servidor como leídas, incluidas las no cargadas? Esto no resuelve los problemas."],
+ confirm_title:["Marcar tudo como lido?","Mark everything as read?","¿Marcar todo como leído?"],
+ confirm_yes:["Marcar","Mark","Marcar"],
+ confirm_read:["Vale também para os alertas não carregados. Isso não resolve os problemas.","This includes alerts that are not loaded. It does not resolve the issues.","Incluye las alertas no cargadas. Esto no resuelve los problemas."],
  budget:["Orçamento preventivo","Preventive budget","Presupuesto preventivo"],
  source:["Fonte","Source","Fuente"],
  local_sql:["Consulta local SQL","Local SQL query","Consulta local SQL"],
@@ -188,7 +190,7 @@ function renderCapacityAdmin(root,data,options={}){
  const help=disclosure("alert_help","capacity-alert-help",el("p",t("channel")),el("p",t("latest")));
  center.append(help);
  if(data.unread>0&&options.read){
-  const all=button("read_all",()=>{if(window.confirm(t("confirm_read")))options.read(null);});all.className="capacity-alert-read-all";
+  const all=button("read_all",async()=>{if(await appAsk({title:t("confirm_title"),text:t("confirm_read"),yes:t("confirm_yes")}))options.read(null);});all.className="capacity-alert-read-all";
   center.append(group("capacity-alert-toolbar",el("p",t("read_note")),all));
  }else if(data.alerts.length)center.append(el("p",t("read_note")));
  if(!data.alerts.length&&data.unread===0)center.append(el("p",t("none")));

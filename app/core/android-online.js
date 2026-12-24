@@ -1,24 +1,39 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const nativeOnlineRequests=new Map();
 const NATIVE_ONLINE_CHUNK=12*1024;
-let nativeOnlineSequence=0;
+// The Android side takes three requests at a time and refuses the next one: it waits here for a free place.
+const NATIVE_ONLINE_LIMIT=3, nativeOnlineWaiting=[];
+let nativeOnlineSequence=0, nativeOnlineRunning=0;
+function nativeOnlineNext() {
+  while (nativeOnlineRunning<NATIVE_ONLINE_LIMIT&&nativeOnlineWaiting.length) nativeOnlineWaiting.shift()();
+}
 
 function nativeOnlineExchange(path,body,signal,token) {
   const bridge=window.LanceOnline;
   return new Promise((resolve,reject)=>{
     if (signal?.aborted) {reject(new DOMException("Solicitação cancelada.","AbortError"));return;}
     const id=++nativeOnlineSequence;
+    let begun=false;
     function finish(result,error) {
       if (!nativeOnlineRequests.delete(id)) return;
       signal?.removeEventListener("abort",abort);
-      try {bridge.cancel(id);} catch (_) {}
+      if (begun) {
+        try {bridge.cancel(id);} catch (_) {}
+        nativeOnlineRunning--;
+        queueMicrotask(nativeOnlineNext);
+      } else nativeOnlineWaiting.splice(nativeOnlineWaiting.indexOf(send),1);
       if (error) reject(error);
       else resolve(result);
     }
     function abort() {finish(null,new DOMException("Solicitação cancelada.","AbortError"));}
     nativeOnlineRequests.set(id,{bridge,finish});
     signal?.addEventListener("abort",abort,{once:true});
-    try {
+    nativeOnlineWaiting.push(send);
+    nativeOnlineNext();
+    function send() {
+     begun=true;
+     nativeOnlineRunning++;
+     try {
       if (!bridge.begin(id,path,token||"")) throw new Error("Solicitação Android recusada.");
       const bytes=new TextEncoder().encode(body);
       for (let offset=0;offset<bytes.length;offset+=NATIVE_ONLINE_CHUNK) {
@@ -26,7 +41,8 @@ function nativeOnlineExchange(path,body,signal,token) {
         if (!bridge.append(id,chunk)) throw new Error("A solicitação excede o limite Android.");
       }
       if (!bridge.commit(id)) throw new Error("Solicitação Android indisponível.");
-    } catch (error) {finish(null,error);}
+     } catch (error) {finish(null,error);}
+    }
   });
 }
 

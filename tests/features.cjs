@@ -1,4 +1,4 @@
-const {goToAppTab,openHistory,openPlayDestination,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {acceptQuestions,goToAppTab,openHistory,openPlayDestination,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {execFileSync}=require("node:child_process");
 const {readFile}=require("node:fs/promises");
@@ -573,7 +573,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert.match(await p.locator('#arenaControls h2').textContent(),/^Simultánea$/);
  assert.match(await p.locator('.arena-card').nth(2).textContent(),/Tablero 3.*Blancas/);
  console.log("Simultânea: três tabuleiros, relógios e incrementos independentes, Maia compartilhado, avanço automático e retomada em espanhol.");
- p.on("dialog",dialog=>dialog.type()==="confirm"?dialog.accept():dialog.dismiss());
+ await acceptQuestions(p);
  await p.locator("#arenaStop").click();
  await p.locator('#arenaFormat').selectOption('swiss');
  assert.equal(await p.getByRole('combobox',{name:'Rondas del suizo',exact:true}).count(),1);

@@ -42,6 +42,13 @@ function adminServer(options={}) {
     const content=["content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting"].includes(name);
     if(content&&!s.content)return no(404,"PGRST202");if(content&&!s.permissions.includes("community.review"))return no(403,"42501");
     if(["block_reporter","unblock_reporter"].includes(name)&&Date.now()-s.codeAt>300000)return no(403,"42501");if(["decide_content","block_reporter","unblock_reporter"].includes(name))s.writes.push([name,body]);
+    if(["faults","faults_waiting","test_runs","decide_faults"].includes(name)){
+      if(!s.faults)return no(404,"PGRST202");if(!s.permissions.includes("community.review"))return no(403,"42501");
+      if(name==="faults_waiting")return yes(s.faults.filter(row=>row.state==="new").length);
+      if(name==="test_runs")return yes(s.runs??[]);
+      if(name==="faults")return yes(s.faults.filter(row=>row.state===body.queue_state).slice(body.page*25,body.page*25+25).map(({state,...row})=>row));
+      s.writes.push([name,body]);const hit=s.faults.filter(row=>row.ids.some(id=>body.targets.includes(id)));for(const row of hit)row.state=body.next_state;return yes(hit.length);
+    }
     if(["measures","measure","lift","measure_replies","reply_seen"].includes(name)){
       if(!s.measures)return no(404,"PGRST202");if(!s.permissions.includes("reports.review"))return no(403,"42501");
       if(["measure","lift"].includes(name)){if(Date.now()-s.codeAt>300000)return no(403,"42501");s.writes.push([name,body]);}

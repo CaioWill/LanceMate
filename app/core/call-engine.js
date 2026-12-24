@@ -33,13 +33,17 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
  function mede(){const eu=sessao,a=new Float32Array(512);const anda=()=>{if(eu!==sessao)return;olho.getFloatTimeDomainData(a);let q=0;for(const x of a)q+=x*x;aviso.som&&aviso.som(Math.min(1,Math.sqrt(q/a.length)*6));requestAnimationFrame(anda);};anda();}
  /* ---- ouvido ---- */
  let nid=0;const esp=new Map(),pede=(m,tr=[])=>new Promise((ok,no)=>{const id=++nid;esp.set(id,[ok,no]);W.postMessage({id,...m},tr);});
- async function abreMic(){
+ async function abreSaida(){const velha=ctx,x=ctx=new AudioContext();fim=0;if(velha)velha.close();olho=x.createAnalyser();olho.fftSize=512;saida=x.createGain();saida.gain.value=mudo?0:1;olho.connect(saida).connect(x.destination);await x.resume();}
+ async function abreMic(eu){
   if(mic)return true;let fluxo;
-  if(robo){const d=ctx.createMediaStreamDestination(),F=await Promise.all(robo.map(u=>fetch(u).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))));let k=0;const z=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.0004;z.connect(g).connect(d);z.start();mic={robo(){const b=ctx.createBufferSource();b.buffer=F[k++%F.length];b.connect(d);b.start(ctx.currentTime+.7);}};fluxo=d.stream;}
-  else try{fluxo=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});mic={};}catch(e){nota("sem microfone",e.name);return false;}
-  await ctx.audioWorklet.addModule(tap);const n=new AudioWorkletNode(ctx,"speech-tap",{numberOfOutputs:0});ctx.createMediaStreamSource(fluxo).connect(n);
+  /* o microfone vem antes da saída: aberta depois dele, ela é som de conversa, e o botão de viva-voz manda nela. Aberta antes, é som de vídeo, e não muda de lugar */
+  if(!robo)try{fluxo=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch(e){nota("sem microfone",e.name);}
+  /* a pessoa desistiu enquanto o Android perguntava: o microfone não fica aberto */
+  if(eu!==sessao){fluxo?.getTracks().forEach(t=>t.stop());return false;}
+  await abreSaida();if(robo){const d=ctx.createMediaStreamDestination(),F=await Promise.all(robo.map(u=>fetch(u).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))));let k=0;const z=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.0004;z.connect(g).connect(d);z.start();mic={robo(){const b=ctx.createBufferSource();b.buffer=F[k++%F.length];b.connect(d);b.start(ctx.currentTime+.7);}};fluxo=d.stream;}else if(fluxo)mic={};else return false;
+  mic.s=fluxo;  await ctx.audioWorklet.addModule(tap);const n=new AudioWorkletNode(ctx,"speech-tap",{numberOfOutputs:0});ctx.createMediaStreamSource(fluxo).connect(n);
   n.port.onmessage=()=>{};/* vazio de propósito: sem isto o som de antes da vez entra na primeira fala */
-  mic.s=fluxo;mic.n=n;return true;}
+  mic.n=n;return true;}
  function fechaMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null;}}
  const em16=(p,sr)=>{let n=0;for(const x of p)n+=x.length;const a=new Float32Array(n);let k=0;for(const x of p){a.set(x,k);k+=x.length;}const r=sr/16000,m=Math.floor(n/r),o=new Float32Array(m);for(let i=0;i<m;i++){const j=i*r,e=Math.floor(j),f=Math.min(n,Math.ceil(j+r));let q=0,z=0;for(let y=e;y<f;y++){q+=a[y];z++;}o[i]=q/z;}return o;};
  function escuta(){return new Promise(ok=>{
@@ -69,10 +73,9 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
  async function liga({pessoa,minutos=5,unidade=1,livre=false,memoria=[],avisos}){
   aviso=avisos||{};const eu=++sessao;FALAS.length=0;const t0=performance.now(),Q=root.PessoasChamada,p=Q.P[pessoa];aviso.chamando&&aviso.chamando();
   try{
-   ctx=ctx||new AudioContext();await ctx.resume();if(!olho){olho=ctx.createAnalyser();olho.fftSize=512;saida=ctx.createGain();saida.gain.value=mudo?0:1;olho.connect(saida).connect(ctx.destination);}
    voz=p.voz;
    const f=monta({pessoa,minutos,unidade,livre,memoria});tts=await prepara(pessoa,unidade);if(eu!==sessao)return;
-   const temMic=await abreMic();if(eu!==sessao){fechaMic();return;}
+   const temMic=await abreMic(eu);if(eu!==sessao){fechaMic();return;}
    await f.p;if(eu!==sessao){return;}c=f.c;feita=null;
    const falta=1800-(performance.now()-t0);if(falta>0)await espera(falta);if(eu!==sessao)return;
    nota("atendeu",Math.round(performance.now()-t0));viva=true;inicio=Date.now();const o=c.atende();aviso.atendeu&&aviso.atendeu({semMicrofone:!temMic});ultima=o.texto;aviso.diz&&aviso.diz(ultima);mede();await fala(ultima);await calou();

@@ -130,7 +130,7 @@ function notebookMiniature(item) {
 }
 function notebookQuestionLabel(item) {return uiText(item.question?(item.resolvedAt?"Dúvida resolvida":"Dúvida aberta"):"Anotação");}
 async function removeNotebookItem(item,authority=playerStudy.capture()) {
-  if(!confirm(uiText("Excluir esta anotação do caderno?"))) return;
+  if(!await appAsk({title:"Excluir esta anotação?",text:"Ela sai do seu caderno e não dá para desfazer.",yes:"Excluir"})) return;
   const current=notebookItems();
   if(!current.some(saved=>saved.id===item.id&&saved.updatedAt===item.updatedAt)) {notebookFeedback(uiText("A anotação mudou em outra sessão. Abra o caderno novamente."),document.activeElement);return;}
   try {await saveNotebookItems(current.filter(saved=>saved.id!==item.id),authority);}

@@ -30,7 +30,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await code.evaluate(node=>{const data=new DataTransfer();data.setData("text","123 456");node.value="123 456";node.dispatchEvent(new InputEvent("input",{bubbles:true,data:"123 456"}));}); // pasted, with a space
     await work.ready();
     assert.equal(await panel.locator("h2").first().textContent(),"5 coisas esperam por você");
-    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Equipe","Servidor","Testes do app","Histórico"]);
+    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Falhas do app","Equipe","Servidor","Testes do app","Histórico"]);
     assert.equal(await badge.textContent(),"4");assert.equal(await panel.locator("select,img").count(),0);
     assert.equal(server.codes,1);
 
@@ -129,7 +129,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.deepEqual(errors,[]);await work.context.close();
 
     // ---- Moderator, suggestions only, administrator and an ordinary account
-    for (const [role,permissions,areas] of [["moderator",["reports.review"],["reports"]],["moderator",["community.review"],["contributions","content"]],["administrator",undefined,["reports","contributions","content","tests","audit"]]]) {
+    for (const [role,permissions,areas] of [["moderator",["reports.review"],["reports"]],["moderator",["community.review"],["contributions","content","faults"]],["administrator",undefined,["reports","contributions","content","faults","tests","audit"]]]) {
       server=adminServer({role,permissions});work=await app(server);await work.enter();
       assert.deepEqual(await work.panel.locator(".adm-row").evaluateAll(rows=>rows.map(row=>row.dataset.area)),areas);
       assert(!server.calls.some(name=>name.startsWith("capacity")||name==="staff"));await work.context.close();
@@ -145,7 +145,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await panel.locator(".adm-back").click();await work.ready();await panel.locator("[data-area=reports]").click();await panel.locator(".adm-card").first().waitFor();
     server.down.add("*");await panel.locator("[data-answer=dismissed]").first().click();await named("Falta de prova").click();await panel.getByText("Sem internet. Tente de novo quando a conexão voltar.").waitFor();server.down.clear();
     server.permissions=["community.review"];await named("Falta de prova").click();await page.locator("dialog.adm-dialog input").fill("123456");await work.status("Sua conta não tem mais acesso a esta área.");
-    assert.deepEqual(await panel.locator(".adm-row").evaluateAll(rows=>rows.map(row=>row.dataset.area)),["contributions","content"]);
+    assert.deepEqual(await panel.locator(".adm-row").evaluateAll(rows=>rows.map(row=>row.dataset.area)),["contributions","content","faults"]);
     server.denied=true;await panel.locator("[data-area=contributions]").click();await panel.locator(".adm-back").click();await work.page.evaluate(()=>adminView.panel.go("contributions"));
     await work.page.waitForTimeout(200);await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+120000;});await page.evaluate(()=>adminView.panel.go("contributions"));await page.locator("dialog.adm-dialog input").fill("123456");
     await panel.getByText("Sua conta não tem acesso à administração.").waitFor();assert.equal(await panel.locator(".adm-card,.adm-row").count(),0);

@@ -2,7 +2,7 @@
 // I06.2: return to an actually visited, non-session surface. Never retain
 // Chess instances, account credentials, activity objects or competitive state.
 let contextualBackStack=[], contextualRestoring=false, contextualActivityOrigin=null;
-const contextualTabs=new Set(["aprender","analysis","hist","profile","achievements","config","more","help","jogar","english"]);
+const contextualTabs=new Set(["aprender","analysis","hist","profile","achievements","config","more","help","community","jogar","english"]);
 function contextualRoute(){
  if(!contextualTabs.has(tab)||tab==="jogar"&&matchOpen||tab==="aprender"&&(studio||master||puzzle||openingLessonActive()||learnSection==="openings"&&view!=="lib"))return null;
  return tab==="aprender"?tab+":"+learnSection:tab==="english"?tab+":"+appShell.part():tab;

@@ -569,7 +569,7 @@ async function roomLogin(form,signUp=false) {
     }
     onlineRoom.session=roomSession(result);
     onlineRoom.error="";
-    if (finishWelcomeAuth()||finishProfileAuth()) return;
+    if (finishWelcomeAuth()||finishProfileAuth()||finishCommunityAuth()) return;
   } catch (error) {
     if (active()) onlineRoom.error=signUp?
       "Não foi possível concluir o cadastro. Confira os dados e tente novamente.":error.status===400 ?
@@ -590,7 +590,7 @@ async function roomLogin(form,signUp=false) {
 const ACCOUNT_ACTIONS={
   accountProfile:["Meu perfil",()=>openPlayerProfile()],
   roomSocial:["Perfil e amigos",openSocial],
-  roomCommunity:["Contribuições",openContributions],
+  roomCommunity:["Comunidade",()=>openShellDestination("community")],
   roomSync:["Sincronização",openSync],
   roomPrivacy:["Privacidade da conta",openAccountPrivacy],
   roomLogout:["Sair da conta",roomLogout],
@@ -703,8 +703,13 @@ function roomRender() {
     if ($("#roomCode")) $("#roomCode").onclick=event=>event.target.select();
     target.querySelectorAll("[data-room-action]").forEach(button=>{
       if (state.pending||!state.connected) button.disabled=true;
-      button.onclick=()=>{
-        if (button.dataset.roomAction==="resign"&&!confirm(uiText("Desistir desta partida?"))) return;
+      button.onclick=async()=>{
+        if (button.dataset.roomAction==="resign") {
+          if (!await appAsk({title:"Desistir desta partida?",text:"A vitória fica com o outro jogador.",yes:"Desistir",no:"Continuar jogando"})) return;
+          // The game went on behind the question: a request may be on its way, and the game may be over or be another one.
+          for (let wait=0;state.pending&&wait<150;wait++) await new Promise(done=>setTimeout(done,100));
+          if (state.room?.code!==room.code||state.room.status!=="playing") return;
+        }
         roomSend({type:button.dataset.roomAction});
       };
     });
@@ -737,7 +742,7 @@ function roomRender() {
     if(state.lanReady)renderLanLobby(target,alert,buttonBack);
     else target.innerHTML='<section class="settings-card"><p>'+uiText("Jogar na mesma rede Wi‑Fi não está disponível aqui.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.config||state.accountView&&state.lan) {
-    target.innerHTML=state.accountView?'<section class="settings-card account-unavailable"><h2>'+uiText(state.communityAsked?"Comunidade":"Conta indisponível")+'</h2>'+(state.communityAsked?'<p>'+uiText("Aqui você sugere conteúdo, avisa sobre falhas e acompanha a resposta da equipe. Para isso é preciso entrar em uma conta.")+'</p>':"")+'<p><strong>'+uiText("A conta está indisponível no momento.")+'</strong> '+uiText("Você pode continuar usando os recursos offline.")+'</p></section>'+buttonBack:
+    target.innerHTML=state.accountView?'<section class="settings-card account-unavailable"><h2>'+uiText("Conta indisponível")+'</h2>'+'<p><strong>'+uiText("A conta está indisponível no momento.")+'</strong> '+uiText("Você pode continuar usando os recursos offline.")+'</p></section>'+buttonBack:
       '<section class="settings-card"><p>'+uiText("Jogar pela internet ainda não está disponível. Enquanto isso, jogue contra o app ou com alguém neste aparelho.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.session) {
     if(accountSignupView&&state.config.allowSignUp) {
@@ -1006,7 +1011,7 @@ async function roomLoadConfig() {
 }
 function roomAccountRedraw() {
   if (tab==="online") void roomOpen();
-  else {if (tab==="profile") renderPlayerProfile();draw();}
+  else {if (tab==="profile") renderPlayerProfile();if (tab==="community") renderCommunity();draw();}
 }
 async function roomRestoreSession() {
   const grant=await accountSession.read();

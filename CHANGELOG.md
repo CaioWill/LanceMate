@@ -2,6 +2,35 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.2.1 — 2026-12-24
+
+### Adicionado
+
+- **O app pode avisar a equipe quando falha.** Ele pergunta antes, uma vez, e dá para mudar em Configurações, Conta e dados. Vão o ponto do programa que falhou, a versão e o modelo do aparelho. Nunca vão nome, conta, partidas, o que você escreve ou a sua voz.
+- **Sons no curso de inglês:** um toque curto ao escolher uma palavra, outro ao acertar, no "Quase lá" e no fim da sessão. O botão de alto-falante, no alto do exercício, liga e desliga.
+- **A voz lê a palavra que você toca**, em Montar, Escolher, cartões e leituras. Em Ouvir ela fica quieta, para não entregar a resposta. Também dá para desligar no botão de alto-falante.
+- **Toque em qualquer palavra da frase para ver o que ela quer dizer ali.** Depois de responder, uma janela mostra o sentido naquela frase, uma explicação curta, os outros sentidos e frases do curso com eles. Expressões como *get home* aparecem inteiras. Dá para ouvir e guardar nos cartões. Quando a tradução diz a frase de outro jeito, o app mostra os sentidos e não aponta um. Funciona sem internet.
+- **Viva-voz na ligação em inglês**, em um botão no alto à esquerda. Com fone de ouvido, com fio ou Bluetooth, o som sai no fone. A escolha fica guardada para a próxima ligação, e o som do aparelho volta ao normal quando ela acaba. No tablet, que não tem o alto-falante de ouvido, o botão não aparece.
+
+### Alterado
+
+- **As caixas de escolha têm a cara do app.** A lista sobe de baixo, com letra grande e o que está escolhido marcado. O Voltar do Android fecha só a lista. No iPhone e no iPad continua a do sistema.
+- **As perguntas de sim ou não também.** Encerrar a Arena, excluir uma anotação, desistir de uma partida: a pergunta diz o que vai acontecer, e o botão diz o que ele faz. Um toque duplo sem querer não confirma nada.
+- **Os avisos flutuam.** Eles aparecem por cima da tela, sem empurrar nada, e saem sozinhos em seis segundos. Tocar abre o assunto; o X ou arrastar fecha; segurar pausa. Nunca entram por cima de uma partida ou de uma aula: esperam ela acabar. Com leitor de tela, esperam a resposta. As conquistas novas chegam do mesmo jeito.
+- **Atualizar no Android ficou mais claro.** As janelas têm a cara do app: o que mudou, quanto falta para baixar, o que tocar na tela do Android e o que fazer quando a internet falha. As conferências de segurança são as mesmas.
+- **O app acha a versão nova na hora.** Ele procura a cada abertura e a cada volta, no máximo uma vez em cinco minutos. Se a busca falhar, tenta de novo na próxima volta. "Agora não" vale por um dia.
+- **Depois de atualizar, um aviso conta o que mudou.**
+- **A Comunidade tem uma tela só dela,** com o que você enviou, o estado de cada uma e a resposta da equipe. Antes ela abria por cima da Conta, e o menu acendia Configurações. O texto que você começou a escrever não se perde ao fechar.
+
+### Corrigido
+
+- **Dois dedos não aumentam mais a tela.** O tamanho da letra continua em Configurações, Acessibilidade e idioma.
+- **A primeira abertura no navegador ficou rápida.** Na 1.2.0, a página baixava os arquivos um por um.
+- **Ligação com o aparelho deitado:** a pessoa aparece inteira enquanto chama, nada fica em cima do rosto dela, e o nome e o tempo ficaram maiores.
+- **Painel da equipe:** denúncias, nomes, avisos e respostas voltaram a carregar, e o botão "Tentar de novo" ocupa a largura toda.
+- **Vários pedidos ao servidor ao mesmo tempo, no Android:** o quarto espera a vez, em vez de falhar.
+- **Palavra curta sem sobra de som:** em 12 das 16 vozes, "is" sozinha vinha com dois segundos de silêncio e um ruído no fim.
+
 ## v1.2.0 — 2026-12-24
 
 A maior atualização até agora: o LanceMate ganhou um curso de inglês completo e um tutor de xadrez que explica o erro no tabuleiro. Continua grátis, sem anúncio e sem precisar de internet.

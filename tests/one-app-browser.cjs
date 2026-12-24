@@ -108,8 +108,8 @@ const DIFFERENT={
     {
       const page=await open("english"),frame=await frameOf(page),strip=page.locator("#noticeBanner");
       const tell=()=>page.evaluate(()=>{notifications.configure({quiet:false});return notifications.notify("review",{key:"aviso"+performance.now()});});
-      await tell();await strip.waitFor();
-      const over=await page.evaluate(()=>{const box=document.querySelector("#noticeBanner").getBoundingClientRect(),stage=document.querySelector("#englishStage").getBoundingClientRect();return stage.top-box.bottom;});assert(over>=-1,"o aviso cobre o curso: "+over);
+      const stage=()=>page.evaluate(()=>JSON.stringify(document.querySelector("#englishStage").getBoundingClientRect())),still=await stage();await tell();await strip.waitFor();
+      assert.equal(await stage(),still,"o aviso flutua: o curso não se mexe");
       // sai junto com a abertura do exercício: se saísse depois, a tela pularia debaixo do dedo
       const jump=await frame.evaluate(()=>{document.querySelector("[data-a=focus]").click();return new Promise(done=>{const wait=()=>document.body.classList.contains("en-focus")?done(Boolean(parent.document.querySelector("#noticeBanner"))):requestAnimationFrame(wait);wait();});});assert.equal(jump,false,"o aviso ficou por cima do exercício");
       await tell();await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await page.waitForTimeout(500);assert.equal(await strip.count(),0,"o aviso cobre o exercício");

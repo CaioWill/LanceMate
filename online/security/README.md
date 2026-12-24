@@ -4,7 +4,7 @@ Ataques de verdade contra uma **cópia local** do servidor, nunca contra o proje
 
 ## `battery.test.mjs` / `run.mjs` — camada do banco (roda no CI)
 
-Sobe o esquema inteiro (todas as migrações, inclusive as opcionais 027–038) num Postgres em processo (`pglite`, sem Docker) e ataca como um usuário logado e como anônimo:
+Sobe o esquema inteiro (todas as migrações, inclusive as opcionais 027–040) num Postgres em processo (`pglite`, sem Docker) e ataca como um usuário logado e como anônimo:
 
 - **IDOR:** ler sala, estudo, conta, relato ou qualquer tabela de outra pessoa — direto na tabela.
 - **Escalonamento:** chamar **todas** as ~30 funções `lance_admin_*` sem ser da equipe; virar dono; agir como outro usuário.
@@ -25,3 +25,7 @@ LANCE_SUPABASE_CLI=supabase LANCE_SEG_WORKDIR=/caminho/da/instancia node online/
 ```
 
 Nunca aponte para um projeto de produção.
+
+## `panel-network.mjs` — o painel, pela rede (manual)
+
+O dono chama cada leitura do painel pela API, como o app faz, e depois as falhas do app: de fora, com campo a mais e da equipe. Mesmo servidor descartável e mesmas variáveis da `network.mjs`.

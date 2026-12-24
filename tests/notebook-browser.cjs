@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {goToAppTab,openHistory,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {acceptQuestions,goToAppTab,openHistory,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -93,8 +93,9 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     assert.deepEqual(check,{oldPreserved:2,backup:[["Posição da revisão",positionFromReview],["Desenvolvimento central",savedFen]]});
     await goToAppTab(page,"aprender");
     await openLearnSection(page,"notebook");
-    page.once("dialog",confirmation=>confirmation.accept());
+    await acceptQuestions(page);
     await page.locator("#learnMenu section").filter({hasText:"Posição da revisão"}).getByRole("button",{name:"Excluir anotação"}).click();
+    await page.waitForFunction(()=>notebookItems().length===1);
     assert.deepEqual(await page.evaluate(()=>notebookItems().map(item=>item.title)),["Desenvolvimento central"]);
     assert.deepEqual(errors,[]);
     console.log("Caderno offline: criação, análise Stockfish, dúvidas no plano, resolução, reabertura, backup e exclusão seletiva.");

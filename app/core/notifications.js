@@ -32,7 +32,7 @@ const notifications=(()=>{
   const DEFAULTS=Object.freeze({system:false,studyAt:"",quiet:true,quietFrom:"22:00",quietTo:"08:00",details:false,
     categories:Object.freeze(Object.fromEntries(Object.keys(CATEGORIES).map(id=>[id,true])))});
   const clock=/^([01]\d|2[0-3]):[0-5]\d$/;
-  let lastSocial=0,socialBusy=false,banner=null,shownId="",bannerTimer=0,bannerWatch=0,started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
+  let lastSocial=0,socialBusy=false,started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
 
   function settings() {
     const saved=readSaved(PREFS_KEY,{}),value=record(saved)?saved:{};
@@ -154,35 +154,17 @@ const notifications=(()=>{
       else selectTab(open);
     });
   }
-  function closeBanner() {
-    clearTimeout(bannerTimer);clearInterval(bannerWatch);
-    banner?.remove();banner=null;
-  }
-  function showBanner(item,value) {
-    closeBanner();
+  const closeBanner=()=>appNotice.drop(notice=>notice.item);
+  const ICONS={invite:"person",contact:"person",turn:"play",matched:"play",round:"cup",champion:"cup",study:"clock",review:"review",update:"down",damaged:"alert",refreshed:"check"};
+  function showBanner(item,value,stay=false) {
     const {title,body,open}=describe(item,value);
-    banner=document.createElement("section");
-    banner.id="noticeBanner";bindTouchPress(banner);banner.setAttribute("role","status");
-    const words=document.createElement("div"),heading=document.createElement("strong"),text=document.createElement("p"),actions=document.createElement("div");
-    heading.textContent=title;text.textContent=body;actions.className="notice-actions";words.className="notice-text";words.append(heading,text);
-    const view=document.createElement("button"),dismiss=document.createElement("button");
-    view.type=dismiss.type="button";view.textContent=uiText("Abrir");dismiss.textContent=uiText("Fechar");
-    view.onclick=()=>{read(item.id);openDestination(open);};
-    dismiss.onclick=closeBanner;
-    actions.append(view,dismiss);banner.append(words,actions);
-    document.getElementById("appHeader").after(banner);
-    // Something started with the notice still there: it leaves, and comes back afterwards.
-    shownId=item.id;bannerWatch=setInterval(giveWay,300);
-    bannerTimer=setTimeout(()=>{if(!banner?.contains(document.activeElement))closeBanner();},12000);
+    appNotice.show({id:"noticeBanner",item,title,body,icon:ICONS[item.type],stay,act(){read(item.id);openDestination(open);},waited(){
+      const data=store(),own=data.items.find(other=>other.id===item.id);
+      if(own&&!own.read){own.held=true;save(data);}
+    }});
   }
-
-  // The course calls this as an exercise opens, so the screen never jumps when the strip leaves.
-  function giveWay() {
-    if(!banner||!busy())return;
-    const data=store(),shown=data.items.find(other=>other.id===shownId);
-    if(shown&&!shown.read){shown.held=true;save(data);}
-    closeBanner();
-  }
+  // The course calls this as an exercise opens, so the notice is never over it.
+  const giveWay=()=>appNotice.giveWay();
 
   function read(id) {
     const data=store();
@@ -194,7 +176,7 @@ const notifications=(()=>{
   function forgetAccount() {
     const data=store(),kept=data.items.filter(item=>!TYPES[item.type].account);
     if(kept.length!==data.items.length){data.items=kept;save(data);}
-    if(banner)closeBanner();
+    appNotice.drop(notice=>notice.item&&TYPES[notice.item.type].account);
     void dismissAccountNotices();
     forgetCode(window.LanceNotify?.accountForget?.());
   }
@@ -474,7 +456,7 @@ const notifications=(()=>{
   }
   function start() {
     if(started)return;
-    started=true;
+    started=true;appNotice.waitWhile(busy);
     // The account that was here ended while the app was closed.
     if(!onlineRoom.session)forgetCode(window.LanceNotify?.accountForget?.());
     badge();check();schedule();
@@ -482,11 +464,11 @@ const notifications=(()=>{
       const data=store(),item={id:"damaged:"+Date.now(),type:"damaged",at:Date.now(),read:false,params:{}};
       data.items.unshift(item);if(busy())item.held=true;save(data);
       // It is about the person's own work: it stays until it is answered.
-      if(!item.held){showBanner(item,settings());clearTimeout(bannerTimer);}
+      if(!item.held)showBanner(item,settings(),true);
     }
     setInterval(check,60000);
     // What waited for the end of an activity comes soon after it.
-    setInterval(()=>{if(!document.hidden&&!banner)releaseHeld();},5000);
+    setInterval(()=>{if(!document.hidden&&!appNotice.on)releaseHeld();},5000);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule();else check();});
     navigator.serviceWorker?.addEventListener("message",event=>{
       if(event.data?.type==="lancemate-open-notice"&&DESTINATIONS.includes(event.data.open))

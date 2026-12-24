@@ -71,4 +71,17 @@ async function chooseQuickCorner(page) {
   await page.evaluate(()=>{for(const way of ["portrait","landscape"])quickPlayPositions[way]??=[1,1];placeQuickPlay();});
 }
 
-module.exports={giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openHistory,openPlayDestination,openWorkspace};
+// Answers "yes" to every question of the app, as a person who is sure would.
+async function acceptQuestions(page) {
+  const watch=()=>{
+    if (window.lanceQuestions) return;
+    window.lanceQuestions=[];
+    new MutationObserver(()=>{
+      const question=document.querySelector("dialog.app-ask[open]");
+      if (question) {window.lanceQuestions.push(question.getAttribute("aria-label"));question.querySelector(".main").click();}
+    }).observe(document,{childList:true,subtree:true});
+  };
+  await page.addInitScript(watch);await page.evaluate(watch);
+}
+
+module.exports={acceptQuestions,giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openHistory,openPlayDestination,openWorkspace};

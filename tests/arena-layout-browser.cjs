@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {openPlayDestination,openWorkspace}=require("./navigation-helpers.cjs");
+const {acceptQuestions,openPlayDestination,openWorkspace}=require("./navigation-helpers.cjs");
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
 
@@ -40,7 +40,7 @@ async function checkBoards(page, width, height, boardCount) {
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.on('dialog', dialog => dialog.accept());
+    await acceptQuestions(page);
     await openWorkspace(page,url);
     await page.waitForFunction(() => navigator.serviceWorker.controller);
     await context.setOffline(true);

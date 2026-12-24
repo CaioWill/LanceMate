@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The proposed migrations 028, 029 and 038, only in a local database.
+// The proposed migrations 028, 029, 038 and 039, only in a local database.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -108,6 +108,16 @@ test("Propostas 028 e 029: denúncia própria, nomes, pendências, quem decidiu,
     await rows("select public.lance_admin_reply_seen($1)",[unread[1].id]);await rows("select public.lance_admin_reply_seen($1)",[unread[0].id]);await rows("select public.lance_admin_reply_seen($1)",[unread[0].id]);
     await signIn(carla);assert.deepEqual((await replies()).map(row=>row.username),["bia"]);assert.equal((await pending()).reports,before+1);
     await signIn(dan);await assert.rejects(replies(),denied);await assert.rejects(rows("select public.lance_admin_reply_seen($1)",[unread[1].id]),denied);
+    // ---- 039: the API opens a read-only transaction for a STABLE function, as this test now does; the check of the access locks a row, which it forbids.
+    const readOnly=async()=>{await db.exec("reset role");const names=(await rows("select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.provolatile<>'v' and p.proname like 'lance_admin%' order by 1")).map(row=>row.proname),fall=[];
+      const call={lance_admin_names:"array['"+dan+"']::uuid[]",lance_admin_find:"'ana'",lance_admin_measures:"'"+dan+"'::uuid"};await signIn(ana);
+      for(const name of names){await db.exec("begin transaction read only");try{await rows("select * from public."+name+"("+(call[name]||"")+")");}catch(error){fall.push([name,error.code]);}await db.exec("rollback");}
+      return fall;};
+    const six=["find","measure_replies","measures","names","pending","report_queue"].map(name=>["lance_admin_"+name,"25006"]);
+    assert.deepEqual(await readOnly(),six,"the defect of 1.2.0");
+    await db.exec("reset role");await apply("optional","039_panel_reads.sql");await apply("optional","039_panel_reads.sql");assert.deepEqual(await readOnly(),[]);
+    await signIn(carla);assert.equal((await pending()).reports,before+1);
+    await db.exec("reset role");await apply("optional","039_panel_reads.down.sql");assert.deepEqual(await readOnly(),six);
     await db.exec("reset role");await apply("optional","038_measure_replies.down.sql");await signIn(carla);assert.equal((await pending()).reports,before);await assert.rejects(replies(),code("42883"));
     await db.exec("reset role");await apply("optional","038_measure_replies.sql");await apply("optional","038_measure_replies.down.sql");
     // Undoing both proposals leaves the database as before.

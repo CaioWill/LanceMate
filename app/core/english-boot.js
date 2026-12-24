@@ -10,6 +10,7 @@
  }
  /* O curso abre dentro do app. Quem chega direto neste endereço, por um atalho antigo, vai para lá. */
  if(window===top){try{localStorage.setItem("lcCourse",'"english"');}catch(_){}window.stop();location.replace("../index.html");return;}
+ try{parent.appFaults?.watch(window);}catch(_){}
  const root=document.documentElement;let saved={};
  try{saved=JSON.parse(localStorage.getItem("lcPrefs"))||{};}catch(_){}
  root.dataset.theme=saved.appearance==="light"||saved.appearance==="dark"?saved.appearance:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";

@@ -37,7 +37,8 @@ async function adminCheckWaiting() {
         contributions:await count("contributions",{queue_state:"received"},()=>true)+await count("contributions",{queue_state:"reviewing"},()=>true)};
     });
     const content=await adminRPC(view,"content_waiting").catch(()=>0); // before the server has it, or without permission
-    adminWaiting.count=(answer.reports||0)+(answer.contributions||0)+(Number(content)||0);
+    const faults=await adminRPC(view,"faults_waiting").catch(()=>0);
+    adminWaiting.count=(answer.reports||0)+(answer.contributions||0)+(Number(content)||0)+(Number(faults)||0);
   }catch(_){/* The number is a convenience: offline or refused, the last one stays. */}
   adminBadge();
 }

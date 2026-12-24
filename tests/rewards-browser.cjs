@@ -37,7 +37,7 @@ try{
  await poll(["bullet","classica","primeiro","siciliana"]);
  pass("five bullet Sicilian games and three classical games unlock");
 
- await openRecognition(p);await p.locator("#recognitionNoticeClose").click({timeout:3000}).catch(()=>{});
+ await openRecognition(p);await p.locator("#recognitionNotice .app-notice-close").click({timeout:3000}).catch(()=>{});
  await panel.locator("#recognitionCollection").click();
  await panel.locator("#recognition-avatar-torre").click();await panel.locator("#recognition-avatar-torre[aria-pressed=true]").waitFor();
  assert(await panel.locator("#recognition-frame-folha").isDisabled());assert(await panel.locator("#recognition-title-estudioso").isDisabled());

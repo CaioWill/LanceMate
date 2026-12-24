@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use strict";
 // Aparelhos com a mesma conta na janela Sincronização: a rede é simulada, o banco é local e as telas são as reais.
-const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright"),{openWorkspace}=require("./navigation-helpers.cjs"),{readFile}=require("node:fs/promises"),path=require("node:path"),assert=require("node:assert/strict");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright"),{acceptQuestions,openWorkspace}=require("./navigation-helpers.cjs"),{readFile}=require("node:fs/promises"),path=require("node:path"),assert=require("node:assert/strict");
 const base=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/").replace(/\/$/,""),host="https://testlance.supabase.co";
 /* id: a linha da janela, "english" ou "awards". state.between: roda uma vez, bem antes da gravação seguinte. */
 async function syncDevices(id){
@@ -11,7 +11,7 @@ async function syncDevices(id){
   const propose=async name=>{await db.exec(await readFile(path.join(__dirname,"../online/supabase/optional/"+name),"utf8"));ready.add(/english/.test(name)?"english":"awards");};
   const device=async(name,size,prepare,value)=>{
     const ctx=await browser.newContext({serviceWorkers:"block",viewport:size}),page=await ctx.newPage();page.name=name;
-    page.on("pageerror",e=>errors.push(name+": "+e.message));page.on("dialog",d=>d.accept());
+    page.on("pageerror",e=>errors.push(name+": "+e.message));await acceptQuestions(page);
     await page.route("**/raw/online.json",r=>r.fulfill({json:{url:host,publishableKey:"sb_publishable_test_only_0000000000000"}}));
     await page.route(host+"/**",async r=>{
       const url=new URL(r.request().url()),action=r.request().postDataJSON();

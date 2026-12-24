@@ -10,7 +10,7 @@ const appShell=(()=>{
   const root=document.documentElement, stage=$("#englishStage");
   const TABS={aprender:"Aprender",cartoes:"Cartões",tutor:"Tutor"};
   // Screens of the app: opening one of them never changes the course.
-  const SHARED=new Set(["more","profile","achievements","config","admin","help"]);
+  const SHARED=new Set(["more","profile","achievements","config","admin","help","community"]);
   const side=matchMedia("(min-width:1100px)");
   let frame=null, waiting=[], now={tab:"aprender",badges:{},full:false,ready:false}, told=false;
 

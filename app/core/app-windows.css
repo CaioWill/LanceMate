@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The window that rises from the bottom (app-windows.js) and the closed box of every <select>. */
+dialog.app-window[open] {
+  position:fixed; inset:auto 0 0; box-sizing:border-box; display:grid; grid-template-rows:auto auto minmax(0,1fr);
+  width:100%; max-width:560px; max-height:min(80dvh,720px); margin:0 auto; padding:0 0 env(safe-area-inset-bottom);
+  overflow:hidden; border:0; border-radius:22px 22px 0 0; background:var(--panel); color:var(--text);
+  box-shadow:0 -8px 30px rgb(20 35 30/.22); animation:app-window-up .24s cubic-bezier(.2,.8,.3,1);
+}
+dialog.app-window::backdrop { background:rgb(20 30 26/.46); animation:app-window-veil .2s; }
+@keyframes app-window-up { from { transform:translateY(100%); } }
+@keyframes app-window-veil { from { opacity:0; } }
+.app-window .app-window-grip { display:grid; place-items:center; height:24px; cursor:grab; touch-action:none; }
+.app-window .app-window-grip::before { content:""; width:40px; height:5px; border-radius:3px; background:var(--line); }
+.app-window > h2 { margin:0 24px 10px; font-size:calc(18px*var(--fontScale,1)); line-height:1.3; font-weight:700; text-align:center; text-wrap:balance; overflow-wrap:anywhere; color:var(--text); }
+.app-window .app-window-body { min-height:0; overflow:auto; overscroll-behavior:contain; }
+
+.app-choice .app-window-body { display:grid; align-content:start; gap:4px; padding:2px 12px 18px; }
+.app-choice .app-window-body [role=group] { display:grid; gap:4px; }
+.app-choice .app-window-body strong { padding:10px 12px 4px; text-align:center; font-size:calc(14px*var(--fontScale,1)); color:var(--muted); }
+.app-choice .app-window-body button {
+  box-sizing:border-box; display:grid; grid-template-columns:24px minmax(0,1fr) 24px; align-items:center; gap:0 8px; width:100%; min-height:50px; margin:0; padding:6px 12px;
+  border:0; border-radius:12px; background:none; color:var(--text); font:inherit; font-weight:400; font-size:calc(16px*var(--fontScale,1)); line-height:1.3; text-align:center; cursor:pointer;
+}
+.app-choice .app-window-body button > span { grid-column:2; overflow-wrap:anywhere; }
+.app-choice .app-window-body button > svg { position:static; grid-column:3; margin:0; width:20px; height:20px; fill:none; stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.app-choice .app-window-body button[aria-selected=true] { background:color-mix(in srgb,var(--accent) 13%,var(--panel)); font-weight:650; }
+.app-choice .app-window-body button:disabled { opacity:.55; cursor:default; }
+.app-choice .app-window-body button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+@media(hover:hover) { .app-choice .app-window-body button:not([aria-selected=true],:disabled):hover { background:var(--raised); } }
+@media(prefers-reduced-motion:reduce) { dialog.app-window[open],dialog.app-window::backdrop { animation:none; } }
+@media(max-height:430px) { dialog.app-window[open] { max-height:calc(100dvh - 12px); } .app-choice .app-window-body button { min-height:44px; } }
+
+/* A window that says one thing and asks for an answer. */
+.app-say .app-window-body { padding:0 20px 20px; text-align:center; }
+.app-window .app-window-ball { display:grid; place-items:center; width:68px; height:68px; margin:6px auto 12px; border-radius:50%; background:color-mix(in srgb,var(--accent) 14%,var(--panel)); color:var(--accent); }
+.app-window .app-window-ball svg { position:static; width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.app-say .app-window-body h2 { margin:0 0 4px; font-size:calc(21px*var(--fontScale,1)); line-height:1.25; font-weight:750; text-wrap:balance; overflow-wrap:anywhere; color:var(--text); }
+.app-say .app-window-body p { margin:0 auto 18px; max-width:36ch; font-size:calc(16px*var(--fontScale,1)); line-height:1.45; text-align:center; text-align-last:center; text-wrap:balance; color:var(--muted); }
+.app-window .app-window-buttons { display:grid; gap:8px; }
+.app-window .app-window-buttons.two { grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(140px*var(--fontScale,1))),1fr)); }
+.app-window .app-window-buttons button { box-sizing:border-box; width:100%; min-height:50px; margin:0; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-weight:650; font-size:calc(16px*var(--fontScale,1)); line-height:1.25; text-align:center; overflow-wrap:anywhere; cursor:pointer; }
+.app-window .app-window-buttons button.main { border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
+.app-window .app-window-buttons button:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+@media(max-height:430px) { .app-window .app-window-ball { width:44px; height:44px; margin:0 auto 6px; } .app-window .app-window-ball svg { width:24px; height:24px; } .app-say .app-window-body p { margin-bottom:10px; max-width:none; } }
+
+/* The closed box: the same arrow everywhere, in place of the one of each browser. */
+select:not([multiple]) {
+  appearance:none!important; -webkit-appearance:none!important; padding-right:32px!important; cursor:pointer; text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377867f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important; background-position:right 9px center!important; background-size:18px!important;
+}
+
+/* The notice that floats at the top (app-notice.js). It is over the screen: nothing under it moves. */
+.app-notice {
+  position:fixed; z-index:60; top:calc(10px + env(safe-area-inset-top)); left:10px; right:10px; box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr) 44px; align-items:center; gap:4px;
+  width:auto; max-width:460px; margin:0 auto; padding:8px 8px 12px; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--panel); color:var(--text);
+  box-shadow:0 10px 30px rgb(20 35 30/.22),0 2px 6px rgb(20 35 30/.12); touch-action:none; user-select:none; animation:app-notice-in .34s cubic-bezier(.2,.9,.3,1.12);
+}
+.app-notice.leaving { opacity:0; transition:transform .22s ease-in,opacity .22s; pointer-events:none; }
+@keyframes app-notice-in { from { transform:translateY(-140%); opacity:0; } }
+@keyframes app-notice-line { to { transform:scaleX(0); } }
+.app-notice .app-notice-open { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:12px; min-width:0; min-height:52px; margin:0; padding:4px; border:0; border-radius:12px; background:none; color:var(--text); font:inherit; font-weight:400; text-align:left; cursor:pointer; }
+.app-notice .app-notice-mark { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; background:var(--accent); color:var(--onaccent); }
+.app-notice .app-notice-mark.picture { background:none; }
+.app-notice .app-notice-mark.picture img { width:44px; height:44px; }
+.app-notice svg { position:static; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.app-notice .app-notice-words { display:block; min-width:0; overflow-wrap:anywhere; }
+.app-notice .app-notice-words strong { display:block; font-size:calc(16px*var(--fontScale,1)); line-height:1.25; font-weight:700; }
+.app-notice .app-notice-body { display:block; margin-top:2px; font-size:calc(14.500px*var(--fontScale,1)); line-height:1.3; color:var(--muted); }
+.app-notice .app-notice-close { display:grid; place-items:center; width:44px; min-width:44px; height:44px; min-height:44px; margin:0; padding:0; border:0; border-radius:50%; background:none; color:var(--muted); cursor:pointer; }
+.app-notice .app-notice-close svg { width:20px; height:20px; stroke-width:2.2; }
+.app-notice button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.app-notice .app-notice-line { position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--raised); }
+.app-notice .app-notice-line i { display:block; height:4px; background:var(--accent); transform-origin:0 50%; animation:app-notice-line 6s linear forwards; }
+.app-notice.held .app-notice-line i { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce) { .app-notice { animation:none; } }
+
+/* The windows of the update (app-updates.js). */
+.app-update .app-update-logo { display:block; width:68px; height:68px; margin:8px auto 12px; border-radius:18px; box-shadow:0 4px 14px rgb(20 35 30/.2); }
+.app-update .app-update-news { max-height:min(38vh,320px); margin:0 0 16px; padding:12px 14px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:var(--bg); color:var(--text); text-align:left; }
+.app-update .app-update-news > strong { display:block; margin-bottom:6px; font-size:calc(16px*var(--fontScale,1)); }
+.app-update .app-update-news ul { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+.app-update .app-update-news li { display:grid; grid-template-columns:20px minmax(0,1fr); gap:9px; margin:0; font-size:calc(15px*var(--fontScale,1)); line-height:1.4; overflow-wrap:anywhere; }
+.app-update .app-update-news li.plain { grid-template-columns:minmax(0,1fr); font-weight:650; }
+.app-update .app-update-news svg { position:static; width:18px; height:18px; margin-top:2px; fill:none; stroke:var(--accent); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.app-update .app-update-progress > strong { display:block; margin:4px 0 10px; font-size:calc(38px*var(--fontScale,1)); line-height:1.1; font-weight:700; font-variant-numeric:tabular-nums; color:var(--text); }
+.app-update .app-update-progress > div { height:10px; margin-bottom:8px; overflow:hidden; border-radius:5px; background:var(--raised); }
+.app-update .app-update-progress i { display:block; width:0; height:100%; border-radius:5px; background:var(--accent); }
+.app-update .app-update-progress small { display:block; margin-bottom:16px; font-size:calc(14.500px*var(--fontScale,1)); font-variant-numeric:tabular-nums; color:var(--muted); }
+.app-update .app-update-steps { display:grid; gap:8px; margin:0 0 16px; padding:0; list-style:none; counter-reset:step; text-align:left; color:var(--text); font-size:calc(16px*var(--fontScale,1)); }
+.app-update .app-update-steps li { display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px; align-items:center; margin:0; counter-increment:step; }
+.app-update .app-update-steps li::before { content:counter(step); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--raised); font-weight:700; }
+.app-window h2:focus { outline:none; }
+@media(max-height:430px) { .app-update .app-update-logo { width:44px; height:44px; margin:0 auto 6px; border-radius:12px; } .app-update .app-update-news { max-height:30vh; } }
+
+/* A window with something to fill in. */
+.app-form .app-window-body { padding:0 20px 20px; text-align:start; }
+.app-form .app-window-body p { margin:0 0 12px; color:var(--muted); text-align:center; text-align-last:center; text-wrap:balance; }
+.app-form .social-status:empty { display:none; }
+.app-form fieldset { display:grid; gap:12px; min-width:0; margin:0 0 14px; padding:0; border:0; }
+.app-form label { display:grid; gap:5px; min-width:0; font-size:calc(15px*var(--fontScale,1)); font-weight:600; }
+.app-form :is(input,textarea,select) { box-sizing:border-box; width:100%; min-width:0; min-height:46px; margin:0; padding:10px 13px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--text); font:inherit; font-weight:400; font-size:max(16px,calc(16px*var(--fontScale,1))); }
+.app-form textarea { min-height:104px; resize:vertical; }
+.app-form :is(input,textarea)::placeholder { color:var(--muted); opacity:1; }

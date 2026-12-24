@@ -82,7 +82,7 @@ const failed=result=>result.results.filter(item=>item.state!=="passed"&&!["notic
     let {page,context,errors,outside}=work;
     await page.getByText("O app foi atualizado. Vale um teste rápido.").waitFor();
     await openTests(page);
-    const contents=()=>page.evaluate(async()=>JSON.stringify([Object.entries(localStorage).filter(([key])=>!/^lc(DeviceTests|DeviceTestSeen|Notices)$/.test(key)).sort(),(await savedHistory()).entries,(await indexedDB.databases()).map(item=>item.name).sort()]));
+    const contents=()=>page.evaluate(async()=>JSON.stringify([Object.entries(localStorage).filter(([key])=>!/^lc(DeviceTests|DeviceTestSeen|Notices|Faults|FaultSender)$/.test(key)).sort(),(await savedHistory()).entries,(await indexedDB.databases()).map(item=>item.name).sort()]));
     const before=await contents();
     const quick=await run(page,"quick");
     assert.deepEqual(failed(quick),[],JSON.stringify(failed(quick)));

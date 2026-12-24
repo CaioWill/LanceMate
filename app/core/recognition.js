@@ -327,7 +327,7 @@ function recognitionSavedGame(x){
 
 function recognitionSafeForNotice(){
   if(typeof tab==="undefined"||document.hidden||document.querySelector("dialog[open]")||seasonalProtected())return false;
-  return ["achievements","profile","config","more","analysis","hist"].includes(tab)||
+  return ["achievements","profile","config","more","community","analysis","hist"].includes(tab)||
     tab==="jogar"&&!matchOpen||tab==="aprender"&&learnSection==="home"&&!puzzle&&!master&&!studio;
 }
 function recognitionClearNotice(){

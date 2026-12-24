@@ -478,7 +478,7 @@ async function renderSync(modal,cloud) {
         throw new Error("A seleção excede o limite da cópia na conta.");
       }
       if (ids.some(id=>Object.hasOwnProperty.call(cloud.payload,id))&&
-          !confirm(uiText("Substituir na conta as categorias selecionadas pelas cópias deste aparelho?"))) return;
+          !await appAsk({title:"Substituir a cópia da conta?",text:"As categorias escolhidas passam a ser as deste aparelho.",yes:"Substituir"})) return;
       if (!current(ids,await savedHistory({includeAnalysis:false}))) throw new Error("Os dados locais mudaram. Compare novamente.");
       if (segmented) {
         const parts=syncHistoryParts(changes.history.lch);
@@ -496,9 +496,9 @@ async function renderSync(modal,cloud) {
       status.textContent=uiText("Escolha categorias que tenham uma cópia na conta.");
       return;
     }
-    if (!confirm(uiText(mergeNotebook?
-      "Reunir as anotações neste aparelho? Uma anotação apagada de apenas uma cópia poderá voltar. A cópia na conta só muda se você enviar o resultado.":
-      "Substituir as categorias selecionadas neste aparelho? A versão atual ficará disponível em Recuperar dados de antes da sincronização."))) return;
+    if (!await appAsk(mergeNotebook?
+      {title:"Reunir as anotações?",text:"Uma anotação apagada em só uma das cópias pode voltar. A cópia na conta só muda se você enviar o resultado.",yes:"Reunir"}:
+      {title:"Substituir neste aparelho?",text:"As categorias escolhidas passam a ser as da conta. A versão atual fica em Recuperar dados de antes da sincronização.",yes:"Substituir"})) return;
     body.inert=true;
     try {
       let payload;
@@ -527,8 +527,8 @@ async function renderSync(modal,cloud) {
   }
   $("#syncDownload").onclick=async()=>{const ids=selected();if (await join()) await receive(ids);};
   if (canMergeNotebook) $("#syncMergeNotebook").onclick=()=>receive(["notebook"],true);
-  if ($("#syncDelete")) $("#syncDelete").onclick=()=>{
-    if (confirm(uiText("Apagar todos os dados sincronizados desta conta? Os dados locais de cada aparelho serão mantidos."))) {
+  if ($("#syncDelete")) $("#syncDelete").onclick=async()=>{
+    if (await appAsk({title:"Apagar os dados da conta?",text:"Tudo o que está sincronizado sai da conta. O que está em cada aparelho continua.",yes:"Apagar"})) {
       void (async()=>{
         for (const id of onAccount()) {
           const result=await socialSend({type:id+"Delete",revision:modal.joined[id].revision},modal,SYNC_ENDPOINT);

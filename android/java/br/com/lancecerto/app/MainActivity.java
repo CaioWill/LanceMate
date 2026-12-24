@@ -87,6 +87,7 @@ public final class MainActivity extends Activity {
     private EnglishVoice voice;
     private AppPacks packs;
     private CallBrain brain;
+    private CallSpeaker speaker;
     private TutorVoice tutorVoice;
     private boolean englishOpen;   // the English course is on the screen
     private String googleFlow;
@@ -105,6 +106,7 @@ public final class MainActivity extends Activity {
         // theme removes the launch drawable once the real content takes over.
         setTheme(R.style.LanceMateBase);
         super.onCreate(savedInstanceState);
+        FaultLog.watch(this);
         if (Intent.ACTION_VIEW.equals(getIntent().getAction())) setIntent(new Intent(Intent.ACTION_MAIN));
         if (savedInstanceState==null) Notifier.tapped(getIntent());
         languagePrefs=getSharedPreferences("lance-interface",MODE_PRIVATE);
@@ -205,6 +207,7 @@ public final class MainActivity extends Activity {
     protected void onStop() {
         // A call never goes on behind another app: the program closes and the memory comes back.
         if (brain!=null) brain.close();
+        if (speaker!=null) speaker.end();
         if (tutorVoice!=null) tutorVoice.away(true);
         stopped=true;
         lifecycleHandler.postDelayed(releaseIdleEngines,ENGINE_IDLE_DELAY);
@@ -265,6 +268,20 @@ public final class MainActivity extends Activity {
         if (requestCode!=Notifier.PERMISSION_REQUEST || view==null || !APP_URL.equals(view.getUrl())) return;
         boolean granted=results.length==1 && results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED;
         view.evaluateJavascript("window.lanceNotifyPermission?.('"+(granted?"granted":"denied")+"')",null);
+    }
+
+    boolean onScreen() { return resumed; }
+
+    /** The update window is drawn by the page. No answer, or a page that is not there, is a no. */
+    void askPage(String question, java.util.function.Consumer<Boolean> answer) {
+        WebView view=web;
+        if (view==null || !APP_URL.equals(view.getUrl()) || startupRecoveryDelayed || view.getVisibility()!=View.VISIBLE) { answer.accept(false); return; }
+        view.evaluateJavascript(question,value->answer.accept("true".equals(value)));
+    }
+
+    void tellPage(String line) {
+        WebView view=web;
+        if (view!=null && APP_URL.equals(view.getUrl())) view.evaluateJavascript(line,null);
     }
 
     void announceUpdate(long version) {
@@ -413,6 +430,8 @@ public final class MainActivity extends Activity {
         WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        // Two fingers never enlarge the page: the size of the text is in the settings.
+        settings.setSupportZoom(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         // HTTP requests are intercepted, while CSP limits the document's WebSocket.
@@ -435,6 +454,11 @@ public final class MainActivity extends Activity {
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
         });
         view.addJavascriptInterface(brain,"LanceCall");
+        if (speaker!=null) speaker.end();
+        speaker=new CallSpeaker(this,script->{
+            if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
+        });
+        view.addJavascriptInterface(speaker,"LanceSpeaker");
         if (tutorVoice!=null) tutorVoice.close();
         tutorVoice=new TutorVoice(this,()->packs.whole(TutorVoice.PACK,"voice.bin"),script->{
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
@@ -535,6 +559,7 @@ public final class MainActivity extends Activity {
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
                 // Changing course: the new page starts without what the last one asked for (lying board, screen always on).
                 if (view==web) resetBoardWindow();
+                if (view==web && updates!=null) updates.pageGone();
             }
 
             @Override
@@ -641,6 +666,7 @@ public final class MainActivity extends Activity {
         if (online != null) { online.close(); online = null; }
         if (root == null || isFinishing() || isDestroyed()) return;
         android.util.Log.w("LanceCerto", "Renderizador WebView encerrado, crash=" + detail.didCrash());
+        FaultLog.screen(this,detail.didCrash());
 
         LinearLayout recovery = new LinearLayout(this);
         recovery.setOrientation(LinearLayout.VERTICAL);
@@ -872,6 +898,12 @@ public final class MainActivity extends Activity {
             });
         }
 
+        /** The touch on an update window. AndroidUpdates still makes every check before anything is installed. */
+        @JavascriptInterface
+        public void answerUpdate(int window, String reply) {
+            runOnUiThread(()->{ if (updates!=null) updates.answer(window,"yes".equals(reply)); });
+        }
+
         @JavascriptInterface
         public void requestUpdateStatus() {
             runOnUiThread(()->{
@@ -880,6 +912,10 @@ public final class MainActivity extends Activity {
                 refreshUpdateStatus();
             });
         }
+
+        /** When the app closed by a fault, froze or lost its screen. */
+        @JavascriptInterface
+        public String exits() { return FaultLog.read(MainActivity.this); }
 
         /** Read-only facts for the test report: never the serial, the account or an address. */
         @JavascriptInterface
@@ -1075,6 +1111,7 @@ public final class MainActivity extends Activity {
         if (updates != null) updates.close();
         if (online != null) { online.close(); online = null; }
         if (voice != null) { voice.close(); voice = null; }
+        if (speaker != null) { speaker.end(); speaker = null; }
         if (tutorVoice != null) { tutorVoice.close(); tutorVoice = null; }
         if (packs != null) { packs.close(); packs = null; }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {

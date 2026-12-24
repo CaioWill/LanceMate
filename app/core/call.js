@@ -69,6 +69,13 @@ const appCall=(()=>{
       abreOuvido() {const worker=new Worker("core/call-ear-worker.js");worker.base=new URL("pacotes/ouvido-en-1/",location.href).href;return worker;},
       tap:"core/english-speech-tap.js",nota:(what,value)=>window.lanceCallNote?.(what,value)}); // lanceCallNote: only the tests on the device set it
   }
+  /* The loudspeaker button. LanceSpeaker is the way out of the sound on Android; in a browser there is nothing to choose.
+     The choice of the person is kept for the next call; without one, the device decides. */
+  const loudspeaker=window.LanceSpeaker?{
+    comeca() {const kept=memory().alto;return JSON.parse(LanceSpeaker.begin(kept===undefined?"":kept?"loud":"ear"));},
+    troca(on) {const state=JSON.parse(LanceSpeaker.set(on));if (state.out!=="headset") keep({alto:on});return state;},
+    acaba() {LanceSpeaker.end();}}:null;
+  window.lanceSpeaker=state=>screen?.saida(state);
   async function open({unidade=1,pessoa="",aoRever=null,aoFim=null}={}) {
     if (!able()||stage||opening) return false;
     returnTo=document.activeElement;opening=true; // a second tap while the files arrive must not build a second screen
@@ -85,14 +92,14 @@ const appCall=(()=>{
       memoria:id=>memory()[id]??[],guarda:(id,lines)=>keep({[id]:[...(memory()[id]??[]),...lines].slice(-6)}),
       aoRever:phrase=>aoRever?.(phrase),aoFim:result=>{keep({vezes:(memory().vezes??0)+1});done?.(result);},
       aoRelatar:({pessoa,trecho})=>{const subject=Object.freeze({course:"ingles",area:"ligacao",key:"ligacao:"+pessoa,title:uiText("Ligação"),shown:trecho});contentReportOpen(subject,null,()=>subject);},
-      aoSair:close});
+      aoSair:close,alto:loudspeaker});
     if (pessoa&&ready()) screen.convida(pessoa); else screen.abre();
     window.LanceFiles?.keepScreenOn?.(true);
     return true;
   }
   function close() {
     if (!stage) return;
-    screen?.fecha();screen=null;engine?.solta();stage.remove();stage=null;
+    screen?.fecha();screen=null;window.LanceSpeaker?.end();engine?.solta();stage.remove();stage=null;
     for (const node of document.querySelectorAll("[data-call-behind]")) {node.inert=false;delete node.dataset.callBehind;}
     appVoices.rest?.();window.LanceFiles?.keepScreenOn?.(false);
     if (returnTo?.isConnected) returnTo.focus({preventScroll:true});returnTo=null;
@@ -104,7 +111,7 @@ const appCall=(()=>{
     if (button) button.click(); else close();
     return true;
   }
-  document.addEventListener("visibilitychange",()=>{if (document.hidden&&stage) {if (engine?.viva) engine.desliga(); else screen?.larga(); engine?.solta();}});
+  document.addEventListener("visibilitychange",()=>{if (document.hidden&&stage) {if (engine?.viva) engine.desliga(); else screen?.larga(); window.LanceSpeaker?.end();engine?.solta();}});
   document.addEventListener("keydown",event=>{if (event.key==="Escape"&&stage&&!document.querySelector("dialog[open]")) {event.preventDefault();back();}});
   const forget=()=>{try {localStorage.removeItem(KEY);} catch(_) {}};
   // The voices belong to the card "Vozes" and stay there.
@@ -112,7 +119,7 @@ const appCall=(()=>{
   const erase=()=>{wanted=false;return Promise.all(OWN.map(id=>appPacks.erase(id)));};
   const size=()=>Math.round(OWN.reduce((sum,id)=>sum+appPacks.state(id).total,0)/1e8)/10;
   const holds=()=>OWN.some(id=>appPacks.state(id).got>0);
-  return Object.freeze({able,ready,open,close,back,forget,erase,size,holds,packs:PACKS,remembers:()=>Object.keys(memory()).some(key=>key!=="vezes"),get visible() {return Boolean(stage);}});
+  return Object.freeze({able,ready,open,close,back,forget,erase,size,holds,packs:PACKS,remembers:()=>Object.keys(memory()).some(key=>key!=="vezes"&&key!=="alto"),get visible() {return Boolean(stage);}});
 })();
 window.LanceCalls=appCall;
 Object.assign(UI_MESSAGES,{

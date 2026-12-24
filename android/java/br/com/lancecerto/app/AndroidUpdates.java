@@ -32,6 +32,8 @@ import java.security.MessageDigest;
 import java.security.PublicKey;
 import java.security.cert.CertificateFactory;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.IntConsumer;
 
@@ -41,27 +43,27 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 final class AndroidUpdates {
-    private static final long DAY = 86400000L;
-    private static final long OPEN_INTERVAL = 600000L;
-    private static final long RESUME_INTERVAL = 6*3600000L;
     private static final long READY_FRESH = 600000L;
-    private static final long QUIET_RETRY = 15000L;
+    private static final long QUIET_RETRY = 5000L;
+    private static final long PAGE_ANSWER = 2500L;
     private static final int MAX_RELEASE_INFO = 256*1024;
     private final MainActivity activity;
     private final Context context;
     private final SharedPreferences prefs;
     private final String repository;
     private AlertDialog dialog;
+    private Window window;
+    private int windows;
     private Transfer transfer;
     private Transfer automaticCheck;
     private File ready;
     private UpdateManifest readyRelease;
     private long readyAt;
     private UpdateManifest offered;
-    private boolean checkedOnOpen;
-    private boolean announced;
-    private final Runnable retryOffer=()->{ if (offered!=null) checkAutomatically(); };
+    private long refused;
+    private int waits;
     private boolean installWanted;
+    private final Runnable retryOffer=()->{ if (offered!=null || installWanted) checkAutomatically(); };
     private boolean permissionAsked;
 
     AndroidUpdates(MainActivity activity) {
@@ -69,7 +71,7 @@ final class AndroidUpdates {
         File[] old = activity.getCacheDir().listFiles((dir,name) ->
                 name.matches("(?:verified|lance-download)-[A-Za-z0-9-]+\\.apk"));
         if (old == null) return;
-        long cutoff = System.currentTimeMillis()-DAY;
+        long cutoff = System.currentTimeMillis()-UpdateTiming.DAY;
         for (File file : old) if (file.lastModified() < cutoff) file.delete();
     }
 
@@ -153,25 +155,59 @@ final class AndroidUpdates {
     void open() {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         cancelAutomaticCheck();
-        if (transfer != null || dialog != null && dialog.isShowing()) return;
+        if (transfer != null || showing()) return;
         if (ready != null && !allowedRelease(readyRelease)) discardReady();
         if (repository == null) { show(text(R.string.update_channel_unconfigured)); return; }
-        if (ready != null && ready.isFile()) { install(); return; }
+        if (ready != null && ready.isFile()) { offerReady(); return; }
         check(selectedChannel(),false);
     }
 
     /** Runs when the app opens or returns: continues what was started or looks for a new version. */
     void checkAutomatically() {
         if (repository==null || activity.isFinishing() || activity.isDestroyed()
-                || transfer!=null || dialog!=null && dialog.isShowing()) return;
-        if (installWanted && ready!=null) { install(); return; }
-        if (offered!=null) { offerNow(offered); return; }
+                || transfer!=null || showing()) return;
+        if (installWanted && ready!=null) { activity.withUpdateSafe(this::offerReady,this::retryLater); return; }
         String channel=selectedChannel();
-        long now=System.currentTimeMillis(), interval=checkedOnOpen?RESUME_INTERVAL:OPEN_INTERVAL;
-        if (!elapsed(now,prefs.getLong("attempted-"+channel,0),interval)) return;
-        checkedOnOpen=true;
-        prefs.edit().putLong("attempted-"+channel,now).apply();
+        // What a search already found and Android already checked appears at once, even without a network.
+        if (offered==null) {
+            UpdateManifest known=known(channel);
+            if (known!=null && !deferred(known)) offered=known;
+        }
+        if (offered!=null) { offerNow(offered); return; }
+        if (!UpdateTiming.due(System.currentTimeMillis(),prefs.getLong("checked-"+channel,0),refused)) return;
         check(channel,true);
+    }
+
+    /** The last release found, checked again here: signature, validity, order and version. Null when there is nothing new. */
+    private UpdateManifest known(String channel) {
+        String saved=prefs.getString("envelope-"+channel,"");
+        if (saved.isEmpty()) return null;
+        try {
+            PackageInfo current=installed();
+            UpdateManifest m=UpdateManifest.verify(UpdateManifest.kept(saved),key(current),repository,channel,context.getPackageName());
+            enforce(m,channel,System.currentTimeMillis()/1000);
+            return m.active() && m.versionCode>code(current)?m:null;
+        } catch (GeneralSecurityException | IllegalArgumentException | PackageManager.NameNotFoundException old) {
+            return null;
+        }
+    }
+
+    private void enforce(UpdateManifest m, String channel, long now) throws GeneralSecurityException {
+        if (m.expires>0 && m.expires<=now) throw new ExpiredRelease();
+        m.enforce(now,prefs.getLong("highest-"+channel,0),prefs.getLong("serial-"+channel,0),
+                prefs.getString("payload-"+channel,""),prefs.getLong("revoked-"+channel,0),
+                prefs.getString("artifact-"+channel,""),prefs.getLong("policy-now-"+channel,0));
+    }
+
+    private static PublicKey key(PackageInfo current) throws GeneralSecurityException {
+        return CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(signer(current))).getPublicKey();
+    }
+
+    private void retryLater() {
+        View screen=activity.getWindow().getDecorView();
+        screen.removeCallbacks(retryOffer);
+        screen.postDelayed(retryOffer,QUIET_RETRY);
     }
 
     /** Back from the Android permission screen: goes straight on to the installer. */
@@ -180,10 +216,6 @@ final class AndroidUpdates {
         permissionAsked=false;
         if (ready!=null && activity.getPackageManager().canRequestPackageInstalls()) install();
         else installWanted=false;
-    }
-
-    private static boolean elapsed(long now, long last, long interval) {
-        return now<last || now-last>=interval;
     }
 
     void cancelAutomaticCheck() {
@@ -198,7 +230,7 @@ final class AndroidUpdates {
             task=new Transfer();
             automaticCheck=transfer=task;
         } else {
-            task=begin(false);
+            task=begin(null);
         }
         new Thread(()->{
             try {
@@ -213,7 +245,7 @@ final class AndroidUpdates {
                     }
                     if (manifest.versionCode <= code(current)) {
                         recordStatus(channel,"current");
-                        if (!automatic) show(text(R.string.update_current));
+                        if (!automatic) showCurrent();
                         return;
                     }
                     recordStatus(channel,"available");
@@ -224,6 +256,7 @@ final class AndroidUpdates {
                 });
             } catch (AccessDenied denied) {
                 finish(task,()->{
+                    refused=System.currentTimeMillis();
                     recordStatus(channel,"unavailable");
                     if (!automatic) showRetry(text(R.string.update_access_denied),channel);
                 });
@@ -245,7 +278,7 @@ final class AndroidUpdates {
             } catch (IOException | PackageManager.NameNotFoundException unavailable) {
                 finish(task,()->{
                     recordStatus(channel,"unavailable");
-                    if (!automatic) showRetry(text(R.string.update_check_failure),channel);
+                    if (!automatic) showRetry("network",text(R.string.update_check_failure),()->check(channel,false),channel);
                 });
             }
         },"lance-update-check").start();
@@ -254,8 +287,7 @@ final class AndroidUpdates {
     private UpdateManifest trusted(String channel, Transfer task, PackageInfo current)
             throws IOException, GeneralSecurityException {
         if (!UpdateChannelPolicy.allowed(channel)) throw new AccessDenied();
-        PublicKey key=CertificateFactory.getInstance("X.509")
-                .generateCertificate(new ByteArrayInputStream(signer(current))).getPublicKey();
+        PublicKey key=key(current);
         // GitHub only says which release is the latest. The signed manifest decides what may be installed.
         String tag=latestTag(task);
         byte[] envelope=readRemote(UpdateManifest.assetUrl(repository,tag,UpdateManifest.FILE),task);
@@ -264,14 +296,11 @@ final class AndroidUpdates {
         synchronized (AndroidUpdates.class) {
             task.check();
             long now=System.currentTimeMillis()/1000;
-            if (m.expires>0 && m.expires<=now) throw new ExpiredRelease();
-            m.enforce(now,prefs.getLong("highest-"+channel,0),prefs.getLong("serial-"+channel,0),
-                    prefs.getString("payload-"+channel,""),prefs.getLong("revoked-"+channel,0),
-                    prefs.getString("artifact-"+channel,""),prefs.getLong("policy-now-"+channel,0));
+            enforce(m,channel,now);
             SharedPreferences.Editor edit=prefs.edit().putLong("highest-"+channel,m.versionCode)
                     .putLong("serial-"+channel,m.sequence).putString("payload-"+channel,m.payloadHash)
                     .putString("artifact-"+channel,m.artifactIdentity()).putLong("policy-now-"+channel,now)
-                    .putString("seen-"+channel,m.name).putLong("checked-"+channel,System.currentTimeMillis());
+                    .putString("envelope-"+channel,UpdateManifest.keep(envelope)).putString("seen-"+channel,m.name).putLong("checked-"+channel,System.currentTimeMillis());
             if (!m.active()) edit.putLong("revoked-"+channel,m.versionCode);
             if (!edit.commit()) throw new IOException("Não foi possível persistir a política.");
         }
@@ -284,6 +313,7 @@ final class AndroidUpdates {
         PackageInfo current=installed();
         UpdateManifest latest=trusted(release.channel,task,current);
         if (!latest.active()) throw new SuspendedRelease();
+        if (latest.versionCode>release.versionCode && latest.versionCode>code(current)) throw new NewerRelease(latest);
         if (!latest.sameArtifact(release) || latest.versionCode<=code(current))
             throw new GeneralSecurityException("Artefato não autorizado.");
         return latest;
@@ -295,30 +325,48 @@ final class AndroidUpdates {
     }
 
     private boolean deferred(UpdateManifest release) {
-        return release.versionCode==prefs.getLong("later-code-"+release.channel,0)
-                && !elapsed(System.currentTimeMillis(),prefs.getLong("later-at-"+release.channel,0),DAY);
+        return UpdateTiming.deferred(release.versionCode,System.currentTimeMillis(),
+                prefs.getLong("later-code-"+release.channel,0),prefs.getLong("later-at-"+release.channel,0));
     }
 
     /** The notice waits for a quiet moment: never over a game or another open window. */
     private void offerNow(UpdateManifest release) {
         activity.withUpdateSafe(()->{
-            if (transfer==null && offered==release && (dialog==null || !dialog.isShowing())) offer(release);
+            if (transfer==null && offered==release && !showing()) offer(release);
         },()->{
-            if (!announced) { announced=true; activity.announceUpdate(release.versionCode); }
-            View screen=activity.getWindow().getDecorView();
-            screen.removeCallbacks(retryOffer);
-            screen.postDelayed(retryOffer,QUIET_RETRY);
+            // Once, and not for the page that is only still opening.
+            if (++waits==3) activity.announceUpdate(release.versionCode);
+            retryLater();
         });
     }
 
     private void offer(UpdateManifest release) {
         if (!requireRelease(release)) return;
-        dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.update_new))
+        if (ready!=null && ready.isFile() && readyRelease!=null && readyRelease.sameArtifact(release)) { offerReady(); return; }
+        String mine="";
+        try { mine=installed().versionName; } catch (PackageManager.NameNotFoundException missing) { /* the text stays without it */ }
+        present(state("offer").with("version",release.name).with("installed",mine)
+                        .with("mb",Math.max(1,Math.round(release.size/1000000.0))).with("notes",release.notes),
+                ()->download(release),()->postpone(release),
+                ()->dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.update_new))
                 .setMessage(text(R.string.update_summary,release.name,release.size/1000000.0))
                 .setPositiveButton(text(R.string.update_now),(box,which)->download(release))
                 .setNegativeButton(text(R.string.not_now),(box,which)->postpone(release))
                 .setNeutralButton(text(R.string.update_more),(box,which)->details(release))
-                .setOnCancelListener(box->postpone(release)).show();
+                .setOnCancelListener(box->postpone(release)).show());
+    }
+
+    /** The file is here and was checked. Android asks once more before it changes anything. */
+    private void offerReady() {
+        final UpdateManifest release=readyRelease;
+        if (!requireRelease(release)) return;
+        Runnable later=()->{ installWanted=false; postpone(release); };
+        present(state("ready").with("version",release.name),this::install,later,
+                ()->dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.update_ready))
+                .setMessage(text(R.string.update_ready_help))
+                .setPositiveButton(text(R.string.update_install),(box,which)->install())
+                .setNegativeButton(text(R.string.not_now),(box,which)->later.run())
+                .setOnCancelListener(box->later.run()).show());
     }
 
     private void details(UpdateManifest release) {
@@ -347,7 +395,7 @@ final class AndroidUpdates {
         if (!UpdateTransfer.hasSpace(activity.getCacheDir().getUsableSpace(),release.size)) {
             show(text(R.string.update_space)); return;
         }
-        Transfer task=begin(true);
+        Transfer task=begin(release);
         new Thread(()->{
             File draft=null, accepted=null;
             try {
@@ -383,15 +431,18 @@ final class AndroidUpdates {
                     readyRelease=authorized;
                     readyAt=SystemClock.elapsedRealtime();
                     installWanted=true;
-                    install();
+                    // Behind another app, the window waits for the return.
+                    if (activity.onScreen()) offerReady();
                 },verified);
                 accepted=null;
+            } catch (NewerRelease newer) {
+                finish(task,()->{discardReady();recordStatus(release.channel,"available");offer(newer.release);});
             } catch (SuspendedRelease suspended) {
                 finish(task,()->{discardReady();recordStatus(release.channel,"suspended");show(text(R.string.update_suspended));});
             } catch (AccessDenied denied) {
                 finish(task,()->{recordStatus(release.channel,"unavailable");showRetry(text(R.string.update_access_denied),release.channel);});
             } catch (IOException | GeneralSecurityException | PackageManager.NameNotFoundException | RuntimeException failure) {
-                finish(task,()->{recordStatus(release.channel,"unavailable"); showRetry(text(R.string.download_failure),release.channel);});
+                finish(task,()->{recordStatus(release.channel,"unavailable"); showRetry("download",text(R.string.download_failure),()->download(release),release.channel);});
             } finally {
                 if (draft!=null) draft.delete();
                 if (accepted!=null) accepted.delete();
@@ -411,7 +462,7 @@ final class AndroidUpdates {
         if (transfer!=null || ready==null || !ready.isFile()) { show(text(R.string.apk_removed)); return; }
         final File file=ready; final UpdateManifest release=readyRelease;
         if (!requireRelease(release)) return;
-        Transfer task=begin(false);
+        Transfer task=begin(null);
         new Thread(()->{
             try {
                 UpdateManifest authorized=revalidate(release,task);
@@ -441,6 +492,8 @@ final class AndroidUpdates {
                         launchInstaller();
                     }),()->finish(task,()->show(text(R.string.update_busy))));
                 });
+            } catch (NewerRelease newer) {
+                finish(task,()->{discardReady();recordStatus(release.channel,"available");offer(newer.release);});
             } catch (SuspendedRelease suspended) {
                 finish(task,()->{discardReady();recordStatus(release.channel,"suspended");show(text(R.string.update_suspended));});
             } catch (AccessDenied denied) {
@@ -455,16 +508,20 @@ final class AndroidUpdates {
         if (!requireRelease(readyRelease)) return;
         if (ready==null || !ready.isFile()) { show(text(R.string.apk_removed)); return; }
         if (!activity.getPackageManager().canRequestPackageInstalls()) {
-            dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.install_permission))
+            Runnable settings=()->{
+                try {
+                    activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.fromParts("package",activity.getPackageName(),null)));
+                    permissionAsked=true;
+                } catch (RuntimeException unavailable) { show(text(R.string.install_settings_missing)); }
+            };
+            Runnable no=()->{ installWanted=false; postpone(readyRelease); };
+            present(state("permission"),settings,no,
+                    ()->dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.install_permission))
                     .setMessage(text(R.string.install_permission_help))
-                    .setPositiveButton(text(R.string.update_continue),(box,which)->{
-                        try {
-                            activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                    Uri.fromParts("package",activity.getPackageName(),null)));
-                            permissionAsked=true;
-                        } catch (RuntimeException unavailable) { show(text(R.string.install_settings_missing)); }
-                    }).setNegativeButton(text(R.string.not_now),(box,which)->installWanted=false)
-                    .setOnCancelListener(box->installWanted=false).show();
+                    .setPositiveButton(text(R.string.update_continue),(box,which)->settings.run())
+                    .setNegativeButton(text(R.string.not_now),(box,which)->no.run())
+                    .setOnCancelListener(box->no.run()).show());
             return;
         }
         Uri uri=new Uri.Builder().scheme("content")
@@ -474,6 +531,8 @@ final class AndroidUpdates {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         request.setClipData(ClipData.newRawUri("LanceMate",uri));
         installWanted=false;
+        // Whoever gives up on Android's own question is not asked again today.
+        postpone(readyRelease);
         try { activity.startActivity(request); } catch (RuntimeException unavailable) {
             show(text(R.string.installer_missing));
         }
@@ -483,25 +542,127 @@ final class AndroidUpdates {
         return activity.nativeText(resource,args);
     }
 
+    /** One window of the update at a time. The page draws it and sends back yes or no; Android's own is the reserve. */
+    private static final class Window {
+        final int id;
+        final Runnable yes, no, reserve;
+        Runnable patience;
+        Window(int id, Runnable yes, Runnable no, Runnable reserve) { this.id=id; this.yes=yes; this.no=no; this.reserve=reserve; }
+    }
+
+    private static final class State {
+        final JSONObject json=new JSONObject();
+        State with(String name, Object value) {
+            try { json.put(name,value); } catch (JSONException impossible) { throw new IllegalStateException(impossible); }
+            return this;
+        }
+    }
+
+    private static State state(String kind) { return new State().with("kind",kind); }
+
+    private boolean showing() { return window!=null || dialog!=null && dialog.isShowing(); }
+
+    private void closeWindow() {
+        if (dialog!=null) dialog.dismiss();
+        if (window==null) return;
+        Window old=window; window=null;
+        activity.getWindow().getDecorView().removeCallbacks(old.patience);
+        activity.tellPage("window.lanceUpdateWindowClose?.("+old.id+")");
+    }
+
+    private void present(State state, Runnable yes, Runnable no, Runnable reserve) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        closeWindow();
+        View screen=activity.getWindow().getDecorView();
+        Window next=new Window(++windows,yes,no,reserve);
+        next.patience=()->useReserve(next);
+        window=next;
+        screen.postDelayed(next.patience,PAGE_ANSWER);
+        activity.askPage("typeof window.lanceUpdateWindow === 'function' && window.lanceUpdateWindow("+state.with("id",next.id).json+")",drawn->{
+            if (window!=next) return;
+            screen.removeCallbacks(next.patience);
+            if (!drawn) useReserve(next);
+        });
+    }
+
+    /** The page did not draw it: the same question, in Android's window. */
+    private void useReserve(Window wanted) {
+        if (window!=wanted || activity.isFinishing() || activity.isDestroyed()) return;
+        closeWindow();
+        wanted.reserve.run();
+    }
+
+    /** What was touched in the page. Only the window that is open is heard, and once. */
+    void answer(int id, boolean yes) {
+        if (window==null || window.id!=id || activity.isFinishing() || activity.isDestroyed()) return;
+        Window answered=window; window=null;
+        activity.getWindow().getDecorView().removeCallbacks(answered.patience);
+        (yes?answered.yes:answered.no).run();
+    }
+
+    /** The page was loaded again and took its windows away. */
+    void pageGone() {
+        if (window==null) return;
+        Window lost=window;
+        if (transfer!=null) { useReserve(lost); return; }
+        closeWindow();
+        if (offered!=null || installWanted) retryLater();
+    }
+
     private void show(String text) {
+        present(state("message").with("text",text),()->{},()->{},()->showReserve(text));
+    }
+
+    private void showCurrent() {
+        String mine="";
+        try { mine=installed().versionName; } catch (PackageManager.NameNotFoundException missing) { /* the text stays without it */ }
+        present(state("current").with("installed",mine),()->{},()->{},()->showReserve(text(R.string.update_current)));
+    }
+
+    private void showReserve(String text) {
         dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.updates)).setMessage(text)
                 .setPositiveButton(text(R.string.close),null).show();
     }
 
     private void showRetry(String message,String channel) {
-        dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.updates)).setMessage(message)
-                .setPositiveButton(text(R.string.check_updates),(box,which)->activity.withUpdateSafe(()->{
-                    if (UpdateChannelPolicy.allowed(channel) && channel.equals(selectedChannel()) && transfer==null) check(channel,false);
-                },()->show(text(R.string.update_busy))))
-                .setNegativeButton(text(R.string.close),null).show();
+        showRetry("other",message,()->check(channel,false),channel);
     }
 
-    private Transfer begin(boolean downloading) {
-        Transfer task=new Transfer(); transfer=task; task.downloading=downloading;
-        AlertDialog.Builder builder=new AlertDialog.Builder(activity).setTitle(text(downloading?R.string.update_downloading:R.string.updates))
-                .setNegativeButton(text(R.string.cancel),(box,which)->cancel(task))
-                .setOnCancelListener(box->cancel(task));
-        if (downloading) {
+    private void showRetry(String reason,String message,Runnable action,String channel) {
+        Runnable again=()->activity.withUpdateSafe(()->{
+            if (UpdateChannelPolicy.allowed(channel) && channel.equals(selectedChannel()) && transfer==null) action.run();
+        },()->show(text(R.string.update_busy)));
+        present(state("failed").with("reason",reason).with("text",message),again,()->{},
+                ()->dialog=new AlertDialog.Builder(activity).setTitle(text(R.string.updates)).setMessage(message)
+                .setPositiveButton(text(R.string.check_updates),(box,which)->again.run())
+                .setNegativeButton(text(R.string.close),null).show());
+    }
+
+    /** release: what is being downloaded; null while only looking or checking. */
+    private Transfer begin(UpdateManifest release) {
+        Transfer task=new Transfer(); transfer=task; task.downloading=release!=null;
+        // Whoever gives up the download is asked again tomorrow, or in Settings at any time.
+        Runnable stop=()->{ if (transfer!=task) return; cancel(task); if (release!=null) postpone(release); };
+        State state=state(release!=null?"downloading":"checking");
+        if (release!=null) {
+            state.with("version",release.name).with("mb",Math.max(1,Math.round(release.size/1000000.0)));
+            task.progress=percent->activity.runOnUiThread(()->{
+                if (transfer!=task||activity.isFinishing()||activity.isDestroyed()) return;
+                task.percent=percent;
+                if (window!=null) activity.tellPage("window.lanceUpdateProgress?.("+window.id+","+percent+")");
+                else if (task.drawn!=null) task.drawn.run();
+            });
+        }
+        present(state,()->{},stop,()->beginReserve(task,stop));
+        return task;
+    }
+
+    private void beginReserve(Transfer task, Runnable stop) {
+        if (transfer!=task) return;
+        AlertDialog.Builder builder=new AlertDialog.Builder(activity).setTitle(text(task.downloading?R.string.update_downloading:R.string.updates))
+                .setNegativeButton(text(R.string.cancel),(box,which)->stop.run())
+                .setOnCancelListener(box->stop.run());
+        if (task.downloading) {
             ProgressBar progress=new ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal);
             progress.setMax(100);
             progress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -515,16 +676,17 @@ final class AndroidUpdates {
             content.addView(status);
             content.addView(progress);
             builder.setView(content);
-            task.progress=percent->activity.runOnUiThread(()->{
-                if (transfer!=task||activity.isFinishing()||activity.isDestroyed()) return;
-                progress.setProgress(percent);
-                status.setText(percent==100?text(R.string.download_checking):text(R.string.download_progress,percent));
-            });
+            task.drawn=()->{
+                progress.setProgress(task.percent);
+                // Said aloud by a screen reader: not at every step.
+                if (task.percent==100) status.setText(text(R.string.download_checking));
+                else if (task.percent%5==0) status.setText(text(R.string.download_progress,task.percent));
+            };
+            if (task.percent>0) task.drawn.run();
         } else {
             builder.setMessage(text(R.string.checking_github));
         }
         dialog=builder.show();
-        return task;
     }
 
     private void cancel(Transfer task) {
@@ -538,13 +700,15 @@ final class AndroidUpdates {
     void pause() {
         // A download keeps going while the player looks at something else.
         if (transfer!=null && transfer.downloading) return;
+        // A question drawn by the page stays there; what was being looked for stops.
+        if (window==null || transfer!=null && transfer!=automaticCheck) closeWindow();
         cancel(transfer); automaticCheck=null;
-        if (dialog!=null) dialog.dismiss();
     }
 
     void close() {
         cancel(transfer);
-        if (dialog!=null) dialog.dismiss();
+        activity.getWindow().getDecorView().removeCallbacks(retryOffer);
+        closeWindow();
     }
 
     private void finish(Transfer task, Runnable finished) { finish(task,finished,null); }
@@ -557,7 +721,7 @@ final class AndroidUpdates {
             }
             transfer=null;
             if (task==automaticCheck) automaticCheck=null;
-            else dialog.dismiss();
+            else closeWindow();
             finished.run();
         });
     }
@@ -659,6 +823,13 @@ final class AndroidUpdates {
     private static final class ExpiredRelease extends GeneralSecurityException { private static final long serialVersionUID=1L; }
     private static final class SuspendedRelease extends GeneralSecurityException { private static final long serialVersionUID=1L; }
 
+    /** Between the offer and the touch, a newer one came out. */
+    private static final class NewerRelease extends GeneralSecurityException {
+        private static final long serialVersionUID=1L;
+        final transient UpdateManifest release;
+        NewerRelease(UpdateManifest release) { this.release=release; }
+    }
+
     private static final class MissingRelease extends IOException {
         private static final long serialVersionUID=1L;
     }
@@ -668,6 +839,8 @@ final class AndroidUpdates {
         volatile HttpsURLConnection connection;
         boolean downloading;
         IntConsumer progress;
+        Runnable drawn;
+        int percent;
         private int lastProgress;
         private final long ended=SystemClock.elapsedRealtime()+600000;
         @Override public void check() throws IOException {
@@ -676,7 +849,7 @@ final class AndroidUpdates {
         @Override public void report(long bytes,long total) {
             if (progress==null||total<=0) return;
             int percent=(int)(100*bytes/total);
-            if (percent-lastProgress>=5||percent==100&&lastProgress<100) {
+            if (percent>lastProgress) {
                 lastProgress=percent;
                 progress.accept(percent);
             }

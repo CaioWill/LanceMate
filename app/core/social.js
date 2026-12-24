@@ -218,8 +218,8 @@ function renderSocial(modal,data,background) {
     }));
     row.append(socialControl(player.state==="friend"?"Remover":"Cancelar solicitação",()=>
       change({type:"friendRemove",username:player.username})));
-    row.append(socialControl("Bloquear",()=>{
-      if (confirm(uiText("Bloquear este jogador e remover o contato?"))) change({type:"playerBlock",username:player.username});
+    row.append(socialControl("Bloquear",async()=>{
+      if (await appAsk({title:"Bloquear este jogador?",text:"Vocês também deixam de ser contatos.",yes:"Bloquear"})&&modal.open) change({type:"playerBlock",username:player.username});
     }));
     if(player.state==="received"||player.state==="friend")row.firstElementChild.classList.add("social-primary");
     item.append(row);

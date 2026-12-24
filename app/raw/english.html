@@ -2,8 +2,6 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<!-- Segunda trava: se um texto de fora escapar do filtro e virar HTML, o código dentro dele não roda. -->
-<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>LanceMate Inglês</title>
 <link rel="icon" href="lancemate-monogram.svg" type="image/svg+xml">
@@ -36,6 +34,14 @@
 <script src="../core/english-speech.js"></script>
 <script src="../core/english-report.js"></script>
 <script src="../core/english-settings.js"></script>
+<script src="../core/english-sound.js"></script>
+<script src="../core/english-words.js"></script>
+<script src="../core/english-look.js"></script>
+<script>
+/* Segunda trava: se um texto de fora escapar do filtro e virar HTML, o código dentro dele não roda.
+   Escrita no alto da página, ela faria o Chrome baixar os arquivos um por um; aqui, eles já estão a caminho. */
+document.head.append(Object.assign(document.createElement("meta"),{httpEquiv:"Content-Security-Policy",content:"script-src-attr 'none'"}));
+</script>
 <script src="../core/english-app.js"></script>
 </body>
 </html>

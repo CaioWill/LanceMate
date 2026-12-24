@@ -15,7 +15,7 @@ const header=text=>text.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
     const page=await context.newPage(),errors=[];
     page.setDefaultTimeout(15000);
     page.on("pageerror",error=>errors.push(error.message));
-    page.on("dialog",dialog=>dialog.accept());
+    await require("./navigation-helpers.cjs").acceptQuestions(page);
     await page.goto(url);
     await page.evaluate(async()=>{await historyReady;document.querySelector("#welcomeSkip")?.click();});
     const pgn=["Event","Site","White","Black","ECO","Opening","Annotator"].map(tag=>"["+tag+' "'+header(attack(tag))+'"]').join("\n")+

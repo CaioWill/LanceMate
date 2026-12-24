@@ -40,7 +40,7 @@
 .adm-rowtext strong { display:block; font-weight:650; }
 .adm-rowtext span { display:block; margin-top:3px; color:var(--muted); font-size:.875rem; font-weight:400; }
 .adm-count { flex:none; min-width:24px; padding:2px 7px; border-radius:999px; background:var(--accent); color:var(--onaccent); font-size:.82rem; font-weight:750; line-height:1.5; text-align:center; }
-.adm button.adm-retry { justify-self:start; margin:8px 0 8px 52px; }
+.adm button.adm-retry { width:100%; margin:10px 0 12px; }
 
 /* Cards */
 .adm-card { display:grid; gap:10px; min-width:0; padding:clamp(12px,2.5vw,18px); border:1px solid var(--line); border-radius:14px; background:var(--panel); }

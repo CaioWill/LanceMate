@@ -192,8 +192,8 @@ function renderStudyLobby(target) {
     const open=socialControl("",()=>studyRequest({type:"studyState",code:room.code}));
     open.textContent=room.title+(room.closed?" · "+uiText("encerrado"):"");
     row.append(open);
-    if (room.closed&&room.owner) row.append(socialControl("Excluir estudo",()=>{
-      if (confirm(uiText("Excluir este estudo e suas anotações para todos os participantes?"))) studyRequest({type:"studyDelete",code:room.code});
+    if (room.closed&&room.owner) row.append(socialControl("Excluir estudo",async()=>{
+      if (await appAsk({title:"Excluir este estudo?",text:"Ele e as anotações somem para todos os participantes.",yes:"Excluir"})) studyRequest({type:"studyDelete",code:room.code});
     }));
     list.append(row);
   }
@@ -261,8 +261,8 @@ function renderStudyRoom(target,room) {
     const author=document.createElement("strong"), text=document.createElement("p");
     author.textContent=note.author;text.textContent=note.text;
     article.append(author,text);
-    if (note.mine&&!room.closed) article.append(socialControl("Remover anotação",()=>{
-      if (confirm(uiText("Remover sua anotação desta posição?"))) studyWrite({kind:"removeNote",id:note.id});
+    if (note.mine&&!room.closed) article.append(socialControl("Remover anotação",async()=>{
+      if (await appAsk({title:"Remover sua anotação?",text:"Ela sai desta posição para todos os participantes.",yes:"Remover"})&&sharedStudy.room?.code===room.code) studyWrite({kind:"removeNote",id:note.id});
     }));
     $("#studyNotes").append(article);
   }
@@ -278,8 +278,8 @@ function renderStudyRoom(target,room) {
     };
     form.onsubmit=event=>{event.preventDefault();studyWrite({kind:"note",text:input.value.trim()});};
   }
-  if ($("#studyClose")) $("#studyClose").onclick=()=>{
-    if (confirm(uiText("Encerrar a edição compartilhada deste estudo?"))) studyWrite({kind:"close"});
+  if ($("#studyClose")) $("#studyClose").onclick=async()=>{
+    if (await appAsk({title:"Encerrar a edição?",text:"Ninguém poderá mais mudar este estudo.",yes:"Encerrar"})&&sharedStudy.room?.code===room.code) studyWrite({kind:"close"});
   };
   $("#studyEvaluate").onclick=async()=>{
     if (sharedStudy.analysis) {

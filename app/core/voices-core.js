@@ -55,6 +55,17 @@ function trim(pcm,air=.1){
   const a=loud.indexOf(true),b=loud.lastIndexOf(true);if(a<0)return new Float32Array(0);
   return pcm.slice(Math.max(0,a*F-air*RATE|0),Math.min(pcm.length,(b+1)*F+air*RATE|0));
 }
-root.VoicesCore={VOICES,RATE,stretcher,stretch,trim,join};
+/* Palavra solta: "is" sai com dois segundos de silêncio e um som perdido no fim, em várias vozes. Vale só até o primeiro silêncio longo.
+   Devolve null enquanto esse silêncio não apareceu: quem recebe o som aos poucos sabe que ainda não acabou. */
+const LONE=.3,lone=text=>text.trim().split(/\s+/).length<4&&!/[,.;:!?]\s/.test(text);
+function first(pcm){
+  const F=240,need=Math.round(LONE*RATE/F);let on=false,quiet=0;
+  for(let i=0;i+F<=pcm.length;i+=F){
+    let p=0;for(let k=i;k<i+F;k++)p=Math.max(p,Math.abs(pcm[k]));
+    if(p>.01){on=true;quiet=0;}else if(on&&++quiet===need)return pcm.slice(0,i+F-Math.round((LONE-.1)*RATE));
+  }
+  return null;
+}
+root.VoicesCore={VOICES,RATE,stretcher,stretch,trim,join,lone,first};
 if(typeof module!=="undefined")module.exports=root.VoicesCore;
 })(typeof window!=="undefined"?window:globalThis);

@@ -1855,13 +1855,13 @@ body[data-focus-view="game"] #appMain.local-game.workspace.concentration {
 
 /* Revisão 22.3 — full tablet menu width, equal confirmation actions, compact mode dialog. */
 @media (max-width:1099px), (max-width:1366px) and (pointer:coarse) {
- #appMain:not(.workspace):not(.competition):not(.journey-home):not(.play-home):has(> :is(#analysisHub,#morePage,#settings,#roomArea,#playerProfile,#achievementsPage):not([hidden])) {
+ #appMain:not(.workspace):not(.competition):not(.journey-home):not(.play-home):has(> :is(#analysisHub,#morePage,#settings,#roomArea,#playerProfile,#achievementsPage,#communityPage):not([hidden])) {
    width:100%; max-width:none; padding-inline:28px;
  }
- #appMain:not(.workspace) > :is(#analysisHub,#morePage,#settings,#roomArea,#playerProfile,#achievementsPage):not([hidden]) { max-width:none; width:100%; box-sizing:border-box; }
+ #appMain:not(.workspace) > :is(#analysisHub,#morePage,#settings,#roomArea,#playerProfile,#achievementsPage,#communityPage):not([hidden]) { max-width:none; width:100%; box-sizing:border-box; }
 }
 @media(max-width:759px) {
- #appMain:not(.workspace):not(.competition):not(.journey-home):not(.play-home):has(> :is(#analysisHub,#morePage,#settings,#roomArea,#playerProfile,#achievementsPage):not([hidden])) { padding-inline:17px; }
+ #appMain:not(.workspace):not(.competition):not(.journey-home):not(.play-home):has(> :is(#analysisHub,#morePage,#settings,#roomArea,#playerProfile,#achievementsPage,#communityPage):not([hidden])) { padding-inline:17px; }
 }
 #leaveDialog .leave-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; gap:8px; }
 #leaveDialog .leave-actions > button { width:100%; min-width:0; min-height:44px; height:auto; align-self:stretch; padding:10px; margin:0; white-space:normal; overflow-wrap:anywhere; }
@@ -2675,10 +2675,30 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 .social-b32 .social-record .action-grid > button { width:100%; min-width:0; }
 .social-b32 .social-record .action-grid > :last-child:nth-child(odd) { grid-column:1/-1; }
 .social-b32 .social-blocked-record { align-items:center; }
-.social-b32 :is(.contribution-state,.contribution-category) { color:var(--mute); font-size:.9rem; text-align:start; }
-.social-b32 .contribution-state { font-weight:700; }
-.social-b32 :is(.contribution-description,.contribution-reply) { white-space:pre-wrap; }
-.social-b32 .contribution-reply { padding:8px; border-radius:7px; background:var(--panel); }
+#communityPage { display:grid; gap:14px; min-width:0; max-width:980px; margin-inline:auto; padding-bottom:12px; }
+#communityPage[hidden] { display:none; }
+#communityPage .community-intro { margin:0; color:var(--muted); line-height:1.45; text-align:center; text-align-last:center; text-wrap:balance; }
+#communityPage button { min-width:0; min-height:48px; margin:0; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:inherit; font-weight:600; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+#communityPage .community-main { width:100%; border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
+#communityPage .community-door { display:grid; gap:10px; text-align:center; }
+#communityPage .community-door :is(h2,p) { margin:0; text-align:center; text-align-last:center; text-wrap:balance; }
+#communityPage .community-mine { display:grid; gap:10px; min-width:0; }
+#communityPage .community-mine h2 { margin:6px 0 0; font-size:1.1rem; }
+#communityPage .social-status { margin:0; text-align:center; text-align-last:center; }
+#communityPage .social-status:empty { display:none; }
+#communityItems { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); align-items:start; gap:10px; }
+#communityItems .social-empty { margin:8px 0; color:var(--muted); text-align:center; text-align-last:center; }
+.contribution-record { display:grid; gap:4px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--panel); text-align:start; overflow-wrap:anywhere; }
+.contribution-record .contribution-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:6px 10px; }
+.contribution-record h3 { flex:1 1 150px; min-width:0; margin:0; font-size:1rem; line-height:1.3; }
+.contribution-record .contribution-state { flex:none; max-width:100%; padding:3px 10px; border-radius:20px; background:var(--raised); font-size:max(12px,.82rem); font-weight:650; }
+.contribution-record .contribution-state:is([data-state=accepted],[data-state=planned],[data-state=implemented]) { background:var(--accent); color:var(--onaccent); }
+.contribution-record .contribution-category { color:var(--muted); font-size:max(12px,.86rem); }
+.contribution-record .contribution-reply { margin-top:8px; padding:10px 12px; border-radius:10px; background:var(--raised); }
+.contribution-record .contribution-reply strong { display:block; font-size:max(12px,.86rem); }
+#appMain .contribution-record p { margin:2px 0 0; white-space:pre-wrap; text-align:start; text-align-last:start; line-height:1.4; }
+.contribution-record summary { display:flex; align-items:center; min-height:44px; color:var(--muted); cursor:pointer; }
+@media(min-width:700px) { #communityPage .community-main { justify-self:center; width:auto; min-width:min(100%,320px); } }
 .social-b32 .social-status:not(:empty) { margin:12px 0; padding:10px; border:1px solid var(--line); border-radius:8px; color:var(--text); overflow-wrap:anywhere; text-align:start; }
 .social-b32 .social-status:empty { margin:0; }
 .social-b32 > form[method=dialog] { margin:10px 0 0; }
@@ -2881,14 +2901,6 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 #achievementsPage .recognition-showcase-medals p { text-align:start; }
 #achievementsPage .recognition-showcase-title { display:block; margin-block:6px; color:var(--accent); overflow-wrap:anywhere; }
 .appearance-gallery button:disabled .theme-reward-note { display:block; font-size:max(11px,.75rem); color:var(--muted); }
-#recognitionNotice { display:grid; gap:12px; border:1px solid var(--accent); border-radius:8px; padding:16px; margin:0 0 16px; background:var(--panel); color:var(--text); min-width:0; }
-#recognitionNotice h2 { margin:0 0 12px; font-size:1.1rem; }
-#recognitionNotice .recognition-notice-item { display:flex; gap:12px; align-items:center; padding:8px 0; min-width:0; }
-#recognitionNotice .recognition-notice-item img { flex:none; }
-#recognitionNotice p { margin:4px 0; }
-#recognitionNotice small { color:var(--muted); }
-#recognitionNotice .recognition-notice-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-#recognitionNotice button { min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
 
 /* B35.5 information only, separate from permission-derived responsibilities. */
 #contentReviewNotice{display:grid;gap:10px;overflow-wrap:anywhere;margin-top:16px}
@@ -3354,24 +3366,12 @@ dialog.diagnostic-intro .social-status:empty {display:none}
 @media(max-width:359px) { #noticeCenter .notice-actions { grid-template-columns:minmax(0,1fr); } }
 /* Why the rules do not allow a move. move-refusal.js places it outside the board. */
 #moveRefusal { position:fixed; z-index:6; box-sizing:border-box; margin:0; padding:10px 14px; border-radius:10px; background:var(--panel); color:var(--text); border:1px solid var(--line); font-family:var(--font); font-size:calc(15px*var(--fontScale,1)); line-height:1.4; text-align:start; box-shadow:0 6px 18px #0005; pointer-events:none; }
-/* The notice takes its own strip under the top bar and pushes the screen down: it never lies over a button or a text. */
-#noticeBanner { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; box-sizing:border-box; width:100%; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); color:var(--text); font-family:var(--font); font-size:calc(15px*var(--fontScale,1)); line-height:1.4; }
-#noticeBanner > .notice-text { flex:1 1 240px; min-width:0; }
-#noticeBanner p { margin:2px 0 0; color:var(--muted); }
-#noticeBanner .notice-actions { flex:1 1 180px; max-width:360px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-#noticeBanner button { min-width:0; min-height:44px; padding:8px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); font:inherit; cursor:pointer; }
-@media(max-width:560px) { #noticeBanner .notice-actions { max-width:none; } }
-@media(min-width:1100px) {
-  body:has(> #noticeBanner) { grid-template-rows:68px auto minmax(0,1fr); }
-  #noticeBanner { grid-column:2; grid-row:2; padding-inline:28px; }
-  body:has(> #noticeBanner) > :is(#appMain,#englishStage) { grid-row:3; }
-}
 #settings .notify-settings fieldset { min-width:0; margin:0; padding:10px 0 0; border:0; }
 #settings .notify-settings legend { padding:0 14px; font-weight:750; }
-#settings .notify-settings .notify-category { display:flex; align-items:center; gap:12px; min-height:44px; margin:0; padding:6px 14px; }
-#settings .notify-settings .notify-category input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); }
-#settings .notify-settings .notify-category > span { display:grid; min-width:0; }
-#settings .notify-settings .notify-category small { color:var(--muted); overflow-wrap:anywhere; }
+#settings :is(.notify-settings,#faultSettings) .notify-category { display:flex; align-items:center; gap:12px; min-height:44px; margin:0; padding:6px 14px; }
+#settings :is(.notify-settings,#faultSettings) .notify-category input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent); }
+#settings :is(.notify-settings,#faultSettings) .notify-category > span { display:grid; min-width:0; }
+#settings :is(.notify-settings,#faultSettings) .notify-category small { color:var(--muted); overflow-wrap:anywhere; }
 #settings .notify-settings input[type=time] { box-sizing:border-box; width:100%; min-height:44px; padding:8px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); font:inherit; }
 #settings .notify-settings > p { margin:8px 14px; text-align:justify; text-align-last:start; }
 #settings .notify-settings > #notifyStatus { margin-top:0; color:var(--muted); text-align:start; }

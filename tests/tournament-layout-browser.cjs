@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||'playwright');
+const {acceptQuestions}=require('./navigation-helpers.cjs');
 const url=process.env.LANCE_TEST_URL||'http://127.0.0.1:3780/',origin=new URL(url).origin;
 (async()=>{const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:['--no-sandbox']});try{
 for(const [width,height] of [[320,640],[390,820],[844,390],[800,1000],[1080,690],[1280,850]])for(const theme of ['dark','light'])for(const language of ['pt-BR','en','es']){
 const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',colorScheme:theme});
 await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
-const p=await ctx.newPage();p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+const p=await ctx.newPage();p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));await acceptQuestions(p);
 try{
 await p.goto(url);await p.evaluate(async({theme,language})=>{await historyReady;document.querySelector('#welcomeOffline')?.click();document.querySelector('#welcomeSkip')?.click();prefs.appearance=theme;prefs.language=language;applyPrefs();selectTab('jogar')},{theme,language});
 const choose=(id,v)=>p.locator('#'+id).selectOption(v);

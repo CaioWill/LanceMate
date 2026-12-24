@@ -2765,6 +2765,6 @@ function features(s){
 }
 
 /* A memória do tutor (evidência, foco e revisão) fica em english-coach.js. */
-root.EnglishTutor={learn,ruled:text=>ruled(" "+tokens(text).join(" ")+" ","",[],999),where:p=>MORE.find.find(x=>x[0]===p)?.[1],DAY,STEPS,tokens,expand,analyze,features,setup,heard,natural,form,cap,baseOf,close,known:w=>KNOWN.has(w)||Boolean(VERB[w]),odd,flaw,common,alike,kinds:w=>VERB[w]||[]};
+root.EnglishTutor={learn,ruled:text=>ruled(" "+tokens(text).join(" ")+" ","",[],999),where:p=>MORE.find.find(x=>x[0]===p)?.[1],DAY,STEPS,tokens,expand,analyze,features,setup,heard,natural,form,cap,baseOf,close,known:w=>KNOWN.has(w)||Boolean(VERB[w]),odd,flaw,common,alike,kinds:w=>VERB[w]||[],roots};
 if(typeof module!=="undefined")module.exports=root.EnglishTutor;
 })(typeof window!=="undefined"?window:globalThis);

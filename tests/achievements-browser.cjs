@@ -41,7 +41,7 @@ try{
  await p.evaluate(async()=>{await recognitionTransaction(recognitionScope(),data=>{data.events=[];data.awards=[];return {changed:true,result:null}})});pass("tournament");
  await realLocalMatch(p);await checkEarned(["primeiro"]);assert.equal(await p.locator("#recognitionNotice").count(),0);pass("actual match and protected result");
  await openRecognition(p);await p.locator("#recognitionNotice").waitFor();
- assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),1);await p.locator("#recognitionNoticeOpen").click();await panel.locator(".recognition-showcase").waitFor();
+ assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),1);await p.locator("#recognitionNotice .app-notice-open").click();await panel.locator(".recognition-showcase").waitFor();
  await panel.locator("#showcase-primeiro").click();await panel.locator("#showcase-primeiro[aria-pressed=true]").waitFor();
  await panel.locator("#recognition-avatar-dama").click();await panel.locator("#recognition-avatar-dama[aria-pressed=true]").waitFor();
  assert(await panel.locator("#recognition-avatar-cavalo").isDisabled());pass("celebration and scoped cosmetic unlock");
@@ -76,7 +76,7 @@ try{
  assert.equal(await p.locator("#recognitionNotice").count(),0);
  await openRecognition(p);await p.locator("#recognitionNotice").waitFor();
  assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),2);
- await p.locator("#recognitionNoticeClose").click();pass("Maia provenance and grouped celebration");
+ await p.locator("#recognitionNotice .app-notice-close").click();pass("Maia provenance and grouped celebration");
  await signRecognition(p,"a");
  await playBot(true);
  await poll(()=>p.evaluate(async()=>{const d=await recognitionTransaction(recognitionScope());return d.events.filter(e=>e.criteria.includes("veterano")).length}),2);

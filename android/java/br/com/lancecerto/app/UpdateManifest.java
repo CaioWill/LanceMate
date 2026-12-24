@@ -81,6 +81,10 @@ final class UpdateManifest {
         }
     }
 
+    /** The signed file as one line: Android's preferences change a text that ends in a line break. */
+    static String keep(byte[] file) { return Base64.getEncoder().encodeToString(file); }
+    static byte[] kept(String line) { return Base64.getDecoder().decode(line.trim()); }
+
     static UpdateManifest verify(byte[] file, PublicKey key, String repo, String channel, String packageName)
             throws GeneralSecurityException {
         if (file.length > MAX_MANIFEST) throw new IllegalArgumentException("Metadados fora dos limites.");

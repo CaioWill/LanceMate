@@ -33,6 +33,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Estudos por posição, autoria | `position-studies.js` | fora do app | Conferido no computador: `position-studies-browser` |
 | Estudo em grupo | `shared-study.js` | fora do app | Precisa de duas pessoas conectadas. No computador: `study-browser` |
 | Avisar erro de conteúdo | `content-report.js`, `report-send.js` | fora do app | O teste do app não envia nada. O envio só existe com `"reports": true` na configuração do servidor. No computador, com banco local: `content-report-browser`, `english-report-send-browser` e `report-send` |
+| Avisar a equipe quando o app falha | `app-faults.js` `FaultLog.java` | fora do app | A área de teste erra de propósito, e por isso não guarda falhas. Ao terminar, o teste manda à equipe só o que passou e o que falhou. No computador, com banco local: `app-faults-browser` e `app-faults`. |
 
 ## Tabuleiro e partidas
 
@@ -60,10 +61,11 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 |---|---|---|---|
 | Um app para os dois cursos: topo, menu, Mais e Configurações | `app-shell.js` | automático | `english.open` e `english.look-all` passam pelas telas do app com o inglês aberto. Item por item nos dois cursos: `one-app-browser`, no computador |
 | Trocar de curso | `english` `course.js` | automático | `english.switch` abre o inglês, volta ao xadrez e abre o inglês de novo |
-| Inglês nas Configurações | `settingsEnglish` `english-settings.js` | automático | `english.open` abre a seção |
+| Inglês nas Configurações | `settingsEnglish` `english-settings.js` `english-sound.js` | automático | `english.open` abre a seção |
 | Pacotes para baixar | `packs-list.js` `packs.js` `AppPacks.java` `PackStore.java` | à mão | Baixar, pausar, continuar e apagar em Configurações, Treino de fala. No computador: `packs`, `packs-browser` e o teste em Java |
 | Telas do inglês | `english-app.js` `english-boot.js` | automático | `english.open` `english.look-all` |
 | Unidades, frases, histórias e desenhos | `english-store.js` | automático | `english.files` `english.units-all` `english.cards` `english.story`; o backup leva o inglês junto: `data.backup` |
+| Tocar em uma palavra da frase | `english-look.js` `english-words.js` | automático | `english.files` abre os arquivos. O sentido e a janela: `english-senses` e `english-look-browser`, no computador |
 | Corretor e tutor do inglês | `english-tutor.js` `english-coach.js` | automático | `english.answer` `english.tutor` |
 | Voz do aparelho no xadrez | `device-voice.js` | à mão | Ligar a voz no retrato do tutor, em uma aula. No computador: `device-voice-browser` |
 | Vozes em português | `voices-pt.js` `voices-pt-core.js` `TutorVoice.java` | à mão | Configurações, Vozes, Em português: ouvir uma amostra, baixar, escolher e ouvir o tutor ler uma explicação com lances. No computador: `voices-pt` e `voices-pt-browser`, com um motor de mentira |
@@ -93,7 +95,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Resposta do servidor | `server` | automático | `account.server` usa a confirmação já feita ao abrir a Administração |
 | Contatos e contribuições | `community` `social.js` `player-find.js` `contributions.js` | fora do app | Precisa de outra pessoa. No computador: `social-browser` e `admin-browser` |
 | Primeira abertura | `welcome.js` | à mão | Botão *Ver o app como usuário novo* |
-| Administração: denúncias, sugestões, equipe, servidor, histórico | `reports` `content` `contributions` `staff` `capacity` `tests` `audit` `mobile-admin.js` `admin-panel.js` `capacity-admin.js` | automático | `account.panel` (com uma equipe inventada; nada é enviado). Cada tela inteira, no computador: `mobile-admin-browser` |
+| Administração: denúncias, sugestões, equipe, servidor, histórico | `reports` `content` `faults` `contributions` `staff` `capacity` `tests` `audit` `mobile-admin.js` `admin-panel.js` `capacity-admin.js` | automático | `account.panel` (com uma equipe inventada; nada é enviado). Cada tela inteira, no computador: `mobile-admin-browser` |
 
 ## Aparelho e aparência
 
@@ -103,10 +105,13 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Compartilhar o app | `share.js` `ShareText.java` | automático e à mão | `files.share` abre a folha, confere o endereço, o QR code e o copiar; enviar por outro app e ler o código com outro celular é à mão |
 | Avisos na barra do Android | `Notifier.java` `NoticePlan.java` `NotifyReceiver.java` | à mão | `notices.device` lê a permissão; ver o aviso chegar é à mão, com *Mandar aviso* |
 | Convites com o app fechado | `NoticeCheckJob.java` `AccountNotice.java` | fora do app | Depende do servidor e de o Android acordar o app. No computador: `notifications-browser`, `tools/test-update.sh` e `online/closed-notices.test.mjs` |
-| Ligação em inglês | `call-better.js` `call-core.js` `call-ear-core.js` `call-ear-worker.js` `call-engine.js` `call-faces.js` `call-fits.js` `call-ideas.js` `call-people.js` `call-screen.js` `call-themes.js` `call.js` `CallBrain.java` | à mão | Pede o microfone, dois pacotes e alguém falando. Ligar para uma pessoa, responder por voz e por escrito, desligar, e ver se tudo fecha ao sair do app. No computador: `call` confere as respostas e `call-browser` a ligação inteira |
+| Ligação em inglês | `call-better.js` `call-core.js` `call-ear-core.js` `call-ear-worker.js` `call-engine.js` `call-faces.js` `call-fits.js` `call-ideas.js` `call-people.js` `call-screen.js` `call-themes.js` `call.js` `CallRoute.java` `CallSpeaker.java` `CallBrain.java` | à mão | Pede o microfone, dois pacotes e alguém falando. Ligar para uma pessoa, responder por voz e por escrito, desligar, e ver se tudo fecha ao sair do app. No computador: `call` confere as respostas e `call-browser` a ligação inteira |
+| Janelas do app | `app-windows.js` | à mão | Configurações, tocar em Tamanho do texto: a lista sobe de baixo, a escolha vale na hora e o Voltar do Android fecha só a lista. No computador: `app-windows-browser` abre a lista de todo `<select>`, em três línguas |
+| Aviso flutuante | `app-notice.js` | à mão | Configurações, Avisos, *Mandar aviso*: ele aparece no alto sem empurrar a tela, a linha diminui e ele sai em seis segundos; arrastar para o lado fecha. No computador: `notifications-browser` |
+| Janelas da atualização | `app-updates.js` `whats-new.js` | à mão | Configurações, *Verificar atualizações*: a janela que aparece é a do app, e não a cinza do Android. No computador: `update-notice-browser` desenha as dez janelas |
 | Ajuda, dos dois cursos | `help` `help.js` | à mão | Abrir pelo Mais, procurar uma palavra e tocar no botão da resposta. No computador: `help-browser` abre as perguntas e os botões, nos três idiomas |
 | Botão de atualização | `config` `settingsHelp` | automático | `update.button` |
-| Instalar uma atualização | `AndroidUpdates.java` `UpdateCheckJob.java` `UpdateChannelPolicy.java` `UpdateFileProvider.java` `UpdateManifest.java` `UpdateTransfer.java` | fora do app | Troca o próprio app que está testando. No computador: `tools/test-update.sh` |
+| Instalar uma atualização | `AndroidUpdates.java` `UpdateCheckJob.java` `UpdateChannelPolicy.java` `UpdateFileProvider.java` `UpdateManifest.java` `UpdateTiming.java` `UpdateTransfer.java` | fora do app | Troca o próprio app que está testando. No computador: `tools/test-update.sh` |
 | Idioma, tema, letra, peças, tabuleiro | `settingsLook` `settingsAccess` `i18n.js` `seasonal.js` | automático | `look.choices` `look.all` |
 | Mensagens de erro e leitura de PGN | `error-messages.js` `pgn-reader.js` | automático | `data.pgn` |
 | Peças e tabuleiro próprios | `own-look.js` | automático | `look.own` |

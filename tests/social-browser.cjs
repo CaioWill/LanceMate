@@ -1,4 +1,4 @@
-const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {acceptQuestions,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
@@ -171,8 +171,8 @@ const key="sb_publishable_test_only_0000000000000";
     await a.getByText("Player blocked.",{exact:true}).waitFor();
     assert.equal(await a.evaluate(()=>onlineRoom.room.status),"playing");
     await a.locator(".social-dialog [data-social-close]").click();
-    a.on("dialog",dialog=>dialog.accept());
-    b.on("dialog",dialog=>dialog.accept());
+    await acceptQuestions(a);
+    await acceptQuestions(b);
     await a.locator("[data-room-action=resign]").click();
     await a.locator("#roomExit").click();
     await b.locator("#roomRefresh").click();

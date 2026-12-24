@@ -7,7 +7,7 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[800,1280,true]
 const c=await b.newContext({viewport:{width,height},hasTouch:touch,serviceWorkers:"block"});await c.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
 try{
 await p.goto(url);await p.evaluate(async theme=>{await historyReady;document.querySelector("#welcomeOffline")?.click();document.querySelector("#welcomeSkip")?.click();prefs.appearance=theme;applyPrefs()},theme);
-for(const [tab,selector] of [["analysis","#analysisHub .shell-tasks"],["more","#morePage .shell-tasks"],["config","#settings"],["profile","#playerProfile"],["achievements","#achievementsPage"],["online","#roomArea"]]){
+for(const [tab,selector] of [["analysis","#analysisHub .shell-tasks"],["more","#morePage .shell-tasks"],["config","#settings"],["profile","#playerProfile"],["achievements","#achievementsPage"],["online","#roomArea"],["community","#communityPage"]]){
 await p.evaluate(tab=>selectTab(tab,{account:tab==="online"}),tab);
 const m=await p.evaluate(selector=>{const main=document.querySelector("#appMain"),s=getComputedStyle(main),r=document.querySelector(selector).getBoundingClientRect();return{width:r.width,usable:main.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight),overflow:Math.max(main.scrollWidth-main.clientWidth,document.documentElement.scrollWidth-innerWidth),compact:compactPlayQuery.matches}},selector);
 assert(m.overflow<=1,JSON.stringify(m));if(m.compact)assert(Math.abs(m.width-m.usable)<=2,JSON.stringify(m));

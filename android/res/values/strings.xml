@@ -47,6 +47,9 @@
     <string name="update_more">Saiba mais</string>
     <string name="update_continue">Continuar</string>
     <string name="update_downloading">Baixando atualização</string>
+    <string name="update_ready">Atualização pronta</string>
+    <string name="update_ready_help">O Android vai pedir para você confirmar.</string>
+    <string name="update_install">Instalar</string>
     <string name="notice_invite">Convites</string>
     <string name="notice_match">Partidas</string>
     <string name="notice_tournament">Torneios</string>

@@ -146,7 +146,11 @@ Ficam em `supabase/optional`, fora das migrações automáticas, cada uma com o 
 
 `supabase/optional/032_english_progress.sql` guarda uma linha por conta com o progresso do inglês, até 512 KiB, separada da cópia do xadrez. O app junta os aparelhos; o banco só recusa a cópia feita sobre uma versão antiga. Sem ela, "Inglês" não aparece na janela Sincronização. A volta atrás está em `032_english_progress.down.sql`.
 
-`supabase/optional/038_measure_replies.sql` é uma **proposta não aplicada**, depois da 028 e da 029. A resposta de quem foi avisado ou suspenso entra na contagem das denúncias que esperam e aparece no painel até alguém marcar como lida. A volta atrás está em `038_measure_replies.down.sql`.
+`supabase/optional/038_measure_replies.sql` vem depois da 028 e da 029 e está aplicada no servidor do LanceMate. A resposta de quem foi avisado ou suspenso entra na contagem das denúncias que esperam e aparece no painel até alguém marcar como lida. A volta atrás está em `038_measure_replies.down.sql`.
+
+`supabase/optional/039_panel_reads.sql` está aplicada desde 24/12/2026. A API abre uma transação só de leitura para função `STABLE`, e a conferência de acesso do painel trava uma linha: seis leituras caíam sempre. **Função do painel que chama `require_access` é `VOLATILE`.** O teste `admin-proposals.test.mjs` chama cada função `STABLE` do painel numa transação só de leitura, como a API faz.
+
+`supabase/optional/040_app_faults.sql` recebe as falhas do app (`core/app-faults.js`) e os resultados dos testes do app. Exige a 030. De fora, só dá para acrescentar: 10 avisos por aparelho, 40 por rede e 500 no total por dia, com até 20 falhas cada. Teste do app só entra com a conta da equipe. No painel, falhas iguais aparecem juntas, com quantos aparelhos e em quais versões. Tudo some depois de 90 dias.
 
 `supabase/optional/037_local_awards.sql` é uma **proposta não aplicada**. Ela faz o mesmo com as conquistas conferidas pelo aparelho, até 128 KiB por conta. Sem ela, "Conquistas" não aparece na janela Sincronização. A volta atrás está em `037_local_awards.down.sql`. `node --test online/local-awards.test.mjs` confere num banco local.
 

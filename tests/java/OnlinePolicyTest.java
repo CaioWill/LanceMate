@@ -40,11 +40,12 @@ final class OnlinePolicyTest {
         }
         for (String path : new String[]{"staff","set_member","pending","names","find","report_queue"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
-        for (String path : new String[]{"content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting","measures","measure","lift"})
+        for (String path : new String[]{"content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting","measures","measure","lift","measure_replies","reply_seen","faults","faults_waiting","test_runs","decide_faults"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
         require(config.permits(OnlinePolicy.REPORT,"") && config.permits(OnlinePolicy.REPORT,jwt));
         require(!config.permits(OnlinePolicy.REPORT,null) && !config.permits(OnlinePolicy.REPORT+"?x=1","")
                 && !config.permits(OnlinePolicy.REPORT,"a.\r\nb.c") && !config.permits("/rest/v1/content_reports",""));
+        require(config.permits(OnlinePolicy.FAULT,"") && config.permits(OnlinePolicy.FAULT,jwt) && !config.permits(OnlinePolicy.FAULT+"?x=1","") && OnlinePolicy.requestLimit(OnlinePolicy.FAULT)==26*1024);
         require(OnlinePolicy.method(OnlinePolicy.REPORT).equals("POST") && OnlinePolicy.requestLimit(OnlinePolicy.REPORT)==14*1024);
         for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE})
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?x=1",jwt) && OnlinePolicy.method(path).equals("POST"));

@@ -37,7 +37,7 @@ const course=()=>{
     await page.evaluate(()=>{Object.assign(prefs,{language:"pt-BR",textSize:"normal"});applyPrefs();draw();});await page.setViewportSize({width:390,height:844});await open();
     // Uma partida de verdade, sem internet, conta e é comemorada uma vez.
     await context.setOffline(true);await realLocalMatch(page);await until(["primeiro"]);await open();await page.locator("#recognitionNotice").waitFor();await context.setOffline(false);
-    assert.match(await card("primeiro").innerText(),/Concluída/);await page.locator("#recognitionNoticeClose").click();
+    assert.match(await card("primeiro").innerText(),/Concluída/);await page.locator("#recognitionNotice .app-notice-close").click();
     await panel.locator("#recognitionCollection").click();await panel.locator("#recognition-avatar-dama").click();await panel.locator("#recognition-avatar-dama[aria-pressed=true]").waitFor();
     assert.equal(await page.evaluate(()=>rewardOwned("avatar:dama")),true);assert.equal(await page.evaluate(()=>rewardOwned("avatar:torre")),false);
     assert.deepEqual(state.calls,[],"sem conta, nenhuma pergunta ao servidor");

@@ -4,7 +4,7 @@
 // writes the same match twice. The process is really killed (SIGKILL) and the profile reopened.
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
-const {openWorkspace}=require("./navigation-helpers.cjs");
+const {acceptQuestions,openWorkspace}=require("./navigation-helpers.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",profile=fs.mkdtempSync(path.join(os.tmpdir(),"lance-open-match-"));
 const {spawn}=require("node:child_process");
 (async()=>{
@@ -16,7 +16,7 @@ const {spawn}=require("node:child_process");
     const address=await new Promise((done,fail)=>{let text="";child.stderr.on("data",data=>{text+=data;const found=/ws:\/\/\S+/.exec(text);if(found)done(found[0]);});child.once("exit",()=>fail(new Error("browser did not start")));});
     browser=await chromium.connectOverCDP(address);
     const page=browser.contexts()[0].pages()[0]||await browser.contexts()[0].newPage();
-    await page.setViewportSize(viewport);page.setDefaultTimeout(20000);page.on("pageerror",error=>errors.push(error.message));page.on("dialog",dialog=>dialog.accept().catch(()=>{}));
+    await page.setViewportSize(viewport);page.setDefaultTimeout(20000);page.on("pageerror",error=>errors.push(error.message));await acceptQuestions(page);
     return page;
   }
   async function kill(){const ended=new Promise(done=>child.once("exit",done));child.kill("SIGKILL");await ended;await browser.close().catch(()=>{});for(const name of fs.readdirSync(profile))if(name.startsWith("Singleton"))fs.rmSync(path.join(profile,name),{force:true});}
@@ -96,6 +96,8 @@ const {spawn}=require("node:child_process");
     await page.evaluate(()=>{selectTab("jogar");mode="diagnostic";timeChoice=[10,0];newGame();});await move(page,"e4");const plies=await page.evaluate(()=>BS.assessment.plies.length);
     await page.reload();await page.evaluate(()=>historyReady);await resume(page).click();assert.equal(await page.evaluate(()=>BS.assessment.plies.length),plies);await move(page,"d4").catch(()=>move(page,"a3"));
     assert.equal(await page.evaluate(()=>BS.assessment.plies.length),plies+2);await page.evaluate(()=>{recordAbandonment();gameOptions();});
+    // The abandoned game reaches the history a few milliseconds later, and only then leaves this device.
+    await page.waitForFunction(()=>localStorage.getItem("lcOpenMatch")===null);
     const games=(await state(page)).games.length;
     await page.evaluate(()=>localStorage.setItem("lcOpenMatch",JSON.stringify({v:1,diagnosticStopped:true})));await page.reload();await page.evaluate(()=>historyReady);await card(page).waitFor();
     assert.match(await card(page).textContent(),/Ela não conta/);now=await state(page);assert.deepEqual([now.games.length,now.rating],[games,480]);await page.getByRole("button",{name:"Entendi"}).click();

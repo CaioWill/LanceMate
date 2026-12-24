@@ -68,6 +68,16 @@ Para limitar o uso indevido, o app cria um número aleatório que serve só para
 
 Como em qualquer conexão, o servidor recebe o endereço IP. Ele não é guardado com o relato: vira um código embaralhado, usado para contar os envios do dia por rede e apagado no primeiro envio do dia seguinte. Os relatos resolvidos são apagados depois de 180 dias. Se você for da equipe e estiver com a conta aberta, o relato vai marcado como "da equipe", sem dizer de quem.
 
+## Quando o app falha
+
+Se algo dá errado no programa, o app guarda neste aparelho o tipo do erro, o arquivo e a linha do programa que falharam, quantas vezes e em que dia. Antes de guardar, ele tira da mensagem tudo o que vem entre aspas, endereços e códigos compridos, para não levar junto algo que você escreveu.
+
+Nada disso sai sem a sua permissão. O app pergunta uma vez, e você muda quando quiser em Configurações, Conta e dados, "Avisar a equipe quando o app falhar". Quem desliga apaga também o que esperava para ir.
+
+Com a permissão, vão à equipe: o que está no primeiro parágrafo, a versão do app, o modelo do aparelho, a versão do Android, a do navegador e o idioma. Nunca vão nome, conta, e-mail, partidas, respostas, o que você escreve ou a sua voz. Um número aleatório, que serve só para isto e some quando você desinstala o app, diz à equipe quantos aparelhos viram a mesma falha. O endereço IP é tratado como nos relatos: vira um código embaralhado e some no dia seguinte. Tudo é apagado depois de 90 dias.
+
+Quem é da equipe e já abriu a Administração no aparelho manda as falhas sem a pergunta, e pode desligar no mesmo lugar. Os resultados dos "Testes do app", que só a equipe abre, também vão, com a conta da equipe.
+
 ## Site
 
 O site do projeto fica no GitHub Pages. Para o botão de baixar apontar sempre para a versão mais nova, a página pergunta ao GitHub qual é ela. O GitHub recebe os dados normais da conexão, como o endereço IP. O site não tem rastreador nem cookie; o idioma e o tema que você escolher ficam só no seu navegador.

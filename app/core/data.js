@@ -14,7 +14,7 @@ async function withUpdateFileOperation(work) {
 // An explicit Settings-only gate, fail closed if startup/storage/context is uncertain.
 window.lanceUpdateSafe=()=>{
   try {
-    return !document.body.dataset.focusView && !appShell.busy() && !document.body.dataset.entry && !document.documentElement.dataset.startup && !document.querySelector("dialog[open]")
+    return !document.body.dataset.focusView && !appShell.busy() && !document.body.dataset.entry && !document.documentElement.dataset.startup && !document.querySelector("dialog[open]:not(.app-update)")
       && Boolean(historyStore) && !failedHistoryWrites.size && !updateHistoryPending && !updateFileOperations
       && !arena.session && !onlineRoom.queued && !onlineRoom.pending && !onlineRoom.simultaneous
       && (!onlineRoom.room || onlineRoom.room.status==="over") && !lock
@@ -446,7 +446,7 @@ function bindFileTools(panel) {
   const recoveryCard=$("#syncRecoveryCard");
   syncRecovery().then(value=>{ recoveryCard.hidden=!value; }).catch(()=>{});
   $("#syncUndo").onclick=()=>withUpdateFileOperation(async()=>{
-    if (!confirm(uiText("Restaurar o estado anterior à última sincronização nas categorias afetadas?"))) return;
+    if (!await appAsk({title:"Voltar ao que era antes?",text:"As categorias afetadas voltam a ficar como estavam antes da última sincronização.",yes:"Restaurar"})) return;
     try {
       if (await undoSyncImport()) {
         // Keep the card: the confirmation lives inside it.

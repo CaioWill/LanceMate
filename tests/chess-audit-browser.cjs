@@ -217,7 +217,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
   await check("P23",async page=>{
     await page.evaluate(()=>selectTab("more"));await page.locator("#moreCommunity").click();await page.waitForTimeout(500);
     const text=await page.locator("#appMain").innerText();
-    assert.match(text,/Comunidade/);assert.match(text,/sugere conteúdo/);assert.doesNotMatch(text,/Conta indisponível/);
+    assert.match(text,/Comunidade/);assert.match(text,/Sugira conteúdo/);assert.doesNotMatch(text,/Conta indisponível/);
   });
   /* Second pass, with the games two other people played. Numbers of the engine for A, move 6, and B, move 9. */
   const GAME_A="e4 e6 Qh5 Bb4 Nf3 Nc6 Qe5 Nxe5 Nxe5 Nf6 Nxf7 Kxf7 e5 Ne4".split(" "), GAME_B="e4 e5 Nf3 Nf6 Bc4 Nc6 Bxf7+ Kxf7 O-O Bc5 d4 exd4 Ng5+ Kg6 Nxh7 Nxh7 Bg5 Kxg5 Qh5+ Kxh5".split(" ");

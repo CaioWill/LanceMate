@@ -48,7 +48,7 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     await login();await code.fill("000000");await page.locator("#status").getByText(/Código errado ou vencido/).waitFor();assert(!server.calls.includes("access"));
     await code.fill("123456");await ready(); // the sixth digit confirms and everything loads by itself
     assert.equal(await panel.locator("h2").first().textContent(),"5 coisas esperam por você");
-    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Equipe","Servidor","Histórico"]);
+    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Falhas do app","Equipe","Servidor","Histórico"]);
     // Same actions as in the app, and the browser's Back button
     await panel.locator("[data-area=reports]").click();await heading("Denúncias");await panel.locator("[data-answer=dismissed]").first().click();await button("Falta de prova").click();await status("Decisão registrada.");
     assert.equal(server.writes.at(-1)[1].explanation,"Falta de prova");assert.equal(server.codes,1);

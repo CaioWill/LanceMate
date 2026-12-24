@@ -15,7 +15,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const FULL='<p class="en-alert" role="alert">O aparelho está sem espaço, e o progresso novo não foi guardado. Libere espaço e tente de novo.</p>';
 const md=s=>esc(s).replace(/(\p{L})(?:'|&#39;)(?=\p{L})/gu,"$1’").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,(m,t)=>`<i lang="en"${t[0]==="-"&&t.length<6?' style="white-space:nowrap"':""}>${t}</i>`);
 const pl=(n,a,b)=>n+" "+(n===1?a:b);
-const IC={phone:'<path d="M6.500 3.500h3l1.600 4.300-2 1.600a12 12 0 0 0 5.500 5.500l1.600-2 4.300 1.600v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>',loop:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>',play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',learn:'<path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.600 9 2.600 12 0v-5.500M22 9v6"/>',cards:'<rect x="3" y="7" width="13" height="14" rx="2.500"/><path d="M8 3.500h10.500A2.500 2.500 0 0 1 21 6v11"/>',tutor:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',more:'<path d="M4 9h16M4 15h10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M6 9l6 6 6-6"/>',go:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 13l4 4L19 7"/>',book:'<path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1zM12 6v14"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',tiles:'<rect x="3" y="4" width="8" height="6" rx="1.500"/><rect x="14" y="4" width="7" height="6" rx="1.500"/><rect x="3" y="14" width="6" height="6" rx="1.500"/><rect x="12" y="14" width="9" height="6" rx="1.500"/>',page:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',slow:'<path d="M3 17h15a3 3 0 0 0 3-3v-2h-3a6 6 0 0 0-12 0v5M8 17v3M15 17v3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',ear:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/>',redo:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>',eyes:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',bulb:'<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.400-1 .9-1 1.700M12 17v.1"/>',flag:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.500v.1"/>',moon:'<path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13z"/>'};
+const IC={sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',phone:'<path d="M6.500 3.500h3l1.600 4.300-2 1.600a12 12 0 0 0 5.500 5.500l1.600-2 4.300 1.600v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>',loop:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>',play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',learn:'<path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.600 9 2.600 12 0v-5.500M22 9v6"/>',cards:'<rect x="3" y="7" width="13" height="14" rx="2.500"/><path d="M8 3.500h10.500A2.500 2.500 0 0 1 21 6v11"/>',tutor:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',more:'<path d="M4 9h16M4 15h10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M6 9l6 6 6-6"/>',go:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 13l4 4L19 7"/>',book:'<path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1zM12 6v14"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',tiles:'<rect x="3" y="4" width="8" height="6" rx="1.500"/><rect x="14" y="4" width="7" height="6" rx="1.500"/><rect x="3" y="14" width="6" height="6" rx="1.500"/><rect x="12" y="14" width="9" height="6" rx="1.500"/>',page:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',slow:'<path d="M3 17h15a3 3 0 0 0 3-3v-2h-3a6 6 0 0 0-12 0v5M8 17v3M15 17v3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',ear:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/>',redo:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>',eyes:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',bulb:'<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.400-1 .9-1 1.700M12 17v.1"/>',flag:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.500v.1"/>',moon:'<path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13z"/>'};
 const ic=n=>`<svg class="en-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 /* ---------- unidades: o arquivo de cada uma só entra quando ela abre ---------- */
@@ -359,7 +359,7 @@ const wide=(a,t,i="",x="")=>`<button class="en-btn en-wide" data-a="${a}" ${x}>$
 const two=(...b)=>{b=b.filter(Boolean);return b.length>1?`<div class="en-two">${b.join("")}</div>`:b.join("");};
 const top=(small,big,c="",en=0)=>`<div class="en-cx">${small?`<p class="en-sm">${small}</p>`:""}<h1 class="${c}" ${en?'lang="en"':""}>${big}</h1></div>`;
 const hear2=t=>voice?player(t):"";
-const face=w=>{const s=example(w);return `<p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p><p class="en-ex" lang="en">${marked(w)}</p><p class="en-sm">${esc(s.pt)}</p>${w.care?`<p class="en-care">${md(w.care)}</p>`:""}`;};
+const face=w=>{const s=example(w);return `<p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p><p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>${w.care?`<p class="en-care">${md(w.care)}</p>`:""}`;};
 const whole=(w,more="")=>`<div class="en-card en-cardwrap">${w.alt?chunk(w):art(w.id)}<div>${face(w)}${more}</div></div>${hear2(w.en)}`;
 /* Resultado, igual no curso inteiro: símbolo, título, motivo em uma linha, as frases e ouvir. k: good, bad, maybe (pode estar certa), see (vamos ver juntos) */
 const GOOD=["Correto!","Correto!","Isso mesmo!","Correto!","Muito bem!"],praise=n=>GOOD[n%GOOD.length];
@@ -368,7 +368,10 @@ const pairs=l=>`<dl class="en-cmp">${l.map(([t,h,c=""])=>`<div><dt>${t}</dt><dd 
 function result({k,h,why="",show="",say="",more="",after="",foot=go("next","Continuar")}){
   return [`<div class="en-res ${k}"><div class="en-verdict"><span class="en-mark" aria-hidden="true">${ic(MARK[k])}</span><div class="en-cx"><h1 tabindex="-1">${h}</h1>${why?`<p class="en-why">${why}</p>`:""}</div></div><div class="en-proof">${show}${say?hear2(say):""}${more?`<div class="en-more">${more}</div>`:""}${after}</div></div>`,foot];
 }
-const said1=h=>`<p class="en-said" lang="en">${h}</p>`;
+/* a frase certa: cada palavra abre o que ela quer dizer ali. tap(html, tradução) marca a frase; quem faz os botões e a janela é o english-look.js */
+const tap=(h,pt)=>LK.tap(h,pt);
+const said1=(h,pt="",live=true)=>`<p class="en-said" lang="en">${live?tap(h,pt):h}</p>${live?TIP:""}`;
+const TIP='<p class="en-sm en-tip">Toque em uma palavra para ver o que é</p>';
 /* as palavras de b que não estão em a, em destaque */
 const mark=(a,b,t="b")=>{const bare=w=>w.toLowerCase().replace(/[^a-z']/g,""),o=b.split(/\s+/).map(bare);return a.trim().split(/\s+/).map(w=>o.includes(bare(w))?esc(w):`<${t}>${esc(w)}</${t}>`).join(" ");};
 /* escolher: o toque marca, e Conferir responde. Um toque sem querer não vira erro. */
@@ -389,12 +392,12 @@ function cardScreen(Z,it){
   if(f){
     const due=X.card(it.id).due,want=f.want||w.en,ok=f.ok&&!f.near,s=example(w);
     const why=f.near==="letra"?`Olhe a letra: <b class="en-letters" lang="en">${letters(f.resp,named(f.want))}</b>`:f.near==="outra"?`Também é “${esc(w.pt.split(/[,;(]/)[0].trim())}”, e não conta como erro. Este cartão treina <b lang="en">${esc(named(w.en))}</b>.`:f.near==="forma"?`É a palavra certa, em outra forma. Aqui ela é <b lang="en">${esc(named(f.want))}</b>.`:ok?due>now()?`Esta palavra volta ${when(due)}.`:"Esta palavra volta daqui a pouco, um pouco mais difícil.":f.resp?"":w.s?"Diga a palavra em voz alta.":"Olhe o desenho e diga a palavra em voz alta.";
-    return result({k:ok?"good":f.near==="outra"?"maybe":"bad",h:ok?praise(Z.i):f.near==="outra"?"Também serve!":!f.resp?"Olhe de novo":"Quase lá!",why,show:`${!ok&&f.resp?pairs([["Você respondeu",f.near==="outra"?esc(f.resp):mark(f.resp,want,"u")]]):""}<div class="en-card en-cardwrap en-small ${w.alt?"en-solo":""}">${w.alt?"":art(w.id)}<div><p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p>${ok?"":`<p class="en-ex" lang="en">${marked(w)}</p><p class="en-sm">${esc(s.pt)}</p>`}</div></div>`,say:w.en,more:ok?"":`<p class="en-sm">${f.near?"Esta palavra volta daqui a pouco.":"Esta palavra volta daqui a pouco, e amanhã dentro de uma frase."}</p>`});
+    return result({k:ok?"good":f.near==="outra"?"maybe":"bad",h:ok?praise(Z.i):f.near==="outra"?"Também serve!":!f.resp?"Olhe de novo":"Quase lá!",why,show:`${!ok&&f.resp?pairs([["Você respondeu",f.near==="outra"?esc(f.resp):mark(f.resp,want,"u")]]):""}<div class="en-card en-cardwrap en-small ${w.alt?"en-solo":""}">${w.alt?"":art(w.id)}<div><p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p>${ok?"":`<p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>`}</div></div>`,say:w.en,more:ok?"":`<p class="en-sm">${f.near?"Esta palavra volta daqui a pouco.":"Esta palavra volta daqui a pouco, e amanhã dentro de uma frase."}</p>`});
   }
   if(L0===1)return [`${top("Escolha em inglês",w.alt?esc(w.pt):"Qual é a palavra?")}<div class="en-ask"><div class="en-card">${art(w.id)}</div><div class="en-opts" lang="en">${options(w).map(x=>opt("opt","w",x.id,esc(named(x.en)))).join("")}</div></div>`,check1()];
   if(D.cardMode==="virar"&&L0<3)return [`${top(Z.flip?"Arraste para a direita se lembrou":"Diga em voz alta e depois vire",Z.flip?"Você lembrou?":"Como se diz em inglês?")}<button class="en-flip" data-a="flip"><span class="en-inner ${Z.flip?"on":""}"><span class="en-face" ${Z.flip?'aria-hidden="true"':""}>${art(w.id)}<span class="en-under"><b class="en-pt2">${esc(w.pt)}</b><span class="en-mut">Toque para virar</span></span></span><span class="en-face back" ${Z.flip?"":'aria-hidden="true"'}>${art(w.id)}<span class="en-under"><span class="en-word" lang="en">${esc(named(w.en))}</span><span>${esc(w.pt)}</span></span></span></span></button>${Z.flip?hear2(w.en):""}`,Z.flip?`<div class="en-two en-choice"><button class="en-btn" data-a="self" data-ok="">Não lembrei</button><button class="en-btn en-go" data-a="self" data-ok="1">Lembrei</button></div>`:go("flip","Virar")];
   const ctx=L0>=3,s=example(w);
-  return [`${ctx?`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt" lang="en">${marked(w,1)}</h1><p class="en-mut">${esc(s.pt)}</p></div>`:`<div class="en-recall"><div class="en-card">${art(w.id)}</div>${top("Como se diz em inglês?",esc(w.pt),"en-pt")}</div>`}<input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Palavra em inglês" placeholder="Escreva aqui" value="${esc(draft)}">${wide("self","Não sei","ask",'data-ok=""')}`,go("checkcard","Conferir")];
+  return [`${ctx?`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt" lang="en">${tap(marked(w,1),s.pt)}</h1><p class="en-mut">${esc(s.pt)}</p></div>`:`<div class="en-recall"><div class="en-card">${art(w.id)}</div>${top("Como se diz em inglês?",esc(w.pt),"en-pt")}</div>`}<input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Palavra em inglês" placeholder="Escreva aqui" value="${esc(draft)}">${wide("self","Não sei","ask",'data-ok=""')}`,go("checkcard","Conferir")];
 }
 /* homem, mulher ou criança também combinam com o desenho de uma profissão */
 const ANYONE=new Set("man woman boy girl person people child children baby friend adult kid someone guest".split(" ")),WHO=/^(professor|médic|alun|estudant|motorist|enfermeir|cozinheir|garçom|vizinh|chefe|gerente|vendedor|encanador|bombeir|policia|cantor|ator|atriz|autor|jogador|carteir|guia|turista|pai|mãe|irm|avó|avô|filh|marid|espos|ti[oa]|prim[oa]|client|passageir|fazendeir|dentista|repórter|artista|homem|mulher|menin|amig|pesso|criança|bebê)/i;
@@ -413,16 +416,16 @@ const picks=(x,a)=>`<div class="en-opts en-list" lang="en">${order(x).map(i=>opt
 /* a certa vem sempre primeiro no arquivo; na tela a ordem muda de uma pergunta para outra, mas é sempre a mesma */
 const order=x=>{let h=7;for(const c of x.id+x.o[0])h=(h*31+c.charCodeAt(0))>>>0;return x.o.map((_,i)=>[(h=(h*1103515245+12345)>>>0),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);};
 /* resultado de uma escolha: certa mostra a frase; errada mostra a escolhida e a certa, com a diferença marcada */
-const chose=(ok,o,x)=>ok?result({k:"good",h:praise(x.n),show:said1(esc(o.right)),...x}):result({k:"bad",h:"Quase lá!",show:pairs([["Você escolheu",mark(o.resp,o.right,"u")],["O certo",mark(o.right,o.resp),"en-right"]]),...x});
+const chose=(ok,o,x)=>ok?result({k:"good",h:praise(x.n),show:said1(esc(o.right),o.pt),...x}):result({k:"bad",h:"Quase lá!",show:pairs([["Você escolheu",o.wrong?mark(o.resp,o.right,"u"):tap(mark(o.resp,o.right,"u"))],["O certo",tap(mark(o.right,o.resp),o.pt),"en-right"]])+TIP,...x});
 function hear(Z,it){
   if(!voice)return noVoice();
   const x=part(it.id),f=Z.fb;
   /* trecho: a pergunta é sobre o sentido, e o texto só aparece depois */
   if(x.say){
-    if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a]},{n:Z.i,why:md(x.why),say:x.say,more:`<p class="en-sm" lang="en">${esc(x.q)}</p><p class="en-trecho" lang="en">${esc(x.say)}</p><p class="en-sm">${esc(x.pt)}</p>${f.ok?"":'<p class="en-sm">Este ponto volta na revisão.</p>'}`});
-    return [`<div class="en-cx"><p class="en-sm">Ouça o trecho e responda</p><h1 class="en-pt" lang="en">${esc(x.q)}</h1></div>${player(x.say)}${picks(x,"hear")}`,check1()];
+    if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a]},{n:Z.i,why:md(x.why),say:x.say,more:`<p class="en-sm" lang="en">${tap(esc(x.q))}</p><p class="en-trecho" lang="en">${tap(esc(x.say),x.pt)}</p><p class="en-sm">${esc(x.pt)}</p>${f.ok?"":'<p class="en-sm">Este ponto volta na revisão.</p>'}`});
+    return [`<div class="en-cx"><p class="en-sm">Ouça o trecho e responda</p><h1 class="en-pt" lang="en">${tap(esc(x.q))}</h1></div>${player(x.say)}${picks(x,"hear")}`,check1()];
   }
-  if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a]},{n:Z.i,why:f.ok?esc(x.pt):md(x.why),say:x.o[0],more:f.ok?para(md(x.why),"en-sm"):`<p class="en-sm">${esc(x.pt)}</p><p class="en-sm">Este ponto volta na revisão.</p>`});
+  if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a],pt:x.pt},{n:Z.i,why:f.ok?esc(x.pt):md(x.why),say:x.o[0],more:f.ok?para(md(x.why),"en-sm"):`<p class="en-sm">${esc(x.pt)}</p><p class="en-sm">Este ponto volta na revisão.</p>`});
   return [`${top("Ouça e escolha","O que foi dito?")}${player(x.o[0])}${picks(x,"hear")}`,check1()];
 }
 function dictation(Z,it){
@@ -432,11 +435,11 @@ function dictation(Z,it){
   /* na primeira vez, só o lugar do que faltou; no fim, a frase inteira com o que faltou marcado */
   const lost=f.heard?f.heard.filter(w=>!w.ok).length:0,line=(f.heard||[]).map(({w,ok})=>ok?esc(w):f.end?`<mark>${esc(w)}</mark>`:`<span class="en-blank" style="width:${Math.max(2,Math.min(9,w.length))}ch"><span class="en-sr" lang="pt-BR">faltou uma palavra</span></span>`).join(" ");
   const som=s.som?para(md(s.som)):"",plan=f.plan?.length?`<p class="en-sm">${f.plan.map(esc).join(" ")}</p>`:"";
-  if(f.dunno)return result({k:"see",h:"Vamos ver juntos",why:esc(s.pt),show:said1(esc(s.model)),say:t,more:som+plan});
-  if(good)return result({k:"good",h:praise(Z.i),why:f.self?"A correção foi sua.":esc(s.pt),show:said1(esc(s.model)),say:t,more:som+plan});
-  if(!f.end)return result({k:"bad",h:"Quase lá!",why:`${lost===1?"Faltou uma palavra.":lost?`Faltaram ${lost} palavras.`:"Sobrou alguma palavra."} Ouça devagar e olhe os espaços.`,show:said1(line),say:t,after:wide("show","Ver a frase","eyes"),foot:go("retry","Tentar de novo")});
+  if(f.dunno)return result({k:"see",h:"Vamos ver juntos",why:esc(s.pt),show:said1(esc(s.model),s.pt),say:t,more:som+plan});
+  if(good)return result({k:"good",h:praise(Z.i),why:f.self?"A correção foi sua.":esc(s.pt),show:said1(esc(s.model),s.pt),say:t,more:som+plan});
+  if(!f.end)return result({k:"bad",h:"Quase lá!",why:`${lost===1?"Faltou uma palavra.":lost?`Faltaram ${lost} palavras.`:"Sobrou alguma palavra."} Ouça devagar e olhe os espaços.`,show:said1(line,"",false),say:t,after:wide("show","Ver a frase","eyes"),foot:go("retry","Tentar de novo")});
   const c=f.causes.filter(c=>c.p!=="extra"&&!/^w:/.test(c.p)).slice(0,2);
-  return result({k:"bad",h:"Quase lá!",why:c[0]?md(c[0].msg):esc(s.pt),show:pairs([["Você escreveu",f.marks?mine(f):mark(f.resp,s.model+" "+t,"u")],["O certo",line,"en-right"]]),say:t,more:(c[0]?`<p>${esc(s.pt)}</p>`:"")+c.slice(1).map(c=>para(md(c.msg))).join("")+som+plan});
+  return result({k:"bad",h:"Quase lá!",why:c[0]?md(c[0].msg):esc(s.pt),show:pairs([["Você escreveu",f.marks?mine(f):mark(f.resp,s.model+" "+t,"u")],["O certo",tap(line,s.pt),"en-right"]])+TIP,say:t,more:(c[0]?`<p>${esc(s.pt)}</p>`:"")+c.slice(1).map(c=>para(md(c.msg))).join("")+som+plan});
 }
 /* ---------- ler ---------- */
 const chunks=t=>[...t.matchAll(/_([^_]+)_|([\p{L}\d]+(?:[’'-][\p{L}\d]+)*)|([^\p{L}\d_]+)/gu)].map(m=>m[3]!==undefined?{x:m[3]}:{w:m[1]||m[2]});
@@ -475,9 +478,9 @@ function story(u,Z){
 }
 function ask(Z,it){
   const x=part(it.id),f=Z.fb,again=wide("reread","Ver a história","page"),pt=x.pt?`<p class="en-mut">${esc(x.pt)}</p>`:"";
-  if(f?.dunno)return result({k:"see",h:"Vamos ver juntos",why:md(x.why),show:said1(esc(x.o[x.a])),more:`<p class="en-sm" lang="en">${esc(x.q)}</p>${pt}`,after:again});
-  if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a]},{n:Z.i,why:md(x.why),more:`<p class="en-sm" lang="en">${esc(x.q)}</p>${pt}`,after:again});
-  return [`<div class="en-cx"><p class="en-sm">Sobre a história</p><h1 class="en-pt" lang="en">${esc(x.q)}</h1>${pt}</div>${picks(x,"ask")}${two(again,wide("skipask","Não sei","ask"))}`,check1()];
+  if(f?.dunno)return result({k:"see",h:"Vamos ver juntos",why:md(x.why),show:said1(esc(x.o[x.a])),more:`<p class="en-sm" lang="en">${tap(esc(x.q))}</p>${pt}`,after:again});
+  if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a]},{n:Z.i,why:md(x.why),more:`<p class="en-sm" lang="en">${tap(esc(x.q))}</p>${pt}`,after:again});
+  return [`<div class="en-cx"><p class="en-sm">Sobre a história</p><h1 class="en-pt" lang="en">${tap(esc(x.q))}</h1>${pt}</div>${picks(x,"ask")}${two(again,wide("skipask","Não sei","ask"))}`,check1()];
 }
 /* escrita livre: o pedido, os pontos e uma caixa grande. Não vale nota nem conta como erro. */
 const freeOf=it=>B.units.find(u=>u.id===ofPhrase(it.id))?.T?.F;
@@ -486,7 +489,7 @@ function freeText(Z,it){
   if(Z.st==="fb"&&f){
     const r=f.free,no=r.points.filter(p=>!p.ok).length,ok=!no&&!r.few;
     return result({k:ok?"good":"see",h:ok?"Você usou tudo o que foi pedido":r.few?"Escreva um pouco mais":no===1?"Falta um ponto do pedido":`Faltam ${no} pontos do pedido`,show:`<ul class="en-pede">${r.points.map(p=>row(p,1)).join("")}</ul><p class="en-livre" lang="en">${esc(f.resp)}</p>`,
-      more:`${r.slips.map(s=>`<div class="en-ev"><span class="en-sm">Olhe de novo</span><span lang="en">${esc(s.s)}</span><span class="en-sm">${md(s.msg)}</span></div>`).join("")}<div class="en-ev"><span class="en-sm">Um exemplo, entre muitos</span><span lang="en">${esc(x.model)}</span></div><p class="en-sm">O app confere os pontos do pedido e os erros que conhece. Ele não sabe dizer se o texto ficou natural: compare com o exemplo.</p>`,after:wide("freeagain","Mudar o meu texto","pen")});
+      more:`${r.slips.map(s=>`<div class="en-ev"><span class="en-sm">Olhe de novo</span><span lang="en">${esc(s.s)}</span><span class="en-sm">${md(s.msg)}</span></div>`).join("")}<div class="en-ev"><span class="en-sm">Um exemplo, entre muitos</span><span lang="en">${tap(esc(x.model))}</span></div><p class="en-sm">O app confere os pontos do pedido e os erros que conhece. Ele não sabe dizer se o texto ficou natural: compare com o exemplo.</p>`,after:wide("freeagain","Mudar o meu texto","pen")});
   }
   return [`<div class="en-cx"><p class="en-sm">Escrita livre, de ${x.min||2} a ${x.max||4} frases</p><h1 class="en-pt en-pedido">${esc(x.pt)}</h1></div><div class="en-escrita"><div class="en-cx"><p class="en-sm">Use no texto:</p><ul class="en-pede">${x.points.map(([n])=>row({n})).join("")}</ul></div><textarea class="en-input en-solto" id="ans" rows="5" maxlength="900" lang="en" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" aria-label="Seu texto em inglês" placeholder="Escreva aqui">${esc(draft||D.free?.[x.unit]||"")}</textarea></div>${two(wide("reread","Ver a história","page"),wide("freeskip","Agora não"))}`,go("freecheck","Conferir")];
 }
@@ -495,9 +498,9 @@ function phrase(Z,it){
   if(f&&Z.st==="fb")return feedback(f,Z);
   const note=it.les?{montar:"Monte a frase",escrever:"Agora escreva sem ajuda"}[it.m]:{rev:it.why==="firm"?"Para não esquecer":it.why==="back"?"Esta você não sabia. Tente agora":"Para treinar um erro seu",again:"Mais uma vez",fix:"Ache o erro e corrija"}[it.k];
   const small=note||(mode==="ouvir"?"Ouça e escreva":it.q?"Responda em inglês, com uma frase":mode==="escolher"?"Escolha em inglês":mode==="montar"?"Monte em inglês":"Escreva em inglês");
-  const head=mode==="ouvir"&&!it.q?`${top(small,"Escreva o que ouvir")}${player(s.model)}`:it.q?`<div class="en-cx"><p class="en-sm">${small}</p><h1 class="en-pt" lang="en">${esc(s.q)}</h1>${s.qpt?`<p class="en-mut">${esc(s.qpt)}</p>`:""}<p class="en-sm">Pode começar com <i lang="en">${esc(s.start)}…</i></p></div>`:`<div class="en-cx"><p class="en-sm">${small}</p><h1 class="en-pt">${esc(s.pt)}</h1>${s.serie==="M"?`<p class="en-sm">Use <b lang="en">${esc(enOf(s.w[0]))}</b>.${s.nota?" "+esc(s.nota):""}</p>`:s.nota?`<p class="en-sm">${esc(s.nota)}</p>`:""}</div>`;
+  const head=mode==="ouvir"&&!it.q?`${top(small,"Escreva o que ouvir")}${player(s.model)}`:it.q?`<div class="en-cx"><p class="en-sm">${small}</p><h1 class="en-pt" lang="en">${tap(esc(s.q),s.qpt)}</h1>${s.qpt?`<p class="en-mut">${esc(s.qpt)}</p>`:""}<p class="en-sm">Pode começar com <i lang="en">${esc(s.start)}…</i></p></div>`:`<div class="en-cx"><p class="en-sm">${small}</p><h1 class="en-pt">${esc(s.pt)}</h1>${s.serie==="M"?`<p class="en-sm">Use <b lang="en">${esc(enOf(s.w[0]))}</b>.${s.nota?" "+esc(s.nota):""}</p>`:s.nota?`<p class="en-sm">${esc(s.nota)}</p>`:""}</div>`;
   const dunno=`<button class="en-btn" data-a="dunno">${ic("ask")}Não sei</button>`;
-  if(it.k==="gap"){const [w,a,b]=hole(it);return [`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt en-hole" lang="en">${esc(w.slice(0,a).join(" "))} <b class="en-gap"><span class="en-sr" lang="pt-BR">lacuna</span></b> ${esc(w.slice(b+1).join(" "))}</h1><p class="en-mut">${esc(s.pt)}</p></div><input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="O que falta na frase" placeholder="${b>a?`Escreva as ${b-a+1} palavras`:"Escreva a palavra"}" value="${esc(draft)}">${wide("dunno","Não sei","ask")}`,go("check","Conferir")];}
+  if(it.k==="gap"){const [w,a,b]=hole(it);return [`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt en-hole" lang="en">${tap(`${esc(w.slice(0,a).join(" "))} <b class="en-gap"><span class="en-sr" lang="pt-BR">lacuna</span></b> ${esc(w.slice(b+1).join(" "))}`,s.pt)}</h1><p class="en-mut">${esc(s.pt)}</p></div><input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="O que falta na frase" placeholder="${b>a?`Escreva as ${b-a+1} palavras`:"Escreva a palavra"}" value="${esc(draft)}">${wide("dunno","Não sei","ask")}`,go("check","Conferir")];}
   let field;
   if(mode==="escolher"){const l=choices(s);field=`<div class="en-opts en-list" lang="en" role="group" aria-label="Escolha a frase em inglês">${l.map(x=>opt("chosen","i",x.id,esc(x.model))).join("")}</div>`;}
   else if(mode==="montar"){Z.tiles=Z.tiles||tiles(s);const u=Z.put||(Z.put=[]);field=`<div class="en-tiles en-drop" lang="en" role="group" aria-label="Sua frase">${u.map((k,i)=>`<button data-a="untile" data-i="${i}">${esc(Z.tiles[k])}</button>`).join("")||'<span class="en-mut" lang="pt-BR">Toque nas palavras, na ordem</span>'}</div><div class="en-tiles" lang="en" role="group" aria-label="Palavras para usar">${Z.tiles.map((w,i)=>`<button data-a="tile" data-i="${i}" ${u.includes(i)?'class="used" disabled aria-hidden="true"':""}>${esc(w)}</button>`).join("")}</div>`;}
@@ -519,13 +522,13 @@ function mine(f){
   return T.written(f.resp,f.u,f.marks).map(({w,miss,k})=>(miss?'<em><span aria-hidden="true">▲</span><span class="en-sr" lang="pt-BR">falta algo aqui</span></em> ':"")+(k==="extra"?`<s>${esc(w)}</s> `:k==="sub"?`<u>${esc(w)}</u> `:esc(w)+" ")).join("");
 }
 function feedback(f,Z){
-  const it=Z.items[Z.i],s=BY[it.id],pt=esc(it.q?f.right===s.model?s.pt||"":s.q:s.pt||s.q||""),good=f.state==="certa"||f.state==="detalhe",plan=f.plan?.length?`<p class="en-sm">${f.plan.map(esc).join(" ")}</p>`:"",mineToo=Z.try||f.dunno||f.means||good?"":wide("contest","Acho que acertei");
+  const it=Z.items[Z.i],s=BY[it.id],pt=esc(it.q?f.right===s.model?s.pt||"":s.q:s.pt||s.q||""),mean=it.q&&f.right!==s.model?"":s.pt||"",good=f.state==="certa"||f.state==="detalhe",plan=f.plan?.length?`<p class="en-sm">${f.plan.map(esc).join(" ")}</p>`:"",mineToo=Z.try||f.dunno||f.means||good?"":wide("contest","Acho que acertei");
   /* forma que o curso não esperava: as duas frases, sem jeito de erro e sem contar falha */
-  if(f.state==="talvez")return result({k:"maybe",h:f.said?"Anotado!":"Pode estar certa!",why:f.said?"Fica fora da conta. Compare as duas:":"Não conta como erro. Compare as duas:",show:pairs([["A sua",mark(f.resp,f.right)],["O curso esperava:",mark(f.right,f.resp),"en-right"]]),say:f.right,more:f.tip?`<p class="en-sm">${md(f.tip)}</p>`:""});
-  if(good)return result({k:"good",h:f.self?"Isso mesmo!":praise(Z.i),why:f.self?"A correção foi sua.":pt,show:said1(esc(f.right)),say:f.right,more:`${f.state==="detalhe"?[...f.causes.map(c=>md(c.msg)),...(f.spell||[]).map(x=>`Olhe a letra: <b class="en-letters" lang="en">${letters(x.a,x.b)}</b>.`),...(f.tip&&!f.causes.length&&!f.spell?.length?[md(f.tip)]:[])].slice(0,2).map(x=>`<p><b>Só um detalhe.</b> ${x}</p>`).join(""):""}${f.alt?`<p class="en-sm">Também serve: <span lang="en">${esc(f.alt)}</span></p>`:""}${plan}`});
-  if(f.dunno||f.state==="nao-reconhecida")return result({k:"see",h:"Vamos ver juntos",why:`“${pt}”`,show:f.dunno?said1(esc(f.right)):pairs([["Em inglês fica",esc(f.right),"en-right"],["Você escreveu",esc(f.resp)]]),say:f.right,more:(f.teach?para(f.teach):"")+plan,after:mineToo});
+  if(f.state==="talvez")return result({k:"maybe",h:f.said?"Anotado!":"Pode estar certa!",why:f.said?"Fica fora da conta. Compare as duas:":"Não conta como erro. Compare as duas:",show:pairs([["A sua",mark(f.resp,f.right)],["O curso esperava:",tap(mark(f.right,f.resp),mean),"en-right"]])+TIP,say:f.right,more:f.tip?`<p class="en-sm">${md(f.tip)}</p>`:""});
+  if(good)return result({k:"good",h:f.self?"Isso mesmo!":praise(Z.i),why:f.self?"A correção foi sua.":pt,show:said1(esc(f.right),mean),say:f.right,more:`${f.state==="detalhe"?[...f.causes.map(c=>md(c.msg)),...(f.spell||[]).map(x=>`Olhe a letra: <b class="en-letters" lang="en">${letters(x.a,x.b)}</b>.`),...(f.tip&&!f.causes.length&&!f.spell?.length?[md(f.tip)]:[])].slice(0,2).map(x=>`<p><b>Só um detalhe.</b> ${x}</p>`).join(""):""}${f.alt?`<p class="en-sm">Também serve: <span lang="en">${tap(esc(f.alt),mean)}</span></p>`:""}${plan}`});
+  if(f.dunno||f.state==="nao-reconhecida")return result({k:"see",h:"Vamos ver juntos",why:`“${pt}”`,show:f.dunno?said1(esc(f.right),mean):pairs([["Em inglês fica",tap(esc(f.right),mean),"en-right"],["Você escreveu",esc(f.resp)]])+TIP,say:f.right,more:(f.teach?para(f.teach):"")+plan,after:mineToo});
   const c=f.causes.filter(c=>c.p!=="extra"||f.causes.length===1).slice(0,3).map(c=>md(c.msg)),sp=(f.spell||[]).map(x=>`Olhe a letra: <b class="en-letters" lang="en">${letters(x.a,x.b)}</b>.`),l=[...(f.means?[`<b lang="en">${esc(f.resp.replace(/[.!]$/,""))}</b> quer dizer “${esc(f.means)}”`]:[]),...c,...sp];
-  return result({k:"bad",h:"Quase lá!",why:l[0]||"Compare as duas frases.",show:pairs([[f.means?"Você escolheu":"Você escreveu",f.means?mark(f.resp,f.right,"u"):mine(f)],...(f.end?[["O certo",mark(f.right,f.resp),"en-right"]]:[])]),say:f.end?f.right:"",more:`${l.slice(1).map(x=>para(x)).join("")}${f.teach?para(f.teach):""}${plan}`,after:f.end?mineToo:two(`<button class="en-btn" data-a="show">Ver a resposta</button>`,mineToo.replace(" en-wide","")),foot:f.end?go("next","Continuar"):go("retry","Tentar de novo")});
+  return result({k:"bad",h:"Quase lá!",why:l[0]||"Compare as duas frases.",show:pairs([[f.means?"Você escolheu":"Você escreveu",f.means?tap(mark(f.resp,f.right,"u"),f.means):mine(f)],...(f.end?[["O certo",tap(mark(f.right,f.resp),mean),"en-right"]]:[])])+(f.end?TIP:""),say:f.end?f.right:"",more:`${l.slice(1).map(x=>para(x)).join("")}${f.teach?para(f.teach):""}${plan}`,after:f.end?mineToo:two(`<button class="en-btn" data-a="show">Ver a resposta</button>`,mineToo.replace(" en-wide","")),foot:f.end?go("next","Continuar"):go("retry","Tentar de novo")});
 }
 function tiles(s){
   if(easyS(s)){const w=s.model.replace(/[.?!,]/g,"").split(" ").map((x,i)=>i===0&&!/^(I(’|'|$)|Nina|Theo|Rosa|Biscuit|Laura|Hugo|Alice|Toby|Brazil|Monday|Sunday|English)/.test(x)?x.toLowerCase():x),x=[...(w.some(y=>/^(am|is|are)$/i.test(y))?["is","are","am"]:w.some(y=>/^(was|were)$/i.test(y))?["was","were"]:[]),...(w.includes("does")||w.includes("do")?["does","do"]:[]),...(w.includes("a")||w.includes("an")?["an","a"]:[]),"to","the","it"].filter(y=>!w.includes(y));let h=0;for(const c of s.id+s.pt)h=(h*31+c.charCodeAt(0))>>>0;return [...w,...[...new Set(x)].slice(0,2)].map(v=>[(h=(h*1103515245+12345)>>>0),v]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);}
@@ -540,13 +543,13 @@ function mini(it){
   if(it.x===undefined){it.x=T.explain(D.M,it.p);save();}
   const p=it.p,k=K[p],o=D.M.pts[p],e=o?.ev[0],w=isW(p)&&word(p.slice(2)),c=e&&T.change(e.resp,e.right),ex=k&&k.ex[it.x%k.ex.length];
   const own=e?`<div class="en-ev"><span class="en-sm">${e.pick?"Você escolheu":"Você escreveu"}</span><span lang="en">${c?`<s>${esc(c[0])}</s> → <b>${esc(c[1])}</b>`:`${esc(e.resp)} → <b>${esc(e.right)}</b>`}</span>${e.msg&&!(w&&/^(\*[^*]+\* é “|Aqui não é|O curso esperava)/.test(e.msg))?`<span class="en-sm">${md(e.msg)}</span>`:""}</div>`:"";
-  const fig=k?it.x===2?`<div class="en-blocks" lang="en">${k.v.map(t=>`<span ${/\*/.test(t)?'class="on"':""}>${esc(t.replace("*",""))}</span>`).join("")}</div>`:`<div class="en-pair" lang="en"><p class="en-sm" lang="pt-BR">Para dizer “${esc(ex[0].replace(/\.$/,""))}”:</p><p class="no"><span aria-hidden="true">✕</span><span>${mark(ex[1],ex[2],"s")}</span></p><p class="yes"><span aria-hidden="true">✓</span><span>${mark(ex[2],ex[1])}</span></p></div>`:"";
+  const fig=k?it.x===2?`<div class="en-blocks" lang="en">${k.v.map(t=>`<span ${/\*/.test(t)?'class="on"':""}>${esc(t.replace("*",""))}</span>`).join("")}</div>`:`<div class="en-pair" lang="en"><p class="en-sm" lang="pt-BR">Para dizer “${esc(ex[0].replace(/\.$/,""))}”:</p><p class="no"><span aria-hidden="true">✕</span><span>${mark(ex[1],ex[2],"s")}</span></p><p class="yes"><span aria-hidden="true">✓</span><span>${tap(mark(ex[2],ex[1]),ex[0])}</span></p></div>`:"";
   return [`${top(it.base?"Primeiro, o que vem antes":w?"De outro jeito":WAYS[it.x],esc(ptName(p)))}${w?`<div class="en-card">${art(w.id)}</div>`:""}${own}<p class="en-lead">${md(ptRule(p,it.x))}</p>${fig}`,go("next",it.les||it.base?"Continuar":"Treinar")];
 }
 /* comparar duas frases: a certa e a que o brasileiro costuma escrever */
 function compare(Z,it){
   const [pt,bad,ok]=K[it.p].ex[it.e],f=Z.fb,l=order({id:it.p+it.e,o:[ok,bad]});
-  if(f)return chose(f.ok,{resp:bad,right:ok},{n:Z.i,why:md(K[it.p].w),say:ok,more:`<p class="en-sm">${esc(pt)}</p>`});
+  if(f)return chose(f.ok,{resp:bad,right:ok,pt,wrong:1},{n:Z.i,why:md(K[it.p].w),say:ok,more:`<p class="en-sm">${esc(pt)}</p>`});
   return [`${top("Qual está certa?",esc(pt),"en-pt")}<div class="en-opts en-list" lang="en">${l.map(i=>opt("chosen","i",i?"x":it.id,esc(i?bad:ok))).join("")}</div>`,check1()];
 }
 /* "antes, 4 erros em 10; nas últimas 10, 1" */
@@ -634,7 +637,7 @@ function render(){
   if(full){
     const v=Math.round((full[3]||0)*100);
     b.className="en en-focus "+(full[4]||"")+(full[2]==="en-pickfoot"?" en-told":"");
-    b.innerHTML=`<div class="en-bar"><button class="en-round" data-a="exit" aria-label="Sair">${ic("x")}</button><div class="en-prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" ${view?.k==="cartao"?"hidden":""}><i style="width:${v}%"></i></div><button class="en-round" data-a="relatar" aria-haspopup="dialog" aria-label="Reportar um problema">${ic("flag")}</button></div><main class="en-main"><div class="en-page">${unsaved?FULL:""}${full[0]}</div></main>${full[1]?`<footer class="en-foot ${full[2]||""}"><div>${full[1]}</div></footer>`:""}`;
+    b.innerHTML=`<div class="en-bar"><button class="en-round" data-a="exit" aria-label="Sair">${ic("x")}</button><div class="en-prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" ${view?.k==="cartao"?"hidden":""}><i style="width:${v}%"></i></div>${SD.button()}<button class="en-round" data-a="relatar" aria-haspopup="dialog" aria-label="Reportar um problema">${ic("flag")}</button></div><main class="en-main"><div class="en-page">${unsaved?FULL:""}${full[0]}</div></main>${full[1]?`<footer class="en-foot ${full[2]||""}"><div>${full[1]}</div></footer>`:""}`;
   }else{
     key=D.tab+D.unit;const {tutor:n,cartoes:c}=todo();
     b.className="en";
@@ -677,7 +680,7 @@ function after(back,full){
     else if(full&&!i){const m=$(".en-main");m.tabIndex=-1;m.focus({preventScroll:true});}
   }
   for(const m of document.querySelectorAll(".en-main,.en-foot .en-body"))if(m.scrollHeight>m.clientHeight+1&&!m.querySelector("button:not(:disabled),input,textarea,summary"))m.tabIndex=0;
-  sheetWas=sheet;
+  sheetWas=sheet;LK.dress();
 }
 
 /* ---------- ações ---------- */
@@ -698,6 +701,45 @@ const MR=MW.attach({D:()=>D,ic,esc,go,wide,top,ring,tile:wordTile,load,due:l=>X.
 const FD=window.EnglishFind.attach({D:()=>D,esc,script,name:named});
 /* Falar (english-speech.js): recebe daqui só o que usa */
 const F=window.EnglishSpeech.attach({D:()=>D,ic,esc,md,go,seg,player,now,begin,loadAll,next,natural:T.natural,save:()=>save(),hush:()=>hush(),voice:()=>voice,by:id=>BY[id],all:()=>ALL,unit:()=>L(),setView:v=>{view=v;},render:()=>{keepDraft();render();}});
+/* Efeitos sonoros e o botão de alto-falante (english-sound.js): as duas chaves ficam com as preferências do curso */
+const SD=window.EnglishSound.attach({ic,voice:()=>voice,hush:()=>hush(),effects:()=>D.fx!==0,reads:()=>D.ler!==0,set:(k,on)=>{if(on)delete D[k];else D[k]=0;save();}});
+/* Tocar em uma palavra da frase (english-look.js): as palavras viram botão depois da tela pronta, e a janela abre por cima, sem redesenhar */
+const LK=window.EnglishLook.attach({esc,ic,md,voice:()=>voice,small:w=>SMALL.has(w),
+  files:()=>Promise.all([window.EnglishGloss?0:script("english-gloss.js").then(wire),script("english-senses.js"),script("english-senses-more.js")]),
+  sentences:ids=>loadAll(ids.map(ofPhrase)).then(()=>ids.map(id=>BY[id])),
+  pack:w=>{const x=MW.words().find(x=>x.en===w);return x?[x.pt,...x.alt].join("; "):"";},
+  card:en=>{const id=en.replace(/ /g,"-");return unitOf(id)?id:"";},has:id=>X.card(id).lv>0,
+  keep:({id,extra})=>{if(extra)D.extra[id]=extra;if(!X.card(id).lv)X.grade(id,true);save();}});
+function look(b){hush();SD.play("toque");readOut(LK.word(b));LK.open(b);}
+/* Ler as palavras: a voz diz o que a pessoa tocou, sempre depois do efeito, nunca por cima dele. Só entra onde o texto já está à vista:
+   em Ouvir, no ditado e nas perguntas em que uma opção está errada em inglês, a leitura entregaria a resposta ou ensinaria o erro */
+const readOut=(t,wait=60)=>{if(D.ler===0||!voice||!t)return;clearTimeout(soon);soon=setTimeout(()=>say(t),wait);};
+function touched(name,b){
+  const Z=D.ses;
+  if(name==="tile")return Z.tiles[+b.dataset.i];
+  if(name==="word"||name==="livropal"||name==="seriepal")return b.textContent;
+  if(name==="flip"&&!Z.flip)return word(Z.items[Z.i].id).en;
+  if(name==="opt")return word(b.dataset.w)?.en;
+  if(name==="chosen"&&Z?.items[Z.i].k!=="cmp")return BY[b.dataset.i]?.model;
+  return "";
+}
+/* a frase inteira, ao acertar: só a que a pessoa montou ou escreveu; a escolhida e a do ditado ela acabou de ouvir */
+function right(name){
+  const Z=D.ses,it=Z?.items[Z.i],f=Z?.fb;if(!f||view||name==="self")return "";
+  if(it.k==="card")return name==="checkcard"?word(it.id).en:"";
+  return /^(new|rev|again|fix|gap|back)$/.test(it.k)&&(it.k==="gap"||/^(montar|escrever)$/.test(modeOf(it,BY[it.id])))?f.right:"";
+}
+const CHECKS=new Set(["confirm","check","checkcard","self"]);
+const unitDone=()=>L()&&partsDone()(IDX.find(u=>u.id===D.unit))>=PARTS;
+/* o resultado que acabou de aparecer: certo, quase, fim da sessão ou unidade inteira pronta. Devolve quanto dura */
+function effect(name,was){
+  const Z=D.ses;
+  if(name==="next"&&Z?.st==="end"&&was.st!=="end"||name==="tnext"&&stepOf()>=6)return SD.play(unitDone()&&!was.done?"conquista":"fim");
+  const r=CHECKS.has(name)&&lastKey!==was.key&&$(".en-res");if(!r)return 0;
+  if(r.matches(".bad"))return name==="self"?0:SD.play("quase");
+  if(!r.matches(".good"))return 0;
+  const long=SD.play("acerto");readOut(right(name),long+120);return long;
+}
 /* O "!" (english-report.js): o que está na tela agora. A resposta da pessoa vai à parte, só se ela quiser. */
 const about=()=>{
   const v=view&&view.k!=="menu"?view:null,Z=D.ses,o=(item,part,text,want="",mine="")=>({unit:ofPhrase(item)||D.unit,item,part,text,want,mine,ask:!Z?.fb});   // ask: ainda sem resposta, e o relato não pode entregar a do curso
@@ -784,7 +826,10 @@ function pieces(t){
   const one=out[0];if(out.length===1&&one.length>3){const m=EDGE.test(bare(one[1]))?1:2;out.splice(0,1,one.slice(0,m),one.slice(m));}
   return out.map(x=>x.join(" "));
 }
+/* enquanto a voz fala, nenhum efeito por cima. Nem toda voz avisa que terminou: vale o tempo que a frase costuma levar */
+let until=0,soon=0;const talking=()=>performance.now()<until;
 function say(t,v=.92,device=false){
+  until=performance.now()+(v==="slow"?2:1)*(700+t.split(/\s+/).length*420);
   const slow=v==="slow",wide=slow&&D.slow===2;
   if(!device&&OWN()?.say(t,{slow:slow?wide?2:1:0,groups:pieces(t),fail:()=>say(t,v,true)})||voice==="app")return;
   const short=()=>{try{return Boolean(VOZ.encurta?.());}catch(e){return false;}};
@@ -794,7 +839,7 @@ function say(t,v=.92,device=false){
     speechSynthesis.cancel();for(const p of parts){const u=new SpeechSynthesisUtterance(p);u.lang="en-US";u.voice=voice;u.rate=rate;speechSynthesis.speak(u);}
   }catch(e){}
 }
-const hush=()=>{SR.stop();try{SHELL?.voices?.stop();if(voice==="android")VOZ.parar();else if(voice)speechSynthesis.cancel();}catch(e){}};
+const hush=()=>{clearTimeout(soon);until=0;SD.stop();SR.stop();try{SHELL?.voices?.stop();if(voice==="android")VOZ.parar();else if(voice)speechSynthesis.cancel();}catch(e){}};
 /* Série: cada personagem com a sua voz e o seu tom; quando a fala termina, chama done */
 function voiceNames(){try{return voice==="android"?String(VOZ.vozes?.()||"").split("\n").filter(Boolean):voice?speechSynthesis.getVoices().filter(v=>/^en[-_]US/.test(v.lang)&&v.localService).map(v=>v.name):[];}catch(e){return [];}}
 let spoken=0,heard=null;
@@ -820,7 +865,10 @@ function run(name,b){
   if(busy)return;
   const typed=document.activeElement?.id==="ans";keepDraft();hush();
   if(D.ses)D.ses.typed=typed||(["next","mode","hint","retry"].includes(name)&&D.ses.typed);
-  const done=()=>{if(D.ses)D.ses.draft=draft;save();if(name==="flip"&&$(".en-inner"))setTimeout(render,460);else render();};
+  if(/^(tile|untile|word|livropal|seriepal|flip)$/.test(name))SD.play("toque");
+  readOut(touched(name,b),name==="flip"?480:60);
+  const was={st:D.ses?.st,key:lastKey,done:/^t?next$/.test(name)&&unitDone()};
+  const done=()=>{if(D.ses)D.ses.draft=draft;save();if(name==="flip"&&$(".en-inner"))setTimeout(render,460);else render();effect(name,was);};
   const r=act[name](b);
   if(!r?.then)return done();
   busy=true;r.then(()=>{failed="";},()=>{failed=name;note("Esta parte não abriu. Confira a internet e tente de novo.");}).then(()=>{busy=false;done();});
@@ -828,7 +876,7 @@ function run(name,b){
 function note(t){$(".en-toast")?.remove();const d=document.createElement("p");d.className="en-toast";d.setAttribute("role","alert");d.textContent=t;document.documentElement.append(d);setTimeout(()=>d.remove(),5000);}
 /* marca a opção sem redesenhar: o som que está tocando continua */
 function select(b){
-  if(busy)return;const {sel,...x}=b.dataset;holder().sel=x;
+  if(busy)return;const {sel,...x}=b.dataset;holder().sel=x;const t=touched(x.a,b);if(t)hush();if(t||!talking()){SD.play("toque");readOut(t);}
   for(const o of document.querySelectorAll("[data-sel]"))o.setAttribute("aria-pressed",o===b);
   const n=$("#enNext");if(n)n.disabled=false;save();
 }
@@ -836,16 +884,18 @@ document.addEventListener("click",e=>{
   if(e.target.matches?.("dialog.en-sheet"))return run("unsheet");
   const b=e.target.closest("[data-a]");if(!b||b.disabled||swiped&&b.matches(".en-flip"))return;
   if(b.dataset.a==="relatar"){keepDraft();return tellProblem();}                      // por cima da tela: não apaga o que foi escrito nem corta o som
+  if(b.dataset.a==="som")return SD.toggle();
+  if(b.dataset.a==="olhar")return look(b);
   if("sel" in b.dataset)return select(b);if(b.dataset.a==="say")return say(b.dataset.x,b.dataset.v==="slow"?"slow":.92);run(b.dataset.a,b);
 });
 document.addEventListener("cancel",e=>{if(e.target.matches("dialog.en-sheet")){e.preventDefault();run("unsheet");}},true);
 document.addEventListener("toggle",e=>{const p=e.target.dataset?.p;if(p)opened[e.target.open?"add":"delete"](p);},true);
 document.addEventListener("keydown",e=>{
-  if(sheet||e.isComposing)return;
+  if(sheet||LK.on()||e.isComposing)return;
   const n=$("#enNext");
   /* na história, uma parada só no teclado: as setas andam de palavra em palavra */
   if(e.target.matches?.(".en-w")){
-    if(e.key==="Enter"||e.key===" "){e.preventDefault();return run(e.target.dataset.a,e.target);}
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();return e.target.click();}
     if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const l=[...document.querySelectorAll(".en-w")];return l[l.indexOf(e.target)+(e.key==="ArrowRight"?1:-1)]?.focus();}
   }
   if(e.key==="Enter"&&!e.target.matches(".en-solto")&&(e.target.id==="ans"||!e.target.closest("button,summary,a"))){if(n&&!n.disabled){e.preventDefault();n.click();}}
@@ -880,6 +930,7 @@ const drop=e=>{
 document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop);
 /* botão voltar do Android: fecha a folha, sai do exercício, volta para Aprender; só então deixa sair do app */
 window.lanceNativeBack=()=>{
+  if(SD.close(true)||LK.close())return true;
   if(sheet){run("unsheet");return true;}
   if(view?.k==="nivel"){run("exit");return true;}
   if(!D.began||!L())return false;

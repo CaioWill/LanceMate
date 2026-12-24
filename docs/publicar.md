@@ -25,10 +25,11 @@ Se existir `local/online.json`, o APK sai ligado àquele servidor. `LANCE_ONLINE
 1. Atualize a versão em `android/AndroidManifest.xml` e `VERSION` em `app/sw.js`.
 2. Descreva o que mudou em `CHANGELOG.md`, na seção `## vX.Y.Z`.
 3. Rode `node tools/build-test-areas.cjs`, que marca as áreas que mudaram para o teste no aparelho.
-4. Compile com `LANCE_UPDATE_REPOSITORY=proprietário/repositório`. Sem essa variável, o APK não procura atualizações.
-5. Gere o manifesto assinado `Lance_Certo_Atualizacao.lcu` com `tools/write-update-manifest.sh`.
-6. Publique a release com a tag `vX.Y.Z`, o APK, o `.deb`, os `.sha256` e o `.lcu`.
-7. Publique o site de novo. Os botões de baixar passam a apontar para a versão nova sozinhos.
+4. Escreva em `app/core/whats-new.js` a versão e até cinco linhas curtas do que mudou, nas três línguas. É o que aparece na primeira abertura depois de atualizar.
+5. Compile com `LANCE_UPDATE_REPOSITORY=proprietário/repositório`. Sem essa variável, o APK não procura atualizações.
+6. Gere o manifesto assinado `Lance_Certo_Atualizacao.lcu` com `tools/write-update-manifest.sh`.
+7. Publique a release com a tag `vX.Y.Z`, o APK, o `.deb`, os `.sha256` e o `.lcu`.
+8. Publique o site de novo. Os botões de baixar passam a apontar para a versão nova sozinhos.
 
 O app consulta `releases/latest` no GitHub, então só enxerga a versão estável mais recente. Rascunhos, pré-lançamentos e tags em outro formato são recusados.
 

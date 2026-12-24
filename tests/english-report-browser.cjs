@@ -36,6 +36,8 @@ const VERSION=fs.readFileSync(path.join(__dirname,"../android/AndroidManifest.xm
       const at=await p.evaluate(()=>{if(!document.body.classList.contains("en-focus"))return null;const b=[...document.querySelectorAll("[data-a=relatar]")].map(e=>e.getBoundingClientRect()),x=document.querySelector(".en-bar [data-a=exit]").getBoundingClientRect();return {n:b.length,right:innerWidth-b[0]?.right,top:b[0]?.top,left:x.left,xtop:x.top,w:b[0]?.width,h:b[0]?.height};});
       if(!at){assert.match(n,/^(aprender|cartoes|tutor|unidades|primeira-vez|encurtar|aula-hoje|volta-depois)/,"sem o botão: "+n);continue;}
       assert.deepEqual(at,{n:1,right:8,top:4,left:8,xtop:4,w:48,h:48},n+": o botão no canto");
+      // as palavras da frase viram botões assim que o arquivo delas chega: a tela só está inteira depois disso
+      await p.waitForFunction(()=>!document.querySelector(".en-tap:not([data-ok])")).catch(()=>{throw Error(n+": frase que não ficou tocável");});
       const before=await p.locator("body").innerHTML(),answered=await p.locator(".en-res").count();
       await tap(p,"relatar");await W(p).waitFor();
       const kinds=await W(p).locator("[data-kind]").evaluateAll(l=>l.map(e=>e.dataset.kind));const has=await p.evaluate(()=>[Boolean(document.querySelector(".en-main .art")),Boolean(document.querySelector(".en-focus :is([data-a=say],[data-a=falaminha])"))]);assert.deepEqual(kinds.filter(k=>k!=="resposta"),["portugues","ingles",...(has[0]?["desenho"]:[]),...(has[1]?["som"]:[]),"outro"],n+": só o que existe na tela");kindsSeen.add(kinds.join());

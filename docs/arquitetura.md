@@ -53,6 +53,9 @@ O inglês abre dentro da página do app, sem recarregar nada. Uma tela do app nu
 | Perfil, Conquistas, Comunidade e Compartilhar | `player-profile.js`, `achievements.js`, `social.js`, `share.js` |
 | Notificações e lembrete de revisão dos dois cursos | `notifications.js`, `english-due.js` |
 | Ajuda | `help.js` |
+| Janela que sobe de baixo, a lista de todo `<select>` e a pergunta de sim ou não (`appAsk`) | `app-windows.js` |
+| Aviso que flutua no alto da tela, um por vez (`appNotice`) | `app-notice.js` |
+| Janelas da atualização no Android, desenhadas pela página, e o que mudou nesta versão | `app-updates.js` `whats-new.js` |
 | Botão “!” e “Meus relatos” | `content-report.js` |
 | Vozes: a escolha, o cartão e as 16 vozes em inglês | `voices.js`, `voices-core.js`, `voices-worker.js` |
 | Vozes em português do tutor, só no Android: a lista, a grafia de fala e a leitura; o motor é `TutorVoice.java` | `voices-pt-core.js`, `voices-pt.js` |

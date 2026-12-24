@@ -31,7 +31,7 @@ const APP=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",FOTOS=process.env
     let {context,page}=await open();await ready(page);await mark(page);const box=dialog(page);
     assert.equal(await box.locator("h2").textContent(),"O que está errado?");assert(await box.getByRole("button",{name:/^(Enviar|Guardar) relato$/}).isDisabled());
     await box.getByText("Mande só problemas de verdade. Quem usar para brincadeira ou ofensa pode ser bloqueado.").waitFor();await shot(page,"xadrez-formulario");
-    await box.locator("summary").click();const facts=await box.locator("dd").allTextContents();assert(facts.length>=2&&facts.at(-1)==="1.2.0");await box.getByText("Suas partidas, respostas e conta não vão junto.").waitFor();
+    await box.locator("summary").click();const facts=await box.locator("dd").allTextContents();assert(facts.length>=2&&facts.at(-1)==="1.2.1");await box.getByText("Suas partidas, respostas e conta não vão junto.").waitFor();
     await box.locator("[data-kind=texto]").click();assert.equal(await box.locator("[data-kind=texto]").getAttribute("aria-pressed"),"true");await box.locator("textarea").fill("Falta uma vírgula. <img src=x onerror=alert(1)>");
     await box.getByRole("button",{name:"Enviar relato"}).click();await box.getByText("Obrigado! A equipe vai olhar.").waitFor({timeout:6000});await shot(page,"xadrez-enviado");
     let list=await saved(page);assert.deepEqual(list.map(row=>row.estado),["enviado"]);assert.equal(sent.length,1);

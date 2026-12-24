@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {openPlayDestination,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {acceptQuestions,openPlayDestination,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {PGlite}=require("../online/node_modules/@electric-sql/pglite");
@@ -127,7 +127,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
 
     await guestOne.locator("#roomRefresh").click();
     await guestOne.waitForFunction(()=>onlineRoom.room?.moves.length===1);
-    guestOne.once("dialog",dialog=>dialog.accept());
+    await acceptQuestions(guestOne);
     await guestOne.locator('[data-room-action="resign"]').click();
     await guestOne.waitForFunction(()=>onlineRoom.room?.result==="1-0");
     await guestTwo.locator("#roomRefresh").click();

@@ -248,15 +248,20 @@ const physicalClockPanel = (() => {
   for (const [index, pad] of pads.entries()) {
     pad.onclick = () => { if (clock.press(index, now())) keep(); paint(); };
   }
-  reset.onclick = () => {
-    if (clock.started && !confirm(uiText("Reiniciar relógio?"))) return;
+  // The clock keeps running behind the question; another one may have taken its place.
+  const mayRestart = async () => {
+    const asked = clock;
+    return !asked.started || await appAsk({ title: "Reiniciar o relógio?", text: "Os dois tempos voltam ao começo.", yes: "Reiniciar" }) && clock === asked;
+  };
+  reset.onclick = async () => {
+    if (!await mayRestart()) return;
     clock = new ChessClock(clock.mode, clock.periods);
     keep();
     paint();
     run.focus();
   };
-  configure.onclick = () => {
-    if (clock.started && !confirm(uiText("Reiniciar relógio?"))) return;
+  configure.onclick = async () => {
+    if (!await mayRestart()) return;
     clock = null;
     keep();
     setup.hidden = false;

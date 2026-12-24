@@ -1,4 +1,4 @@
-const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {acceptQuestions,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
@@ -17,7 +17,7 @@ const host="https://testlance.supabase.co",key="sb_publishable_test_only_0000000
       const context=await browser.newContext({serviceWorkers:"block"});
       const page=await context.newPage();
       page.on("pageerror",error=>errors.push(error));
-      page.on("dialog",dialog=>dialog.accept());
+      await acceptQuestions(page);
       await page.route("**/raw/online.json",route=>route.fulfill({json:{url:host,publishableKey:key,realtime:true}}));
       await page.routeWebSocket("wss://testlance.supabase.co/realtime/v1/websocket?*",socket=>{
         socket.onClose(()=>subscriptions.delete(socket));

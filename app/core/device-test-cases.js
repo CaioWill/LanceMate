@@ -386,7 +386,7 @@ window.lanceDeviceCases=(()=>{
         await englishScreens(page);
       });
     },
-    async "english.files"() {await english(async page=>{await englishUnits(page);await englishScript(page,"english-gloss.js");await englishScript(page,"english-level.js");need(page.win.EnglishGloss&&page.win.EnglishLevel,"meanings and level test");},ENGLISH_HOME);},
+    async "english.files"() {await english(async page=>{await englishUnits(page);await englishScript(page,"english-gloss.js");await englishScript(page,"english-senses.js");await englishScript(page,"english-senses-more.js");await englishScript(page,"english-level.js");need(page.win.EnglishGloss&&page.win.EnglishLevel,"meanings and level test");},ENGLISH_HOME);},
     async "english.answer"() {
       await english(async page=>{
         await page.exercise([{k:"new",id:"c5.A1"},{k:"new",id:"c5.A2"},{k:"new",id:"c5.A3"}]);
@@ -587,7 +587,7 @@ window.lanceDeviceCases=(()=>{
       await goTo("jogar");selectTab("arena");await until(()=>$("#arenaStart"),"arena");
       layout("arena");await tap("#arenaStart");await until(()=>arena.session,"boards open",10000);
       need($$("#arenaBoards > *").length>=2||arena.session.boards.length>=2,"boards");
-      arenaStop();
+      const stopped=arenaStop();await tap(".app-ask .main");await stopped;need(!arena.session,"the Arena did not end");
     },
     async "analysis.review"() {
       const game=await foolsMate();openHistoryGame(game);
@@ -613,6 +613,7 @@ window.lanceDeviceCases=(()=>{
     async "analysis.profile"() {
       openPlayerProfile();await pause(50);need($("#appMain").textContent.trim().length>80,"empty profile");layout("profile");
       selectTab("achievements");await until(()=>$("#appMain").textContent.trim().length>200,"achievements");layout("achievements");
+      selectTab("community");await until(()=>$("#communityPage button,#communityPage h2"),"community");layout("community");
     },
     async "data.save"() {
       const text="x".repeat(2000);

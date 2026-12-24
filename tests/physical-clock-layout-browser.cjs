@@ -4,7 +4,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(url).origin;
 (async()=>{const b=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});try{
 for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],[800,1280,true],[1280,800,true],[1440,900,false]])for(const theme of ["dark","light"])for(const language of ["pt-BR","en","es"]){
-const c=await b.newContext({viewport:{width,height},hasTouch:touch,serviceWorkers:"block"});await c.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());const p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));p.on("dialog",d=>d.accept());
+const c=await b.newContext({viewport:{width,height},hasTouch:touch,serviceWorkers:"block"});await c.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());const p=await c.newPage(),errors=[];p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));await require("./navigation-helpers.cjs").acceptQuestions(p);
 await p.addInitScript(()=>{let t=0;Object.defineProperty(performance,"now",{value:()=>t});window.advanceClock=ms=>{t+=ms};});
 try{
 await p.goto(url);await p.evaluate(async({theme,language})=>{await historyReady;document.querySelector("#welcomeOffline")?.click();document.querySelector("#welcomeSkip")?.click();prefs.appearance=theme;prefs.language=language;applyPrefs();selectTab("jogar")},{theme,language});

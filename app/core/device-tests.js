@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Tests of the app on this device. Loaded only when the owner or an administrator opens the screen.
  * The app under test runs in an isolated frame (test-area.js); nothing here writes a game, a rating,
- * a preference or progress, and nothing is sent anywhere. */
+ * a preference or progress. When a run ends, app-faults.js tells the team what failed. */
 const deviceTests=(()=>{
   const RESULTS_KEY="lcDeviceTests",RUNNING_KEY="lcTestArea",PREFIX="teste-lancemate:",KEEP=10;
   const AREAS=[["files","Abertura e arquivos"],["board","Tabuleiro e regras"],["engines","Motores"],["learn","Aprender"],["tutor","Tutor"],["english","Inglês"],
@@ -135,7 +135,7 @@ const deviceTests=(()=>{
 
   // Everything kept on the device, except what belongs to these tests, the session keys and the list of notices.
   async function digest() {
-    const own=[RESULTS_KEY,RUNNING_KEY,"lcNotices"];
+    const own=[RESULTS_KEY,RUNNING_KEY,"lcNotices","lcFaults","lcFaultSender"];
     let sum=new Uint8Array(32);
     const add=async text=>{
       const bytes=new TextEncoder().encode(text),joined=new Uint8Array(32+bytes.length);
@@ -296,6 +296,10 @@ const deviceTests=(()=>{
       running=null;dialog.close();dialog.remove();
     }
     const stored=keep(result);
+    if(!result.cancelled){
+      const counted=result.results.filter(item=>["passed","failed","unsure"].includes(item.state));
+      appFaults.run(counted.filter(item=>item.state==="passed").length,counted.length,counted.filter(item=>item.state!=="passed").map(item=>({id:item.id,area:item.state==="unsure"?"não concluiu":"falhou",detail:item.detail||""})));
+    }
     if(view===adminView&&view.panel?.area==="tests"){
       if(!stored)view.status.textContent=uiText("O resultado não pôde ser guardado neste aparelho.");
       show(view,result);
@@ -369,7 +373,7 @@ const deviceTests=(()=>{
     if(repeat.length)actions.append(pressable("Testar só isso de novo",()=>runTests(view,run.mode,[...repeat.filter(test=>test.id!=="data.untouched"),byId.get("data.untouched")])));
     const status=node("p");status.setAttribute("role","status");
     actions.append(pressable("Exportar relatório",()=>{try{exportText(report(run),"report.txt");}catch(error){status.textContent=errorText(error);}}),
-      pressable("Copiar resumo",async()=>{try{await navigator.clipboard.writeText(report(run));status.textContent=uiText("Resumo copiado. Nada foi enviado.");}catch(_){status.textContent=uiText("Não foi possível copiar. Use Exportar relatório.");}}));
+      pressable("Copiar resumo",async()=>{try{await navigator.clipboard.writeText(report(run));status.textContent=uiText("Resumo copiado.");}catch(_){status.textContent=uiText("Não foi possível copiar. Use Exportar relatório.");}}));
     holder.append(actions,status);
     const all=node("details");all.append(node("summary",uiText("Ver os {count} testes",{count:run.results.length})));
     const list=node("ul");list.className="device-test-list";
@@ -437,7 +441,7 @@ const deviceTests=(()=>{
 
   function show(view,last=null) {
     if(last)view.status.textContent="";
-    view.queue.replaceChildren(node("p",uiText("O app se confere sozinho neste aparelho. Nada sai daqui.")));
+    view.queue.replaceChildren(node("p",uiText("O app se confere sozinho neste aparelho. No fim, a equipe recebe o que passou e o que falhou.")));
     if(last)view.queue.append(results(view,last));
     const grid=node("div");grid.className="device-test-modes";
     for(const mode of ["quick","focal","full"]){

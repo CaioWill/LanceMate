@@ -23,6 +23,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.accessibility.AccessibilityManager;
 import android.webkit.JavascriptInterface;
 
 import java.util.ArrayList;
@@ -96,6 +97,9 @@ final class Notifier {
             state.put("blocked", blocked);
             state.put("dnd", filter != NotificationManager.INTERRUPTION_FILTER_ALL
                     && filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN);
+            // A notice inside the app waits for an answer when a screen reader is on.
+            AccessibilityManager reader = activity.getSystemService(AccessibilityManager.class);
+            state.put("reader", reader != null && reader.isTouchExplorationEnabled());
             state.put("restricted", Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                     && ((ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE)).isBackgroundRestricted());
         } catch (JSONException impossible) {

@@ -90,10 +90,9 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
   assert.equal(await modal.locator(".social-invites button").count(),2);
   await check("friends");
   empty=true;await p.locator("#roomSocial").click();await modal.locator(".social-contacts .social-empty").waitFor();await check("friends-empty");
-  empty=false;await p.locator("#roomCommunity").click();await modal.locator("#communityItems article").first().waitFor();
-  assert.equal(await modal.locator("#communityItems article").count(),2);
-  await check("community");
-  empty=true;await p.locator("#roomCommunity").click();await modal.locator("#communityItems .social-empty").waitFor();await check("community-empty");
+  // The other half of the account hub: Community is a screen now (contributions-browser measures it).
+  empty=false;await p.locator("#roomCommunity").click();await p.locator("#communityItems article").first().waitFor();assert.equal(await p.locator("#communityItems article").count(),2);
+  empty=true;await p.evaluate(()=>renderCommunity());await p.locator("#communityItems .social-empty").waitFor();await p.evaluate(()=>selectTab("online",{account:true}));
   await p.evaluate(()=>reportOpponent({code:"000000000000000000000001"}));await check("report");
   await p.evaluate(()=>blockOpponent({code:"000000000000000000000001"}));await check("block");
   empty=true;await p.evaluate(()=>openRatings());await modal.locator("dl dd").first().waitFor();await check("ratings-empty");

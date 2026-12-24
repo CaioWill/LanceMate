@@ -227,7 +227,7 @@ function bindQuickPlay() {
   quickPlayOrientation.addEventListener("change",()=>{if(tab==="config")syncQuickPlayPosition();});
   refreshQuickPlayVisibility();
   const shellObserver=new ResizeObserver(scheduleQuickPlayPlacement);
-  shellObserver.observe($("#appHeader"));shellObserver.observe($("#appNav"));for(const id of ["learnMenu","lib","playSetup","hl","analysisHub","morePage","helpPage","playerProfile","achievementsPage","settings"])shellObserver.observe($("#"+id));
+  shellObserver.observe($("#appHeader"));shellObserver.observe($("#appNav"));for(const id of ["learnMenu","lib","playSetup","hl","analysisHub","morePage","helpPage","playerProfile","achievementsPage","communityPage","settings"])shellObserver.observe($("#"+id));
   const conventionalObserver=new ResizeObserver(syncQuickConventionalLayout);
   for(const element of [quickConventional,$("#quickPlayConventional"),$("#quickPlaySummary")])conventionalObserver.observe(element);
   window.visualViewport?.addEventListener("resize",scheduleQuickPlayPlacement);

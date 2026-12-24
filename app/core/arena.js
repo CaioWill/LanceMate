@@ -212,10 +212,12 @@ function arenaAdvance() {
   session.boards=[newArenaBoard(session.time,session.color,session.streak)];
   arenaDraw(); arenaPump();
 }
-function arenaStop() {
+async function arenaStop() {
   const session=arena.session;
   if (!session) return;
-  if (session.boards.some(board=>!board.end)&&!confirm(uiText("Encerrar a sessão da Arena?"))) return;
+  if (session.boards.some(board=>!board.end)) {
+    if (!await appAsk({title:"Encerrar a Arena?",text:"As partidas abertas param aqui.",yes:"Encerrar",no:"Continuar jogando"})||arena.session!==session) return;
+  }
   arena.report={games:session.archive.concat(arenaRoundReport(session)),points:session.format==="timed"?session.points:null,cup:session.cup};
   arena.session=null;
   arenaKeep();

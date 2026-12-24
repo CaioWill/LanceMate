@@ -72,24 +72,48 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     assert.deepEqual(await page.evaluate(()=>[
       notifications.notify("review",{key:"r1",params:{count:2}}),notifications.notify("review",{key:"r1"})]),[true,false]);
     await page.locator("#noticeBanner").waitFor();
-    assert.equal(await page.locator("#noticeBanner p").textContent(),"Há revisões prontas para quando você quiser.");
-    for (const button of await page.locator("#noticeBanner button").all()) assert.ok((await button.boundingBox()).height>=44);
+    assert.equal(await page.locator("#noticeBanner .app-notice-body").textContent(),"Há revisões prontas para quando você quiser.");
+    for (const button of await page.locator("#noticeBanner button").all()) assert.ok(Math.round((await button.boundingBox()).height)>=44);
     await page.locator("#noticeBanner button").last().click();
     assert.equal(await page.locator("#noticeBanner").count(),0);
     assert.equal(await page.locator("#moreNotices [data-notice-count]").textContent(),"1");
 
-    // Its own strip: whatever the screen, nothing that can be touched or read stays under it.
+    // It floats: whatever the screen, it fits, nothing moves, and the line, the hand, the focus and the pull do their part.
+    const strip=page.locator("#noticeBanner"), tellNow=key=>page.evaluate(key=>{notifications.clear();notifications.notify("review",{key});},key);
     for (const [width,height,size] of [[320,640,"extra"],[384,800,"normal"],[844,390,"normal"],[800,1280,"normal"],[1280,800,"normal"]]) {
       await page.setViewportSize({width,height});
-      await page.evaluate(size=>{prefs.textSize=size;applyPrefs();selectTab("aprender");openLearn("home");notifications.clear();notifications.notify("review",{key:"strip"+innerWidth});},size);
-      await page.locator("#noticeBanner").waitFor();
-      const under=await page.evaluate(()=>{const strip=document.querySelector("#noticeBanner").getBoundingClientRect();
-        return [...document.querySelectorAll("#appHeader,#appMain,#appNav,#quickPlay")].filter(node=>node.checkVisibility()).filter(node=>{const box=node.getBoundingClientRect();return box.left<strip.right-1&&box.right>strip.left+1&&box.top<strip.bottom-1&&box.bottom>strip.top+1;}).map(node=>node.id);});
-      assert.deepEqual(under,[],"the notice covers something at "+width);
-      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      await page.locator("#noticeBanner button").last().click();
+      const seen=await page.evaluate(async size=>{
+        prefs.textSize=size;applyPrefs();selectTab("aprender");openLearn("home");notifications.clear();
+        const places=()=>[...document.querySelectorAll("#appHeader,#appMain,#appNav")].map(node=>{const box=node.getBoundingClientRect();return [box.top,box.left,box.width,box.height].map(Math.round).join(",");}).join(" ");
+        const before=places();notifications.notify("review",{key:"strip"+innerWidth});const node=document.querySelector("#noticeBanner"),after=places();
+        await Promise.all(node.getAnimations().map(item=>item.finished));const box=node.getBoundingClientRect();
+        return {still:before===after,inside:box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<innerHeight/2,wide:[...node.querySelectorAll("*")].every(part=>part.scrollWidth<=part.clientWidth+1||getComputedStyle(part).display==="inline"),page:document.documentElement.scrollWidth<=innerWidth};
+      },size);
+      assert.deepEqual(seen,{still:true,inside:true,wide:true,page:true},"the notice at "+width);
+      await strip.locator(".app-notice-close").click();assert.equal(await strip.count(),0);
     }
     await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{prefs.textSize="normal";applyPrefs();});
+    // Six seconds and it leaves; a held finger stops the time.
+    await tellNow("time");const began=Date.now();await strip.waitFor({state:"detached",timeout:8000});assert(Date.now()-began>5200,"left too soon: "+(Date.now()-began));
+    await page.waitForTimeout(300);await tellNow("held");await page.waitForTimeout(350);const box=await strip.boundingBox();
+    await page.mouse.move(box.x+90,box.y+25);await page.mouse.down();await page.waitForTimeout(6300);assert.equal(await strip.count(),1,"held");
+    // A small pull comes back and does not open; a long one to the side, or up, sends it away without opening.
+    await page.mouse.move(box.x+130,box.y+25,{steps:4});await page.mouse.up();await page.waitForTimeout(150);assert.equal(await strip.count(),1);assert.equal(await page.evaluate(()=>tab),"aprender");
+    await page.mouse.move(box.x+60,box.y+25);await page.mouse.down();await page.mouse.move(box.x+190,box.y+30,{steps:5});await page.mouse.up();assert.equal(await strip.count(),0);
+    await page.waitForTimeout(300);await tellNow("up");await page.waitForTimeout(350);await page.mouse.move(box.x+90,box.y+40);await page.mouse.down();await page.mouse.move(box.x+92,box.y+2,{steps:5});await page.mouse.up();assert.equal(await strip.count(),0);
+    assert.equal(await page.evaluate(()=>notifications.unread()),1);
+    // The next one waits for this one, and both are in the list.
+    await page.waitForTimeout(300);await page.evaluate(()=>{notifications.clear();notifications.notify("review",{key:"q1"});notifications.notify("round",{key:"q2"});});
+    assert.deepEqual(await page.locator(".app-notice strong").allTextContents(),["Revisões disponíveis"]);await strip.locator(".app-notice-close").click();
+    await page.waitForFunction(()=>document.querySelector("#noticeBanner strong")?.textContent==="Rodada encerrada");assert.equal(await page.evaluate(()=>notifications.list().length),2);
+    // With the focus inside it stays, and Esc sends it away. With a screen reader there is no clock.
+    await strip.locator(".app-notice-open").focus();await page.waitForTimeout(6300);assert.equal(await strip.count(),1,"focus");await page.keyboard.press("Escape");assert.equal(await strip.count(),0);
+    await page.waitForTimeout(300);await page.evaluate(()=>{window.LanceNotify={state:()=>'{"reader":true}',permission:()=>"denied",dismiss(){}};});await tellNow("reader");
+    assert.equal(await strip.locator(".app-notice-line").count(),0);await page.waitForTimeout(6300);assert.equal(await strip.count(),1,"reader");await page.evaluate(()=>{delete window.LanceNotify;});
+    // A touch opens what it is about and marks it as read.
+    await strip.locator(".app-notice-open").click();assert.deepEqual(await page.evaluate(()=>[learnSection,notifications.unread(),document.querySelectorAll("#noticeBanner").length]),["training",0,0]);
+    await page.evaluate(()=>{selectTab("aprender");openLearn("home");});await page.waitForTimeout(300);
+
 
     // It waits for the end of a lesson of either course, and leaves when one starts.
     const tell=key=>page.evaluate(key=>notifications.notify("review",{key}),key), tick=()=>page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));

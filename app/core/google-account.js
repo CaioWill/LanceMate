@@ -107,7 +107,7 @@ async function finishGoogleAccount(attempt,code) {
     else onlineRoom.session=session;
     onlineRoom.error="";
     stopGoogleAccount();
-    if (finishWelcomeAuth()||finishProfileAuth()) return;
+    if (finishWelcomeAuth()||finishProfileAuth()||finishCommunityAuth()) return;
     roomRender();
     googleStatus(attempt.session?"Conta Google vinculada.":"Você entrou com Google.");
     if (!onlineRoom.accountView) {

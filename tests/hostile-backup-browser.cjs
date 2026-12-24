@@ -19,7 +19,7 @@ const FIELD="answered answeredAt at attempts best card cards chapter correct cou
     const check=async where=>{screens++;const f=await p.evaluate(()=>{const l=window.__furo||[];window.__furo=[];return l;});if(f.length){bad.push(where+": "+String(f.find(x=>x!==1)||f[0]).slice(0,160));if(process.env.VER)console.log("FURO "+bad.at(-1));}};
     const tour=async(where,learn=["home","training","puzzles","notebook","repertoire","masters","openings","curriculum","endings","book"])=>{
       for(const s of learn){await p.evaluate(s=>{try{selectTab("aprender");openLearn(s);}catch(_){}},s);await p.waitForTimeout(25);await check(where+" › "+s);}
-      for(const s of ["profile","achievements","config","jogar","hist"]){await p.evaluate(s=>{try{openShellDestination(s);}catch(_){}},s);await p.waitForTimeout(40);await check(where+" › "+s);}
+      for(const s of ["profile","achievements","config","community","jogar","hist"]){await p.evaluate(s=>{try{openShellDestination(s);}catch(_){}},s);await p.waitForTimeout(40);await check(where+" › "+s);}
       for(const id of ["historyLoadStats","historyLoadProfile"]){await p.evaluate(id=>document.getElementById(id)?.click(),id);await p.waitForTimeout(60);await check(where+" › "+id);}};
     await p.goto(url);await ready();
     // o vigia tem de acusar: um furo plantado na tela

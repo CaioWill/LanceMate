@@ -111,8 +111,8 @@ function renderRepertoire(menu) {
   $("#repList").onclick=()=>{repertoireGroup=repertoireEdit=null;renderLearnMenu();};
   if (next) $("#repReview").onclick=()=>{if(playerStudy.personalCurrent(authority)){launchRepertoire(group,next);start("prova");}};
   $("#repDelete").onclick=()=>repertoireChange(async()=>{
-    if (!confirm(uiText("Excluir este repertório e suas linhas?"))) return false;
-    await storeRepertoires(groups.filter(item=>item.id!==group.id),authority);
+    if (!await appAsk({title:"Excluir este repertório?",text:"As linhas dele saem junto, e não dá para desfazer.",yes:"Excluir"})) return false;
+    await storeRepertoires(repertoireItems().filter(item=>item.id!==group.id),authority);
     repertoireGroup=repertoireEdit=null;
   });
   for (const line of group.lines) {
@@ -135,8 +135,9 @@ function renderRepertoire(menu) {
       catch (error) { $("#repStatus").textContent=errorText(error); }
     };
     article.querySelector("[data-repertoire-remove]").onclick=()=>repertoireChange(async()=>{
-      if (!confirm(uiText("Excluir esta linha do repertório?"))) return false;
-      await replaceRepertoire(group,group.lines.filter(item=>item!==line),authority,groups);
+      if (!await appAsk({title:"Excluir esta linha?",text:"Ela sai do repertório e não dá para desfazer.",yes:"Excluir"})) return false;
+      const now=repertoireItems().find(item=>item.id===group.id);
+      if (now) await replaceRepertoire(now,now.lines.filter(item=>item.id!==line.id),authority);
       repertoireEdit=null;
     });
     $("#repLines").append(article);

@@ -84,6 +84,16 @@ final class UpdatePolicyTest {
         reject(()->UpdateTransfer.copy(new ByteArrayInputStream(data),new ByteArrayOutputStream(),data.length,true,cancelled,null),"cancel before bytes");
         check(!UpdateTransfer.hasSpace(data.length+UpdateTransfer.RESERVE-1,data.length),"insufficient storage");
         check(UpdateTransfer.hasSpace(data.length+UpdateTransfer.RESERVE,data.length),"storage boundary");
+        byte[] envelope=sign(active,key);String line=UpdateManifest.keep(envelope);
+        check(!line.contains("\n")&&java.util.Arrays.equals(envelope,UpdateManifest.kept(line+"\n    "))&&UpdateManifest.verify(UpdateManifest.kept(line),key.getPublic(),REPO,"stable",PKG).sameArtifact(a),"the version already found survives being saved");
+        long minute=60000L, day=86400000L, at=1800000000000L;
+        check(UpdateTiming.due(at,0,0),"first opening looks for a version");
+        check(!UpdateTiming.due(at+4*minute,at,0)&&UpdateTiming.due(at+5*minute,at,0),"every return looks again after five minutes");
+        check(UpdateTiming.due(at+minute,at-day,0),"a search that failed is not written down: the next return tries again");
+        check(!UpdateTiming.due(at+minute,at-day,at)&&UpdateTiming.due(at+5*minute,at-day,at),"a source that asked to slow down is left alone for a while");
+        check(UpdateTiming.due(at-day,at,0),"a clock set back holds nothing");
+        check(UpdateTiming.deferred(77,at+day-1,77,at)&&!UpdateTiming.deferred(77,at+day,77,at),"not now is worth one day");
+        check(!UpdateTiming.deferred(78,at+minute,77,at),"not now is only for that version");
         System.out.println("TOTAL "+passed+" policy/transfer checks");
     }
 }

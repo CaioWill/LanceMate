@@ -2,13 +2,13 @@
 "use strict";
 // A Arena continua de onde parou mesmo quando o app é fechado: tabuleiros, relógios, rodada, placar e torneio inteiro.
 require("./silencio.cjs");
-const assert=require("node:assert/strict"),{chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright"),{openWorkspace}=require("./navigation-helpers.cjs");
+const assert=require("node:assert/strict"),{chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright"),{acceptQuestions,openWorkspace}=require("./navigation-helpers.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(base).origin;
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
     const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}),page=await context.newPage(),errors=[];
-    page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(error.message));page.on("dialog",dialog=>dialog.accept());
+    page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(error.message));await acceptQuestions(page);
     await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
     await openWorkspace(page,base);
     const reopen=async()=>{await page.reload();await page.evaluate(()=>historyReady);};

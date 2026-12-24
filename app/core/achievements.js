@@ -182,12 +182,13 @@ function recognitionCollectionMarkup(data){
 function renderRecognitionNotice(awards,scope){
   if(!recognitionCurrent(scope)||!recognitionSafeForNotice())return;
   recognitionClearNotice();
-  const node=document.createElement("section");
-  node.id="recognitionNotice";node.className="auth-surface recognition-notice";node.setAttribute("aria-label",uiText("Novas conquistas"));
   const items=awards.map(a=>RECOGNITION_CATALOG.find(i=>i.id===a.id)).filter(Boolean);
   if(!items.length)return;
-  node.innerHTML='<div role="status"><h2>'+uiText("Novas conquistas")+'</h2>'+items.map(item=>'<div class="recognition-notice-item">'+recognitionArt(item.id,48)+'<div><strong>'+recognitionEscape(recognitionLabel(item.title))+'</strong><p>'+recognitionEscape(recognitionLabel(item.description))+'</p><small>'+recognitionEscape(recognitionReward(item.reward))+'</small></div></div>').join("")+'</div><div class="recognition-notice-actions"><button type="button" class="primary" id="recognitionNoticeOpen">'+uiText("Ver coleção")+'</button><button type="button" id="recognitionNoticeClose">'+uiText("Fechar")+'</button></div>';
-  $("#ttl").after(node);recognitionNotice=node;recognitionWatchExpiry(scope);
-  $("#recognitionNoticeClose").onclick=()=>{recognitionClearNotice();void recognitionMaybeCelebrate()};
-  $("#recognitionNoticeOpen").onclick=()=>{achievementSection="collection";if(tab==="achievements"){recognitionClearNotice();renderAchievements()}else selectTab("achievements");};
+  const body=document.createElement("span"),picture=document.createElement("span");
+  body.innerHTML=items.slice(0,3).map(item=>'<span class="recognition-notice-item">'+recognitionEscape(recognitionLabel(item.title))+'</span>').join("")+(items.length>3?'<span>'+uiText("e mais {count}",{count:items.length-3})+'</span>':"");
+  picture.innerHTML=recognitionArt(items[0].id,44);
+  const notice=appNotice.show({id:"recognitionNotice",title:uiText(items.length>1?"Novas conquistas":"Nova conquista"),body,picture,
+    act(){achievementSection="collection";if(tab==="achievements")renderAchievements();else selectTab("achievements");},
+    gone(){recognitionNotice=null;void recognitionMaybeCelebrate();},waited(){recognitionNotice=null;}});
+  recognitionNotice={remove:()=>appNotice.drop(other=>other===notice)};recognitionWatchExpiry(scope);
 }

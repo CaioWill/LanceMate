@@ -4,7 +4,7 @@
    the settings, which also shows the Portuguese voices of voices-pt.js. Text and sound never leave the device.
    say() answers false when the device has to speak instead; device-voice.js and english-app.js ask here first. */
 const appVoices=(()=>{
-  const PACK="vozes-en-1", KEY="lcVoices", {VOICES,RATE,stretcher,trim,join}=window.VoicesCore, KEEP=24;
+  const PACK="vozes-en-1", KEY="lcVoices", {VOICES,RATE,stretcher,trim,join,lone,first}=window.VoicesCore, KEEP=24;
   // A module with one Relaxed SIMD instruction: the device either compiles it or uses the plain engine.
   const PROBE=new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,61,1,59,0,...Array(3).fill([253,12,...Array(16).fill(0)]).flat(),253,133,2,11]);
   const $=selector=>document.querySelector(selector), by=name=>VOICES.find(voice=>voice.name===name);
@@ -92,9 +92,10 @@ const appVoices=(()=>{
     (async()=>{
       const out=line(pitch);
       for (const part of parts) {
-        if (parts.length>1) {
-          const pcm=trim(await make(name,part));if (me!==turn) return;
-          const slower=stretcher(times);out.put(slower.push(pcm));out.put(slower.end());out.gap(.45);continue;
+        if (parts.length>1||lone(part)) {
+          const pcm=await (lone(part)?word(name,part):make(name,part).then(pcm=>trim(pcm)));if (me!==turn) return;
+          if (times>1) {const slower=stretcher(times);out.put(slower.push(pcm));out.put(slower.end());} else out.put(pcm);
+          if (parts.length>1) out.gap(.45);continue;
         }
         const slower=times>1?stretcher(times):null, start=performance.now();let hold=[],held=0,made=0,going=false;
         await make(name,part,pcm=>{
@@ -114,6 +115,13 @@ const appVoices=(()=>{
       if (next&&by(next.voice)&&me===turn) make(next.voice,straight(next.text)).catch(()=>{});
     })().catch(()=>{if (me!==turn) return;making=0;broken=true;sleep();onEnd=null;changed();if (fail) fail(); else end?.();});
     return true;
+  }
+  /* The sound of a word alone, without what the engine sometimes leaves after it; stops the engine as soon as the word is over. */
+  async function word(name,text) {
+    const list=[];let done;const early=new Promise(resolve=>{done=resolve;});
+    const whole=make(name,text,pcm=>{list.push(pcm);const cut=first(join(list));if (cut) {const mine=making;done(cut);if (mine) {worker?.postMessage({type:"stop",id:mine});}}});
+    whole.catch(()=>{});
+    return trim(await Promise.race([early,whole.then(pcm=>first(pcm)||pcm)]));
   }
   /* For a call: any voice of the pack, one sentence at a time, handed over as it is made. calm is how slow the unit asks. */
   const prepare=async name=>{await open();await teach(name);};

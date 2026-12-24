@@ -6,7 +6,7 @@ const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {openWorkspace}=require("./navigation-helpers.cjs");
 const SCREENS=[["home","aprender","home"],["explore","aprender","home","explore"],...["curriculum","training","puzzles","endings","openings","masters","repertoire","notebook","collections","encyclopedia","lab"].map(id=>[id,"aprender",id]),
-  ...["jogar","arena","broadcast","online","analysis","hist","more","profile","achievements","config"].map(id=>[id,id])];
+  ...["jogar","arena","broadcast","online","analysis","hist","more","profile","achievements","config","community"].map(id=>[id,id])];
 const TOP=["home","explore","jogar","analysis","more"]; // the four menu screens have nowhere to go back to
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
@@ -87,7 +87,7 @@ const TOP=["home","explore","jogar","analysis","more"]; // the four menu screens
     await go(["broadcast","broadcast"]);await page.locator("#liveArea .err").waitFor();
     assert.equal(await page.locator(".live-catalog-section:visible").count(),0);assert.equal(await page.locator("#liveReload").textContent(),"Tentar novamente");
     // "Back" goes back, from every screen that has it.
-    for (const [from,to] of [["hist","analysis"],["profile","more"],["config","more"]]) {
+    for (const [from,to] of [["hist","analysis"],["profile","more"],["config","more"],["community","more"]]) {
       await page.evaluate(id=>{contextualClear();selectTab(id==="hist"?"analysis":"more");},from);await page.evaluate(id=>openShellDestination(id),from);
       await page.locator(".screen-back").click();assert.equal(await page.evaluate(()=>tab),to);
     }

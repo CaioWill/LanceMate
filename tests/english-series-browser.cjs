@@ -50,7 +50,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     await tap("serievel",'[data-m="2"]');assert.deepEqual([(await last()).t,(await last()).r],["This is Max.",.7]);await tap("serievel",'[data-m="1"]');assert.equal((await last()).r,.92);
     await tap("serietexto",'[data-m="1"]');assert.equal(await p.locator(".serie-fala.on").innerText(),"This is Max.");assert.equal((await last()).t,"This is Max.");
     await end();assert.equal(await p.locator(".serie-fala.on").innerText(),"The train to Green Lake is late.");
-    await p.locator(".serie-fala.on .en-w",{hasText:/^late$/}).click();assert.match(await foot(),/late atrasado[\s\S]*O trem para Green Lake está atrasado/);k=await n();await p.evaluate(()=>finish());await p.waitForTimeout(700);assert.equal(await n(),k,"tocar na palavra pausa");
+    await p.locator(".serie-fala.on .en-w",{hasText:/^late$/}).click();assert.match(await foot(),/late atrasado[\s\S]*O trem para Green Lake está atrasado/);await p.waitForTimeout(300);assert.equal((await last()).t,"late","a palavra tocada é lida, e só ela");k=await n();await p.evaluate(()=>finish());await p.waitForTimeout(700);assert.equal(await n(),k,"tocar na palavra pausa");
     let d=await D();assert.deepEqual([Object.keys(d.cards||{}),d.serie.s1.l,d.serie.s1.t],[[],5,1]);await tap("serieguarda");assert.match(await foot(),/Já está nos seus cartões/);
     assert.equal(await p.evaluate(()=>lanceNativeBack()),true);assert.equal(await p.locator(".en-w.on").count(),0,"voltar fecha o significado");
     ok("velocidade, texto e significado");

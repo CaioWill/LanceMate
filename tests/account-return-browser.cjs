@@ -86,15 +86,10 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
   await p.evaluate(()=>roomRender());await check("profile");
   await back.click();await p.waitForFunction(()=>tab==="profile");
   await p.evaluate(()=>{selectTab("more");});
-  await p.locator("#moreCommunity").click();await account.waitFor();
-  const dialog=p.locator(".community-b32");await dialog.waitFor();
-  await dialog.locator("[data-social-close]").click();await dialog.waitFor({state:"detached"});
+  await p.evaluate(()=>selectTab("online",{account:true}));
   await check("more");await p.evaluate(()=>window.lanceNativeBack());await p.waitForFunction(()=>tab==="more");
   await p.evaluate(()=>{selectTab("aprender");openLearn("masters");});
-  if(width>=1100){
-   await p.locator('#appNav [data-t="community"]').click();await account.waitFor();
-   await dialog.waitFor();await dialog.locator("[data-social-close]").click();await dialog.waitFor({state:"detached"});
-  }else await p.evaluate(()=>selectTab("online",{account:true}));
+  await p.evaluate(()=>selectTab("online",{account:true}));
   await check("aprender");await back.click();await p.waitForFunction(()=>tab==="aprender"&&learnSection==="masters");
   console.log("PASS account return",width,height,theme,locale);
  }

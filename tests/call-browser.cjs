@@ -11,9 +11,9 @@ const EAR=`self.onmessage=({data})=>postMessage({id:data.id,ok:1,texto:"",conf:0
 const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":72265148};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[];
-  const open=async({width=384,height=781,able=true,has=1,facts={},letter="normal",look="light"}={})=>{
+  const open=async({width=384,height=781,able=true,has=1,facts={},letter="normal",look="light",sound=null}={})=>{
     const c=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});
-    await c.addInitScript(({able,has,facts,TOTAL,letter,look})=>{
+    await c.addInitScript(({able,has,facts,TOTAL,letter,look,sound})=>{
       if(!localStorage.semente){localStorage.semente=1;localStorage.lcFirstAccess='"done"';localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({textSize:letter,appearance:look});}
       if(window.top!==window)return;
       const P=window.pacotes=Object.fromEntries(Object.entries(TOTAL).map(([id,t])=>[id,{got:has?t:0,total:t,running:false}]));
@@ -23,10 +23,17 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
       window.chega=id=>{P[id].got=P[id].total;P[id].running=false;window.lancePack(id,"done",0);};
       window.ia={abriu:0,fechou:0,pedidos:0,modo:"boa"};
       const F=["Oh, that sounds lovely to me. What do you like about it?","Ha, I like that too. Where do you usually go?","That is really interesting. Who do you do that with?","Nice, I want to try it one day. When did you start?","I can picture that so well. What happened after that?"];
+      /* microfone que funciona, em silêncio, e a saída de som do Android de mentira: ouvido, viva-voz e fone */
+      if(sound){
+        const A=window.AudioContext;window.ordem=[];window.trilhas=[];window.AudioContext=class extends A{constructor(...a){super(...a);ordem.push("saida");}};
+        navigator.mediaDevices.getUserMedia=async()=>{ordem.push("microfone");const s=new A().createMediaStreamDestination().stream;trilhas.push(...s.getTracks());return s;};
+        const S=window.saida={fones:false,alto:null,aberta:0,fim:0,...sound};S.estado=()=>JSON.stringify({out:S.fones?"headset":S.tablet?"speaker":S.alto??S.nasce==="speaker"?"speaker":"ear",choice:!S.tablet});
+        window.LanceSpeaker={begin(c){S.aberta++;S.pediu=c;S.alto=c?c==="loud":null;return S.estado();},set(on){S.alto=on;return S.estado();},end(){if(S.aberta>S.fim)S.fim=S.aberta;S.alto=null;}};
+      }
       window.LanceCall={able:()=>able,facts:()=>JSON.stringify({android:35,arm64:true,dotprod:true,memTotal:7400,memLivre:3800,espaco:90000,bateria:80,carregando:false,economia:false,quente:false,...facts}),
         open(){ia.abriu++;setTimeout(()=>ia.modo==="nao abre"?window.lanceCall("error",0,"start"):window.lanceCall("ready",0,0),10);},
         ask(id){ia.pedidos++;if(ia.modo==="cai")return setTimeout(()=>window.lanceCall("error",0,"gone"),10);setTimeout(()=>{window.lanceCall("part",id,F[ia.pedidos%F.length]);window.lanceCall("done",id,0);},15);},stop(){},close(){ia.fechou++;}};
-    },{able,has,facts,TOTAL,letter,look});
+    },{able,has,facts,TOTAL,letter,look,sound});
     await c.route("**/core/voices-worker.js",r=>r.fulfill({contentType:"text/javascript",body:VOICE}));
     await c.route("**/core/call-ear-worker.js",r=>r.fulfill({contentType:"text/javascript",body:EAR}));
     await c.route("**/pacotes/**",r=>r.fulfill({body:Buffer.alloc(2000,1)}));
@@ -102,6 +109,31 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
     await p.waitForFunction(n=>ia.fechou>n,was);await stage(p,"h1").waitFor();await p.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:false});});
     assert.equal(await p.evaluate(()=>lanceNativeBack()!==false),true);await p.waitForTimeout(150);for(let k=0;k<4&&await stage(p,"").count();k++){await p.keyboard.press("Escape");await p.waitForTimeout(100);}
     assert.equal(await gone(p),",0,0");await p.context().close();ok("a IA que cai ou não abre vira aviso com nova tentativa; a tela apagada desliga e fecha a IA");
+  }
+  { // viva-voz: liga e desliga, o fone manda, a escolha fica para a próxima, e o som volta ao normal ao desligar, ao cair e ao sair
+    const p=await open({sound:{}}),speaker=stage(p,".lig-alto"),said=stage(p,".lig-nota"),call=async()=>{await stage(p,"[data-a=liga]").click();await stage(p,".lig-folha").waitFor();},closed=()=>p.waitForFunction(()=>saida.fim===saida.aberta);
+    await enter(p);await stage(p,"[data-q=kai]").click();await call();await speaker.waitFor();
+    assert.deepEqual(await p.evaluate(()=>ordem.slice(-2)),["microfone","saida"],"a saída abre depois do microfone: só assim ela obedece ao botão");
+    const box=await speaker.boundingBox(),other=await stage(p,".lig-aviso").boundingBox();assert.deepEqual([box.width,box.height,box.x,box.y],[other.width,other.height,12,other.y],"do tamanho do !, no outro canto");
+    assert.equal(await speaker.getAttribute("aria-pressed"),"false");await speaker.click();assert.equal(await speaker.getAttribute("aria-pressed"),"true");assert.equal(await said.textContent(),"Viva-voz ligado");assert.equal(await p.evaluate(()=>saida.alto),true);await stage(p,".lig-fala[data-k=vez]").waitFor();await inside(p,"viva-voz ligado");await shot(p,"viva-voz");
+    await speaker.click();assert.equal(await said.textContent(),"Viva-voz desligado");await speaker.click();
+    await p.evaluate(()=>{saida.fones=true;lanceSpeaker(JSON.parse(saida.estado()));});assert.equal(await speaker.getAttribute("aria-pressed"),"false");assert.equal(await said.textContent(),"O som foi para o fone");
+    await speaker.click();assert.equal(await said.textContent(),"Com o fone, o som sai nele");assert.equal(await speaker.getAttribute("aria-pressed"),"false");
+    await p.evaluate(()=>{saida.fones=false;lanceSpeaker(JSON.parse(saida.estado()));});assert.equal(await speaker.getAttribute("aria-pressed"),"true");
+    await stage(p,"[data-a=desliga]").click();await stage(p,".lig-num").waitFor();await closed();assert.ok(await p.evaluate(()=>trilhas.every(t=>t.readyState==="ended")),"o microfone fechou");
+    await call();await speaker.waitFor();assert.equal(await speaker.getAttribute("aria-pressed"),"true","a escolha ficou");assert.equal(await p.evaluate(()=>saida.pediu),"loud");
+    await p.evaluate(()=>window.lanceCall("error",0,"gone"));await title(p,"A ligação não abriu");await closed();
+    await stage(p,"[data-a=liga]").click();await speaker.waitFor();await p.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});await closed();await p.context().close();
+    // tablet: não há o que escolher. Sem microfone, a conversa é por escrito e o som é o de sempre
+    const t=await open({sound:{tablet:true}});await enter(t);await stage(t,"[data-q=kai]").click();await stage(t,"[data-a=liga]").click();await stage(t,".lig-folha").waitFor();assert.equal(await stage(t,".lig-alto").count(),0);await t.context().close();
+    const n=await open();await enter(n);await dial(n);assert.equal(await stage(n,".lig-alto").count(),0);await n.context().close();
+    for(const [width,height] of [[320,640],[781,384]]){const q=await open({width,height,letter:"extra",look:"dark",sound:{nasce:"speaker"}});await enter(q);await stage(q,"[data-q=diego]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-fala[data-k=vez]").waitFor();await stage(q,".lig-alto").click();await inside(q,"viva-voz "+width);
+      const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),a=b(".lig-alto"),p=b(".lig-placa"),n=b(".lig-nota"),x=b(".lig-aviso");const longe=(i,j)=>i.right<=j.left||j.right<=i.left||i.bottom<=j.top+2||j.bottom<=i.top+2;return {nome:longe(a,p)&&longe(p,x)&&longe(a,x),nota:longe(n,p)&&n.left>=0&&n.right<=innerWidth};});assert.deepEqual(c,{nome:true,nota:true},"nada se encosta em "+width);await shot(q,"viva-voz-"+width);await q.context().close();}
+    for(const [width,height] of [[1300,812],[781,384]]){const q=await open({width,height});await enter(q);await stage(q,"[data-q=kai]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-cham").waitFor();
+      const corte=s=>q.locator("#callStage "+s+">svg").getAttribute("viewBox"),chamando=await corte(".lig-anel"),largo=(await stage(q,".lig-anel").boundingBox()).width;await stage(q,".lig-folha").waitFor();
+      assert.equal(chamando,await corte(".lig-palco"),"deitado, chamando tem o mesmo corte da conversa");assert.equal(largo,(await stage(q,".lig-palco").boundingBox()).width);
+      const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),f=b(".lig-palco"),p=b(".lig-placa"),x=b(".lig-aviso");return {aviso:x.left>=f.right&&innerWidth-x.right<20,nome:p.top>f.height*.7&&p.bottom<=innerHeight&&p.right<=f.right};});assert.deepEqual(c,{aviso:true,nome:true},"deitado, nada em cima do rosto em "+width);await q.context().close();}
+    ok("viva-voz: botão, fone, próxima ligação, e o som volta ao normal nos três fins");
   }
   { // configurações: esquecer e apagar o pacote
     const p=await open();await p.evaluate(()=>{localStorage.lcCall=JSON.stringify({kai:["He likes rice."],vezes:2});openShellDestination("config");});await p.locator("#englishCall").scrollIntoViewIfNeeded();

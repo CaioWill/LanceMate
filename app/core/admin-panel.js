@@ -5,12 +5,14 @@ const ADMIN_AREAS=[
   ["reports","Denúncias","reports.review"],
   ["contributions","Sugestões","community.review"],
   ["content","Relatos de conteúdo","community.review"],
+  ["faults","Falhas do app","community.review"],
   ["staff","Equipe","staff.manage"],
   ["capacity","Servidor","owner"],
   ["tests","Testes do app","tests"],
   ["audit","Histórico","audit.read"]
 ];
 const ADMIN_ICONS={
+  faults:"M12 3 2.500 20h19zM12 10v4M12 17h.01",
   content:"M12 7v6M12 16.500h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
   reports:"M5 21V4h13l-3 4 3 4H5",contributions:"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10",
   staff:"M16 20v-1a5 5 0 0 0-10 0v1M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 19v-1a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 7",
@@ -20,7 +22,13 @@ const ADMIN_ICONS={
 const ADMIN_ID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const ADMIN_CONTENT_KINDS={resposta:"Minha resposta estava certa",portugues:"O português está errado",ingles:"O inglês está errado",desenho:"O desenho não combina",som:"O som está errado",
   texto:"Texto mal escrito",traducao:"Tradução errada",conceito:"Explicação errada",posicao:"Posição ou lance errado",solucao:"Solução errada",incompleto:"Falta alguma coisa",acessibilidade:"Difícil de ler ou usar",creditos:"Crédito errado",outro:"Outra coisa"};
+const ADMIN_FAULT_KINDS={test:"Teste do app",error:"Erro na tela",promise:"Erro na tela",file:"Arquivo",closed:"O app fechou",frozen:"O app travou",screen:"A tela parou"};
 const ADMIN_TEXT={
+  "Falhas do app":["App faults","Fallos de la app"],"Teste do app":["App test","Prueba de la app"],"Erro na tela":["Screen error","Error en la pantalla"],"Arquivo":["File","Archivo"],"O app fechou":["The app closed","La app se cerró"],"O app travou":["The app froze","La app se congeló"],"A tela parou":["The screen stopped","La pantalla se detuvo"],
+  "Resolvidas":["Resolved","Resueltas"],"Testes":["Tests","Pruebas"],"Nenhuma falha esperando.":["No faults waiting.","No hay fallos en espera."],"Nenhuma falha aqui ainda.":["No faults here yet.","Aún no hay fallos aquí."],"Nenhum teste recebido ainda.":["No tests received yet.","Aún no se recibieron pruebas."],
+  "1 vez":["1 time","1 vez"],"{n} vezes":["{n} times","{n} veces"],"1 aparelho":["1 device","1 dispositivo"],"{n} aparelhos":["{n} devices","{n} dispositivos"],"Primeira vez em {day}":["First seen on {day}","Primera vez el {day}"],"Versões":["Versions","Versiones"],"Aparelhos":["Devices","Dispositivos"],"Detalhes":["Details","Detalles"],
+  "Falha marcada como resolvida.":["Fault marked as resolved.","Fallo marcado como resuelto."],"Falha reaberta.":["Fault reopened.","Fallo reabierto."],"Copiar estas falhas":["Copy these faults","Copiar estos fallos"],"Falhas copiadas.":["Faults copied.","Fallos copiados."],"Passaram {n} de {total}":["{n} of {total} passed","Pasaron {n} de {total}"],"Não passaram":["Did not pass","No pasaron"],
+  "Você cuidou de falhas do app":["You handled app faults","Atendiste fallos de la app"],"{who} cuidou de falhas do app":["{who} handled app faults","{who} atendió fallos de la app"],
   "Relatos de conteúdo":["Content reports","Informes de contenido"],"Xadrez":["Chess","Ajedrez"],"Inglês":["English","Inglés"],"Todos":["All","Todos"],
   "Minha resposta estava certa":["My answer was right","Mi respuesta era correcta"],"O português está errado":["The Portuguese is wrong","El portugués está mal"],"O inglês está errado":["The English is wrong","El inglés está mal"],
   "O desenho não combina":["The picture does not match","El dibujo no corresponde"],"O som está errado":["The sound is wrong","El sonido está mal"],"Texto mal escrito":["Badly written text","Texto mal escrito"],"Tradução errada":["Wrong translation","Traducción incorrecta"],
@@ -325,7 +333,7 @@ function createAdminPanel(root,options) {
     turn++;place={area,step};clearInterval(capacityTimer);say("");body.replaceChildren();body.className="adm-body";
     backButton.replaceChildren(icon("back"),node("span",t("Voltar")));backButton.hidden=!area&&!options.leave;
     options.title(t(step?titles[step]:area?ADMIN_AREAS.find(([id])=>id===area)[1]:"Administração"),focus,place);
-    void ({reports:step==="find"?playerScreen:()=>queueScreen("reports","waiting"),contributions:()=>queueScreen("contributions","waiting"),content:()=>contentScreen("new"),staff:step==="add"?addScreen:staffScreen,capacity:step==="details"?capacityDetails:capacityScreen,
+    void ({reports:step==="find"?playerScreen:()=>queueScreen("reports","waiting"),contributions:()=>queueScreen("contributions","waiting"),content:()=>contentScreen("new"),faults:()=>faultScreen("new"),staff:step==="add"?addScreen:staffScreen,capacity:step==="details"?capacityDetails:capacityScreen,
       tests:()=>options.tests.open(body,status),audit:auditScreen}[area]??homeScreen)(turn);
   }
   function back() {
@@ -360,6 +368,7 @@ function createAdminPanel(root,options) {
     async reports(){if(features.has("pending"))return {count:home.pending.reports};await fill("reports","waiting");while(!ended("reports","waiting")&&lists.reports.waiting[0].rows.length<200)await lists.reports.waiting[0].more();return {count:rows("reports","waiting").length,more:!ended("reports","waiting")};},
     async contributions(){if(features.has("pending"))return {count:home.pending.contributions};await fill("contributions","waiting");return {count:rows("contributions","waiting").length,more:!ended("contributions","waiting")};},
     async content(){try{return {count:Number(await rpc("content_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
+    async faults(){try{return {count:Number(await rpc("faults_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async staff(){await fill("staff");const count=rows("staff").length;return {line:count?count===1?t("1 pessoa"):t("{n} pessoas",{n:count}):t("Só você, por enquanto")};},
     async capacity(){try{const state=capacityState(await rpc("capacity"));return {line:t(state.word),alarm:state.level>=3};}catch(error){if(missing(error))return {line:t("Medição ainda não ligada")};throw error;}},
     async tests(){return {line:t(await options.tests.hint()?"O app foi atualizado. Vale um teste rápido.":"Confira se tudo funciona neste aparelho")};},
@@ -597,6 +606,60 @@ function createAdminPanel(root,options) {
     card.append(actions,choice,...(waiting?[]:[fail]),extra);return card;
   }
 
+  // ---- What failed in the app: equal faults together, and the tests the team ran
+  const FAULT_STATES=[["new","Esperando"],["resolved","Resolvidas"],["tests","Testes"]];
+  const faultDay=value=>new Date(String(value).slice(0,10)+"T12:00:00Z").toLocaleDateString(options.language(),{timeZone:"UTC"});
+  const faultTimes=row=>[Number(row.total)===1?t("1 vez"):t("{n} vezes",{n:Number(row.total)}),Number(row.people)===1?t("1 aparelho"):t("{n} aparelhos",{n:Number(row.people)})].join(" · ");
+  const faultText=rows=>rows.map((row,index)=>[`${index+1}. ${t(ADMIN_FAULT_KINDS[row.kind]??"Erro na tela")}: ${row.name}`,row.place&&"   "+row.place,`   ${faultTimes(row)} · ${row.versions.join(", ")} · ${row.devices.join("; ")}`,...new Set((row.samples??[]).map(item=>item.detail&&"   "+item.detail))].filter(Boolean).join("\n")).join("\n\n");
+  function faultScreen(state,mark=turn) {
+    const tabs=group("adm-tabs"),tools=group("adm-actions"),box=group("adm-cards");let found=[],end=false;
+    tabs.setAttribute("role","group");
+    for(const [id,label] of FAULT_STATES){const item=button(t(label),()=>{say("");faultScreen(id);});item.setAttribute("aria-pressed",String(id===state));item.dataset.tab=id;tabs.append(item);}
+    body.replaceChildren(tabs,tools,box);
+    if(state==="tests"){
+      let runs=[];
+      return show(mark,box,async()=>{runs=await rpc("test_runs");},()=>{
+        for(const run of runs){
+          const item=node("article",undefined,"adm-card");
+          item.append(heading(t("Passaram {n} de {total}",{n:run.passed,total:run.total})),node("p",[t("versão {v}",{v:run.app_version}),run.device,run.system,when(run.received_at)].filter(Boolean).join(" · "),"adm-muted"));
+          if(run.failed.length)item.append(node("p",t("Não passaram")+": "+run.failed.join(", "),"adm-answer"));
+          box.append(item);
+        }
+        if(!runs.length)box.append(node("p",t("Nenhum teste recebido ainda."),"adm-empty"));
+      });
+    }
+    const key=row=>[row.kind,row.name,row.place].join("|");
+    // What was decided here left the server list, so the next page is counted from what is still on the screen.
+    const load=async()=>{
+      for(let page=Math.floor(found.length/25);;page++){
+        const rows=await rpc("faults",{queue_state:state,page});if(!Array.isArray(rows))throw new Error("list");
+        const seen=new Set(found.map(key)),fresh=rows.filter(row=>!seen.has(key(row)));found.push(...fresh);end=rows.length<25;if(end||fresh.length)return;
+      }
+    };
+    const paint=()=>{
+      tools.replaceChildren(...(found.length?[button(t("Copiar estas falhas"),async()=>{try{await navigator.clipboard.writeText(faultText(found));announce(t("Falhas copiadas."));}catch(_){say(t("Não deu para copiar."));}})]:[]));
+      box.replaceChildren(...found.map(card));if(!found.length)box.append(node("p",t(state==="new"?"Nenhuma falha esperando.":"Nenhuma falha aqui ainda."),"adm-empty"));
+      if(!end){const more=button(t("Mostrar mais"),async()=>{more.disabled=true;try{await guard(load);if(alive(mark))paint();}catch(error){if(alive(mark)&&!error.stopped){more.disabled=false;say(explain(error));}}});box.append(more);}
+    };
+    const card=row=>{
+      const item=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),next=state==="new"?"resolved":"new";fail.setAttribute("role","alert");
+      item.append(heading(row.name),node("p",[t(ADMIN_FAULT_KINDS[row.kind]??"Erro na tela"),row.place].filter(Boolean).join(" · "),"adm-muted"),node("p",faultTimes(row)+" · "+t("Primeira vez em {day}",{day:faultDay(row.first_on)}),"adm-answer"),
+        node("p",t("Versões")+": "+row.versions.join(", ")),node("p",t("Aparelhos")+": "+row.devices.join("; ")));
+      const lines=[...new Set((row.samples??[]).map(sample=>sample.detail).filter(Boolean))];
+      if(lines.length)item.append(details("Detalhes",...lines.map(line=>node("p",line,"adm-quote"))));
+      item.append(fail,group("adm-actions",button(t(state==="new"?"Resolvido":"Reabrir"),()=>void perform(mark,item,fail,()=>rpc("decide_faults",{targets:row.ids,next_state:next}),()=>{
+        const at=found.indexOf(row),after=()=>{
+          if(!alive(mark))return;paint();
+          announce(t(next==="resolved"?"Falha marcada como resolvida.":"Falha reaberta."),"Desfazer",()=>{const note=node("p");void perform(mark,tabs,note,()=>rpc("decide_faults",{targets:row.ids,next_state:state}),()=>{void faultScreen(state);}).then(()=>{if(note.textContent)say(note.textContent);});});
+          (box.querySelectorAll(".adm-card h2")[Math.min(at,found.length-1)]??tabs.querySelector("button")).focus({preventScroll:!found.length});
+        };
+        found.splice(at,1);if(found.length||end)after();else void guard(load).then(after,after);
+      }))));
+      return item;
+    };
+    return show(mark,box,load,paint);
+  }
+
   // ---- Content reports: one card per item, the most repeated first
   const CONTENT_STATES=[["new","Esperando"],["resolved","Resolvidos"],["declined","Não procedem"]];
   let contentCourse=null;
@@ -815,6 +878,7 @@ function createAdminPanel(root,options) {
     const say=(own,other)=>t(mine?own:other,{who,person});
     if(row.action==="report.review"){const verb={dismissed:"arquivou",substantiated:"confirmou",open:"reabriu"}[d.decision];if(verb)return say("Você "+verb+" uma denúncia","{who} "+verb+" uma denúncia");}
     if(row.action==="community.review"){const verb=d.after==="accepted"?"aceitou uma sugestão":d.after==="declined"?"recusou uma sugestão":"respondeu a uma sugestão";return say("Você "+verb,"{who} "+verb);}
+    if(row.action==="fault.review")return say("Você cuidou de falhas do app","{who} cuidou de falhas do app");
     if(row.action==="content.review")return say("Você cuidou de relatos de conteúdo","{who} cuidou de relatos de conteúdo");
     if(row.action==="content.block")return say("Você impediu alguém de mandar relatos","{who} impediu alguém de mandar relatos");
     if(row.action==="content.unblock")return say("Você permitiu relatos de novo","{who} permitiu relatos de novo");

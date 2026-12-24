@@ -825,7 +825,6 @@ body[data-focus-view="review"] .review-chart-label { font-variant-numeric:tabula
 .journey-home .journey-list .small { margin-top:14px; }
 .journey-home .journeyaside .lede { margin:8px 0 16px; }
 /* The last row of a list has its own line below it: a second one, between the sections, would be a double line. */
-.journey-home .planextension3 { border-top:0; }
 @media(max-width:1099px) { .journey-home .journeyaside { border-top:0; padding-top:4px; } }
 .journey-home .journeyaside h3 { margin:26px 0 8px; }
 .journey-home .tasktext { min-width:0; overflow-wrap:anywhere; }
@@ -837,7 +836,7 @@ body[data-focus-view="review"] .review-chart-label { font-variant-numeric:tabula
  .journey-home .learnhead h1 { font-size:clamp(25px,8vw,33px); }
 }
 
-.journey-home .planextension3 { margin-top:24px; padding-top:12px; border-top:1px solid var(--line); }
+.journey-home .planextension3 { margin-top:24px; padding-top:4px; }
 .journey-home .planextension3 .sectionhead { flex-wrap:wrap; gap:8px; }
 .journey-home .planextension3 .sectionhead .quiet { min-height:44px; white-space:normal; }
 

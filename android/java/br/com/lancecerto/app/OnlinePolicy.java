@@ -13,6 +13,13 @@ final class OnlinePolicy {
     static final String ROOMS = "/functions/v1/rooms";
     static final String SYNC = ROOMS + "?sync=1";
     static final String COMMUNITY = ROOMS + "?community=1";
+    static final String REPORT = "/rest/v1/rpc/lance_report_content";
+    static final String MY_MEASURES = "/rest/v1/rpc/lance_my_measures";
+    static final String REPLY_MEASURE = "/rest/v1/rpc/lance_reply_measure";
+    /** Invitations with the app closed: the code, its cancellation and, only for NoticeCheckJob, the quantities. */
+    static final String NOTICE_CODE = "/rest/v1/rpc/lance_notice_code";
+    static final String NOTICE_FORGET = "/rest/v1/rpc/lance_notice_forget";
+    static final String NOTICE_COUNTS = "/rest/v1/rpc/lance_notice_counts";
     private static final String ADMIN = "/rest/v1/rpc/lance_admin_";
     static final int CHUNK = 12 * 1024;
     static final int SYNC_REQUEST = 512 * 1024 + 4096;
@@ -49,7 +56,23 @@ final class OnlinePolicy {
         String sockets = realtimePolicy!=null && realtimePolicy.realtime
                 ? " wss://" + realtimePolicy.origin.substring("https://".length()) + "/realtime/v1/websocket"
                 : "";
-        return "connect-src " + NATIVE_ORIGIN + sockets + "; frame-src 'none'; object-src 'none'; base-uri 'none'";
+        return "connect-src " + NATIVE_ORIGIN + sockets + "; frame-src " + NATIVE_ORIGIN + "; object-src 'none'; base-uri 'none'; script-src-attr 'none'";
+    }
+
+    // Public games of one player: two fixed addresses, a username and numbers. Anything else is refused.
+    static String publicGames(String path) {
+        if (path==null) return null;
+        java.util.regex.Matcher lichess=java.util.regex.Pattern
+                .compile("/lichess/([A-Za-z0-9][A-Za-z0-9_-]{1,29})/(10|30|50|100)/(0|[1-9][0-9]{12})").matcher(path);
+        if (lichess.matches()) {
+            return "https://lichess.org/api/games/user/"+lichess.group(1)+"?max="+lichess.group(2)
+                    +("0".equals(lichess.group(3))?"":"&since="+lichess.group(3))
+                    +"&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence&clocks=false&evals=false&opening=false";
+        }
+        java.util.regex.Matcher chesscom=java.util.regex.Pattern
+                .compile("/chesscom/([A-Za-z0-9][A-Za-z0-9_-]{2,24})/(archives|20[0-9]{2}/(?:0[1-9]|1[0-2]))").matcher(path);
+        return chesscom.matches()?"https://api.chess.com/pub/player/"
+                +chesscom.group(1).toLowerCase(java.util.Locale.ROOT)+"/games/"+chesscom.group(2):null;
     }
 
     boolean permits(String path, String token) {
@@ -58,8 +81,18 @@ final class OnlinePolicy {
                 || googleOAuth&&(GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.EXCHANGE.equals(path))) {
             return token!=null && token.isEmpty();
         }
-        return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path)
+        // Content reports: with or without an account. The server only accepts them; nobody reads them back here.
+        if ((REPORT.equals(path) || NOTICE_FORGET.equals(path)) && token!=null && token.isEmpty()) return true;
+        return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path) || REPORT.equals(path)
+                || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
                 || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
+                // The team screen. The server requires the owner and a recent authenticator code.
+                || (ADMIN+"set_member").equals(path)
+                || (ADMIN+"decide_content").equals(path) || (ADMIN+"block_reporter").equals(path)
+                || (ADMIN+"unblock_reporter").equals(path)
+                || (ADMIN+"measure").equals(path) || (ADMIN+"lift").equals(path)
+                // Marks one alert as read. Changing limits stays in the web panel.
+                || (ADMIN+"capacity_read").equals(path)
                 || path!=null && path.matches("/auth/v1/factors/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/(?:challenge|verify)")
                 || emailRecovery&&CHANGE_PASSWORD.equals(path)
                 || googleOAuth&&GoogleOAuthPolicy.isLink(path))
@@ -70,7 +103,12 @@ final class OnlinePolicy {
     private static boolean adminRead(String path) {
         return (ADMIN+"entry").equals(path) || (ADMIN+"access").equals(path)
                 || (ADMIN+"reports").equals(path) || (ADMIN+"report_history").equals(path)
-                || (ADMIN+"contributions").equals(path) || (ADMIN+"audit").equals(path);
+                || (ADMIN+"contributions").equals(path) || (ADMIN+"audit").equals(path)
+                || (ADMIN+"capacity").equals(path) || (ADMIN+"staff").equals(path)
+                || (ADMIN+"pending").equals(path) || (ADMIN+"names").equals(path)
+                || (ADMIN+"content_reports").equals(path) || (ADMIN+"report_blocks").equals(path)
+                || (ADMIN+"content_waiting").equals(path) || (ADMIN+"measures").equals(path)
+                || (ADMIN+"find").equals(path) || (ADMIN+"report_queue").equals(path);
     }
     static boolean readOnly(String path) {
         return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path);
@@ -82,14 +120,17 @@ final class OnlinePolicy {
 
     static int requestLimit(String path) {
         if (SYNC.equals(path)) return SYNC_REQUEST;
-        if (COMMUNITY.equals(path)) return 14*1024;
+        if (COMMUNITY.equals(path) || REPORT.equals(path)) return 14*1024;
+        // A motive of 500 and a reply of 1000 characters, in the longest encoding.
+        if ((ADMIN+"measure").equals(path) || (ADMIN+"lift").equals(path) || REPLY_MEASURE.equals(path)) return 14*1024;
+        if ((ADMIN+"decide_content").equals(path)) return 12*1024;
         return ROOMS.equals(path)?3000:4096;
     }
 
     static int responseLimit(String path) {
         if (SYNC.equals(path)) return SYNC_RESPONSE;
         if (COMMUNITY.equals(path)) return 512*1024;
-        if (adminRead(path)) return 512*1024;
+        if (adminRead(path) || MY_MEASURES.equals(path)) return 512*1024;
         return 64*1024;
     }
 }

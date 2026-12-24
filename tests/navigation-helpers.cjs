@@ -43,7 +43,32 @@ async function openLearnSection(page,section) {
     await page.locator('#learnMenu .tabs [data-learn-mode="'+mode+'"]').click();
     await page.waitForFunction(mode=>learnMode===mode,mode);
   }
-  return button.click();
+  await button.click();
+  // Each lesson folds its actions away; tests that use several keep them all open.
+  if (section==="curriculum") await openLessons(page);
+  // The plan shows one next step and folds the rest; tests that use the rest keep it open.
+  if (section==="training") {
+    await page.waitForFunction(()=>document.querySelector("#tutorMore"));
+    await page.evaluate(()=>["tutorToday","tutorMore"].forEach(id=>{tutorOpenSections.add(id);document.getElementById(id).open=true;}));
+  }
 }
 
-module.exports={goToAppTab,openLearnSection,openSettings,openHistory,openPlayDestination,openWorkspace};
+async function openLessons(page) {
+  await page.evaluate(()=>document.querySelectorAll("details.curriculum-unit").forEach(unit=>{unit.open=true;lessonsOpen.add(unit.dataset.curriculum);}));
+}
+
+// In its usual corner the round button hides where it would cover something (screens-browser.cjs looks at that).
+// Someone who chose a corner always sees it: tests about its size, touch and drag start from there.
+// Giving up shows the result, like any other end; the next game starts from there.
+async function giveUpGame(page) {
+  await page.locator("#abandonGame").click();
+  await page.locator("#confirmLeave").click();
+  await page.waitForFunction(()=>outcome||!matchOpen);
+  if (await page.evaluate(()=>matchOpen)) await page.locator("#newOptions").click();
+  await page.waitForFunction(()=>!matchOpen);
+}
+async function chooseQuickCorner(page) {
+  await page.evaluate(()=>{for(const way of ["portrait","landscape"])quickPlayPositions[way]??=[1,1];placeQuickPlay();});
+}
+
+module.exports={giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openHistory,openPlayDestination,openWorkspace};

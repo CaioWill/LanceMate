@@ -2,13 +2,17 @@
 const {app, BrowserWindow, dialog, ipcMain, protocol, session, nativeTheme, shell}=require("electron");
 const {createHash}=require("node:crypto");
 const fs=require("node:fs/promises");
+const {createReadStream}=require("node:fs");
 const path=require("node:path");
+const {Readable}=require("node:stream");
 const {installStockfish,stockfishPath}=require("./stockfish-package.cjs");
 const {analyzePosition}=require("./stockfish-native.cjs");
 const {RELEASES,checkRelease}=require("./update-check.cjs");
+const {packStore,readList}=require("./packs.cjs");
 
 const scheme="lance-certo";
 const entry=scheme+"://app/index.html";
+const english=scheme+"://app/raw/english.html";
 const assetRoot=app.isPackaged?path.join(app.getAppPath(),"app"):path.resolve(__dirname,"../app");
 const types={
   ".html":"text/html; charset=utf-8",
@@ -18,6 +22,8 @@ const types={
   ".onnx":"application/octet-stream",
   ".wasm":"application/wasm",
   ".woff2":"font/woff2",
+  ".mp3":"audio/mpeg",
+  ".ogg":"audio/ogg",
   ".css":"text/css; charset=utf-8",
   ".svg":"image/svg+xml",
   ".png":"image/png"
@@ -46,20 +52,26 @@ async function installProtocol() {
   const policy=[
     "default-src 'none'",
     "script-src 'self' 'wasm-unsafe-eval' "+hashes.join(" "),
-    "script-src-attr 'unsafe-inline'",
+    "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "worker-src 'self'",
     "font-src 'self'",
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
-    "connect-src 'self' https://lichess.org"+(project?" "+project+" "+project.replace("https:","wss:"):""),
+    "connect-src 'self' https://lichess.org https://api.chess.com"+(project?" "+project+" "+project.replace("https:","wss:"):""),
+    "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
-    "frame-ancestors 'none'",
+    "frame-ancestors 'self'",
     "form-action 'none'"
   ].join("; ");
   protocol.handle(scheme,async request=>{
-    const file=assetName(new URL(request.url));
+    const url=new URL(request.url), pack=url.host==="app"&&/^\/pacotes\/([\w-]+)\/([\w.-]+)$/.exec(url.pathname);
+    if (pack) {
+      const saved=await packs?.file(pack[1],pack[2]);
+      return saved?new Response(Readable.toWeb(createReadStream(saved)),{headers:{"Content-Type":"application/octet-stream","X-Content-Type-Options":"nosniff"}}):new Response(null,{status:404});
+    }
+    const file=assetName(url);
     if (!file) return new Response(null,{status:404});
     if (request.method!=="GET") return new Response(null,{status:405});
     try {
@@ -105,6 +117,18 @@ function registerUpdates() {
     } catch (_) { return {state:"unavailable"}; }
     finally { checking=false; }
   });
+}
+
+/* Optional packs, only when the person asks: the page can not read the answers of GitHub Releases. */
+let packs;
+async function registerPacks() {
+  packs=packStore(path.join(app.getPath("userData"),"pacotes"),readList(await fs.readFile(path.join(assetRoot,"core/packs-list.js"),"utf8")));
+  const on=(name,work)=>ipcMain.handle("packs:"+name,(event,id)=>{ownPage(event);return work(String(id),event.sender);});
+  on("state",id=>packs.state(id));
+  on("start",(id,sender)=>packs.start(id,(...news)=>{if (!sender.isDestroyed()) sender.send("packs:event",...news);}));
+  on("pause",async id=>{await packs.pause(id);});
+  on("erase",id=>packs.erase(id));
+  app.on("will-quit",()=>packs.close());
 }
 
 function registerStockfish() {
@@ -159,7 +183,8 @@ function openWindow() {
     webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false,
       preload:path.join(__dirname,"preload.cjs")}
   });
-  window.webContents.on("will-navigate",event=>event.preventDefault());
+  // The page is always the app, and the only frame inside it is the English course; every other address stays blocked.
+  window.webContents.on("will-frame-navigate",event=>{if (event.url!==(event.isMainFrame?entry:english)) event.preventDefault();});
   window.webContents.on("will-attach-webview",event=>event.preventDefault());
   window.webContents.setWindowOpenHandler(()=>({action:"deny"}));
   return window.loadURL(entry);
@@ -179,12 +204,15 @@ if (!app.requestSingleInstanceLock()) {
     window?.focus();
   });
   app.whenReady().then(async()=>{
-    // Only the app's own page may show notifications; every other permission stays denied.
-    const notices=(contents,permission)=>permission==="notifications"&&contents?.getURL()===entry;
-    session.defaultSession.setPermissionCheckHandler(notices);
-    session.defaultSession.setPermissionRequestHandler((contents,permission,reply)=>reply(notices(contents,permission)));
+    // Notifications for the chess page and the microphone, sound only, for the English course inside it. Everything else stays denied.
+    const allowed=(contents,permission,details)=>permission==="notifications"&&contents?.getURL()===entry
+      ||permission==="media"&&contents?.getURL()===entry&&details?.requestingUrl===english
+        &&(details?.mediaTypes?details.mediaTypes.length===1&&details.mediaTypes[0]==="audio":details?.mediaType==="audio");
+    session.defaultSession.setPermissionCheckHandler((contents,permission,origin,details)=>allowed(contents,permission,details));
+    session.defaultSession.setPermissionRequestHandler((contents,permission,reply,details)=>reply(allowed(contents,permission,details)));
     await installProtocol();
     registerStockfish();
+    await registerPacks();
     registerUpdates();
     await openWindow();
     app.on("activate",()=>{

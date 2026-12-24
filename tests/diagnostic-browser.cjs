@@ -33,19 +33,9 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     const initialRating=await page.evaluate(()=>JSON.stringify({bot:RT,puzzles:progressData.rating}));
     const card=page.locator("#trainingDiagnostic");
     await training(page);
-    // Opening the example from a competence must not add a visit to the catalog.
+    // Without games, no skill is judged: each one says how many are missing.
     await page.locator('[data-tutor-tab="competence"]').click();
-    const unit=page.locator('[data-tutor-unit="lucena-bridge"]');
-    await unit.scrollIntoViewIfNeeded();
-    await unit.focus();
-    const origin=await page.evaluate(()=>[$("#appMain").scrollTop,curriculumProgress("lucena-bridge")]);
-    await unit.press("Enter");
-    await page.locator("#curriculumContinue").click();
-    assert.deepEqual(await page.evaluate(()=>[studio.curriculum,studio.step]),["lucena-bridge",1]);
-    await page.evaluate(()=>window.lanceNativeBack());
-    await page.waitForFunction(()=>document.activeElement?.dataset.tutorUnit==="lucena-bridge");
-    assert.equal(await page.locator('[data-tutor-tab][aria-pressed=true]').getAttribute("data-tutor-tab"),"competence");
-    assert.deepEqual(await page.evaluate(()=>[$("#appMain").scrollTop,curriculumProgress("lucena-bridge")]),origin);
+    assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll("[data-skill]")].map(node=>node.dataset.state)),Array(6).fill("watching"));
     await page.locator('[data-tutor-tab="plan"]').click();
     await page.locator("#diagnosticStart").click();
     assert.match(await page.locator("#msg").textContent(),/roque curto/);
@@ -131,6 +121,8 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     }
 
     const advanced=await learner();
+    // The tutor would also read the assessment game played here; this suite counts only the games it analyses itself.
+    await advanced.evaluate(()=>{prefs.autoAnalysis="off";savePrefs();});
     await training(advanced);
     await advanced.locator("#diagnosticStart").click();
     for (const [from,to] of [["e1","g1"],["c3","e5"],["e1","e8"],["f5","d6"],["f4","g5"],["h6","h2"]]) {
@@ -140,7 +132,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.deepEqual(await advanced.evaluate(()=>diagnosticAnswers()),Array(6).fill("found"));
     await advanced.locator("#diagnosticPlay").click();
     assert.deepEqual(await advanced.evaluate(()=>[tab,mode,clock.left,matchOpen]),["jogar","diagnostic",{w:900000},true]);
-    assert.deepEqual(await advanced.evaluate(()=>diagnosticAnswers()),[]); // protected read denied during match
+    assert.deepEqual(await advanced.evaluate(()=>[diagnosticAnswers().length,playerStudy.available()]),[6,false]); // the study stays, the tutor is off during the match
     assert.match(await advanced.locator("#match").textContent(),/Partida diagnóstica · Sem rating/);
     await move(advanced,"e2","e4");
     await advanced.waitForFunction(()=>!lock&&g.history().length===2);
@@ -309,7 +301,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
         const an=mv.map((san,index)=>{
           const move=position.moves({verbose:true}).find(candidate=>candidate.san!==san);
           if (!position.move(san)||!move) throw Error("Posição inválida no cenário de relógio");
-          return {san,cls:index===6?5:2,source:STOCKFISH_SOURCE,provisional:false,
+          return {san,cls:index===6?5:2,sure:1,source:STOCKFISH_SOURCE,provisional:false,
             b:{from:move.from,to:move.to,san:pt(move.san)},bestLine:[]};
         });
         return {m:"bot",variant:"diagnostic",c:"w",r:"Empate",d:"Diagnóstico de relógio",mv,an,av:ANALYSIS_VERSION,

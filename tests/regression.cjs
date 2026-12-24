@@ -1,4 +1,4 @@
-const {goToAppTab,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,goToAppTab,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
 const url = process.env.LANCE_TEST_URL || 'http://127.0.0.1:3762/Lance_Certo.html';
@@ -66,6 +66,7 @@ async function exam(p, opening, deviation, translation) {
   assert.equal(await p.evaluate(()=>H[0].openingPassed),!deviation);
 }
 async function openingTranslations(p) {
+  await p.evaluate(()=>loadOpeningComments());
   assert.deepEqual(await p.evaluate(()=>OP.flatMap(opening=>{
     const passages=[opening.nome,opening.d];
     const issues=[];
@@ -75,8 +76,8 @@ async function openingTranslations(p) {
       for (const [san] of moves) if (!board.move(san)) {issues.push(opening.id+': '+san);break;}
     }
     return issues.concat(passages.filter(text=>{
-      const translation=OPENING_TRANSLATIONS[text];
-      return text&&!(translation?.length===2&&translation.every(Boolean));
+      const translation=Array.isArray(text)?text.slice(1):OPENING_TRANSLATIONS[text];
+      return (text||text==='')&&!(translation?.length===2&&translation.every(Boolean));
     }));
   })),[]);
 
@@ -86,16 +87,16 @@ async function openingTranslations(p) {
   await openLearnSection(p,"openings");
   await p.getByLabel('My side').selectOption('b');
   await p.getByLabel('Study difficulty').selectOption('advanced');
-  assert.equal(await p.locator('#openingResults [data-opening]').count(),2);
+  assert.equal(await p.locator('#openingResults [data-opening]').count(),4);
   const search=p.getByRole('searchbox',{name:'Opening or variation'});
   await search.fill('India de rey cuatro péones');
   assert.match(await p.locator('#openingResultCount').textContent(),/1 opening found/);
-  const indian=p.getByRole('button',{name:/King’s Indian Defense.*Matching variations: Four Pawns Attack/});
+  const indian=p.getByRole('button',{name:/King’s Indian Defense.*Matching variations: Four Pawns/});
   await indian.click();
   assert.equal(await p.locator('#lib .locked-opening').count(),1);
-  assert.match(await p.locator('#lib .locked-opening').textContent(),/Four Pawns Attack.*Unlocks after/);
+  assert.match(await p.locator('#lib .locked-opening').textContent(),/Four Pawns.*Unlocks after/);
   await p.getByRole('button',{name:'Show all variations'}).click();
-  assert.equal(await p.locator('#lib .locked-opening').count(),2);
+  assert.equal(await p.locator('#lib .locked-opening').count(),4);
   await p.locator('#openingsBack').click();
   assert.equal(await search.inputValue(),'India de rey cuatro péones');
   assert.equal(await indian.evaluate(button=>button===document.activeElement),true);
@@ -103,7 +104,7 @@ async function openingTranslations(p) {
   assert.match(await p.locator('#openingResultCount').textContent(),/No openings match/);
   await p.getByRole('button',{name:'Clear filters'}).click();
   assert.equal(await search.evaluate(input=>input===document.activeElement),true);
-  assert.equal(await p.locator('#openingResults [data-opening]').count(),10);
+  assert.equal(await p.locator('#openingResults [data-opening]').count(),25);
   await p.getByRole('button',{name:/Sicilian Defense/}).click();
   await p.getByRole('button',{name:/Open Sicilian/}).click();
   assert.match(await p.locator('#sub').textContent(),/Open Sicilian.*Black/);
@@ -122,13 +123,13 @@ async function openingTranslations(p) {
   });
   assert.equal(voice,'en');
   assert.equal(await p.locator('#msg .bb [lang]').getAttribute('lang'),'en');
-  assert.match(await p.locator('#msg .bb').textContent(),/Opponent: 1\. e4.*White occupies the center/);
+  assert.match(await p.locator('#msg .bb').textContent(),/Opponent: 1\. e4.*White takes the center/);
   await p.getByRole('button',{name:'Practice',exact:true}).click();
   await unlocked(p);
   await clickMove(p,'e7e5');
   assert.match(await p.locator('#msg .bb').textContent(),/Try again/);
   await p.locator('#lessonHint').click();
-  assert.match(await p.locator('#msg .bb').textContent(),/attack d4 from the flank/);
+  assert.match(await p.locator('#msg .bb').textContent(),/watch d4 with the c-pawn/);
   for (const move of ['c7c5','d7d6','c5d4','g8f6']) {
     await clickMove(p,move);
     await unlocked(p);
@@ -146,7 +147,7 @@ async function openingTranslations(p) {
   });
   await p.locator('#next').click();
   assert.equal(await p.locator('#msg .bb [lang]').getAttribute('lang'),'es');
-  assert.match(await p.locator('#msg .bb').textContent(),/Ocupas el centro/);
+  assert.match(await p.locator('#msg .bb').textContent(),/Centro y líneas abiertas/);
 
   await goToAppTab(p,"aprender");
   await openLearnSection(p,"openings");
@@ -157,10 +158,10 @@ async function openingTranslations(p) {
   await p.getByLabel('Nombre de la línea').fill('Respuesta 1…e5');
   await p.getByLabel('Jugadas en PGN').fill('1. e4 Qh8');
   await p.getByRole('button',{name:'Guardar línea'}).click();
-  assert.match(await p.locator('#repStatus').textContent(),/secuencia PGN legal/);
+  assert.match(await p.locator('#repStatus').textContent(),/jugada 1 de las negras: Qh8/);
   await p.getByLabel('Jugadas en PGN').fill('1. e4 e5');
   await p.getByRole('button',{name:'Guardar línea'}).click();
-  assert.match(await p.locator('#repLines article').textContent(),/Respuesta 1…e5.*2 medias jugadas.*Por estudiar/);
+  assert.match(await p.locator('#repLines article').textContent(),/Respuesta 1…e5.*1 jugada.*Por estudiar/);
   const before=await p.evaluate(()=>repertoires.at(-1).lines[0]);
   await p.getByRole('button',{name:'Editar',exact:true}).click();
   await p.getByLabel('Nombre de la línea').fill('Respuesta al centro');
@@ -198,15 +199,17 @@ async function openingTranslations(p) {
       await visible(p,'#analysisHistory');
       await goToAppTab(p,"aprender");
       await hidden(p,'.board-column');
+      await chooseQuickCorner(p);
       const quick=await p.locator('#quickPlay').boundingBox();
       const nav=await p.locator('nav').boundingBox();
       // Revisão 25.1: 24 px inset on tablet/desktop, 16 px on phones.
       const safeBounds=await p.evaluate(()=>quickPlayBounds());
       assert(Math.abs(quick.x-safeBounds.left-safeBounds.width)<=1 && (viewport.width>=1100 ? nav.width===220 : quick.y+quick.height<nav.y));
       await openLearnSection(p,"puzzles");
-      assert.equal(await p.locator('[data-level]').count(),4);
+      assert.equal(await p.locator('[data-level]').count(),5);
       for (const id of ['beginner','intermediate','advanced','random']) {
         await p.locator(`[data-level=${id}]`).click();
+        await p.waitForFunction(()=>puzzle);
         assert.equal(await p.locator('.puzzle-dot').count(),await p.evaluate(()=>puzzle.total));
         assert(await p.evaluate(id=>id==='random'||puzzleTier(puzzle.rating)===id,id));
         await p.evaluate(()=>window.lanceNativeBack());
@@ -269,6 +272,7 @@ async function openingTranslations(p) {
       }
       assert.match(await p.locator('#learnActivity').innerText(),/Perfeito/);
       await p.locator('#nextPuzzle').click();
+      await p.waitForFunction(()=>!puzzle.done);
       assert.notEqual(await p.evaluate(()=>puzzle.id),'0HWft');
       // Walk the full solution trees through the bundled browser chess rules.
       assert.equal(await p.evaluate(()=>{
@@ -283,9 +287,9 @@ async function openingTranslations(p) {
       await goToAppTab(p,"aprender");
       await openLearnSection(p,"masters");
       const books=p.locator('[data-master]');
-      assert.equal(await p.getByRole('region',{name:'Partidas comentadas'}).locator('[data-master]').count(),4);
-      assert.equal(await books.count(),4);
-      for (let n=0;n<4;n++) {
+      assert.equal(await p.getByRole('region',{name:'Partidas comentadas'}).locator('[data-master]').count(),20);
+      assert.equal(await books.count(),20);
+      for (let n=0;n<20;n++) {
         await books.nth(n).click();
         if (n===0) {
           const score=p.locator(".library-reader-score");
@@ -297,7 +301,7 @@ async function openingTranslations(p) {
           assert(await lateMove.evaluate(button=>button===document.activeElement));
           assert(await score.locator('ol').evaluate(list=>list.scrollTop>0));
           await p.locator("#libraryChapters summary").press("Enter");
-          const chapter=p.locator('[data-chapter="15"]');
+          const chapter=p.locator('[data-chapter="18"]');
           await chapter.click();
           assert.equal(await chapter.getAttribute("aria-current"),"location");
           assert(await chapter.evaluate(button=>button===document.activeElement));
@@ -310,7 +314,7 @@ async function openingTranslations(p) {
         await p.locator('[data-step=end]').click();
         assert(await p.evaluate(()=>master.game.id==="capablanca-tartakower-1924"
           ? g.fen()==="6k1/2R3P1/1pKP4/8/r7/8/8/8 b - - 0 52"
-          : g.in_checkmate()));
+          : g.history().length===master.game.moves.length));
         await p.locator('[data-step=start]').click();
         assert.equal(await p.evaluate(()=>g.history().length),0);
         await p.evaluate(()=>window.lanceNativeBack());
@@ -333,7 +337,7 @@ async function openingTranslations(p) {
       assert.equal(await p.locator('#ag polyline').first().getAttribute('points'),original);
       await hidden(p,'#quickPlay');
       await goToAppTab(p,"jogar");
-      assert.equal(await p.getByRole('region',{name:'Nova partida'}).locator('[data-m]').count(),4);
+      assert.equal(await p.getByRole('region',{name:'Nova partida'}).locator('[data-m]').count(),5);
       const playLinks=p.getByRole('region',{name:'Outras formas de jogar'});
       for (const label of ['Arena Múltiplos tabuleiros','Torneios Rodadas e classificação','Simultâneas Vários adversários','Ao vivo Partidas profissionais','Relógio presencial Dois mostradores em tela cheia']) {
         assert(await playLinks.getByRole('button',{name:label,exact:true}).isVisible());
@@ -343,6 +347,7 @@ async function openingTranslations(p) {
       assert(await p.locator('#networkSetupOpen').isVisible());
       assert(await p.locator('#networkSetupRooms').isVisible());
       await p.locator('#setupBack').click();
+      await chooseQuickCorner(p);
       await p.locator('#quickPlay').click();
       await unlocked(p);
       await visible(p,'#match');
@@ -388,22 +393,24 @@ async function openingTranslations(p) {
       assert.equal(await p.evaluate(()=>g.history()[0]),'e4');
       assert.match(await p.locator('#board :focus').getAttribute('aria-label'),/^e4/);
       assert.match(await p.locator('#boardStatus').textContent(),/Último lance: .+ de [a-h][1-8] para [a-h][1-8].*Brancas jogam/);
-      await p.locator('#focusBoard').click();
-      await hidden(p,'#sidePanel');
-      await visible(p,'#board');
-      await p.locator('#focusBoard').click();
-      await visible(p,'#sidePanel');
+      if (await p.evaluate(()=>boardFlat.on)) await hidden(p,'#focusBoard'); // lying down, the board already takes the whole height
+      else {
+        await p.locator('#focusBoard').click();
+        await hidden(p,'#sidePanel');
+        await visible(p,'#board');
+        await p.locator('#focusBoard').click();
+        await visible(p,'#sidePanel');
+      }
       const gameState=()=>p.evaluate(()=>JSON.stringify([g.fen(),g.history(),clock.left,clock.side,outcome,matchOpen]));
       const stateBeforeMoves=await gameState();
-      await p.locator('#gameScore summary').click();
+      if (!await p.evaluate(()=>boardFlat.on)) await p.locator('#gameScore summary').click();
       const liveMoves=p.getByRole('table',{name:'Lances da partida'});
       assert.equal(await liveMoves.locator('tbody tr td').first().textContent(),'e4');
       assert.equal(await liveMoves.locator('button,a').count(),0);
-      await p.locator('#gameScore summary').click();
+      if (!await p.evaluate(()=>boardFlat.on)) await p.locator('#gameScore summary').click();
       assert.equal(await gameState(),stateBeforeMoves);
       assert.equal(await p.locator('.clock:visible').count(),1);
-      await p.locator('#abandonGame').click();
-      await p.locator('#confirmLeave').click();
+      await require('./navigation-helpers.cjs').giveUpGame(p);
       await visible(p,'#playSetup');
       await openSettings(p);
       await p.locator('[data-pref=textSize]').selectOption('extra');

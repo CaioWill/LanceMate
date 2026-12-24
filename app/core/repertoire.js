@@ -42,21 +42,19 @@ function loadRepertoires() {
 }
 let repertoires=loadRepertoires();
 
-function repertoireItems(){
-  return playerStudy.personalMode()==="device"?repertoires:playerStudy.personalValue("repertoire",[]);
-}
+const repertoireItems=()=>repertoires;
 async function storeRepertoires(groups,authority=playerStudy.capture()) {
   const checked=validateRepertoires(groups);
   if(!playerStudy.personalCurrent(authority))throw Error("STUDY_SCOPE_UNAVAILABLE");
-  if(playerStudy.personalMode(authority)==="device"){writeSaved(REPERTOIRE_KEY,checked);repertoires=checked;return;}
-  await playerStudy.mutatePersonal(authority,data=>{data.repertoire=checked;});
+  writeSaved(REPERTOIRE_KEY,checked);repertoires=checked;
 }
 
 function repertoireMoves(pgn,color) {
   const chess=new Chess();
-  if (!pgn||pgn.length>12000||!chess.load_pgn(pgn)||chess.header().FEN||chess.header().SetUp) {
-    throw Error("Use uma sequência PGN legal a partir da posição inicial.");
-  }
+  const illegal="Use uma sequência PGN legal a partir da posição inicial.";
+  if (!pgn||pgn.length>12000) throw Error(illegal);
+  pgnReader.load(chess,pgn);
+  if (chess.header().FEN||chess.header().SetUp) throw Error(illegal);
   const moves=chess.history();
   if (moves.length>REPERTOIRE_PLIES || moves.length<(color==="b"?2:1)) {
     throw Error("Inclua pelo menos um lance da sua cor e no máximo 24 lances numerados.");
@@ -79,11 +77,6 @@ function repertoireOpening(group) {
 }
 
 function launchRepertoire(group,line) {
-  if(onlineRoom.session){
-    const current=repertoireItems().find(x=>x.id===group.id);
-    if(!current||!current.lines.some(x=>x.id===line.id&&x.moves.join(" ")===line.moves.join(" ")))return;
-    group=current;
-  }
   const index=group.lines.findIndex(item=>item.id===line.id);
   if (index<0) return;
   repertoireGroup=group.id;
@@ -95,13 +88,13 @@ function launchRepertoire(group,line) {
 function renderRepertoire(menu) {
   const authority=playerStudy.capture(),groups=repertoireItems();
   const heading=document.createElement("header");heading.className="learnhead repertoire-head";
-  heading.innerHTML='<div><div class="eyebrow">'+uiText("Formação individual")+'</div><h1>'+uiText("Meu repertório")+'</h1><p class="lede">'+uiText("Organize linhas pessoais e pratique suas variantes.")+(playerStudy.personalMode()==="device"?" "+uiText("Estudo local do aparelho; autoria não confirmada."):playerStudy.personalMode()==="unavailable"?" "+uiText("Entre com uma conta verificada para salvar registros próprios."):"")+'</p></div>';
+  heading.innerHTML='<div><div class="eyebrow">'+uiText("Formação individual")+'</div><h1>'+uiText("Meu repertório")+'</h1><p class="lede">'+uiText("Organize linhas pessoais e pratique suas variantes.")+" "+uiText("Fica guardado neste aparelho.")+'</p></div>';
   const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
   const group=groups.find(item=>item.id===repertoireGroup);
   if (!group) { renderRepertoireGroups(menu,authority,groups); return; }
   const next=group.lines.find(line=>{
     const progress=openingProgress(group.id+":"+line.id);
-    return progress?.pv&&(!progress.due||progress.due<=Date.now());
+    return progress?.pv&&(!progress.due||reviewDue(progress.due));
   });
   const editing=group.lines.find(line=>line.id===repertoireEdit);
   menu.insertAdjacentHTML("beforeend",'<section class="settings-card"><button id="repList">'+uiText("‹ Repertórios")+'</button>'+
@@ -126,7 +119,7 @@ function renderRepertoire(menu) {
     const article=document.createElement("article");
     const progress=openingProgress(group.id+":"+line.id);
     article.innerHTML='<h3>'+escapeHTML(line.title)+'</h3><p>'+
-      uiText(line.moves.length===1?"1 meio-lance":"{count} meios-lances",{count:line.moves.length})+" · "+
+      uiText(line.moves.length<3?"1 lance":"{count} lances",{count:Math.ceil(line.moves.length/2)})+" · "+
       uiText(progress.pv?"Prova aplicada":progress.pr?"Prática concluída":"A estudar")+'</p>'+
       '<div class="row action-grid"><button class="primary" data-repertoire-study>'+uiText("Estudar")+'</button><button data-repertoire-edit>'+uiText("Editar")+'</button>'+
       '<button data-repertoire-export>'+uiText("Exportar PGN")+'</button><button data-repertoire-remove>'+uiText("Excluir linha")+'</button></div>';
@@ -139,7 +132,7 @@ function renderRepertoire(menu) {
     article.querySelector("[data-repertoire-export]").onclick=()=>{
       if(!playerStudy.personalCurrent(authority))return;
       try { exportText(repertoirePGN(group,line),"pgn"); }
-      catch (error) { $("#repStatus").textContent=uiText(error.message); }
+      catch (error) { $("#repStatus").textContent=errorText(error); }
     };
     article.querySelector("[data-repertoire-remove]").onclick=()=>repertoireChange(async()=>{
       if (!confirm(uiText("Excluir esta linha do repertório?"))) return false;
@@ -174,7 +167,7 @@ function replaceRepertoire(group,lines,authority,groups=repertoireItems()) {
 
 async function repertoireChange(change) {
   const authority=playerIdentity.capture();
-  try { if (await change()!==false&&playerIdentity.reportCurrent(authority)) renderLearnMenu(); }
+  try { if (await change()!==false&&playerIdentity.deviceCurrent(authority)) renderLearnMenu(); }
   catch (error) { if($("#repStatus"))$("#repStatus").textContent=uiText(error.message==="STUDY_SCOPE_CONCURRENT"||error.message==="STUDY_SCOPE_UNAVAILABLE"?"Não foi possível salvar o progresso da aula. Tente novamente.":error.message); }
 }
 

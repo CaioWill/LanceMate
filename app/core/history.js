@@ -183,6 +183,8 @@ function queueHistoryWrite(game, operation, retry = false) {
 function addHistoryGame(game) {
   H.unshift(game);
   historyPage = 0;
+  // Played, given up or imported: the tutor reads it when nothing else is going on.
+  if (typeof autoAnalysis!=="undefined") autoAnalysis.start(800);
   return queueHistoryWrite(game, async store => {
     if (historyIds.has(game)) return;
     const {value} = await store.append(game);
@@ -243,7 +245,7 @@ function updateHistoryPosition(game, field, ply, value) {
 async function requireSavedHistory() {
   await historyWrites;
   if (!historyStore || failedHistoryWrites.size) {
-    throw new Error(uiText("Não foi possível ler uma cópia completa do histórico salvo."));
+    throw shownError("Não foi possível ler uma cópia completa do histórico salvo.");
   }
   return historyStore;
 }

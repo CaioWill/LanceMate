@@ -191,7 +191,7 @@ const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
       games[76].an=[];
       Object.assign(games[77],{
         initialFen:"8/1P2k3/8/1K6/3R4/8/8/1r6 w - - 12 7",mv:["Ka5"],
-        an:[{san:"Ka5",from:"b5",to:"a5",cls:6,theme:"material",drop:20,source:STOCKFISH_SOURCE,
+        an:[{san:"Ka5",from:"b5",to:"a5",cls:6,theme:"material",drop:20,source:STOCKFISH_SOURCE,sure:1, // the plan only uses mistakes already checked
           b:{from:"d4",to:"b4",san:"Tb4"}}]
       });
       // A larger drop outside the daily sample still participates in the explicitly requested exercise.
@@ -206,15 +206,14 @@ const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
       H.length,window.allGamesReads,window.analysisReads,window.gameAnalysisReads,trainingHistoryGames.length,
       trainingHistoryGames[0]?.d,trainingHistoryGames.at(-1)?.d
     ]),[50,0,0,21,20,"Amostra 77","Amostra 96"]);
-    assert.match(await page.locator('#trainingDetails').textContent(),/Perda de material apareceu em 20 partidas/);
+    assert.equal(await page.evaluate(()=>trainingEvidence(trainingHistoryGames).count),20);
     await page.locator('#trainingLucena').click();
     await page.locator('#curriculumReturn').click();
     assert.deepEqual(await page.evaluate(()=>[R.g.d,R.idx]),["Amostra 77",1]);
     await goToAppTab(page,"aprender");
     await openLearnSection(page,"training");
-    await page.locator('#trainingHistory').click();
-    await page.waitForFunction(()=>R?.exercise?.k===0);
-    assert.deepEqual(await page.evaluate(()=>[R.g.d,window.analysisReads]),["Amostra 120",1]);
+    // The next step comes from the daily sample: the whole history is not read again to choose it.
+    assert.equal(await page.evaluate(()=>window.analysisReads),0);
     console.log('Histórico offline: 10.003 partidas, revisão, favoritos e exclusão seletiva com cancelamento, falha e recarga.');
   } finally {
     await browser.close();

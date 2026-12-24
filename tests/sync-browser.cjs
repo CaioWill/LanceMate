@@ -31,10 +31,11 @@ const key="sb_publishable_test_only_0000000000000";
         if (action.type==="matchState") return {status:200,json:{queue:"idle"}};
         if (action.type==="deleteAccount") {
           assert.equal(action.confirmation,"EXCLUIR");
-          if (action.password!=="senha-apenas-no-teste") return {status:409,json:{error:"Senha inválida."}};
+          if (action.password!=="senha-apenas-no-teste") return {status:409,json:{error:"Não foi possível confirmar sua senha."}};
           await db.query("delete from auth.users where id=$1",[id]);
           return {status:200,json:{deleted:true}};
         }
+        if (url.pathname==="/rest/v1/rpc/lance_my_measures") return {status:404,json:{}};
         assert.equal(url.searchParams.get("sync"),"1");
         if (interruptSegment&&action.type==="syncHistoryPut"&&action.part===1) {
           interruptSegment=false;
@@ -225,7 +226,7 @@ const key="sb_publishable_test_only_0000000000000";
     await c.locator(".account-delete [name=password]").fill("incorreta");
     await c.locator(".account-delete [name=confirmation]").fill("EXCLUIR");
     await c.getByRole("button",{name:"Excluir minha conta"}).click();
-    await c.getByText("Senha inválida.",{exact:true}).waitFor();
+    await c.getByText("Não foi possível confirmar sua senha.",{exact:true}).waitFor();
     await c.locator(".account-delete [name=password]").fill("senha-apenas-no-teste");
     await c.getByRole("button",{name:"Excluir minha conta"}).click();
     await c.getByText("Conta excluída. Seus dados locais foram preservados.").waitFor();
@@ -270,7 +271,7 @@ const key="sb_publishable_test_only_0000000000000";
     await choose(d,"history");
     await choose(d,"settings");
     await d.locator("#syncDownload").click();
-    await d.waitForFunction(()=>H[0]?.d==="Jogo 0");
+    await d.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.d==="Jogo 0");
     assert.deepEqual(await d.evaluate(async()=>{
       const {entries}=await savedHistory();
       return [entries.length,entries.at(-1).game.d,entries.at(-1).game.notes[0].slice(-3),
@@ -278,7 +279,7 @@ const key="sb_publishable_test_only_0000000000000";
     }),[400,"Jogo 399","399","Tabuleiro A","light",layout]);
     await openSettings(d);
     await d.locator("#syncUndo").click();
-    await d.waitForFunction(()=>H[0]?.mv.join()==="Nf3");
+    await d.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.mv.join()==="Nf3");
     assert.deepEqual(await d.evaluate(()=>[prefs.botName,prefs.performance,readSaved("lcQuickPlayLayout",null)]),
       ["Cópia local de ensaio","light",layout]);
     assert.equal(segments.filter(({action})=>action.type==="syncHistoryPart").length,staged.length);
@@ -304,7 +305,7 @@ const key="sb_publishable_test_only_0000000000000";
     await e.locator("#syncMergeNotebook").click();
     await e.getByText(/Uma anotação tem duas versões/).waitFor();
     assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[conflict,independent]);
-    assert.deepEqual(await e.evaluate(()=>notebookItems()),[]);
+    assert.deepEqual(await e.evaluate(()=>notebookItems()),[conflict,independent],"with the account open the notebook of the device stays in view");
     await e.evaluate(item=>writeSaved("lcNotebook",[item]),independent);
     await e.locator("#syncRefresh").click();
     await e.getByText("Cópias comparadas.",{exact:true}).waitFor();
@@ -312,7 +313,7 @@ const key="sb_publishable_test_only_0000000000000";
     await e.locator("#syncMergeNotebook").click();
     await e.getByText("Caderno atualizado neste aparelho.").waitFor();
     assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[independent,note]);
-    assert.deepEqual(await e.evaluate(()=>notebookItems()),[]);
+    assert.deepEqual(await e.evaluate(()=>notebookItems()),[independent,note],"with the account open the notebook of the device stays in view");
     assert.equal(await e.evaluate(()=>!!onlineRoom.session&&onlineRoom.session===window.originalNotebookSession),true);
     assert.deepEqual((await db.query("select public.lance_sync($1,'syncRead',null,null) as data",[ana])).rows[0].data,remoteNotebook);
     await e.locator("[data-social-close]").click();
@@ -320,7 +321,7 @@ const key="sb_publishable_test_only_0000000000000";
     await e.locator("#syncUndo").click();
     await e.getByText("Caderno recuperado neste aparelho.").waitFor();
     assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[independent]);
-    assert.deepEqual(await e.evaluate(()=>notebookItems()),[]);
+    assert.deepEqual(await e.evaluate(()=>notebookItems()),[independent],"with the account open the notebook of the device stays in view");
     assert.equal(await e.evaluate(()=>!!onlineRoom.session&&onlineRoom.session===window.originalNotebookSession),true);
     console.log("Reenvio segmentado: "+bytes(sent[0].action)+" bytes para a parte nova, com "+reused.action.reused.length+" partes reutilizadas.");
     console.log("Histórico de "+bytes(staged.flatMap(({action})=>action.items))+" bytes enviado em "+staged.length+" partes.");

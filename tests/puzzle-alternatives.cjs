@@ -50,7 +50,8 @@ const tree={d1d4:["h8g8",{d4d7:null}]};
 
     await start("inferior-move");
     await move("a2","a1");
-    await page.locator("#msg").getByText(/resultado inferior/).waitFor();
+    // The tutor names the reply and what it takes in this position.
+    await page.locator("#msg").getByText(/Depois de Ra1, o adversário joga Txd1\+ e captura a torre em d1/).waitFor();
     assert.deepEqual(await page.evaluate(()=>[g.fen(),puzzle.marks]),[fen,["retry","pending"]]);
 
     await start("inconclusive-move");

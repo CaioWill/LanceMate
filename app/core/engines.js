@@ -267,17 +267,18 @@ function terminalEvaluation(position) {
   return {cp:position.in_checkmate()?-10000:0, wdl:position.in_checkmate()?[0,0,1000]:[0,1000,0],
     best:null,pv:[],candidates:[],source:"regras",provisional:false};
 }
-async function evalFen(fen, level="rapid", signal) {
+// With fewer candidates the same effort reaches deeper.
+async function evalFen(fen, level="rapid", signal, candidates=0) {
   if (signal?.aborted) return null;
   const position = new Chess(fen);
   if (position.game_over()) return terminalEvaluation(position);
   const profileId = prefs.performance;
   const profile = PERFORMANCE_PROFILES[profileId];
-  const key = profileId+"|"+levelChoice(level)+"|"+fen;
+  const key = profileId+"|"+levelChoice(level)+(candidates?"/"+candidates:"")+"|"+fen;
   if (evaluations.has(key)) return evaluations.get(key);
   try {
     const options = searchOptions(level,{signal});
-    options.count = Math.min(options.count,position.moves().length);
+    options.count = Math.min(candidates||options.count,position.moves().length);
     const result = await stockfish.search(fen,options);
     if (result && !signal?.aborted && prefs.performance===profileId) {
       if (evaluations.size>=profile.cacheSize) evaluations.delete(evaluations.keys().next().value);

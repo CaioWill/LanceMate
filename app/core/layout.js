@@ -40,8 +40,10 @@ const workspaceLayout=(()=>{
     const panel=document.getElementById("sidePanel");
     original??=[...panel.children];
     const grouped=new Set(ORDER.flatMap(id=>GROUPS[id][1]));
-    const sequence=order.join()===ORDER.join()?original:
-      [...original.filter(node=>!grouped.has(node.id)),...order.flatMap(id=>original.filter(node=>GROUPS[id][1].includes(node.id)))];
+    // A block that another screen is showing elsewhere, like the explanation of a move in the review, stays there.
+    const here=original.filter(node=>node.parentElement===panel);
+    const sequence=order.join()===ORDER.join()?here:
+      [...here.filter(node=>!grouped.has(node.id)),...order.flatMap(id=>here.filter(node=>GROUPS[id][1].includes(node.id)))];
     const focused=panel.contains(document.activeElement)?document.activeElement:null;
     if(sequence.some((node,index)=>panel.children[index]!==node))panel.append(...sequence);
     // In the review the move list lives inside the analysis block.

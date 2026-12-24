@@ -23,6 +23,24 @@ class ChessClock {
     this.elapsed = 0;
   }
 
+  // The clock on a table outlives the app: written with the time spent so far, read back paused. Away while running still counts.
+  save(now) {
+    const { mode, periods, players, side, flag, started, running } = this;
+    return { mode, periods, players, side, flag, started, running, elapsed: this.used(now) };
+  }
+
+  static load(saved, away) {
+    const clock = new ChessClock(saved.mode, saved.periods), whole = value => Number.isInteger(value) && value >= 0;
+    if (saved.players.length !== 2 || ![0, 1].includes(saved.side) || ![null, 0, 1].includes(saved.flag) || !(saved.elapsed >= 0) || !(away >= 0) ||
+        saved.players.some(({ bank, moves, period, periodMoves }) => !Number.isFinite(bank) || ![moves, period, periodMoves].every(whole) || period >= clock.periods.length)) {
+      throw new RangeError("Invalid saved clock");
+    }
+    clock.players = saved.players.map(({ bank, moves, period, periodMoves }) => ({ bank, moves, period, periodMoves }));
+    Object.assign(clock, { side: saved.side, flag: saved.flag, started: Boolean(saved.started), elapsed: saved.elapsed + (saved.running ? away : 0) });
+    if (saved.running && clock.view(0).time[clock.side] === 0) clock.flag = clock.side;
+    return clock;
+  }
+
   get running() { return this.anchor !== null; }
 
   used(now) {

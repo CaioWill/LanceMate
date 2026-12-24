@@ -1,0 +1,25 @@
+name: Tradução
+description: Uma frase errada ou estranha em português, inglês ou espanhol.
+labels: [tradução]
+body:
+  - type: dropdown
+    id: idioma
+    attributes:
+      label: Idioma
+      options: [Português, Inglês, Espanhol]
+    validations: {required: true}
+  - type: input
+    id: tela
+    attributes:
+      label: Em que tela aparece?
+    validations: {required: true}
+  - type: textarea
+    id: atual
+    attributes:
+      label: Como está
+    validations: {required: true}
+  - type: textarea
+    id: sugestao
+    attributes:
+      label: Como deveria ficar
+    validations: {required: true}

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const arena={session:null,report:null,selected:0,timer:0};
+const arena={session:null,report:null,selected:0,timer:0,kept:0};
 const arenaColor=color=>uiText(color==="w"?"Brancas":"Pretas");
 const arenaName=player=>player.human?uiText("Você"):player.name;
 function arenaBudget() {
@@ -22,6 +22,18 @@ function arenaResult(board) {
   board.winner=result.w;
   board.reason=result.t;
   board.end=result.w?(result.w===(board.human||"w")?"Vitória":"Derrota"):"Empate";
+  arenaSave(board);
+}
+// A finished game of the player goes to the history, to be reviewed like any other.
+function arenaSave(board) {
+  if (!board.human||board.saved||!board.chess.history().length) return;
+  board.saved=true;
+  arenaKeep();
+  const now=new Date(), side=board.human, rival=board.players?.[side==="w"?"b":"w"]?.rating??board.rating??arena.session?.rating;
+  const headline=board.winner?board.winner==="w"?"Brancas venceram":"Pretas venceram":"Empate";
+  void addHistoryGame({m:"bot",variant:"arena",c:side,opponent:"Maia",...Number.isFinite(rival)?{bot:rival}:{},r:headline,mv:board.chess.history(),fav:0,
+    playedAt:now.getTime(),d:now.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}),time:timeLabel(board.time,true),
+    finish:{w:board.winner,headline,reason:board.reason,detail:""}}).catch(()=>{});
 }
 function arenaMoveOn(board,move) {
   const turn=board.chess.turn(), now=performance.now();
@@ -36,6 +48,7 @@ function arenaMoveOn(board,move) {
   board.left=left;
   board.anchor=now;
   arenaResult(board);
+  if (Date.now()-arena.kept>2000) arenaKeep();
   return true;
 }
 function arenaFlag(board,turn) {
@@ -48,6 +61,7 @@ function arenaFlag(board,turn) {
   board.reason="Tempo esgotado";
   board.left[turn]=0;
   board.anchor=null;
+  arenaSave(board);
 }
 function arenaTick() {
   if (!arena.session||tab!=="arena") return;
@@ -106,6 +120,7 @@ function tournamentBoards(session,pairs) {
   });
   session.cursor=0;
   arena.selected=Math.max(0,session.boards.findIndex(board=>board.human));
+  arenaKeep();
 }
 function arenaStart({count,rating,time,color,auto,format,tournament,duration,boardOptions}) {
   const boards=Array.from({length:["survival","timed"].includes(format)?1:count},(_,index)=>{
@@ -131,6 +146,7 @@ function arenaStart({count,rating,time,color,auto,format,tournament,duration,boa
   }
   clearInterval(arena.timer);
   arena.timer=setInterval(arenaTick,200);
+  arenaKeep();
   arenaDraw(); arenaPump();
 }
 function arenaScoreRound(session) {
@@ -138,6 +154,8 @@ function arenaScoreRound(session) {
   const replays=tournamentScore(session.cup,session.boards.map(board=>board.winner?Number(board.winner==="w"):0.5));
   if (replays?.length) session.replays=replays;
   session.noticeId??=Date.now();
+  arenaKeep();
+  if (session.cup.finished&&session.cup.entrants.some(player=>player.human)) void recognitionTournament(session.noticeId);
   notifications.notify(session.cup.finished?"champion":"round",
     {key:"cup:"+session.noticeId+":"+session.cup.round+":"+session.cup.finished,hiddenOnly:true});
 }
@@ -200,10 +218,59 @@ function arenaStop() {
   if (session.boards.some(board=>!board.end)&&!confirm(uiText("Encerrar a sessão da Arena?"))) return;
   arena.report={games:session.archive.concat(arenaRoundReport(session)),points:session.format==="timed"?session.points:null,cup:session.cup};
   arena.session=null;
+  arenaKeep();
   clearInterval(arena.timer);
   arenaDraw();
   $("#arenaSavedReport h2")?.focus();
 }
+/* The session waits for the player also after the app is closed: Android ends an app in the background whenever it wants the memory.
+   Written on every pause, on a round, when a game ends and while playing; read again when the Arena opens. */
+const ARENA_KEY="lcArena";
+const ARENA_BOARD=["human","time","increment","end","winner","reason","rating","players","saved","scored"];
+const ARENA_SESSION=["archive","rating","auto","format","time","color","streak","cursor","cup","points","completed","timedFinished","noticeId","replays"];
+const arenaPick=(source,keys)=>Object.fromEntries(keys.filter(key=>source[key]!==undefined).map(key=>[key,source[key]]));
+const arenaOver=({cup,format,timedFinished,boards})=>cup?cup.finished:format==="timed"?timedFinished:
+  format==="survival"?Boolean(boards[0].end&&!boards[0].end.startsWith("Vitória")):boards.every(board=>board.end);
+// What the Play screen says of the session that waits in the Arena; empty without one.
+function arenaWaits() {
+  try {
+    const session=arena.session||JSON.parse(localStorage.getItem(ARENA_KEY));
+    return session?arenaOver(session)?"Resultados finais":"Sessão em andamento":"";
+  } catch (_) {return "";}
+}
+function arenaKeep() {
+  const session=arena.session;
+  arena.kept=Date.now();
+  try {
+    if (!session) {localStorage.removeItem(ARENA_KEY);return;}
+    localStorage.setItem(ARENA_KEY,JSON.stringify({v:1,selected:arena.selected,durationLeft:timedArenaLeft(session),...arenaPick(session,ARENA_SESSION),
+      boards:session.boards.map(board=>({...arenaPick(board,ARENA_BOARD),left:arenaClock(board),moves:board.chess.history(),fen:board.chess.fen()}))}));
+  } catch (_) {/* Without space the Arena goes on; only the return after closing is lost. */}
+}
+function arenaRestore() {
+  if (arena.session) return;
+  const saved=localStorage.getItem(ARENA_KEY);
+  if (!saved) return;
+  // Taken out first: a record that cannot be opened never stands in the way of a new Arena.
+  localStorage.removeItem(ARENA_KEY);
+  try {
+    const data=JSON.parse(saved), time=value=>value===null||Number.isFinite(value)&&value>=0;
+    if (data?.v!==1||!["simultaneous","survival","timed",...Object.keys(TOURNAMENT_FORMATS)].includes(data.format)||Boolean(TOURNAMENT_FORMATS[data.format])!==Boolean(data.cup)||
+        !Array.isArray(data.archive)||!Array.isArray(data.boards)||!data.boards.length||data.boards.length>8||!Number.isFinite(data.durationLeft)) throw Error("arena");
+    const boards=data.boards.map(board=>{
+      const chess=validatedRecordMoves(board.moves);
+      if (chess.fen()!==board.fen||!time(board.left?.w)||!time(board.left?.b)||!Array.isArray(board.time)||!["w","b",null].includes(board.human)) throw Error("arena");
+      return {end:null,winner:null,reason:null,...arenaPick(board,ARENA_BOARD),left:{w:board.left.w,b:board.left.b},chess,anchor:null,pending:false,error:""};
+    });
+    if (data.cup) tournamentTable(data.cup);
+    arena.report=null;
+    arena.selected=boards[data.selected]?data.selected:0;
+    arena.session={cup:null,replays:null,...arenaPick(data,ARENA_SESSION),boards,busy:false,deadline:0,durationLeft:data.durationLeft};
+    arenaKeep();
+  } catch (_) {arena.session=null;}
+}
+window.addEventListener("pagehide",()=>{if (arena.session) arenaKeep();});
+document.addEventListener("visibilitychange",()=>{if (document.hidden&&arena.session) arenaKeep();});
 function arenaPause() {
   if (!arena.session) return;
   if (arena.session.deadline) {
@@ -215,8 +282,10 @@ function arenaPause() {
     board.anchor=null;
   }
   clearInterval(arena.timer);
+  arenaKeep();
 }
 function arenaResume() {
+  arenaRestore();
   if (arena.session && !arena.session.timedFinished) {
     const now=performance.now();
     if (arena.session.format==="timed") arena.session.deadline=now+arena.session.durationLeft;
@@ -315,7 +384,7 @@ function arenaReportHTML({games,points,cup},id) {
         arenaColor(side)+(rating===undefined?"":" · Maia "+rating);
       return '<li><strong>'+(round===null?board:uiText("Rodada {round}",{round})+" · "+board)+'</strong> · '+
         escapeHTML(pairing)+'<br>'+escapeHTML((result??uiText("Interrompida"))+" · "+uiText(reason))+
-        '<br>'+uiText(plies===1?"1 meio-lance":"{count} meios-lances",{count:plies})+(time?' · '+timeLabel(time,true):"")+
+        '<br>'+uiText(plies<3?"1 lance":"{count} lances",{count:Math.ceil(plies/2)})+(time?' · '+timeLabel(time,true):"")+
         (clock.w===null?"":'<br>'+uiText("Relógios finais: {white} / {black}",{
           white:formatTime(clock.w),black:formatTime(clock.b)}))+'</li>';
     }).join("")+'</ol></section>';
@@ -355,8 +424,7 @@ function arenaControls() {
   },{wins:0,losses:0,draws:0});
   const survival=session.format==="survival";
   const timed=session.format==="timed";
-  const finished=session.cup?session.cup.finished:timed?session.timedFinished:
-    survival?Boolean(selected.end&&!selected.end.startsWith("Vitória")):session.boards.every(board=>board.end);
+  const finished=arenaOver(session);
   const area=$("#arenaControls");
   const focus=area.contains(document.activeElement)||grid.contains(document.activeElement)?document.activeElement:null;
   const individualOpen=grid.querySelector("details")?.open;
@@ -530,7 +598,7 @@ function arenaSetup() {
       '<option value="'+n+'">'+uiText("{minutes} min",{minutes:n})+'</option>').join("")+'</select></label>'+
     '<label class="field" id="arenaColorRow">'+uiText("Minhas cores")+'<select id="arenaColors">'+colors+'</select></label>'+
     '<label class="field" id="arenaRoundsRow">'+uiText("Rodadas suíças")+'<select id="arenaRounds"></select></label></div>'+
-    '<label class="arena-toggle" id="arenaAutoRow"><input id="arenaAuto" type="checkbox" checked>'+uiText("Avançar para a próxima vez")+'</label>'+
+    '<label class="arena-toggle" id="arenaAutoRow"><input id="arenaAuto" type="checkbox" checked>'+uiText("Ir para o próximo tabuleiro em que é minha vez")+'</label>'+
     '<label class="arena-toggle" id="arenaHumanRow"><input id="arenaHuman" type="checkbox" checked>'+uiText("Participar do torneio")+'</label>'+
     '<div class="arena-fields" id="arenaEntrants"></div>'+
     '<details id="arenaCustom"><summary class="secondary">'+uiText("Configuração individual")+'</summary><p class="lede">'+uiText("Cada tabuleiro pode usar o ritmo, a cor e o rating estimado próprios. Os demais seguem a configuração geral.")+'</p><div id="arenaBoardPrefs"></div></details></section>'+
@@ -606,7 +674,7 @@ function arenaSetup() {
     $("#arenaSetupHeading").textContent=uiText(cup?"Configuração do torneio":"Configuração da Arena");
     $("#ttl").textContent=uiText(cup?"Torneios":"Arena");
     $("#competitionEyebrow").textContent=uiText(cup?"Competição":"Modalidade · Arena");
-    $("#competitionLead").textContent=uiText(cup?"Formatos de competição, rodadas e classificação.":"Gerencie múltiplos tabuleiros quadrados, cada um com seu próprio estado.");
+    $("#competitionLead").textContent=uiText(cup?"Formatos de competição, rodadas e classificação.":"Jogue em vários tabuleiros ao mesmo tempo, cada um com sua posição e seu relógio.");
     $("#arenaCountRow").hidden=survival||timed;
     $("#arenaDurationRow").hidden=!timed;
     $("#arenaCountLabel").textContent=uiText(cup?"Participantes":"Tabuleiros");
@@ -622,7 +690,7 @@ function arenaSetup() {
       timed?"Vitória vale 2 pontos e empate vale 1. O placar registra partidas concluídas dentro do tempo.":
       format==="knockout"?"Empates geram uma nova partida com as cores trocadas.":
       cup?"Jogue ou acompanhe um campeonato entre bots. Todos compartilham um Maia.":
-      "Todos os tabuleiros compartilham um único Maia.");
+      "O mesmo Maia joga em todos os tabuleiros.");
     renderEntrants(true);
   };
   $("#arenaFormat").onchange=change;

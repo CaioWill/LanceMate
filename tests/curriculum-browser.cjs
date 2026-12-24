@@ -43,6 +43,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await page.locator("#runAnalysis").click();
       await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);
       await page.locator("#ml button").first().click();
+      // The tutor only teaches after a second, careful look at the move.
+      await page.waitForFunction(()=>R.an[0].sure!==undefined||R.an[0].cls<4);
     };
     const pgn='[White "Teste"]\n[Black "Defesa"]\n[SetUp "1"]\n'+
       '[FEN "8/3k4/8/4K3/3P4/8/8/8 w - - 0 1"]\n[Result "*"]\n\n1. d5 *';
@@ -60,6 +62,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.locator("#runAnalysis").click();
     await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);
     await page.locator("#ml button").first().click();
+    // The tutor only teaches after a second, careful look at the move.
+    await page.waitForFunction(()=>R.an[0].sure!==undefined||R.an[0].cls<4);
     assert.deepEqual(await page.evaluate(()=>{
       const row=R.an[0],position=new Chess(R.g.initialFen);
       return [row.b?.san, tutorOppositionOpportunity(position,row),
@@ -243,8 +247,13 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
     await page.locator("#learnHome").click();
     await openLearnSection(page,"endings");
-    await page.locator('[data-study="lucena"]').click();
-    await page.locator("#studioLucena").click();
+    const lessonFromEnding=async (id,from,to)=>{
+      await page.evaluate(id=>openGuide("ending",id,{card:3}),id);
+      await move(from,to);
+      await page.locator("#guideNext").click();
+      await page.locator("#guideLesson").click();
+    };
+    await lessonFromEnding("lucena","e1","f1");
     await next();
     await next();
     await next();
@@ -309,13 +318,10 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     assert.equal(await page.evaluate(()=>R.g.initialFen),philidorFen);
     await goToAppTab(page,"aprender");
     await openLearnSection(page,"endings");
-    await page.locator('[data-study="philidor"]').click();
+    await page.evaluate(id=>openGuide("ending",id,{card:3}),"philidor");
     await move("a6","a1");
-    await move("a1","f1");
-    await move("e8","f8");
-    assert.deepEqual(await page.evaluate(()=>[studio.done,g.history()]),
-      [true,["Ra1","Kf6","Rf1+","Ke6","Kf8"]]);
-    await page.locator("#studioPhilidor").click();
+    await page.locator("#guideNext").click();
+    await page.locator("#guideLesson").click();
     assert.equal(await page.locator("#ag .curriculum-diagram").count(),1);
     for (let ply=0;ply<9;ply++) await next();
     assert.deepEqual(await page.evaluate(()=>g.history()),
@@ -359,8 +365,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await page.locator('[data-pref="language"]').selectOption(language);
       await goToAppTab(page,"aprender");
       await start();
-      assert.equal(await opposition.locator("h2").textContent(),title);
-      assert.equal(await squareRule.locator("h2").textContent(),
+      assert.equal(await opposition.locator("h3").textContent(),title);
+      assert.equal(await squareRule.locator("h3").textContent(),
         language==="en"?"The rule of the square":"La regla del cuadrado");
       await opposition.locator("[data-lesson-stage=example]").click();
       assert.equal(await page.locator("#msg span[lang]").getAttribute("lang"),language);
@@ -372,14 +378,14 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await page.locator("#reviewFocusBack").click();
       assert.deepEqual(await page.evaluate(()=>[tab,learnSection,studio]),["aprender","curriculum",null]);
       assert(await opposition.isVisible());
-      assert.equal(await lucena.locator("h2").textContent(),
+      assert.equal(await lucena.locator("h3").textContent(),
         language==="en"?"Lucena and the rook bridge":"Lucena y el puente de torre");
       await lucena.locator("[data-lesson-stage=example]").click();
       assert.equal(await page.locator("#msg span[lang]").getAttribute("lang"),language);
       await page.locator("#reviewFocusBack").click();
       assert.deepEqual(await page.evaluate(()=>[tab,learnSection,studio]),["aprender","curriculum",null]);
       assert(await opposition.isVisible());
-      assert.equal(await philidor.locator("h2").textContent(),language==="en"
+      assert.equal(await philidor.locator("h3").textContent(),language==="en"
         ?"Philidor and the third-rank defence":"Philidor y la defensa de la tercera fila");
       await philidor.locator("[data-lesson-stage=example]").click();
       await next();

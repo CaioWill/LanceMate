@@ -1,0 +1,400 @@
++|c1.C1|I'm old, but I'm strong.
++|c1.C1|I am old but strong.
++|c1.D9|We are not doctors.
++|c1.D9|We aren't doctors.
++|c1.C11|They are tall boys.
++|c1.C11|They're tall boys.
++|c1.D2|You are a good friend.
++|c1.D2|You're a good friend.
++|c2.E16|That tall girl is my friend.
++|c2.E16|That tall girl is a friend of mine.
++|c2.E8|The singer is not at home.
++|c2.E8|The singer isn't home.
++|c2.B17|Is the window new?
++|c2.B17|Is the window a new one?
++|c2.C9|Where is the bathroom?
++|c2.C9|Where's the toilet?
++|c3.C19|Good evening! Are you the doctor?
++|c3.C19|Good evening! You're the doctor?
++|c3.D20|Are you home on Monday morning?
++|c3.D20|Are you at home on Monday morning?
++|c3.D1|The bus driver is old.
++|c3.D1|The driver of the bus is old.
++|c3.B9|The movie is not at night.
++|c3.B9|The film isn't at night.
++|c4.E14|His car is dirty.
++|c4.E14|His car's dirty.
++|c4.A12|My grandmother has short hair.
++|c4.A12|My grandma's hair is short.
++|c4.E12|I have a small bag.
++|c4.E12|I've got a small handbag.
++|c4.A5|We have a dog.
++|c4.A5|We've got a dog.
++|c5.C14|My aunt drives to work.
++|c5.C14|My auntie drives to work.
++|c5.C9|We finished dinner at nine.
++|c5.C9|We finished eating dinner at nine o'clock.
++|c5.B16|This water is not dirty.
++|c5.B16|This water isn't dirty.
++|c5.D19|Where is my water?
++|c5.D19|Where's my water?
++|c6.C14|They don't help us.
++|c6.C14|They do not help us.
++|c6.C4|Who calls me at night?
++|c6.C4|Who phones me at night?
++|c6.C8|She always pays for lunch.
++|c6.C8|She always buys lunch.
++|c6.B19|What does she need?
++|c6.B19|What is it that she needs?
++|c7.D13|She doesn't live near the school.
++|c7.D13|She doesn't live close to the school.
++|c7.C9|Does she work at a hotel?
++|c7.C9|Does she work in a hotel?
++|c7.A20|There are people on the street.
++|c7.A20|There are people in the street.
++|c7.D9|How many days are there in a month?
++|c7.D9|How many days does a month have?
++|c8.B14|I can't run. My leg is bad.
++|c8.B14|I can't run. I have a bad leg.
++|c8.D15|There are two balls under the bed.
++|c8.D15|There are two balls underneath the bed.
++|c8.C15|The book is in my hand.
++|c8.C15|The book's in my hand.
++|c8.C10|I can't find my guitar.
++|c8.C10|I'm not able to find my guitar.
++|c9.D9|These shoes are very big.
++|c9.D9|These shoes are really large.
++|c9.D19|Is the driver sleeping on the bus?
++|c9.D19|Is the driver asleep on the bus?
++|c9.A13|She is sitting on the bed.
++|c9.A13|She's sitting on the bed.
++|c9.A19|The children are laughing.
++|c9.A19|The kids are laughing.
++|c10.D13|This story is very long.
++|c10.D13|This is a very long story.
++|c10.B17|Did you finish your homework?
++|c10.B17|Have you finished your homework?
++|c10.A2|The test was easy.
++|c10.A2|The exam was easy.
++|c10.A16|She thanked me.
++|c10.A16|She said thank you to me.
++|c11.E9|The morning train is fast.
++|c11.E9|The morning train is quick.
++|c11.C4|We took the train to the city.
++|c11.C4|We caught the train into town.
++|c11.A15|We met his wife yesterday.
++|c11.A15|Yesterday we met his wife.
++|c11.C16|Did you go to the park together?
++|c11.C16|Did you guys go to the park together?
++|c12.D1|I need to buy a coat.
++|c12.D1|I have to buy a coat.
++|c12.C2|Maybe I need to change gyms.
++|c12.C2|I might need to switch gyms.
++|c12.C10|Maybe later.
++|c12.C10|Perhaps later.
++|c12.B7|Who is going to send the email?
++|c12.B7|Who's going to email it?
++|1.B5|If the pipe breaks, we'll call a plumber.
++|1.B5|We're going to call a plumber if the pipe bursts.
++|1.B10|We need a truck that is big enough.
++|1.B10|We need a lorry that's large enough.
++|1.C14|I have never borrowed my dad's car.
++|1.C14|I've never borrowed my father's car.
++|1.C15|The building where she works belongs to a big company.
++|1.C15|The building she works in is owned by a large company.
++|2.B2|We're going to miss the plane if we don't leave now.
++|2.B2|If we don't leave now, we'll miss our flight.
++|2.C6|Suddenly, all the lights went out.
++|2.C6|All of a sudden, all the lights went off.
++|2.C20|I always check the tires before a long trip.
++|2.C20|I always check the tyres before a long journey.
++|2.D8|Can you lend me your map?
++|2.D8|Could you lend me your map?
++|3.E5|She raised two children while she was studying at night.
++|3.E5|She brought up two kids while studying at night.
++|3.C10|My brother climbed onto the roof to get the kite.
++|3.C10|My brother went up on the roof to get the kite.
++|3.E1|When I was little, we had a red kite.
++|3.E1|We had a red kite when I was a child.
++|3.C4|My grandparents raised five children in this house.
++|3.C4|My grandparents brought up five kids in this house.
++|4.E11|Her cough sounds worse today.
++|4.E11|Her cough is sounding worse today.
++|4.B4|The weight of the backpack is hurting my shoulders.
++|4.B4|The weight of the rucksack is making my shoulders hurt.
++|4.A8|You shouldn't worry so much.
++|4.A8|You ought not to worry so much.
++|4.D9|If you're tired, we can stop.
++|4.D9|We can stop if you're tired.
++|5.E5|How many guests did you invite?
++|5.E5|How many guests have you invited?
++|5.C18|This is the most expensive meal we've ever had.
++|5.C18|This is the most expensive meal that we have ever eaten.
++|5.A8|We have never invited the neighbors to dinner.
++|5.A8|We've never had the neighbours over for dinner.
++|5.A15|We have never ordered such a salty meal.
++|5.A15|We've never ordered a meal this salty.
++|6.C17|My deadline is shorter than yours.
++|6.C17|My deadline is tighter than yours.
++|6.C15|I was busy when you called.
++|6.C15|When you rang, I was busy.
++|6.C14|She knows how to manage a big team.
++|6.C14|She knows how to run a large team.
++|6.E11|I haven't slept well since Saturday.
++|6.E11|I haven't been sleeping well since Saturday.
++|7.E10|Is this book more useful than the other one?
++|7.E10|Is this book more helpful than the other one?
++|7.B1|Where is the fitting room? I want to try this on.
++|7.B1|Where's the changing room? I'd like to try this on.
++|7.D2|I should have kept the receipt.
++|7.D2|I should've saved the receipt.
++|7.C12|The new sink is deeper.
++|7.C12|The new sink's deeper.
++|8.A7|I promise I won't forget.
++|8.A7|I promise not to forget.
++|8.D15|I lost the receipt for the gift.
++|8.D15|I've lost the receipt for the present.
++|8.B3|I'm free this weekend.
++|8.B3|I'm available this weekend.
++|8.A20|Don't worry, I won't tell anyone.
++|8.A20|Don't worry, I won't tell anybody.
++|9.B1|What's the forecast for tomorrow?
++|9.B1|What's the weather forecast for tomorrow?
++|9.D4|This is the coldest winter I've ever seen.
++|9.D4|This is the coldest winter that I have ever seen.
++|9.D3|It hasn't snowed here for ten years.
++|9.D3|It hasn't snowed here in ten years.
++|9.E20|We're going to move when the house is ready.
++|9.E20|We'll move once the house is ready.
++|10.E13|The owner of the restaurant is a millionaire.
++|10.E13|The restaurant owner is a millionaire.
++|10.B16|Her luck changed.
++|10.B16|Her luck has changed.
++|10.C8|My grandmother gave me an old coin.
++|10.C8|My grandma gave me an antique coin.
++|10.E16|Would you lend me your umbrella?
++|10.E16|Would you mind lending me your umbrella?
++|11.B3|The inventor worked alone.
++|11.B3|The inventor used to work on his own.
++|11.C19|The inventor didn't discover the problem.
++|11.C19|The inventor didn't find out what the problem was.
++|11.A20|The wires were cut.
++|11.A20|The wires have been cut.
++|11.A10|Glass is recycled here.
++|11.A10|The glass is recycled here.
++|12.B20|My dog doesn't obey me.
++|12.B20|My dog doesn't listen to me.
++|12.A13|Maybe she knows the secret.
++|12.A13|She might know the secret.
++|12.D13|The new rule is as bad as the old one.
++|12.D13|The new rule is just as bad as the old one.
++|12.C17|The detective followed the footprints.
++|12.C17|The detective followed the tracks.
++|8.C15|Dance with me!
++|8.C15|Come dance with me!
++|8.E16|Are you free to talk?
++|8.E16|Are you free for a chat?
++|8.B13|The tent is too small for four people.
++|8.B13|The tent's too small for four people.
++|8.E20|I'll show you the room. Come with me.
++|8.E20|I'll show you the bedroom. Come with me.
+-|c1.E13|We is at work today.
+-|c1.E13|We are in the work today.
+-|c1.B15|The teacher is marry?
+-|c1.B15|Does the teacher is married?
+-|c1.E14|Are you happy there?
+-|c1.E14|Do you are happy here?
+-|c1.A6|You sad.
+-|c1.A6|You are tired.
+-|c1.B13|The driver he is sick?
+-|c1.B13|Are the driver sick?
+-|c2.D10|The nurse is in bedroom.
+-|c2.D10|The nurse is in the fourth.
+-|c2.D8|The books not are in the bag.
+-|c2.D8|The book are not in the bag.
+-|c2.C11|The cup and the bottle is here.
+-|c2.C11|The cup and the bottle are there.
+-|c2.C3|The apple is on the bag.
+-|c2.C3|The apple it is in the bag.
+-|c2.A8|That is a orange small.
+-|c2.A8|This is a small orange.
+-|c3.A3|Today is second.
+-|c3.A3|Today are Monday.
+-|c3.E12|The boy has twelve years.
+-|c3.E12|The boy is twelve year old.
+-|c3.E16|The bus is in a hour.
+-|c3.E16|The bus is at one hour.
+-|c3.D4|The students is at school.
+-|c3.D4|The students are on school.
+-|c3.D5|Today is Monday or Saturday?
+-|c3.D5|Is today the Monday or the Sunday?
+-|c4.D15|The phone of the my mother is new.
+-|c4.D15|My mother phone is new.
+-|c4.B13|Her eyes is not blue.
+-|c4.B13|His eyes are not blue.
+-|c4.C19|Is they dog big?
+-|c4.C19|Their dog are big?
+-|c4.C20|She have three cats and a dog.
+-|c4.C20|She has three cat and a dog.
+-|c4.A11|The cat is a black.
+-|c4.A11|The cat black.
+-|c5.B10|The milk no is here.
+-|c5.B10|The milk are not here.
+-|c5.A14|The boy study music.
+-|c5.A14|The boy studies the music.
+-|c5.D18|My father reads all night.
+-|c5.D18|My father read every nights.
+-|c5.A13|I study in afternoon.
+-|c5.A13|I am study in the afternoon.
+-|c5.D14|The milk does not for the cat.
+-|c5.D14|The milk is not from the cat.
+-|c6.A4|She love soccer.
+-|c6.A4|She loves the soccer.
+-|c6.B11|Are you always play soccer?
+-|c6.B11|Do you play always soccer?
+-|c6.A19|This game is well.
+-|c6.A19|These game is good.
+-|c6.C15|Do you need of a new computer?
+-|c6.C15|Do you need a computer new?
+-|c6.D1|My dog don't eat fruit.
+-|c6.D1|My dog doesn't eat vegetables.
+-|c7.C10|Have three cats under the car.
+-|c7.C10|There is three cats under the car.
+-|c7.C18|Where your hotel is?
+-|c7.C18|Where is you hotel?
+-|c7.E1|It has a cat under the window.
+-|c7.E1|There is a cat on the window.
+-|c7.A8|The hospital is on the right.
+-|c7.A8|The hospital is in the left.
+-|c7.A7|The supermarket is near of here.
+-|c7.A7|Supermarket is near here.
+-|c8.C5|My daughter draw horses.
+-|c8.C5|My daughter draws horse.
+-|c8.B2|Does your brother can play the guitar?
+-|c8.B2|Can your brother to play the guitar?
+-|c8.C13|I remember of your mother well.
+-|c8.C13|I remember your mother good.
+-|c8.C20|His legs are longs.
+-|c8.C20|Your legs are long.
+-|c8.E12|Can you to close your eyes?
+-|c8.E12|Can you close the your eyes?
+-|c9.C13|She is using a brown shirt.
+-|c9.C13|She wearing a brown shirt.
+-|c9.A3|The baby is cry.
+-|c9.A3|The baby are crying.
+-|c9.B4|Is raining outside?
+-|c9.B4|Does it raining outside?
+-|c9.C5|The woman are laughing and talking.
+-|c9.C5|The women are laughing and talk.
+-|c9.E1|I am cleaning the shoe.
+-|c9.E1|I am clean the shoes.
+-|c10.C7|We thank to the doctor.
+-|c10.C7|We thanks the doctor.
+-|c10.A13|My brother were alone.
+-|c10.A13|My brother was only.
+-|c10.C9|The vacation was shorts.
+-|c10.C9|The vacation were short.
+-|c10.B14|We wasn't together.
+-|c10.B14|We didn't together.
+-|c10.A1|I am at home yesterday.
+-|c10.A1|I was in the home yesterday.
+-|c11.D8|My sister is doing a cake.
+-|c11.D8|My sister is make a cake.
+-|c11.B16|Do you wants something?
+-|c11.B16|Are you want something?
+-|c11.C12|Where did I put my hair?
+-|c11.C12|Where I put my hat?
+-|c11.E1|I didn't took your coat.
+-|c11.E1|I don't took your coat.
+-|c11.D19|The driver told to us a story.
+-|c11.D19|The driver told we a story.
+-|c12.A3|We need pay the bill.
+-|c12.A3|We need to pay the account.
+-|c12.E9|They speaks my language.
+-|c12.E9|They speak the my language.
+-|c12.C17|I take a shower in morning.
+-|c12.C17|I take a shower at the morning.
+-|c12.E1|I want see your country.
+-|c12.E1|I want to see your parents.
+-|c12.E4|We going to learn this song.
+-|c12.E4|We are going to learn this music.
+-|1.E9|My shoes are wet because the roof have a leak.
+-|1.E9|My shoes are wet why the roof has a leak.
+-|1.A4|Do you know someone who fix roofs?
+-|1.A4|Do you know someone which fixes roofs?
+-|1.B3|Have you ever meet the owner of this building?
+-|1.B3|Have you ever met the owner of this build?
+-|1.E16|We would move if the rent was more cheap.
+-|1.E16|We would moved if the rent were cheaper.
+-|1.D8|She is the kindest person that I never met.
+-|1.D8|She is the kindest person what I have ever met.
+-|2.A18|Suddenly, the engine stopped to work.
+-|2.A18|Suddenly, the engine stop working.
+-|2.A10|It was raining when we stop at the gas station.
+-|2.A10|Was raining when we stopped at the gas station.
+-|2.B17|This map doesn't shows the gas stations.
+-|2.B17|This map doesn't show the gas posts.
+-|2.C14|What time it was when you took the train?
+-|2.C14|What hours were when you took the train?
+-|2.C16|Nobody was using the map, so we turned in the wrong street.
+-|2.C16|Nobody wasn't using the map, so we took a wrong turn.
+-|3.E20|My neighborhood has change a lot since my childhood.
+-|3.E20|My neighbor has changed a lot since my childhood.
+-|3.C13|The kitchen radio doesn't work more.
+-|3.C13|The chicken radio doesn't work anymore.
+-|3.E17|I showed he the photographs from my childhood.
+-|3.E17|I showed to him the photographs from my childhood.
+-|3.B4|Who did raised you?
+-|3.B4|Who created you?
+-|3.C15|This photograph remembers me of my childhood.
+-|3.C15|This photograph reminds me my childhood.
+-|4.D12|Is there a pharmacy in the other side of the bridge?
+-|4.D12|Exists a pharmacy on the other side of the bridge?
+-|4.B12|The nurse changed the curative of the patient.
+-|4.B12|The nurse changed the patient bandage.
+-|4.B2|My grandmother forgot to take the her pill.
+-|4.B2|My grandmother forgot of taking her pill.
+-|4.B9|Don't worry, the pain has already went away.
+-|4.B9|Don't worry you, the pain has gone away.
+-|4.A12|They should to avoid the traffic.
+-|4.A12|They should avoid the transit.
+-|5.A2|I have never ate such spicy food.
+-|5.A2|I have never eaten a so spicy food.
+-|5.A14|The guests have never saw such an empty fridge.
+-|5.A14|The guests have never seen a fridge so full.
+-|5.E10|This dish is good, but my mother's is more good.
+-|5.E10|This dish is good, but the of my mother is better.
+-|5.A18|I have never boil milk.
+-|5.A18|I have never boiled a milk.
+-|5.C17|The cake burned because I fell sleep.
+-|5.C17|The cake burned because I was fall asleep.
+-|6.E16|She left ago five minutes.
+-|6.E16|She has left five minutes ago.
+-|6.A2|She is my boss since March.
+-|6.A2|She has been my boss for March.
+-|6.B8|They didn't hire nobody else for the team.
+-|6.B8|They didn't hired anyone else for the team.
+-|6.D2|I should have send my resume before the deadline.
+-|6.D2|I should had sent my resume before the deadline.
+-|6.C6|They promoted me, but the salary is same.
+-|6.C6|They promoted I, but the salary is the same.
+-|7.D9|The receipt what you lost was in the drawer.
+-|7.D9|The recipe that you lost was in the drawer.
+-|7.C18|How much costs the heaviest blanket?
+-|7.C18|How much does the most heavy blanket costs?
+-|7.A7|Which is the more heavy box?
+-|7.A7|Which is the box heaviest?
+-|7.A17|This is the most useful thing I have ever buy.
+-|7.A17|This is the thing more useful that I have ever bought.
+-|7.D17|The heaviest suitcase belongs the late passenger.
+-|7.D17|The heaviest suitcase belong to the late passenger.
+-|8.E18|My English will to improve.
+-|8.E18|Mine English will improve.
+-|3.A1|I used to lived on a farm when I was a child.
+-|3.A1|I lived in a firm when I was a child.
+-|2.B12|The storm wasn't so strong in this morning.
+-|2.B12|The storm didn't was so strong in the morning.
+-|c3.B4|I don't have twelve years.
+-|c3.B4|I not am twelve years old.
+-|6.D3|We were in a meeting when the lights go out.
+-|6.D3|We was in a meeting when the lights went out.

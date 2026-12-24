@@ -1,16 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-/* Configurable notices, kept on this device. The app raises them while it is open;
- * Android can also schedule the study reminder. There is no push service. */
+/* Configurable notices, kept on this device. The app raises them while it is open; with it closed,
+ * Android follows the plan sent here (reminders and quiet hours) and, with proposal 031 on the server, asks from
+ * time to time how many invitations wait. There is no push service. */
 const notifications=(()=>{
-  const PREFS_KEY="lcNotify",LIST_KEY="lcNotices",LIMIT=50,SOCIAL_EVERY=180000,REMINDER_WINDOW=2*3600000;
+  const PREFS_KEY="lcNotify",LIST_KEY="lcNotices",LIMIT=50,SOCIAL_EVERY=180000,REMINDER_WINDOW=2*3600000,REVIEW_TIME="18:00",PLAN_EVERY=600000;
   const CATEGORIES={
     invite:["Convites","Convites de partida e de contato"],
     match:["Partidas","Sua vez e adversário encontrado"],
     tournament:["Torneios","Rodadas encerradas na arena"],
     study:["Estudos","Lembrete no horário que você escolher"],
-    review:["Revisões","Revisões pedagógicas disponíveis"],
+    review:["Revisões","Quando há algo para rever"],
     update:["Atualizações","Nova versão do aplicativo"]
   };
+  // Notices that belong to the chess course; the settings of the English course do not show them.
+  const CHESS=new Set(["invite","match","tournament"]);
   const TYPES={
     invite:{category:"invite",title:"Convite de partida",body:"Há um convite esperando sua resposta.",detail:"{name} convidou você para uma partida.",open:"social",account:true},
     contact:{category:"invite",title:"Solicitação de contato",body:"Há uma solicitação esperando sua resposta.",detail:"{name} quer adicionar você aos contatos.",open:"social",account:true},
@@ -18,16 +21,18 @@ const notifications=(()=>{
     matched:{category:"match",title:"Partida encontrada",body:"Um adversário entrou na sala.",open:"online",account:true},
     round:{category:"tournament",title:"Rodada encerrada",body:"A próxima rodada do torneio está pronta.",open:"arena"},
     champion:{category:"tournament",title:"Torneio concluído",body:"O torneio da arena terminou.",open:"arena"},
-    study:{category:"study",title:"Horário de estudo",body:"Chegou o horário que você escolheu. Estude quando puder.",open:"training"},
-    review:{category:"review",title:"Revisões disponíveis",body:"Há revisões prontas para quando você quiser.",detail:"Revisões prontas: {count}.",open:"training"},
+    study:{category:"study",title:"Horário de estudo",body:"Chegou o horário que você escolheu. Estude quando puder.",open:"study"},
+    review:{category:"review",title:"Revisões disponíveis",body:"Há revisões prontas para quando você quiser.",detail:"Revisões prontas: {count}.",open:"review"},
     update:{category:"update",title:"Atualização disponível",body:"Uma nova versão pode ser instalada em Configurações.",open:"config"},
+    test:{category:"study",title:"Aviso de teste",body:"Os avisos do LanceMate estão chegando neste aparelho.",open:"config"},
+    damaged:{category:"update",title:"Uma parte do que estava salvo não abriu",body:"Ela ficou guardada à parte e o app começou outra no lugar. Se você tem uma cópia de segurança, restaure em Configurações.",open:"config"},
     refreshed:{category:"update",title:"Nova versão carregada",body:"Reabra o aplicativo para usar a versão nova.",open:"config"}
   };
   const STUDY_TIMES=["","07:00","08:00","12:00","18:00","19:00","20:00","21:00"];
   const DEFAULTS=Object.freeze({system:false,studyAt:"",quiet:true,quietFrom:"22:00",quietTo:"08:00",details:false,
     categories:Object.freeze(Object.fromEntries(Object.keys(CATEGORIES).map(id=>[id,true])))});
   const clock=/^([01]\d|2[0-3]):[0-5]\d$/;
-  let lastSocial=0,socialBusy=false,banner=null,bannerTimer=0,started=false;
+  let lastSocial=0,socialBusy=false,banner=null,shownId="",bannerTimer=0,bannerWatch=0,started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
 
   function settings() {
     const saved=readSaved(PREFS_KEY,{}),value=record(saved)?saved:{};
@@ -40,7 +45,7 @@ const notifications=(()=>{
   function configure(patch) {
     const next={...settings(),...patch};
     try {writeSaved(PREFS_KEY,next);} catch (_) {return false;}
-    scheduleReminder();
+    schedule();void watchAccount();
     return true;
   }
   function store() {
@@ -66,23 +71,45 @@ const notifications=(()=>{
     const detailed=value.details&&type.detail&&item.params&&Object.keys(item.params).length;
     return {title:uiText(type.title),body:detailed?uiText(type.detail,item.params):uiText(type.body),open:type.open};
   }
-  // Never cover a game in progress or a graded exercise.
-  const busy=()=>Boolean(exam)||playerIdentity.describe().competitive;
+  // A game, a board, a book, an exercise of either course or an open window: the notice waits for the end of it.
+  const busy=()=>Boolean(exam)||playerIdentity.describe().competitive||Boolean(document.body.dataset.focusView||document.body.dataset.entry)||
+    appShell.full()||appShell.busy()||Boolean(document.querySelector("dialog[open]"));
 
-  function notify(type,{key,params,hiddenOnly=false}={}) {
+  // Android tells about this category by itself, on its own bar.
+  const androidShows=(category,value)=>Boolean(window.LanceNotify)&&value.system&&permission()==="granted"&&
+    !androidState().blocked?.includes(category);
+  // recordOnly: the system already told the player, so it only enters the list.
+  function notify(type,{key,params,hiddenOnly=false,recordOnly=false}={}) {
     const definition=TYPES[type],value=settings();
     if(!definition||!value.categories[definition.category])return false;
     if(hiddenOnly&&!document.hidden)return false;
     const data=store(),id=key||type+":"+Date.now();
     if(data.keys.includes(id))return false;
     const item={id,type,at:Date.now(),read:false,params:params||{}};
+    const quiet=!recordOnly&&quietAt(new Date(),value),waitsOnAndroid=quiet&&androidShows(definition.category,value);
+    // Nothing is lost inside the quiet hours: it waits for the end, here or on Android.
+    const waits=!recordOnly&&!quiet&&!document.hidden&&busy();
+    if(quiet&&!waitsOnAndroid||waits)item.held=true;
     data.keys.push(id);data.items.unshift(item);save(data);
-    if(quietAt(new Date(),value))return true;
+    if(recordOnly)return true;
+    if(quiet){if(waitsOnAndroid)void deliver(item,value);return true;}
     if(document.hidden){if(value.system)void deliver(item,value);}
-    else if(!busy())showBanner(item,value);
+    else if(!waits)showBanner(item,value);
     return true;
   }
 
+  function releaseHeld() {
+    const data=store(),value=settings(),waiting=data.items.filter(item=>item.held&&!item.read);
+    if(!waiting.length||quietAt(new Date(),value)||!document.hidden&&busy())return;
+    for(const item of data.items)delete item.held;
+    save(data);
+    if(document.hidden){if(value.system)for(const item of waiting)void deliver(item,value);}
+    else showBanner(waiting[0],value);
+  }
+
+  function androidState() {
+    try {return JSON.parse(window.LanceNotify?.state?.()||"{}");} catch (_) {return {};}
+  }
   function permission() {
     if(window.LanceNotify)return window.LanceNotify.permission();
     if(window.LanceFiles||!("Notification" in window))return "unsupported";
@@ -99,11 +126,7 @@ const notifications=(()=>{
   async function deliver(item,value) {
     if(permission()!=="granted")return;
     const {title,body,open}=describe(item,value);
-    if(window.LanceNotify){
-      // Android already posts the study reminder from its own alarm; posting it here would repeat it.
-      if(item.type!=="study")window.LanceNotify.post(item.type,TYPES[item.type].category,title,body);
-      return;
-    }
+    if(window.LanceNotify){window.LanceNotify.post(item.type,TYPES[item.type].category,title,body);return;}
     const options={body,tag:item.type,icon:"./raw/lancemate-monogram.svg",data:{open}};
     try {
       const worker=await navigator.serviceWorker?.getRegistration();
@@ -119,33 +142,51 @@ const notifications=(()=>{
       if(open==="social"){
         selectTab("online",{account:true});
         if(onlineRoom.session&&!onlineRoom.lan)void openSocial();
+      } else if(open==="study"||open==="review"){
+        // The app has one reminder for both courses: it opens the course in use, or the one that has the reviews.
+        let english=appShell.course()==="english";
+        if(open==="review")try {
+          const now=Date.now(),waits=[chessDueTimes(),englishDueTimes()].map(list=>list.some(due=>due<=now));
+          if(waits[0]!==waits[1])english=waits[1];
+        } catch (_) {}
+        if(english)openShellDestination("english",open==="review"?"tutor":"aprender");else openDestination("training");
       } else if(open==="training"){selectTab("aprender");openLearn("training");}
       else selectTab(open);
     });
   }
   function closeBanner() {
-    clearTimeout(bannerTimer);
+    clearTimeout(bannerTimer);clearInterval(bannerWatch);
     banner?.remove();banner=null;
   }
   function showBanner(item,value) {
     closeBanner();
     const {title,body,open}=describe(item,value);
     banner=document.createElement("section");
-    banner.id="noticeBanner";banner.setAttribute("role","status");
-    const heading=document.createElement("strong"),text=document.createElement("p"),actions=document.createElement("div");
-    heading.textContent=title;text.textContent=body;actions.className="notice-actions";
+    banner.id="noticeBanner";bindTouchPress(banner);banner.setAttribute("role","status");
+    const words=document.createElement("div"),heading=document.createElement("strong"),text=document.createElement("p"),actions=document.createElement("div");
+    heading.textContent=title;text.textContent=body;actions.className="notice-actions";words.className="notice-text";words.append(heading,text);
     const view=document.createElement("button"),dismiss=document.createElement("button");
     view.type=dismiss.type="button";view.textContent=uiText("Abrir");dismiss.textContent=uiText("Fechar");
     view.onclick=()=>{read(item.id);openDestination(open);};
     dismiss.onclick=closeBanner;
-    actions.append(view,dismiss);banner.append(heading,text,actions);
-    document.body.append(banner);
+    actions.append(view,dismiss);banner.append(words,actions);
+    document.getElementById("appHeader").after(banner);
+    // Something started with the notice still there: it leaves, and comes back afterwards.
+    shownId=item.id;bannerWatch=setInterval(giveWay,300);
     bannerTimer=setTimeout(()=>{if(!banner?.contains(document.activeElement))closeBanner();},12000);
+  }
+
+  // The course calls this as an exercise opens, so the screen never jumps when the strip leaves.
+  function giveWay() {
+    if(!banner||!busy())return;
+    const data=store(),shown=data.items.find(other=>other.id===shownId);
+    if(shown&&!shown.read){shown.held=true;save(data);}
+    closeBanner();
   }
 
   function read(id) {
     const data=store();
-    for(const item of data.items)if(!id||item.id===id)item.read=true;
+    for(const item of data.items)if((!id||item.id===id)&&!item.read){item.read=true;window.LanceNotify?.dismiss?.(item.type);}
     save(data);
   }
   function clear() {const data=store();data.items=[];save(data);}
@@ -155,6 +196,26 @@ const notifications=(()=>{
     if(kept.length!==data.items.length){data.items=kept;save(data);}
     if(banner)closeBanner();
     void dismissAccountNotices();
+    forgetCode(window.LanceNotify?.accountForget?.());
+  }
+  // The phone already forgot it; without a network the server drops it later by itself.
+  function forgetCode(code) {
+    if(code)void roomFetch("/rest/v1/rpc/lance_notice_forget",{code},AbortSignal.timeout(8000)).catch(()=>{});
+  }
+  /* Invitations with the app closed. The phone gets a code that only reads quantities, because renewing the
+     account's own access in the background could sign the player out. A server without it answers 404. */
+  async function watchAccount() {
+    const bridge=window.LanceNotify,session=onlineRoom.session,value=settings();
+    if(!bridge?.accountNotices||onlineRoom.lan)return;
+    if(!session?.userId||noCode||!value.system||!value.categories.invite||permission()!=="granted"){bridge.accountNotices("");return;}
+    const words=type=>{const {title,body}=describe({type},value);return [title,body];};
+    if(bridge.accountNotices(JSON.stringify({user:session.userId,invite:words("invite"),contact:words("contact")}))!=="code"||codeBusy||!navigator.onLine)return;
+    codeBusy=true;
+    try {
+      const code=await roomAuthorized("/rest/v1/rpc/lance_notice_code",{},AbortSignal.timeout(12000),session);
+      if(typeof code==="string"&&/^[a-f0-9]{64}$/.test(code))bridge.accountCode(session.userId,code);
+    } catch (error) {if(error.status===404){noCode=true;bridge.accountNotices("");}}
+    finally {codeBusy=false;}
   }
   async function dismissAccountNotices() {
     const types=Object.keys(TYPES).filter(type=>TYPES[type].account);
@@ -169,7 +230,7 @@ const notifications=(()=>{
     const type=window.LanceNotify?.takeOpen?.();
     if(type&&Object.hasOwn(TYPES,type))openDestination(TYPES[type].open);
   }
-  const DESTINATIONS=["social","online","arena","training","config"];
+  const DESTINATIONS=["social","online","arena","training","config","study","review"];
 
   function badge() {
     const count=unread();
@@ -227,6 +288,7 @@ const notifications=(()=>{
     dialog.showModal();
   }
 
+  const appShellNotice=()=>appShell.course()==="english";
   function settingsMarkup() {
     const value=settings();
     const select=(id,label,options,current)=>'<label><span>'+uiText(label)+'</span><select id="'+id+'">'+
@@ -234,35 +296,62 @@ const notifications=(()=>{
     const onOff=[["off",uiText("Desativado")],["on",uiText("Ativado")]];
     return '<div class="settings-card settings-preferences notify-settings">'+
       select("notifySystem","Avisos fora do aplicativo",onOff,value.system?"on":"off")+
-      '<p id="notifyStatus" role="status"></p>'+
+      '<p id="notifyStatus" role="status"></p><button type="button" class="settings-action" id="notifyFix" hidden></button>'+
       '<fieldset><legend>'+uiText("O que avisar")+'</legend>'+Object.entries(CATEGORIES).map(([id,[name,hint]])=>
-        '<label class="notify-category"><input type="checkbox" data-notify="'+id+'"'+(value.categories[id]?" checked":"")+'>'+
+        '<label class="notify-category"'+(CHESS.has(id)?' data-only="chess"':"")+'><input type="checkbox" data-notify="'+id+'"'+(value.categories[id]?" checked":"")+'>'+
         '<span><strong>'+uiText(name)+'</strong><small>'+uiText(hint)+'</small></span></label>').join("")+'</fieldset>'+
       select("notifyStudyAt","Lembrete de estudo",STUDY_TIMES.map(time=>[time,time||uiText("Desativado")]),value.studyAt)+
       select("notifyQuiet","Horário de silêncio",onOff,value.quiet?"on":"off")+
       '<div class="notify-quiet"'+(value.quiet?"":" hidden")+'><label><span>'+uiText("Início do silêncio")+'</span><input type="time" id="notifyFrom" value="'+value.quietFrom+'"></label>'+
       '<label><span>'+uiText("Fim do silêncio")+'</span><input type="time" id="notifyTo" value="'+value.quietTo+'"></label></div>'+
       select("notifyDetails","Nomes e quantidades nos avisos",onOff,value.details?"on":"off")+
-      '<p>'+uiText("Os avisos ficam neste aparelho. Eles são criados enquanto o aplicativo está aberto, sem serviço de envio remoto.")+'</p>'+
-      '<div class="action-grid"><button type="button" class="settings-action" id="notifyOpen">'+uiText("Ver avisos")+'</button>'+
-      '<button type="button" class="settings-action" id="notifyDefaults">'+uiText("Restaurar padrões de notificações")+'</button></div></div>';
+      '<p>'+uiText(window.LanceNotify?!appShellNotice()&&window.LanceNotify?.accountWatching?.()?"Com o aplicativo fechado chegam o lembrete de estudo, as revisões, o aviso de versão nova, os convites e os pedidos de contato. Convites podem demorar de 15 minutos a mais de uma hora. Sua vez de jogar só avisa com ele aberto.":appShellNotice()?"Com o aplicativo fechado chegam o lembrete de estudo, as revisões e o aviso de versão nova.":"Com o aplicativo fechado chegam o lembrete de estudo, as revisões e o aviso de versão nova. Convites, contatos e partidas online só avisam com ele aberto.":
+        "Os avisos aparecem enquanto o aplicativo está aberto, também em segundo plano.")+'</p>'+
+      '<div class="action-grid"><button type="button" class="settings-action" id="notifyTest">'+uiText("Testar aviso")+'</button>'+
+      '<button type="button" class="settings-action" id="notifyOpen">'+uiText("Ver avisos")+'</button>'+
+      '<button type="button" class="settings-action" id="notifyDefaults">'+uiText("Restaurar padrões de notificações")+'</button></div><p id="notifyTestStatus" role="status"></p></div>';
   }
-  function permissionText() {
-    const state=permission(),value=settings();
-    if(state==="unsupported")return "Este aparelho ou navegador não mostra avisos fora do aplicativo.";
-    if(state==="denied")return "A permissão de notificações está bloqueada nas configurações do aparelho ou navegador.";
-    return value.system&&state==="granted"?"Os avisos também aparecem quando o aplicativo está em segundo plano.":
-      "Somente avisos dentro do aplicativo.";
+  // The first thing that keeps a notice from arriving, in plain words, and the Android screen that solves it.
+  function obstacle() {
+    const state=permission(),value=settings(),android=androidState();
+    if(state==="unsupported")return ["Este aparelho ou navegador não mostra avisos fora do aplicativo."];
+    if(state==="denied")return window.LanceNotify?["O Android está bloqueando os avisos do LanceMate.",{},"app"]:
+      ["O navegador está bloqueando os avisos. Libere nas configurações dele."];
+    if(!value.system)return ["Avisos fora do aplicativo está desativado. Ative acima para receber na barra do aparelho."];
+    if(state!=="granted")return ["Falta permitir os avisos neste aparelho.",{},"request"];
+    const off=Object.keys(CATEGORIES).find(id=>value.categories[id]&&android.blocked?.includes(id));
+    if(off)return ["A categoria {name} está desligada no Android.",{name:uiText(CATEGORIES[off][0])},off];
+    if(android.restricted)return ["O Android está impedindo o LanceMate de funcionar em segundo plano. O lembrete pode não chegar.",{},"restricted"];
+    if(android.dnd)return ["O Não perturbe está ligado. O aviso chega à barra, mas pode ficar sem som e sem aparecer na tela.",{},"dnd"];
+    return [window.LanceNotify?"Tudo certo: os avisos chegam à barra do aparelho.":"Os avisos também aparecem quando o aplicativo está em segundo plano."];
   }
   function bindSettings(panel) {
     const root=panel.querySelector(".notify-settings");
     if(!root)return;
-    const status=root.querySelector("#notifyStatus"),system=root.querySelector("#notifySystem");
+    const status=root.querySelector("#notifyStatus"),system=root.querySelector("#notifySystem"),fix=root.querySelector("#notifyFix"),
+      test=root.querySelector("#notifyTest");
     const refresh=()=>{
-      status.textContent=uiText(permissionText());
-      system.disabled=permission()==="unsupported";
+      const [text,params,action]=obstacle();
+      status.textContent=uiText(text,params);
+      system.disabled=test.disabled=permission()==="unsupported";
+      fix.hidden=!action;
+      fix.textContent=uiText(action==="request"?"Permitir avisos":"Abrir configuração do Android");
+      fix.onclick=async()=>{
+        if(action==="request"){await requestPermission();refresh();}
+        else window.LanceNotify.openSettings(action);
+      };
     };
     refresh();
+    // Back from the Android settings, the answer may be another one.
+    const returned=()=>{if(!root.isConnected)document.removeEventListener("visibilitychange",returned);else if(!document.hidden)refresh();};
+    document.addEventListener("visibilitychange",returned);
+    test.onclick=async()=>{
+      if(await requestPermission()!=="granted"){refresh();return;}
+      const {title,body}=describe({type:"test"});
+      if(window.LanceNotify)window.LanceNotify.test(title,body);
+      else setTimeout(()=>void deliver({type:"test"},settings()),5000);
+      root.querySelector("#notifyTestStatus").textContent=uiText("O aviso chega em 5 segundos. Saia do aplicativo agora para vê-lo na barra.");
+    };
     system.onchange=async()=>{
       let on=system.value==="on";
       if(on)on=await requestPermission()==="granted";
@@ -303,31 +392,63 @@ const notifications=(()=>{
     }
     return next.getTime();
   }
-  // Minutes a late reminder is still worth showing: at most one hour and never into quiet hours.
-  function reminderGrace(at,value=settings()) {
-    if(!value.quiet||value.quietFrom===value.quietTo)return 60;
-    const time=new Date(at);
-    return Math.min(60,(minutes(value.quietFrom)-time.getHours()*60-time.getMinutes()+1440)%1440);
-  }
-
-  function scheduleReminder() {
-    if(!window.LanceNotify)return;
-    const value=settings(),at=value.system?nextReminder():0;
-    if(at)window.LanceNotify.schedule("study",at,reminderGrace(at,value),uiText(TYPES.study.title),uiText(TYPES.study.body));
-    else window.LanceNotify.cancel("study");
-  }
-
   const day=date=>date.getFullYear()+"-"+(date.getMonth()+1)+"-"+date.getDate();
+  const reviewKey=date=>"review:"+day(date);
+  const reviewDueTimes=()=>[...chessDueTimes(),...englishDueTimes()];
+  const chessDueTimes=()=>[...[...puzzleResultList(puzzleProgress())].map(([,result])=>result.due).filter(due=>Number.isSafeInteger(due)&&due>0),
+    ...curriculumReviewDue(Infinity).map(item=>item.due),...guideDueList(Infinity).map(item=>item.due)];
+  // With the app closed, reviews are told at most once a day, at the chosen study time.
+  function nextReview(now=new Date(),value=settings()) {
+    if(!value.categories.review)return null;
+    let due;
+    try {due=reviewDueTimes();} catch (_) {return null;}
+    if(!due.length)return null;
+    const first=due.reduce((a,b)=>Math.min(a,b),Infinity),time=value.studyAt||REVIEW_TIME,at=new Date(Math.max(first,now.getTime()+1));
+    at.setHours(Number(time.slice(0,2)),Number(time.slice(3)),0,0);
+    while(at<=now||at<first||store().keys.includes(reviewKey(at)))at.setDate(at.getDate()+1);
+    return {at:at.getTime(),params:{count:due.filter(time=>time<=at.getTime()).length}};
+  }
+  // What Android shows by itself. Another part of the app can add its own with addReminder().
+  const REMINDERS={
+    study:(now,value)=>{const at=nextReminder(now,value);return at?{at,daily:true}:null;},
+    review:nextReview
+  };
+  /* next(now,settings) answers {at,daily,params} or null. Reminders of the study category that fall at the
+     same time become one notice. */
+  function addReminder(id,{category="study",title,body,detail,open,next}) {
+    TYPES[id]={category,title,body,detail,open};REMINDERS[id]=next;
+    if(!DESTINATIONS.includes(open))DESTINATIONS.push(open);
+    schedule();
+  }
+  function schedule() {
+    if(!window.LanceNotify?.plan)return;
+    const value=settings(),now=new Date(),reminders=[];
+    plannedAt=now.getTime();
+    if(value.system)for(const [id,next] of Object.entries(REMINDERS)){
+      if(!value.categories[TYPES[id].category])continue;
+      const item=next(now,value);
+      if(!item)continue;
+      const {title,body}=describe({type:id,params:item.params},value);
+      reminders.push({id,category:TYPES[id].category,at:item.at,daily:Boolean(item.daily),grace:item.daily?180:720,title,body});
+    }
+    const plan=JSON.stringify({quiet:value.quiet?[minutes(value.quietFrom),minutes(value.quietTo)]:null,
+      update:value.system&&value.categories.update,reminders});
+    if(plan===planned)return;
+    planned=plan;window.LanceNotify.plan(plan);
+  }
+
   function checkStudy(now=new Date()) {
     const value=settings();
     if(!value.studyAt)return;
     const at=new Date(now);at.setHours(Number(value.studyAt.slice(0,2)),Number(value.studyAt.slice(3)),0,0);
-    if(now>=at&&now-at<REMINDER_WINDOW)notify("study",{key:"study:"+day(now)});
+    if(now>=at&&now-at<REMINDER_WINDOW)
+      notify("study",{key:"study:"+day(now),recordOnly:androidShows("study",value)});
   }
   function checkReviews(now=new Date()) {
     let count=0;
-    try {count=duePuzzles(true).length+curriculumReviewDue().length;} catch (_) {return;}
-    if(count)notify("review",{key:"review:"+day(now),params:{count}});
+    try {count=duePuzzles(true).length+curriculumReviewDue().length+guideDueList().length+englishDueTimes().filter(due=>due<=now.getTime()).length;} catch (_) {return;}
+    const told=window.LanceNotify?.shown?.("review");
+    if(count)notify("review",{key:reviewKey(now),params:{count},recordOnly:Boolean(told)&&day(new Date(told))===day(now)});
   }
   async function checkSocial() {
     const session=onlineRoom.session;
@@ -341,19 +462,32 @@ const notifications=(()=>{
         notify("invite",{key:"invite:"+invite.code,params:{name:"@"+invite.username}});
       for(const contact of Array.isArray(data?.contacts)?data.contacts:[])
         if(contact.state==="received")notify("contact",{key:"contact:"+contact.username,params:{name:"@"+contact.username}});
+      window.LanceNotify?.accountKnown?.("invite",data?.invites?.length||0);
+      window.LanceNotify?.accountKnown?.("contact",(data?.contacts||[]).filter(contact=>contact.state==="received").length);
     } catch (_) {
       // The next round tries again; a failed check is not an event.
     } finally {socialBusy=false;}
   }
   function check() {
-    checkStudy();checkReviews();void checkSocial();
+    releaseHeld();checkStudy();checkReviews();void checkSocial();void watchAccount();
+    if(Date.now()-plannedAt>=PLAN_EVERY)schedule();
   }
   function start() {
     if(started)return;
     started=true;
-    badge();check();scheduleReminder();
+    // The account that was here ended while the app was closed.
+    if(!onlineRoom.session)forgetCode(window.LanceNotify?.accountForget?.());
+    badge();check();schedule();
+    if(damagedSaved.length){
+      const data=store(),item={id:"damaged:"+Date.now(),type:"damaged",at:Date.now(),read:false,params:{}};
+      data.items.unshift(item);if(busy())item.held=true;save(data);
+      // It is about the person's own work: it stays until it is answered.
+      if(!item.held){showBanner(item,settings());clearTimeout(bannerTimer);}
+    }
     setInterval(check,60000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
+    // What waited for the end of an activity comes soon after it.
+    setInterval(()=>{if(!document.hidden&&!banner)releaseHeld();},5000);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule();else check();});
     navigator.serviceWorker?.addEventListener("message",event=>{
       if(event.data?.type==="lancemate-open-notice"&&DESTINATIONS.includes(event.data.open))
         openDestination(event.data.open);
@@ -365,6 +499,6 @@ const notifications=(()=>{
   }
 
   window.lanceUpdateAvailable=version=>notify("update",{key:"update:"+version});
-  return Object.freeze({notify,list,unread,read,clear,settings,configure,quietAt,nextReminder,openCenter,
+  return Object.freeze({notify,giveWay,list,unread,read,clear,settings,configure,quietAt,nextReminder,nextReview,addReminder,openCenter,
     settingsMarkup,bindSettings,forgetAccount,badge,start,CATEGORIES});
 })();

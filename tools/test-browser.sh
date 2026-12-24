@@ -4,13 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Explicit inventory: each browser suite must belong to exactly one group.
-jogo=(regression features chess-clock-browser premove-browser quick-play-browser hostile-input-browser board-squares-layout-browser)
-dados=(history-store-browser history-pagination-browser backup-browser restore-recovery-browser session-persistence-browser notifications-browser update-notice-browser)
-aprender=(curriculum-browser calculation-browser notebook-browser tutor-browser diagnostic-browser training-application-browser collections-browser puzzle-alternatives position-studies-browser)
-online=(welcome-browser player-profile-browser achievements-browser rooms-browser rewards-browser google-account-browser password-recovery-browser email-code-browser simultaneous-browser social-browser contributions-browser sync-browser study-browser lan-browser broadcast-catalog-browser broadcast-spectator-browser broadcast-stream-browser)
-admin=(admin-browser mobile-admin-browser)
-visual=(account-return-browser achievement-layout-browser appearance-layout-browser layout-panels-browser arena-layout-browser arena-session-layout-browser arena-setup-layout-browser auth-layout-browser board-accessibility-browser capacity-layout-browser compact-shell-browser curriculum-layout-browser diagnostic-layout-browser endgames-layout-browser fen-editor-layout-browser global-list-geometry-browser global-navigation-browser history-layout-browser journey-browser library-geometry-browser lobby-layout-browser local-game-layout-browser nav-style-browser network-game-layout-browser notebook-layout-browser openings-layout-browser physical-clock-layout-browser play-hub-layout-browser profile-layout-browser puzzle-layout-browser reading-layout-browser settings-layout-browser simul-layout-browser social-layout-browser tournament-layout-browser)
-all=("${jogo[@]}" "${dados[@]}" "${aprender[@]}" "${online[@]}" "${admin[@]}" "${visual[@]}")
+jogo=(regression features match-options-browser title-center-browser chess-clock-browser premove-browser quick-play-browser quick-play-clear-browser screens-browser chess-audit-browser hostile-input-browser hostile-backup-browser board-squares-layout-browser)
+dados=(history-store-browser history-pagination-browser backup-browser restore-recovery-browser session-persistence-browser notifications-browser update-notice-browser share-browser)
+aprender=(curriculum-browser calculation-browser notebook-browser tutor-browser diagnostic-browser training-application-browser collections-browser puzzle-alternatives position-studies-browser guide-browser lessons-browser games-browser books-browser tutor-path-browser tutor-path-complete-browser auto-analysis-browser after-match-browser tutor-student-browser)
+online=(welcome-browser account-study-browser system-font-browser system-font-english-browser player-profile-browser achievements-browser achievements-device-browser achievements-sync-browser achievements-study-browser online-games-browser open-match-browser screen-awake-browser rooms-browser room-return-browser rewards-browser google-account-browser password-recovery-browser email-code-browser simultaneous-browser social-browser contributions-browser sync-browser english-sync-browser study-browser lan-browser broadcast-catalog-browser broadcast-spectator-browser broadcast-stream-browser)
+admin=(admin-browser content-report-browser mobile-admin-browser player-measures-browser device-tests-browser)
+visual=(board-flat-browser account-return-browser achievement-layout-browser appearance-layout-browser layout-panels-browser arena-layout-browser arena-return-browser arena-session-layout-browser arena-setup-layout-browser auth-layout-browser board-accessibility-browser capacity-layout-browser compact-shell-browser curriculum-layout-browser diagnostic-layout-browser endgames-layout-browser fen-editor-layout-browser global-list-geometry-browser touch-press-browser global-navigation-browser history-layout-browser journey-browser library-geometry-browser lobby-layout-browser local-game-layout-browser nav-style-browser own-look-browser network-game-layout-browser notebook-layout-browser openings-layout-browser physical-clock-layout-browser play-hub-layout-browser profile-layout-browser puzzle-layout-browser reading-layout-browser settings-layout-browser simul-layout-browser social-layout-browser tournament-layout-browser help-browser)
+ingles=(courses-browser one-app-browser hostile-english-browser device-voice-browser voices-browser voices-pt-browser packs-browser call-browser english-browser english-coach-browser english-b2-browser english-layout-browser english-symmetry-browser english-report-browser english-report-send-browser english-audit-browser english-touch-browser english-listen-browser english-reading-browser english-book-browser english-series-browser english-speech-browser english-more-browser)
+all=("${jogo[@]}" "${dados[@]}" "${aprender[@]}" "${online[@]}" "${admin[@]}" "${visual[@]}" "${ingles[@]}")
 # Fail on omitted/duplicate/missing browser suite, including future additions.
 inventory=$(printf '%s\n' "${all[@]}" | sort)
 expected=$( { for f in tests/*-browser.cjs; do basename "$f" .cjs; done; printf '%s\n' regression features puzzle-alternatives; } | sort)
@@ -25,8 +26,9 @@ case "${1:-}" in
   online) tests=("${online[@]}");;
   admin) tests=("${admin[@]}");;
   visual) tests=("${visual[@]}");;
+  ingles) tests=("${ingles[@]}");;
   list) printf '%s\n' "${all[@]}"; exit 0;;
-  *) printf 'Uso: bash tools/test-browser.sh {jogo|dados|aprender|online|admin|visual|list}\n' >&2; exit 2;;
+  *) printf 'Uso: bash tools/test-browser.sh {jogo|dados|aprender|online|admin|visual|ingles|list}\n' >&2; exit 2;;
 esac
 
 # Mandatory accessibility dependency, even when a suite has a legacy optional branch.
@@ -74,7 +76,7 @@ for test in "${tests[@]}"; do
   start=$SECONDS
   # Larger complete matrices need a bounded but realistic per-suite ceiling.
   limit=240
-  case "$test" in *layout-browser|account-return-browser|global-list-geometry-browser|library-geometry-browser|journey-browser) limit=480;; esac
+  case "$test" in device-tests-browser|*layout-browser|english-symmetry-browser|account-return-browser|global-list-geometry-browser|library-geometry-browser|journey-browser) limit=480;; esac
   if timeout --kill-after=5s "${limit}s" node "tests/$test.cjs" 2>&1 | tee "$suite_log"; then
     # Every optional axe path must emit its entire expected matrix.
     expected_axe=0
@@ -88,6 +90,7 @@ for test in "${tests[@]}"; do
       achievement-layout-browser|auth-layout-browser) expected_axe=252;;
       capacity-layout-browser) expected_axe=72;;
       social-layout-browser) expected_axe=432;;
+      english-layout-browser) expected_axe=1405;;
     esac
     if grep -q 'LANCE_AXE_SOURCE' "tests/$test.cjs"; then
       actual_axe=$(grep -c '^PASS axe' "$suite_log" || true)

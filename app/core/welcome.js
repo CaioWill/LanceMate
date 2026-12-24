@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const WELCOME_KEY="lcFirstAccess";
-const hadPlayerData=DATA_KEYS.some(key=>readSaved(key,null)!==null);
-let welcomeStage="",welcomeAuth=false,welcomeConfig=null;
+// Who meets the courses on the welcome screen needs no other notice. Who comes from a version without English does, once.
+const ENGLISH_NOTICE="lcEnglishNotice";
+const hadPlayerData=DATA_KEYS.some(key=>!["lcEnglish","lcCourse","lcContentReports"].includes(key)&&readSaved(key,null)!==null);
+let welcomeStage="",welcomeAuth=false,welcomeConfig=null,welcomeCourse="chess";
 
 function setWelcomeStage(stage) {
   welcomeStage=stage==="done"?"":stage;
@@ -12,7 +14,9 @@ function prepareWelcome() {
   const saved=readSaved(WELCOME_KEY,null);
   const firstInstall=!window.LanceFiles||window.LanceFiles.initialInstallation?.()===true;
   if (saved==="done"||!firstInstall&&saved!=="paths"||hadPlayerData||H.length) return;
-  welcomeStage=saved==="paths"?"paths":"access";
+  // Who already opened the English course has passed the first question.
+  welcomeStage=saved==="paths"||LanceCourse.current()==="english"?"paths":"access";
+  hideEnglishNotice();
   if (welcomeStage==="access"&&(!window.LanceFiles||window.LanceOnline)) {
     fetch("./raw/online.json",{signal:AbortSignal.timeout(3000)})
       .then(response=>response.ok?response.json():null)
@@ -21,6 +25,24 @@ function prepareWelcome() {
         if (welcomeStage==="access"&&tab==="aprender"&&learnSection==="home") renderWelcome();
       }).catch(()=>{});
   }
+}
+
+function hideEnglishNotice() {
+  try {writeSaved(ENGLISH_NOTICE,"seen");} catch (_) {}
+}
+function placeEnglishNotice(before) {
+  if (welcomeStage||[ENGLISH_NOTICE,"lcEnglish","lcCourse"].some(key=>readSaved(key,null)!==null)) return;
+  const notice=document.createElement("section");
+  notice.id="englishNotice"; notice.className="tutor-reminder"; notice.setAttribute("aria-label",uiText("Inglês"));
+  notice.innerHTML='<p><strong>'+uiText("Agora o LanceMate também ensina inglês.")+'</strong> '+uiText("Está no botão Xadrez, no alto da tela.")+'</p><div class="row action-grid">'+
+    '<button type="button" data-notice="open">'+uiText("Conhecer o inglês")+'</button><button type="button" class="quiet" data-notice="close">'+uiText("Agora não")+'</button></div>';
+  notice.onclick=event=>{
+    const choice=event.target.closest("[data-notice]")?.dataset.notice;
+    if (!choice) return;
+    hideEnglishNotice(); notice.remove();
+    if (choice==="open") LanceCourse.go("english"); else $("#learnPageTitle")?.focus({preventScroll:true});
+  };
+  before.before(notice);
 }
 
 function dismissWelcome() {
@@ -44,6 +66,7 @@ function returnToWelcome() {
 function finishWelcomeAuth() {
   if (!welcomeAuth||!onlineRoom.session||tab!=="online"||!onlineRoom.accountView) return false;
   setWelcomeStage("paths");
+  if (welcomeCourse==="english") {LanceCourse.go("english");return true;}
   selectTab("aprender");
   $("#welcomeHeading")?.focus();
   return true;
@@ -52,10 +75,10 @@ function finishWelcomeAuth() {
 async function openWelcomePath(path) {
   const token=playerIdentity.capture();
   await playerStudy.chooseInitialPath(path);
-  if(!playerIdentity.reportCurrent(token))return;
+  if(!playerIdentity.deviceCurrent(token))return;
   dismissWelcome();
-  if(path==="basic"&&i03Source?.diagnostic){draw();i03Start("home");return;}
-  if (path==="beginner") openLearn("encyclopedia");
+  // The first book starts with the names of the squares and how each piece moves.
+  if (path==="beginner") openBook(BOOKS[0].id);
   else if (path==="basic") {
     openLearn("training");
     const next=diagnosticAnswers().length;
@@ -80,22 +103,22 @@ function renderWelcome() {
     '<img src="./raw/lancemate-monogram.svg" width="38" height="38" alt="">'+
     '<span><strong>LanceMate</strong><small>'+uiText("Evolua a cada lance.")+'</small></span></div>'+
     '<h1 id="welcomeHeading" tabindex="-1">'+uiText(paths?"Como você quer começar?":"Boas-vindas ao LanceMate")+'</h1>'+
-    '<p>'+uiText(paths?"Escolha onde começar. Você pode explorar outras atividades quando quiser.":"Aprenda, pratique e jogue xadrez no seu ritmo. Você pode começar sem conta.")+'</p>'+'</header>'+
+    '<p>'+uiText(paths?"Escolha onde começar. Você pode explorar outras atividades quando quiser.":welcomeCourse==="english"?"Aprenda inglês com frases, cartões e um tutor que lembra dos seus erros. Você pode começar sem conta.":"Aprenda, pratique e jogue xadrez no seu ritmo. Você pode começar sem conta.")+'</p>'+'</header>'+
     (paths?'<div class="shell-tasks welcome-paths">'+[
-      ["beginner","learn","Sou iniciante","Comece por regras e conceitos em posições interativas."],
+      ["beginner","learn","Sou iniciante","Veja como cada peça anda e chegue à sua primeira partida."],
       ["basic","target","Sei o básico","Experimente o diagnóstico de regras, tática e finais."],
-      ["game","board","Quero descobrir meu nível jogando","Jogue uma partida diagnóstica contra o Maia. Ela não altera seu rating."],
+      ["game","board","Quero descobrir meu nível jogando","Jogue uma partida contra o Maia, o adversário do app. Ela não altera seu rating."],
     ].map(([id,icon,label,detail])=>'<button type="button" data-welcome-path="'+id+'"><span class="taskicon">'+learnIcon(icon)+'</span><span class="welcome-path-copy"><strong>'+uiText(label)+'</strong><small>'+
-      uiText(detail)+(id==="game"&&!i03Source?.initialAdaptive?" "+uiText("15 minutos para você; Maia sem relógio."):"") +'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>').join("")+
+      uiText(detail)+(id==="game"?" "+uiText("15 minutos para você; Maia sem relógio."):"") +'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>').join("")+
       (onlineRoom.session?'<button type="button" id="welcomeRecover">'+uiText("Recuperar meu progresso")+'</button>':"")+
       '<button type="button" id="welcomeSkip">'+uiText("Escolher depois")+'</button></div>':
+      '<div class="welcome-courses" role="group" aria-labelledby="welcomeCourseTitle"><h2 id="welcomeCourseTitle">'+uiText("O que você quer aprender?")+'</h2>'+
+      LanceCourse.COURSES.map(course=>'<button type="button" id="welcomeCourse-'+course.id+'" data-welcome-course="'+course.id+'" aria-pressed="'+(welcomeCourse===course.id)+'"><span class="course-tile">'+course.tile+'</span><strong>'+uiText(course.name)+'</strong></button>').join("")+'</div>'+
       '<div class="welcome-actions" role="group" aria-label="'+uiText("Opções de acesso")+'">'+
-      '<button type="button" class="auth-alternative auth-google-button" id="welcomeGoogle"'+(google?"":' disabled aria-describedby="welcomeAvailability"')+'>'+
-      googleButtonLabel()+'</button>'+
-      '<button type="button" class="auth-alternative" id="welcomeEmail"'+(config?"":' disabled aria-describedby="welcomeAvailability"')+'>'+
-      uiText(config?.allowSignUp?"Entrar ou criar conta com e-mail":"Entrar com e-mail")+'</button>'+
-      '<button type="button" class="auth-primary" id="welcomeOffline">'+uiText("Continuar offline sem conta")+'</button>'+
-      (!config||!google?'<p id="welcomeAvailability" role="status">'+uiText(!config?"O acesso à conta está indisponível neste ambiente. Você pode continuar offline.":"O acesso com Google está indisponível neste ambiente.")+'</p>':"")+'</div>');
+      // Without an account service there is nothing to offer: the only door is the open one.
+      (google?'<button type="button" class="auth-alternative auth-google-button" id="welcomeGoogle">'+googleButtonLabel()+'</button>':"")+
+      (config?'<button type="button" class="auth-alternative" id="welcomeEmail">'+uiText(config.allowSignUp?"Entrar ou criar conta com e-mail":"Entrar com e-mail")+'</button>':"")+
+      '<button type="button" class="auth-primary" id="welcomeOffline">'+uiText(config?"Continuar offline sem conta":"Começar")+'</button>'+'</div>');
   // The focused welcome screen hides appMain; mirror only the real history
   // warning here, not the retry control for queued writes.
   const historyNotice=document.createElement("div");
@@ -108,17 +131,21 @@ function renderWelcome() {
   for (const button of panel.querySelectorAll("[data-welcome-path]")) {
     button.onclick=()=>openWelcomePath(button.dataset.welcomePath);
   }
+  for (const button of panel.querySelectorAll("[data-welcome-course]")) {
+    button.onclick=()=>{welcomeCourse=button.dataset.welcomeCourse;renderWelcome();};
+  }
   if ($("#welcomeGoogle")) $("#welcomeGoogle").onclick=()=>openWelcomeAccount(true);
   if ($("#welcomeEmail")) $("#welcomeEmail").onclick=()=>openWelcomeAccount(false);
   if ($("#welcomeOffline")) $("#welcomeOffline").onclick=()=>{
     setWelcomeStage("paths");
+    if (welcomeCourse==="english") {LanceCourse.go("english");return;}
     renderWelcome();
     $("#welcomeHeading").focus();
   };
   if ($("#welcomeSkip")) $("#welcomeSkip").onclick=async()=>{
     const token=playerIdentity.capture();
     await playerStudy.chooseInitialPath("later");
-    if(!playerIdentity.reportCurrent(token))return;
+    if(!playerIdentity.deviceCurrent(token))return;
     dismissWelcome();
     draw();
     shellPageHeading().focus({preventScroll:true});

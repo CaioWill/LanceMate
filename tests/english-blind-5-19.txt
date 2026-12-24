@@ -1,0 +1,420 @@
++|19.A1|Do you know where the subway is?
++|19.A1|Do you know where the underground station is?
++|19.A2|Could you tell me how much it costs?
++|19.A2|Could you tell me how much it is?
++|19.A3|I don't know where the exit is.
++|19.A3|I don't know where the way out is.
++|19.A4|I wonder if she's coming.
++|19.A4|I wonder whether she'll come.
++|19.A5|Could you repeat the address?
++|19.A5|Could you say the address again?
++|19.A6|Do you know what time it is?
++|19.A6|Do you know the time?
++|19.A7|Excuse me, could you give me directions?
++|19.A7|Excuse me, could you tell me the way?
++|19.A8|Do you know if there's an exit nearby?
++|19.A8|Do you know whether there is a way out near here?
++|19.A9|Could you tell me where the restroom is?
++|19.A9|Could you tell me where the toilet is?
++|19.A10|Do you remember what the square is called?
++|19.A10|Do you remember the name of the square?
++|19.A11|We don't know why the elevator stopped.
++|19.A11|We don't know why the lift stopped.
++|19.A12|Would you mind waiting in the lobby?
++|19.A12|Would you mind waiting in the foyer?
++|19.A13|Do you know how much the fare is?
++|19.A13|Do you know how much the ticket costs?
++|19.A14|I wonder who that tourist is.
++|19.A14|I'm wondering who that tourist is.
++|19.A15|Could you tell me how to get downtown?
++|19.A15|Could you tell me how to get to the city centre?
++|19.A16|Tell me if I should turn or go straight.
++|19.A16|Tell me whether I should turn or go straight on.
++|19.A18|She doesn't know if the guide speaks Portuguese.
++|19.A18|She doesn't know whether the guide can speak Portuguese.
++|19.A19|We'd like to make a reservation.
++|19.A19|We would like to make a booking.
++|19.A20|Do you know which platform the train leaves from?
++|19.A20|Do you know what platform the train departs from?
++|19.B1|Go straight.
++|19.B1|Go straight ahead.
++|19.B2|What's your address?
++|19.B2|What is your address?
++|19.B3|The subway fare is cheap.
++|19.B3|The underground fare is cheap.
++|19.B4|Where is the entrance?
++|19.B4|Where's the way in?
++|19.B5|How much is the bus fare?
++|19.B5|How much does the bus ticket cost?
++|19.B6|The hotel is two blocks away.
++|19.B6|The hotel is two blocks from here.
++|19.B7|Don't cross here! Use the crosswalk.
++|19.B7|Do not cross here! Use the zebra crossing.
++|19.B8|The tourists are lost.
++|19.B8|The tourists have lost their way.
++|19.B9|The receptionist was very polite.
++|19.B9|The receptionist was really polite.
++|19.B10|Is there a pharmacy nearby?
++|19.B10|Is there a chemist's near here?
++|19.B11|Do you have the train schedule?
++|19.B11|Have you got the train timetable?
++|19.B12|The children are playing on the sidewalk.
++|19.B12|The kids are playing on the pavement.
++|19.B13|The elevator is broken.
++|19.B13|The lift is out of order.
++|19.B14|I need information.
++|19.B14|I need some information.
++|19.B15|We live downtown.
++|19.B15|We live in the city centre.
++|19.B16|The square is beautiful at night.
++|19.B16|The square is lovely at night.
++|19.B17|This restroom isn't clean.
++|19.B17|This toilet is not clean.
++|19.B18|Can you give me directions?
++|19.B18|Can you tell me the way?
++|19.B19|How much are these gloves?
++|19.B19|How much do these gloves cost?
++|19.B20|Our guide hasn't arrived.
++|19.B20|Our guide didn't arrive.
++|19.C1|Excuse me, do you know where the subway entrance is?
++|19.C1|Excuse me, do you know where the entrance to the underground is?
++|19.C2|The receptionist wants to know if we have a reservation.
++|19.C2|The receptionist wants to know whether we have a booking.
++|19.C3|Could you tell me if there's a restroom on this floor?
++|19.C3|Could you tell me whether there is a toilet on this floor?
++|19.C4|Turn right at the square and walk two blocks.
++|19.C4|Take a right at the square and go two blocks.
++|19.C5|I have no idea where the entrance is.
++|19.C5|I've no idea where the way in is.
++|19.C6|The map shows all the exits.
++|19.C6|The map shows every exit.
++|19.C7|The receptionist is waiting for you in the lobby.
++|19.C7|The receptionist is waiting for you in the foyer.
++|19.C8|Do you know how many blocks we walked?
++|19.C8|Do you know how many blocks we've walked?
++|19.C9|Go straight and cross at the crosswalk.
++|19.C9|Go straight on and cross at the zebra crossing.
++|19.C10|The buses to downtown leave from platform three.
++|19.C10|Buses to the city centre depart from platform three.
++|19.C11|The sidewalk is too narrow for two people.
++|19.C11|The pavement is too narrow for two people.
++|19.C12|The schedule doesn't show the platform.
++|19.C12|The timetable doesn't show the platform.
++|19.C13|The guide gave us information about the city.
++|19.C13|The guide gave us some information on the city.
++|19.C14|She gave me the address, but she didn't give me directions.
++|19.C14|She gave me the address but didn't explain how to get there.
++|19.C15|The elevator is at the end of the lobby.
++|19.C15|The lift is at the far end of the lobby.
++|19.C16|Could you give me more information about the schedule?
++|19.C16|Could you give me some more information about the timetable?
++|19.C17|The reservation is under my sister's name.
++|19.C17|The booking is in my sister's name.
++|19.C18|Is there a crosswalk nearby?
++|19.C18|Is there a pedestrian crossing near here?
++|19.C19|I wonder where all these tourists are going.
++|19.C19|I wonder where all these tourists go.
++|19.C20|Nobody knows why the sidewalk is wet.
++|19.C20|No one knows why the pavement is wet.
++|19.D1|The receptionist asked if I had a reservation.
++|19.D1|The receptionist asked me whether I had a booking.
++|19.D2|When we got to the platform, the train had already left.
++|19.D2|The train had already departed when we arrived at the platform.
++|19.D3|I've been waiting in the lobby for half an hour.
++|19.D3|I have been waiting in the lobby for thirty minutes.
++|19.D4|The tourist whose suitcase disappeared is nervous.
++|19.D4|The tourist whose bag went missing is upset.
++|19.D5|She hates taking the subway in the morning.
++|19.D5|She hates getting the underground in the morning.
++|19.D6|If you go straight, you'll see the square.
++|19.D6|You'll see the square if you go straight ahead.
++|19.D7|The elevator was fixed yesterday.
++|19.D7|The lift was repaired yesterday.
++|19.D8|We took the wrong exit.
++|19.D8|We went out the wrong exit.
++|19.D9|This sidewalk is wider than the street.
++|19.D9|This pavement is wider than the road.
++|19.D10|You should use the crosswalk.
++|19.D10|You ought to use the zebra crossing.
++|19.D11|The fare used to be cheaper.
++|19.D11|The ticket used to be cheaper.
++|19.D12|The guide who helped us was very patient.
++|19.D12|The guide that helped us was really patient.
++|19.D13|If I knew the address, I would tell you.
++|19.D13|I'd tell you if I knew the address.
++|19.D14|We couldn't find the entrance.
++|19.D14|We weren't able to find the entrance.
++|19.D15|Have you ever gotten lost downtown?
++|19.D15|Have you ever got lost in the city centre?
++|19.D16|They live three blocks from the school.
++|19.D16|They live three blocks away from the school.
++|19.D17|How much did your bike cost?
++|19.D17|How much was your bicycle?
++|19.D18|The restroom is between the elevator and the stairs.
++|19.D18|The toilet is between the lift and the stairs.
++|19.D19|The schedule changed, which was a problem.
++|19.D19|The timetable has changed, which was a problem.
++|19.D20|A new restaurant opened nearby.
++|19.D20|A new restaurant has opened near here.
++|19.E1|Could you speak more slowly?
++|19.E1|Could you speak a bit slower?
++|19.E2|I don't remember where I parked.
++|19.E2|I can't remember where I parked the car.
++|19.E3|Do you know who won the game?
++|19.E3|Do you know who won the match?
++|19.E4|I'd like a glass of water, please.
++|19.E4|I would like a glass of water, please.
++|19.E5|Could you take a picture of us?
++|19.E5|Could you take a photo of us?
++|19.E6|I wonder what's in this box.
++|19.E6|I wonder what is inside this box.
++|19.E7|She didn't tell me when she's coming back.
++|19.E7|She didn't tell me when she'll be back.
++|19.E8|Can I ask you a question?
++|19.E8|May I ask you something?
++|19.E9|Would you mind closing the window?
++|19.E9|Would you mind shutting the window?
++|19.E10|Do you know how to say this in English?
++|19.E10|Do you know how you say this in English?
++|19.E11|I forgot what I was going to say.
++|19.E11|I've forgotten what I was about to say.
++|19.E12|Show me how this works.
++|19.E12|Show me how it works.
++|19.E13|Could you bring me the bill, please?
++|19.E13|Could you bring me the check, please?
++|19.E14|Nobody knew what to do.
++|19.E14|No one knew what to do.
++|19.E15|Do you know if there are still tickets?
++|19.E15|Do you know if there are any tickets left?
++|19.E16|I'm not sure if this is right.
++|19.E16|I'm not sure whether this is correct.
++|19.E17|Your directions were perfect.
++|19.E17|The directions you gave were perfect.
++|19.E18|Excuse me, is this seat taken?
++|19.E18|Excuse me, is anyone sitting here?
++|19.E19|I'd love to know how you did this!
++|19.E19|I would love to know how you did that!
++|19.E20|Thank you very much for the information.
++|19.E20|Thanks a lot for the information.
++|r-indirect1|Do you know where she lives?
++|r-indirect1|Do you know where she's living?
++|r-indirect2|I don't know who he is.
++|r-indirect2|I have no idea who he is.
++|r-indirect3|Could you tell me what time it is?
++|r-indirect3|Could you tell me the time?
++|r-indirect4|I wonder why he left.
++|r-indirect4|I'm wondering why he left.
++|r-indif1|Do you know if the bank is open?
++|r-indif1|Do you know whether the bank is open?
++|r-indif2|I wonder if she likes fish.
++|r-indif2|I wonder whether she likes fish.
++|r-indif3|Could you tell me if there's a hotel nearby?
++|r-indif3|Could you tell me whether there is a hotel near here?
++|r-indif4|I don't know if they smoke.
++|r-indif4|I don't know whether they smoke.
++|r-couldyou1|Could you open the door?
++|r-couldyou1|Would you open the door?
++|r-couldyou2|Could you lend me a pen?
++|r-couldyou2|Could I borrow a pen?
++|r-couldyou3|Would you mind speaking more quietly?
++|r-couldyou3|Would you mind keeping your voice down?
++|r-couldyou4|I'd like to speak to the guide.
++|r-couldyou4|I would like to talk to the guide.
+-|19.A1|Do you know where is the subway?
+-|19.A1|Do you know where subway is?
+-|19.A2|Could you tell me how much does it cost?
+-|19.A2|Could you say me how much it costs?
+-|19.A3|I don't know where the exit stay.
+-|19.A3|I no know where the exit is.
+-|19.A4|I wonder if she come.
+-|19.A4|I wonder if he is coming.
+-|19.A5|Could you repeat the direction?
+-|19.A5|Could you to repeat the address?
+-|19.A6|Do you know what time is?
+-|19.A6|Do you know how many hours it is?
+-|19.A7|Excuse me, could you explain me the way?
+-|19.A7|Excuse me, could you give me direction?
+-|19.A8|Do you know if have an exit nearby?
+-|19.A8|Do you know if there is an exit near of here?
+-|19.A9|Could you tell me where the restroom stays?
+-|19.A9|Could you tell for me where the restroom is?
+-|19.A10|Do you remember how the square is called?
+-|19.A10|Do you remember what the place is called?
+-|19.A11|We don't know why the elevator stop.
+-|19.A11|We don't know because the elevator stopped.
+-|19.A12|Would you mind to wait in the lobby?
+-|19.A12|Would you mind waiting on the lobby?
+-|19.A13|Do you know how much costs the fare?
+-|19.A13|Do you know how much the fare are?
+-|19.A14|I wonder who is that tourist.
+-|19.A14|I ask me who that tourist is.
+-|19.A15|Could you tell me how get downtown?
+-|19.A15|Could you tell me how to get to the downtown?
+-|19.A16|Tell me if I should to turn or go straight.
+-|19.A16|Tell me if I should turn or go right.
+-|19.A18|She doesn't know if the guide speak Portuguese.
+-|19.A18|She not know if the guide speaks Portuguese.
+-|19.A19|We would like to do a reservation.
+-|19.A19|We would like make a reservation.
+-|19.A20|Do you know from which platform does the train leave?
+-|19.A20|Do you know which platform the train leaves of?
+-|19.B1|Go right.
+-|19.B1|Go to straight.
+-|19.B2|What is your direction?
+-|19.B2|What your address is?
+-|19.B3|The subway fare cheap.
+-|19.B3|The fare of subway is cheap.
+-|19.B4|Where the entrance is?
+-|19.B4|Where is entrance?
+-|19.B5|How many is the bus fare?
+-|19.B5|How much the bus fare is?
+-|19.B6|The hotel is two block away.
+-|19.B6|The hotel stays two blocks away.
+-|19.B7|Not cross here! Use the crosswalk.
+-|19.B7|Don't cross here! Use crosswalk.
+-|19.B8|The tourists is lost.
+-|19.B8|The tourists are losing.
+-|19.B9|The receptionist was very educated.
+-|19.B9|The receptionist is very polite.
+-|19.B10|Have a pharmacy nearby?
+-|19.B10|Is there pharmacy nearby?
+-|19.B11|You has the train schedule?
+-|19.B11|Do you have the train hour?
+-|19.B12|The children playing on the sidewalk.
+-|19.B12|The children are playing on the crosswalk.
+-|19.B13|The elevator is break.
+-|19.B13|Elevator is broken.
+-|19.B14|I need of information.
+-|19.B14|I need informations.
+-|19.B15|We live in the downtown.
+-|19.B15|We lives downtown.
+-|19.B16|The square is beautiful in the night.
+-|19.B16|The square beautiful at night.
+-|19.B17|This restroom no is clean.
+-|19.B17|This restroom is not clear.
+-|19.B18|Can you explain me the way?
+-|19.B18|Can you to give me directions?
+-|19.B19|How much cost these gloves?
+-|19.B19|How much are this gloves?
+-|19.B20|Our guide didn't arrived.
+-|19.B20|The our guide didn't arrive.
+-|19.C1|Excuse me, do you know where is the subway entrance?
+-|19.C1|Excuse me, do you know where the subway exit is?
+-|19.C2|The receptionist wants know if we have a reservation.
+-|19.C2|The receptionist wants to know if we have reservation.
+-|19.C3|Could you tell me if is there a restroom on this floor?
+-|19.C3|Could you tell me if there is a restroom in this floor?
+-|19.C4|Turn at right at the square and walk two blocks.
+-|19.C4|Turn right at the square and walk two quarters.
+-|19.C5|I don't have idea where the entrance is.
+-|19.C5|I have no idea where the entrance it is.
+-|19.C6|The map shows all the exit.
+-|19.C6|The map show all the exits.
+-|19.C7|The receptionist is waiting you in the lobby.
+-|19.C7|The receptionist waiting for you in the lobby.
+-|19.C8|Do you know how much blocks we walked?
+-|19.C8|Do you know how many blocks did we walk?
+-|19.C9|Go straight and crossing at the crosswalk.
+-|19.C9|Go straight and cross at the sidewalk.
+-|19.C10|The buses to downtown leaves from platform three.
+-|19.C10|The buses to downtown leave from the platform three.
+-|19.C11|The sidewalk is too much narrow for two people.
+-|19.C11|The sidewalk is too narrow for two peoples.
+-|19.C12|The schedule doesn't shows the platform.
+-|19.C12|Schedule doesn't show the platform.
+-|19.C13|The guide gave for us information about the city.
+-|19.C13|The guide give us information about the city.
+-|19.C14|She gave me the address, but didn't gave me directions.
+-|19.C14|Her gave me the address, but didn't give me directions.
+-|19.C15|The elevator is in the end of the lobby.
+-|19.C15|The elevator is at the final of the lobby.
+-|19.C16|Could you give me more informations about the schedule?
+-|19.C16|Could you giving me more information about the schedule?
+-|19.C17|The reservation is under my sister name.
+-|19.C17|The reservation is under the my sister's name.
+-|19.C18|Is there a sidewalk nearby?
+-|19.C18|Has a crosswalk nearby?
+-|19.C19|I wonder where are all these tourists going.
+-|19.C19|I wonder where all this tourists are going.
+-|19.C20|Nobody doesn't know why the sidewalk is wet.
+-|19.C20|Nobody knows why the sidewalk wet.
+-|19.D1|The receptionist asked if did I have a reservation.
+-|19.D1|The receptionist asked to me if I had a reservation.
+-|19.D2|When we arrived to the platform, the train had already left.
+-|19.D2|When we arrived at the platform, the train has already left.
+-|19.D3|I am waiting in the lobby for half an hour.
+-|19.D3|I have been waiting in the lobby since half an hour.
+-|19.D4|The tourist who suitcase disappeared is nervous.
+-|19.D4|The tourist whose the suitcase disappeared is nervous.
+-|19.D5|She hates take the subway in the morning.
+-|19.D5|She hates taking the subway at the morning.
+-|19.D6|If you will go straight, you will see the square.
+-|19.D6|If you go straight, you will to see the square.
+-|19.D7|The elevator fixed yesterday.
+-|19.D7|The elevator has been fixed yesterday.
+-|19.D8|We take the wrong exit.
+-|19.D8|We took the exit wrong.
+-|19.D9|This sidewalk is more wide than the street.
+-|19.D9|This sidewalk is longer than the street.
+-|19.D10|You should to use the crosswalk.
+-|19.D10|You should wear the crosswalk.
+-|19.D11|The fare used to be more cheap.
+-|19.D11|The fare was used to be cheaper.
+-|19.D12|The guide what helped us was very patient.
+-|19.D12|The guide who helped us were very patient.
+-|19.D13|If I know the address, I would tell you.
+-|19.D13|If I knew the address, I would say you.
+-|19.D14|We couldn't found the entrance.
+-|19.D14|We couldn't meet the entrance.
+-|19.D15|Have you ever get lost downtown?
+-|19.D15|Have you never gotten lost downtown?
+-|19.D16|They live at three blocks from the school.
+-|19.D16|They lives three blocks from the school.
+-|19.D17|How much did cost your bicycle?
+-|19.D17|How much does your bicycle cost?
+-|19.D18|The restroom is between the elevator and the ladder.
+-|19.D18|The restroom is between of the elevator and the stairs.
+-|19.D19|The schedule changed, what was a problem.
+-|19.D19|The schedule changed, which it was a problem.
+-|19.D20|A restaurant new opened nearby.
+-|19.D20|A new restaurant opened near from here.
+-|19.E1|Could speak more slowly?
+-|19.E1|Could you say more slowly?
+-|19.E2|I don't remember where did I park.
+-|19.E2|I don't remember where I park.
+-|19.E3|Do you know who win the game?
+-|19.E3|Do you know who earned the game?
+-|19.E4|I would like of a glass of water, please.
+-|19.E4|I would like a water glass, please.
+-|19.E5|Could you take a photo of we?
+-|19.E5|Could you take out a photo of us?
+-|19.E6|I wonder what has in this box.
+-|19.E6|I wonder what is there in this box.
+-|19.E7|She didn't told me when she is coming back.
+-|19.E7|She didn't tell me when will she come back.
+-|19.E8|Can I make you a question?
+-|19.E8|Can I ask to you a question?
+-|19.E9|Would you mind close the window?
+-|19.E9|Would you mind closing window?
+-|19.E10|Do you know how say this in English?
+-|19.E10|Do you know how to speak this in English?
+-|19.E11|I forgot what I was going say.
+-|19.E11|I forgot what was I going to say.
+-|19.E12|Show me how this work.
+-|19.E12|Show me how does this work.
+-|19.E13|Could you bring me the count, please?
+-|19.E13|Could you bring me bill, please?
+-|19.E14|Nobody knew what do.
+-|19.E14|Nobody knew what to make.
+-|19.E15|Do you know if still have tickets?
+-|19.E15|Do you know if there are yet tickets?
+-|19.E16|I don't have sure if this is right.
+-|19.E16|I'm not sure if this right.
+-|19.E17|Your directions was perfect.
+-|19.E17|Your indications were perfect.
+-|19.E18|Excuse me, is this seat busy?
+-|19.E18|Excuse me, is taken this seat?
+-|19.E19|I would love know how you did this!
+-|19.E19|I would love to know how did you do this!
+-|19.E20|Thank you very much by the information.
+-|19.E20|Thank you very much for the informations.

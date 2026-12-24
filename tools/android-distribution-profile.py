@@ -12,6 +12,8 @@ import zipfile
 
 REPOSITORY = "assets/update-repository"
 FIELDS = {"url", "publishableKey", "allowSignUp", "realtime"}
+# Parts that need something on the server first. Absent means off.
+OPTIONAL = {"reports", "community"}
 
 def require(condition, reason):
     if not condition:
@@ -36,7 +38,8 @@ def digest(obj):
 def base(raw):
     """An empty server builds an offline app; a configured one must use a publishable key only."""
     obj = parse(raw)
-    require(set(obj) == FIELDS, "unexpected baseline fields")
+    require(FIELDS <= set(obj) <= FIELDS | OPTIONAL, "unexpected baseline fields")
+    require(all(type(obj[k]) is bool for k in OPTIONAL & set(obj)), "invalid optional flags")
     require(type(obj["url"]) is str and type(obj["publishableKey"]) is str, "invalid server fields")
     require(type(obj["allowSignUp"]) is bool and type(obj["realtime"]) is bool, "invalid flags")
     if obj["url"] or obj["publishableKey"]:

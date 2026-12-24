@@ -1,0 +1,3807 @@
+1.A1|The guy who lives in the apartment downstairs is a plumber.
+1.A1|The man who lives in the flat below is a plumber.
+1.A1|The man that lives in the downstairs apartment is a plumber.
+1.A2|This is the building where I work.
+1.A2|This is the building I work in.
+1.A2|This is the building that I work in.
+1.A3|She called the owner who's renting out the apartment.
+1.A3|She rang the landlord who rents out the flat.
+1.A3|She phoned the owner who rents out the apartment.
+1.A4|Do you know anybody who fixes roofs?
+1.A4|Do you know anyone who mends roofs?
+1.A4|Do you know someone who repairs roofs?
+1.A5|The truck that delivered the furniture broke down yesterday.
+1.A5|The lorry that delivered the furniture broke down yesterday.
+1.A5|Yesterday, the truck which delivered the furniture broke down.
+1.A6|The neighbors who complained about the noise aren't home.
+1.A6|The neighbours who complained about the noise aren't at home.
+1.A6|The neighbors that complained about the noise are not in.
+1.A7|The tool I borrowed belongs to my uncle.
+1.A7|The tool that I borrowed is my uncle's.
+1.A7|The tool which I borrowed belongs to my uncle.
+1.A8|We didn't sign the contract the owner sent.
+1.A8|We didn't sign the contract that the landlord sent.
+1.A8|We did not sign the contract which the owner sent us.
+1.A9|There's a leak in the wall you painted.
+1.A9|There's a leak in the wall that you painted.
+1.A9|There is a leak in the wall which you painted.
+1.A10|The carpet we bought hasn't come yet.
+1.A10|The carpet we bought still hasn't arrived.
+1.A10|The carpet that we bought has not arrived yet.
+1.A11|Who are the people who are moving tomorrow?
+1.A11|Who are the people moving house tomorrow?
+1.A11|Who are the people that are going to move tomorrow?
+1.A12|Is there a parking lot where I can leave the car?
+1.A12|Is there a car park where I can leave the car?
+1.A12|Is there a parking lot where I could park my car?
+1.A13|The apartment that's available is near the station.
+1.A13|The flat that's available is close to the station.
+1.A13|The available apartment is near the station.
+1.A14|I agree with the woman who spoke first.
+1.A14|I agree with the lady who spoke first.
+1.A14|I agree with the woman that talked first.
+1.A15|He's not the plumber we called.
+1.A15|He isn't the plumber we rang.
+1.A15|He is not the plumber that we called.
+1.A16|The noise you heard came from the roof.
+1.A16|The noise that you heard came from the roof.
+1.A16|The sound you heard was coming from the roof.
+1.A17|They live in a building that doesn't have an elevator.
+1.A17|They live in a building that hasn't got a lift.
+1.A17|They live in a building with no elevator.
+1.A18|My brother broke the chair I borrowed.
+1.A18|My brother broke the chair that I'd borrowed.
+1.A18|My brother broke the chair which I borrowed.
+1.A19|Does the contract say who pays for the repairs?
+1.A19|Does the contract say who has to pay for the repairs?
+1.A19|Does the contract state who pays for repairs?
+1.A20|The furniture that's downstairs belongs to my grandma.
+1.A20|The furniture downstairs belongs to my gran.
+1.A20|The furniture that is downstairs is my grandmother's.
+1.B1|I moved to an apartment that has two big windows.
+1.B1|I moved into a flat that has two large windows.
+1.B1|I moved into an apartment with two big windows.
+1.B2|The rent we pay is higher than yours.
+1.B2|The rent we pay is more expensive than yours.
+1.B2|The rent that we pay is higher than yours is.
+1.B3|Have you ever met the owner of this building?
+1.B3|Have you ever met this building's landlord?
+1.B3|Have you met the owner of this building before?
+1.B4|The store where I bought the furniture doesn't deliver on Sundays.
+1.B4|The shop where I bought the furniture doesn't deliver on Sundays.
+1.B4|The store I bought the furniture from does not deliver on Sundays.
+1.B5|If the pipe breaks, we'll call a plumber.
+1.B5|If the pipe bursts, we'll ring a plumber.
+1.B5|We're going to call a plumber if the pipe breaks.
+1.B6|Nobody agreed with the price he asked for.
+1.B6|No one agreed to the price he asked for.
+1.B6|Nobody agreed to the price that he was asking for.
+1.B7|How long has the apartment been available?
+1.B7|How long has the flat been available?
+1.B7|For how long has the apartment been available?
+1.B8|The guy was fixing the roof when it started raining.
+1.B8|The man was mending the roof when it started to rain.
+1.B8|The man was repairing the roof when it began to rain.
+1.B9|Whose tools are those on the carpet?
+1.B9|Whose are the tools that are on the carpet?
+1.B9|Who do the tools on the carpet belong to?
+1.B10|We need a truck that's big enough.
+1.B10|We need a lorry that's big enough.
+1.B10|We need a truck that is large enough.
+1.B11|The wall that separates the bedrooms is wet.
+1.B11|The wall separating the bedrooms is wet.
+1.B11|The wall which separates the rooms is wet.
+1.B12|She complains about the noise every night.
+1.B12|Every night she complains about the noise.
+1.B12|She complains about the noise every single night.
+1.B13|The parking lot is behind the building where we live.
+1.B13|The car park is behind the building where we live.
+1.B13|The parking lot is behind the building we live in.
+1.B14|You shouldn't sign a contract you haven't read.
+1.B14|You shouldn't sign a contract that you haven't read.
+1.B14|You should not sign a contract you didn't read.
+1.B15|The leak was worse than we thought.
+1.B15|The leak was worse than we'd thought.
+1.B15|The leak was worse than we had imagined.
+1.B16|The family that lives downstairs has three kids.
+1.B16|The family who live downstairs have got three children.
+1.B16|The family downstairs has three children.
+1.B17|They delivered the wrong carpet.
+1.B17|They've delivered the wrong carpet.
+1.B17|They brought the wrong carpet.
+1.B18|Can I borrow the tool that's on the table?
+1.B18|Could I borrow the tool on the table?
+1.B18|May I borrow the tool that is on the table?
+1.B19|This car belongs to the nurse who works nights.
+1.B19|This car belongs to the nurse who works at night.
+1.B19|This is the car of the nurse who works at night.
+1.B20|The owner still hasn't fixed the window that broke.
+1.B20|The landlord hasn't mended the broken window yet.
+1.B20|The owner has not repaired the window that broke yet.
+1.C1|I'm looking for an apartment that's not expensive.
+1.C1|I'm looking for a flat that isn't expensive.
+1.C1|I am looking for an apartment that is not too expensive.
+1.C2|The plumber who came yesterday found another leak.
+1.C2|The plumber that came yesterday found another leak.
+1.C2|The plumber who came yesterday discovered another leak.
+1.C3|How much is the rent for the apartments that are available?
+1.C3|How much is the rent on the flats that are available?
+1.C3|What's the rent for the available apartments?
+1.C4|The truck is in the parking lot downstairs.
+1.C4|The lorry is in the car park downstairs.
+1.C4|The truck is down in the parking lot.
+1.C5|My parents bought furniture that doesn't fit in the living room.
+1.C5|My parents bought some furniture that won't fit in the sitting room.
+1.C5|My parents have bought furniture which does not fit in the living room.
+1.C6|Why did you agree to such a bad contract?
+1.C6|Why did you agree to such an awful contract?
+1.C6|Why did you agree to a contract that bad?
+1.C7|The roof they fixed is already leaking.
+1.C7|The roof they mended is already leaking.
+1.C7|The roof that they repaired already has a leak.
+1.C8|The woman who complained lives next to the elevator.
+1.C8|The woman who complained lives next to the lift.
+1.C8|The woman that complained lives beside the elevator.
+1.C9|Are you guys moving before or after the vacation?
+1.C9|Are you moving house before or after the holidays?
+1.C9|Are you going to move before or after your vacation?
+1.C10|The noise from the truck woke me up.
+1.C10|The noise of the lorry woke me up.
+1.C10|I was woken up by the noise of the truck.
+1.C11|That's the wall where I want to hang the mirror.
+1.C11|That's the wall I want to hang the mirror on.
+1.C11|That is the wall where I'd like to hang the mirror.
+1.C12|If you break something, you have to pay for it.
+1.C12|If you break anything, you've got to pay for it.
+1.C12|You must pay if you break anything.
+1.C13|The delivery guy who delivered the furniture was really nice.
+1.C13|The delivery man who delivered the furniture was very kind.
+1.C13|The delivery man who brought the furniture was very nice.
+1.C14|I've never borrowed my dad's car.
+1.C14|I've never borrowed my father's car.
+1.C14|I have never borrowed my father's car before.
+1.C15|The building where she works belongs to a big company.
+1.C15|The building she works in belongs to a large company.
+1.C15|The building where she works is owned by a big company.
+1.C16|The carpet that's in the living room is darker than the wall.
+1.C16|The carpet in the sitting room is darker than the wall.
+1.C16|The living room carpet is darker than the wall.
+1.C17|Who owns the car that's in the parking lot?
+1.C17|Who's the owner of the car in the car park?
+1.C17|Who does the car in the parking lot belong to?
+1.C18|We don't have the tools the plumber needs.
+1.C18|We haven't got the tools the plumber needs.
+1.C18|We do not have the tools that the plumber needs.
+1.C19|Does he agree that the roof needs to be fixed?
+1.C19|Does he agree that the roof needs mending?
+1.C19|Does he agree that the roof needs repairs?
+1.C20|The neighbors complained because we moved at night.
+1.C20|The neighbours complained because we moved house at night.
+1.C20|Our neighbors complained because we moved during the night.
+1.D1|The teacher who taught me English moved to another city.
+1.D1|The teacher who taught me English has moved to another city.
+1.D1|The teacher that taught me English moved to a different city.
+1.D2|How many people live in your building?
+1.D2|How many people are living in your building?
+1.D2|How many people are there living in your building?
+1.D3|Can I borrow your umbrella?
+1.D3|Could I borrow your umbrella?
+1.D3|May I borrow your umbrella?
+1.D4|I've been living on this street since March.
+1.D4|I've been living in this street since March.
+1.D4|I have lived on this street since March.
+1.D5|Does your coworker know how to drive a truck?
+1.D5|Can your colleague drive a lorry?
+1.D5|Can your co-worker drive a truck?
+1.D6|If it's raining, the parking lot gets slippery.
+1.D6|If it's raining, the car park gets slippery.
+1.D6|The parking lot is slippery when it's raining.
+1.D7|There was a lot of noise in the classroom yesterday.
+1.D7|Yesterday there was a lot of noise in the classroom.
+1.D7|It was very noisy in the classroom yesterday.
+1.D8|She's the nicest person I've ever met.
+1.D8|She's the kindest person I've ever met.
+1.D8|She is the kindest person that I have ever known.
+1.D9|You don't have to pay the rent today.
+1.D9|You needn't pay the rent today.
+1.D9|You don't need to pay the rent today.
+1.D10|The report the manager asked for is in the blue folder.
+1.D10|The report that the manager asked for is in the blue folder.
+1.D10|The report the manager requested is in the blue folder.
+1.D11|My grandpa used to fix furniture every Saturday.
+1.D11|My grandad used to mend furniture every Saturday.
+1.D11|My grandfather used to repair furniture on Saturdays.
+1.D12|The backpack that's under the desk is mine.
+1.D12|The rucksack under the desk is mine.
+1.D12|The backpack under the desk belongs to me.
+1.D13|Were you guys sleeping when the window broke?
+1.D13|Were you asleep when the window broke?
+1.D13|Were you all sleeping when the window broke?
+1.D14|I need some advice about this contract.
+1.D14|I need some advice on this contract.
+1.D14|I need a piece of advice about this contract.
+1.D15|The clinic where my cousin works is downtown.
+1.D15|The clinic where my cousin works is in the town centre.
+1.D15|The clinic my cousin works at is downtown.
+1.D16|How long did they take to deliver the couch?
+1.D16|How long did it take them to deliver the sofa?
+1.D16|How much time did they take to deliver the sofa?
+1.D17|None of these coats are mine.
+1.D17|None of these coats belong to me.
+1.D17|None of these coats belongs to me.
+1.D18|The coffee you made is stronger than mine.
+1.D18|The coffee you've made is stronger than mine.
+1.D18|The coffee that you made is stronger than mine.
+1.D19|My wife just got home from work.
+1.D19|My wife's just got home from work.
+1.D19|My wife has just arrived from work.
+1.D20|Can you show me where the exit is?
+1.D20|Could you show me where the exit is?
+1.D20|Can you show me the way out?
+1.E1|The employee who lost the password called the manager.
+1.E1|The employee who lost his password rang the manager.
+1.E1|The employee that lost their password phoned the manager.
+1.E2|I don't like places where there are a lot of people.
+1.E2|I don't like places where there are lots of people.
+1.E3|How long has your sister had that car?
+1.E3|How long has your sister had this car?
+1.E3|For how long has your sister had that car?
+1.E4|The carpet we cleaned is still dirty.
+1.E4|The carpet that we cleaned is still dirty.
+1.E4|The carpet which we cleaned is still dirty.
+1.E5|Nobody can hang anything on this wall.
+1.E5|No one is allowed to hang anything on this wall.
+1.E5|Nobody may hang anything on this wall.
+1.E6|Is this the key that opens the door downstairs?
+1.E6|Is this the key that opens the downstairs door?
+1.E6|Is this the key to the downstairs door?
+1.E7|These tools are heavier than mine.
+1.E7|These tools weigh more than mine.
+1.E8|Maybe the apartment's still available.
+1.E8|Perhaps the flat is still available.
+1.E8|The apartment might still be available.
+1.E9|My shoes are wet because the roof has a leak.
+1.E9|My shoes are wet because there's a leak in the roof.
+1.E9|My shoes are wet because the roof is leaking.
+1.E10|Who broke the plate that was in the sink?
+1.E10|Who's broken the plate that was in the sink?
+1.E10|Who broke the dish that was in the sink?
+1.E11|Do you remember the hotel where we stayed?
+1.E11|Do you remember the hotel we stayed at?
+1.E11|Do you remember the hotel that we stayed in?
+1.E12|The plumber said he's coming back on Friday.
+1.E12|The plumber said he'd come back on Friday.
+1.E12|The plumber said that he will return on Friday.
+1.E13|Students who study every day learn faster.
+1.E13|Students who study every day learn more quickly.
+1.E13|The students that study every day learn faster.
+1.E14|I should've read the contract before signing it.
+1.E14|I should have read the contract before I signed it.
+1.E14|I should have read the contract before signing.
+1.E15|The woman I talked to lives in this building.
+1.E15|The woman I spoke to lives in this building.
+1.E15|The woman with whom I spoke lives in this building.
+1.E16|We'd move if the rent was cheaper.
+1.E16|We'd move house if the rent were cheaper.
+1.E16|If the rent were lower, we would move.
+1.E17|He complained about everything we did.
+1.E17|He complained about everything that we did.
+1.E17|He moaned about everything we did.
+1.E18|Is this the charger you were looking for?
+1.E18|Is this the charger that you were looking for?
+1.E18|Is this the charger you've been looking for?
+1.E19|The owner and the plumber don't agree about the leak.
+1.E19|The landlord and the plumber don't agree about the leak.
+1.E19|The owner and the plumber disagree about the leak.
+1.E20|The box the truck delivered belongs to the downstairs neighbor.
+1.E20|The box the lorry delivered belongs to the neighbour downstairs.
+1.E20|The box that the truck delivered belongs to the neighbor below.
+1.L1|The neighbor complained about the noise.
+1.L1|The neighbour complained about the noise.
+1.L1|My neighbor complained about the noise.
+1.L2|I need to borrow a tool.
+1.L2|I've got to borrow a tool.
+1.L2|I have to borrow a tool.
+1.L3|The truck that delivered the furniture is blue.
+1.L3|The lorry that delivered the furniture is blue.
+1.L3|The truck which delivered the furniture is blue.
+1.L4|When did you move to this building?
+1.L4|When did you move into this building?
+1.L4|When was it that you moved into this building?
+1.L5|Is the apartment still available?
+1.L5|Is the flat still available?
+1.L6|This is the wall we painted.
+1.L6|This is the wall that we painted.
+1.L6|This is the wall which we painted.
+1.Q1|The box was behind the pipe.
+2.A1|I was crossing the bridge when the storm started.
+2.A1|I was crossing the bridge when the storm began.
+2.A1|I was going across the bridge when the storm hit.
+2.A2|They were driving to the airport when the tire went flat.
+2.A2|They were driving to the airport when they got a puncture.
+2.A2|They were driving to the airport when they got a flat tire.
+2.A3|While I was looking for my ticket, the flight left.
+2.A3|The flight left while I was looking for my ticket.
+2.A3|While I was searching for my ticket, the flight departed.
+2.A4|The engine was making a weird noise.
+2.A4|The engine was making a strange noise.
+2.A4|The engine was making a funny noise.
+2.A5|We were waiting at the gate when they announced the delay.
+2.A5|We were waiting at the gate when the delay was announced.
+2.A5|When they announced the delay, we were waiting at the gate.
+2.A6|She wasn't wearing her seat belt when the accident happened.
+2.A6|She wasn't wearing a seatbelt when the accident happened.
+2.A6|She did not have her seat belt on when the accident occurred.
+2.A7|What were you doing when you lost your luggage?
+2.A7|What were you doing when you lost the luggage?
+2.A7|What were you doing when you lost your baggage?
+2.A8|Suddenly, a dog ran across the road.
+2.A8|Suddenly, a dog crossed the road.
+2.A8|All of a sudden, a dog crossed the road.
+2.A9|I dropped the map while I was running.
+2.A9|I dropped my map while I was running.
+2.A9|While I was running, I dropped the map.
+2.A10|It was raining when we stopped at the gas station.
+2.A10|It was raining when we stopped at the petrol station.
+2.A10|When we stopped at the gas station, it was raining.
+2.A11|The passengers were sleeping when the bus turned right.
+2.A11|The passengers were asleep when the coach turned right.
+2.A11|The passengers were sleeping when the bus made a right turn.
+2.A12|I missed the bus because I was talking on the phone.
+2.A12|I missed the bus because I was on the phone.
+2.A12|I missed the bus because I was speaking on the phone.
+2.A13|We weren't paying attention to the traffic.
+2.A13|We were not paying attention to the traffic.
+2.A13|We weren't paying any attention to the traffic.
+2.A14|We caught the last train while the storm was coming in.
+2.A14|We caught the last train as the storm was approaching.
+2.A14|We took the last train while the storm was coming.
+2.A15|Were you living abroad when he was born?
+2.A15|Were you living overseas when he was born?
+2.A15|When he was born, were you living abroad?
+2.A16|My dad was changing the tire when I called him.
+2.A16|My dad was changing the tyre when I rang him.
+2.A16|My father was changing the tire when I phoned him.
+2.A17|The plane was late because there was a storm.
+2.A17|The plane was delayed because there was a storm.
+2.A17|The plane was delayed because of a storm.
+2.A18|Suddenly, the engine stopped working.
+2.A18|All of a sudden, the engine stopped working.
+2.A18|The engine suddenly stopped working.
+2.A19|Who was driving when the accident happened?
+2.A19|Who was driving when the crash happened?
+2.A19|Who was driving at the time of the accident?
+2.A20|I was looking at the map, so I didn't see the sign.
+2.A20|I was looking at the map, so I missed the sign.
+2.A20|I didn't see the sign because I was looking at the map.
+2.B1|Is your flight delayed?
+2.B1|Has your flight been delayed?
+2.B1|Is your flight late?
+2.B2|We're going to miss the plane if we don't leave now.
+2.B2|We'll miss the plane if we don't leave now.
+2.B2|If we don't leave now, we're going to miss our flight.
+2.B3|Have you ever lived abroad?
+2.B3|Have you ever lived overseas?
+2.B3|Have you ever lived in another country?
+2.B4|Why weren't they wearing their seat belts?
+2.B4|Why weren't they wearing seatbelts?
+2.B4|Why didn't they have their seat belts on?
+2.B5|Each passenger can take two suitcases.
+2.B5|Each passenger can bring two suitcases.
+2.B5|Every passenger is allowed to take two suitcases.
+2.B6|The gate was still closed when we got there.
+2.B6|The gate was still shut when we arrived.
+2.B6|The gate was still closed when we arrived.
+2.B7|Turn left after the bridge.
+2.B7|Take a left after the bridge.
+2.B7|After the bridge, turn left.
+2.B8|I didn't know that road.
+2.B8|I wasn't familiar with that road.
+2.B8|I did not know that road.
+2.B9|I wanted to buy a ticket, but the flight was full.
+2.B9|I wanted to buy a ticket, but the flight was fully booked.
+2.B9|I wanted to get a ticket, but the flight was full.
+2.B10|She lost her keys at the gas station.
+2.B10|She lost her keys at the petrol station.
+2.B10|She lost the keys at the gas station.
+2.B11|How long did the delay last?
+2.B11|How long was the delay?
+2.B11|For how long did the delay last?
+2.B12|The storm wasn't as strong in the morning.
+2.B12|The storm wasn't so strong in the morning.
+2.B12|The storm wasn't that strong this morning.
+2.B13|Be careful not to drop the eggs.
+2.B13|Mind you don't drop the eggs.
+2.B13|Be careful you don't drop the eggs.
+2.B14|I take the seven o'clock bus every day.
+2.B14|I get the seven o'clock bus every day.
+2.B14|I catch the 7 o'clock bus every day.
+2.B15|The accident wasn't the driver's fault.
+2.B15|The crash wasn't the driver's fault.
+2.B15|The driver wasn't to blame for the accident.
+2.B16|We crossed the street and went into the wrong store.
+2.B16|We crossed the road and went into the wrong shop.
+2.B16|We crossed the street and entered the wrong store.
+2.B17|This map doesn't show the gas stations.
+2.B17|This map doesn't show the petrol stations.
+2.B17|This map does not show gas stations.
+2.B18|Was there a lot of traffic on the road last night?
+2.B18|Was there much traffic on the road last night?
+2.B18|Was the traffic heavy on the road last night?
+2.B19|This car's engine is older than me.
+2.B19|The engine in this car is older than I am.
+2.B19|The engine of this car is older than me.
+2.B20|Did your luggage come on the same flight?
+2.B20|Did your luggage arrive on the same flight?
+2.B20|Did your baggage arrive on the same flight?
+2.C1|The plane was leaving when we got to the gate.
+2.C1|The plane was leaving when we arrived at the gate.
+2.C1|The plane was departing when we reached the gate.
+2.C2|The passengers were complaining about the delay.
+2.C2|The passengers were moaning about the delay.
+2.C2|Passengers were complaining about the delay.
+2.C3|I met my wife while I was living abroad.
+2.C3|I met my wife when I was living abroad.
+2.C3|I met my wife while living overseas.
+2.C4|The traffic was so bad that I got there late.
+2.C4|The traffic was so bad that I was late.
+2.C4|The traffic was so bad that I arrived late.
+2.C5|He was turning left when he lost control of the car.
+2.C5|He was making a left turn when he lost control of the car.
+2.C5|He lost control of the car while he was turning left.
+2.C6|Suddenly, all the lights went out.
+2.C6|All of a sudden, all the lights went out.
+2.C6|Suddenly, all of the lights went off.
+2.C7|Did anyone find the luggage I lost?
+2.C7|Has anyone found the luggage I lost?
+2.C7|Has anybody found the baggage that I lost?
+2.C8|The bridge was closed because of the accident.
+2.C8|The bridge was shut because of the accident.
+2.C8|The bridge was closed due to the accident.
+2.C9|He dropped the tickets when he got out of the car.
+2.C9|He dropped the tickets as he got out of the car.
+2.C9|He dropped the tickets when he was getting out of the car.
+2.C10|I miss my friends when I'm abroad.
+2.C10|I miss my friends when I'm overseas.
+2.C10|When I am abroad, I miss my friends.
+2.C11|The next flight leaves at ten p.m.
+2.C11|The next flight leaves at ten o'clock at night.
+2.C11|The next flight departs at 10 p.m.
+2.C12|We didn't hear the noise because we were listening to music.
+2.C12|We didn't hear the sound because we were listening to music.
+2.C12|We were listening to music, so we didn't hear the noise.
+2.C13|While the mechanic was fixing the tire, we had a coffee.
+2.C13|While the mechanic was mending the tyre, we had a coffee.
+2.C13|We had some coffee while the mechanic was repairing the tire.
+2.C14|What time was it when you guys caught the train?
+2.C14|What time was it when you got the train?
+2.C14|What time was it when you took the train?
+2.C15|Don't start the car before you put on your seat belt.
+2.C15|Don't start the engine before putting your seatbelt on.
+2.C15|Do not start the engine before you put on your seat belt.
+2.C16|Nobody was using the map, so we turned onto the wrong street.
+2.C16|No one was using the map, so we turned down the wrong street.
+2.C16|Nobody was using the map, so we took a wrong turn.
+2.C17|Where were they going when the engine broke down?
+2.C17|Where were they heading when the engine broke down?
+2.C17|Where were they going when their engine broke down?
+2.C18|I didn't want to miss the beginning of the movie.
+2.C18|I didn't want to miss the start of the film.
+2.C18|I did not want to miss the beginning of the film.
+2.C19|The woman who lost her wallet was waiting at the gate.
+2.C19|The woman who'd lost her purse was waiting at the gate.
+2.C19|The woman that lost her wallet was waiting at the gate.
+2.C20|I always check the tires before a long trip.
+2.C20|I always check the tyres before a long journey.
+2.C20|Before a long trip, I always check my tires.
+2.D1|The woman who sold me the ticket was really nice.
+2.D1|The woman who sold me the ticket was very kind.
+2.D1|The lady that sold me the ticket was very nice.
+2.D2|This is the road where the accident happened.
+2.D2|This is the road where the crash happened.
+2.D2|This is the road on which the accident occurred.
+2.D3|The truck that lost a tire is at the gas station.
+2.D3|The lorry that lost a tyre is at the petrol station.
+2.D3|The truck which lost a tire is at the gas station.
+2.D4|Rent is cheaper on the other side of the bridge.
+2.D4|The rent is cheaper on the other side of the bridge.
+2.D4|The rent is lower across the bridge.
+2.D5|If traffic's bad, I'll take the subway.
+2.D5|If the traffic is bad, I'll get the tube.
+2.D5|I'm going to take the subway if the traffic is bad.
+2.D6|Whose luggage is that at the gate?
+2.D6|Whose is the luggage that's at the gate?
+2.D6|Who does the luggage at the gate belong to?
+2.D7|The owner of the building is living abroad.
+2.D7|The landlord of the building is living abroad.
+2.D7|The building's owner is living overseas.
+2.D8|Can you lend me your map?
+2.D8|Could you lend me your map?
+2.D8|Can I borrow your map?
+2.D9|They still haven't fixed the road.
+2.D9|They haven't mended the road yet.
+2.D9|They have not repaired the road yet.
+2.D10|How many passengers were on the flight?
+2.D10|How many passengers were there on the flight?
+2.D11|The storm was worse than we expected.
+2.D11|The storm was worse than we'd expected.
+2.D11|The storm was worse than we were expecting.
+2.D12|My neighbors complained because I got home late and made noise.
+2.D12|My neighbours complained because I came home late and made a noise.
+2.D12|My neighbors complained because I arrived late and was noisy.
+2.D13|I didn't see anyone crossing the bridge.
+2.D13|I didn't see anybody crossing the bridge.
+2.D13|I saw no one crossing the bridge.
+2.D14|The engine they fixed is already having problems.
+2.D14|The engine they repaired has already got a problem.
+2.D14|The engine that they fixed already has a problem.
+2.D15|Who dropped this glass on the carpet?
+2.D15|Who's dropped this glass on the carpet?
+2.D15|Who was it that dropped this glass on the carpet?
+2.D16|You should always wear your seat belt.
+2.D16|You should always wear a seatbelt.
+2.D16|You ought to wear your seat belt at all times.
+2.D17|How long have you been waiting for the bus?
+2.D17|How long have you been waiting for the coach?
+2.D17|For how long have you been waiting for the bus?
+2.D18|My sister moved abroad in March.
+2.D18|My sister moved overseas in March.
+2.D18|In March, my sister moved abroad.
+2.D19|The apartment wasn't available anymore when I called.
+2.D19|The flat was no longer available when I rang.
+2.D19|When I called, the apartment was no longer available.
+2.D20|You guys can't leave the furniture at the gate.
+2.D20|You can't leave the furniture by the gate.
+2.D20|You are not allowed to leave the furniture at the gate.
+2.E1|While I was paying for the gas, somebody took my backpack.
+2.E1|While I was paying for the petrol, someone took my rucksack.
+2.E1|Someone took my backpack while I was paying for the gas.
+2.E2|What were they doing when the power went out?
+2.E2|What were they doing when the power went off?
+2.E2|What were they doing when the electricity went out?
+2.E3|I missed the flight, but I didn't lose my luggage.
+2.E3|I missed my flight, but I didn't lose my luggage.
+2.E3|I missed the flight, but I did not lose my baggage.
+2.E4|Suddenly, the driver stopped in the middle of the road.
+2.E4|All of a sudden, the driver stopped in the middle of the road.
+2.E4|The driver suddenly stopped in the middle of the road.
+2.E5|Were you talking to me?
+2.E5|Were you speaking to me?
+2.E5|Was it me you were talking to?
+2.E6|The guy who was crossing the street dropped his phone.
+2.E6|The man who was crossing the road dropped his mobile.
+2.E6|The man crossing the street dropped his cell phone.
+2.E7|If you turn right, you'll see the gas station.
+2.E7|If you turn right, you'll see the petrol station.
+2.E7|If you take a right, you will see the gas station.
+2.E8|I didn't know the flight was delayed.
+2.E8|I didn't know that the flight was late.
+2.E8|I wasn't aware that the flight was delayed.
+2.E9|There's never any traffic on this road at night.
+2.E9|There's never traffic on this road at night.
+2.E9|There is never any traffic on this road at nighttime.
+2.E10|When the storm passed, we continued our trip.
+2.E10|When the storm had passed, we carried on with our journey.
+2.E10|We continued the trip when the storm was over.
+2.E11|The tourists were taking pictures of the bridge.
+2.E11|The tourists were taking photos of the bridge.
+2.E11|The tourists were photographing the bridge.
+2.E12|I heard the accident, but I didn't see anything.
+2.E12|I heard the crash, but I didn't see anything.
+2.E12|I heard the accident, but I saw nothing.
+2.E13|The delay wasn't our fault.
+2.E13|It wasn't our fault there was a delay.
+2.E13|We weren't to blame for the delay.
+2.E14|The bus door opened while it was still moving.
+2.E14|The door of the bus opened while it was still moving.
+2.E14|The bus door opened while the bus was still moving.
+2.E15|How many times have you missed the bus this month?
+2.E15|How many times did you miss the bus this month?
+2.E15|How often have you missed the bus this month?
+2.E16|The passenger next to me wouldn't stop talking.
+2.E16|The passenger beside me wouldn't stop talking.
+2.E16|The passenger sitting next to me didn't stop talking.
+2.E17|I think we left the map at the gas station.
+2.E17|I think we've left the map at the petrol station.
+2.E17|I think that we left the map at the gas station.
+2.E18|She was crying because she lost her cat.
+2.E18|She was crying because she'd lost her cat.
+2.E18|She was in tears because she had lost her cat.
+2.E19|Can you catch the ball with one hand?
+2.E19|Can you catch the ball with just one hand?
+2.E19|Are you able to catch the ball with only one hand?
+2.E20|My passport was in the suitcase they lost.
+2.E20|My passport was in the suitcase that they lost.
+2.E20|My passport was in the bag they lost.
+2.L1|I was sleeping when the plane landed.
+2.L1|I was asleep when the plane landed.
+2.L1|When the plane landed, I was sleeping.
+2.L2|We missed the bus because of the traffic.
+2.L2|We missed the coach because of the traffic.
+2.L2|We missed the bus due to traffic.
+2.L3|Suddenly, it started raining.
+2.L3|Suddenly, it started to rain.
+2.L3|All of a sudden, it began to rain.
+2.L4|What were you doing on the road?
+2.L4|What were you doing in the road?
+2.L5|The flight's three hours late.
+2.L5|The flight is three hours late.
+2.L5|The flight is delayed by three hours.
+2.L6|We were crossing the bridge slowly.
+2.L6|We were slowly crossing the bridge.
+2.L6|We were going across the bridge slowly.
+2.Q1|She was sitting behind them.
+2.Q1|She was seated behind them.
+3.A1|I used to live on a farm when I was a kid.
+3.A1|I used to live on a farm when I was little.
+3.A1|When I was a child, I lived on a farm.
+3.A2|There used to be a river here.
+3.A2|There used to be a river round here.
+3.A2|There was once a river here.
+3.A3|My grandpa used to raise chickens on the farm.
+3.A3|My grandad used to keep chickens on the farm.
+3.A3|My grandfather raised chickens on the farm.
+3.A4|We used to play in the field after school.
+3.A4|We'd play in the field after school.
+3.A4|After school, we would play in the field.
+3.A5|She used to be shy, but now she talks to everybody.
+3.A5|She used to be shy, but now she chats to everyone.
+3.A5|She was once shy, but now she speaks to everyone.
+3.A6|This neighborhood didn't use to be so crowded.
+3.A6|This neighbourhood didn't use to be so crowded.
+3.A6|This neighborhood wasn't as crowded before.
+3.A7|We used to fly kites by the river.
+3.A7|We used to fly kites near the river.
+3.A7|We would fly a kite close to the river.
+3.A8|Did you use to wear a uniform at school?
+3.A8|Did you wear a uniform at school?
+3.A9|My grandma used to write letters every week.
+3.A9|My gran used to write letters every week.
+3.A9|My grandmother wrote letters every week.
+3.A10|I used to hide my toys under the bed.
+3.A10|I'd hide my toys under the bed.
+3.A10|I would hide my toys beneath the bed.
+3.A11|My brothers and I used to share a room.
+3.A11|My brothers and I shared a bedroom.
+3.A11|I used to share a room with my brothers.
+3.A12|We used to climb up on the fence to see the horses.
+3.A12|We'd climb on the fence to look at the horses.
+3.A12|We would climb the fence to see the horses.
+3.A13|There wasn't any electricity in the village, so we used candles.
+3.A13|There was no electricity in the village, so we used to use candles.
+3.A13|The village had no electricity, so we used candles.
+3.A14|My dad used to listen to the radio every morning.
+3.A14|My dad listened to the radio every morning.
+3.A14|Every morning, my father would listen to the radio.
+3.A15|I used to pretend I was asleep when my mom came in.
+3.A15|I'd pretend to be asleep when my mum came in.
+3.A15|I would pretend to be sleeping when my mother walked in.
+3.A16|She used to ride her bike to school.
+3.A16|She used to cycle to school.
+3.A16|She went to school by bicycle.
+3.A17|Were you a quiet kid?
+3.A17|Were you a quiet child?
+3.A17|Did you use to be a quiet child?
+3.A18|I grew up in a small town.
+3.A18|I grew up in a small village.
+3.A18|I was raised in a small village.
+3.A19|He used to play the guitar, but he quit two years ago.
+3.A19|He used to play guitar, but he gave it up two years ago.
+3.A19|He played the guitar, but he stopped two years ago.
+3.A20|I used to have a picture from my childhood on this wall.
+3.A20|I used to have a photo from my childhood on this wall.
+3.A20|I had a photograph of my childhood on this wall.
+3.B1|What was your neighborhood like back then?
+3.B1|What did your neighbourhood use to be like?
+3.B1|What was your neighborhood like in the old days?
+3.B2|We didn't have a radio on the farm.
+3.B2|We hadn't got a radio on the farm.
+3.B2|We had no radio on the farm.
+3.B3|Were you scared of climbing trees?
+3.B3|Were you frightened of climbing trees?
+3.B3|Did you use to be afraid to climb trees?
+3.B4|Who raised you?
+3.B4|Who brought you up?
+3.B5|I didn't like wearing a uniform.
+3.B5|I didn't like having to wear a uniform.
+3.B5|I didn't like to wear a uniform.
+3.B6|This town used to be quiet, but now it's full of tourists.
+3.B6|This village used to be quiet, but now it's full of tourists.
+3.B6|This village was once quiet, but now it's packed with tourists.
+3.B7|Why'd you quit your job?
+3.B7|Why did you pack in your job?
+3.B7|Why did you leave your job?
+3.B8|Do kids still fly kites in this field?
+3.B8|Do children still fly kites in this field?
+3.B9|The dog jumped the fence and ran away.
+3.B9|The dog jumped over the fence and ran off.
+3.B9|The dog leaped over the fence and got away.
+3.B10|I don't share my room with anybody.
+3.B10|I don't share my bedroom with anyone.
+3.B10|I share my room with no one.
+3.B11|Where'd you hide the key?
+3.B11|Where did you hide the key?
+3.B11|Where have you hidden the key?
+3.B12|She's not shy, she's just quiet.
+3.B12|She isn't shy, she's only quiet.
+3.B12|She is not shy; she is simply quiet.
+3.B13|The river didn't use to be so dirty.
+3.B13|The river wasn't this dirty before.
+3.B13|The river wasn't as dirty before.
+3.B14|How many candles do we need for the cake?
+3.B14|How many candles do we need for the birthday cake?
+3.B14|How many candles will we need for the cake?
+3.B15|Did you get the letter I sent?
+3.B15|Did you get the letter I posted?
+3.B15|Did you receive the letter that I sent?
+3.B16|Don't pretend you didn't hear me.
+3.B16|Don't make out you didn't hear me.
+3.B16|Don't act like you didn't hear me.
+3.B17|I usually ride my bike to work.
+3.B17|I usually cycle to work.
+3.B17|Normally, I go to work by bike.
+3.B18|The buses get crowded in the morning.
+3.B18|Buses get packed in the mornings.
+3.B18|The buses become very crowded in the morning.
+3.B19|My son doesn't play with these toys anymore.
+3.B19|My son doesn't play with these toys any more.
+3.B19|My son no longer plays with these toys.
+3.B20|She took a picture of the bridge.
+3.B20|She took a photo of the bridge.
+3.B20|She took a photograph of the bridge.
+3.C1|I grew up in this neighborhood and never wanted to leave.
+3.C1|I grew up in this neighbourhood and never wanted to move away.
+3.C1|I was raised in this neighborhood and I've never wanted to leave.
+3.C2|She had a happy childhood on a farm.
+3.C2|She had a lovely, happy childhood on a farm.
+3.C2|Her childhood on a farm was a happy one.
+3.C3|There used to be a fence between the two houses.
+3.C3|There used to be a fence between the two homes.
+3.C3|There was once a fence between the two houses.
+3.C4|My grandparents raised five kids in this house.
+3.C4|My grandparents brought up five children in this house.
+3.C4|My grandparents raised five children in this home.
+3.C5|What do you wanna be when you grow up?
+3.C5|What do you want to be when you're grown up?
+3.C5|What would you like to be when you grow up?
+3.C6|We turned off the light and lit a candle.
+3.C6|We switched off the light and lit a candle.
+3.C6|We turned the light off and lit a candle.
+3.C7|I quit drinking coffee last year.
+3.C7|I gave up coffee last year.
+3.C7|I stopped drinking coffee last year.
+3.C8|People used to write more letters before the internet.
+3.C8|People wrote more letters before the internet.
+3.C8|Before the internet, people would write more letters.
+3.C9|The neighborhood gets really quiet at night.
+3.C9|The neighbourhood goes very quiet at night.
+3.C9|The neighborhood is very quiet at night.
+3.C10|My brother climbed up on the roof to get the kite.
+3.C10|My brother climbed onto the roof to fetch the kite.
+3.C10|My brother got up on the roof to get the kite.
+3.C11|Did you share the picture with your family?
+3.C11|Did you share the photo with your family?
+3.C11|Have you shared the photograph with your family?
+3.C12|She pretended she didn't know me.
+3.C12|She made out she didn't know me.
+3.C12|She pretended not to know me.
+3.C13|The radio in the kitchen doesn't work anymore.
+3.C13|The kitchen radio doesn't work any more.
+3.C13|The radio in the kitchen no longer works.
+3.C14|My uniform doesn't fit me anymore.
+3.C14|My uniform doesn't fit me any more.
+3.C14|My uniform no longer fits me.
+3.C15|This picture reminds me of my childhood.
+3.C15|This photo reminds me of my childhood.
+3.C15|This photograph makes me remember my childhood.
+3.C16|Who left the bike in the middle of the street?
+3.C16|Who's left the bike in the middle of the road?
+3.C16|Who left the bicycle in the middle of the street?
+3.C17|He's hiding something from us.
+3.C17|He's keeping something from us.
+3.C17|He is concealing something from us.
+3.C18|The train was so crowded that I couldn't get on.
+3.C18|The train was so packed I couldn't get on.
+3.C18|The train was so full that I wasn't able to get on.
+3.C19|They shared their toys with their shy cousin.
+3.C19|They shared the toys with their shy cousin.
+3.C19|They shared the toys with the shy cousin.
+3.C20|We were crossing the field when we saw the horses.
+3.C20|We were walking across the field when we saw the horses.
+3.C20|As we were crossing the field, we saw the horses.
+3.D1|The guy who used to live here moved abroad.
+3.D1|The man who used to live here has moved abroad.
+3.D1|The man who lived here moved overseas.
+3.D2|We used to rent the apartment upstairs.
+3.D2|We used to rent the flat upstairs.
+3.D2|We used to rent the upstairs apartment.
+3.D3|I lost the letter you gave me.
+3.D3|I've lost the letter you gave me.
+3.D3|I lost the letter that you gave to me.
+3.D4|Do you remember the bridge that used to be here?
+3.D4|Do you remember the bridge there used to be here?
+3.D4|Can you remember the bridge that was here?
+3.D5|Traffic used to be better than it is now.
+3.D5|The traffic used to be better than it is now.
+3.D5|Traffic didn't use to be as bad as it is now.
+3.D6|We shouldn't hide this from the owner.
+3.D6|We shouldn't keep this from the owner.
+3.D6|We ought not to hide this from the owner.
+3.D7|Who was climbing the fence when you got here?
+3.D7|Who was climbing over the fence when you arrived?
+3.D7|Who was climbing on the fence when you got there?
+3.D8|If the bus is crowded, I'll ride my bike.
+3.D8|If the bus is packed, I'll cycle.
+3.D8|If the bus is full, I'll go by bike.
+3.D9|My uncle used to fix trucks, but now he sells bikes.
+3.D9|My uncle used to repair lorries, but now he sells bikes.
+3.D9|My uncle used to fix trucks, but these days he sells bicycles.
+3.D10|The neighbors used to complain about my brother's radio.
+3.D10|The neighbours used to moan about my brother's radio.
+3.D10|The neighbors complained about my brother's radio.
+3.D11|This picture belongs to my aunt.
+3.D11|This photo belongs to my auntie.
+3.D11|This photograph is my aunt's.
+3.D12|I was looking for a candle when the power came back on.
+3.D12|I was looking for a candle when the electricity came back.
+3.D12|I was searching for a candle when the lights came back on.
+3.D13|Can you share this toy with your sister?
+3.D13|Could you share this toy with your sister?
+3.D13|Can you share this toy with your sis?
+3.D14|Tickets used to be cheaper.
+3.D14|Fares used to be cheaper.
+3.D14|The tickets were cheaper back then.
+3.D15|All of a sudden, all the kids got quiet.
+3.D15|Suddenly, all the children went quiet.
+3.D15|All at once, all the children fell silent.
+3.D16|She's the shyest student in the class.
+3.D16|She's the shyest pupil in the class.
+3.D16|She is the most timid student in her class.
+3.D17|How long have you guys lived in this neighborhood?
+3.D17|How long have you lived in this neighbourhood?
+3.D17|How long have you been living in this neighborhood?
+3.D18|Nobody wanted to cross the field at night.
+3.D18|No one wanted to walk across the field at night.
+3.D18|Nobody wanted to go across the field at night.
+3.D19|The uniform you bought is way too big.
+3.D19|The uniform you've bought is far too big.
+3.D19|The uniform that you bought is too big.
+3.D20|Don't drop the candle on the carpet.
+3.D20|Don't let the candle fall on the carpet.
+3.D20|Be careful not to drop the candle on the carpet.
+3.E1|When I was little, we had a red kite.
+3.E1|When I was small, we had a red kite.
+3.E1|We had a red kite when I was a child.
+3.E2|My dad grew up in a town without electricity.
+3.E2|My dad grew up in a village with no electricity.
+3.E2|My father was raised in a village without electricity.
+3.E3|Did you guys always hide in the same place?
+3.E3|Did you always use to hide in the same place?
+3.E3|Would you always hide in the same spot?
+3.E4|I quit my job because I wanted to have more time.
+3.E4|I packed in my job because I wanted more time.
+3.E4|I left the job because I wanted to have more time.
+3.E5|She raised two kids while going to school at night.
+3.E5|She brought up two children while studying at night.
+3.E5|While she was studying at night, she raised two children.
+3.E6|There didn't use to be any fences between the farms.
+3.E6|There weren't any fences between the farms.
+3.E6|There were no fences between the farms.
+3.E7|I'm gonna pretend I didn't see anything.
+3.E7|I'm going to pretend I haven't seen anything.
+3.E7|I'll pretend I saw nothing.
+3.E8|Where's the farm where you grew up?
+3.E8|Whereabouts is the farm you grew up on?
+3.E8|Where is the farm that you grew up on?
+3.E9|The stores get really crowded on Saturdays.
+3.E9|The shops get very busy on Saturdays.
+3.E9|The shops get packed on Saturdays.
+3.E10|My cousin was the quietest boy in school.
+3.E10|My cousin was the quietest boy at school.
+3.E10|My cousin was the quietest boy in the school.
+3.E11|Do you still have the letters he wrote?
+3.E11|Have you still got the letters he wrote?
+3.E11|Do you still have the letters that he wrote?
+3.E12|We climbed the mountain to see the river.
+3.E12|We climbed up the mountain to look at the river.
+3.E12|We went up the mountain to see the river.
+3.E13|My parents wouldn't let me play in the road.
+3.E13|My parents didn't let me play in the street.
+3.E13|My parents never used to let me play in the road.
+3.E14|This toy costs more than my bike.
+3.E14|This toy is dearer than my bike.
+3.E14|This toy is more expensive than my bicycle.
+3.E15|She likes listening to the radio while she cooks.
+3.E15|She likes to listen to the radio while cooking.
+3.E15|She enjoys listening to the radio while she's cooking.
+3.E16|The shy girl in my class is a teacher now.
+3.E16|The shy girl from my class is now a teacher.
+3.E16|The shy girl in my class has become a teacher.
+3.E17|I showed him the pictures from my childhood.
+3.E17|I showed him my childhood photos.
+3.E17|I showed the photographs of my childhood to him.
+3.E18|Three players quit the team this year.
+3.E18|Three players have left the team this year.
+3.E18|Three players have quit the side this year.
+3.E19|We used to wear uniforms, but now students wear whatever they want.
+3.E19|We used to wear a uniform, but these days pupils wear what they like.
+3.E19|We wore uniforms, but today the students wear what they want.
+3.E20|My neighborhood has changed a lot since I was a kid.
+3.E20|My neighbourhood has changed a lot since my childhood.
+3.E20|My neighborhood has changed greatly since my childhood.
+3.L1|We used to climb that fence.
+3.L1|We used to climb on that fence.
+3.L1|We would climb up on that fence.
+3.L2|There used to be a river behind my house.
+3.L2|There used to be a river at the back of my house.
+3.L2|There was once a river behind my house.
+3.L3|Did you use to ride your bike to school?
+3.L3|Did you use to cycle to school?
+3.L3|Did you use to ride a bicycle to school?
+3.L4|The neighborhood is quieter today.
+3.L4|The neighbourhood is quieter these days.
+3.L4|The neighborhood is more peaceful nowadays.
+3.L5|My grandpa raised me in this town.
+3.L5|My grandad brought me up in this village.
+3.L5|My grandfather raised me in this village.
+3.L6|The street used to get packed on Saturdays.
+3.L6|The road used to get really busy on a Saturday.
+3.L6|The street used to be crowded on Saturdays.
+3.Q1|They grew up in a small town near a river.
+3.Q1|They grew up in a village near a river.
+3.Q1|They were raised in a village close to a river.
+4.A1|You should get some rest.
+4.A1|You ought to have a bit of a rest.
+4.A1|You should rest a little.
+4.A2|I'm tired. I should've gone to bed earlier.
+4.A2|I'm shattered. I should have gone to bed earlier.
+4.A2|I am tired. I ought to have gone to sleep earlier.
+4.A3|She has a headache and should get some rest.
+4.A3|She's got a headache and ought to rest.
+4.A4|You guys shouldn't skip class today.
+4.A4|You shouldn't skip today's lesson.
+4.A4|You shouldn't miss class today.
+4.A5|I should've made an appointment.
+4.A5|I should have booked an appointment.
+4.A5|I ought to have made an appointment.
+4.A6|We should stretch before we go for a run.
+4.A6|We ought to stretch before running.
+4.A6|We should stretch before we run.
+4.A7|He should've gone to the drugstore yesterday.
+4.A7|He should have gone to the chemist's yesterday.
+4.A7|He ought to have gone to the pharmacy yesterday.
+4.A8|You shouldn't worry so much.
+4.A8|You shouldn't get so worried.
+4.A8|You ought not to worry so much.
+4.A9|I hurt my back. I shouldn't have lifted that box.
+4.A9|I've done my back in. I shouldn't have lifted that box.
+4.A9|I injured my back. I should not have picked up that box.
+4.A10|You should breathe slowly and stretch your neck.
+4.A10|You ought to breathe slowly and stretch your neck out.
+4.A10|You should take slow breaths and stretch your neck.
+4.A11|She shouldn't have ignored the pain.
+4.A11|She should never have ignored the pain.
+4.A11|She ought not to have ignored the pain.
+4.A12|They should avoid traffic.
+4.A12|They should avoid the traffic.
+4.A12|They ought to stay out of the traffic.
+4.A13|We should've brought band-aids on the trip.
+4.A13|We should have taken some plasters on the trip.
+4.A13|We ought to have brought bandages on the trip.
+4.A14|Should the patient wait here?
+4.A14|Is the patient supposed to wait here?
+4.A14|Should the patient be waiting here?
+4.A15|Do you think I should get a checkup?
+4.A15|Do you think I should have a check-up?
+4.A15|Do you think I ought to get a check-up?
+4.A16|I should've quit that habit sooner.
+4.A16|I should have given up this habit earlier.
+4.A16|I ought to have broken that habit sooner.
+4.A17|He had a fever and a cough. He should've stayed home.
+4.A17|He had a temperature and a cough. He should have stayed at home.
+4.A17|He had a fever and was coughing. He ought to have stayed home.
+4.A18|We shouldn't take stress home with us.
+4.A18|We shouldn't take the stress home.
+4.A18|We shouldn't bring our stress home.
+4.A19|You shouldn't have thrown out the veggies.
+4.A19|You shouldn't have thrown away the veg.
+4.A19|You shouldn't have thrown the vegetables away.
+4.A20|Who should've bought the pills at the drugstore?
+4.A20|Who should have bought the tablets at the chemist's?
+4.A20|Who was supposed to buy the pills at the pharmacy?
+4.B1|How long have you had that cough?
+4.B1|How long have you had this cough for?
+4.B1|How long have you been coughing like this?
+4.B2|My grandma forgot to take her pill.
+4.B2|My gran forgot to take her tablet.
+4.B2|My grandmother forgot to take her medication.
+4.B3|Did the player recover from the injury?
+4.B3|Has the player recovered from his injury?
+4.B3|Did the player get over the injury?
+4.B4|The weight of the backpack is hurting my shoulders.
+4.B4|The weight of the rucksack is hurting my shoulders.
+4.B4|My backpack is so heavy it's hurting my shoulders.
+4.B5|I feel healthier when I sleep well.
+4.B5|I feel healthier when I get a good night's sleep.
+4.B5|When I sleep well, I feel healthier.
+4.B6|Do you have a headache?
+4.B6|Have you got a headache?
+4.B6|Is your head hurting?
+4.B7|I skipped the wrong page.
+4.B7|I skipped over the wrong page.
+4.B7|I skipped past the wrong page.
+4.B8|Is the drugstore open at night?
+4.B8|Is the chemist's open at night?
+4.B8|Does the pharmacy stay open at night?
+4.B9|Don't worry, the pain's gone away.
+4.B9|Don't worry, the pain has gone now.
+4.B9|No need to worry, the pain has already gone away.
+4.B10|My dad got over the fever in two days.
+4.B10|My dad recovered from the fever in two days.
+4.B10|It took my father two days to recover from the fever.
+4.B11|Why'd you cancel the appointment?
+4.B11|Why have you cancelled the appointment?
+4.B11|Why did you cancel your appointment?
+4.B12|The nurse changed the patient's bandage.
+4.B12|The nurse changed the patient's dressing.
+4.B12|The patient's dressing was changed by the nurse.
+4.B13|The driver avoided an accident.
+4.B13|The driver avoided a crash.
+4.B13|The driver managed to avoid an accident.
+4.B14|I can't breathe with this mask on.
+4.B14|I can't breathe in this mask.
+4.B14|I am unable to breathe with this mask.
+4.B15|What vegetables did you guys buy?
+4.B15|Which veg did you buy?
+4.B15|Which vegetables did you buy?
+4.B16|Nobody got hurt in the accident.
+4.B16|No one was hurt in the accident.
+4.B16|Nobody was injured in the accident.
+4.B17|Reading before bed is a healthy habit.
+4.B17|Reading before you go to bed is a healthy habit.
+4.B17|Reading before going to sleep is a healthy habit.
+4.B18|The new job is less stressful.
+4.B18|The new job has less stress.
+4.B18|There's less stress in the new job.
+4.B19|The athletes stretched their legs and rested.
+4.B19|The athletes stretched their legs and had a rest.
+4.B19|The athletes stretched out their legs and then rested.
+4.B20|Aren't you tired of waiting?
+4.B20|Aren't you fed up with waiting?
+4.B20|Are you not tired of waiting?
+4.C1|The headache went away, but the fever came back.
+4.C1|The headache's gone, but the temperature's come back.
+4.C1|My headache is gone, but the fever has returned.
+4.C2|The baby's cough woke everybody up.
+4.C2|The baby's cough woke everyone up.
+4.C2|Everyone was woken up by the baby's cough.
+4.C3|Where'd you put the pills?
+4.C3|Where have you put the tablets?
+4.C3|Where did you put the pills?
+4.C4|He played with a knee injury.
+4.C4|He played with an injured knee.
+4.C4|He played with an injury to his knee.
+4.C5|I should've put a band-aid on my finger.
+4.C5|I should have put a plaster on my finger.
+4.C5|I ought to have put a bandage on my finger.
+4.C6|My appointment's at ten in the morning.
+4.C6|My appointment is at ten a.m.
+4.C6|I've got an appointment at ten in the morning.
+4.C7|My uncle hasn't had a checkup in years.
+4.C7|My uncle hasn't had a check-up for years.
+4.C7|It's been years since my uncle had a check-up.
+4.C8|The patients are complaining about the wait.
+4.C8|Patients are moaning about the wait.
+4.C8|The patients are complaining about the delay.
+4.C9|At the checkup, the doctor wrote down my weight.
+4.C9|At the check-up, the doctor noted down my weight.
+4.C9|During the check-up, the doctor took a note of my weight.
+4.C10|Fish breathe underwater.
+4.C10|Fish can breathe under water.
+4.C10|Fish breathe under the water.
+4.C11|She recovered from the injury and went back to work.
+4.C11|She got over her injury and went back to work.
+4.C11|She recovered from her injury and returned to work.
+4.C12|The kids look healthy and happy.
+4.C12|The children look healthy and happy.
+4.C12|The children seem happy and healthy.
+4.C13|I was too tired to carry that weight.
+4.C13|I was too shattered to carry that weight.
+4.C13|I was too tired to carry such a heavy load.
+4.C14|Stop worrying about what other people think.
+4.C14|Stop worrying about what others think.
+4.C14|Quit worrying about what other people think.
+4.C15|We always avoid that street at night.
+4.C15|We always avoid that road at night.
+4.C15|We always stay away from that street at night.
+4.C16|She skipped the first question on the test.
+4.C16|She skipped the first question in the exam.
+4.C16|She missed out the first question on the test.
+4.C17|My knee still hurts when I run.
+4.C17|I still get pain in my knee when I run.
+4.C17|I still feel pain in my knee when running.
+4.C18|Do you eat your veggies every day?
+4.C18|Do you eat veg every day?
+4.C18|Do you eat vegetables every day?
+4.C19|There's a lot of stress in this office.
+4.C19|There's loads of stress in this office.
+4.C19|This office is very stressful.
+4.C20|It's hard to change an old habit.
+4.C20|It's hard to break an old habit.
+4.C20|Changing an old habit is difficult.
+4.D1|We should've left before the storm.
+4.D1|We should have set off before the storm.
+4.D1|We ought to have left before the storm.
+4.D2|I should've bought the ticket earlier.
+4.D2|I should have booked the ticket earlier.
+4.D2|I ought to have bought my ticket sooner.
+4.D3|My mom used to work at this drugstore.
+4.D3|My mum used to work at this chemist's.
+4.D3|My mother used to work in this pharmacy.
+4.D4|I was resting when the doorbell rang.
+4.D4|I was having a rest when the doorbell went.
+4.D4|The doorbell rang while I was resting.
+4.D5|You should've worn your seat belt.
+4.D5|You should have worn a seat belt.
+4.D5|You ought to have been wearing your seatbelt.
+4.D6|They shouldn't have signed the contract.
+4.D6|They should never have signed the contract.
+4.D6|They ought not to have signed the contract.
+4.D7|The appointment is more expensive than I expected.
+4.D7|The appointment's dearer than I expected.
+4.D7|The appointment costs more than I was expecting.
+4.D8|The patient who missed the bus got there late.
+4.D8|The patient who missed the bus arrived late.
+4.D8|The patient that missed the bus was late.
+4.D9|If you're tired, we can stop.
+4.D9|If you're feeling tired, we can stop.
+4.D9|We can stop if you are tired.
+4.D10|I didn't like veggies when I was a kid.
+4.D10|I didn't like veg when I was little.
+4.D10|As a child, I didn't like vegetables.
+4.D11|Where should I turn?
+4.D11|Where am I supposed to turn?
+4.D11|Where should I be turning?
+4.D12|Is there a drugstore on the other side of the bridge?
+4.D12|Is there a chemist's on the other side of the bridge?
+4.D12|Is there a pharmacy across the bridge?
+4.D13|The noise gave me a headache.
+4.D13|The racket gave me a headache.
+4.D13|I got a headache from the noise.
+4.D14|My grandpa used to climb the mountain without getting tired.
+4.D14|My grandad would climb up the mountain without getting tired.
+4.D14|My grandfather used to go up the mountain without getting tired.
+4.D15|We should've taken a different road.
+4.D15|We should have taken another road.
+4.D15|We ought to have taken another route.
+4.D16|She's looking for the band-aids and the pills.
+4.D16|She's looking for the plasters and the tablets.
+4.D16|She is searching for the bandages and the pills.
+4.D17|Traffic stress is worse on Fridays.
+4.D17|The stress of being in traffic is worse on Fridays.
+4.D17|Stress in traffic is worse on Fridays.
+4.D18|I've gotten out of the habit of writing letters.
+4.D18|I've got out of the habit of writing letters.
+4.D18|I lost the habit of writing letters.
+4.D19|The boy hid the injury from his parents.
+4.D19|The boy hid his injury from his mum and dad.
+4.D19|The boy concealed his injury from his parents.
+4.D20|Don't skip the last part of the book.
+4.D20|Don't miss out the last part of the book.
+4.D20|Do not skip the final part of the book.
+4.E1|I should've studied more for the test.
+4.E1|I should have revised more for the exam.
+4.E1|I ought to have studied harder for the test.
+4.E2|What should I do now?
+4.E2|What am I supposed to do now?
+4.E2|What should I be doing now?
+4.E3|You should've told me the truth.
+4.E3|You should have told me the truth.
+4.E3|You ought to have told me the truth.
+4.E4|Open the window. I need to breathe.
+4.E4|Open the window. I need some air.
+4.E4|Open the window. I need to get some air.
+4.E5|My leg hurt all week.
+4.E5|My leg was hurting all week.
+4.E5|My leg has been sore the whole week.
+4.E6|She shouldn't have worried about it.
+4.E6|She shouldn't have been worried about that.
+4.E6|She ought not to have worried about it.
+4.E7|We avoid talking about work at dinner.
+4.E7|We avoid talking shop at dinner.
+4.E7|We avoid discussing work over dinner.
+4.E8|Stretching in the morning helps me wake up.
+4.E8|Having a stretch in the morning helps me wake up.
+4.E8|Stretching in the morning helps me to wake up.
+4.E9|How long did it take you to recover?
+4.E9|How long did it take you to get better?
+4.E9|How much time did you need to recover?
+4.E10|My checkup only took twenty minutes.
+4.E10|My check-up only lasted twenty minutes.
+4.E10|My check-up lasted just twenty minutes.
+4.E11|Her cough sounds worse today.
+4.E11|Her cough's sounding worse today.
+4.E11|Her cough seems worse today.
+4.E12|Can you guess how much this box weighs?
+4.E12|Can you guess the weight of this box?
+4.E12|Could you guess what this box weighs?
+4.E13|Nobody should work with a fever.
+4.E13|No one should work with a temperature.
+4.E13|Nobody ought to work when they have a fever.
+4.E14|My grandparents are old, but they're really healthy.
+4.E14|My grandparents are old, but they're very healthy.
+4.E14|My grandparents are elderly but in very good health.
+4.E15|The pain went away after I rested.
+4.E15|The pain went away after I'd had a rest.
+4.E15|After I rested, the pain disappeared.
+4.E16|I shouldn't have eaten so much cake.
+4.E16|I shouldn't have had so much cake.
+4.E16|I ought not to have eaten so much cake.
+4.E17|Why didn't you call me? I was worried.
+4.E17|Why didn't you ring me? I was worried.
+4.E17|Why didn't you give me a call? I was concerned.
+4.E18|The driver was so tired that she stopped the car.
+4.E18|The driver was so shattered she stopped the car.
+4.E18|The driver was so tired that she pulled over.
+4.E19|You should've seen his face.
+4.E19|You should have seen the look on his face.
+4.E19|You ought to have seen his face.
+4.E20|We shouldn't have sold that house.
+4.E20|We should never have sold that house.
+4.E20|We ought not to have sold that house.
+4.L1|You shouldn't skip dinner.
+4.L1|You ought not to skip dinner.
+4.L2|I should've called the doctor.
+4.L2|I should have rung the doctor.
+4.L2|I ought to have phoned the doctor.
+4.L3|My back hurts when I breathe.
+4.L3|My back hurts when I breathe in.
+4.L3|I get pain in my back when I breathe.
+4.L4|When's your next appointment?
+4.L4|When have you got your next appointment?
+4.L4|When is your next appointment?
+4.L5|She recovered from the injury.
+4.L5|She's recovered from her injury.
+4.L5|She got over the injury.
+4.L6|Veggies are healthy and cheap.
+4.L6|Veg is healthy and cheap.
+4.L6|Vegetables are healthy and inexpensive.
+4.Q1|He should get some rest and breathe slowly.
+4.Q1|He ought to have a rest and breathe slowly.
+4.Q1|He should rest and take slow breaths.
+5.A1|Have you ever tried this dish?
+5.A1|Have you ever tasted this dish?
+5.A1|Have you tried this dish before?
+5.A2|I've never had such spicy food.
+5.A2|I've never eaten such spicy food.
+5.A2|I have never eaten food this spicy.
+5.A3|She's never baked a cake.
+5.A3|She's never made a cake.
+5.A3|She has never baked a cake before.
+5.A4|Have you guys ever been to that Mexican restaurant?
+5.A4|Have you ever been to that Mexican restaurant?
+5.A4|Have you all been to that Mexican restaurant before?
+5.A5|The waiter went to the kitchen. He'll be right back.
+5.A5|The waiter's gone to the kitchen. He'll be back soon.
+5.A5|The waiter has gone to the kitchen. He will be back shortly.
+5.A6|My dad's never fried an egg in his life.
+5.A6|My dad has never fried an egg in his life.
+5.A6|My father has never in his life fried an egg.
+5.A7|Have you ever burned the rice?
+5.A7|Have you ever burnt the rice?
+5.A7|Have you ever burned rice?
+5.A8|We've never had the neighbors over for dinner.
+5.A8|We've never invited the neighbours round for dinner.
+5.A8|We have never invited the neighbors to dinner.
+5.A9|Have they ever ordered food online?
+5.A9|Have they ever ordered a takeaway online?
+5.A9|Have they ordered food online before?
+5.A10|This is the best recipe I've ever used.
+5.A10|This is the best recipe I've ever tried.
+5.A10|This is the best recipe that I have ever used.
+5.A11|I've never used this stove.
+5.A11|I've never used this cooker.
+5.A11|I have never used this stove before.
+5.A12|Have you ever left such a big tip?
+5.A12|Have you ever left such a large tip?
+5.A12|Have you ever left a tip that big?
+5.A13|I've never been so hungry.
+5.A13|I've never been this hungry.
+5.A13|I have never been so hungry in my life.
+5.A14|The guests have never seen such an empty fridge.
+5.A14|The guests have never seen a fridge this empty.
+5.A14|The guests have never seen a refrigerator so empty.
+5.A15|We've never ordered such a salty meal.
+5.A15|We've never ordered a meal this salty.
+5.A15|We have never ordered a meal that was so salty.
+5.A16|My son's never sliced bread with this knife.
+5.A16|My son has never cut bread with this knife.
+5.A16|My son has never used this knife to slice bread.
+5.A17|Have you ever had soup in a bread bowl?
+5.A17|Have you ever eaten soup out of a bread bowl?
+5.A17|Have you ever had soup from a bread bowl?
+5.A18|I've never boiled milk.
+5.A18|I've never boiled milk before.
+5.A18|I have never boiled any milk.
+5.A19|The kids have never been so thirsty.
+5.A19|The children have never been so thirsty.
+5.A19|The children have never been this thirsty before.
+5.A20|Have you ever eaten pizza with a spoon?
+5.A20|Have you ever had pizza with a spoon?
+5.A20|Have you ever used a spoon to eat pizza?
+5.B1|Who burned dinner?
+5.B1|Who burnt the dinner?
+5.B1|Who burned the dinner?
+5.B2|The soup isn't salty enough.
+5.B2|The soup's not salty enough.
+5.B2|The soup needs more salt.
+5.B3|I need a knife to slice the bread.
+5.B3|I need a knife to cut the bread.
+5.B3|I need a knife to slice the bread with.
+5.B4|The waiter forgot our order.
+5.B4|The waiter's forgotten our order.
+5.B4|Our waiter forgot about our order.
+5.B5|Do you want a snack before class?
+5.B5|Do you fancy a snack before the lesson?
+5.B5|Would you like a snack before class?
+5.B6|How many slices of cake did you eat?
+5.B6|How many slices of cake have you eaten?
+5.B6|How many pieces of cake did you have?
+5.B7|The water's boiling. Turn off the stove.
+5.B7|The water's boiling. Turn the cooker off.
+5.B7|The water is boiling. Switch off the stove.
+5.B8|I didn't invite anyone to lunch.
+5.B8|I didn't invite anybody for lunch.
+5.B8|I did not ask anyone to lunch.
+5.B9|We left a tip on the table.
+5.B9|We've left a tip on the table.
+5.B9|We left some money on the table as a tip.
+5.B10|Why are the spoons in the fridge?
+5.B10|How come the spoons are in the fridge?
+5.B10|Why are the spoons in the refrigerator?
+5.B11|The bread she baked was too sweet.
+5.B11|The bread she made was too sweet.
+5.B11|The bread that she baked was much too sweet.
+5.B12|Are you thirsty? There's water in the fridge.
+5.B12|Are you thirsty? There's some water in the fridge.
+5.B12|Are you thirsty? There is water in the refrigerator.
+5.B13|I like spicy food, but he doesn't.
+5.B13|I'm keen on spicy food, but he isn't.
+5.B13|I like spicy food, but he does not like it.
+5.B14|This bowl belongs to my grandma.
+5.B14|This bowl belongs to my gran.
+5.B14|This bowl is my grandmother's.
+5.B15|The guests showed up hungry.
+5.B15|The guests arrived hungry.
+5.B15|The guests were hungry when they arrived.
+5.B16|Which dish is sweeter?
+5.B16|Which dish tastes sweeter?
+5.B16|Which of the dishes is sweeter?
+5.B17|Breakfast is the most important meal of the day.
+5.B17|Breakfast's the most important meal of the day.
+5.B17|The most important meal of the day is breakfast.
+5.B18|She was frying fish when I got here.
+5.B18|She was frying some fish when I arrived.
+5.B18|When I got there, she was frying fish.
+5.B19|Try the sauce before you add more salt.
+5.B19|Taste the sauce before adding more salt.
+5.B19|Taste the sauce before you put more salt in.
+5.B20|Can you give me the recipe for this cake?
+5.B20|Could you give me the recipe for this cake?
+5.B20|Can I have the recipe for this cake?
+5.C1|I've never tried my uncle's cooking, and I don't want to.
+5.C1|I've never tasted my uncle's cooking, and I don't want to.
+5.C1|I have never tried my uncle's food, and I do not want to try it.
+5.C2|Has your brother ever been to Japan?
+5.C2|Has your brother been to Japan before?
+5.C2|Has your brother ever visited Japan?
+5.C3|My sister went to the grocery store. The fridge is empty.
+5.C3|My sister's gone to the supermarket. The fridge is empty.
+5.C3|My sister has gone to the supermarket. There's nothing in the fridge.
+5.C4|Have you ever forgotten a pot on the stove?
+5.C4|Have you ever left a pan on the cooker and forgotten about it?
+5.C4|Have you ever left a pot on the stove by mistake?
+5.C5|Boil the eggs for ten minutes.
+5.C5|Boil the eggs for 10 minutes.
+5.C5|Let the eggs boil for ten minutes.
+5.C6|The waiter's never heard such a strange question.
+5.C6|The waiter has never heard such an odd question.
+5.C6|The waiter has never heard a question that strange.
+5.C7|We should've invited more people.
+5.C7|We should have invited more people.
+5.C7|We ought to have invited more people.
+5.C8|The fries are too salty.
+5.C8|The chips are too salty.
+5.C8|The French fries are way too salty.
+5.C9|This knife doesn't cut anything.
+5.C9|This knife won't cut anything.
+5.C9|This knife doesn't cut at all.
+5.C10|It's my grandma's recipe, and it's really spicy.
+5.C10|The recipe is my gran's, and it's quite spicy.
+5.C10|The recipe is my grandmother's, and it's very spicy.
+5.C11|I can't find the big spoon.
+5.C11|I can't find the large spoon.
+5.C11|I'm not able to find the big spoon.
+5.C12|I want to order the cheapest dish on the menu.
+5.C12|I'd like to order the cheapest dish on the menu.
+5.C12|I want to get the cheapest thing on the menu.
+5.C13|Have you ever gotten a tip?
+5.C13|Have you ever got a tip?
+5.C13|Have you ever received a tip?
+5.C14|The kids had a sweet snack after school.
+5.C14|The children had a sweet snack after school.
+5.C14|The children ate a sweet snack after school.
+5.C15|Nobody likes going to bed hungry.
+5.C15|No one likes going to bed hungry.
+5.C15|Nobody likes to go to bed hungry.
+5.C16|Put the rice in the blue bowl.
+5.C16|Pop the rice in the blue bowl.
+5.C16|Put the rice into the blue bowl.
+5.C17|The cake burned because I fell asleep.
+5.C17|The cake burnt because I fell asleep.
+5.C17|The cake got burned because I fell asleep.
+5.C18|This is the most expensive meal we've ever had.
+5.C18|This is the most expensive meal we've ever eaten.
+5.C18|This is the priciest meal we have ever had.
+5.C19|Our guest was thirsty, but didn't want a snack.
+5.C19|Our guest was thirsty but didn't fancy a snack.
+5.C19|Our guest was thirsty, but he didn't want a snack.
+5.C20|I don't know how to bake bread, but I know how to fry eggs.
+5.C20|I can't bake bread, but I can fry eggs.
+5.C20|I don't know how to make bread, but I do know how to fry eggs.
+5.D1|I was so hungry I ate two bowls of rice.
+5.D1|I was so hungry that I had two bowls of rice.
+5.D1|I was so hungry that I ate two bowls of rice.
+5.D2|The woman who baked this cake used to live downstairs.
+5.D2|The woman who made this cake used to live downstairs.
+5.D2|The woman that baked this cake used to live downstairs.
+5.D3|We were ordering dinner when the lights went out.
+5.D3|We were ordering dinner when the power went out.
+5.D3|When the lights went out, we were ordering dinner.
+5.D4|You shouldn't fry fish with the window closed.
+5.D4|You shouldn't fry fish with the window shut.
+5.D4|You should not fry fish when the window is closed.
+5.D5|The waiter who used to work here moved abroad.
+5.D5|The waiter who used to work here has moved abroad.
+5.D5|The waiter that used to work here moved overseas.
+5.D6|I should've tried the soup before serving it.
+5.D6|I should have tasted the soup before serving it.
+5.D6|I should have tried the soup before I served it.
+5.D7|My grandma used to boil water on this old stove.
+5.D7|My gran used to boil water on this old cooker.
+5.D7|My grandmother used to boil water on this old stove.
+5.D8|The knife fell while she was slicing the bread.
+5.D8|The knife fell while she was cutting the bread.
+5.D8|While she was slicing the bread, the knife fell.
+5.D9|Do you always leave a tip in a taxi?
+5.D9|Do you always leave a tip in the taxi?
+5.D9|Do you always tip taxi drivers?
+5.D10|If you're thirsty, drink some water.
+5.D10|If you're thirsty, have some water.
+5.D10|Drink some water if you're thirsty.
+5.D11|The snacks they sell at the station are expensive.
+5.D11|The snacks they sell at the station are pricey.
+5.D11|The snacks that they sell at the station are expensive.
+5.D12|The cake's sweeter than last time.
+5.D12|The cake is sweeter than it was last time.
+5.D12|The cake is sweeter than the last time.
+5.D13|She borrowed my bowl and didn't give it back.
+5.D13|She borrowed my bowl and hasn't given it back.
+5.D13|She borrowed my bowl and never returned it.
+5.D14|The neighbors complained about the smell of fried fish.
+5.D14|The neighbours complained about the smell of fried fish.
+5.D14|The neighbors complained about the fried fish smell.
+5.D15|Does the recipe say how long the cake takes?
+5.D15|Does the recipe say how long the cake will take?
+5.D15|Does the recipe tell you how long the cake takes?
+5.D16|We got there late, and there wasn't any food.
+5.D16|We arrived late, and there was no food.
+5.D16|We got here late, and there was no food left.
+5.D17|I burned my hand on the stove yesterday.
+5.D17|I burnt my hand on the cooker yesterday.
+5.D17|Yesterday I burned my hand on the stove.
+5.D18|The passengers got a meal during the flight.
+5.D18|The passengers were given a meal during the flight.
+5.D18|The passengers received a meal during the flight.
+5.D19|Why is this cheese so salty?
+5.D19|How come this cheese is so salty?
+5.D19|What makes this cheese so salty?
+5.D20|I invited my parents, but they missed the train.
+5.D20|I invited my mum and dad, but they missed the train.
+5.D20|I invited my parents, but they missed their train.
+5.E1|Have you ever eaten at a restaurant without a menu?
+5.E1|Have you ever eaten in a restaurant without a menu?
+5.E1|Have you ever been to a restaurant with no menu?
+5.E2|Where's the manager? He went to lunch.
+5.E2|Where's the manager? He's gone to lunch.
+5.E2|Where is the manager? He has gone for lunch.
+5.E3|I've never been in such a hot kitchen.
+5.E3|I've never been in a kitchen this hot.
+5.E3|I have never been in a kitchen that was so hot.
+5.E4|They moved a month ago and still don't have a stove.
+5.E4|They moved house a month ago and still haven't got a cooker.
+5.E4|They moved in a month ago, and they still do not have a stove.
+5.E5|How many guests did you invite?
+5.E5|How many guests have you invited?
+5.E5|How many guests did you guys invite?
+5.E6|The waiter who served us was really nice.
+5.E6|The waiter who served us was very kind.
+5.E6|The waiter that served us was very friendly.
+5.E7|I'm not going to order dessert. I'm full.
+5.E7|I'm not going to order a pudding. I'm full.
+5.E7|I'm not having dessert. I'm full.
+5.E8|She knows how to make rice without burning it.
+5.E8|She can cook rice without burning it.
+5.E8|She knows how to cook rice without burning it.
+5.E9|The spoons you bought are too small.
+5.E9|The spoons you've bought are too small.
+5.E9|The spoons that you bought are too small.
+5.E10|This dish is good, but my mom's is better.
+5.E10|This dish is good, but my mum's is better.
+5.E10|This dish is good, but my mother's is better.
+5.E11|We've been to Salvador twice.
+5.E11|We've already been to Salvador twice.
+5.E11|We have been to Salvador two times.
+5.E12|You want to try it? It's not too spicy.
+5.E12|Would you like to try some? It isn't very spicy.
+5.E12|Do you want to taste it? It's not very spicy.
+5.E13|Put the milk in the fridge before you leave.
+5.E13|Put the milk in the fridge before you go out.
+5.E13|Put the milk in the refrigerator before leaving.
+5.E14|Who did you share the snack with?
+5.E14|Who did you share your snack with?
+5.E14|With whom did you share the snack?
+5.E15|I didn't know you cooked so well.
+5.E15|I didn't know you could cook so well.
+5.E15|I didn't know you were such a good cook.
+5.E16|The best meal of the trip was the cheapest one.
+5.E16|The best meal of the trip was the cheapest.
+5.E16|The cheapest meal of the trip was the best one.
+5.E17|Boil the water and put the pasta in.
+5.E17|Boil the water and add the pasta.
+5.E17|Bring the water to a boil and add the pasta.
+5.E18|Somebody ate my slice of cake.
+5.E18|Someone's eaten my slice of cake.
+5.E18|Someone ate my piece of cake.
+5.E19|Nobody ever taught me how to bake a cake.
+5.E19|No one's ever taught me to bake a cake.
+5.E19|I was never taught how to bake a cake.
+5.E20|When I'm hungry, everything's delicious.
+5.E20|When I'm hungry, everything tastes delicious.
+5.E20|Everything is delicious when I'm hungry.
+5.L1|I've never eaten at this restaurant.
+5.L1|I've never eaten in this restaurant.
+5.L1|I have never eaten at this restaurant before.
+5.L2|The waiter brought the wrong dish.
+5.L2|The waiter's brought the wrong dish.
+5.L2|The waiter brought us the wrong dish.
+5.L3|Are you hungry or thirsty?
+5.L3|Are you hungry, or are you thirsty?
+5.L4|She's burned dinner twice.
+5.L4|She's burnt the dinner twice.
+5.L4|She has already burned dinner twice.
+5.L5|We need bigger bowls.
+5.L5|We need some bigger bowls.
+5.L5|We need larger bowls.
+5.L6|Who invited all these people?
+5.L6|Who invited all of these people?
+5.L6|Who asked all these people to come?
+5.Q1|They ate rice, bread, and cake.
+5.Q1|They had rice, bread and cake.
+5.Q1|They ate some rice, some bread and some cake.
+6.A1|I've worked at this office for two years.
+6.A1|I've been working in this office for two years.
+6.A1|I have worked in this office for two years.
+6.A2|She's been my boss since March.
+6.A2|She's been my manager since March.
+6.A2|She has been my boss since March.
+6.A3|We've been in this meeting for three hours.
+6.A3|We've been stuck in this meeting for three hours.
+6.A3|We have been in this meeting for three hours now.
+6.A4|How long have you worked at the factory?
+6.A4|How long have you been working at the factory?
+6.A4|How long have you been at the factory?
+6.A5|He's managed the team since 2020.
+6.A5|He's been managing the team since 2020.
+6.A5|He has run the team since 2020.
+6.A6|I haven't earned a good salary in a long time.
+6.A6|I haven't earned a good salary for ages.
+6.A6|I haven't made good money in a long time.
+6.A7|I worked at that factory for five years.
+6.A7|I worked in that factory for five years.
+6.A7|I was at that factory for five years.
+6.A8|She's known this client since childhood.
+6.A8|She's known this customer since she was a child.
+6.A8|She has known this client since she was a kid.
+6.A9|The boss has been busy since this morning.
+6.A9|The boss has been busy since the morning.
+6.A9|The boss has been busy since morning.
+6.A10|How long has your team been on this task?
+6.A10|How long have your team been on this task?
+6.A10|How long has your team been working on this task?
+6.A11|My grandpa retired ten years ago.
+6.A11|My grandad retired ten years ago.
+6.A11|My grandfather retired ten years ago.
+6.A12|I've had this part-time job since January.
+6.A12|I've been in this part-time job since January.
+6.A12|I have had this part-time job since January.
+6.A13|They haven't hired anyone since last year.
+6.A13|They haven't taken anyone on since last year.
+6.A13|They have not hired anybody since last year.
+6.A14|We've lived near the office for six months.
+6.A14|We've been living near the office for six months.
+6.A14|We have lived close to the office for six months.
+6.A15|She's gotten a lot better since the first interview.
+6.A15|She's improved a lot since the first interview.
+6.A15|She has improved a great deal since her first interview.
+6.A16|His shift started an hour ago.
+6.A16|His shift began an hour ago.
+6.A16|He started his shift an hour ago.
+6.A17|Have you been in this career for a long time?
+6.A17|Have you been in this career long?
+6.A17|Have you been in this line of work for a long time?
+6.A18|I haven't seen my resume since yesterday.
+6.A18|I haven't seen my CV since yesterday.
+6.A18|I have not seen my résumé since yesterday.
+6.A19|The file's been on his desk for weeks.
+6.A19|The file has been on his desk for weeks.
+6.A19|That file has been sitting on his desk for weeks.
+6.A20|They fired her two months ago.
+6.A20|They sacked her two months ago.
+6.A20|She was fired two months ago.
+6.B1|I have a job interview tomorrow.
+6.B1|I've got a job interview tomorrow.
+6.B1|Tomorrow I have a job interview.
+6.B2|The deadline's Friday.
+6.B2|The deadline is on Friday.
+6.B2|The deadline is Friday.
+6.B3|Who manages this office?
+6.B3|Who's in charge of this office?
+6.B3|Who runs this office?
+6.B4|I can't talk. I'm in a meeting.
+6.B4|I can't talk right now. I'm in a meeting.
+6.B4|I can't speak. I am in a meeting.
+6.B5|She's proud of her career.
+6.B5|She's very proud of her career.
+6.B5|She takes pride in her career.
+6.B6|How much do you make a month?
+6.B6|How much do you earn a month?
+6.B6|How much do you earn per month?
+6.B7|My dad works the night shift.
+6.B7|My dad works nights.
+6.B7|My father works on the night shift.
+6.B8|They didn't hire anyone else for the team.
+6.B8|They haven't hired anyone else for the team.
+6.B8|They did not hire anybody else for the team.
+6.B9|Did you send your resume yet?
+6.B9|Have you sent your CV yet?
+6.B9|Have you already sent in your resume?
+6.B10|The client's waiting at the door.
+6.B10|The customer is waiting at the door.
+6.B10|The client is waiting by the door.
+6.B11|This task isn't hard.
+6.B11|This task isn't difficult.
+6.B11|This is not a difficult task.
+6.B12|I want to improve my English.
+6.B12|I'd like to improve my English.
+6.B12|I want to get better at English.
+6.B13|Why did the boss fire the manager?
+6.B13|Why did the boss sack the manager?
+6.B13|Why did the boss let the manager go?
+6.B14|She works part-time at a store.
+6.B14|She works part-time in a shop.
+6.B14|She has a part-time job in a store.
+6.B15|The company promoted my sister.
+6.B15|The company has promoted my sister.
+6.B15|My sister was promoted by the company.
+6.B16|We didn't find the file.
+6.B16|We couldn't find the file.
+6.B16|We did not find the file.
+6.B17|He wants to retire early.
+6.B17|He'd like to retire early.
+6.B17|He wants to take early retirement.
+6.B18|What skills do you have?
+6.B18|What skills have you got?
+6.B18|Which skills do you have?
+6.B19|The pay's good, but the shift is long.
+6.B19|The salary's good, but the shift is long.
+6.B19|The salary is good, but it's a long shift.
+6.B20|My boss is busy today.
+6.B20|My boss is tied up today.
+6.B20|Today my boss is busy.
+6.C1|I'm proud of my skills.
+6.C1|I'm proud of my abilities.
+6.C1|I take pride in my skills.
+6.C2|The team missed the deadline.
+6.C2|The team have missed the deadline.
+6.C2|The team didn't meet the deadline.
+6.C3|Are they going to promote anyone this year?
+6.C3|Are they promoting anyone this year?
+6.C3|Are they going to promote somebody this year?
+6.C4|Are you proud of your team?
+6.C4|Do you feel proud of your team?
+6.C4|Do you take pride in your team?
+6.C5|She learned this skill at her first job.
+6.C5|She learnt this skill in her first job.
+6.C5|She picked up this skill in her first job.
+6.C6|They promoted me, but the salary's the same.
+6.C6|They've promoted me, but the salary is the same.
+6.C6|I got promoted, but my pay is the same.
+6.C7|I make more than I used to.
+6.C7|I earn more than I used to.
+6.C7|I earn more than I did before.
+6.C8|Don't put your salary on your resume.
+6.C8|Don't put your salary on your CV.
+6.C8|Do not include your salary on your resume.
+6.C9|The factory hired a hundred people in March.
+6.C9|The factory took on a hundred people in March.
+6.C9|In March, the factory hired one hundred people.
+6.C10|The clients didn't like the change.
+6.C10|The customers didn't like the change.
+6.C10|The clients weren't happy with the change.
+6.C11|How many tasks did you finish today?
+6.C11|How many tasks have you finished today?
+6.C11|How many tasks did you complete today?
+6.C12|He didn't retire. He changed careers.
+6.C12|He hasn't retired. He's changed careers.
+6.C12|He didn't retire. He switched careers.
+6.C13|The file you sent won't open.
+6.C13|The file you sent doesn't open.
+6.C13|The file that you sent me isn't opening.
+6.C14|She knows how to manage a big team.
+6.C14|She knows how to manage a large team.
+6.C14|She can manage a large team.
+6.C15|I was busy when you called.
+6.C15|I was busy when you rang.
+6.C15|When you called, I was busy.
+6.C16|The interview was short but good.
+6.C16|The interview was short, but it was good.
+6.C16|The interview was brief but good.
+6.C17|My deadline's tighter than yours.
+6.C17|My deadline is shorter than yours.
+6.C17|I have a tighter deadline than you do.
+6.C18|They fired ten people last week.
+6.C18|They sacked ten people last week.
+6.C18|They let ten people go last week.
+6.C19|The part-time job pays less.
+6.C19|Part-time work pays less.
+6.C19|Part-time jobs pay less.
+6.C20|The company wants to improve its meetings.
+6.C20|The company want to improve their meetings.
+6.C20|The company wants to make its meetings better.
+6.D1|The boss who hired me already retired.
+6.D1|The boss who hired me has already retired.
+6.D1|The boss that hired me is already retired.
+6.D2|I should've sent my resume before the deadline.
+6.D2|I should have sent my CV before the deadline.
+6.D2|I should have sent in my resume before the deadline.
+6.D3|We were in a meeting when the lights went out.
+6.D3|We were in a meeting when the power went out.
+6.D3|When the lights went out, we were in a meeting.
+6.D4|My uncle used to work the night shift.
+6.D4|My uncle used to work nights.
+6.D4|My uncle used to work on the night shift.
+6.D5|Have you ever asked your boss for a raise?
+6.D5|Have you ever asked your boss for a pay rise?
+6.D5|Have you asked your boss for a raise before?
+6.D6|The waiter's worked at this restaurant for twenty years.
+6.D6|The waiter has been working in this restaurant for twenty years.
+6.D6|The waiter has worked at this restaurant for twenty years.
+6.D7|You shouldn't answer the client like that.
+6.D7|You shouldn't answer the customer like that.
+6.D7|You shouldn't reply to the client that way.
+6.D8|The factory where my grandpa used to work closed down.
+6.D8|The factory where my grandad used to work has closed down.
+6.D8|The factory my grandfather used to work at closed.
+6.D9|She hasn't eaten anything since breakfast.
+6.D9|She's not eaten anything since breakfast.
+6.D9|She has eaten nothing since breakfast.
+6.D10|While I was driving, my team was finishing the task.
+6.D10|While I was driving, my team were finishing the task.
+6.D10|My team was finishing the task while I was driving.
+6.D11|This is the best team I've ever had.
+6.D11|This is the best team that I've ever had.
+6.D11|This is the best team I have ever had.
+6.D12|The neighbor who lives downstairs has been retired for years.
+6.D12|The neighbour who lives downstairs has been retired for years.
+6.D12|The downstairs neighbor has been retired for years.
+6.D13|He went to the office. He'll be back at five.
+6.D13|He's gone to the office. He'll be back at five.
+6.D13|He has gone to the office. He's coming back at five.
+6.D14|I've had a headache since the meeting.
+6.D14|I've had a headache ever since the meeting.
+6.D14|I have had a headache since the meeting.
+6.D15|Who left these files on the stove?
+6.D15|Who left these files on the cooker?
+6.D15|Who put these files on the stove?
+6.D16|I used to be shy, but I've gotten a lot better.
+6.D16|I used to be shy, but I've improved a lot.
+6.D16|I used to be shy, but I have gotten much better.
+6.D17|My boss hasn't fired anyone in ten years.
+6.D17|My boss hasn't sacked anyone for ten years.
+6.D17|My boss has not fired anybody for ten years.
+6.D18|We should've hired the woman who called yesterday.
+6.D18|We should have hired the woman who rang yesterday.
+6.D18|We should have hired the woman that called yesterday.
+6.D19|The owner's managed this store since 2015.
+6.D19|The owner has been managing this shop since 2015.
+6.D19|The owner has run this store since 2015.
+6.D20|She didn't make much, but she liked the job.
+6.D20|She didn't earn much, but she enjoyed the work.
+6.D20|She used to earn very little, but she liked her job.
+6.E1|It hasn't rained here in three weeks.
+6.E1|It hasn't rained here for three weeks.
+6.E1|There hasn't been any rain here for three weeks.
+6.E2|How long have you guys known each other?
+6.E2|How long have you known each other?
+6.E2|How long have you two known each other?
+6.E3|I lived abroad for a year, but I came back.
+6.E3|I lived abroad for a year, but then I came back.
+6.E3|I lived overseas for a year, but I came back.
+6.E4|What skills should I improve in this career?
+6.E4|Which skills should I improve in this career?
+6.E4|What skills should I work on in this career?
+6.E5|When did they promote you?
+6.E5|When did you get promoted?
+6.E5|When were you promoted?
+6.E6|She's proud of her son, who's a nurse.
+6.E6|She's proud of her son, who is a nurse.
+6.E6|She is very proud of her son, who works as a nurse.
+6.E7|I'm looking for a part-time job that pays better.
+6.E7|I'm looking for a better-paid part-time job.
+6.E7|I'm looking for part-time work that pays better.
+6.E8|How long have you been sick?
+6.E8|How long have you been ill?
+6.E8|Since when have you been sick?
+6.E9|They've been married for thirty years.
+6.E9|They've been married thirty years.
+6.E9|They have been married for thirty years.
+6.E10|The plane's late. We've been waiting for hours.
+6.E10|The plane's delayed. We've been waiting for hours.
+6.E10|The flight is delayed. We have been waiting for hours.
+6.E11|I haven't slept well since Saturday.
+6.E11|I've not slept well since Saturday.
+6.E11|I haven't been sleeping well since Saturday.
+6.E12|Her salary's better than mine.
+6.E12|Her salary is better than mine.
+6.E12|She has a better salary than me.
+6.E13|Do you still have the tool I lent you?
+6.E13|Have you still got the tool I lent you?
+6.E13|Do you still have the tool that I loaned you?
+6.E14|Nobody told me about the new deadline.
+6.E14|No one told me about the new deadline.
+6.E14|I wasn't told about the new deadline.
+6.E15|We've been really busy since Monday.
+6.E15|We've been very busy since Monday.
+6.E15|We have been extremely busy since Monday.
+6.E16|She left five minutes ago.
+6.E16|She went out five minutes ago.
+6.E16|She just left five minutes ago.
+6.E17|The boss asked us to get here early.
+6.E17|The boss asked us to arrive early.
+6.E17|The boss asked us to come in early.
+6.E18|I've worn these shoes since college.
+6.E18|I've been wearing these shoes since uni.
+6.E18|I have been wearing these shoes since college.
+6.E19|How many interviews did you do this month?
+6.E19|How many interviews have you done this month?
+6.E19|How many interviews have you had this month?
+6.E20|We haven't seen each other since Christmas.
+6.E20|We've not seen each other since Christmas.
+6.E20|We have not seen one another since Christmas.
+6.L1|I've known her since school.
+6.L1|I've known her since we were at school.
+6.L1|I have known her since my school days.
+6.L2|The meeting started ten minutes ago.
+6.L2|The meeting began ten minutes ago.
+6.L3|How long have you been waiting?
+6.L3|How long have you been waiting for?
+6.L3|How long have you been waiting here?
+6.L4|The pay's better at the factory.
+6.L4|The salary is better at the factory.
+6.L4|The factory pays better.
+6.L5|We missed the deadline again.
+6.L5|We've missed the deadline again.
+6.L5|Once again, we missed the deadline.
+6.L6|She's proud of her team.
+6.L6|She's very proud of her team.
+6.L6|She takes pride in her team.
+6.Q1|She hasn't seen the sun since March.
+6.Q1|She's not seen the sun since March.
+6.Q1|She has not seen the sun since March.
+7.A1|This pillow's softer than mine.
+7.A1|This pillow is softer than mine.
+7.A2|This is the cheapest jacket in the store.
+7.A2|This is the cheapest jacket in the shop.
+7.A2|This jacket's the cheapest one in the store.
+7.A3|The mirror's heavier than the shelf.
+7.A3|The mirror is heavier than the shelf.
+7.A3|The mirror weighs more than the shelf.
+7.A4|Our street's narrower than yours.
+7.A4|Our road is narrower than yours.
+7.A4|Our street is more narrow than yours.
+7.A5|This is the most comfortable couch of all.
+7.A5|This is the comfiest sofa of all.
+7.A5|This sofa is the most comfortable of all.
+7.A6|The new curtain's better than the old one.
+7.A6|The new curtain is better than the old one.
+7.A6|The new curtain is nicer than the old one.
+7.A7|Which box is the heaviest?
+7.A7|Which is the heaviest box?
+7.A7|What's the heaviest box?
+7.A8|This lamp's just as useful as the other one.
+7.A8|This lamp is as useful as the other one.
+7.A8|This light is as handy as the other one.
+7.A9|My blanket's not as big as yours.
+7.A9|My blanket isn't as big as yours.
+7.A9|My blanket is not so big as yours.
+7.A10|The top drawer's wider than the bottom one.
+7.A10|The top drawer is wider than the bottom one.
+7.A10|The top drawer is broader than the bottom one.
+7.A11|This is the worst mirror in the house.
+7.A11|This mirror's the worst one in the house.
+7.A11|This is the worst mirror in the whole house.
+7.A12|The white towels are softer.
+7.A12|The white towels are the softer ones.
+7.A12|The white towels feel softer.
+7.A13|The bathroom sink's smaller than the kitchen one.
+7.A13|The bathroom sink is smaller than the kitchen sink.
+7.A13|The sink in the bathroom is smaller than the one in the kitchen.
+7.A14|This size is more comfortable.
+7.A14|This size is comfier.
+7.A14|This size feels more comfortable.
+7.A15|Paying cash is cheaper.
+7.A15|It's cheaper to pay in cash.
+7.A15|Paying with cash is cheaper.
+7.A16|This year's sale is bigger than last year's.
+7.A16|The sale this year is bigger than last year's.
+7.A16|This year's sale is bigger than the one last year.
+7.A17|This is the most useful thing I've ever bought.
+7.A17|This is the handiest thing I've ever bought.
+7.A17|This is the most useful thing I have ever bought.
+7.A18|The hall's as narrow as the door.
+7.A18|The hallway is as narrow as the door.
+7.A18|The hall is just as narrow as the door.
+7.A19|My room's bigger than it used to be.
+7.A19|My bedroom is bigger than it was before.
+7.A19|My room is bigger than it was before.
+7.A20|She picked the most expensive curtain.
+7.A20|She chose the most expensive curtain.
+7.A20|She went for the priciest curtain.
+7.B1|Where's the fitting room? I wanna try this on.
+7.B1|Where's the fitting room? I'd like to try this on.
+7.B1|Where is the changing room? I want to try this on.
+7.B2|This jacket doesn't fit me.
+7.B2|This jacket doesn't fit.
+7.B2|This jacket does not fit me.
+7.B3|Do you have this in a bigger size?
+7.B3|Have you got this in a bigger size?
+7.B3|Do you have this one in a larger size?
+7.B4|I lost the receipt.
+7.B4|I've lost the receipt.
+7.B4|I have lost the receipt.
+7.B5|Can I pay cash?
+7.B5|Can I pay in cash?
+7.B5|May I pay with cash?
+7.B6|The books are on the top shelf.
+7.B6|The books are up on the top shelf.
+7.B6|The books are on the upper shelf.
+7.B7|She folded the blanket and put it in the drawer.
+7.B7|She folded up the blanket and put it away in the drawer.
+7.B7|She folded the blanket and placed it in the drawer.
+7.B8|You can return the jacket tomorrow.
+7.B8|You can take the jacket back tomorrow.
+7.B8|You can bring the jacket back tomorrow.
+7.B9|The sale ends on Sunday.
+7.B9|The sale finishes on Sunday.
+7.B9|The sale's over on Sunday.
+7.B10|There's a clean towel in the bathroom.
+7.B10|There is a clean towel in the bathroom.
+7.B10|You'll find a clean towel in the bathroom.
+7.B11|The lamp's not working.
+7.B11|The lamp isn't working.
+7.B11|The light is not working.
+7.B12|Close the curtain, please.
+7.B12|Draw the curtain, please.
+7.B12|Please shut the curtain.
+7.B13|I can't pick a color.
+7.B13|I can't choose a colour.
+7.B13|I can't decide on a color.
+7.B14|These shoes aren't comfortable.
+7.B14|These shoes aren't comfy.
+7.B14|These shoes are not comfortable.
+7.B15|The sink's full of dishes.
+7.B15|The sink is full of plates.
+7.B15|The sink is full of dishes.
+7.B16|This box is too heavy for me.
+7.B16|This box is way too heavy for me.
+7.B16|This box is far too heavy for me.
+7.B17|The river's not wide here.
+7.B17|The river isn't wide here.
+7.B17|The river is not very wide here.
+7.B18|Why'd you return the pillow?
+7.B18|Why did you take the pillow back?
+7.B18|Why did you return the pillow?
+7.B19|A map's more useful than you think.
+7.B19|A map is handier than you think.
+7.B19|A map is more useful than you might think.
+7.B20|She tried on three jackets.
+7.B20|She tried three jackets on.
+7.C1|The receipt's in the kitchen drawer.
+7.C1|The receipt is in the kitchen drawer.
+7.C1|The receipt is in the drawer in the kitchen.
+7.C2|What's the most popular size?
+7.C2|Which size is the most popular?
+7.C2|What is the most popular size?
+7.C3|Cash is still useful in small towns.
+7.C3|Cash still comes in handy in small villages.
+7.C3|Cash is still handy in small towns.
+7.C4|We got this lamp on sale.
+7.C4|We bought this lamp in a sale.
+7.C4|We bought this lamp at a sale.
+7.C5|The mirror won't fit through the narrow door.
+7.C5|The mirror doesn't fit through the narrow door.
+7.C5|The mirror can't get through the narrow doorway.
+7.C6|This is the warmest blanket we've got.
+7.C6|This is the warmest blanket we have.
+7.C6|This blanket is the warmest one we have.
+7.C7|They picked the widest shelf.
+7.C7|They chose the widest shelf.
+7.C7|They went for the widest shelf.
+7.C8|Your suitcase is lighter than it looks.
+7.C8|Your case is lighter than it looks.
+7.C8|Your bag's lighter than it looks.
+7.C9|Never pay without asking for the receipt.
+7.C9|Never pay without asking for a receipt.
+7.C10|The softest pillow isn't always the best.
+7.C10|The softest pillow is not always the best one.
+7.C10|The softest pillow isn't necessarily the best.
+7.C11|Have you ever returned something without a receipt?
+7.C11|Have you ever taken something back without a receipt?
+7.C11|Have you ever returned anything without a receipt?
+7.C12|The new sink's deeper.
+7.C12|The new sink is deeper.
+7.C12|The new basin is deeper.
+7.C13|Try this one. It's less expensive.
+7.C13|Try this one on. It's less expensive.
+7.C13|Try this one. It's not as expensive.
+7.C14|Downtown stores are cheaper than the ones at the mall.
+7.C14|The shops in town are cheaper than the ones at the shopping centre.
+7.C14|The stores downtown are cheaper than those at the mall.
+7.C15|This towel's as old as I am.
+7.C15|This towel is as old as me.
+7.C15|This towel is just as old as I am.
+7.C16|Choosing a gift is harder for her.
+7.C16|Choosing a present is more difficult for her.
+7.C16|It's harder for her to pick a gift.
+7.C17|I like this color better than that one.
+7.C17|I like this colour more than that one.
+7.C17|I prefer this color to that one.
+7.C18|How much is the heaviest blanket?
+7.C18|How much does the heaviest blanket cost?
+7.C18|What does the heaviest blanket cost?
+7.C19|The jacket fits well, but it's ugly.
+7.C19|The jacket fits nicely, but it's ugly.
+7.C19|The jacket is a good fit, but it's ugly.
+7.C20|The tallest person in my family is my mom.
+7.C20|The tallest person in my family is my mum.
+7.C20|My mother is the tallest person in my family.
+7.D1|The furniture we picked was the cheapest.
+7.D1|The furniture we chose was the cheapest.
+7.D1|The pieces of furniture that we chose were the cheapest ones.
+7.D2|I should've kept the receipt.
+7.D2|I should have kept the receipt.
+7.D2|I ought to have kept the receipt.
+7.D3|She was trying on a jacket when the lights went out.
+7.D3|She was trying a jacket on when the lights went out.
+7.D3|When the lights went out, she was trying on a jacket.
+7.D4|This store used to be cheaper.
+7.D4|This shop used to be cheaper.
+7.D4|This store used to be less expensive.
+7.D5|I've never slept on such a soft pillow.
+7.D5|I've never slept on a pillow so soft.
+7.D5|I have never slept on such a soft pillow.
+7.D6|We've had this lamp for twenty years.
+7.D6|We've had this light for twenty years.
+7.D6|We have had this lamp for twenty years.
+7.D7|My current boss is nicer than the old one.
+7.D7|My current boss is kinder than the old one.
+7.D7|The boss I have now is kinder than my old one.
+7.D8|You should compare prices before you choose.
+7.D8|You should compare the prices before choosing.
+7.D8|You ought to compare prices before deciding.
+7.D9|The receipt you lost was in the drawer.
+7.D9|The receipt that you lost was in the drawer.
+7.D9|That receipt you lost was in the drawer.
+7.D10|Is traffic worse on Fridays?
+7.D10|Is the traffic worse on a Friday?
+7.D10|Is traffic worse on Friday?
+7.D11|My grandma used to sew her own curtains.
+7.D11|My gran used to sew her own curtains.
+7.D11|My grandmother used to make her own curtains.
+7.D12|This is the longest shift of the week.
+7.D12|This is the week's longest shift.
+7.D12|This shift is the longest one of the week.
+7.D13|She hasn't bought towels since the move.
+7.D13|She hasn't bought any towels since she moved.
+7.D13|She has not bought towels since the move.
+7.D14|I burned the blanket with the candle.
+7.D14|I burnt the blanket with the candle.
+7.D14|I singed the blanket with the candle.
+7.D15|The leak under the sink's gotten worse.
+7.D15|The leak under the sink has got worse.
+7.D15|The leak under the sink is worse.
+7.D16|Have you ever paid the rent in cash?
+7.D16|Have you ever paid your rent in cash?
+7.D16|Have you ever paid rent with cash?
+7.D17|The heaviest suitcase belongs to the late passenger.
+7.D17|The heaviest case belongs to the late passenger.
+7.D17|The heaviest bag belongs to the passenger who's late.
+7.D18|My sister works at a factory that makes mirrors.
+7.D18|My sister works in a factory that makes mirrors.
+7.D18|My sister works at a mirror factory.
+7.D19|Is the narrow bridge older than the wide road?
+7.D19|Is the narrow bridge older than the broad road?
+7.D20|While she was choosing, I was waiting outside.
+7.D20|While she was picking, I waited outside.
+7.D20|I waited outside while she was choosing.
+7.E1|It's colder today than it was yesterday.
+7.E1|It's colder today than yesterday.
+7.E1|Today is colder than yesterday.
+7.E2|My English is better than it was last year.
+7.E2|My English is better than last year.
+7.E2|My English has improved since last year.
+7.E3|Who's the fastest player on the team?
+7.E3|Who's the quickest player in the team?
+7.E3|Who is the fastest player on the team?
+7.E4|This is the smallest kitchen I've ever seen.
+7.E4|This is the tiniest kitchen I've ever seen.
+7.E4|This is the smallest kitchen I have ever seen.
+7.E5|Dinner was good, but lunch was better.
+7.E5|Dinner was nice, but lunch was even better.
+7.E5|The dinner was good, but the lunch was better.
+7.E6|Has the sale started yet?
+7.E6|Has the sale begun yet?
+7.E6|Did the sale start yet?
+7.E7|I wanna return this. It doesn't work.
+7.E7|I'd like to take this back. It doesn't work.
+7.E7|I want to return this. It's not working.
+7.E8|Are you older than your brother?
+7.E8|Are you older than your brother is?
+7.E9|The cheapest room doesn't have a window.
+7.E9|The cheapest room hasn't got a window.
+7.E9|The cheapest room has no window.
+7.E10|Is this book more useful than the other one?
+7.E10|Is this book any more useful than the other one?
+7.E10|Is this book handier than the other one?
+7.E11|I'm not as shy as my sister.
+7.E11|I'm not as shy as my sister is.
+7.E11|I am not so shy as my sister.
+7.E12|The sooner, the better.
+7.E12|The earlier, the better.
+7.E13|The neighbor bought a shelf and lent me the tools.
+7.E13|The neighbour bought a shelf and lent me the tools.
+7.E13|My neighbor bought a shelf and loaned me the tools.
+7.E14|Where'd you find such a nice jacket?
+7.E14|Where did you find such a lovely jacket?
+7.E14|Where did you get such a nice jacket?
+7.E15|The most expensive medicine isn't always the best.
+7.E15|The priciest medicine isn't always the best one.
+7.E15|The most expensive medicine is not necessarily the best.
+7.E16|I've been here longer than you.
+7.E16|I've been here longer than you have.
+7.E16|I have been here for longer than you.
+7.E17|February's the shortest month of the year.
+7.E17|February is the shortest month of the year.
+7.E17|February is the shortest month in the year.
+7.E18|This size doesn't fit my son.
+7.E18|This size won't fit my son.
+7.E18|This size does not fit my son.
+7.E19|No place is as comfortable as our home.
+7.E19|Nowhere is as comfy as our house.
+7.E19|There's no place as comfortable as home.
+7.E20|She sleeps better when it's raining.
+7.E20|She sleeps better while it's raining.
+7.E20|When it's raining, she sleeps better.
+7.L1|The blue box is lighter than the green one.
+7.L1|The blue box's lighter than the green one.
+7.L1|The blue box weighs less than the green one.
+7.L2|What's the cheapest store around here?
+7.L2|Which is the cheapest shop round here?
+7.L2|What is the least expensive store here?
+7.L3|This jacket doesn't fit me.
+7.L3|This jacket doesn't fit.
+7.L3|This jacket does not fit me.
+7.L4|The blanket's in the bottom drawer.
+7.L4|The blanket is in the bottom drawer.
+7.L4|The blanket is in the lower drawer.
+7.L5|She tried on the biggest size.
+7.L5|She tried the biggest size on.
+7.L5|She tried on the largest size.
+7.L6|The pillow's as old as the bed.
+7.L6|The pillow is as old as the bed.
+7.L6|The pillow is just as old as the bed.
+7.Q1|They took the legs off the couch.
+7.Q1|They took the legs off the sofa.
+7.Q1|They removed the sofa's legs.
+8.A1|The phone's ringing. I'll get it!
+8.A1|The phone is ringing. I'll answer it!
+8.A1|The phone's ringing. I'll answer!
+8.A2|We're going to the beach on Saturday.
+8.A2|We're off to the beach on Saturday.
+8.A2|We are going to go to the beach on Saturday.
+8.A3|This suitcase is heavy. I'll help you.
+8.A3|This bag's heavy. I'll help you out.
+8.A4|She's gonna travel in July.
+8.A4|She's going to travel in July.
+8.A4|She's traveling in July.
+8.A5|I'm gonna swim tomorrow morning.
+8.A5|I'm going to go swimming tomorrow morning.
+8.A5|I'm going to swim tomorrow morning.
+8.A6|What're you gonna do this weekend?
+8.A6|What are you going to do at the weekend?
+8.A6|What are you doing this weekend?
+8.A7|I promise I won't forget.
+8.A7|I promise I'm not gonna forget.
+8.A7|I promise that I will not forget.
+8.A8|They're getting married in May.
+8.A8|They're going to get married in May.
+8.A8|They're gonna get married in May.
+8.A9|Okay, I'll bring the drinks.
+8.A9|All right, I'll bring the drinks.
+8.A9|OK, I'll take the drinks.
+8.A10|We're gonna celebrate her birthday on Sunday.
+8.A10|We're going to celebrate her birthday on Sunday.
+8.A10|We're celebrating her birthday on Sunday.
+8.A11|Look at those clouds! It's gonna rain.
+8.A11|Look at those clouds! It's going to rain.
+8.A12|I'm not going to the party tonight.
+8.A12|I'm not gonna go to the party tonight.
+8.A12|I won't be going to the party tonight.
+8.A13|Are you guys gonna camp with this tent?
+8.A13|Are you going to go camping with this tent?
+8.A13|Are you going to camp in this tent?
+8.A14|I think you're gonna like the show.
+8.A14|I reckon you'll enjoy the gig.
+8.A14|I think you're going to enjoy the concert.
+8.A15|When are they gonna pack?
+8.A15|When are they going to pack their bags?
+8.A15|When are they packing?
+8.A16|Hurry up! I'll go with you.
+8.A16|Hurry! I'll come with you.
+8.A17|My brother's gonna spend everything on the trip.
+8.A17|My brother is going to spend it all on the trip.
+8.A17|My brother's going to spend everything on the trip.
+8.A18|We're not gonna hike if it rains.
+8.A18|We're not going to go hiking if it rains.
+8.A18|We won't be hiking if it rains.
+8.A19|She'll decide tomorrow.
+8.A19|She's gonna decide tomorrow.
+8.A19|She will make up her mind tomorrow.
+8.A20|Don't worry, I won't tell anyone.
+8.A20|Don't worry, I won't tell anybody.
+8.A20|Don't worry, I'm not gonna tell a soul.
+8.B1|Are you ready for the trip?
+8.B1|Are you all set for the trip?
+8.B1|Are you ready for your trip?
+8.B2|The wedding's at a museum.
+8.B2|The wedding is in a museum.
+8.B2|The wedding is being held at a museum.
+8.B3|I'm free this weekend.
+8.B3|I'm free at the weekend.
+8.B3|I'm available on the weekend.
+8.B4|She bought a present for her dad.
+8.B4|She bought her dad a present.
+8.B4|She got a gift for her father.
+8.B5|Hurry up! The show starts at eight.
+8.B5|Hurry! The show begins at eight.
+8.B5|Quick! The show starts at eight o'clock.
+8.B6|Did you put on sunscreen?
+8.B6|Have you put any sun cream on?
+8.B6|Did you put your sunscreen on?
+8.B7|We decided to relax at home.
+8.B7|We decided to chill at home.
+8.B7|We decided we'd relax at home.
+8.B8|I like relaxing on the beach.
+8.B8|I like to relax at the beach.
+8.B8|I enjoy relaxing on the beach.
+8.B9|Wanna join us for a picnic?
+8.B9|Do you fancy joining us for a picnic?
+8.B9|Would you like to join us for a picnic?
+8.B10|They danced all night.
+8.B10|They danced all night long.
+8.B10|They danced the whole night.
+8.B11|I haven't packed yet.
+8.B11|I still haven't packed.
+8.B11|I haven't packed my bag yet.
+8.B12|How much did you spend on the present?
+8.B12|How much did you spend on the gift?
+8.B12|How much money did you spend on the present?
+8.B13|The tent's too small for four people.
+8.B13|The tent is too small for four people.
+8.B13|The tent isn't big enough for four people.
+8.B14|She can swim really well.
+8.B14|She can swim very well.
+8.B14|She knows how to swim really well.
+8.B15|When's your birthday?
+8.B15|When is your birthday?
+8.B15|What date is your birthday?
+8.B16|I don't have any plans for today.
+8.B16|I haven't got any plans for today.
+8.B16|I have no plans for today.
+8.B17|He promised to help.
+8.B17|He promised he'd help.
+8.B17|He promised that he would help.
+8.B18|Who's going to the party?
+8.B18|Who's coming to the party?
+8.B18|Who is going to go to the party?
+8.B19|The hike takes three hours.
+8.B19|The walk takes three hours.
+8.B19|It's a three-hour hike.
+8.B20|We celebrated and danced until late.
+8.B20|We celebrated and danced till late.
+8.B20|We celebrated and danced late into the night.
+8.C1|I'm not ready. I'll pack now.
+8.C1|I'm not ready. I'll pack my bag now.
+8.C1|I'm not ready. I'll go and pack now.
+8.C2|Are you gonna invite the neighbors to the wedding?
+8.C2|Are you going to invite the neighbours to the wedding?
+8.C2|Are you planning to invite the neighbors to the wedding?
+8.C3|I'm not gonna spend a lot of money on the present.
+8.C3|I'm not going to spend much money on the present.
+8.C3|I won't spend a lot on the gift.
+8.C4|I'm free now. I'll join you!
+8.C4|I'm free now. I'll join you guys!
+8.C4|I'm free now. I'll come and join you!
+8.C5|Bring a hat and sunscreen to the picnic.
+8.C5|Take a hat and sun cream for the picnic.
+8.C5|Take a hat and some sunscreen to the picnic.
+8.C6|The birthday party's gonna be in the yard.
+8.C6|The birthday party is going to be in the garden.
+8.C6|The birthday party will be held in the garden.
+8.C7|Have they decided on a date for the show yet?
+8.C7|Have they already decided the date of the gig?
+8.C7|Did they decide on the concert date yet?
+8.C8|Are you free to celebrate with us?
+8.C8|Are you free to come and celebrate with us?
+8.C8|Are you available to celebrate with us?
+8.C9|I'll call you when I'm ready.
+8.C9|I'll ring you when I'm ready.
+8.C9|I'll give you a call when I'm ready.
+8.C10|The picnic on the beach is gonna be fun.
+8.C10|The beach picnic is going to be fun.
+8.C10|The picnic on the beach will be fun.
+8.C11|She's not gonna swim because she forgot her sunscreen.
+8.C11|She isn't going to swim because she forgot her sun cream.
+8.C11|She won't be swimming because she forgot the sunscreen.
+8.C12|Let's go home. The hike's too long.
+8.C12|Let's head home. The walk is too long.
+8.C12|Let's go back home. The trail is too long.
+8.C13|Do you promise you'll come back?
+8.C13|Do you promise you're gonna come back?
+8.C13|Do you promise to come back?
+8.C14|I'm gonna relax this weekend.
+8.C14|I'm going to chill out this weekend.
+8.C14|I'm going to relax this weekend.
+8.C15|Dance with me!
+8.C15|Come and dance with me!
+8.C15|Come dance with me!
+8.C16|What's the plan for the wedding?
+8.C16|What is the plan for the wedding?
+8.C16|What's the wedding plan?
+8.C17|We need to hurry.
+8.C17|We've got to hurry up.
+8.C17|We need to get a move on.
+8.C18|Can I join your team?
+8.C18|Could I join your team?
+8.C18|May I join your team?
+8.C19|I'll bring the tent, and you bring the food.
+8.C19|I'll take the tent and you take the food.
+8.C19|I'm going to bring the tent, and you're bringing the food.
+8.C20|We don't have any plans for the trip.
+8.C20|We haven't got any plans for the trip.
+8.C20|We have no plans for the trip.
+8.D1|I'm gonna return the jacket that didn't fit.
+8.D1|I'm going to take back the jacket that didn't fit.
+8.D1|I'm going to return the jacket that didn't fit.
+8.D2|We were dancing when the rain started.
+8.D2|We were dancing when it started to rain.
+8.D2|We were dancing when it began raining.
+8.D3|Have you ever camped on the beach?
+8.D3|Have you ever been camping on the beach?
+8.D3|Have you ever gone camping on the beach?
+8.D4|I should've packed yesterday.
+8.D4|I should have packed my bag yesterday.
+8.D4|I ought to have packed yesterday.
+8.D5|We used to spend our vacations on the farm.
+8.D5|We used to spend our holidays on the farm.
+8.D5|We used to vacation on the farm.
+8.D6|This is the best present I've ever gotten.
+8.D6|This is the best present I've ever had.
+8.D6|This is the best gift I have ever received.
+8.D7|She's been planning the party for two months.
+8.D7|She has been planning the party for two months.
+8.D7|She's been planning the party for two months now.
+8.D8|Next weekend's gonna be hotter than this one.
+8.D8|Next weekend is going to be hotter than this one.
+8.D8|Next weekend will be hotter than this one.
+8.D9|The woman who joined the team is my neighbor.
+8.D9|The woman who joined the team is my neighbour.
+8.D9|The lady that joined the team is a neighbor of mine.
+8.D10|You shouldn't swim after a big meal.
+8.D10|You shouldn't go swimming after a heavy meal.
+8.D10|You should not swim after a large meal.
+8.D11|While we were hiking, he was making lunch.
+8.D11|While we were out hiking, he was preparing lunch.
+8.D11|He was making lunch while we were hiking.
+8.D12|They haven't celebrated his birthday since 2020.
+8.D12|They've not celebrated his birthday since 2020.
+8.D12|They have not celebrated his birthday since 2020.
+8.D13|The manager's gonna hire more people in June.
+8.D13|The manager is going to take on more people in June.
+8.D13|The manager is planning to hire more people in June.
+8.D14|Our tent's as old as this backpack.
+8.D14|Our tent is as old as this rucksack.
+8.D14|Our tent is just as old as this backpack.
+8.D15|I lost the receipt for the present.
+8.D15|I've lost the receipt for the present.
+8.D15|I lost the gift receipt.
+8.D16|She spent more than she earned this month.
+8.D16|This month she spent more than she earned.
+8.D16|She's spent more than she's earned this month.
+8.D17|The waiter forgot about us. I'll call him.
+8.D17|The waiter's forgotten us. I'll call him over.
+8.D18|There used to be a party on this street every year.
+8.D18|There used to be a party in this street every year.
+8.D18|There used to be a party on this street each year.
+8.D19|My grandpa's never been to a concert.
+8.D19|My grandad has never been to a concert.
+8.D20|The flight we're taking leaves at six.
+8.D20|The flight we're catching leaves at six.
+8.D20|The flight that we're going to take departs at six.
+8.E1|Are you working tomorrow?
+8.E1|Are you going to work tomorrow?
+8.E1|Will you be working tomorrow?
+8.E2|Someone's at the door. I'll see who it is.
+8.E2|Somebody's at the door. I'll go and see who it is.
+8.E2|There's someone at the door. I'll go see who it is.
+8.E3|I've decided to change careers.
+8.E3|I decided to change careers.
+8.E3|I've decided on a career change.
+8.E4|The store's closing early today.
+8.E4|The shop is closing earlier today.
+8.E4|The store is going to close earlier today.
+8.E5|He's not gonna retire this year.
+8.E5|He isn't going to retire this year.
+8.E5|He's not retiring this year.
+8.E6|Be careful! You're gonna fall!
+8.E6|Careful! You're going to fall!
+8.E6|Watch out! You're going to fall!
+8.E7|Hurry up, the doctor's gonna see you now!
+8.E7|Quick, the doctor will see you now!
+8.E7|Hurry, the doctor is going to see you now!
+8.E8|Who's gonna pay for dinner?
+8.E8|Who's going to pay for dinner?
+8.E8|Who's paying for dinner?
+8.E9|I'm gonna buy a soft pillow for the trip.
+8.E9|I'm going to buy a soft pillow for the journey.
+8.E9|I'm going to get a soft pillow for the trip.
+8.E10|I haven't relaxed since the wedding.
+8.E10|I've not relaxed since the wedding.
+8.E10|I haven't been able to relax since the wedding.
+8.E11|Is it gonna take long?
+8.E11|Is it going to take long?
+8.E11|Will it take long?
+8.E12|Everything's ready for the picnic except the sunscreen.
+8.E12|Everything is ready for the picnic apart from the sun cream.
+8.E12|Everything is ready for the picnic but the sunscreen.
+8.E13|She promised me a job.
+8.E13|She's promised me a job.
+8.E13|She promised to give me a job.
+8.E14|I'm not gonna sign this contract.
+8.E14|I'm not going to sign this contract.
+8.E14|I won't sign this contract.
+8.E15|The plumber's coming on Thursday.
+8.E15|The plumber is coming round on Thursday.
+8.E15|The plumber will be coming Thursday.
+8.E16|Are you free to talk?
+8.E16|Are you free for a chat?
+8.E16|Are you available to talk?
+8.E17|They moved because they wanted to live near the beach.
+8.E17|They moved because they wanted to live close to the beach.
+8.E17|They moved house because they wanted to live near the beach.
+8.E18|My English is gonna get better.
+8.E18|My English is going to improve.
+8.E18|My English will improve.
+8.E19|How long are you guys gonna stay?
+8.E19|How long are you going to stay?
+8.E19|How long are you staying?
+8.E20|I'll show you the room. Come with me.
+8.E20|Let me show you the room. Come with me.
+8.E20|I'll show you to your room. Follow me.
+8.L1|We're going to the beach tomorrow.
+8.L1|We're gonna go to the beach tomorrow.
+8.L1|We're off to the beach tomorrow.
+8.L2|I promise I won't be late.
+8.L2|I promise I'm not gonna be late.
+8.L2|I promise that I will not be late.
+8.L3|Who's bringing the present?
+8.L3|Who's going to take the present?
+8.L3|Who's gonna bring the gift?
+8.L4|The show starts in an hour.
+8.L4|The show begins in an hour.
+8.L4|The show starts in an hour's time.
+8.L5|Are you ready to swim?
+8.L5|Are you ready to go swimming?
+8.L5|Are you ready for a swim?
+8.L6|It's gonna rain at the wedding.
+8.L6|It's going to rain at the wedding.
+8.L6|It's going to rain on the wedding.
+8.Q1|He promised he wouldn't be late again.
+8.Q1|He promised that he wouldn't be late again.
+8.Q1|He promised not to be late again.
+9.A1|If it snows tomorrow, the school's gonna close.
+9.A1|If it snows tomorrow, the school will close.
+9.A1|School will be closed if it snows tomorrow.
+9.A2|If you don't take an umbrella, you're gonna get wet.
+9.A2|If you don't take an umbrella, you'll get wet.
+9.A2|You'll get wet if you don't bring an umbrella.
+9.A3|If the wind stops, we're going to the lake.
+9.A3|If the wind stops, we'll go to the lake.
+9.A3|We'll go to the lake if the wind dies down.
+9.A4|If the temperature drops, the lake's gonna freeze.
+9.A4|If the temperature falls, the lake will freeze.
+9.A4|The lake will freeze over if the temperature drops.
+9.A5|I'll wear gloves if it's cold.
+9.A5|I'm going to wear gloves if it's cold.
+9.A5|If it's cold, I'll wear gloves.
+9.A6|If it's foggy, the plane won't land.
+9.A6|If there's fog, the plane won't land.
+9.A6|The plane isn't going to land if there is fog.
+9.A7|What are you gonna do if it snows this weekend?
+9.A7|What will you do if it snows at the weekend?
+9.A7|What are you going to do if it snows on the weekend?
+9.A8|If the sun shines, the ice will melt.
+9.A8|If the sun comes out, the ice will melt.
+9.A8|The ice is going to melt if the sun shines.
+9.A9|When summer comes, we're going to the island.
+9.A9|When summer arrives, we'll go to the island.
+9.A9|We're going to go to the island when the summer comes.
+9.A10|If you plant this seed, a tree will grow.
+9.A10|Plant this seed and a tree will grow.
+9.A10|A tree is going to grow if you plant this seed.
+9.A11|Are we gonna see a rainbow if the sun comes out?
+9.A11|Will we see a rainbow if the sun comes out?
+9.A11|If the sun comes out, will we see a rainbow?
+9.A12|If the forecast is right, it's gonna snow in the mountains.
+9.A12|If the forecast's right, it'll snow in the mountains.
+9.A12|It will snow in the mountains if the forecast is correct.
+9.A13|The birds will leave when winter comes.
+9.A13|The birds will fly away when winter arrives.
+9.A13|When winter comes, the birds are going to leave.
+9.A14|If she doesn't wear gloves, her hands are gonna freeze.
+9.A14|If she doesn't wear gloves, her hands will freeze.
+9.A14|Her hands will freeze if she doesn't put gloves on.
+9.A15|If the waves are too high, we're not going swimming.
+9.A15|If the waves are too high, we won't swim.
+9.A15|We won't go swimming if the waves are too big.
+9.A16|If we get lost in the woods, I'll use the map.
+9.A16|If we get lost in the forest, I'll use the map.
+9.A16|I'm going to use the map if we get lost in the forest.
+9.A17|This hat will protect you if it's sunny.
+9.A17|If it's sunny, this hat will protect you.
+9.A17|This hat is going to protect you if it's sunny.
+9.A18|If the clouds go away, it's gonna be a cold night.
+9.A18|If the clouds clear, the night will be cold.
+9.A18|The night will be cold if the clouds go away.
+9.A19|If there's lightning, get out of the water.
+9.A19|Get out of the water if there's lightning.
+9.A19|If you see lightning, get out of the water.
+9.A20|If it doesn't rain soon, the leaves are gonna fall.
+9.A20|If it doesn't rain soon, the leaves will fall off.
+9.A20|The leaves will fall if it doesn't rain soon.
+9.B1|What's the forecast for tomorrow?
+9.B1|What's the weather forecast for tomorrow?
+9.B1|What is tomorrow's forecast?
+9.B2|What's the temperature right now?
+9.B2|What's the temperature now?
+9.B2|What is the temperature at the moment?
+9.B3|There aren't any clouds in the sky today.
+9.B3|There are no clouds in the sky today.
+9.B3|There isn't a cloud in the sky today.
+9.B4|The wind's too strong.
+9.B4|It's too windy.
+9.B4|The wind is too strong.
+9.B5|I can't see the road in the fog.
+9.B5|I can't see the road in this fog.
+9.B5|I'm not able to see the road in the fog.
+9.B6|The ice on the road is dangerous.
+9.B6|Ice on the road is dangerous.
+9.B7|The lightning scared the dog.
+9.B7|The lightning frightened the dog.
+9.B7|The dog was scared by the lightning.
+9.B8|The kids saw a rainbow after the storm.
+9.B8|The children saw a rainbow after the storm.
+9.B8|After the storm, the children saw a rainbow.
+9.B9|Whose umbrella is this?
+9.B9|Whose is this umbrella?
+9.B9|Who does this umbrella belong to?
+9.B10|I lost a glove on the bus.
+9.B10|I've lost a glove on the bus.
+9.B10|I lost one of my gloves on the bus.
+9.B11|Winter here is longer than summer.
+9.B11|The winter here is longer than the summer.
+9.B11|Winters are longer than summers here.
+9.B12|There's a little house in the woods.
+9.B12|There's a small house in the forest.
+9.B12|There is a small house in the woods.
+9.B13|We climbed the mountain in three hours.
+9.B13|It took us three hours to climb the mountain.
+9.B13|We went up the mountain in three hours.
+9.B14|They live on an island.
+9.B14|They're living on an island.
+9.B15|The waves aren't big today.
+9.B15|The waves aren't very big today.
+9.B15|The waves are not big today.
+9.B16|The leaves turn yellow in the fall.
+9.B16|The leaves turn yellow in autumn.
+9.B16|In the fall, the leaves go yellow.
+9.B17|The birds ate the seeds.
+9.B17|The birds have eaten the seeds.
+9.B17|The birds ate up the seeds.
+9.B18|The butter melted in the sun.
+9.B18|The butter's melted in the sun.
+9.B18|The butter has melted in the sun.
+9.B19|This jacket protects you from the wind.
+9.B19|This jacket keeps the wind out.
+9.B19|This jacket will protect you from the wind.
+9.B20|Why's the moon shining so much?
+9.B20|Why is the moon shining so brightly?
+9.B20|Why is the moon so bright?
+9.C1|Take an umbrella. The clouds are dark.
+9.C1|Take an umbrella with you. The clouds look dark.
+9.C1|Bring an umbrella. The clouds are dark.
+9.C2|The ice on the lake isn't safe.
+9.C2|The ice on the lake is not safe.
+9.C2|The lake ice isn't safe.
+9.C3|Does water freeze at this temperature?
+9.C3|Will water freeze at this temperature?
+9.C3|Does the water freeze at this temperature?
+9.C4|We got lost in the woods because of the fog.
+9.C4|We got lost in the forest because of the fog.
+9.C4|Because of the fog, we got lost in the forest.
+9.C5|The sun shines until nine in the summer.
+9.C5|The sun shines till nine in summer.
+9.C5|In the summer, the sun shines until nine o'clock.
+9.C6|Your ice cream's melting!
+9.C6|Your ice cream is melting!
+9.C7|Are there a lot of birds on this island?
+9.C7|Are there many birds on this island?
+9.C7|Does this island have a lot of birds?
+9.C8|Don't plant these seeds in the winter.
+9.C8|Don't plant these seeds in winter.
+9.C8|Do not sow these seeds in winter.
+9.C9|I've never seen such a big rainbow.
+9.C9|I've never seen a rainbow that big.
+9.C9|I have never seen such a large rainbow.
+9.C10|The forecast was wrong again.
+9.C10|The weather forecast was wrong again.
+9.C10|They got the forecast wrong again.
+9.C11|What's the highest mountain in Brazil?
+9.C11|What's the tallest mountain in Brazil?
+9.C11|Which is the highest mountain in Brazil?
+9.C12|A wave took my shoes.
+9.C12|A wave carried my shoes away.
+9.C12|A wave swept my shoes away.
+9.C13|We need to protect the forests.
+9.C13|We need to protect our forests.
+9.C13|We have to protect the forests.
+9.C14|Lightning hit the tree.
+9.C14|Lightning struck the tree.
+9.C14|The tree was struck by lightning.
+9.C15|A leaf fell in my soup.
+9.C15|A leaf fell into my soup.
+9.C15|A leaf has fallen in my soup.
+9.C16|I'll call you if the forecast changes.
+9.C16|I'll ring you if the forecast changes.
+9.C16|If the forecast changes, I'll give you a call.
+9.C17|I'm not going out if the wind doesn't stop.
+9.C17|I won't go out if the wind doesn't stop.
+9.C17|I'm not going out unless the wind stops.
+9.C18|When the snow melts, the river's gonna rise.
+9.C18|When the snow melts, the river will rise.
+9.C18|The river will rise when the snow melts.
+9.C19|Are you guys going to the island if there are big waves?
+9.C19|Will you go to the island if there are big waves?
+9.C19|If there are big waves, will you still go to the island?
+9.C20|If we run, we'll get there before the storm.
+9.C20|If we run, we'll arrive before the storm.
+9.C20|We'll make it before the storm if we run.
+9.D1|I should've brought an umbrella.
+9.D1|I should have brought an umbrella.
+9.D1|I ought to have brought an umbrella.
+9.D2|We were climbing the mountain when the fog came in.
+9.D2|We were climbing the mountain when the fog came down.
+9.D2|We were going up the mountain when the fog arrived.
+9.D3|It hasn't snowed here in ten years.
+9.D3|It hasn't snowed here for ten years.
+9.D3|It's been ten years since it last snowed here.
+9.D4|This is the coldest winter I've ever seen.
+9.D4|This is the coldest winter that I have ever seen.
+9.D4|I've never seen a winter this cold.
+9.D5|The gloves you gave me are really warm.
+9.D5|The gloves you gave me are very warm.
+9.D5|The gloves that you gave me are so warm.
+9.D6|We used to swim in this lake every summer.
+9.D6|Every summer, we used to swim in this lake.
+9.D6|We would swim in this lake every summer.
+9.D7|Have you ever seen a blue bird?
+9.D7|Did you ever see a blue bird?
+9.D8|The man who lives on the island doesn't have a phone.
+9.D8|The man who lives on the island hasn't got a phone.
+9.D8|The man that lives on the island doesn't have a telephone.
+9.D9|Are the waves bigger than yesterday?
+9.D9|Are the waves bigger than they were yesterday?
+9.D9|Are the waves any bigger than yesterday?
+9.D10|She planted the seeds two weeks ago.
+9.D10|She sowed the seeds two weeks ago.
+9.D10|It was two weeks ago that she planted the seeds.
+9.D11|The tourists went to the woods and haven't come back yet.
+9.D11|The tourists went into the forest and still haven't come back.
+9.D11|The tourists went to the forest and they haven't returned yet.
+9.D12|Grab the blanket. The temperature's gonna drop.
+9.D12|Get the blanket. The temperature's going to fall.
+9.D12|Take the blanket. The temperature is going to drop.
+9.D13|The flight was delayed because of the lightning.
+9.D13|The flight got delayed because of the lightning.
+9.D13|The flight was delayed due to lightning.
+9.D14|If you invite the neighbors, I'll make a cake.
+9.D14|If you invite the neighbours, I'll bake a cake.
+9.D14|I'll make a cake if you invite the neighbors.
+9.D15|If the waiter doesn't come soon, we're leaving.
+9.D15|If the waiter doesn't come soon, we'll leave.
+9.D15|We're going to leave if the waiter doesn't come soon.
+9.D16|Is your boss gonna be mad if you miss the deadline?
+9.D16|Will your boss be angry if you miss the deadline?
+9.D16|Is your boss going to get angry if you miss the deadline?
+9.D17|Who let the ice cream melt?
+9.D17|Who's let the ice cream melt?
+9.D18|If the jacket doesn't fit, I'll return it.
+9.D18|If the jacket doesn't fit, I'll take it back.
+9.D18|I'm going to return the jacket if it doesn't fit.
+9.D19|The wind broke the kitchen window.
+9.D19|The wind's broken the kitchen window.
+9.D19|The kitchen window was broken by the wind.
+9.D20|The forecast is worse than yesterday's.
+9.D20|The forecast's worse than yesterday's.
+9.D20|The forecast is worse than it was yesterday.
+9.E1|If you're hungry, there's food in the fridge.
+9.E1|There's some food in the fridge if you're hungry.
+9.E1|If you are hungry, there is food in the refrigerator.
+9.E2|Are you gonna be mad if I tell you?
+9.E2|Will you be angry if I tell you?
+9.E2|Are you going to get angry if I tell you?
+9.E3|If we leave now, we won't miss the train.
+9.E3|We won't miss the train if we leave now.
+9.E3|If we go now, we're not going to miss the train.
+9.E4|When I grow up, I'm gonna live by the ocean.
+9.E4|When I grow up, I'm going to live near the sea.
+9.E4|I'll live near the sea when I grow up.
+9.E5|If she calls, tell her I'm in a meeting.
+9.E5|If she rings, tell her I'm in a meeting.
+9.E5|Tell her that I'm in a meeting if she calls.
+9.E6|The ice is thinner in the middle of the lake.
+9.E6|The ice gets thinner in the middle of the lake.
+9.E6|In the middle of the lake, the ice is thinner.
+9.E7|Sunscreen protects your skin.
+9.E7|Sun cream protects your skin.
+9.E7|The sunscreen protects your skin.
+9.E8|The water froze overnight.
+9.E8|The water froze during the night.
+9.E8|The water has frozen overnight.
+9.E9|The sun hasn't shone here since Monday.
+9.E9|We haven't had any sun here since Monday.
+9.E9|The sun hasn't been shining here since Monday.
+9.E10|Hurry, come see the rainbow!
+9.E10|Quick, come and see the rainbow!
+9.E10|Hurry up, come and look at the rainbow!
+9.E11|The dog's chasing the leaves.
+9.E11|The dog is running after the leaves.
+9.E11|The dog is chasing after the leaves.
+9.E12|That cloud looks like a boat.
+9.E12|That cloud looks just like a boat.
+9.E12|That cloud is shaped like a boat.
+9.E13|If you don't sleep, you're gonna be tired tomorrow.
+9.E13|If you don't sleep, you'll be tired tomorrow.
+9.E13|You'll be tired tomorrow if you don't get some sleep.
+9.E14|I'll pay if you forget your wallet.
+9.E14|If you forget your wallet, I'll pay.
+9.E14|I'm going to pay if you forget your wallet.
+9.E15|What's gonna happen if the bank closes?
+9.E15|What will happen if the bank closes?
+9.E15|What happens if the bank closes?
+9.E16|If you press this button, the door will open.
+9.E16|The door will open if you press this button.
+9.E16|If you push this button, the door will open.
+9.E17|They're not gonna sign if the rent's too high.
+9.E17|They won't sign if the rent is too high.
+9.E17|If the rent is too high, they won't sign.
+9.E18|How long are you gonna stay if you get the job?
+9.E18|How long will you stay if you get the job?
+9.E18|If you get the job, how long will you stay?
+9.E19|If the fever doesn't go away, call the doctor.
+9.E19|If the fever doesn't go away, ring the doctor.
+9.E19|Call the doctor if the fever doesn't go down.
+9.E20|We're gonna move when the house is ready.
+9.E20|We'll move house when the house is ready.
+9.E20|We're going to move when the house is ready.
+9.L1|If it snows, we're staying home.
+9.L1|If it snows, we'll stay at home.
+9.L1|We'll stay home if it snows.
+9.L2|The temperature's gonna drop tonight.
+9.L2|The temperature's going to fall tonight.
+9.L2|The temperature is going to go down tonight.
+9.L3|The ice on the lake is melting.
+9.L3|The ice on the lake's melting.
+9.L3|The lake ice is melting.
+9.L4|Take an umbrella if you're going out.
+9.L4|Take an umbrella if you go out.
+9.L4|If you're going out, bring an umbrella.
+9.L5|The birds come back in the summer.
+9.L5|The birds come back in summer.
+9.L5|The birds return in the summer.
+9.L6|The sun doesn't shine in the winter.
+9.L6|The sun never shines in winter.
+9.L6|The sun does not shine in the winter.
+9.Q1|They saw a rainbow over the water.
+9.Q1|They saw a rainbow above the water.
+10.A1|If I had money, I'd buy a house.
+10.A1|If I had the money, I'd buy a house.
+10.A1|I would buy a house if I had money.
+10.A2|What would you do if you won the lottery?
+10.A2|If you won the lottery, what would you do?
+10.A2|What would you do if you won the lotto?
+10.A3|If I were you, I'd save this money.
+10.A3|If I was you, I'd save that money.
+10.A3|I would save this money if I were you.
+10.A4|She'd travel around the world if she were rich.
+10.A4|She'd travel round the world if she was rich.
+10.A4|If she were rich, she would travel the world.
+10.A5|If we didn't have debts, we'd sleep better.
+10.A5|If we didn't have any debts, we'd sleep better.
+10.A5|We would sleep better if we weren't in debt.
+10.A6|I'd start a business if the bank lent me the money.
+10.A6|I'd open a business if the bank lent me the money.
+10.A6|If the bank lent me the money, I would start a business.
+10.A7|If the ring were gold, it'd cost more.
+10.A7|If the ring was gold, it would cost more.
+10.A7|The ring would cost more if it were made of gold.
+10.A8|If he was poor, would you marry him?
+10.A8|Would you marry him if he were poor?
+10.A8|If he were poor, would you marry him?
+10.A9|If I found a wallet on the street, I'd return it.
+10.A9|If I found a wallet in the street, I'd give it back.
+10.A9|I would return a wallet if I found one on the street.
+10.A10|She wouldn't sell the ring even for a million.
+10.A10|She wouldn't sell the ring for a million.
+10.A10|She wouldn't sell the ring, not even for a million.
+10.A11|If you could have one power, which would you choose?
+10.A11|If you could have a power, which one would you choose?
+10.A11|If you could have any power, what would you pick?
+10.A12|I'd donate half if I won the prize.
+10.A12|I'd give half away if I won the prize.
+10.A12|If I won the prize, I would donate half of it.
+10.A13|If the coins were gold, we'd be rich.
+10.A13|If the coins were made of gold, we would be rich.
+10.A13|We'd be rich if the coins were gold.
+10.A14|Where would you live if you could choose?
+10.A14|If you could choose, where would you live?
+10.A14|Where would you live if you had the choice?
+10.A15|If the palace were mine, I'd throw a party.
+10.A15|If the palace was mine, I'd have a party.
+10.A15|I would have a party if the palace were mine.
+10.A16|We could afford the car if we had a loan.
+10.A16|We'd be able to afford the car if we had a loan.
+10.A16|If we had a loan, we could buy the car.
+10.A17|If she didn't spend so much, she wouldn't have debts.
+10.A17|If she didn't spend so much, she wouldn't be in debt.
+10.A17|She wouldn't have any debts if she didn't spend so much.
+10.A18|I'd be scared if I saw a thief.
+10.A18|I'd be frightened if I saw a thief.
+10.A18|If I saw a thief, I would be afraid.
+10.A19|If I were lucky, I'd win a prize.
+10.A19|If I was lucky, I'd win a prize.
+10.A19|I would win a prize if I were lucky.
+10.A20|If the investment were safe, everybody would invest.
+10.A20|If the investment was safe, everyone would invest.
+10.A20|Everyone would invest if the investment were safe.
+10.B1|Her dream is to start a business.
+10.B1|Her dream is to open a business.
+10.B1|She dreams of starting her own business.
+10.B2|I can't afford this hotel.
+10.B2|I can't afford to stay at this hotel.
+10.B2|I cannot afford this hotel.
+10.B3|How much money is in your wallet?
+10.B3|How much money is there in your wallet?
+10.B3|How much money have you got in your wallet?
+10.B4|The thief took my watch.
+10.B4|The thief stole my watch.
+10.B4|The thief's taken my watch.
+10.B5|They saved for years.
+10.B5|They saved up for years.
+10.B5|They saved money for years.
+10.B6|Do you have a coin for the machine?
+10.B6|Have you got a coin for the machine?
+10.B6|Do you have any change for the machine?
+10.B7|She pays off her debts every month.
+10.B7|She pays her debts every month.
+10.B7|Every month, she pays off her debts.
+10.B8|The millionaire lives on an island.
+10.B8|The millionaire is living on an island.
+10.B9|I've never won a prize.
+10.B9|I've never won an award.
+10.B9|I have never won a prize in my life.
+10.B10|The bank didn't give me the loan.
+10.B10|The bank wouldn't give me the loan.
+10.B10|The bank turned me down for the loan.
+10.B11|Donate the clothes you don't wear.
+10.B11|Give away the clothes you don't wear.
+10.B11|Donate any clothes that you don't use.
+10.B12|Is the ring gold or silver?
+10.B12|Is the ring made of gold or silver?
+10.B12|Is it a gold ring or a silver one?
+10.B13|We visited an old palace.
+10.B13|We visited an ancient palace.
+10.B13|We went to see an old palace.
+10.B14|He bet everything and lost.
+10.B14|He bet it all and lost.
+10.B14|He gambled everything and lost.
+10.B15|The treasure's hidden on an island.
+10.B15|The treasure is hidden on an island.
+10.B15|The treasure is hidden away on an island.
+10.B16|Her luck changed.
+10.B16|Her luck has changed.
+10.B16|Her luck's changed.
+10.B17|Imagine a life without work.
+10.B17|Imagine life without work.
+10.B17|Picture a life without work.
+10.B18|He's not rich, but he's generous.
+10.B18|He isn't rich, but he's generous.
+10.B18|He may not be rich, but he's generous.
+10.B19|Do you believe in luck?
+10.B19|Do you believe in good luck?
+10.B20|A million's a lot of money.
+10.B20|A million is a lot of money.
+10.B20|One million is a lot of money.
+10.C1|If I spoke English, I'd work abroad.
+10.C1|If I could speak English, I'd work abroad.
+10.C1|I would work overseas if I spoke English.
+10.C2|Imagine you found a treasure. What would you do?
+10.C2|Imagine that you found some treasure. What would you do?
+10.C2|Imagine you've found treasure. What would you do?
+10.C3|I'd be more generous if I were a millionaire.
+10.C3|I'd be more generous if I was a millionaire.
+10.C3|If I were a millionaire, I would be more generous.
+10.C4|They don't have any debt because they save.
+10.C4|They haven't got any debts because they save.
+10.C4|They have no debts because they save money.
+10.C5|If the lottery didn't exist, people would dream less.
+10.C5|People would dream less if the lottery didn't exist.
+10.C5|If there were no lottery, people would dream less.
+10.C6|Would you guys invest in this business?
+10.C6|Would you invest in this business?
+10.C7|Poor people pay more interest.
+10.C7|The poor pay more interest.
+10.C7|Poor people pay higher interest.
+10.C8|My grandma gave me an old coin.
+10.C8|My gran gave me an old coin.
+10.C8|My grandmother gave me an antique coin.
+10.C9|Who won first prize?
+10.C9|Who won the first prize?
+10.C9|Who got first prize?
+10.C10|If we lived in a palace, who'd clean everything?
+10.C10|If we lived in a palace, who would clean it all?
+10.C10|Who would clean everything if we lived in a palace?
+10.C11|I didn't imagine the ring was so expensive.
+10.C11|I never imagined the ring was that expensive.
+10.C11|I had no idea the ring was so expensive.
+10.C12|The loan has to be paid in May.
+10.C12|The loan has to be paid back in May.
+10.C12|The loan must be paid off in May.
+10.C13|My dream costs a million. I can't afford it.
+10.C13|My dream costs one million. I cannot afford it.
+10.C14|The thieves didn't find the gold.
+10.C14|The thieves never found the gold.
+10.C14|The thieves did not find the gold.
+10.C15|A generous person shares what they have.
+10.C15|A generous person shares what they've got.
+10.C15|Generous people share what they have.
+10.C16|If I could, I'd donate more.
+10.C16|If I could, I'd give more.
+10.C16|I would donate more if I could.
+10.C17|The millionaire left his wallet in a cab.
+10.C17|The millionaire left his wallet in a taxi.
+10.C17|The millionaire left their wallet in a taxi.
+10.C18|The treasure wasn't ours.
+10.C18|The treasure didn't belong to us.
+10.C18|The treasure was not ours.
+10.C19|The bank invested in a new business.
+10.C19|The bank put money into a new business.
+10.C20|What would you buy with the lottery money?
+10.C20|What would you buy with your lottery winnings?
+10.C20|What would you spend the lottery money on?
+10.D1|If it rains, we're going to the museum.
+10.D1|If it rains, we'll go to the museum.
+10.D1|We'll go to the museum if it rains.
+10.D2|I should've saved more.
+10.D2|I should have saved more money.
+10.D2|I ought to have saved more.
+10.D3|He's worked at this bank for six years.
+10.D3|He's been working at this bank for six years.
+10.D3|He has worked in this bank for six years.
+10.D4|The ring he gave me wasn't gold.
+10.D4|The ring he gave me wasn't made of gold.
+10.D4|The ring that he gave me wasn't real gold.
+10.D5|The guy who stole the wallet got arrested.
+10.D5|The man who stole the wallet was arrested.
+10.D5|The man that stole the wallet has been arrested.
+10.D6|Have you ever won the lottery?
+10.D6|Did you ever win the lottery?
+10.D6|Have you ever won anything on the lottery?
+10.D7|This is the oldest business in town.
+10.D7|This is the oldest business in the city.
+10.D7|This is the town's oldest business.
+10.D8|My family used to be poor but happy.
+10.D8|My family was poor, but happy.
+10.D8|My family were poor but happy.
+10.D9|They were imagining life in a palace.
+10.D9|They were imagining what life in a palace would be like.
+10.D9|They were picturing life in a palace.
+10.D10|I'll pay for dinner tonight.
+10.D10|I'll get dinner tonight.
+10.D10|Dinner's on me tonight.
+10.D11|If the pay was better, I'd stay.
+10.D11|If the salary were better, I'd stay.
+10.D11|I would stay if the salary were better.
+10.D12|The prize is bigger than last year's.
+10.D12|The prize is bigger than the one last year.
+10.D12|The prize is larger than last year's.
+10.D13|She's gonna ask for a loan tomorrow.
+10.D13|She's going to ask for a loan tomorrow.
+10.D13|She's going to apply for a loan tomorrow.
+10.D14|The waiter was as generous as the customers.
+10.D14|The waiter was just as generous as the customers.
+10.D14|The waiter was as generous as the customers were.
+10.D15|We haven't had a debt since 2019.
+10.D15|We haven't been in debt since 2019.
+10.D15|We haven't had any debts since 2019.
+10.D16|If I find the coin, I'll give it to you.
+10.D16|I'll give you the coin if I find it.
+10.D16|If I find the coin, you can have it.
+10.D17|What would you do if you lost your job?
+10.D17|If you lost your job, what would you do?
+10.D18|My dad used to donate blood every year.
+10.D18|My dad used to give blood every year.
+10.D18|My father used to donate blood every year.
+10.D19|Did anybody see the thief? He was wearing gloves.
+10.D19|Did anyone see the thief? He was wearing gloves.
+10.D19|Has anyone seen the thief? They were wearing gloves.
+10.D20|Investing is harder than it looks.
+10.D20|Investing's more difficult than it looks.
+10.D20|Investing is more difficult than it seems.
+10.E1|If it were summer, we'd swim in the lake.
+10.E1|If it was summer, we'd swim in the lake.
+10.E1|We'd go swimming in the lake if it were summer.
+10.E2|I wouldn't do that if I were you.
+10.E2|I wouldn't do that if I was you.
+10.E2|If I were you, I wouldn't do that.
+10.E3|She'd help you if she knew about the problem.
+10.E3|She would help you if she knew about the problem.
+10.E3|If she knew about the problem, she'd help you.
+10.E4|Who'd pay that much for a jacket?
+10.E4|Who would pay so much for a jacket?
+10.E4|Who would spend so much on a jacket?
+10.E5|If the house weren't so far, I'd walk.
+10.E5|If the house wasn't so far away, I'd walk.
+10.E5|I would go on foot if the house weren't so far away.
+10.E6|His dream was to be a pilot.
+10.E6|His dream was to become a pilot.
+10.E6|He dreamed of being a pilot.
+10.E7|If we had time, we'd go hiking.
+10.E7|If we had time, we'd go for a hike.
+10.E7|We would go on a hike if we had time.
+10.E8|Gold doesn't melt in the sun.
+10.E8|Gold won't melt in the sun.
+10.E8|Gold does not melt in the sun.
+10.E9|I'd bet it's gonna snow.
+10.E9|I'd bet it's going to snow.
+10.E9|I'd bet that it will snow.
+10.E10|If she called me, I'd answer.
+10.E10|If she rang me, I'd answer.
+10.E10|I would pick up if she called me.
+10.E11|Good luck with your interview!
+10.E11|Good luck in the interview!
+10.E11|Good luck with the interview!
+10.E12|If she made more money, she'd live alone.
+10.E12|If she earned more money, she'd live on her own.
+10.E12|She would live by herself if she earned more money.
+10.E13|The owner of the restaurant is a millionaire.
+10.E13|The restaurant owner's a millionaire.
+10.E13|The restaurant's owner is a millionaire.
+10.E14|We bought the cheapest couch because we couldn't afford the other one.
+10.E14|We bought the cheapest sofa because we couldn't afford the other one.
+10.E14|We couldn't afford the other sofa, so we bought the cheapest one.
+10.E15|If I were a bird, I'd fly south.
+10.E15|If I was a bird, I'd fly south.
+10.E15|I would fly to the south if I were a bird.
+10.E16|Would you lend me your umbrella?
+10.E16|Could you lend me your umbrella?
+10.E16|Could I borrow your umbrella?
+10.E17|I lost a million in a game.
+10.E17|I lost a million on a game.
+10.E17|I lost one million in a game.
+10.E18|If they knew how to drive, they'd rent a car.
+10.E18|If they could drive, they'd hire a car.
+10.E18|They would rent a car if they knew how to drive.
+10.E19|The treasure map was a gift.
+10.E19|The treasure map was a present.
+10.E20|If I had the recipe, I'd make the cake.
+10.E20|If I had the recipe, I'd bake the cake.
+10.E20|I would make the cake if I had the recipe.
+10.L1|If I were you, I'd wait.
+10.L1|If I was you, I'd wait.
+10.L1|I would wait if I were you.
+10.L2|What would you do with a million?
+10.L2|What would you do if you had a million?
+10.L2|If you had a million, what would you do with it?
+10.L3|The thief found my wallet.
+10.L3|The thief's found my wallet.
+10.L4|We can't afford this loan.
+10.L4|We cannot afford this loan.
+10.L4|We can't afford to pay this loan.
+10.L5|I'd travel if I had time.
+10.L5|I'd travel if I had the time.
+10.L5|If I had time, I would travel.
+10.L6|Luck is better than gold.
+10.L6|Luck's better than gold.
+10.L6|It's better to have luck than gold.
+10.Q1|I'd fix the roof.
+10.Q1|I'd repair the roof.
+10.Q1|I would get the roof fixed.
+11.A1|This house was built in 1990.
+11.A1|This house was put up in 1990.
+11.A1|This house was constructed in 1990.
+11.A2|This clock was made by hand.
+11.A2|This clock was hand-made.
+11.A2|This clock was handcrafted.
+11.A3|The wheel was invented thousands of years ago.
+11.A3|The wheel was invented thousands of years back.
+11.A3|Thousands of years ago, the wheel was invented.
+11.A4|Where was this camera made?
+11.A4|Where was this camera manufactured?
+11.A4|Where was this camera produced?
+11.A5|The statue got stolen last night.
+11.A5|The statue was stolen last night.
+11.A5|Last night, the statue was stolen.
+11.A6|These bottles are made of plastic.
+11.A6|These bottles are made out of plastic.
+11.A6|These bottles are made from plastic.
+11.A7|When was the museum built?
+11.A7|When was the museum constructed?
+11.A7|When did the museum get built?
+11.A8|The screen got replaced yesterday.
+11.A8|The screen was replaced yesterday.
+11.A8|The screen was changed yesterday.
+11.A9|This book was printed in Brazil.
+11.A9|This book got printed in Brazil.
+11.A10|Glass gets recycled here.
+11.A10|Glass is recycled here.
+11.A10|The glass is recycled here.
+11.A11|The old bridge got destroyed by the storm.
+11.A11|The old bridge was destroyed by the storm.
+11.A11|The storm destroyed the old bridge.
+11.A12|The key was found under the couch.
+11.A12|The key was found under the sofa.
+11.A12|The key was found underneath the sofa.
+11.A13|These machines are made in this factory.
+11.A13|These machines are produced in this factory.
+11.A13|These machines are manufactured at this factory.
+11.A14|This island was discovered by accident.
+11.A14|This island was discovered by chance.
+11.A14|This island was found by chance.
+11.A15|Batteries are sold here.
+11.A15|The batteries are sold here.
+11.A15|We sell batteries here.
+11.A16|My grandpa was born in 1940.
+11.A16|My grandad was born in 1940.
+11.A16|My grandfather was born in 1940.
+11.A17|Do you speak English here?
+11.A17|Is English spoken here?
+11.A17|Do people speak English here?
+11.A18|The doors get locked at ten.
+11.A18|The doors are locked at ten.
+11.A18|The doors are locked at ten o'clock.
+11.A19|The chair was designed by a student.
+11.A19|The chair was designed by a pupil.
+11.A19|A student designed the chair.
+11.A20|The wires got cut.
+11.A20|The wires have been cut.
+11.A20|The wires were cut.
+11.B1|Press the button on the screen.
+11.B1|Press the on-screen button.
+11.B1|Tap the button on the screen.
+11.B2|The machine won't work without a battery.
+11.B2|The machine doesn't work without a battery.
+11.B2|The machine doesn't run without batteries.
+11.B3|The inventor used to work alone.
+11.B3|The inventor worked on their own.
+11.B3|The inventor worked alone.
+11.B4|I can't find my keys.
+11.B4|I can't seem to find my keys.
+11.B4|I'm not able to find my keys.
+11.B5|My phone screen's broken.
+11.B5|The screen on my mobile is broken.
+11.B5|The screen of my phone is broken.
+11.B6|The museum opens at nine.
+11.B6|The museum opens at nine o'clock.
+11.B6|The museum opens up at nine.
+11.B7|We recycle plastic and glass at home.
+11.B7|At home, we recycle plastic and glass.
+11.B7|We recycle our plastic and glass at home.
+11.B8|This table's made of metal.
+11.B8|This table is made of metal.
+11.B8|This is a metal table.
+11.B9|Which invention is the most useful?
+11.B9|What's the most useful invention?
+11.B9|Which is the most useful invention?
+11.B10|She designs furniture.
+11.B10|She's a furniture designer.
+11.B10|She does furniture design.
+11.B11|The clock on the wall's wrong.
+11.B11|The wall clock is wrong.
+11.B11|The clock on the wall is wrong.
+11.B12|Don't touch this wire!
+11.B12|Don't you touch this wire!
+11.B12|Do not touch this wire!
+11.B13|She took a picture with the new camera.
+11.B13|She took a photo with the new camera.
+11.B13|She took a photograph with the new camera.
+11.B14|They're building a school.
+11.B14|They're putting up a school.
+11.B14|They are constructing a school.
+11.B15|The fire destroyed the factory.
+11.B15|Fire destroyed the factory.
+11.B15|The factory was destroyed by the fire.
+11.B16|Somebody stole my bike.
+11.B16|Someone's nicked my bike.
+11.B16|Someone stole my bicycle.
+11.B17|Can you print this page?
+11.B17|Can you print out this page?
+11.B17|Could you print this page?
+11.B18|The car needs a new wheel.
+11.B18|The car's in need of a new wheel.
+11.B18|The car needs a new wheel fitted.
+11.B19|The statue's five hundred years old.
+11.B19|The statue is five hundred years old.
+11.B19|It's a five-hundred-year-old statue.
+11.B20|We need to replace the battery.
+11.B20|We need to change the battery.
+11.B20|We have to replace the battery.
+11.C1|The button got pressed by a kid.
+11.C1|The button was pressed by a child.
+11.C1|A child pressed the button.
+11.C2|Where were these keys found?
+11.C2|Where did these keys turn up?
+11.C2|Where did these keys get found?
+11.C3|The statue's made of metal.
+11.C3|The statue is made out of metal.
+11.C3|The statue is made of metal.
+11.C4|The first camera wasn't small.
+11.C4|The very first camera wasn't small.
+11.C4|The first camera was not small.
+11.C5|A new planet was discovered this year.
+11.C5|A new planet has been discovered this year.
+11.C5|This year, a new planet was discovered.
+11.C6|How much plastic is produced every day?
+11.C6|How much plastic is produced each day?
+11.C6|How much plastic gets made per day?
+11.C7|This museum's visited by thousands of people.
+11.C7|This museum is visited by thousands of people.
+11.C7|Thousands of people visit this museum.
+11.C8|The inventor didn't get paid.
+11.C8|The inventor wasn't paid.
+11.C8|The inventor was not paid.
+11.C9|The wheels got replaced last week.
+11.C9|The wheels were replaced last week.
+11.C9|The wheels were changed last week.
+11.C10|The glass door got broken by the ball.
+11.C10|The glass door was broken by the ball.
+11.C10|The ball broke the glass door.
+11.C11|My wallet got stolen on the bus.
+11.C11|My wallet was nicked on the bus.
+11.C11|My wallet was stolen on the bus.
+11.C12|The machine was designed to help doctors.
+11.C12|The machine was designed to help the doctors.
+11.C12|The machine was designed to assist doctors.
+11.C13|Do old phones get recycled at this factory?
+11.C13|Are old phones recycled in this factory?
+11.C13|Are old telephones recycled at this factory?
+11.C14|This factory makes metal boxes.
+11.C14|This factory produces metal boxes.
+11.C14|This factory manufactures metal boxes.
+11.C15|Why are the wires hidden in the wall?
+11.C15|Why are the wires hidden inside the wall?
+11.C15|How come the wires are hidden in the wall?
+11.C16|The contracts were printed and signed.
+11.C16|The contracts got printed and signed.
+11.C16|The contracts have been printed and signed.
+11.C17|The clock only has one button.
+11.C17|The clock's only got one button.
+11.C17|The clock has just one button.
+11.C18|His inventions changed the world.
+11.C18|His inventions have changed the world.
+11.C18|The world was changed by his inventions.
+11.C19|The inventor didn't find the problem.
+11.C19|The inventor didn't discover the problem.
+11.C19|The inventor did not discover the problem.
+11.C20|The village was destroyed, but it was rebuilt.
+11.C20|The village was destroyed, but it was built again.
+11.C20|The village got destroyed, but it got built again.
+11.D1|If I were an inventor, I'd build a robot.
+11.D1|If I was an inventor, I'd build a robot.
+11.D1|I'd build a robot if I were an inventor.
+11.D2|Have you ever been to this museum?
+11.D2|Have you ever visited this museum?
+11.D2|Have you visited this museum before?
+11.D3|The statue that got stolen was really small.
+11.D3|The statue that was stolen was very small.
+11.D3|The stolen statue was very small.
+11.D4|We used to recycle plastic at school.
+11.D4|We used to recycle plastic when we were at school.
+11.D4|At school, we used to recycle plastic.
+11.D5|If you press this button, the machine's gonna stop.
+11.D5|If you press this button, the machine will stop.
+11.D5|The machine will stop if you press this button.
+11.D6|I should've replaced the battery.
+11.D6|I should have changed the battery.
+11.D6|I ought to have replaced the battery.
+11.D7|He was printing the tickets when the power went out.
+11.D7|He was printing the tickets when the power went off.
+11.D7|He was printing out the tickets when the power went out.
+11.D8|This is the oldest clock in the museum.
+11.D8|This is the museum's oldest clock.
+11.D8|This clock is the oldest one in the museum.
+11.D9|They've lived here since the house was built.
+11.D9|They've been living here since the house was built.
+11.D9|They have lived here ever since the house was built.
+11.D10|This camera's as small as a coin.
+11.D10|This camera is as tiny as a coin.
+11.D10|This camera is as small as a coin.
+11.D11|If the key were here, I'd open the box.
+11.D11|If the key was here, I'd open the box.
+11.D11|I'd open the box if the key were here.
+11.D12|The light won't turn on. I'll check the wires.
+11.D12|The bulb won't come on. I'll check the wires.
+11.D12|The lamp isn't turning on. I'll check the wiring.
+11.D13|The wheels on my suitcase are broken.
+11.D13|My suitcase wheels are broken.
+11.D13|The wheels of my suitcase are broken.
+11.D14|Glass is heavier than plastic.
+11.D14|Glass weighs more than plastic.
+11.D14|The glass is heavier than the plastic.
+11.D15|If the storm destroys the bridge, we'll go by boat.
+11.D15|If the storm destroys the bridge, we'll take a boat.
+11.D15|We'll go by boat if the storm destroys the bridge.
+11.D16|This invention's more useful than it looks.
+11.D16|This invention is more useful than it seems.
+11.D16|This invention is more useful than it appears.
+11.D17|She's gonna design a new lamp.
+11.D17|She's going to design a new lamp.
+11.D17|She's planning to design a new lamp.
+11.D18|Have they found the problem yet?
+11.D18|Have they discovered the problem yet?
+11.D18|Did they figure out the problem yet?
+11.D19|Did the factory use to make toys?
+11.D19|Did the factory use to produce toys?
+11.D19|Did the factory once make toys?
+11.D20|This screen isn't as wide as mine.
+11.D20|This screen is not so wide as mine.
+11.E1|Where were you born?
+11.E1|Where was it you were born?
+11.E1|Whereabouts were you born?
+11.E2|My daughters were born in the winter.
+11.E2|My daughters were born in winter.
+11.E2|My girls were born in the winter.
+11.E3|The letter was written by my aunt.
+11.E3|The letter was written by my auntie.
+11.E3|My aunt wrote the letter.
+11.E4|The cake was made by the neighbors.
+11.E4|The cake was baked by the neighbours.
+11.E4|The neighbors made the cake.
+11.E5|Where is this cheese made?
+11.E5|Where's this cheese produced?
+11.E5|Where does this cheese get made?
+11.E6|The metal spoon didn't get washed.
+11.E6|The metal spoon hasn't been washed.
+11.E6|The metal spoon wasn't washed.
+11.E7|The rent gets paid every month.
+11.E7|The rent is paid every month.
+11.E7|The rent is paid monthly.
+11.E8|The wedding was held on the beach.
+11.E8|The wedding took place on the beach.
+11.E8|The wedding was celebrated on the beach.
+11.E9|If I had a million, I'd buy this painting.
+11.E9|If I had a million pounds, I'd buy this painting.
+11.E9|I'd buy this painting if I had a million.
+11.E10|The clothes get washed on Mondays.
+11.E10|The clothes are washed on Mondays.
+11.E10|Clothes are washed on Mondays.
+11.E11|Nobody got hurt in the accident.
+11.E11|No one was hurt in the accident.
+11.E11|Nobody was injured in the accident.
+11.E12|The gold ring wasn't found in the lake.
+11.E12|The gold ring didn't get found in the lake.
+11.E12|The gold ring was not found in the lake.
+11.E13|Do they sell fish at this market?
+11.E13|Is fish sold at this market?
+11.E13|Is fish sold in this market?
+11.E14|The thief was seen near the bank.
+11.E14|The thief was spotted near the bank.
+11.E14|The robber was seen close to the bank.
+11.E15|I got invited to the party, but I was tired.
+11.E15|I was invited to the party, but I was knackered.
+11.E15|I was invited to the party, but I was tired.
+11.E16|Breakfast is served until ten.
+11.E16|Breakfast is served till ten.
+11.E16|They serve breakfast until ten.
+11.E17|The treasure wasn't hidden on the island.
+11.E17|The treasure was not hidden on the island.
+11.E17|The treasure didn't get hidden on the island.
+11.E18|The seeds weren't planted in the summer.
+11.E18|The seeds weren't sown in summer.
+11.E18|The seeds were not planted in the summer.
+11.E19|Are forests protected in this country?
+11.E19|Are the forests protected in this country?
+11.E19|Does this country protect its forests?
+11.E20|The meeting got canceled because of the snow.
+11.E20|The meeting was cancelled because of the snow.
+11.E20|The meeting was cancelled due to snow.
+11.L1|My camera got stolen.
+11.L1|My camera's been nicked.
+11.L1|My camera was stolen.
+11.L2|The clocks are made by hand.
+11.L2|The clocks are hand-made.
+11.L2|Clocks are made by hand.
+11.L3|The screen got replaced today.
+11.L3|The screen was replaced today.
+11.L3|The screen has been changed today.
+11.L4|The museum was designed by a woman.
+11.L4|A woman designed the museum.
+11.L4|It was a woman who designed the museum.
+11.L5|Plastic gets recycled here.
+11.L5|Plastic is recycled here.
+11.L5|We recycle plastic here.
+11.L6|Who invented this machine?
+11.L6|Who was it that invented this machine?
+11.L6|Who was this machine invented by?
+11.Q1|He was found in the kitchen, behind the stove.
+11.Q1|He was found in the kitchen, behind the cooker.
+11.Q1|It was found in the kitchen, behind the stove.
+12.A1|You have to wear a helmet.
+12.A1|You've got to wear a helmet.
+12.A1|You must wear a helmet.
+12.A2|You can't smoke here.
+12.A2|You mustn't smoke here.
+12.A2|You're not allowed to smoke here.
+12.A3|You don't have to pay the fine today.
+12.A3|You needn't pay the fine today.
+12.A3|You don't need to pay the fine today.
+12.A4|He's gotta be the detective.
+12.A4|He must be the detective.
+12.A4|He has to be the detective.
+12.A5|That can't be true.
+12.A5|This can't be true.
+12.A5|That cannot be true.
+12.A6|Maybe the police will come.
+12.A6|The police might come.
+12.A6|Perhaps the police will come.
+12.A7|Do I have to show my passport?
+12.A7|Have I got to show my passport?
+12.A7|Do I need to show my passport?
+12.A8|We have to obey the law.
+12.A8|We've got to obey the law.
+12.A8|We must obey the law.
+12.A9|Maybe he's lying.
+12.A9|He might be lying.
+12.A9|Perhaps he's lying.
+12.A10|You can't forget the password.
+12.A10|You mustn't forget the password.
+12.A10|You must not forget your password.
+12.A11|The key's gotta be in the drawer.
+12.A11|The key must be in the drawer.
+12.A11|The key has to be in the drawer.
+12.A12|Do we have to lock the door?
+12.A12|Have we got to lock the door?
+12.A12|Do we need to lock the door?
+12.A13|Maybe she knows the secret.
+12.A13|She might know the secret.
+12.A13|Perhaps she knows the secret.
+12.A14|This clue's gotta be important.
+12.A14|This clue must be important.
+12.A14|This clue has to be important.
+12.A15|You don't have to guess.
+12.A15|You needn't guess.
+12.A15|You don't need to guess.
+12.A16|They've gotta be hungry.
+12.A16|They must be hungry.
+12.A16|They must be starving.
+12.A17|You have to follow the rules.
+12.A17|You've got to follow the rules.
+12.A17|You must follow the rules.
+12.A18|Maybe her driver's license is in the car.
+12.A18|Her driving licence might be in the car.
+12.A18|Perhaps her driver's license is in the car.
+12.A19|Every driver has to have a license.
+12.A19|Every driver has got to have a licence.
+12.A19|All drivers must have a license.
+12.A20|Are you sure? It can't be midnight!
+12.A20|Are you certain? It can't be midnight!
+12.A20|You sure? There's no way it's midnight!
+12.B1|What's the password?
+12.B1|What is the password?
+12.B2|The alarm woke the neighbors up.
+12.B2|The alarm woke up the neighbours.
+12.B2|The alarm woke the neighbors.
+12.B3|The footprints stop at the door.
+12.B3|The footprints end at the door.
+12.B3|The footsteps stop at the door.
+12.B4|He never tells the truth.
+12.B4|He never ever tells the truth.
+12.B5|She lied to the police.
+12.B5|She told the police a lie.
+12.B5|She told lies to the police.
+12.B6|You're not allowed to smoke here.
+12.B6|Smoking isn't allowed here.
+12.B6|Smoking is not permitted here.
+12.B7|Are dogs allowed in the hotel?
+12.B7|Are dogs allowed at the hotel?
+12.B7|Are dogs permitted in the hotel?
+12.B8|The detective found a clue.
+12.B8|The detective's found a clue.
+12.B8|The detective discovered a clue.
+12.B9|It's a weird mystery.
+12.B9|It's a strange mystery.
+12.B9|It's an odd mystery.
+12.B10|My passport's missing.
+12.B10|My passport's gone missing.
+12.B10|My passport has disappeared.
+12.B11|Can you keep a secret?
+12.B11|Do you know how to keep a secret?
+12.B11|Are you able to keep a secret?
+12.B12|Are you sure?
+12.B12|You sure about that?
+12.B12|Are you certain?
+12.B13|Guess who's coming to dinner!
+12.B13|Guess who's coming for dinner!
+12.B13|Guess who's coming round for dinner!
+12.B14|He paid the fine yesterday.
+12.B14|He paid his fine yesterday.
+12.B14|Yesterday, he paid the fine.
+12.B15|There's a new law for drivers.
+12.B15|There's a new law for motorists.
+12.B15|There is a new law for drivers.
+12.B16|Lock the window before you leave.
+12.B16|Lock the window before you go out.
+12.B16|Lock the window before leaving.
+12.B17|This helmet's too small.
+12.B17|This helmet is far too small.
+12.B17|This helmet is too small.
+12.B18|My dad doesn't smoke.
+12.B18|My dad's not a smoker.
+12.B18|My father doesn't smoke.
+12.B19|Nobody solved the mystery.
+12.B19|No one ever solved the mystery.
+12.B19|No one solved the mystery.
+12.B20|My dog doesn't obey me.
+12.B20|My dog won't do what I tell him.
+12.B20|My dog doesn't listen to me.
+12.C1|The rule's weird, but it's good.
+12.C1|The rule is odd, but it's a good one.
+12.C1|The rule is strange, but it's good.
+12.C2|Did the alarm go off?
+12.C2|Did the alarm ring?
+12.C2|Has the alarm gone off?
+12.C3|Whose footprints are these?
+12.C3|Whose are these footprints?
+12.C3|Who do these footprints belong to?
+12.C4|Is he telling the truth?
+12.C4|Is he being truthful?
+12.C4|Is he actually telling the truth?
+12.C5|I'm not sure.
+12.C5|I'm not certain.
+12.C5|I don't know for sure.
+12.C6|Who solved this problem?
+12.C6|Who sorted out this problem?
+12.C6|Who was it that solved this problem?
+12.C7|Why'd you lie to me?
+12.C7|Why did you lie to me?
+12.C7|How come you lied to me?
+12.C8|Two bikes are missing.
+12.C8|Two bikes have gone missing.
+12.C8|Two bicycles have disappeared.
+12.C9|Where's your driver's license?
+12.C9|Where's your driving licence?
+12.C9|Where is your license?
+12.C10|The police found the missing boy.
+12.C10|The police have found the missing boy.
+12.C10|The police found the boy who was missing.
+12.C11|The law doesn't allow that.
+12.C11|The law doesn't permit that.
+12.C11|That's against the law.
+12.C12|I heard a weird noise last night.
+12.C12|I heard a strange noise last night.
+12.C12|Last night I heard an odd sound.
+12.C13|If you break the rules, you'll pay a fine.
+12.C13|If you break the rules, you'll have to pay a fine.
+12.C13|You'll pay a fine if you break the rules.
+12.C14|Can you guess my password?
+12.C14|Can you work out my password?
+12.C14|Are you able to guess my password?
+12.C15|Do you need a passport to travel?
+12.C15|Do you need your passport to travel?
+12.C15|Is a passport required for travel?
+12.C16|The mystery's not a secret anymore.
+12.C16|The mystery isn't a secret any more.
+12.C16|The mystery is no longer a secret.
+12.C17|The detective followed the footprints.
+12.C17|The detective followed the tracks.
+12.C17|The detective followed the footsteps.
+12.C18|The alarm's new, but the lock's old.
+12.C18|The alarm is new, but the lock is old.
+12.C18|It's a new alarm, but an old lock.
+12.C19|This clue might solve the mystery.
+12.C19|This clue may solve the mystery.
+12.C19|This clue could solve the mystery.
+12.C20|The kids have to follow this rule and wear a helmet.
+12.C20|The children have got to obey this rule and wear helmets.
+12.C20|The children must obey this rule and wear a helmet.
+12.D1|If I were the detective, I'd follow the footprints.
+12.D1|If I was the detective, I'd follow the footprints.
+12.D1|I'd follow the footprints if I were the detective.
+12.D2|The passport was found in a drawer.
+12.D2|The passport turned up in a drawer.
+12.D2|The passport got found in a drawer.
+12.D3|If you don't lock the door, the alarm's gonna go off.
+12.D3|If you don't lock the door, the alarm will go off.
+12.D3|The alarm will ring if you don't lock the door.
+12.D4|Have you ever paid a fine?
+12.D4|Have you ever had to pay a fine?
+12.D4|Have you paid a fine before?
+12.D5|He used to smoke when he was young.
+12.D5|He used to smoke when he was younger.
+12.D5|As a young man, he used to smoke.
+12.D6|You should've told the truth.
+12.D6|You should have told the truth.
+12.D6|You ought to have told the truth.
+12.D7|This is the weirdest mystery of the year.
+12.D7|This is the strangest mystery of the year.
+12.D7|This is the year's strangest mystery.
+12.D8|The boy's been missing since Friday.
+12.D8|The boy has been missing since Friday.
+12.D8|The little boy has been missing since Friday.
+12.D9|She was trying to guess the password when I got there.
+12.D9|She was trying to guess the password when I arrived.
+12.D9|When I turned up, she was trying to guess the password.
+12.D10|The law got changed last year.
+12.D10|The law was changed last year.
+12.D10|The law was amended last year.
+12.D11|Go home. I'll sort this problem out.
+12.D11|Go home. I'll take care of this problem.
+12.D11|Go home. I'll solve this problem.
+12.D12|What would you do if they lied to you?
+12.D12|What would you do if they were lying to you?
+12.D12|If they lied to you, what would you do?
+12.D13|The new rule's as bad as the old one.
+12.D13|The new rule is just as bad as the old one.
+12.D13|The new rule is as bad as the old one.
+12.D14|The guy who found the clue was a waiter.
+12.D14|The man who found the clue was a waiter.
+12.D14|The man that found the clue was a waiter.
+12.D15|My grandpa never had a driver's license.
+12.D15|My grandad never had a driving licence.
+12.D15|My grandfather never had a driver's license.
+12.D16|Dogs aren't allowed in the museum.
+12.D16|Dogs are not permitted in the museum.
+12.D16|You're not allowed to take dogs into the museum.
+12.D17|The thief was having dinner when the police showed up.
+12.D17|The thief was having dinner when the police turned up.
+12.D17|The thief was having dinner when the police arrived.
+12.D18|If my dog obeyed me, I'd take him to the party.
+12.D18|If my dog did what I told him, I'd take him to the party.
+12.D18|I'd take my dog to the party if he obeyed me.
+12.D19|Are you sure the store's closed?
+12.D19|Are you sure the shop is shut?
+12.D19|Are you certain that the store is closed?
+12.D20|The cheapest helmet isn't the safest.
+12.D20|The cheapest helmet isn't the safest one.
+12.D20|The least expensive helmet is not the safest.
+12.E1|You don't have to do the dishes today.
+12.E1|You needn't do the washing-up today.
+12.E1|You don't need to wash the dishes today.
+12.E2|You can't swim here. The river's dangerous.
+12.E2|You mustn't swim here. The river is dangerous.
+12.E2|You're not allowed to swim here. The river is dangerous.
+12.E3|She's not answering. She must be busy.
+12.E3|She isn't picking up. She must be busy.
+12.E4|He can't be hungry. He ate everything!
+12.E4|He can't be hungry. He's eaten everything!
+12.E4|There's no way he's hungry. He ate it all!
+12.E5|Take an umbrella. It might rain.
+12.E5|Take a brolly. It may rain.
+12.E5|Bring an umbrella. Maybe it'll rain.
+12.E6|Do you have to work on Saturday?
+12.E6|Have you got to work on Saturday?
+12.E6|Do you need to work on Saturday?
+12.E7|We had to sell the car.
+12.E7|We had to sell our car.
+12.E7|We were forced to sell the car.
+12.E8|The doctor said I have to rest.
+12.E8|The doctor said I've got to rest.
+12.E8|The doctor told me I need to rest.
+12.E9|Maybe they won't come to the party.
+12.E9|They might not come to the party.
+12.E9|Perhaps they won't come to the party.
+12.E10|There's gotta be a mistake.
+12.E10|There must be some mistake.
+12.E10|There has to be a mistake.
+12.E11|You have to keep this secret.
+12.E11|You've got to keep this secret.
+12.E11|You must keep this secret.
+12.E12|She doesn't have to know.
+12.E12|She needn't know.
+12.E12|She doesn't need to know.
+12.E13|Do I have to sign the contract now?
+12.E13|Have I got to sign the contract now?
+12.E13|Do I need to sign the contract now?
+12.E14|The gloves have gotta be in your jacket.
+12.E14|The gloves must be in your jacket.
+12.E14|The gloves have to be in your jacket.
+12.E15|I might be late tomorrow.
+12.E15|I may be late tomorrow.
+12.E15|Maybe I'll be late tomorrow.
+12.E16|That can't be Nina. She's out of the country.
+12.E16|That can't be Nina. She's abroad.
+12.E16|That cannot be Nina. She's overseas.
+12.E17|You have to turn left at the bridge.
+12.E17|You've got to turn left at the bridge.
+12.E17|You need to turn left at the bridge.
+12.E18|Passengers have to wear seat belts.
+12.E18|Passengers have got to wear seatbelts.
+12.E18|Passengers must wear a seat belt.
+12.E19|We might move next year.
+12.E19|We may move house next year.
+12.E19|Maybe we'll move next year.
+12.E20|Did you have to wait long?
+12.E20|Did you have to wait for ages?
+12.E20|Did you have to wait a long time?
+12.L1|He's gotta be the owner.
+12.L1|He must be the owner.
+12.L1|He has to be the owner.
+12.L2|I have to go now.
+12.L2|I've got to go now.
+12.L2|I must go now.
+12.L3|It might snow tonight.
+12.L3|It might well snow tonight.
+12.L3|Tonight it might snow.
+12.L4|She has to wear a helmet.
+12.L4|She has to wear her helmet.
+12.L4|She has to have a helmet on.
+12.L5|You don't have to wait.
+12.L5|You don't have to wait around.
+12.L5|You don't have to hang on.
+12.L6|The detective found the truth.
+12.L6|The detective found out the truth.
+12.L6|The detective discovered the truth.
+12.Q1|They found a photo and a note.
+12.Q1|They found a photograph and a note.
+12.Q1|They found a picture and a note.

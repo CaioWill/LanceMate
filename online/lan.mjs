@@ -15,7 +15,7 @@ const root=await realpath(fileURLToPath(new URL('../app/',import.meta.url)));
 const paces=new Map([['bullet',[60000,1000]],['blitz',[180000,2000]],['rapid',[600000,0]],['classic',[1800000,15000]]]);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8',
   '.wasm':'application/wasm','.onnx':'application/octet-stream','.json':'application/json',
-  '.css':'text/css; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png'};
+  '.css':'text/css; charset=utf-8','.woff2':'font/woff2','.mp3':'audio/mpeg','.svg':'image/svg+xml','.png':'image/png'};
 const hour=3600000;
 const randomHex=bytes=>randomBytes(bytes).toString('hex');
 const now=()=>Math.trunc(performance.now());
@@ -113,7 +113,7 @@ async function game(request,response) {
 const server=createServer({requestTimeout:5000,headersTimeout:5000,keepAliveTimeout:3000,maxHeaderSize:4096},async (request,response)=>{
   response.setHeader('X-Content-Type-Options','nosniff');
   response.setHeader('Referrer-Policy','no-referrer');
-  response.setHeader('X-Frame-Options','DENY');
+  response.setHeader('X-Frame-Options','SAMEORIGIN'); // the English course opens inside the app page
   try {
     if (request.headers.host!==host) return send(response,421,{error:'Use o endereço informado pelo servidor.'});
     const url=new URL(request.url,origin);

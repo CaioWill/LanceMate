@@ -1,0 +1,1039 @@
+# Finais do LanceMate. Texto original, CC BY-SA 4.0. Formato: veja content/README.md.
+# Resultados conferidos na tabela de finais do Lichess (tools/verify-content.py).
+
+=== escada
+group: mates
+level: 1
+title: Mate com duas torres: a escada
+| Two rooks: the ladder mate
+| Mate con dos torres: la escalera
+goal: Uma torre fecha uma fileira e a outra dá xeque na seguinte, até o rei chegar à borda.
+| One rook closes a rank and the other checks on the next one, until the king reaches the edge.
+| Una torre cierra una fila y la otra da jaque en la siguiente, hasta que el rey llega al borde.
+[read] 8/8/8/4k3/R7/8/8/1R4K1 w - - 0 1
+text: A torre de a4 é uma parede: o rei preto não pode pisar na quarta fileira. A outra torre vai empurrar. Seu rei nem precisa ajudar.
+| The rook on a4 is a wall: the black king cannot step on the fourth rank. The other rook does the pushing. Your king does not even have to help.
+| La torre de a4 es una pared: el rey negro no puede pisar la cuarta fila. La otra torre empuja. Tu rey ni siquiera tiene que ayudar.
+> Rb5+ Kd6: O xeque em b5 tira a quinta fileira, e a quarta já estava fechada. O rei só pode subir.
+| The check on b5 takes away the fifth rank, and the fourth was already closed. The king can only go up.
+| El jaque en b5 quita la quinta fila, y la cuarta ya estaba cerrada. El rey solo puede subir.
+> Ra6+ Kc7: Mais um degrau. Agora o rei se aproximou das torres e quer atacá-las.
+| Another step. Now the king has come close to the rooks and wants to attack them.
+| Otro peldaño. Ahora el rey se acercó a las torres y quiere atacarlas.
+> Rh5 Kb7: Em vez de insistir perto do rei, a torre foi para o outro lado, em h5. O rei ataca a6, então a outra torre também vai mudar de lado.
+| Instead of insisting next to the king, the rook went to the far side, on h5. The king attacks a6, so the other rook will switch sides too.
+| En vez de insistir cerca del rey, la torre se fue al otro lado, a h5. El rey ataca a6, así que la otra torre también cambiará de lado.
+> Rg6 Kc7: A torre de g6 fecha a sexta fileira de longe. Lá o rei não a alcança.
+| The rook on g6 closes the sixth rank from afar. The king cannot reach it there.
+| La torre de g6 cierra la sexta fila desde lejos. Allí el rey no la alcanza.
+> Rh7+ Kd8: A sétima fileira está fechada. Falta só o último degrau.
+| The seventh rank is closed. Only the last step is left.
+| La séptima fila está cerrada. Solo falta el último peldaño.
+> Rg8#: Mate. A torre de g8 dá xeque na oitava fileira, e a de h7 não deixa o rei descer.
+| Mate. The rook on g8 checks on the eighth rank, and the one on h7 stops the king from coming down.
+| Mate. La torre de g8 da jaque en la octava fila, y la de h7 no deja bajar al rey.
+[play mate] 8/8/8/3k4/8/8/R7/1R4K1 w - - 0 1
+text: Sua vez. Feche uma fileira e suba com a outra torre. Quando o rei encostar numa torre, leve-a para o outro lado do tabuleiro.
+| Your turn. Close a rank and climb with the other rook. When the king touches a rook, take it to the other side of the board.
+| Te toca. Cierra una fila y sube con la otra torre. Cuando el rey se acerque a una torre, llévala al otro lado del tablero.
+[mistake soft] 8/2k5/R7/1R6/8/8/8/6K1 w - - 0 1
+text: O rei está em c7, ao lado das torres. A pressa faz muita gente dar o próximo xeque sem olhar.
+| The king is on c7, next to the rooks. In a hurry, many players give the next check without looking.
+| El rey está en c7, junto a las torres. Con prisa, muchos dan el siguiente jaque sin mirar.
+> Rb7+: O xeque parece natural, mas b7 está ao lado do rei e nenhuma peça protege essa casa.
+| The check looks natural, but b7 is next to the king and nothing protects that square.
+| El jaque parece natural, pero b7 está junto al rey y ninguna pieza protege esa casilla.
+> Kxb7: O rei toma a torre e já ataca a outra em a6. Com uma torre só ainda dá para ganhar, mas o trabalho recomeça. O certo era {Rh5}, longe do rei.
+| The king takes the rook and already attacks the other one on a6. One rook can still win, but the work starts again. {Rh5}, far from the king, was right.
+| El rey toma la torre y ya ataca la otra en a6. Con una sola torre aún se gana, pero hay que empezar de nuevo. Lo correcto era {Rh5}, lejos del rey.
+[ask mate1] 3k4/7R/6R1/8/8/8/8/6K1 w - - 0 1
+text: A sétima fileira está fechada pela torre de h7. Dê mate em um lance.
+| The rook on h7 closes the seventh rank. Mate in one.
+| La torre de h7 cierra la séptima fila. Da mate en una jugada.
+hint: Qual das duas torres pode sair sem abrir a parede?
+| Which of the two rooks can leave without opening the wall?
+| ¿Cuál de las dos torres puede salir sin abrir la pared?
++ Rg8#: A torre de g6 estava livre para dar o xeque. A de h7 ficou no lugar e segurou a sétima fileira.
+| The rook on g6 was free to give check. The one on h7 stayed put and held the seventh rank.
+| La torre de g6 estaba libre para dar jaque. La de h7 se quedó y sostuvo la séptima fila.
+- Rh8+: Essa torre era a parede. Quando ela sobe, o rei desce para e7, d7 ou c7.
+| That rook was the wall. Once it goes up, the king comes down to e7, d7 or c7.
+| Esa torre era la pared. Cuando sube, el rey baja a e7, d7 o c7.
+?: O rei ainda tem saída. Mantenha a torre na sétima e dê o xeque com a outra.
+| The king still has a way out. Keep the rook on the seventh and check with the other one.
+| El rey todavía tiene salida. Mantén la torre en la séptima y da jaque con la otra.
+
+=== dama
+group: mates
+level: 1
+title: Mate de dama e rei
+| Queen and king mate
+| Mate de dama y rey
+goal: A dama encurrala o rei na borda. Depois seu rei chega e protege a casa do mate.
+| The queen drives the king to the edge. Then your king arrives and guards the mating square.
+| La dama lleva al rey al borde. Después llega tu rey y protege la casilla del mate.
+[read] 8/8/8/4k3/8/8/1K6/6Q1 w - - 0 1
+text: Existe um jeito que dispensa cálculo: ponha a dama a um salto de cavalo do rei adversário. Para onde ele andar, ela copia o movimento.
+| There is a way that needs no calculation: place the queen a knight's jump from the enemy king. Wherever it goes, the queen copies the move.
+| Hay una forma que no exige cálculo: pon la dama a un salto de caballo del rey rival. Vaya adonde vaya, ella copia el movimiento.
+> Qg4 Kd5: De g4, a dama está a um salto de cavalo de e5. O rei foi uma casa para a esquerda.
+| From g4 the queen is a knight's jump from e5. The king went one square to the left.
+| Desde g4, la dama está a un salto de caballo de e5. El rey fue una casilla a la izquierda.
+> Qf4 Kc6: A dama também andou uma para a esquerda. O espaço do rei diminuiu sem nenhum xeque.
+| The queen went one to the left as well. The king lost space without a single check.
+| La dama también fue una a la izquierda. El rey perdió espacio sin un solo jaque.
+> Qe5 Kb6: O rei subiu na diagonal, a dama também.
+| The king moved up diagonally, and so did the queen.
+| El rey subió en diagonal y la dama también.
+> Qd5 Kc7: Continue copiando. O rei já está perto da borda.
+| Keep copying. The king is already near the edge.
+| Sigue copiando. El rey ya está cerca del borde.
+> Qe6 Kb7: Da casa e6, a dama fecha a sexta fileira.
+| From e6 the queen closes the sixth rank.
+| Desde e6, la dama cierra la sexta fila.
+> Qd6 Kc8: Agora pare de copiar. O rei só tem b7 e c8, ou d8 e c8, para ficar andando. É hora de trazer o seu.
+| Now stop copying. The king can only shuffle along the edge. It is time to bring yours.
+| Ahora deja de copiar. El rey solo puede moverse por el borde. Es hora de traer el tuyo.
+> Kc3: O rei branco vem andando até c6 ou b6. Quando ele chegar, a dama dá mate protegida.
+| The white king walks up to c6 or b6. Once it is there, the queen mates with its protection.
+| El rey blanco camina hasta c6 o b6. Cuando llegue, la dama da mate protegida.
+[play mate] 7k/8/8/8/8/3Q4/4K3/8 w - - 0 1
+text: O rei preto já está no canto. Deixe a dama segurando a borda e traga seu rei. Antes de cada lance, confira se o rei preto ainda tem uma casa.
+| The black king is already in the corner. Let the queen hold the edge and bring your king. Before each move, check that the black king still has a square.
+| El rey negro ya está en el rincón. Deja que la dama sujete el borde y trae tu rey. Antes de cada jugada, comprueba que el rey negro todavía tenga una casilla.
+[mistake] k7/8/3Q4/8/8/8/8/K7 w - - 0 1
+text: O rei preto entrou no canto a8. Parece a hora de apertar mais.
+| The black king has entered the corner on a8. It seems the time to squeeze harder.
+| El rey negro entró en el rincón a8. Parece el momento de apretar más.
+> Qc7: Em c7 a dama tira a7, b7 e b8 de uma vez, sem dar xeque. O rei não tem lance: empate por afogamento. Com {Qd7}, a casa b8 ficava livre enquanto seu rei se aproximava.
+| On c7 the queen takes a7, b7 and b8 at once, without check. The king has no move: stalemate. With {Qd7}, b8 stayed free while your king came closer.
+| En c7 la dama quita a7, b7 y b8 de una vez, sin dar jaque. El rey no tiene jugada: tablas por ahogado. Con {Qd7}, b8 quedaba libre mientras se acercaba tu rey.
+[ask mate1] k7/3Q4/2K5/8/8/8/8/8 w - - 0 1
+text: Seu rei já chegou a c6. Dê mate em um lance, sem afogar.
+| Your king has reached c6. Mate in one, without stalemate.
+| Tu rey ya llegó a c6. Da mate en una jugada, sin ahogar.
+hint: O mate precisa ser um xeque, numa casa que o seu rei protege.
+| Mate has to be a check, on a square your king protects.
+| El mate tiene que ser un jaque, en una casilla que tu rey protege.
++ Qb7#: Em b7 a dama dá xeque de perto e o rei não pode capturar, porque o seu está em c6.
+| On b7 the queen checks at close range and the king cannot take, because yours is on c6.
+| En b7 la dama da jaque de cerca y el rey no puede capturar, porque el tuyo está en c6.
+- Qc7: Isso é afogamento: o rei de a8 não está em xeque e não tem para onde ir. A partida empata.
+| That is stalemate: the king on a8 is not in check and has nowhere to go. The game is drawn.
+| Eso es ahogado: el rey de a8 no está en jaque y no tiene adónde ir. La partida es tablas.
+- Qc8+: O rei ainda foge para a7. A casa b7 cobria a7, b8 e o próprio rei.
+| The king still escapes to a7. From b7 the queen would have covered a7, b8 and the king itself.
+| El rey todavía huye a a7. Desde b7 la dama habría cubierto a7, b8 y al propio rey.
+?: O rei ainda tem saída. Procure a casa ao lado dele que o seu rei protege.
+| The king still has a way out. Look for the square next to it that your king protects.
+| El rey todavía tiene salida. Busca la casilla junto a él que tu rey protege.
+
+=== torre
+group: mates
+level: 1
+title: Mate de torre e rei
+| Rook and king mate
+| Mate de torre y rey
+goal: A torre corta uma fileira. Seu rei fica de frente para o outro e obriga-o a recuar para a borda.
+| The rook cuts off a rank. Your king faces the other one and forces it back to the edge.
+| La torre corta una fila. Tu rey se pone enfrente del otro y lo obliga a retroceder al borde.
+[read] 5k2/7R/4K3/8/8/8/8/8 w - - 0 1
+text: O rei preto já está preso na oitava fileira pela torre de h7. O mate acontece quando os reis ficam frente a frente e a torre dá xeque pela borda.
+| The rook on h7 already locks the black king on the eighth rank. Mate happens when the kings stand face to face and the rook checks along the edge.
+| La torre de h7 ya encierra al rey negro en la octava fila. El mate llega cuando los reyes quedan frente a frente y la torre da jaque por el borde.
+> Kf6 Kg8: Seu rei ficou de frente para o dele. O rei preto foge para g8 e ataca a torre.
+| Your king now faces his. The black king runs to g8 and attacks the rook.
+| Tu rey quedó enfrente del suyo. El rey negro huye a g8 y ataca la torre.
+> Ra7 Kh8: A torre foi para longe, mas continua na sétima fileira. A parede não se abriu.
+| The rook went far away but stayed on the seventh rank. The wall did not open.
+| La torre se fue lejos, pero sigue en la séptima fila. La pared no se abrió.
+> Kg6 Kg8: O rei preto não tem escolha: de h8 só podia voltar para g8, bem na frente do seu.
+| The black king has no choice: from h8 it could only go back to g8, right in front of yours.
+| El rey negro no tiene elección: desde h8 solo podía volver a g8, justo enfrente del tuyo.
+> Ra8#: Os reis estão frente a frente. Seu rei cobre f7, g7 e h7, e a torre fecha a oitava fileira.
+| The kings stand face to face. Yours covers f7, g7 and h7, and the rook closes the eighth rank.
+| Los reyes están frente a frente. El tuyo cubre f7, g7 y h7, y la torre cierra la octava fila.
+[play mate] 6k1/8/8/8/8/2K5/R7/8 w - - 0 1
+text: Aqui seu rei ainda está longe. Traga-o primeiro; a torre só precisa manter o corte. Se ela for atacada, leve-a para o outro lado na mesma fileira.
+| Your king is still far away here. Bring it first; the rook only has to keep the cut. If it is attacked, slide it to the other side of the same rank.
+| Aquí tu rey todavía está lejos. Tráelo primero; la torre solo tiene que mantener el corte. Si la atacan, llévala al otro lado de la misma fila.
+[mistake] k7/7R/1K6/8/8/8/8/8 w - - 0 1
+text: O rei preto está no canto, e a torre quer se aproximar.
+| The black king is in the corner, and the rook wants to come closer.
+| El rey negro está en el rincón y la torre quiere acercarse.
+> Rb7: A torre protegida em b7 tira b8, e o seu rei cobre a7. O rei preto não está em xeque e não tem lance: empate por afogamento. O certo era {Rh8#}.
+| Protected on b7, the rook takes b8, and your king covers a7. The black king is not in check and has no move: stalemate. {Rh8#} was right.
+| Protegida en b7, la torre quita b8, y tu rey cubre a7. El rey negro no está en jaque y no tiene jugada: tablas por ahogado. Lo correcto era {Rh8#}.
+[ask mate2] k7/7R/2K5/8/8/8/8/8 w - - 0 1
+text: Dê mate em dois lances. O rei preto só pode andar entre a8 e b8.
+| Mate in two. The black king can only go between a8 and b8.
+| Da mate en dos jugadas. El rey negro solo puede moverse entre a8 y b8.
+hint: Onde seu rei precisa estar quando o rei preto pisar em b8?
+| Where must your king be when the black king steps on b8?
+| ¿Dónde debe estar tu rey cuando el rey negro pise b8?
++ Kb6: Agora o rei preto só tem b8, e ali fica de frente para o seu. A resposta é {Rh8#}.
+| Now the black king only has b8, and there it faces yours. The answer is {Rh8#}.
+| Ahora el rey negro solo tiene b8, y allí queda enfrente del tuyo. La respuesta es {Rh8#}.
+- Rb7: Isso joga a vitória fora: a torre tira a7 e b8, e o rei de a8 fica sem lance e sem xeque. Afogamento.
+| This throws the win away: the rook takes a7 and b8, and the king on a8 has no move and no check. Stalemate.
+| Esto regala el medio punto: la torre quita a7 y b8, y el rey de a8 queda sin jugada y sin jaque. Ahogado.
+?: Esse lance ainda ganha, mas não dá mate em dois. Quem precisa ficar de frente para b8 é o rei.
+| That still wins, but not in two. The king is the one that must face b8.
+| Eso todavía gana, pero no en dos. El que debe quedar enfrente de b8 es el rey.
+
+=== bispos
+group: mates
+level: 2
+title: Mate com dois bispos
+| Mate with two bishops
+| Mate con dos alfiles
+goal: Lado a lado, os bispos formam uma barreira de diagonais. Seu rei ajuda a levar o outro ao canto.
+| Side by side, the bishops build a barrier of diagonals. Your king helps drive the other one to the corner.
+| Uno al lado del otro, los alfiles forman una barrera de diagonales. Tu rey ayuda a llevar al otro al rincón.
+[read] 5k2/8/5K2/3BB3/8/8/8/8 w - - 0 1
+text: Um bispo controla as casas claras, e o outro, as escuras. Com seu rei perto, o rei preto vai perdendo as casas da borda até sobrar o canto.
+| One bishop controls the light squares and the other the dark ones. With your king close, the black king keeps losing edge squares until only the corner is left.
+| Un alfil controla las casillas claras y el otro las oscuras. Con tu rey cerca, el rey negro va perdiendo casillas del borde hasta que solo queda el rincón.
+> Bc6 Kg8: O bispo de c6 tirou e8. O rei só pode ir em direção a h8.
+| The bishop on c6 took e8. The king can only head for h8.
+| El alfil de c6 quitó e8. El rey solo puede ir hacia h8.
+> Kg6 Kf8: Seu rei cobre f7, g7 e h7. O rei preto fica entre f8, g8 e h8.
+| Your king covers f7, g7 and h7. The black king is left with f8, g8 and h8.
+| Tu rey cubre f7, g7 y h7. Al rey negro le quedan f8, g8 y h8.
+> Bd6+ Kg8: Xeque para tirar f8 na hora certa.
+| A check to take away f8 at the right moment.
+| Un jaque para quitar f8 en el momento justo.
+> Bd5+ Kh8: Outro xeque, agora na diagonal clara. Só resta o canto.
+| Another check, now on the light diagonal. Only the corner is left.
+| Otro jaque, ahora por la diagonal clara. Solo queda el rincón.
+> Be5#: O bispo escuro dá mate em h8. O claro vigia g8, e seu rei vigia g7 e h7.
+| The dark bishop mates on h8. The light one watches g8, and your king watches g7 and h7.
+| El alfil oscuro da mate en h8. El claro vigila g8, y tu rey vigila g7 y h7.
+[play mate] 7k/8/8/8/3K4/3BB3/8/8 w - - 0 1
+text: Leve o rei adversário a um canto. Mantenha os bispos perto um do outro no centro e deixe seu rei caminhar com eles.
+| Drive the enemy king to a corner. Keep the bishops next to each other in the centre and let your king walk with them.
+| Lleva al rey rival a un rincón. Mantén los alfiles juntos en el centro y deja que tu rey camine con ellos.
+[mistake] 7k/8/5K2/3B4/5B2/8/8/8 w - - 0 1
+text: O rei preto está em h8. O bispo de d5 já controla g8.
+| The black king is on h8. The bishop on d5 already controls g8.
+| El rey negro está en h8. El alfil de d5 ya controla g8.
+> Kg6: Seu rei tira g7 e h7, o bispo tira g8, e ninguém dá xeque. É afogamento. Antes de fechar a última casa, tenha um xeque pronto: aqui {Be4} deixava g8 livre e mantinha a vitória.
+| Your king takes g7 and h7, the bishop takes g8, and nobody gives check. That is stalemate. Before closing the last square, have a check ready: here {Be4} left g8 free and kept the win.
+| Tu rey quita g7 y h7, el alfil quita g8 y nadie da jaque. Es ahogado. Antes de cerrar la última casilla, ten listo un jaque: aquí {Be4} dejaba g8 libre y mantenía la victoria.
+[ask mate1] 7k/8/5K2/8/3BB3/8/8/8 w - - 0 1
+text: Dê mate em um lance. Repare no que está na frente do bispo de d4.
+| Mate in one. Notice what stands in front of the bishop on d4.
+| Da mate en una jugada. Fíjate en lo que está delante del alfil de d4.
+hint: Quem se mexe não é um bispo.
+| The piece that moves is not a bishop.
+| La pieza que se mueve no es un alfil.
++ Kf7#: O rei sai da diagonal e o bispo de d4 dá xeque em h8. Em f7, ele também cobre g8, e o bispo de e4 cobre h7.
+| The king steps off the diagonal and the bishop on d4 checks h8. On f7 it also covers g8, and the bishop on e4 covers h7.
+| El rey sale de la diagonal y el alfil de d4 da jaque en h8. En f7 también cubre g8, y el alfil de e4 cubre h7.
+- Bh7: O bispo ficou sem proteção em h7. O rei captura e, com um bispo só, não há mate.
+| The bishop on h7 has no protection. The king takes it, and one bishop alone cannot mate.
+| El alfil quedó sin protección en h7. El rey lo captura, y con un solo alfil no hay mate.
+?: Isso não é mate. Pense em qual peça bloqueia a diagonal d4–h8.
+| That is not mate. Think about which piece blocks the d4–h8 diagonal.
+| Eso no es mate. Piensa qué pieza bloquea la diagonal d4–h8.
+
+=== cavalo
+group: mates
+level: 3
+title: Mate com bispo e cavalo
+| Mate with bishop and knight
+| Mate con alfil y caballo
+goal: O mate só é forçado no canto da cor do seu bispo. O cavalo guarda as casas da outra cor.
+| Mate can only be forced in the corner of your bishop's colour. The knight guards the squares of the other colour.
+| El mate solo se puede forzar en el rincón del color de tu alfil. El caballo guarda las casillas del otro color.
+[read] 5k2/5N2/5K2/8/4B3/8/8/8 w - - 0 1
+text: O bispo anda nas casas claras, e h8 é escura: neste canto não há como forçar o mate. O rei preto precisa ser levado até a8. O cavalo faz um caminho em forma de W pela borda.
+| The bishop runs on light squares and h8 is dark: mate cannot be forced in this corner. The black king has to be driven to a8. The knight follows a W-shaped path along the edge.
+| El alfil va por casillas claras y h8 es oscura: en este rincón no se puede forzar el mate. Hay que llevar al rey negro hasta a8. El caballo recorre el borde en forma de W.
+> Bh7 Ke8: O bispo tira g8. O rei é empurrado para longe do canto escuro.
+| The bishop takes g8. The king is pushed away from the dark corner.
+| El alfil quita g8. El rey es empujado lejos del rincón oscuro.
+> Ne5 Kf8: Primeira perna do W: de f7 para e5. O cavalo já mira d7.
+| First leg of the W: from f7 to e5. The knight already eyes d7.
+| Primer trazo de la W: de f7 a e5. El caballo ya apunta a d7.
+> Nd7+ Ke8: De d7, o cavalo cobre f8 e b8. O rei não volta mais.
+| From d7 the knight covers f8 and b8. The king is not going back.
+| Desde d7, el caballo cubre f8 y b8. El rey ya no vuelve.
+> Ke6 Kd8: Seu rei acompanha pela sexta fileira.
+| Your king follows along the sixth rank.
+| Tu rey acompaña por la sexta fila.
+> Kd6 Ke8: O rei preto tenta escapar para o lado de onde veio.
+| The black king tries to slip back to where it came from.
+| El rey negro intenta escapar hacia donde vino.
+> Bg6+ Kd8: O bispo fecha e8 e f7. A fuga acabou.
+| The bishop closes e8 and f7. The escape is over.
+| El alfil cierra e8 y f7. Se acabó la huida.
+> Bf7 Kc8: Um lance de espera que mantém tudo fechado.
+| A waiting move that keeps everything shut.
+| Una jugada de espera que mantiene todo cerrado.
+> Nc5: Terceira perna do W: o cavalo chega a c5 e vigia b7. O rei preto está a caminho de a8, o canto claro.
+| Third leg of the W: the knight reaches c5 and watches b7. The black king is on its way to a8, the light corner.
+| Tercer trazo de la W: el caballo llega a c5 y vigila b7. El rey negro va camino de a8, el rincón claro.
+[play mate] 2k5/3N1B2/3K4/8/8/8/8/8 w - - 0 1
+text: Termine o trabalho. O rei preto já está perto do canto certo, a8. Use o cavalo em c5 e traga seu rei para b6.
+| Finish the job. The black king is already near the right corner, a8. Use the knight on c5 and bring your king to b6.
+| Termina el trabajo. El rey negro ya está cerca del rincón correcto, a8. Usa el caballo en c5 y lleva tu rey a b6.
+[mistake] k7/8/1K6/8/3N4/7B/8/8 w - - 0 1
+text: O rei preto está no canto certo, e o mate está muito perto.
+| The black king is in the right corner, and mate is very close.
+| El rey negro está en el rincón correcto y el mate está muy cerca.
+> Nc6: O cavalo tira a7 e b8 ao mesmo tempo, sem xeque. O rei preto não tem lance: empate. A ordem certa começa com xeque: {Bg2+} e só depois o cavalo em c6.
+| The knight takes a7 and b8 at the same time, without check. The black king has no move: a draw. The right order starts with a check: {Bg2+}, and only then the knight to c6.
+| El caballo quita a7 y b8 a la vez, sin jaque. El rey negro no tiene jugada: tablas. El orden correcto empieza con jaque: {Bg2+} y solo después el caballo a c6.
+[ask mate1] 2k5/8/1KN5/8/8/8/6B1/8 w - - 0 1
+text: O cavalo de c6 cobre b8 e d8. Dê mate em um lance.
+| The knight on c6 covers b8 and d8. Mate in one.
+| El caballo de c6 cubre b8 y d8. Da mate en una jugada.
+hint: O xeque precisa vir por uma casa clara e cobrir d7.
+| The check must come along light squares and cover d7.
+| El jaque debe venir por casillas claras y cubrir d7.
++ Bh3#: O bispo dá xeque pela diagonal h3–c8 e cobre d7. O cavalo cobre b8 e d8, e seu rei cobre b7 e c7.
+| The bishop checks along the h3–c8 diagonal and covers d7. The knight covers b8 and d8, and your king covers b7 and c7.
+| El alfil da jaque por la diagonal h3–c8 y cubre d7. El caballo cubre b8 y d8, y tu rey cubre b7 y c7.
+?: O rei ainda escapa por d7 ou não está em xeque. Procure a diagonal que passa por d7 e c8.
+| The king still escapes through d7, or it is not in check. Look for the diagonal through d7 and c8.
+| El rey todavía escapa por d7, o no está en jaque. Busca la diagonal que pasa por d7 y c8.
+
+=== cavalo-canto
+group: mates
+level: 2
+title: Bispo e cavalo: o mate no canto
+| Bishop and knight: the mate in the corner
+| Alfil y caballo: el mate en el rincón
+goal: Com o rei preso no canto da cor do bispo, alterne xeques para não afogar.
+| With the king locked in the bishop's corner, use checks in turn so you do not stalemate.
+| Con el rey encerrado en el rincón del color del alfil, alterna jaques para no ahogar.
+[read] 7k/5K2/8/5NB1/8/8/8/8 w - - 0 1
+text: O bispo de g5 anda nas casas escuras, e h8 é escura. É o canto certo. Falta coordenar as três peças.
+| The bishop on g5 runs on dark squares, and h8 is dark. This is the right corner. The three pieces just have to work together.
+| El alfil de g5 va por casillas oscuras, y h8 es oscura. Es el rincón correcto. Solo falta coordinar las tres piezas.
+> Kg6 Kg8: Seu rei cobre f7, g7 e h7. O rei preto anda entre g8, f8 e h8.
+| Your king covers f7, g7 and h7. The black king moves between g8, f8 and h8.
+| Tu rey cubre f7, g7 y h7. El rey negro se mueve entre g8, f8 y h8.
+> Bh6 Kh8: O bispo tira f8. O rei preto volta ao canto, e essa é a hora do xeque.
+| The bishop takes f8. The black king returns to the corner, and that is the moment to check.
+| El alfil quita f8. El rey negro vuelve al rincón, y ese es el momento del jaque.
+> Bg7+ Kg8: O xeque obriga o rei a sair de h8. O bispo em g7 continua cobrindo f8 e h8.
+| The check forces the king out of h8. From g7 the bishop still covers f8 and h8.
+| El jaque obliga al rey a salir de h8. Desde g7, el alfil sigue cubriendo f8 y h8.
+> Nh6#: O cavalo dá o último xeque. Todas as casas ao redor estão cobertas.
+| The knight gives the last check. Every square around the king is covered.
+| El caballo da el último jaque. Todas las casillas alrededor están cubiertas.
+[play mate] k7/2K5/8/2N5/2B5/8/8/8 w - - 0 1
+text: Agora o canto é a8, claro como o seu bispo. Dê mate sem deixar o rei preto afogado.
+| Now the corner is a8, light like your bishop. Mate without leaving the black king in stalemate.
+| Ahora el rincón es a8, claro como tu alfil. Da mate sin dejar ahogado al rey negro.
+[mistake] 6k1/8/6KB/5N2/8/8/8/8 w - - 0 1
+text: O rei preto está em g8 e ainda pode ir para h8.
+| The black king is on g8 and can still go to h8.
+| El rey negro está en g8 y todavía puede ir a h8.
+> Bg7: O bispo tira h8 e f8 enquanto o rei está em g8, sem xeque. Não há lance: afogamento. Era preciso esperar o rei pisar em h8 para jogar esse lance com xeque.
+| The bishop takes h8 and f8 while the king is on g8, without check. There is no move: stalemate. You had to wait for the king to step on h8 and play this with check.
+| El alfil quita h8 y f8 mientras el rey está en g8, sin jaque. No hay jugada: ahogado. Había que esperar a que el rey pisara h8 y hacer esta jugada con jaque.
+[ask mate2] 8/8/8/8/8/3N4/2K5/k1B5 w - - 0 1
+text: O rei preto está em a1, um canto escuro. Dê mate em dois lances.
+| The black king is on a1, a dark corner. Mate in two.
+| El rey negro está en a1, un rincón oscuro. Da mate en dos jugadas.
+hint: Comece com xeque. Para onde o rei vai depois?
+| Start with a check. Where does the king go next?
+| Empieza con un jaque. ¿Adónde va el rey después?
++ Bb2+: O rei só pode ir a a2. Ali, o cavalo dá mate em b4 ou em c1.
+| The king can only go to a2. There, the knight mates from b4 or from c1.
+| El rey solo puede ir a a2. Allí, el caballo da mate desde b4 o desde c1.
+?: Isso dá um lance livre ao rei. Com xeque, você escolhe para onde ele vai.
+| That gives the king a free move. With a check, you choose where it goes.
+| Eso le da una jugada libre al rey. Con jaque, tú eliges adónde va.
+
+=== dois-cavalos
+group: mates
+level: 2
+title: Dois cavalos não forçam o mate
+| Two knights cannot force mate
+| Dos caballos no pueden forzar el mate
+goal: Defenda-se: contra dois cavalos sem peões, basta não entrar no canto errado.
+| Defend: against two knights without pawns, just do not step into the wrong corner square.
+| Defiéndete: contra dos caballos sin peones, basta con no entrar en la casilla equivocada del rincón.
+[read] 6k1/8/6K1/4N3/6N1/8/8/8 w - - 0 1
+text: Rei e dois cavalos contra rei sozinho é empate se o defensor não errar. Existe posição de mate, mas falta um tempo para obrigar o rei a entrar nela.
+| King and two knights against a lone king is a draw if the defender does not slip. Mating positions exist, but there is no way to force the king into them.
+| Rey y dos caballos contra rey solo es tablas si el defensor no se equivoca. Hay posiciones de mate, pero no se puede obligar al rey a entrar en ellas.
+> Nh6+: O xeque deixa duas casas: f8 e h8. Uma empata, a outra perde na hora.
+| The check leaves two squares: f8 and h8. One draws, the other loses at once.
+| El jaque deja dos casillas: f8 y h8. Una hace tablas, la otra pierde al instante.
+> Kf8: O rei sai na direção do centro da borda. Os cavalos não conseguem cercá-lo de novo sem dar outro xeque.
+| The king leaves towards the middle of the edge. The knights cannot surround it again without giving another check.
+| El rey sale hacia el centro del borde. Los caballos no logran rodearlo de nuevo sin dar otro jaque.
+[play draw] 7k/8/5K2/4N3/6N1/8/8/8 b - - 0 1
+text: Você está com o rei sozinho. Resista. A cada xeque, pergunte: nesta casa existe um xeque seguinte que é mate?
+| You have the lone king. Hold on. At every check, ask: on this square, is there a next check that mates?
+| Tienes el rey solo. Resiste. En cada jaque pregúntate: en esta casilla, ¿hay un jaque siguiente que sea mate?
+[mistake] 6k1/8/6KN/4N3/8/8/8/8 b - - 0 1
+text: O cavalo deu xeque em g8. O rei pode ir para f8 ou h8.
+| The knight has checked on g8. The king can go to f8 or h8.
+| El caballo dio jaque en g8. El rey puede ir a f8 o a h8.
+> Kh8: O canto parece seguro, mas aqui o rei perde as últimas casas.
+| The corner looks safe, but here the king loses its last squares.
+| El rincón parece seguro, pero aquí el rey pierde sus últimas casillas.
+> Nef7#: Mate. O cavalo de h6 cobre g8, e o rei branco cobre g7 e h7. Com {Kf8}, a partida continuava empatada.
+| Mate. The knight on h6 covers g8, and the white king covers g7 and h7. With {Kf8} the game would still be a draw.
+| Mate. El caballo de h6 cubre g8, y el rey blanco cubre g7 y h7. Con {Kf8} la partida seguía en tablas.
+[ask keep] 1k6/8/NK6/3N4/8/8/8/8 b - - 0 1
+text: Você está em xeque em b8. Só uma casa salva o empate.
+| You are in check on b8. Only one square saves the draw.
+| Estás en jaque en b8. Solo una casilla salva las tablas.
+hint: Imagine o rei em a8. Onde o cavalo de d5 daria xeque?
+| Picture the king on a8. Where would the knight on d5 give check?
+| Imagina el rey en a8. ¿Dónde daría jaque el caballo de d5?
++ Kc8: Longe do canto, o rei continua com casas livres e os cavalos precisam recomeçar.
+| Away from the corner, the king keeps its free squares and the knights have to start again.
+| Lejos del rincón, el rey conserva casillas libres y los caballos tienen que empezar de nuevo.
+- Ka8: No canto, {Ndc7#} é mate: o cavalo de a6 cobre b8, e o rei cobre a7 e b7.
+| In the corner, {Ndc7#} is mate: the knight on a6 covers b8, and the king covers a7 and b7.
+| En el rincón, {Ndc7#} es mate: el caballo de a6 cubre b8, y el rey cubre a7 y b7.
+
+=== quadrado
+group: pawns
+level: 1
+lesson: pawn-square
+title: A regra do quadrado
+| The rule of the square
+| La regla del cuadrado
+goal: Saiba em um olhar se o rei alcança um peão que corre sozinho.
+| Tell at a glance whether the king can catch a pawn that runs alone.
+| Aprende a ver de un vistazo si el rey alcanza a un peón que corre solo.
+[read] 8/8/8/3k3P/8/8/8/K7 b - - 0 1
+text: Imagine um quadrado que vai do peão até a oitava fileira: h5, h8, e8 e e5. Se o rei defensor entrar nele, alcança o peão. Aqui as pretas jogam, e o rei está em d5, na porta.
+| Picture a square from the pawn to the eighth rank: h5, h8, e8 and e5. If the defending king steps inside, it catches the pawn. Black moves here, and the king stands on d5, at the door.
+| Imagina un cuadrado desde el peón hasta la octava fila: h5, h8, e8 y e5. Si el rey defensor entra en él, alcanza al peón. Aquí juegan las negras, y el rey está en d5, en la puerta.
+> Ke6 h6: O rei entrou no quadrado. O peão anda, e o quadrado diminui junto com ele.
+| The king entered the square. The pawn moves, and the square shrinks with it.
+| El rey entró en el cuadrado. El peón avanza, y el cuadrado se achica con él.
+> Kf7 h7: O rei anda em diagonal, sempre dentro do novo quadrado.
+| The king moves diagonally, always inside the new square.
+| El rey va en diagonal, siempre dentro del nuevo cuadrado.
+> Kg7 h8=Q+: Mesmo promovendo, a dama nova nasce ao lado do rei.
+| Even if the pawn promotes, the new queen is born next to the king.
+| Aunque el peón corone, la nueva dama nace junto al rey.
+> Kxh8: O rei captura e a partida empata. Você não precisou contar lance por lance.
+| The king takes it and the game is drawn. You did not have to count move by move.
+| El rey la captura y la partida es tablas. No hizo falta contar jugada por jugada.
+[play promotion] 8/8/8/2k4P/8/8/8/K7 w - - 0 1
+text: Agora o rei preto está em c5, fora do quadrado, e é a sua vez. Leve o peão até o fim.
+| Now the black king is on c5, outside the square, and it is your move. Take the pawn all the way.
+| Ahora el rey negro está en c5, fuera del cuadrado, y te toca jugar. Lleva el peón hasta el final.
+[mistake] 8/8/8/3k3P/8/8/8/K7 b - - 0 1
+text: A mesma posição da explicação, com as pretas a jogar.
+| The same position as in the explanation, Black to move.
+| La misma posición de la explicación, juegan las negras.
+> Kd6: O rei andou em direção à oitava fileira, mas continuou na coluna d, fora do quadrado.
+| The king headed for the eighth rank but stayed on the d-file, outside the square.
+| El rey fue hacia la octava fila, pero siguió en la columna d, fuera del cuadrado.
+> h6 Ke7: Ele corre, só que está sempre um lance atrasado.
+| It runs, but it is always one move late.
+| Corre, pero siempre va una jugada tarde.
+> h7 Kf7: Falta uma casa para alcançar o peão.
+| One square short of the pawn.
+| Le falta una casilla para alcanzar al peón.
+> h8=Q: O peão promoveu. Antes de correr para a oitava, o rei tinha de entrar na coluna e.
+| The pawn has promoted. Before running to the eighth rank, the king had to step onto the e-file.
+| El peón coronó. Antes de correr hacia la octava, el rey tenía que entrar en la columna e.
+[ask keep] 8/8/8/8/2k4P/8/8/K7 w - - 0 1
+text: O peão está em h4, então o quadrado começa na coluna d. O que as brancas devem jogar?
+| The pawn is on h4, so the square starts on the d-file. What should White play?
+| El peón está en h4, así que el cuadrado empieza en la columna d. ¿Qué deben jugar las blancas?
+hint: Se você jogar com o rei, onde o rei preto pisa em seguida?
+| If you move your king, where does the black king step next?
+| Si mueves el rey, ¿adónde va el rey negro después?
++ h5: O quadrado encolheu e agora começa na coluna e. De c4, o rei preto não chega.
+| The square shrank and now starts on the e-file. From c4 the black king cannot make it.
+| El cuadrado se achicó y ahora empieza en la columna e. Desde c4, el rey negro no llega.
+?: Com esse lance, o rei preto entra no quadrado jogando para a coluna d e alcança o peão. Aqui cada tempo conta: empurre.
+| After that, the black king enters the square by stepping onto the d-file and catches the pawn. Every tempo counts here: push.
+| Con esa jugada, el rey negro entra en el cuadrado por la columna d y alcanza al peón. Aquí cada tiempo cuenta: avanza.
+
+=== casas-chave
+group: pawns
+level: 1
+title: Casas-chave: o rei vai na frente
+| Key squares: the king goes first
+| Casillas clave: el rey va delante
+goal: Se o seu rei pisar numa das casas-chave, o peão promove. Por isso o rei anda antes do peão.
+| If your king reaches one of the key squares, the pawn will promote. That is why the king moves before the pawn.
+| Si tu rey pisa una de las casillas clave, el peón corona. Por eso el rey avanza antes que el peón.
+[read] 8/4k3/8/8/3KP3/8/8/8 w - - 0 1
+text: Para um peão em e4, as casas-chave ficam duas fileiras à frente: d6, e6 e f6. Esqueça o peão por enquanto. A meta do rei é uma dessas três casas.
+| For a pawn on e4, the key squares lie two ranks ahead: d6, e6 and f6. Forget the pawn for now. The king is aiming for one of those three squares.
+| Para un peón en e4, las casillas clave están dos filas más adelante: d6, e6 y f6. Olvida el peón por ahora. La meta del rey es una de esas tres casillas.
+> Ke5 Kd7: Os reis ficam frente a frente, e as pretas precisam ceder um lado. Cederam f6.
+| The kings face each other, and Black has to give way on one side. The f6 square is free.
+| Los reyes quedan frente a frente, y las negras deben ceder un lado. Cedieron f6.
+> Kf6 Ke8: Casa-chave conquistada. A partir daqui, a promoção é questão de técnica.
+| Key square reached. From here on, promotion is a matter of technique.
+| Casilla clave conquistada. Desde aquí, coronar es cuestión de técnica.
+> Ke6 Kd8: De novo frente a frente, e de novo as pretas saem da frente.
+| Face to face again, and again Black has to step aside.
+| Otra vez frente a frente, y otra vez las negras se apartan.
+> Kf7: O rei controla e8, a casa de promoção. Agora o peão pode andar sem ninguém para detê-lo.
+| The king controls e8, the promotion square. Now the pawn can advance with nobody to stop it.
+| El rey controla e8, la casilla de coronación. Ahora el peón puede avanzar sin que nadie lo detenga.
+[play promotion] 8/3k4/8/3K4/8/3P4/8/8 w - - 0 1
+text: O peão está em d3. As casas-chave são c5, d5 e e5, e seu rei já ocupa uma. Promova.
+| The pawn is on d3. The key squares are c5, d5 and e5, and your king already stands on one. Promote.
+| El peón está en d3. Las casillas clave son c5, d5 y e5, y tu rey ya ocupa una. Corona.
+[mistake] 8/4k3/8/8/3KP3/8/8/8 w - - 0 1
+text: A mesma posição do exemplo. Muita gente empurra o peão porque é ele que vai promover.
+| The same position as in the example. Many players push the pawn because it is the one that will promote.
+| La misma posición del ejemplo. Mucha gente avanza el peón porque es el que va a coronar.
+> e5: O peão passou na frente do rei e ocupou uma casa de que ele precisava.
+| The pawn ran ahead of the king and took a square the king needed.
+| El peón se adelantó al rey y ocupó una casilla que el rey necesitaba.
+> Ke6: O rei preto bloqueia o peão. As casas-chave ficaram fora de alcance, e a partida é empate.
+| The black king blocks the pawn. The key squares are out of reach, and the game is a draw.
+| El rey negro bloquea al peón. Las casillas clave quedaron fuera de alcance, y la partida es tablas.
+[ask keep] 8/8/4k3/8/3K4/3P4/8/8 w - - 0 1
+text: O peão está em d3 e o rei preto, em e6. Escolha um lance de rei que mantém a vitória.
+| The pawn is on d3 and the black king on e6. Choose a king move that keeps the win.
+| El peón está en d3 y el rey negro en e6. Elige una jugada de rey que mantenga la victoria.
+hint: As casas-chave são c5, d5 e e5. Qual delas o rei preto não vigia?
+| The key squares are c5, d5 and e5. Which one is the black king not watching?
+| Las casillas clave son c5, d5 y e5. ¿Cuál no vigila el rey negro?
++ Kc5: Direto na casa-chave c5. De e6, o rei preto só vigiava d5 e e5.
+| Straight to the key square c5. From e6, the black king was only watching d5 and e5.
+| Directo a la casilla clave c5. Desde e6, el rey negro solo vigilaba d5 y e5.
++ Ke4: Também ganha: os reis ficam frente a frente e as pretas precisam ceder d5 ou f5. O caminho mais curto era {Kc5}, já numa casa-chave.
+| This wins too: the kings face each other and Black must give way. {Kc5} was shorter, already on a key square.
+| También gana: los reyes quedan frente a frente y las negras deben ceder. El camino más corto era {Kc5}, ya en una casilla clave.
++ Kc4: Também conserva a vitória, mas dá uma volta. {Kc5} já pisava numa casa-chave.
+| This keeps the win as well, but the long way round. {Kc5} was already on a key square.
+| También conserva la victoria, pero da un rodeo. {Kc5} ya pisaba una casilla clave.
+?: Recuando, você deixa o rei preto ficar na frente do peão. O rei precisa avançar.
+| If you step back, the black king gets in front of the pawn. Your king must go forward.
+| Si retrocedes, el rey negro se pone delante del peón. Tu rey debe avanzar.
+
+=== oposicao
+group: pawns
+level: 1
+lesson: king-pawn-opposition
+title: Oposição e promoção
+| Opposition and promotion
+| Oposición y coronación
+goal: Com os reis frente a frente, quem tem a vez precisa sair. Faça a vez ser do adversário.
+| With the kings face to face, the side to move must give way. Make it the opponent's move.
+| Con los reyes frente a frente, quien tiene el turno debe ceder. Haz que le toque al rival.
+[read] 8/4k3/8/4K3/8/4P3/8/8 w - - 0 1
+text: Os reis estão na mesma coluna, com uma casa entre eles: isso se chama oposição. Quem joga agora perde o confronto. É a vez das brancas, mas elas têm um lance de reserva com o peão.
+| The kings are on the same file with one square between them: this is called opposition. Whoever moves now loses the standoff. It is White's turn, but White has a spare pawn move.
+| Los reyes están en la misma columna, con una casilla entre ellos: eso se llama oposición. Quien juega ahora pierde el duelo. Les toca a las blancas, pero tienen una jugada de reserva con el peón.
+> e4 Kd7: O peão andou uma casa e passou a vez. Agora são as pretas que precisam sair da frente.
+| The pawn moved one square and passed the turn. Now Black is the one who must step aside.
+| El peón avanzó una casilla y pasó el turno. Ahora son las negras quienes deben apartarse.
+> Kf6 Ke8: O rei entrou pelo lado que as pretas abandonaram.
+| The king came in on the side Black gave up.
+| El rey entró por el lado que las negras abandonaron.
+> Ke6 Kf8: Oposição de novo, e a vez é das pretas.
+| Opposition again, and it is Black's move.
+| Oposición otra vez, y les toca a las negras.
+> Kd7: O rei controla e8. O peão corre até lá sem susto.
+| The king controls e8. The pawn runs there without worry.
+| El rey controla e8. El peón corre hasta allí sin sustos.
+[play promotion] 8/8/4k3/8/4K3/8/4P3/8 w - - 0 1
+text: Os reis estão em oposição e é a sua vez. Você ainda tem um lance de peão guardado. Use-o na hora certa e promova.
+| The kings are in opposition and it is your move. You still have a pawn move in reserve. Use it at the right time and promote.
+| Los reyes están en oposición y te toca. Todavía tienes una jugada de peón guardada. Úsala en el momento justo y corona.
+[mistake] 8/3k4/8/4K3/3P4/8/8/8 w - - 0 1
+text: O peão está em d4, e as brancas têm só um lance que ganha.
+| The pawn is on d4, and White has only one winning move.
+| El peón está en d4, y las blancas tienen una sola jugada ganadora.
+> d5: O peão gastou o tempo que servia para o rei tomar a oposição.
+| The pawn used up the tempo the king needed to take the opposition.
+| El peón gastó el tiempo que el rey necesitaba para tomar la oposición.
+> Ke7: Agora é o rei preto que está frente a frente, e as brancas não passam. O lance certo era {Kd5}.
+| Now the black king is the one standing face to face, and White cannot get through. {Kd5} was the right move.
+| Ahora es el rey negro el que queda frente a frente, y las blancas no pasan. La jugada correcta era {Kd5}.
+[ask keep] 8/8/4k3/8/3K4/4P3/8/8 b - - 0 1
+text: Agora você defende com as pretas. Só um lance mantém o empate.
+| Now you defend with Black. Only one move holds the draw.
+| Ahora defiendes con las negras. Solo una jugada mantiene las tablas.
+hint: Procure a casa que deixa os reis na mesma coluna, com uma casa entre eles.
+| Look for the square that puts the kings on the same file with one square between them.
+| Busca la casilla que deja a los reyes en la misma columna, con una casilla entre ellos.
++ Kd6: Oposição para você. Para onde o rei branco for, você continua na frente dele.
+| You have the opposition. Wherever the white king goes, you stay in front of it.
+| La oposición es tuya. Vaya adonde vaya el rey blanco, sigues delante de él.
+- Kf5: Atacar o peão não resolve: o rei branco vai a d5 e passa pela sua esquerda.
+| Attacking the pawn does not help: the white king goes to d5 and walks past you.
+| Atacar el peón no resuelve: el rey blanco va a d5 y te adelanta.
+?: O rei branco agora toma a oposição ou entra numa casa-chave. Fique de frente para ele.
+| The white king now takes the opposition or reaches a key square. Stay in front of it.
+| El rey blanco ahora toma la oposición o entra en una casilla clave. Quédate enfrente de él.
+
+=== oposicao-distante
+group: pawns
+level: 2
+title: Oposição a distância
+| Distant opposition
+| Oposición a distancia
+goal: A oposição também vale de longe: com três casas entre os reis, quem tem a vez cede.
+| Opposition also works from afar: with three squares between the kings, the side to move gives way.
+| La oposición también vale de lejos: con tres casillas entre los reyes, cede quien tiene el turno.
+[read] 4k3/8/8/8/8/4K3/4P3/8 w - - 0 1
+text: Conte as casas entre os reis na mesma coluna. Número ímpar com a vez do adversário: a oposição é sua. Aqui há quatro casas, e as brancas jogam.
+| Count the squares between the kings on the same file. An odd number with the opponent to move: the opposition is yours. Here there are four squares, and White moves.
+| Cuenta las casillas entre los reyes en la misma columna. Número impar y le toca al rival: la oposición es tuya. Aquí hay cuatro casillas y juegan las blancas.
+> Ke4 Ke7: Ficaram três casas, vez das pretas. O rei preto se aproxima e deixa duas.
+| Three squares left, Black to move. The black king comes closer and leaves two.
+| Quedaron tres casillas y juegan las negras. El rey negro se acerca y deja dos.
+> Ke5 Kf7: Agora só uma casa entre os reis: a oposição distante virou oposição direta.
+| Now only one square between the kings: distant opposition has become direct opposition.
+| Ahora solo hay una casilla entre los reyes: la oposición a distancia se volvió directa.
+> Kd6: O rei preto cedeu um lado, e o branco avança pelo outro. O peão nem se mexeu.
+| The black king gave way on one side, and the white king advances on the other. The pawn has not even moved.
+| El rey negro cedió un lado y el blanco avanza por el otro. El peón ni se movió.
+[play promotion] 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1
+text: Este é um dos finais mais famosos do xadrez. Seu rei precisa sair da frente do peão e ganhar a oposição no caminho. Promova.
+| This is one of the best-known endings in chess. Your king must get ahead of the pawn and win the opposition on the way. Promote.
+| Este es uno de los finales más famosos del ajedrez. Tu rey debe adelantarse al peón y ganar la oposición por el camino. Corona.
+[mistake] 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1
+text: A mesma posição da prática.
+| The same position as in the practice.
+| La misma posición de la práctica.
+> e4: Duas casas de uma vez parecem ganho de tempo. Mas o peão deixou o rei para trás.
+| Two squares at once look like a gain of time. But the pawn has left its king behind.
+| Dos casillas de una vez parecen ganar tiempo. Pero el peón dejó atrás a su rey.
+> Ke7: O rei preto chega primeiro à frente do peão, e a posição é de empate. Comece com {Kd2} ou {Kf2}.
+| The black king gets in front of the pawn first, and the position is drawn. Start with {Kd2} or {Kf2}.
+| El rey negro llega primero delante del peón y la posición es tablas. Empieza con {Kd2} o {Kf2}.
+[ask keep] 8/2k5/8/8/8/2K5/2P5/8 w - - 0 1
+text: O peão está em c2 e o rei preto, em c7. Avance do jeito mais eficiente.
+| The pawn is on c2 and the black king on c7. Advance in the most efficient way.
+| El peón está en c2 y el rey negro en c7. Avanza de la forma más eficaz.
+hint: As casas-chave são b4, c4 e d4. O rei preto ainda está longe.
+| The key squares are b4, c4 and d4. The black king is still far away.
+| Las casillas clave son b4, c4 y d4. El rey negro todavía está lejos.
++ Kc4: O rei ocupa uma casa-chave e fica no centro do caminho. É o avanço mais direto.
+| The king takes a key square right in the middle of the road. It is the most direct advance.
+| El rey ocupa una casilla clave en medio del camino. Es el avance más directo.
++ Kb4: Certo: b4 é casa-chave e mantém a vitória. {Kc4} era um pouco mais rápido.
+| Correct: b4 is a key square and keeps the win. {Kc4} was slightly faster.
+| Correcto: b4 es casilla clave y mantiene la victoria. {Kc4} era un poco más rápido.
++ Kd4: Certo: d4 é casa-chave e mantém a vitória. {Kc4} era um pouco mais rápido.
+| Correct: d4 is a key square and keeps the win. {Kc4} was slightly faster.
+| Correcto: d4 es casilla clave y mantiene la victoria. {Kc4} era un poco más rápido.
++ Kb3: Ainda ganha, mas não avança. Uma casa-chave estava ao alcance: b4, c4 ou d4.
+| Still winning, but it does not go forward. A key square was within reach: b4, c4 or d4.
+| Todavía gana, pero no avanza. Había una casilla clave al alcance: b4, c4 o d4.
++ Kd3: Também ganha, só que mais devagar: de c3, seu rei já podia pisar em b4, c4 ou d4.
+| It wins all the same, only slower: from c3 your king could already step on b4, c4 or d4.
+| También gana, solo que más lento: desde c3, tu rey ya podía pisar b4, c4 o d4.
+?: O rei andou para trás e as pretas chegam a tempo na frente do peão.
+| The king went backwards, and Black gets in front of the pawn in time.
+| El rey fue hacia atrás y las negras llegan a tiempo delante del peón.
+
+=== peao-torre
+group: pawns
+level: 1
+title: Peão na coluna a ou h: o canto que empata
+| Rook pawn: the drawing corner
+| Peón de torre: el rincón que hace tablas
+goal: Contra um peão da borda, chegue ao canto ou prenda o rei adversário na frente do próprio peão.
+| Against an edge pawn, reach the corner or lock the enemy king in front of its own pawn.
+| Contra un peón del borde, llega al rincón o encierra al rey rival delante de su propio peón.
+[read] 3k4/8/1K6/P7/8/8/8/8 b - - 0 1
+text: Peões das colunas a e h têm só um lado para o rei ajudar. Por isso a oposição não basta para ganhar. As pretas jogam e precisam chegar perto de a8.
+| Pawns on the a- and h-files have only one side for the king to help from. So opposition is not enough to win. Black moves and must get close to a8.
+| Los peones de las columnas a y h tienen un solo lado para que el rey ayude. Por eso la oposición no alcanza para ganar. Juegan las negras y deben acercarse a a8.
+> Kc8 Ka7: O rei branco impede a entrada no canto, mas ficou na frente do próprio peão.
+| The white king keeps Black out of the corner but has ended up in front of its own pawn.
+| El rey blanco impide la entrada al rincón, pero quedó delante de su propio peón.
+> Kc7 a6: De c7, o rei preto tranca a saída por b7 e b8.
+| From c7 the black king locks the exits on b7 and b8.
+| Desde c7, el rey negro cierra las salidas por b7 y b8.
+> Kc8 Ka8: O rei branco não consegue sair da coluna a.
+| The white king cannot get off the a-file.
+| El rey blanco no logra salir de la columna a.
+> Kc7 a7: O próprio peão tira a última casa do rei branco.
+| The pawn itself takes the white king's last square.
+| El propio peón le quita la última casilla al rey blanco.
+> Kc8: As brancas não têm lance e não estão em xeque: empate por afogamento.
+| White has no move and is not in check: stalemate.
+| Las blancas no tienen jugada y no están en jaque: tablas por ahogado.
+[play draw] 8/3k4/8/1K6/P7/8/8/8 b - - 0 1
+text: Você defende com as pretas. Leve o rei para perto de a8 e não saia mais de lá.
+| You defend with Black. Take the king close to a8 and do not leave.
+| Defiendes con las negras. Lleva el rey cerca de a8 y no salgas de allí.
+[mistake] 3k4/8/1K6/P7/8/8/8/8 b - - 0 1
+text: O rei preto está em d8 e precisa decidir para onde ir.
+| The black king is on d8 and has to decide where to go.
+| El rey negro está en d8 y debe decidir adónde ir.
+> Kd7: O rei quis ficar mais no centro, mas perdeu o canto de vista.
+| The king wanted to stay central, but it lost sight of the corner.
+| El rey quiso quedarse más en el centro, pero perdió de vista el rincón.
+> Kb7: Agora o rei branco controla a8 e tem saída por b7. O peão vai promover. Era preciso jogar {Kc8}.
+| Now the white king controls a8 and has b7 as a way out. The pawn will promote. {Kc8} was necessary.
+| Ahora el rey blanco controla a8 y tiene salida por b7. El peón coronará. Había que jugar {Kc8}.
+[ask keep] 8/8/8/1K1k4/P7/8/8/8 w - - 0 1
+text: Agora você está com o peão. O rei preto ainda não chegou. Como garantir a vitória?
+| Now you have the pawn. The black king is not there yet. How do you secure the win?
+| Ahora tienes el peón. El rey negro todavía no llegó. ¿Cómo aseguras la victoria?
+hint: Impeça o rei preto de chegar ao canto, ou ande com o peão antes que ele chegue.
+| Stop the black king from reaching the corner, or push the pawn before it gets there.
+| Impide que el rey negro llegue al rincón, o avanza el peón antes de que llegue.
++ Kb6: Seu rei bloqueia o caminho para o canto. O rei preto não passa por c6 nem c7 a tempo.
+| Your king blocks the way to the corner. The black king cannot get past in time.
+| Tu rey bloquea el camino al rincón. El rey negro no pasa a tiempo.
++ a5: Também ganha: o peão corre enquanto o rei preto ainda está em d5.
+| This wins too: the pawn runs while the black king is still on d5.
+| También gana: el peón corre mientras el rey negro aún está en d5.
+- Ka6: Seu rei entrou na frente do peão. As pretas trancam a saída em c7 e a partida empata.
+| Your king stepped in front of the pawn. Black locks it in from c7 and the game is drawn.
+| Tu rey se puso delante del peón. Las negras cierran la salida desde c7 y la partida es tablas.
+?: Isso dá tempo para o rei preto chegar ao canto. Corra com o peão ou feche o caminho.
+| That gives the black king time to reach the corner. Run with the pawn or shut the road.
+| Eso le da tiempo al rey negro de llegar al rincón. Corre con el peón o cierra el camino.
+
+=== peao-distante
+group: pawns
+level: 2
+title: O peão passado distante
+| The outside passed pawn
+| El peón pasado alejado
+goal: Um peão longe dos outros atrai o rei adversário. Enquanto ele vai buscar, você captura o resto.
+| A pawn far from the others lures the enemy king away. While it goes for the pawn, you take the rest.
+| Un peón lejos de los demás atrae al rey rival. Mientras va por él, capturas el resto.
+[read] 8/8/3k4/P4p2/5K2/6P1/8/8 w - - 0 1
+text: O peão de a5 não precisa promover. O trabalho dele é tirar o rei preto de perto de f5.
+| The pawn on a5 does not have to promote. Its job is to drag the black king away from f5.
+| El peón de a5 no necesita coronar. Su trabajo es alejar al rey negro de f5.
+> a6 Kc6: O rei preto é obrigado a ir atrás, ou o peão vira dama.
+| The black king has to chase it, or the pawn will queen.
+| El rey negro está obligado a perseguirlo, o el peón corona.
+> Kxf5 Kb6: Enquanto isso, seu rei captura em f5 e fica ao lado do peão que vai ganhar a partida.
+| Meanwhile your king takes on f5 and stands next to the pawn that will win the game.
+| Mientras tanto, tu rey captura en f5 y queda junto al peón que ganará la partida.
+> g4 Kxa6: O peão distante já cumpriu o papel. O rei preto está do outro lado do tabuleiro.
+| The outside pawn has done its job. The black king is on the other side of the board.
+| El peón alejado ya cumplió su papel. El rey negro está al otro lado del tablero.
+> g5: Use a regra do quadrado: de a6, o rei preto não alcança este peão.
+| Use the rule of the square: from a6 the black king cannot catch this pawn.
+| Usa la regla del cuadrado: desde a6, el rey negro no alcanza este peón.
+[play promotion] 8/5p2/3k4/P7/5K2/8/5P2/8 w - - 0 1
+text: Você tem um peão a mais, longe do rei preto. Use-o como isca e promova um dos seus peões.
+| You have an extra pawn, far from the black king. Use it as bait and promote one of your pawns.
+| Tienes un peón de más, lejos del rey negro. Úsalo como cebo y corona uno de tus peones.
+[mistake] 8/8/3k4/P4p2/5K2/6P1/8/8 w - - 0 1
+text: A mesma posição. A troca de peões costuma ajudar quem tem peão a mais, mas nem sempre.
+| The same position. Trading pawns usually helps the side with an extra pawn, but not always.
+| La misma posición. Cambiar peones suele ayudar a quien tiene uno de más, pero no siempre.
+> g4: As brancas oferecem a troca do único peão do lado do rei.
+| White offers to trade the only kingside pawn.
+| Las blancas ofrecen cambiar el único peón del flanco de rey.
+> fxg4: O rei branco recaptura em g4, o preto toma o peão de a5 e não sobra nenhum peão. Empate.
+| The white king recaptures on g4, the black king takes on a5 and no pawn is left. A draw.
+| El rey blanco recaptura en g4, el negro toma el peón de a5 y no queda ningún peón. Tablas.
+[ask keep] 8/8/k7/P4p1p/4K2P/8/8/8 w - - 0 1
+text: O peão preto de f5 dá xeque. O rei preto está em a6, ocupado com o seu peão distante. Escolha a resposta.
+| The black pawn on f5 gives check. The black king is on a6, busy with your outside pawn. Choose your answer.
+| El peón negro de f5 da jaque. El rey negro está en a6, ocupado con tu peón alejado. Elige la respuesta.
+hint: O rei preto não chega ao lado do rei. O que está solto por lá?
+| The black king will not reach the kingside. What is loose there?
+| El rey negro no llega al flanco de rey. ¿Qué está suelto allí?
++ Kxf5: O peão estava sem defesa, e h5 é o próximo. Enquanto isso, o rei preto só consegue tomar a5.
+| The pawn was undefended, and h5 is next. Meanwhile the black king can only take on a5.
+| El peón estaba sin defensa, y h5 es el siguiente. Mientras tanto, el rey negro solo puede tomar a5.
++ Kf4,Ke5: Ainda ganha, porque o rei branco continua perto dos peões pretos. {Kxf5} capturava um deles de graça.
+| Still winning, because the white king stays close to the black pawns. {Kxf5} took one for free.
+| Todavía gana, porque el rey blanco sigue cerca de los peones negros. {Kxf5} capturaba uno gratis.
+?: O rei recuou, e o peão de f5 avança protegido pela distância. A vantagem do peão distante se perde: o ataque tinha de ser imediato.
+| The king stepped back, and the f5 pawn gets going. The advantage of the outside pawn is lost: the attack had to be immediate.
+| El rey retrocedió y el peón de f5 se pone en marcha. Se pierde la ventaja del peón alejado: el ataque debía ser inmediato.
+
+=== peao-protegido
+group: pawns
+level: 2
+title: O peão passado protegido
+| The protected passed pawn
+| El peón pasado protegido
+goal: Um peão passado defendido por outro peão prende o rei adversário. O seu fica livre para passear.
+| A passed pawn guarded by another pawn ties down the enemy king. Yours is free to roam.
+| Un peón pasado defendido por otro peón ata al rey rival. El tuyo queda libre para pasear.
+[read] 8/8/4k3/1p1pP3/3P4/2K5/8/8 w - - 0 1
+text: O peão de e5 é passado e está protegido pelo de d4. O rei preto não pode capturá-lo nem se afastar muito dele. Seu rei, ao contrário, vai aonde quiser.
+| The pawn on e5 is passed and guarded by the one on d4. The black king can neither take it nor go far from it. Your king can go wherever it likes.
+| El peón de e5 es pasado y está protegido por el de d4. El rey negro no puede capturarlo ni alejarse mucho de él. Tu rey, en cambio, va adonde quiera.
+> Kb4 Kd7: O rei branco vai buscar o peão de b5. O preto só pode esperar por perto.
+| The white king goes after the b5 pawn. Black can only wait nearby.
+| El rey blanco va por el peón de b5. El negro solo puede esperar cerca.
+> Kxb5 Ke7: Um peão a menos. O próximo alvo é d5.
+| One pawn down. The next target is d5.
+| Un peón menos. El próximo objetivo es d5.
+> Kc5 Ke6: O rei preto defende d5 e vigia e5 ao mesmo tempo.
+| The black king defends d5 and watches e5 at the same time.
+| El rey negro defiende d5 y vigila e5 a la vez.
+> Kc6 Ke7: Sem outro lance útil, ele precisa largar d5.
+| With no other useful move, it has to let go of d5.
+| Sin otra jugada útil, tiene que soltar d5.
+> Kxd5: O segundo peão cai, e agora são dois peões passados e unidos.
+| The second pawn falls, and now there are two connected passed pawns.
+| Cae el segundo peón, y ahora hay dos peones pasados y unidos.
+[play promotion] 8/1p6/4k3/3pP3/3P4/2K5/8/8 w - - 0 1
+text: O peão preto está em b7. A ideia é a mesma: o rei preto está preso ao peão de e5. Passeie com o seu e promova.
+| The black pawn is on b7. The idea is the same: the black king is tied to the e5 pawn. Take yours for a walk and promote.
+| El peón negro está en b7. La idea es la misma: el rey negro está atado al peón de e5. Pasea con el tuyo y corona.
+[mistake] 8/8/2p1k3/3pP3/3P4/2K5/8/8 w - - 0 1
+text: Só um lance ganha aqui: seu rei precisa entrar antes que as pretas fechem o caminho.
+| Only one move wins here: your king has to get in before Black shuts the road.
+| Aquí solo gana una jugada: tu rey debe entrar antes de que las negras cierren el camino.
+> Kd3: O rei voltou para proteger d4, que já estava seguro.
+| The king went back to protect d4, which was already safe.
+| El rey volvió para proteger d4, que ya estaba seguro.
+> c5: As pretas trocam um peão e tiram a proteção de e5. A vitória foi embora. O lance certo era {Kb4}.
+| Black trades a pawn and removes the support of e5. The win is gone. {Kb4} was right.
+| Las negras cambian un peón y quitan el apoyo de e5. Se fue la victoria. Lo correcto era {Kb4}.
+[ask keep] 8/8/8/3pP3/2kP4/4K3/8/8 w - - 0 1
+text: O rei preto foi atacar a base, em d4. Qual é a resposta mais forte?
+| The black king went to attack the base on d4. What is the strongest answer?
+| El rey negro fue a atacar la base, en d4. ¿Cuál es la respuesta más fuerte?
+hint: O rei preto saiu do quadrado de qual peão?
+| Which pawn's square did the black king leave?
+| ¿De qué peón salió del cuadrado el rey negro?
++ e6: O rei preto está longe demais: o peão promove antes que ele volte.
+| The black king is too far away: the pawn promotes before it can get back.
+| El rey negro está demasiado lejos: el peón corona antes de que vuelva.
++ Kd2,Ke2,Kf2,Kf3,Kf4: Ainda ganha, mas o peão passado já podia correr: {e6} e ninguém o alcança.
+| You can still win, but the passed pawn was ready to run: {e6} and nobody catches it.
+| Todavía se puede ganar, pero el peón pasado ya podía correr: {e6} y nadie lo alcanza.
+?: O rei preto toma em d4 e ainda alcança os seus peões. A resposta era avançar o peão passado.
+| The black king takes on d4 and still catches your pawns. The answer was to push the passed pawn.
+| El rey negro toma en d4 y todavía alcanza tus peones. La respuesta era avanzar el peón pasado.
+
+=== triangulacao
+group: pawns
+level: 3
+title: Triangulação: perder um tempo de propósito
+| Triangulation: losing a move on purpose
+| Triangulación: perder un tiempo a propósito
+goal: Às vezes você ganharia se fosse a vez do outro. O rei faz um triângulo e devolve a mesma posição com a vez trocada.
+| Sometimes you would win if it were the other side's move. The king walks a triangle and brings back the same position with the turn switched.
+| A veces ganarías si le tocara al otro. El rey hace un triángulo y repite la misma posición con el turno cambiado.
+[read] 8/2k5/p1P5/P1K5/8/8/8/8 w - - 0 1
+text: Se fosse a vez das pretas, o rei teria de sair de c7 e o seu entraria em b6 ou d6. Mas a vez é sua. O rei branco tem três casas para dar a volta; o preto só tem duas.
+| If it were Black's move, the king would have to leave c7 and yours would enter on b6 or d6. But it is your move. The white king has three squares to walk around; Black only has two.
+| Si les tocara a las negras, el rey tendría que salir de c7 y el tuyo entraría en b6 o d6. Pero te toca a ti. El rey blanco tiene tres casillas para dar la vuelta; el negro solo dos.
+> Kd5 Kc8: Primeiro lado do triângulo. O rei preto precisa ficar pronto para voltar a c7.
+| First side of the triangle. The black king must be ready to go back to c7.
+| Primer lado del triángulo. El rey negro debe estar listo para volver a c7.
+> Kd4 Kd8: Segundo lado: um passo para trás que não muda nada na posição.
+| Second side: a step back that changes nothing in the position.
+| Segundo lado: un paso atrás que no cambia nada en la posición.
+> Kc4 Kc8: Terceiro lado. De c4, o rei pode ir a c5 ou d5.
+| Third side. From c4 the king can go to c5 or d5.
+| Tercer lado. Desde c4, el rey puede ir a c5 o d5.
+> Kd5 Kc7: O rei preto volta para defender d6.
+| The black king returns to guard d6.
+| El rey negro vuelve para defender d6.
+> Kc5: A mesma posição do começo, mas agora a vez é das pretas. Elas precisam ceder.
+| The same position as at the start, but now it is Black's move. Black must give way.
+| La misma posición del comienzo, pero ahora les toca a las negras. Tienen que ceder.
+> Kc8 Kb6: O rei entra e ganha o peão de a6.
+| The king gets in and wins the a6 pawn.
+| El rey entra y gana el peón de a6.
+[play promotion] 8/2k5/p1P5/P1K5/8/8/8/8 w - - 0 1
+text: Faça o triângulo sozinho e promova. Se você voltar a c5 com a vez errada, dê outra volta.
+| Walk the triangle on your own and promote. If you return to c5 with the wrong side to move, go round again.
+| Haz el triángulo por tu cuenta y corona. Si vuelves a c5 con el turno equivocado, da otra vuelta.
+[mistake] 3k4/8/p1P5/P2K4/8/8/8/8 w - - 0 1
+text: O rei preto está em d8, na frente do seu peão.
+| The black king is on d8, close to your pawn.
+| El rey negro está en d8, cerca de tu peón.
+> c7+: O xeque entrega o peão que segurava o rei preto.
+| The check gives away the pawn that was holding the black king.
+| El jaque regala el peón que sujetaba al rey negro.
+> Kxc7: Sobrou um peão de a5 contra o de a6, e o rei preto chega ao canto. Empate. Bastava {Kd6}.
+| All that is left is the a5 pawn against a6, and the black king reaches the corner. A draw. {Kd6} was enough.
+| Solo queda el peón de a5 contra el de a6, y el rey negro llega al rincón. Tablas. Bastaba con {Kd6}.
+[ask keep] 8/1k6/8/K1Pp4/3P4/8/8/8 w - - 0 1
+text: O rei preto está em b7. Encontre um lance de rei que mantém a vitória.
+| The black king is on b7. Find a king move that keeps the win.
+| El rey negro está en b7. Encuentra una jugada de rey que mantenga la victoria.
+hint: Fique de frente para o rei preto antes de pensar no peão.
+| Face the black king before thinking about the pawn.
+| Ponte enfrente del rey negro antes de pensar en el peón.
++ Kb5: Oposição. O rei preto terá de ceder b6 ou c6, e o peão de d5 vai cair.
+| Opposition. The black king will have to give up b6 or c6, and the d5 pawn will fall.
+| Oposición. El rey negro tendrá que ceder b6 o c6, y el peón de d5 caerá.
++ Kb4: Ganha também, com uma volta. {Kb5} tomava a oposição de uma vez.
+| This wins too, with a detour. {Kb5} took the opposition at once.
+| También gana, con un rodeo. {Kb5} tomaba la oposición de una vez.
++ Ka4: Ganha também, porque você pode voltar com a vez trocada. {Kb5} era direto.
+| This wins too, because you can come back with the turn switched. {Kb5} was direct.
+| También gana, porque puedes volver con el turno cambiado. {Kb5} era directo.
+- c6+: O peão avança cedo demais: o rei preto vai a c7 e bloqueia. A vitória escapa.
+| The pawn goes too early: the black king blocks on c7 and the win slips away.
+| El peón avanza demasiado pronto: el rey negro va a c7 y bloquea. Se escapa la victoria.
+
+=== tempo-reserva
+group: pawns
+level: 2
+title: O lance de reserva
+| The spare move
+| La jugada de reserva
+goal: Quando quem joga perde, um peão que ainda pode andar uma casa decide a partida.
+| When the side to move loses, a pawn that can still move one square decides the game.
+| Cuando pierde quien tiene el turno, un peón que aún puede avanzar una casilla decide la partida.
+[read] 8/8/p7/4pK2/3kP3/8/P7/8 w - - 0 1
+text: Cada rei ataca o peão do outro e defende o seu. Quem precisar mexer o rei perde o peão. Restam os lances dos peões da coluna a: conte antes de tocar neles.
+| Each king attacks the other's pawn and defends its own. Whoever has to move the king loses the pawn. Only the a-pawn moves are left: count them before touching anything.
+| Cada rey ataca el peón del otro y defiende el suyo. Quien deba mover el rey pierde el peón. Quedan las jugadas de los peones de la columna a: cuéntalas antes de tocarlos.
+> a3 a5: As brancas andam só uma casa. As pretas respondem.
+| White moves just one square. Black answers.
+| Las blancas avanzan solo una casilla. Las negras responden.
+> a4: Os peões travaram e a vez é das pretas. O rei preto precisa largar e5.
+| The pawns are locked and it is Black's move. The black king has to let go of e5.
+| Los peones se bloquearon y les toca a las negras. El rey negro tiene que soltar e5.
+> Kc4 Kxe5: O peão caiu, e o seu de e4 tem caminho livre.
+| The pawn has fallen, and yours on e4 has a clear road.
+| El peón cayó, y el tuyo de e4 tiene el camino libre.
+[play promotion] 8/8/p7/4pK2/3kP3/8/P7/8 w - - 0 1
+text: Jogue a posição inteira. Conte os lances de reserva, ganhe o peão de e5 e promova.
+| Play out the whole position. Count the spare moves, win the e5 pawn and promote.
+| Juega la posición completa. Cuenta las jugadas de reserva, gana el peón de e5 y corona.
+[mistake] 8/8/p7/4pK2/3kP3/8/P7/8 w - - 0 1
+text: O peão de a2 pode andar uma ou duas casas. A diferença é toda a partida.
+| The a2 pawn can move one or two squares. That difference is the whole game.
+| El peón de a2 puede avanzar una o dos casillas. Esa diferencia es toda la partida.
+> a4: Duas casas gastam as duas reservas de uma vez.
+| Two squares use up both spare moves at once.
+| Dos casillas gastan las dos reservas de una vez.
+> a5: Agora a vez é sua e seu rei precisa largar e4. De ganha, a posição passou a perdida.
+| Now it is your move and your king has to let go of e4. A winning position has become a losing one.
+| Ahora te toca a ti y tu rey tiene que soltar e4. De ganada, la posición pasó a perdida.
+[ask keep] 8/8/1p6/4pK2/3kP3/8/1P6/8 w - - 0 1
+text: Agora os peões de reserva estão na coluna b. Qual lance não perde?
+| Now the spare pawns are on the b-file. Which move does not lose?
+| Ahora los peones de reserva están en la columna b. ¿Qué jugada no pierde?
+hint: Conte: depois do seu lance e da resposta, de quem é a vez?
+| Count: after your move and the reply, whose turn is it?
+| Cuenta: después de tu jugada y la respuesta, ¿a quién le toca?
++ b3: Uma casa só. Se as pretas jogarem …{b5}, você responde {b4} e a vez volta para elas.
+| Just one square. If Black plays …{b5}, you answer {b4} and the turn goes back to them.
+| Solo una casilla. Si las negras juegan …{b5}, respondes {b4} y el turno vuelve a ellas.
+- b4: Depois de …{b5}, os peões travam com a vez sua, e você perde o peão de e4.
+| After …{b5} the pawns are locked with you to move, and you lose the e4 pawn.
+| Tras …{b5}, los peones se bloquean y te toca a ti: pierdes el peón de e4.
+?: O rei não pode sair de perto de e4: o peão cai na hora. Use o peão da coluna b.
+| The king cannot leave e4: the pawn falls at once. Use the b-pawn.
+| El rey no puede alejarse de e4: el peón cae al instante. Usa el peón de la columna b.
+
+=== ruptura
+group: pawns
+level: 3
+title: A ruptura de peões
+| The pawn breakthrough
+| La ruptura de peones
+goal: Entregar um ou dois peões pode abrir caminho para o terceiro, se o rei adversário estiver longe.
+| Giving up one or two pawns can clear the way for the third, if the enemy king is far away.
+| Entregar uno o dos peones puede abrir camino al tercero, si el rey rival está lejos.
+[read] 8/ppp5/8/PPP5/8/7k/8/7K w - - 0 1
+text: Três peões contra três, e parece que ninguém passa. Mas os peões brancos estão a três casas da promoção, e o rei preto está em h3, longe demais.
+| Three pawns against three, and it looks as if nobody gets through. But the white pawns are three squares from promotion, and the black king is on h3, too far away.
+| Tres peones contra tres, y parece que nadie pasa. Pero los peones blancos están a tres casillas de coronar, y el rey negro está en h3, demasiado lejos.
+> b6 axb6: O peão do meio avança e se oferece. Se as pretas capturarem com o outro peão, a ruptura vem pelo outro lado.
+| The middle pawn advances and offers itself. If Black takes with the other pawn, the break comes on the other side.
+| El peón del medio avanza y se ofrece. Si las negras capturan con el otro peón, la ruptura llega por el otro lado.
+> c6 bxc6: O segundo sacrifício tira o peão de b7, que vigiava a6.
+| The second sacrifice removes the b7 pawn, which was watching a6.
+| El segundo sacrificio quita el peón de b7, que vigilaba a6.
+> a6: Ninguém mais pode deter este peão. Os dois entregues abriram o caminho.
+| Nobody can stop this pawn any more. The two that were given up cleared its way.
+| Ya nadie puede detener este peón. Los dos entregados le abrieron el camino.
+[play promotion] 8/ppp5/8/PPP5/8/7k/8/7K w - - 0 1
+text: Faça a ruptura contra a resposta que vier. Se o peão da coluna c capturar em b6, pense em qual peão ficou sem vigia.
+| Break through against whatever comes. If the c-pawn takes on b6, ask yourself which pawn is no longer being watched.
+| Haz la ruptura contra la respuesta que venga. Si el peón de la columna c captura en b6, piensa qué peón quedó sin vigilancia.
+[mistake] 8/ppp5/8/PPP5/8/7k/8/7K w - - 0 1
+text: A ruptura precisa começar pelo peão certo.
+| The breakthrough has to start with the right pawn.
+| La ruptura tiene que empezar por el peón correcto.
+> a6: O peão da ponta permite que as pretas fechem tudo.
+| The outside pawn lets Black close everything.
+| El peón de la punta permite que las negras cierren todo.
+> b6: Os caminhos ficaram bloqueados e o rei preto tem tempo de chegar. O peão que rompe é o do meio.
+| The roads are blocked and the black king has time to arrive. The middle pawn is the one that breaks through.
+| Los caminos quedaron bloqueados y el rey negro tiene tiempo de llegar. El peón que rompe es el del medio.
+[ask engine] 7k/8/8/8/ppp5/8/PPP5/7K b - - 0 1
+text: Agora os peões avançados são os pretos, e a vez é deles. Como romper?
+| Now the advanced pawns are Black's, and it is Black's move. How do you break through?
+| Ahora los peones avanzados son los negros, y les toca a ellos. ¿Cómo se rompe?
+hint: Qual peão pode ser capturado de dois lados?
+| Which pawn can be taken from two sides?
+| ¿Qué peón se puede capturar por dos lados?
++ b3: Se as brancas tomarem com o peão a, …{c3} abre a coluna a. Se tomarem com o c, …{a3} abre a coluna c.
+| If White takes with the a-pawn, …{c3} opens the a-file. If White takes with the c-pawn, …{a3} opens the c-file.
+| Si las blancas toman con el peón a, …{c3} abre la columna a. Si toman con el c, …{a3} abre la columna c.
+?: Assim as brancas conseguem fechar os caminhos. Comece pelo peão do meio.
+| This lets White close the roads. Start with the middle pawn.
+| Así las blancas logran cerrar los caminos. Empieza por el peón del medio.
+
+=== corrida
+group: pawns
+level: 2
+title: Corrida de peões
+| Pawn race
+| Carrera de peones
+goal: Conte os lances dos dois lados e veja o que a dama nova controla assim que nasce.
+| Count the moves for both sides and see what the new queen controls the moment it appears.
+| Cuenta las jugadas de ambos lados y mira qué controla la nueva dama en cuanto nace.
+[read] 8/8/8/P6p/8/1K4k1/8/8 w - - 0 1
+text: Os dois peões precisam andar e nenhum rei alcança o do outro. As brancas jogam e precisam de três lances. As pretas, de quatro.
+| Both pawns have to run and neither king can catch the other's. White moves and needs three moves. Black needs four.
+| Los dos peones deben correr y ningún rey alcanza al del otro. Las blancas juegan y necesitan tres jugadas. Las negras, cuatro.
+> a6 h4: Cada um corre com o seu. Nada de lance de rei agora.
+| Each side runs. No king moves now.
+| Cada uno corre con el suyo. Nada de jugadas de rey ahora.
+> a7 h3: Falta um lance para as brancas e dois para as pretas.
+| One move to go for White, two for Black.
+| Les falta una jugada a las blancas y dos a las negras.
+> a8=Q h2: A dama nasce na diagonal a8–h1 e já controla a casa de promoção do outro peão.
+| The queen appears on the a8–h1 diagonal and already controls the other pawn's promotion square.
+| La dama nace en la diagonal a8–h1 y ya controla la casilla de coronación del otro peón.
+> Qh1: A dama bloqueia em h1. O peão preto parou, e o resto é o mate de dama e rei.
+| The queen blocks on h1. The black pawn has been stopped, and the rest is the queen and king mate.
+| La dama bloquea en h1. El peón negro se detuvo, y lo demás es el mate de dama y rey.
+[play win] 8/8/8/P6p/8/1K4k1/8/8 w - - 0 1
+text: Ganhe a corrida e pare o peão preto. Só depois pense no mate.
+| Win the race and stop the black pawn. Think about mate only after that.
+| Gana la carrera y detén el peón negro. Solo después piensa en el mate.
+[mistake] 8/8/8/4K2P/p7/8/4k3/8 w - - 0 1
+text: As brancas promovem primeiro. Mesmo assim, só um lance ganha, e não é correr.
+| White promotes first. Even so, only one move wins, and it is not running.
+| Las blancas coronan primero. Aun así, solo una jugada gana, y no es correr.
+> h6 a3: As brancas correm sem olhar onde está o próprio rei.
+| White runs without looking at where the king stands.
+| Las blancas corren sin mirar dónde está su rey.
+> h7 a2: O rei está em e5, na mesma diagonal de a1 e h8.
+| The king is on e5, on the same diagonal as a1 and h8.
+| El rey está en e5, en la misma diagonal que a1 y h8.
+> h8=Q a1=Q+: A dama preta nasce com xeque. O rei precisa sair, e a dama branca de h8 cai. O certo era {Kd4}: o rei para o peão da coluna a, e o seu promove sozinho.
+| The black queen appears with check. The king has to step away, and the white queen on h8 falls. {Kd4} was right: the king stops the a-pawn, and yours promotes alone.
+| La dama negra nace con jaque. El rey debe apartarse y cae la dama blanca de h8. Lo correcto era {Kd4}: el rey detiene al peón de la columna a, y el tuyo corona solo.
+[ask keep] 8/P7/1K6/8/8/8/1k5p/8 w - - 0 1
+text: O peão preto já está em h2. Você joga. O que ganha?
+| The black pawn is already on h2. You move. What wins?
+| El peón negro ya está en h2. Juegas tú. ¿Qué gana?
+hint: Que diagonal sai de a8?
+| Which diagonal starts on a8?
+| ¿Qué diagonal sale de a8?
++ a8=Q: De a8, a dama controla h1 pela diagonal. O peão preto não pode promover em segurança.
+| From a8 the queen controls h1 along the diagonal. The black pawn cannot promote safely.
+| Desde a8, la dama controla h1 por la diagonal. El peón negro no puede coronar a salvo.
+- a8=R: A torre em a8 não controla h1. As pretas promovem e a vantagem é delas.
+| From a8 a rook does not control h1. Black promotes and takes the advantage.
+| Desde a8, una torre no controla h1. Las negras coronan y la ventaja es suya.
+?: As pretas promovem no lance seguinte. A sua dama precisava nascer primeiro.
+| Black promotes next move. Your queen had to appear first.
+| Las negras coronan en la jugada siguiente. Tu dama tenía que nacer primero.

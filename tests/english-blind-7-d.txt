@@ -1,0 +1,169 @@
++|23.C10|This is your last warning.
++|23.C10|This is your final warning.
++|23.E4|I need an answer immediately.
++|23.E4|I need an answer right away.
++|23.E5|I would have called, but my phone was dead.
++|23.E5|I'd have called you, but my cell phone was dead.
++|23.C2|The rescue team saved three victims.
++|24.D10|She is responsible for two teams.
++|24.D10|She's in charge of two teams.
++|24.B4|Are you fluent in English?
++|24.A2|If she had accepted the job, she would be living in Canada.
++|24.A2|If she'd taken the job, she'd be living in Canada now.
++|24.C16|Scientists have a lonely profession.
++|24.C16|Scientists have a lonely job.
++|25.A6|I might have left the key in the car.
++|25.A6|Maybe I left my keys in the car.
++|25.A18|Who could have made this stain?
++|25.A18|Who could've made that stain?
++|25.B17|He sneaked into the kitchen.
++|25.B17|He snuck into the kitchen.
++|25.C11|The suspect snuck into the basement.
++|25.C11|The suspect sneaked into the basement.
++|26.C13|Who estimated the cost of the election?
++|26.C13|Who estimated the election's cost?
++|26.E5|The elevator is being cleaned right now.
++|26.E5|The elevator's being cleaned now.
++|26.A6|The tax has to be paid today.
++|26.A6|The tax needs to be paid today.
++|26.B4|This is a public school.
++|27.A11|She congratulated me on passing the test.
++|27.A11|She congratulated me on passing the exam.
+-|27.A11|She congratulated me for pass the exam.
++|27.A12|Who persuaded you to stay?
++|27.A12|Who convinced you to stay?
++|27.E5|I'm sorry for not calling.
++|27.E5|Sorry I didn't call.
++|27.B3|They had an argument yesterday.
++|27.B3|Yesterday they had a fight.
++|28.A1|By Friday, I will have finished.
++|28.A1|I'll have finished by Friday.
+-|28.A1|Until Friday, I will have finished.
++|28.A9|Don't call at eight because we'll be having dinner.
++|28.A9|Do not call at eight o'clock, because we will be having dinner.
++|28.B3|Our generation is different.
++|28.E8|I still haven't decided what to do.
++|28.E8|I haven't decided what to do yet.
++|29.A7|I saw a man with a tattoo on his neck.
++|29.A7|I saw a man with a neck tattoo.
+-|29.A7|I saw a man with tattoo in the neck.
++|29.D17|I don't know what's in his pocket.
++|29.D17|I don't know what he has in his pocket.
++|29.A14|The child crawling under the table is my daughter.
++|29.A14|The kid crawling under the table is my daughter.
++|29.D16|This bracelet is too cheap to be gold.
++|29.D16|This bracelet is too cheap to be made of gold.
++|30.C3|We value our privacy.
++|30.A10|What you did was very brave.
++|30.A10|What you did was really brave.
++|30.D12|I missed everything, especially the food.
+-|30.D12|I missed of everything, especially the food.
++|30.C8|I appreciate your support and your attention.
++|30.C8|I appreciate your support and attention.
++|31.B2|I'm under a lot of pressure.
++|31.B2|I am under so much pressure.
++|31.D18|Chocolate is my biggest temptation.
++|31.D18|Chocolate is my greatest temptation.
++|31.B19|The temptation was too great.
++|31.B19|The temptation was too strong.
++|31.B3|The garage is full of junk.
++|32.A12|Would you mind rescheduling the meeting?
++|32.A7|Unfortunately, we can't approve the payment.
++|32.A7|Unfortunately, we are unable to approve the payment.
++|32.D13|Unfortunately, the flight had been cancelled.
++|32.D20|Anyone who needs assistance should call this number.
++|32.D20|Anyone who needs help should call this number.
++|33.A9|The virus isn't dangerous as long as you get the vaccine.
++|33.A9|As long as you get vaccinated, the virus is not dangerous.
++|33.E8|I'm not feeling very well today.
++|33.E8|I don't feel very well today.
++|33.B16|He is overweight.
++|33.D1|If I had gotten the vaccine, I wouldn't have gotten sick.
++|33.D1|If I'd got the vaccine, I would not have got sick.
++|34.D3|He must have taken a nap.
++|34.D3|He must've taken a nap.
++|34.D11|I'm looking forward to hanging out with you guys.
++|34.D11|I can't wait to hang out with you.
++|34.B18|Do you want to take a nap?
++|34.B18|Wanna take a nap?
++|34.C13|Whatever, it's not worth twenty bucks.
++|34.C13|Whatever, that isn't worth 20 bucks.
++|35.A9|Not only are the politicians guilty, but they also know it.
++|35.A9|Not only are politicians guilty, they know it too.
++|35.C12|Her campaign is against corruption.
++|35.C1|The court closes at five.
++|35.C1|The court closes at 5 o'clock.
++|35.B5|The jury didn't believe her.
++|36.A3|It's time we left.
++|36.A3|It is time for us to leave.
++|36.A7|I'd rather you didn't tease me in front of others.
++|36.A7|I would rather you didn't tease me in front of other people.
++|36.A20|You talk as if the mess were mine.
++|36.A20|You talk like the mess was mine.
++|36.B6|My neighbor is nosy.
++|37.C6|Your theory explains everything except this.
++|37.C6|Your theory explains everything, except for this.
++|37.E1|I tend to forget names.
++|37.A5|This trend is likely to continue.
++|37.A7|The research seems to indicate the opposite.
++|37.A7|The research appears to show the opposite.
++|38.E3|I need to rest a little.
++|38.E3|I need to get some rest.
++|38.E7|Which way are we going?
++|38.E7|Which way do we go?
++|38.B6|The boat disappeared over the horizon.
++|38.B6|The boat disappeared on the horizon.
++|38.D5|The echo we heard came from the cliff.
++|38.D5|The echo that we heard came from the cliff.
++|39.D13|The surplus is sold to other countries.
++|39.A9|The plunge in profits surprised everyone.
++|39.A9|The plunge in profit surprised everybody.
++|39.B4|The merger created a giant.
++|39.D15|It was the reduction that saved the company.
++|39.D15|It was the cut that saved the company.
++|40.D9|The flaw you pointed out is serious.
++|40.D9|The flaw that you pointed out is serious.
++|40.C1|The premiere was called off because of a glitch.
++|40.C1|The premiere was called off due to a glitch.
++|40.C11|I just want to point out one thing.
++|40.C11|I just want to point something out.
++|40.C5|We'll sort out this mess together.
++|40.C5|We're going to sort this mess out together.
++|41.D16|Although the singer is overrated, his brother is underrated.
++|41.D16|Even though the singer is overrated, his brother is underrated.
++|41.C17|Do you think the beach is overrated?
++|41.C17|Do you think that the beach is overrated?
++|41.A18|To be fair, she's underrated.
++|41.C20|From my perspective, it's an inconvenient obsession.
++|42.D18|If you look closely, you'll see a mistake.
++|42.D18|If you look closely, you will see an error.
++|42.C12|We weren't aware of his grief.
++|42.C19|The silence was perfectly normal.
++|42.E14|One day at a time.
++|43.C7|As a precaution, bring a spare battery.
++|43.C7|As a precaution, take a spare battery.
++|43.A8|You weren't supposed to tell her.
++|43.B8|Do you have a spare pen?
++|43.B8|Do you have any spare pens?
++|43.D15|He made a toast that made everyone cry.
++|43.D15|He gave a toast that made everybody cry.
++|44.D5|It was ambition that destroyed the band.
++|44.D5|It was ambition that broke up the band.
++|44.C6|The disagreement ended when they swapped sides.
++|44.C6|The disagreement was over when they swapped sides.
++|44.A4|Her father is outgoing, and so is she.
++|44.A4|Her dad's outgoing, and so is she.
++|44.D8|His rival, who was also his neighbor, never apologized.
++|44.D8|His rival, who was also the neighbor, never apologized.
++|45.C3|Stop beating around the bush: who spilled the beans?
++|45.C3|Stop beating around the bush. Who let the cat out of the bag?
++|45.A2|My sister spilled the beans.
++|45.C7|You hit the nail on the head: he got cold feet.
++|45.A12|It wasn't exactly a surprise; he's always in hot water.
++|46.E5|That's not the point.
++|46.E5|That isn't the issue.
++|46.C5|Did your opponent acknowledge the mistake?
++|46.C5|Has your opponent acknowledged the error?
++|46.B4|What's your conclusion?
++|46.D17|Ultimately, it was she who protected the environment.
++|46.D17|Ultimately, she was the one who protected the environment.

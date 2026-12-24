@@ -12,6 +12,9 @@ ASSETS = {
     "/panel.css": ("panel.css", "text/css; charset=utf-8"),
     "/panel.js": ("panel.js", "text/javascript; charset=utf-8"),
     "/capacity-admin.js": ("../../app/core/capacity-admin.js", "text/javascript; charset=utf-8"),
+    "/player-find.js": ("../../app/core/player-find.js", "text/javascript; charset=utf-8"),
+    "/admin-panel.js": ("../../app/core/admin-panel.js", "text/javascript; charset=utf-8"),
+    "/admin-panel.css": ("../../app/core/admin-panel.css", "text/css; charset=utf-8"),
     "/.env.panel.json": (".env.panel.json", "application/json"),
 }
 

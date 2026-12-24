@@ -1,0 +1,89 @@
+# Arquitetura
+
+O LanceMate é uma página web sem framework e sem etapa de compilação. O mesmo código em `app/` roda no navegador, dentro do Android e dentro do programa de computador. Cada plataforma só acrescenta o que o navegador não faz.
+
+```mermaid
+flowchart LR
+  subgraph App["app/ (igual em toda parte)"]
+    T[Telas e tabuleiro] --> M[Motores: Stockfish e Maia]
+    T --> C[Conteúdo: aulas, puzzles, finais, livros]
+    T --> G[(Dados no aparelho)]
+    M --> U[Tutor]
+    G --> U
+    U --> T
+  end
+  A[Android: WebView] --> App
+  D[Computador: Electron] --> App
+  N[Navegador] --> App
+  App -. opcional .-> S[Servidor: Supabase]
+  App -. opcional .-> L[Rede local: online/lan.mjs]
+```
+
+## Pastas
+
+| Pasta | O que tem |
+|---|---|
+| `app/index.html` | Estrutura da página, regras do xadrez e o centro do app |
+| `app/core/` | Um arquivo por assunto: tutor, puzzles, histórico, relógio, salas |
+| `app/raw/` | Conteúdo pronto para o app: aulas, puzzles, livros, imagens |
+| `app/runtime/` | Stockfish e Maia, com os pesos |
+| `content/` | Textos de xadrez no formato em que as pessoas escrevem |
+| `android/` | O aplicativo Android que abre a página, com avisos, arquivos e atualização |
+| `desktop/` | O programa de computador (Electron) |
+| `online/` | Servidor opcional: banco, funções e rede local |
+| `website/` | O site do projeto |
+| `tests/` e `tools/` | Conferências e ferramentas |
+
+## Como o código carrega
+
+`app/index.html` lista os arquivos de `app/core/` em ordem. Não há módulos: o que um arquivo define fica visível para os seguintes. Um arquivo novo precisa entrar em três listas: `app/index.html`, `app/sw.js` (cópia sem internet) e `online/lan-assets.mjs` (rede local). `node tests/asset-lists.cjs` acusa se faltar alguma.
+
+## Um app, dois cursos
+
+**A regra: o que não é do xadrez nem do inglês é do app, e existe uma vez só, no mesmo código.**
+
+O inglês abre dentro da página do app, sem recarregar nada. Uma tela do app nunca troca de curso: ela só esconde o que é do outro.
+
+| É do app | Onde está |
+|---|---|
+| Topo, menu de baixo, menu do lado e “Mais” | `index.html`, `app-shell.js` |
+| Folha “O que você quer aprender?” | `course.js` |
+| Configurações, tema, letra, idioma e modo de tela | `index.html` |
+| Conta, sincronização e backup | `data.js`, `account-session.js`, `sync.js` |
+| Perfil, Conquistas, Comunidade e Compartilhar | `player-profile.js`, `achievements.js`, `social.js`, `share.js` |
+| Notificações e lembrete de revisão dos dois cursos | `notifications.js`, `english-due.js` |
+| Ajuda | `help.js` |
+| Botão “!” e “Meus relatos” | `content-report.js` |
+| Vozes: a escolha, o cartão e as 16 vozes em inglês | `voices.js`, `voices-core.js`, `voices-worker.js` |
+| Vozes em português do tutor, só no Android: a lista, a grafia de fala e a leitura; o motor é `TutorVoice.java` | `voices-pt-core.js`, `voices-pt.js` |
+| Voz do aparelho | `device-voice.js`, `EnglishVoice.java` |
+| Pacotes para baixar | `packs-list.js`, `packs.js`, `AppPacks.java`, `desktop/packs.cjs` |
+| Atualização do app | `AndroidUpdates.java`, `update-check.cjs` |
+
+É de cada curso: as aulas, os exercícios, o tutor, a revisão e a seção dele nas Configurações (“Jogo” ou “Inglês”).
+
+Um pedaço de tela que só vale em um curso leva `data-only="chess"` ou `data-only="english"`. `tests/one-app-browser.cjs` abre os dois cursos e compara topo, menu, “Mais”, Configurações e avisos, item por item. O que pode ser diferente está escrito no começo dele; um item novo em um curso só, fora dessa lista, derruba o teste.
+
+O curso fala com o app por `LanceShell`, e o app fala com o curso por `EnglishCourse`. Nenhum dos dois mexe direto na tela do outro.
+
+## Onde ficam os dados
+
+- **Preferências, rating e progresso dos estudos:** `localStorage`.
+- **Partidas, partida em andamento e conquistas:** IndexedDB.
+- **Sessão da conta, se houver:** guardada cifrada; no Android, com chave do sistema.
+
+Nada disso sai do aparelho sem uma ação da pessoa. O detalhe está em [Privacidade](../PRIVACY.md).
+
+## Sem internet
+
+No navegador, `app/sw.js` guarda uma cópia dos arquivos na primeira visita. No Android e no computador eles já vêm no pacote. Motores, aulas, puzzles, livros e tutor não usam rede.
+
+## O tutor
+
+Não há IA que conversa. O Stockfish mede o lance, `tutor-cause.js` procura no tabuleiro o que aconteceu, e `tutor-path.js` monta o caminho de estudo com textos escritos por pessoas. As regras estão em [Currículo e tutor](curriculo.md).
+
+## Android, computador e servidor
+
+- **Android:** `MainActivity` abre a página numa origem interna, sem acesso a arquivos nem navegação para fora. As pontes nativas aceitam listas fechadas de endereços.
+- **Computador:** Electron com a página isolada do sistema.
+- **Servidor:** opcional. As regras das partidas online são conferidas no banco, não no celular. O código está em `online/supabase/`.

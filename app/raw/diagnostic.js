@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: CC-BY-SA-4.0 */
 const DIAGNOSTIC_TASKS = [
   {
-    area:"Regras", fen:"4k3/8/8/8/8/8/8/4K2R w K - 0 1", solutions:["O-O"],
+    area:"Regras", lesson:"special-moves", fen:"4k3/8/8/8/8/8/8/4K2R w K - 0 1", solutions:["O-O"],
     prompt:["Faça o roque curto com as brancas.","Castle kingside as White.","Enroca en corto con blancas."],
     explanation:[
       "Mova o rei de e1 para g1. A torre passa de h1 para f1 no mesmo lance. O caminho está livre e e1, f1 e g1 não estão atacadas.",
@@ -10,16 +10,16 @@ const DIAGNOSTIC_TASKS = [
     ]
   },
   {
-    area:"Regras", fen:"k3r3/8/8/8/8/2B5/8/4K3 w - - 0 1", solutions:["Be5"],
+    area:"Regras", lesson:"answer-check", fen:"k3r3/8/8/8/5P2/2B5/8/4K3 w - - 0 1", solutions:["Be5"],
     prompt:["Saia do xeque usando o bispo como escudo.","Use the bishop to block the check.","Usa el alfil para tapar el jaque."],
     explanation:[
-      "Be5 interrompe a linha da torre entre e8 e e1. O rei também pode fugir, mas interpor uma peça é outra forma de responder a um xeque à distância.",
-      "Be5 interrupts the rook’s line from e8 to e1. The king can also move away, but blocking with a piece is another way to answer a long-range check.",
-      "Ae5 corta la línea de la torre entre e8 y e1. El rey también puede escapar, pero interponer una pieza es otra forma de responder a un jaque a distancia."
+      "Be5 interrompe a linha da torre entre e8 e e1, e o peão de f4 protege o bispo. O rei também pode fugir, mas interpor uma peça é outra forma de responder a um xeque à distância.",
+      "Be5 interrupts the rook’s line from e8 to e1, and the f4 pawn protects the bishop. The king can also move away, but blocking with a piece is another way to answer a long-range check.",
+      "Ae5 corta la línea de la torre entre e8 y e1, y el peón de f4 protege al alfil. El rey también puede escapar, pero interponer una pieza es otra forma de responder a un jaque a distancia."
     ]
   },
   {
-    area:"Tática", fen:"6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", solutions:["Re8#"],
+    area:"Tática", lesson:"king-safety", fen:"6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", solutions:["Re8#"],
     prompt:["Dê xeque-mate em um lance.","Give checkmate in one move.","Da jaque mate en una jugada."],
     explanation:[
       "Te8 é mate. A torre controla a oitava fileira e os próprios peões pretos ocupam as casas de fuga. Nenhuma peça preta pode capturar a torre ou bloquear o xeque.",
@@ -28,7 +28,7 @@ const DIAGNOSTIC_TASKS = [
     ]
   },
   {
-    area:"Tática", fen:"4k3/5r2/8/5N2/8/8/8/4K3 w - - 0 1", solutions:["Nd6+"],
+    area:"Tática", lesson:"double-attack", fen:"4k3/5r2/8/5N2/8/8/8/4K3 w - - 0 1", solutions:["Nd6+"],
     prompt:["Dê xeque com o cavalo e ataque a torre no mesmo lance.","Give a knight check and attack the rook in the same move.","Da jaque con el caballo y ataca la torre en la misma jugada."],
     explanation:[
       "Cd6+ ataca o rei em e8 e a torre em f7. Cg7+ também dá xeque, mas de g7 o cavalo não alcança f7.",

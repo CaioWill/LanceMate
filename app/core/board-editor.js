@@ -137,7 +137,7 @@ function renderEditor(panel) {
       const imported=editorState(validateLabFen(importField.value));
       studio.editor={...imported,piece:editor.piece,advanced:editor.advanced};
       draw();$("#editorImport").focus({preventScroll:true});
-    } catch(error) {$("#editorImportStatus").textContent=uiText(error.message);importField.setAttribute("aria-invalid","true");importField.setAttribute("aria-describedby","editorImportStatus");importField.focus();}
+    } catch(error) {$("#editorImportStatus").textContent=errorText(error);importField.setAttribute("aria-invalid","true");importField.setAttribute("aria-describedby","editorImportStatus");importField.focus();}
   };
   $("#editorSide").value=editor.side;
   $("#editorSide").onchange=event=>{editor.side=event.target.value;refreshFen();};
@@ -158,11 +158,11 @@ function renderEditor(panel) {
   });
   $("#editorApply").onclick=()=>{
     try { openStudio(null,editorPosition(editor).fen());$("#studioFen")?.focus({preventScroll:true}); }
-    catch (error) { $("#editorStatus").textContent=uiText(error.message); }
+    catch (error) { $("#editorStatus").textContent=errorText(error); }
   };
   $("#editorNotebook").onclick=()=>{
     try {editNotebook(null,editorPosition(editor).fen());}
-    catch(error) {$("#editorStatus").textContent=uiText(error.message);}
+    catch(error) {$("#editorStatus").textContent=errorText(error);}
   };
   refreshFen();
 }

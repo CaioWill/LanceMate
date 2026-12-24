@@ -4,12 +4,12 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const read=rel=>fs.readFileSync(path.join(__dirname,"../app",rel),"utf8");
 const html=read("index.html");
-const context=vm.createContext({assert,crypto:require("node:crypto").webcrypto,console,$:()=>null});
+const context=vm.createContext({UI_MESSAGES:{},assert,crypto:require("node:crypto").webcrypto,console,$:()=>null});
 const run=(s,filename)=>vm.runInContext(s,context,{filename});
 run(html.slice(html.indexOf("var Chess = function("),html.indexOf("/* export Chess object")),"Chess");
 run(read("core/data.js").split("\n").find(line=>line.startsWith("const record =")),"record");
 run(html.split("\n").find(line=>line.startsWith("const PT={K:")),"notation");
-for(const f of ["raw/curriculum","core/history","core/tutor","core/curriculum"])run(read(f+".js"),f);
+for(const f of ["raw/curriculum","raw/lessons","core/lessons","core/history","core/tutor","core/curriculum"])run(read(f+".js"),f);
 run(`
 const DAY=86400000,playerStudy={personalCurrent:s=>s===owner};
 const readSaved=()=>null,fenPosition=fen=>new Chess(fen);

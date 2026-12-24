@@ -94,6 +94,30 @@ const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || "playwright");
       assert(await run.isDisabled());
       await page.setViewportSize({ width: 320, height: 650 });
     }
+    // O aparelho fecha o app no meio da partida: o relógio volta parado, com o tempo que passou contado, e só enquanto a partida é recente.
+    {
+      const away = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block" }), table = await away.newPage();
+      table.on("pageerror", error => errors.push(error.message));
+      const boot = async () => { await openWorkspace(table, process.env.LANCE_TEST_URL || "http://127.0.0.1:3780/"); await table.evaluate(() => { selectTab("jogar"); openPhysicalClock(); }); };
+      const seconds = () => table.evaluate(() => [...document.querySelectorAll("#physicalClock time")].map(node => { const [m, s] = node.textContent.replace(",", ".").split(":"); return m * 60 + Number(s); }));
+      const back = ms => table.evaluate(ms => { const saved = JSON.parse(localStorage.getItem("lcPhysicalClock")); saved.wall -= ms; localStorage.setItem("lcPhysicalClock", JSON.stringify(saved)); }, ms);
+      await boot();
+      await table.locator("#physicalClockSetup button[type=submit]").click();
+      await table.locator("#physicalClockRun").click();
+      await table.locator('#physicalClock [data-clock-side="0"]').click();
+      const before = await seconds();
+      await table.reload(); await back(60000); await boot();
+      const after = await seconds();
+      assert.equal(after[0], before[0]);
+      assert(before[1] - after[1] >= 59 && before[1] - after[1] <= 75, before + " " + after);
+      assert.match(await table.locator("#physicalClockStatus").textContent(), /pausado/);
+      await table.locator("#physicalClockRun").click();
+      await table.locator('#physicalClock [data-clock-side="1"]').click();
+      await table.reload(); await back(13 * 3600000); await boot();
+      assert(await table.locator("#physicalClockSetup").isVisible());
+      assert.equal(await table.evaluate(() => localStorage.getItem("lcPhysicalClock")), null);
+      await away.close();
+    }
     assert.deepEqual(errors, []);
     console.log("Relógio presencial offline: três idiomas, toque e teclado, pausa, ajuste, rotação de viewport e suspensão simulada.");
   } finally {

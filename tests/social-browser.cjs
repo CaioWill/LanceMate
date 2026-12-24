@@ -1,6 +1,6 @@
 const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const assert=require("node:assert/strict");
+const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {PGlite}=require("../online/node_modules/@electric-sql/pglite");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
@@ -13,7 +13,7 @@ const key="sb_publishable_test_only_0000000000000";
   const db=new PGlite();
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
-    await init(db);
+    await init(db);await db.exec((await fs.readFile(path.join(__dirname,"../online/supabase/optional/033_find_players.sql"),"utf8")).split("-- A mesma procura")[0]+"commit;");
     const errors=[],inboxes=new Map();
     const signalInbox=async()=>{
       const {rows}=await db.query("select recipient,revision from public.social_updates");
@@ -49,6 +49,7 @@ const key="sb_publishable_test_only_0000000000000";
         const action=route.request().postDataJSON();
         if (new URL(route.request().url()).pathname==="/auth/v1/token") return route.fulfill({json:{access_token:id,user:{id}}});
         assert.equal(route.request().headers().authorization,"Bearer "+id);
+        if (route.request().url().endsWith("/rest/v1/rpc/lance_my_measures")) return route.fulfill({status:404,json:{}});
         const now=Date.now();
         let room, rematchState;
         const rematch=async command=>(await db.query("select public.lance_rematch($1,$2,$3) as data",[id,action.code,command])).rows[0].data;
@@ -56,6 +57,7 @@ const key="sb_publishable_test_only_0000000000000";
           const {rows}=await db.query("select pace,rating,deviation,games from public.player_ratings where player_id=$1",[id]);
           return route.fulfill({json:{ratings:rows}});
         }
+        if (action.type==="playerFind") return route.fulfill({json:{players:(await db.query("select public.lance_find_players($1,$2) as p",[id,action.name])).rows[0].p}});
         if (["matchState","matchmake","matchCancel"].includes(action.type)) {
           const {rows:[{ticket}]}=await db.query("select public.lance_match_queue($1,$2,$3,$4,$5) as ticket",
             [id,action.type,action.speed||null,now,action.competitive===true]);
@@ -111,16 +113,32 @@ const key="sb_publishable_test_only_0000000000000";
       await page.getByText(language==="en"?"Changes saved.":"Cambios guardados.",{exact:true}).waitFor();
       assert.equal(await page.locator(".profile-name").textContent(),"@"+name);
       assert.equal(await page.locator(".profile-avatar").textContent(),"♞");
-      assert.match(await page.locator(".profile-visibility").textContent(),language==="en"?/are enabled/:/están activadas/);
+      assert.match(await page.locator(".profile-visibility").textContent(),language==="en"?/^Appears in/:/^Aparece en/);
       return page;
     }
     const a=await connect(ana,"ana","en"), b=await connect(bia,"bia","es");
     await b.waitForFunction(()=>roomRealtime?.ready&&!roomRealtime.dirty&&!socialWork.has(socialInbox));
     await b.locator(".social-find [name=username]").fill("rascunho");
     await b.evaluate(()=>clearTimeout(socialTimer));
-    await a.locator(".social-find [name=username]").fill("bia");
-    await a.locator(".social-find button").click();
-    await a.getByText("Request sent",{exact:true}).waitFor();
+    // The name appears while it is typed, from the first letter; odd letters and nobody are said in words.
+    const search=a.locator(".social-find [name=username]"),match=a.locator(".social-match");
+    await search.fill("b!");await a.getByText("Use only letters, numbers and underscores.",{exact:true}).waitFor();
+    await search.fill("zzz");await a.getByText("Nobody with that name.",{exact:true}).waitFor();
+    await search.fill("");await search.pressSequentially("b");await match.waitFor();
+    assert.equal(await match.locator("strong").textContent(),"@bia");
+    // With the keyboard open there is little screen left: the field goes up and the person found is in sight.
+    await a.setViewportSize({width:390,height:430});await a.locator("dialog[open]").evaluate(box=>{box.scrollTop=0;for(const part of box.querySelectorAll("*"))part.scrollTop=0;});
+    await search.fill("");await match.waitFor({state:"detached"});await search.pressSequentially("b");await match.waitFor();
+    assert(await match.evaluate(row=>{const box=row.getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight;}),"o resultado aparece com o teclado aberto");
+    // Small phone with the largest letters: the button goes under the name instead of squeezing it.
+    await a.setViewportSize({width:320,height:640});await a.evaluate(()=>{document.documentElement.dataset.textSize="extra";});
+    assert(await match.evaluate(row=>row.querySelector("button").getBoundingClientRect().top>=row.querySelector(".social-identity").getBoundingClientRect().bottom),"o botão fica embaixo do nome");
+    await a.evaluate(()=>applyPrefs());await a.setViewportSize({width:1280,height:720});
+    await a.getByRole("button",{name:"Add @bia",exact:true}).click();
+    await a.locator(".social-contacts").getByText("Request sent",{exact:true}).waitFor();
+    await match.getByText("Request sent",{exact:true}).waitFor();
+    assert.equal(await match.getByRole("button").count(),0);
+    await search.fill("");await match.waitFor({state:"detached"});
     await b.getByText("Solicitud recibida",{exact:true}).waitFor({timeout:4000});
     assert.equal(await b.locator(".social-find [name=username]").inputValue(),"rascunho");
     await db.transaction(async tx=>{

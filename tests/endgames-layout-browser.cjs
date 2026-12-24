@@ -1,5 +1,100 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const assert=require('node:assert/strict');
-const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||'playwright');
-const url=process.env.LANCE_TEST_URL||'http://127.0.0.1:3780/';const origin=new URL(url).origin;
-(async()=>{const b=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:['--no-sandbox']});try{for(const [width,height] of [[320,640],[390,820],[844,390],[800,1000],[1080,690],[1280,850]])for(const theme of ['dark','light'])for(const language of ['pt-BR','en','es']){const c=await b.newContext({viewport:{width,height},serviceWorkers:'block',colorScheme:theme});await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const p=await c.newPage();p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));try{await p.goto(url);await p.evaluate(async({language,theme})=>{await historyReady;document.querySelector('#welcomeOffline')?.click();document.querySelector('#welcomeSkip')?.click();prefs.language=language;prefs.appearance=theme;applyPrefs();selectTab('aprender');openLearn('endings')},{language,theme});const geometry=async(board=false)=>{const m=await p.evaluate(board=>{const main=document.querySelector('#appMain'),r=document.querySelector('#board').getBoundingClientRect(),buttons=[...document.querySelectorAll('#learnActivity button,#learnMenu button,#reviewFocusHeader button')].filter(x=>x.getClientRects().length);return {overflow:document.documentElement.scrollWidth-innerWidth,main:main.scrollWidth-main.clientWidth,board:board?[r.width,r.height]:null,bad:buttons.filter(x=>x.scrollWidth-x.clientWidth>2||x.getBoundingClientRect().height<43).map(x=>({id:x.id,label:x.innerText?.slice(0,70),w:x.scrollWidth-x.clientWidth,h:x.getBoundingClientRect().height}))}},board);assert(m.overflow<=1&&m.main<=1,JSON.stringify(m));assert.deepEqual(m.bad,[]);if(board){assert(Math.abs(m.board[0]-m.board[1])<=1);assert.equal(await p.locator('#board [data-square]').count(),64);assert.equal(await p.evaluate(()=>document.body.dataset.focusView),'endgame');assert(await p.locator('#boardDescription').isVisible());}};await geometry();const ids=await p.locator('[data-study]').evaluateAll(x=>x.map(e=>e.dataset.study));assert.equal(ids.length,11);assert.equal(new Set(ids).size,11);const move=async(a,b)=>{await p.locator(`[data-square="${a}"]`).click();await p.locator(`[data-square="${b}"]`).click();};const back=()=>p.locator('#studioBack').click();const select=id=>p.locator(`[data-study="${id}"]`).click();const before=await p.evaluate(()=>JSON.stringify([RT,progressData.rating]));if(width===390&&theme==='dark'&&language==='pt-BR'){for(const id of ids){await select(id);await p.waitForFunction(id=>studio?.study?.id===id,id);assert(await p.evaluate(()=>g.fen()===studio.study.fen&&g.moves().length>0));await back();}await p.evaluate(()=>openLearn('encyclopedia'));const links=await p.locator('.concept-entry [data-study]').evaluateAll(x=>x.map(e=>e.dataset.study));assert.equal(links.length,9);for(let i=0;i<links.length;i++){await p.locator('.concept-entry [data-study]').nth(i).click();await p.waitForFunction(id=>studio?.study?.id===id,links[i]);await back();}await p.evaluate(()=>openLearn('endings'));console.log('PASS_CONTENT all 11 legal positions and 9 concept links');}await select('philidor');await geometry(true);const original=await p.evaluate(()=>g.fen());assert(await p.evaluate(()=>flip));await p.locator('#studioFlip').click();assert(!(await p.evaluate(()=>flip)));assert.equal(await p.evaluate(()=>g.fen()),original);await move('a6','a5');assert.equal(await p.evaluate(()=>g.fen()),original);assert.equal(await p.locator('.endgame-status progress').getAttribute('value'),'0');await move('a6','a1');assert.equal(await p.locator('.endgame-status progress').getAttribute('value'),'1');await move('a1','f1');await move('e8','f8');assert.deepEqual(await p.evaluate(()=>[studio.done,studio.outcome,g.history()]),[true,'completed',['Ra1','Kf6','Rf1+','Ke6','Kf8']]);assert.equal(await p.locator('.endgame-status progress').getAttribute('value'),'3');await geometry(true);if(process.env.EVIDENCE&&language==='pt-BR')await p.screenshot({path:process.env.EVIDENCE+`/complete-${width}x${height}-${theme}.png`});await p.locator('#studioReset').click();assert.equal(await p.evaluate(()=>g.fen()),original);assert.equal(await p.evaluate(()=>document.activeElement.id),'studioReset');assert.equal(await p.locator('.endgame-status progress').getAttribute('value'),'0');await back();assert.equal(await p.evaluate(()=>document.activeElement.dataset.study),'philidor');await select('cavalo-canto');await move('c1','b2');await move('d3','c1');assert(await p.evaluate(()=>studio.done&&g.in_checkmate()));await back();await select('torre');await geometry(true);assert.equal(await p.locator('.endgame-status progress').count(),0);if(width===390&&theme==='dark'&&language==='pt-BR'){await move('a2','a7');await p.waitForFunction(()=>!lock);assert.equal(await p.evaluate(()=>g.history().length),2);}await p.evaluate(()=>window.lanceNativeBack());assert.equal(await p.evaluate(()=>studio),null);await p.evaluate(()=>openLearn('encyclopedia'));assert.equal(await p.locator('.concept-entry').count(),9);await geometry();await select('cavalo-sacrificio');await move('c8','a7');assert(await p.evaluate(()=>studio.done&&g.insufficient_material()));await back();assert.equal(await p.evaluate(()=>learnSection),'encyclopedia');await p.evaluate(()=>{prefs.textSize='extra';applyPrefs();renderLearnMenu()});await geometry();await select('philidor');await geometry(true);await p.locator('#studioPhilidor').click();assert(await p.evaluate(()=>studio.curriculum===PHILIDOR_ID));assert.equal(await p.evaluate(()=>JSON.stringify([RT,progressData.rating])),before);assert.deepEqual(errors,[]);console.log('PASS',width,height,theme,language);}catch(e){console.log('FAIL',width,height,theme,language,e.message);if(process.env.EVIDENCE)await p.screenshot({path:process.env.EVIDENCE+`/falha-${width}-${theme}-${language}.png`}).catch(()=>{});process.exitCode=1;}finally{await c.close()}}}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+"use strict";
+const assert=require("node:assert/strict");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
+const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(url).origin;
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
+  for (const [width,height] of [[320,640],[390,820],[844,390],[800,1000],[1080,690],[1280,850]])
+  for (const theme of ["dark","light"]) for (const language of ["pt-BR","en","es"]) {
+    const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block",colorScheme:theme});
+    await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
+    const page=await context.newPage(), errors=[];
+    page.setDefaultTimeout(8000); page.on("pageerror",error=>errors.push(error.message));
+    try {
+      await page.goto(url);
+      await page.evaluate(async({language,theme})=>{
+        await historyReady;
+        document.querySelector("#welcomeOffline")?.click(); document.querySelector("#welcomeSkip")?.click();
+        prefs.language=language; prefs.appearance=theme; applyPrefs(); selectTab("aprender"); openLearn("endings");
+      },{language,theme});
+      const geometry=async(board=false)=>{
+        const m=await page.evaluate(()=>{
+          const main=document.querySelector("#appMain"), box=document.querySelector("#board").getBoundingClientRect();
+          const buttons=[...document.querySelectorAll("#learnActivity button,#learnMenu button,#reviewFocusHeader button")].filter(node=>node.getClientRects().length);
+          return {overflow:document.documentElement.scrollWidth-innerWidth,main:main.scrollWidth-main.clientWidth,board:[box.width,box.height],
+            bad:buttons.filter(node=>node.scrollWidth-node.clientWidth>2||node.getBoundingClientRect().height<43).map(node=>[node.id,node.innerText?.slice(0,70)])};
+        });
+        assert(m.overflow<=1&&m.main<=1,JSON.stringify(m)); assert.deepEqual(m.bad,[]);
+        if (!board) return;
+        assert(Math.abs(m.board[0]-m.board[1])<=1);
+        assert.equal(await page.locator("#board [data-square]").count(),64);
+        assert.equal(await page.evaluate(()=>document.body.dataset.focusView),"endgame");
+        assert(await page.locator("#boardDescription").isVisible());
+      };
+      const move=async(from,to)=>{for (const square of [from,to]) await page.locator(`[data-square="${square}"]`).click();};
+      const open=(id,card=0)=>page.evaluate(([id,card])=>openGuide("ending",id,{card}),[id,card]);
+      const back=()=>page.evaluate(()=>window.lanceNativeBack());
+      await geometry();
+      const ids=await page.locator(".endgame-list [data-study]").evaluateAll(nodes=>nodes.map(node=>node.dataset.study));
+      assert.equal(ids.length,40); assert.equal(new Set(ids).size,40);
+      const before=await page.evaluate(()=>JSON.stringify([RT,progressData.rating]));
+      if (width===390&&theme==="dark"&&language==="pt-BR") {
+        for (const id of ids) {
+          await page.locator(`.endgame-list [data-study="${id}"]`).click();
+          await page.waitForFunction(id=>studio?.guide?.id===id,id);
+          await back();
+        }
+        await page.evaluate(()=>openLearn("encyclopedia"));
+        const links=await page.locator(".concept-entry [data-study]").evaluateAll(nodes=>nodes.map(node=>node.dataset.study));
+        assert.equal(links.length,9);
+        for (let index=0;index<links.length;index++) {
+          await page.locator(".concept-entry [data-study]").nth(index).click();
+          await page.waitForFunction(id=>studio?.guide?.id===id,links[index]);
+          await back();
+        }
+        await page.evaluate(()=>openLearn("endings"));
+      }
+      await open("philidor"); await geometry(true);
+      assert(await page.evaluate(()=>flip));
+      const start=await page.evaluate(()=>g.fen());
+      await page.locator("#guideNext").click();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"guideNext");
+      await page.locator("#guidePrevious").click();
+      assert.equal(await page.evaluate(()=>g.fen()),start);
+      await open("philidor",3); await geometry(true);
+      const exercise=await page.evaluate(()=>g.fen());
+      await move("a6","a5");
+      assert.equal(await page.evaluate(()=>g.fen()),exercise);
+      await geometry(true);
+      await move("a6","a1");
+      assert(await page.evaluate(()=>studio.guide.solved)); await geometry(true);
+      if (process.env.EVIDENCE&&language==="pt-BR") await page.screenshot({path:process.env.EVIDENCE+`/complete-${width}x${height}-${theme}.png`});
+      await page.locator("#guideNext").click();
+      assert(await page.evaluate(()=>studio.guide.ended)); await geometry(true);
+      await page.locator("#guideLesson").click();
+      assert(await page.evaluate(()=>studio.curriculum===PHILIDOR_ID));
+      await page.evaluate(()=>openLearn("endings"));
+      await open("torre",1); await geometry(true);
+      if (width===390&&theme==="dark"&&language==="pt-BR") {
+        await move("a2","a7"); await page.waitForFunction(()=>!lock);
+        assert.equal(await page.evaluate(()=>g.history().length),2);
+      }
+      await back(); assert.equal(await page.evaluate(()=>studio),null);
+      await page.evaluate(()=>openLearn("encyclopedia"));
+      assert.equal(await page.locator(".concept-entry").count(),9); await geometry();
+      await page.locator('[data-study="cavalo-sacrificio"]').click(); await page.waitForFunction(()=>studio?.guide);
+      await back(); assert.equal(await page.evaluate(()=>learnSection),"encyclopedia");
+      await page.evaluate(()=>{prefs.textSize="extra";applyPrefs();openLearn("endings");}); await geometry();
+      await open("philidor"); await geometry(true);
+      assert.equal(await page.evaluate(()=>JSON.stringify([RT,progressData.rating])),before);
+      assert.deepEqual(errors,[]);
+      console.log("PASS",width,height,theme,language);
+    } catch (error) {
+      console.log("FAIL",width,height,theme,language,error.message);
+      if (process.env.EVIDENCE) await page.screenshot({path:process.env.EVIDENCE+`/falha-${width}-${theme}-${language}.png`}).catch(()=>{});
+      process.exitCode=1;
+    } finally {await context.close();}
+  }
+  await browser.close();
+})().catch(error=>{console.error(error);process.exitCode=1;});

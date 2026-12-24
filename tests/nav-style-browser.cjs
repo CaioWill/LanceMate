@@ -107,7 +107,7 @@ const measure=p=>p.evaluate(()=>{
     await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
     const p=await context.newPage(),errors=[];p.on("pageerror",error=>errors.push(error.message));
     await openWorkspace(p,url);
-    for (const [language,detail] of [["pt-BR","Bot adaptativo · acompanha sua força local"],["en","Adaptive bot · follows your local strength"],["es","Bot adaptativo · se adapta a tu nivel local"]]) {
+    for (const [language,detail] of [["pt-BR","Contra o app · no seu nível"],["en","Against the app · at your level"],["es","Contra la app · a tu nivel"]]) {
       await p.evaluate(language=>{prefs.language=language;prefs.botName="";applyPrefs();selectTab("jogar");draw();},language);
       const row=p.locator('[data-m="bot"]').first();
       assert.equal(await row.locator("strong").textContent(),"Maia");assert.equal(await row.locator("small").textContent(),detail);

@@ -23,4 +23,9 @@ assert.match(fs.readFileSync(path.join(root,"tools/build-apk.sh"),"utf8"),/cp -R
 const refused=packaged.map(file=>"/assets/"+path.relative(path.join(root,"app"),file)).filter(asset=>
   !allowed.test(asset)||!(extensions.some(extension=>asset.endsWith(extension))||exact.includes(asset)||special.some(rule=>rule.test(asset))));
 assert.deepEqual(refused,[]);
+// Android 14 throws when a job waits for the network, or comes back after a restart, without its permission.
+const manifest=fs.readFileSync(path.join(root,"android/AndroidManifest.xml"),"utf8"),sources=walk(path.join(root,"android/java")).map(file=>fs.readFileSync(file,"utf8")).join("\n");
+for(const [call,permission] of [["setRequiredNetworkType(","ACCESS_NETWORK_STATE"],["setPersisted(true)","RECEIVE_BOOT_COMPLETED"]])
+  if(sources.includes(call))assert(manifest.includes('"android.permission.'+permission+'"'),call+" needs "+permission);
+for(const [,name] of sources.matchAll(/class (\w+) extends JobService/g))assert.match(manifest,new RegExp("<service android:name=\"[\\w.]+\\."+name+"\"[^>]*BIND_JOB_SERVICE"),name+" is declared");
 console.log("Android: todos os arquivos de app/raw e app/collections têm tipo e caminho aceitos.");

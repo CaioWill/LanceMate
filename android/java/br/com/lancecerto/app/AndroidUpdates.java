@@ -4,6 +4,7 @@ package br.com.lancecerto.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -47,6 +48,7 @@ final class AndroidUpdates {
     private static final long QUIET_RETRY = 15000L;
     private static final int MAX_RELEASE_INFO = 256*1024;
     private final MainActivity activity;
+    private final Context context;
     private final SharedPreferences prefs;
     private final String repository;
     private AlertDialog dialog;
@@ -63,9 +65,7 @@ final class AndroidUpdates {
     private boolean permissionAsked;
 
     AndroidUpdates(MainActivity activity) {
-        this.activity = activity;
-        prefs = activity.getSharedPreferences("lance-updates", Activity.MODE_PRIVATE);
-        repository = readRepository(activity);
+        this(activity,activity);
         File[] old = activity.getCacheDir().listFiles((dir,name) ->
                 name.matches("(?:verified|lance-download)-[A-Za-z0-9-]+\\.apk"));
         if (old == null) return;
@@ -73,8 +73,35 @@ final class AndroidUpdates {
         for (File file : old) if (file.lastModified() < cutoff) file.delete();
     }
 
-    private static String readRepository(Activity activity) {
-        try (InputStream config=activity.getAssets().open("update-repository")) {
+    private AndroidUpdates(Context context, MainActivity activity) {
+        this.context = context;
+        this.activity = activity;
+        prefs = context.getSharedPreferences("lance-updates", Activity.MODE_PRIVATE);
+        repository = readRepository(context);
+    }
+
+    static boolean configured(Context context) { return readRepository(context)!=null; }
+
+    /** The daily check with the app closed. Same signed source; null when there is nothing new to tell. */
+    static String newVersion(Context context) {
+        AndroidUpdates updates=new AndroidUpdates(context,null);
+        if (updates.repository==null) return null;
+        String channel=updates.selectedChannel();
+        try {
+            PackageInfo current=updates.installed();
+            UpdateManifest release=updates.trusted(channel,new Transfer(),current);
+            boolean available=release.active() && release.versionCode>code(current);
+            updates.prefs.edit().putString("status-"+channel,available?"available":release.active()?"current":"suspended").apply();
+            if (!available || release.versionCode==updates.prefs.getLong("told-"+channel,0)) return null;
+            updates.prefs.edit().putLong("told-"+channel,release.versionCode).apply();
+            return release.name;
+        } catch (IOException | GeneralSecurityException | IllegalArgumentException | PackageManager.NameNotFoundException unavailable) {
+            return null;
+        }
+    }
+
+    private static String readRepository(Context context) {
+        try (InputStream config=context.getAssets().open("update-repository")) {
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             copy(config,bytes,150,false,null,null);
             String configured=new String(bytes.toByteArray(),StandardCharsets.US_ASCII).trim();
@@ -232,9 +259,9 @@ final class AndroidUpdates {
         // GitHub only says which release is the latest. The signed manifest decides what may be installed.
         String tag=latestTag(task);
         byte[] envelope=readRemote(UpdateManifest.assetUrl(repository,tag,UpdateManifest.FILE),task);
-        UpdateManifest m=UpdateManifest.verify(envelope,key,repository,channel,activity.getPackageName());
+        UpdateManifest m=UpdateManifest.verify(envelope,key,repository,channel,context.getPackageName());
         if (!m.tag().equals(tag)) throw new GeneralSecurityException("Manifesto de outra versão.");
-        synchronized (this) {
+        synchronized (AndroidUpdates.class) {
             task.check();
             long now=System.currentTimeMillis()/1000;
             if (m.expires>0 && m.expires<=now) throw new ExpiredRelease();
@@ -540,7 +567,7 @@ final class AndroidUpdates {
     }
 
     private PackageInfo installed() throws PackageManager.NameNotFoundException {
-        return activity.getPackageManager().getPackageInfo(activity.getPackageName(),signingFlags());
+        return context.getPackageManager().getPackageInfo(context.getPackageName(),signingFlags());
     }
 
     private static long code(PackageInfo pkg) {
@@ -580,7 +607,7 @@ final class AndroidUpdates {
         } finally { connection.disconnect(); }
     }
 
-    private static void prepare(HttpsURLConnection connection) {
+    static void prepare(HttpsURLConnection connection) {
         connection.setInstanceFollowRedirects(false);
         connection.setUseCaches(false);
         connection.setConnectTimeout(12000);

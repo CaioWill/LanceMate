@@ -1,0 +1,664 @@
++|23.C20|Preventing an emergency is the best choice.
++|23.C20|To prevent an emergency is the best option.
++|23.B17|She reacted well to the news.
++|23.B17|She took the news well.
++|23.B19|Be careful with that knife!
++|23.B19|Watch out with that knife!
++|23.B18|Did you notice anything strange?
++|23.B18|Have you noticed anything weird?
++|23.E16|Where would you have gone?
++|23.E16|Where would you've gone?
++|24.B18|They rejected our idea.
++|24.B18|They turned down our idea.
++|24.A16|You would be hungry if you hadn't had lunch.
++|24.A16|If you hadn't eaten lunch, you'd be hungry.
++|24.C8|Without the scholarship, she wouldn't have graduated.
++|24.C8|She wouldn't have graduated without the scholarship.
++|24.A13|If only he were more independent!
++|24.A13|If only he was more independent!
++|24.D1|I wish I were fluent in English.
++|24.D1|I wish I was fluent in English.
++|25.E13|What time will the package arrive?
++|25.E13|What time is the package going to arrive?
++|25.E14|Did you hear the doorbell?
++|25.E14|Did you hear the bell?
++|25.D13|This pill is too big to swallow.
++|25.D13|This pill is too large to swallow.
++|25.C10|They followed a trail of crumbs.
++|25.C10|They followed a trail of bread crumbs.
++|25.D11|What's scratching the door?
++|25.D11|What is scratching at the door?
++|26.B17|Pollution is a serious problem.
++|26.B17|Pollution is a serious issue.
++|26.D11|The government stopped building schools.
++|26.D11|The government has stopped building schools.
++|26.A7|The airport is being expanded.
++|26.A7|They are expanding the airport.
++|26.E18|When was the letter sent?
++|26.E18|When was the letter mailed?
++|26.D3|Do you know when the stadium was built?
++|26.D3|Do you know when they built the stadium?
++|27.B8|What is the solution?
++|27.B8|What's the solution?
++|27.A10|They criticized us for spending too much.
++|27.A10|They criticized us for overspending.
++|27.E1|I called to congratulate you.
++|27.E1|I'm calling to congratulate you.
++|27.B11|She cheated on the test.
++|27.B11|She cheated on the exam.
++|27.C17|Someone wrote a complaint about the noise.
++|27.C17|Somebody has written a complaint about the noise.
++|28.C16|I don't trust this source.
++|28.C16|I don't believe this source.
++|28.C15|I hope our savings increase.
++|28.C15|Hopefully our savings will increase.
++|28.B7|Nobody can predict the future.
++|28.B7|No one can predict the future.
++|28.B1|What is your goal?
++|28.B1|What's your goal?
++|28.C8|There was a decrease in growth.
++|28.C8|There has been a decrease in growth.
++|29.E15|I saw you on the street yesterday.
++|29.E15|I saw you in the street yesterday.
++|29.E17|Beware of the dog.
++|29.E17|Watch out for the dog.
++|29.A6|The dog barking outside is the neighbor's.
++|29.A6|The dog barking outside belongs to the neighbor.
++|29.E19|Nobody recognized me.
++|29.E19|No one recognized me.
++|29.E14|What does she look like?
++|30.B11|He annoys me.
++|30.B11|He gets on my nerves.
++|30.B13|I appreciate your help.
++|30.B13|I really appreciate your help.
++|30.D8|If this painting were valuable, it would have been sold already.
++|30.D8|If this painting was worth anything, it would already have been sold.
++|30.D17|The quality has been decreasing for years.
++|30.D17|Quality has been declining for years.
++|30.E8|I don't know what to do with this.
++|30.E8|I don't know what to do about it.
++|31.B8|I forgot the groceries in the car.
++|31.B8|I left the groceries in the car.
++|31.B17|Cut down on salt.
++|31.B17|Cut down on the salt.
++|31.D13|She suggested cutting down on caffeine.
++|31.D13|She suggested that I cut down on caffeine.
++|31.B15|Why did you drop out of the course?
++|31.B15|Why did you drop out of college?
++|31.E7|My brother lives with me.
++|32.A6|Sorry I'm late!
++|32.A6|Sorry for being late!
++|32.E6|Don't worry, I'll do it.
++|32.E6|Don't worry, I'll take care of it.
++|32.A9|I look forward to hearing from you.
++|32.A9|I am looking forward to hearing from you.
++|32.C2|The client wants a formal apology.
++|32.C2|The client would like a formal apology.
++|32.A14|I would like to contact the supplier.
++|32.A14|I would like to get in touch with the supplier.
++|33.E7|Where does it hurt?
++|33.E7|Where is the pain?
++|33.B3|My nose is bleeding.
++|33.B3|I have a nosebleed.
++|33.D15|She asked if the dose was right.
++|33.D15|She asked whether the dose was correct.
++|33.E20|Thank you for taking care of me.
++|33.E20|Thanks for looking after me.
++|33.A13|He eats protein, whereas she only eats salad.
++|33.A13|He eats protein, whereas she eats only salad.
++|34.A3|I don't wanna talk about it.
++|34.A3|I don't wanna talk about this.
++|34.A9|He's kind of weird.
++|34.A9|He is kinda weird.
++|34.D19|The soup was so gross that I left.
++|34.D19|The soup was so gross I left.
++|34.D4|She can't put up with his stuff on the couch anymore.
++|34.D4|She can no longer put up with his stuff on the sofa.
++|34.B8|Whatever.
++|35.B20|I'll see you in court!
++|35.B20|See you in court!
++|35.E19|Maybe next time.
++|35.E19|Some other time.
++|35.D19|The shock was so great that nobody said anything.
++|35.D19|The shock was so big that no one said a thing.
++|35.E9|What did you think of yesterday's debate?
++|35.E9|What did you think of the debate yesterday?
++|35.B11|The news shocked the whole country.
++|35.B11|The news shocked the entire country.
++|36.B2|The wind slammed the door.
++|36.B2|The wind slammed the door shut.
++|36.C11|It was a relief not to have to put up with the noise.
++|36.C11|It was a relief not having to put up with the noise.
++|36.A10|Would you rather I stopped nagging you?
++|36.A10|Would you rather that I stopped nagging you?
++|36.E12|You don't need to shout, I'm on your side.
++|36.E12|There's no need to shout, I'm right next to you.
++|36.E19|I didn't even notice.
++|36.E19|I didn't even realize.
++|37.B10|The sample was too small.
++|37.E10|Don't jump to conclusions.
++|37.B11|The numbers are not accurate.
++|37.B11|The figures aren't accurate.
++|37.E18|As far as I remember, the door was locked.
++|37.E18|As far as I can remember, the door was locked.
++|37.E7|I'm not so sure.
++|37.E7|I'm not that sure.
++|38.A12|Having crossed the desert, they cried.
++|38.A12|Having crossed the desert, they wept.
++|38.B2|I'm exhausted.
++|38.B2|I am worn out.
++|38.C19|Did we buy enough supplies for the journey?
++|38.C19|Have we bought enough supplies for the journey?
++|38.D6|I would rather you didn't scream.
++|38.D6|I would rather you did not scream.
++|38.D12|She seemed to be shivering with cold.
++|38.D12|She looked like she was shivering with cold.
++|39.B12|Who wrote this proposal?
++|39.B12|Who has written this proposal?
++|39.A1|There was a decline in sales.
++|39.A1|There has been a decline in sales.
++|39.E5|I look forward to your reply.
++|39.E5|I look forward to your response.
++|39.A11|The requirement to wear a tie was removed.
++|39.A11|The requirement to wear a tie has been removed.
++|39.A4|There was a rise in prices.
++|39.A4|There has been a rise in prices.
++|40.C2|The setback made an investor back out.
++|40.C2|The setback caused an investor to back out.
++|40.D15|I remember handing over the documents.
++|40.D15|I remember having handed over the documents.
++|40.A15|We carried out the plan.
++|40.A15|We carried the plan out.
++|40.D8|It is time he stepped down.
++|40.D8|It is time for him to step down.
++|40.C8|The deal fell through because of a flaw in the contract.
++|40.C8|The deal fell through due to a flaw in the contract.
++|41.E8|You have a point there.
++|41.E8|You've got a point there.
++|41.B17|I hate that stereotype.
++|41.B17|I hate this stereotype.
++|41.D12|Do you remember the tradition of baking bread on Sundays?
++|41.D12|Do you remember the tradition of making bread on Sundays?
++|41.B8|She's addicted to podcasts.
++|41.C10|Why does he always wear trendy clothes?
++|41.C10|Why is he always wearing trendy clothes?
++|42.A19|We are deeply concerned about him.
++|42.A19|We're deeply worried about him.
++|42.E18|Cry if you want.
++|42.E18|Cry if you want to.
++|42.D7|The tragedy could have been prevented.
++|42.D7|The tragedy could have been avoided.
++|42.E15|You're not alone in this.
++|42.E15|You are not alone on this.
++|42.D16|It would be utterly useless to call now.
++|42.D16|Calling now would be utterly useless.
++|43.C11|It is pointless to renew a document that is still valid.
++|43.C11|There's no point in renewing a document that's still valid.
++|43.D2|I wish they would give me a refund.
++|43.D2|I wish they gave me a refund.
++|43.A6|Was I supposed to sign here?
++|43.D4|Because of the bureaucracy, we are still waiting.
++|43.D4|We're still waiting because of red tape.
++|43.D3|Never have I seen so much paperwork.
++|43.D3|Never have I seen this much paperwork.
++|44.B12|Do you want to swap seats?
++|44.B12|Would you like to swap places?
++|44.D12|Despite the disagreement, the bond between them is still strong.
++|44.D12|Despite their disagreement, the bond between them is still strong.
++|44.E1|What a coincidence!
++|44.B9|Follow your instinct.
++|44.B9|Follow your instincts.
++|44.E8|If so, call me.
++|44.E8|If so, give me a call.
++|45.C13|Out of the blue, she broke the ice with a joke.
++|45.C13|Out of nowhere, she broke the ice with a joke.
++|45.B5|Keep an eye on the soup.
++|45.B8|We have to bite the bullet.
++|45.B8|We need to bite the bullet.
++|45.E9|Out of sight, out of mind.
++|45.D15|What he said was the last straw.
++|45.D15|What he said was the final straw.
++|46.E13|What made you change your mind?
++|46.D5|The teacher whose summary I read seems to have forgotten poverty.
++|46.D5|The teacher whose summary I read seems to have forgotten about poverty.
++|46.A14|There is no denying that the environment is in danger.
++|46.A14|There is no denying the environment is in danger.
++|46.B8|Overall, I liked it.
++|46.B8|Overall, I enjoyed it.
++|46.C4|Overall, her argument was more convincing.
++|46.C4|Overall, her argument was more persuasive.
++|23.D4|Although it was an emergency, nobody reacted.
++|23.D4|Even though it was an emergency, no one reacted.
++|23.B10|Car insurance is expensive.
++|23.B10|The car insurance is expensive.
++|23.A6|She wouldn't have survived.
++|23.A6|She would not have survived.
++|23.D20|He is as careless as his brother.
++|23.D20|He's just as careless as his brother.
++|23.E13|Are you hurt?
++|23.E13|Did you get hurt?
++|24.C2|Many engineers accept jobs abroad.
++|24.C2|A lot of engineers take jobs overseas.
++|24.B6|The scientists were wrong.
++|24.B6|Scientists were wrong.
++|24.C12|Her parents are poor but responsible.
++|24.C12|Her parents are poor, but they are responsible.
++|24.A7|If you spoke fluent English, you would have gotten the job.
++|24.A7|If you spoke English fluently, you would've got the job.
++|24.B19|It takes courage to change.
++|24.B19|You need courage to change.
++|25.B7|The attic is dark.
++|25.B7|It's dark in the attic.
++|25.D18|She's afraid of her own shadow.
++|25.D18|She is scared of her own shadow.
++|25.E5|I must have left my phone in the taxi.
++|25.E5|I must have left my cell phone in the cab.
++|25.C19|The dog opened the package with its paw.
++|25.C19|The dog opened the package with his paw.
++|25.E7|She must have been happy.
++|25.E7|She must have been glad.
++|26.A11|We are not being heard.
++|26.A11|Nobody is listening to us.
++|26.C7|Is the stadium public or private?
++|26.B20|Why did they demolish the movie theater?
++|26.B20|Why did they tear down the cinema?
++|26.D17|This store has been open for a century.
++|26.D17|This shop has been open for a hundred years.
++|26.A5|The building will be demolished.
++|26.A5|The building is going to be demolished.
++|27.E17|Would you mind repeating that?
++|27.E17|Do you mind repeating?
++|27.E3|Don't threaten me.
++|27.E8|Let's stop arguing.
++|27.E8|Let's stop fighting.
++|27.A6|My colleague insisted on paying.
++|27.A6|My coworker insisted on paying.
++|27.A2|He admitted stealing the money.
++|27.A2|He admitted to stealing the money.
++|28.C1|Technology changes every decade.
++|28.C1|Technology changes with every decade.
++|28.A12|By May, we will have paid off the mortgage.
++|28.A12|By May, we will have paid the mortgage.
++|28.D10|He admitted that the source was wrong.
++|28.D10|He admitted the source was incorrect.
++|28.D20|I used all my energy in the garden.
++|28.D20|I used up all my energy in the garden.
++|28.D19|I hope they heard us.
++|28.D19|Hopefully they heard us.
++|29.B9|My father is bald.
++|29.B9|My dad is bald.
++|29.A1|The man sitting there is my boss.
++|29.A1|The man sitting over there is my boss.
++|29.A12|I heard someone whistling in the street.
++|29.A12|I heard somebody whistling on the street.
++|29.E2|The cat is chasing a mouse.
++|29.E2|The cat's running after a mouse.
++|29.E9|She has short hair.
++|29.E9|Her hair is short.
++|30.B4|It doesn't matter.
++|30.B4|Never mind.
++|30.B14|You deserve a break.
++|30.A9|It wasn't the money that convinced me.
++|30.A9|It was not money that convinced me.
++|30.A17|What surprised us was the price.
++|30.A17|What surprised us was how much it cost.
++|30.C7|The comfort of the patients is our priority.
++|30.C7|Patients' comfort is our priority.
++|31.C5|I can't keep up with my workload.
++|31.C5|I'm not able to keep up with my workload.
++|31.E11|See you tomorrow.
++|31.E11|I'll see you tomorrow.
++|31.D11|What makes up for everything is the team.
++|31.D11|What makes up for it all is the team.
++|31.A7|The doctor told me to cut down on caffeine.
++|31.A7|My doctor told me to cut down on caffeine.
++|31.A9|The children look up to their grandfather.
++|31.A9|The kids look up to their grandpa.
++|32.D14|The discount is too good to be true.
++|32.B16|They informed us yesterday.
++|32.B16|They let us know yesterday.
++|32.E19|Is the store open on Sundays?
++|32.E19|Does the shop open on Sundays?
++|32.A19|If you need assistance, please contact us.
++|32.A19|Should you need any assistance, please contact us.
++|32.D8|I don't remember receiving this message.
++|32.D8|I don't remember getting that message.
++|33.C2|Exercise helps mental health.
++|33.C2|Physical exercise is good for your mental health.
++|33.C7|After the surgery, he bled a lot.
++|33.C7|He bled a lot after the operation.
++|33.C6|The clinic didn't accept my prescription.
++|33.C6|The clinic wouldn't accept my prescription.
++|33.E10|Take a deep breath.
++|33.E18|I already feel better.
++|33.E18|I'm feeling better already.
++|34.E5|I have no idea.
++|34.E5|I don't have the slightest idea.
++|34.A12|I was kind of embarrassed.
++|34.A12|I got kinda embarrassed.
++|34.C16|This song always cheers me up.
++|34.C19|Are you totally crazy?
++|34.C19|Are you completely insane?
++|34.B13|He has a crush on her.
++|34.B13|He's got a crush on her.
++|35.D17|If you betray me, I will never forgive you.
++|35.D17|If you cheat on me, I'll never forgive you.
++|35.B1|Did you go to the rally?
++|35.B1|Were you at the rally?
++|35.D16|If nobody saw the crime, how did the police find out?
++|35.D16|If no one witnessed the crime, how did the police find out?
++|35.A16|Rarely do I go to rallies.
++|35.A14|Not only is the mayor honest, but she is also witty.
++|35.A14|Not only is the mayor honest, she's also witty.
++|36.E7|I swear it wasn't me.
++|36.E7|I swear I didn't do it.
++|36.B10|My grandmother spoils her grandchildren.
++|36.B10|My grandma spoils her grandkids.
++|36.E2|My bad, I didn't see you.
++|36.E2|My bad, I didn't see you there.
++|36.D8|Although it was awkward, I told the truth.
++|36.D8|Even though it was embarrassing, I told the truth.
++|36.A14|She acts as if she didn't tolerate us.
++|36.A14|She acts like she can't stand us.
++|37.A3|People tend to trust statistics.
++|37.A3|People tend to believe statistics.
++|37.C2|The price has a huge effect on consumers.
++|37.C2|Price has a huge impact on consumers.
++|37.C3|What caused the accident?
++|37.D11|I would have believed him if he had cited the source.
++|37.D11|I would have believed him if he had quoted the source.
++|37.D15|The link between the two factors is not clear.
++|37.D15|The connection between the two factors is unclear.
++|38.B18|There are alligators in the swamp.
++|38.B5|Let's watch the sunset.
++|38.B5|Let's go see the sunset.
++|38.C14|The trek through the swamp took six hours.
++|38.E15|There is no signal here.
++|38.E15|There's no signal out here.
++|38.C13|How many attempts did they make?
++|38.C13|How many times did they try?
++|39.A17|The attempt to implement the new policy failed.
++|39.A17|The attempt to implement the new policy was a failure.
++|39.D10|The greater the demand, the higher the price.
++|39.D20|What we need is a fair policy.
++|39.C12|Profit is revenue minus expenses.
++|39.C12|The profit is the revenue minus the expenses.
++|39.D18|He was not hired; therefore, we have no boss.
++|39.D18|He wasn't hired; therefore, we don't have a boss.
++|40.D16|He promised to follow up, but he never did.
++|40.D16|He promised to follow up but never did.
++|40.E14|We are short of time.
++|40.E14|We're short on time.
++|40.B13|I don't want to bring up that subject.
++|40.B13|I don't want to bring that up.
++|40.E15|What went wrong?
++|40.B11|Did you figure out the password?
++|40.B11|Have you figured the password out?
++|41.A9|That said, there is a drawback.
++|41.A9|That said, there is one drawback.
++|41.E11|I couldn't care less.
++|41.E7|I disagree.
++|41.E7|I don't agree.
++|41.E12|Change the channel.
++|41.E12|Switch channels.
++|41.E6|Where was I?
++|41.E6|Where was I again?
++|42.B15|Was he severely injured?
++|42.B15|Did he get severely injured?
++|42.A7|The police are following the case closely.
++|42.A7|The police are closely following the case.
++|42.B5|What is the treatment?
++|42.B5|What's the treatment?
++|42.E16|Don't go without food.
++|42.E16|Don't go without eating.
++|42.D5|To be fair, she is highly qualified.
++|42.D5|To be fair, she's very qualified.
++|43.E6|Sign on the dotted line.
++|43.D8|Although the fee is high, it is unavoidable.
++|43.D8|Even though the fee is high, it's inevitable.
++|43.E3|Better safe than sorry.
++|43.E3|It's better to be safe than sorry.
++|43.A5|You need not have printed the document.
++|43.A5|You needn't have printed the document.
++|43.B19|How much is the deposit?
++|44.B6|I'm an optimist.
++|44.B6|I am optimistic.
++|44.C10|A cautious person always has an alternative.
++|44.C10|A careful person always has a backup plan.
++|44.D17|His personality is said to be difficult.
++|44.A1|I am cautious, and so is my sister.
++|44.A1|I'm careful, and so is my sister.
++|44.E13|It runs in the family.
++|45.B7|Do you know the song by heart?
++|45.B7|Do you know this song by heart?
++|45.E14|I'm joking, of course.
++|45.E14|I'm just kidding, of course.
++|45.C8|I was on the fence, but the salesman went the extra mile.
++|45.C8|I was on the fence, but the seller went the extra mile.
++|45.E20|I didn't get the joke.
++|45.C18|Bite the bullet, or you'll be in hot water.
++|45.C18|Bite the bullet or you will end up in hot water.
++|46.C13|Furthermore, resources are limited.
++|46.C13|Furthermore, the resources are limited.
++|46.A15|There is no denying that this is fundamental.
++|46.A15|There is no denying that this is essential.
++|46.E6|Let me finish.
++|46.A10|While it is true that there was a consensus, it was out of fear.
++|46.A10|While it's true there was consensus, it was out of fear.
++|46.C3|She refuted the objection in two sentences.
++|23.B12|What was the result?
++|23.B12|What was the outcome?
++|23.C17|The fault is his, not yours.
++|23.C17|It's his fault, not yours.
++|23.D16|When I arrived, he had already noticed the mistake.
++|23.D16|By the time I got there, he had already noticed the error.
++|23.C16|I blame myself for the result.
++|23.C16|I blame myself for the outcome.
++|23.E3|The doctor wants to see the results today.
++|23.E3|The doctor would like to see the results today.
++|24.E16|Don't give up on your plans.
++|24.E16|Do not give up on your plans.
++|24.B14|She won a scholarship.
++|24.B14|She got a scholarship.
++|24.C5|She is an independent lawyer.
++|24.C5|She's an independent attorney.
++|24.C6|No profession is easy.
++|24.C6|No job is easy.
++|24.D12|I had already graduated when we met.
++|24.D12|I'd already graduated by the time we met.
++|25.D14|Who was the first suspect?
++|25.C2|The footsteps were coming from the attic.
++|25.C2|The steps were coming from the attic.
++|25.C6|The crack in the garage is obvious.
++|25.C6|The crack in the garage is clear.
++|25.E12|She may not have seen your message.
++|25.E12|Maybe she hasn't seen your message.
++|25.B18|It hurts when I swallow.
++|25.B18|It's painful when I swallow.
++|26.D16|They have just expanded the kitchen.
++|26.D16|They just expanded the kitchen.
++|26.D19|Nobody knows who will win the election.
++|26.D19|No one knows who's going to win the election.
++|26.B14|The stadium is empty.
++|26.A18|The museum has never been renovated.
++|26.A18|The museum was never renovated.
++|26.E9|Why is this street closed?
++|26.E9|Why is this road closed?
++|27.B6|That's just an excuse.
++|27.B6|That's only an excuse.
++|27.B18|Are you threatening me?
++|27.C16|They criticized the compromise.
++|27.C20|What movie do you recommend?
++|27.C20|Which movie would you recommend?
++|27.D18|Photos are forbidden in the museum.
++|27.D18|Photos are not allowed in the museum.
++|28.C12|The city's growth has decreased.
++|28.C12|The growth of the city slowed down.
++|28.E5|Are you going to use the car tonight?
++|28.E5|Will you be using the car tonight?
++|28.C17|I hope the robot doesn't break.
++|28.C17|Hopefully the robot won't break down.
++|28.C10|The company launched a device for blind people.
++|28.C10|The company released a device for the blind.
++|28.E16|It is worth waiting.
++|28.E16|It's worth the wait.
++|29.A3|Who is the woman in the red scarf?
++|29.A3|Who's the woman wearing the red scarf?
++|29.B17|They abandoned the ship.
++|29.B17|They abandoned the boat.
++|29.C9|The sleeve hides the tattoo.
++|29.C9|The sleeve covers the tattoo.
++|29.C5|She hid the necklace in her pocket.
++|29.C5|She hid the necklace in the pocket.
++|29.C4|This leather backpack is expensive.
++|30.C10|He annoyed me on purpose.
++|30.C10|He irritated me on purpose.
++|30.E15|The truth hurts.
++|30.E15|Truth hurts.
++|30.B12|She wants to impress her boss.
++|30.B12|She wants to impress the boss.
++|30.A1|What I need is silence.
++|30.A1|What I need is some quiet.
++|30.D3|I wish the neighbors respected my privacy.
++|30.D3|I wish the neighbors would respect my privacy.
++|31.E9|He never arrives on time.
++|31.E9|He's never on time.
++|31.B9|How many calories does this have?
++|31.B9|How many calories are in this?
++|31.E20|Are you in a hurry?
++|31.E20|Are you in a rush?
++|31.A10|She stood up for her sister.
++|31.C19|This nonsense annoys me.
++|31.C19|This nonsense irritates me.
++|32.C4|Forward the invoice to the client.
++|32.C4|Please forward the invoice to the customer.
++|32.E4|Call me when you arrive.
++|32.E4|Give me a call when you get there.
++|32.B10|I accept your apology.
++|32.B4|I'm writing a draft.
++|32.B4|I am working on a draft.
++|32.A11|Please inform us of any changes.
++|32.A11|Please inform us about any change.
++|33.A8|As long as the dose is right, there is no risk.
++|33.A8|As long as the dose is correct, there's no risk.
++|33.C4|Chronic pain is physical and mental.
++|33.C4|Chronic pain is both physical and mental.
++|33.D16|He is not as overweight as before.
++|33.D16|He isn't as overweight as he used to be.
++|33.A1|Your foot won't heal unless you rest.
++|33.A1|Your foot isn't going to heal unless you rest.
++|33.A19|Despite being overweight, she runs every day.
++|34.D10|Although the movie was silly, it cheered me up.
++|34.D10|Even though the movie was silly, it cheered me up.
++|34.B17|I never post anything.
++|34.A17|She is, you know, very shy.
++|34.A17|She's, you know, really shy.
++|34.E15|Anyway, good night!
++|34.C12|Your crush on him is no secret.
++|34.C12|Your crush on him isn't a secret.
++|35.B8|He betrayed his own friends.
++|35.C4|The election was a shock to everyone.
++|35.C4|The election came as a shock to everybody.
++|35.A4|Rarely does a politician tell the truth.
++|35.E3|I feel guilty for leaving early.
++|35.E3|I feel bad for leaving early.
++|35.C2|They arrested the wrong man.
++|35.C2|They arrested the wrong guy.
++|36.E20|It was nothing, it happens.
++|36.E20|No worries, it happens.
++|36.D10|He asked why I had slammed the door.
++|36.D10|He asked me why I slammed the door.
++|36.C14|Nagging stubborn people doesn't work.
++|36.C14|Nagging stubborn people does not work.
++|36.B3|She nags me about the mess.
++|36.B3|She's always nagging me about the mess.
++|36.B9|My grumpy uncle holds a grudge.
++|36.B9|My grumpy uncle holds grudges.
++|37.D19|I doubt that most people know that.
++|37.D19|I doubt most people know this.
++|37.B20|Is the consumer always right?
++|37.B20|Is the customer always right?
++|37.B2|What is the cause of the problem?
++|37.B2|What's causing the problem?
++|37.D20|What the survey indicates is simple.
++|37.D20|What the survey shows is simple.
++|37.B5|Quote a reliable source.
++|37.B5|Quote a trustworthy source.
++|38.E8|Stay close to me.
++|38.E8|Stay near me.
++|38.A9|Given the distance, the journey will take three days.
++|38.A9|Given the distance, the journey is going to take three days.
++|38.A8|Having walked all night, he was exhausted.
++|38.A8|Having walked all night long, he was worn out.
++|38.A11|Not wanting to miss the sunset, we ran.
++|38.A11|Not wanting to miss the sunset, we hurried.
++|38.D3|Never have I seen such a beautiful sunset.
++|39.D5|The committee suggested cutting expenses.
++|39.D5|The committee suggested cutting costs.
++|39.D14|Although there was an improvement, failure was unavoidable.
++|39.D14|Although there was an improvement, the failure was unavoidable.
++|39.C20|The course is free; therefore, there are no requirements.
++|39.E19|Nobody told me.
++|39.E19|No one let me know.
++|39.C13|The surplus made the price plunge.
++|39.C13|The surplus caused the price to plunge.
++|40.E3|It's not up to me.
++|40.E3|That's not up to me.
++|40.D7|He denied having brought up the subject.
++|40.D7|He denied bringing up the topic.
++|40.C18|He doesn't want to hand over the phone.
++|40.C18|He won't hand over the phone.
++|40.B8|The negotiations will last a week.
++|40.B8|Negotiations are going to last one week.
++|40.A1|The police will look into the case.
++|40.A1|The police are going to look into the case.
++|41.A10|To be fair, nobody mocked him.
++|41.A10|To be fair, no one made fun of him.
++|41.D5|He was accused of having a bias.
++|41.D5|He was accused of being biased.
++|41.A12|The hotel is old-fashioned. Mind you, the view is beautiful.
++|41.A12|The hotel is outdated. Mind you, the view is gorgeous.
++|41.C14|Her most controversial book is also the most underrated.
++|41.A5|That said, every tradition changes.
++|41.A5|That said, all traditions change.
++|42.D13|It was his silence that showed me his grief.
++|42.B17|The doctor seems concerned.
++|42.B17|The doctor looks concerned.
++|42.A17|We fully agree with you.
++|42.B4|The fire was a tragedy.
++|42.A3|We hit heavy traffic.
++|43.C13|My permit expired, and the paperwork never ends.
++|43.C13|My permit has expired, and the paperwork never ends.
++|43.E5|Fill out this form, please.
++|43.E5|Please fill in this form.
++|43.B4|The venue is beautiful.
++|43.B4|The venue is lovely.
++|43.E1|You shouldn't have!
++|43.C17|Without guidelines, any training is pointless.
++|43.C17|Without guidelines, all training is pointless.
++|44.E20|I don't mind.
++|44.E20|It makes no difference to me.
++|44.C16|I respect your preference, but I don't agree.
++|44.C16|I respect your preference, but I disagree.
++|44.E6|I hope so!
++|44.E6|Hopefully!
++|44.E17|Stop being pessimistic!
++|44.E17|Don't be so pessimistic!
++|44.B11|We have a strong bond.
++|45.D10|Being fired was a blessing in disguise.
++|45.A3|He chickened out at the last minute.
++|45.A3|He got cold feet at the last minute.
++|45.A15|Tell me about it! That was the last straw.
++|45.B12|I'm in hot water.
++|45.B12|I'm in big trouble.
++|45.B17|Don't chicken out now!
++|45.B17|Don't get cold feet now!
++|46.B2|I understand your point of view.
++|46.B2|I see your point of view.
++|46.C9|It is a fundamental difference in point of view.
++|46.C9|It's a fundamental difference in perspective.
++|46.A2|The longer we wait, the worse it gets.
++|46.B16|How do you justify that?
++|46.B16|How do you justify this?
++|46.B13|We reached a consensus.
++|46.B13|We have reached a consensus.

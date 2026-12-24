@@ -42,8 +42,8 @@ try{
  await panel.locator("#recognition-avatar-torre").click();await panel.locator("#recognition-avatar-torre[aria-pressed=true]").waitFor();
  assert(await panel.locator("#recognition-frame-folha").isDisabled());assert(await panel.locator("#recognition-title-estudioso").isDisabled());
  const grid=await panel.locator(".recognition-reward-grid").innerText();
- assert(/Desbloqueada/.test(grid)&&/Bloqueada: /.test(grid)&&/Depende do servidor/.test(grid)&&/Recompensa planejada/.test(grid),grid);
- pass("collection lists unlocked, locked, server and unverified rewards");
+ assert(/Desbloqueada/.test(grid)&&/Bloqueada: /.test(grid)&&/Depende do servidor/.test(grid),grid);
+ pass("collection lists unlocked, locked and server rewards");
 
  await openChoice("pieces");await option("geometrico").click();
  assert.equal(await p.evaluate(()=>prefs.pieces),"geometrico");

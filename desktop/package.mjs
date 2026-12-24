@@ -18,11 +18,11 @@ const root=path.resolve(import.meta.dirname,"..");
 const metadata=JSON.parse(await readFile(path.join(import.meta.dirname,"package.json"),"utf8"));
 const stage=await mkdtemp(path.join(tmpdir(),"lance-desktop-"));
 try {
-  for (const name of ["main.cjs","preload.cjs","stockfish-package.cjs","stockfish-native.cjs","update-check.cjs","package.json"]) {
+  for (const name of ["main.cjs","preload.cjs","stockfish-package.cjs","stockfish-native.cjs","update-check.cjs","packs.cjs","package.json"]) {
     await cp(path.join(import.meta.dirname,name),path.join(stage,name));
   }
-  for (const name of ["app","legal","LICENSE","THIRD_PARTY_NOTICES.md","CONTENT_SOURCES.md"]) {
-    await cp(path.join(root,name),path.join(stage,name),{recursive:true});
+  for (const [name,from=name] of [["app"],["legal"],["LICENSE"],["THIRD_PARTY_NOTICES.md","docs/creditos.md"],["CONTENT_SOURCES.md","docs/fontes.md"]]) {
+    await cp(path.join(root,from),path.join(stage,name),{recursive:true});
   }
   const out=path.join(root,"release","desktop");
   await rm(path.join(out,"Lance Certo-"+platform+"-x64"),{recursive:true,force:true});

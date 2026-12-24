@@ -1,0 +1,451 @@
+# Aberturas que já existiam. A ordem das linhas (~) não pode mudar: o progresso usa a posição delas.
+=== sic
+side: b
+level: advanced
+title: Defesa Siciliana || Sicilian Defense || Defensa siciliana
+about: Contra 1.e4, você ataca o centro pelo lado e cria uma partida desequilibrada para jogar pela vitória. || Against 1.e4, challenge the center from the flank and create an unbalanced position with winning chances. || Contra 1.e4, presionas el centro desde el flanco y creas una posición desequilibrada con opciones de ganar.
+forwhom: Para quem gosta de partida aberta e aceita estudar um pouco mais. Se você ainda perde peças na abertura, comece pela Escandinava. || For players who like open fights and accept a bit more study. If you still lose pieces in the opening, start with the Scandinavian. || Para quien disfruta las partidas abiertas y acepta estudiar un poco más. Si aún pierdes piezas en la apertura, empieza por la Escandinava.
+~ base Siciliana Aberta || Open Sicilian || Siciliana abierta
+> e4: As brancas ocupam o centro e abrem caminho para o bispo de f1 e a dama. || White takes the center and opens the way for the f1 bishop and the queen. || Las blancas ocupan el centro y abren paso al alfil de f1 y a la dama.
+> c5: Em vez de copiar com e5, você vigia d4 com o peão de c. As duas posições já ficam diferentes. || Instead of copying with e5, you watch d4 with the c-pawn. The two sides are different from move one. || En lugar de copiar con e5, vigilas d4 con el peón de c. Los dos bandos ya son distintos.
+> Nf3: O cavalo apoia o avanço d4. || The knight supports the d4 advance. || El caballo apoya el avance d4.
+> d6: Você impede e5 e abre a diagonal do bispo de c8. || You stop e5 and open the diagonal of the c8 bishop. || Impides e5 y abres la diagonal del alfil de c8.
+> d4: As brancas abrem o centro para usar o desenvolvimento mais rápido. || White opens the center to use the quicker development. || Las blancas abren el centro para aprovechar su desarrollo más rápido.
+> cxd4: Um peão da lateral por um central. Você fica com os peões de d e e contra um só peão central branco. || A side pawn for a central one. You keep the d- and e-pawns against a single white center pawn. || Un peón lateral por uno central. Conservas los peones de d y e contra uno solo blanco.
+> Nxd4: O cavalo fica forte em d4, e a coluna c se abriu para a sua torre. || The knight is strong on d4, and the c-file is open for your rook. || El caballo queda fuerte en d4 y la columna c se abrió para tu torre.
+> Nf6: Você desenvolve atacando e4. As brancas quase sempre defendem com {Nc3}, e daqui saem as variantes. || You develop with an attack on e4. White nearly always defends with {Nc3}, and the variations start here. || Desarrollas atacando e4. Las blancas casi siempre defienden con {Nc3}, y de aquí salen las variantes.
+~ v8 Najdorf || Najdorf || Najdorf
+about: A mais famosa: flexível e cheia de ideias. || The most famous one: flexible and full of ideas. || La más famosa: flexible y llena de ideas.
+> Nc3: As brancas protegem e4 e olham para d5. || White protects e4 and looks at d5. || Las blancas protegen e4 y miran a d5.
+> a6: O peão tira b5 do cavalo e do bispo. Agora ...e5 e ...b5 ficam possíveis. || The pawn takes b5 away from the knight and the bishop. Now ...e5 and ...b5 become possible. || El peón quita b5 al caballo y al alfil. Ahora ...e5 y ...b5 son posibles.
+> Be3: Muitas vezes vem dama em d2, roque grande e avanço dos peões do lado do rei. || Often queen to d2, castling long and a kingside pawn storm come next. || Suelen seguir dama a d2, enroque largo y avance de los peones del flanco de rey.
+> e5: Você expulsa o cavalo de d4. Em troca, a casa d5 fica sem peão para vigiá-la: cuide dela com peças. || You chase the knight from d4. In return no pawn can guard d5 any more: watch it with pieces. || Expulsas el caballo de d4. A cambio, ningún peón puede cuidar d5: vigílala con piezas.
+> Nb3: Em b3 o cavalo impede ...{Qb6} de ser incômodo e olha para c5. || From b3 the knight blunts ...{Qb6} and looks at c5. || En b3 el caballo frena ...{Qb6} y mira a c5.
+> Be6: Aqui o bispo cobre d5, a casa que o seu peão deixou. || Here the bishop covers d5, the square your pawn left behind. || Aquí el alfil cubre d5, la casilla que dejó tu peón.
+~ v8 Dragão || Dragon || Dragón
+about: Bispo na diagonal grande: ataques dos dois lados do tabuleiro. || Bishop on the long diagonal: attacks on both sides of the board. || Alfil en la gran diagonal: ataques en los dos lados del tablero.
+> Nc3: Protege e4 e deixa as brancas livres para rocar do lado que quiserem. || It protects e4 and leaves White free to castle on either side. || Protege e4 y deja a las blancas libres para enrocar en cualquier lado.
+> g6: O bispo irá para g7 e vai mirar o cavalo de d4 e o peão de b2. || The bishop will go to g7 and aim at the d4 knight and the b2 pawn. || El alfil irá a g7 y apuntará al caballo de d4 y al peón de b2.
+> Be3: Reforça d4 antes que o seu bispo chegue. || It reinforces d4 before your bishop arrives. || Refuerza d4 antes de que llegue tu alfil.
+> Bg7: Agora qualquer troca em d4 abre a diagonal até o canto a1. || Now any exchange on d4 opens the diagonal all the way to a1. || Ahora cualquier cambio en d4 abre la diagonal hasta a1.
+> f3: O peão tira g4 do seu cavalo e segura e4. O lado do rei branco costuma ficar no centro ou ir para c1. || The pawn takes g4 from your knight and holds e4. White’s king usually goes to c1. || El peón quita g4 a tu caballo y sostiene e4. El rey blanco suele ir a c1.
+> O-O: Seu rei está seguro por enquanto. Se as brancas rocarem do outro lado, ganha quem atacar primeiro: use a coluna c. || Your king is safe for now. If White castles on the other side, the faster attack wins: use the c-file. || Tu rey está seguro por ahora. Si las blancas enrocan al otro lado, gana quien ataque primero: usa la columna c.
+~ v8 Clássica || Classical || Clásica
+about: Desenvolvimento natural com o cavalo em c6, fácil de entender. || Natural development with the knight on c6, easy to understand. || Desarrollo natural con el caballo en c6, fácil de entender.
+> Nc3: Mesma defesa de e4 de sempre. || The usual defence of e4. || La defensa habitual de e4.
+> Nc6: Você ataca o cavalo de d4 e desenvolve sem gastar lance de peão. || You attack the d4 knight and develop without spending a pawn move. || Atacas el caballo de d4 y desarrollas sin gastar una jugada de peón.
+> Bg5: Se elas trocarem em f6, você pode acabar com peões dobrados. || If they capture on f6, you may end up with doubled pawns. || Si capturan en f6, puedes acabar con peones doblados.
+> e6: Com o peão em e6, a captura em f6 pode ser respondida com a dama ou com o peão de g. || With the pawn on e6, a capture on f6 can be met with the queen or the g-pawn. || Con el peón en e6, a la captura en f6 respondes con la dama o con el peón de g.
+> Qd2: Prepara o roque grande e uma pressão na coluna d. || It prepares long castling and pressure on the d-file. || Prepara el enroque largo y presión en la columna d.
+> Be7: O bispo encerra a cravada e libera o roque. || The bishop ends the pin and clears the way to castle. || El alfil acaba con la clavada y permite enrocar.
+> O-O-O: A torre já olha para o seu peão de d6. || The rook already looks at your d6 pawn. || La torre ya mira tu peón de d6.
+> O-O: Reis em lados opostos. Seu ataque vem com ...a6, ...b5 e a torre em c8. || Kings on opposite sides. Your attack comes with ...a6, ...b5 and a rook on c8. || Reyes en lados opuestos. Tu ataque llega con ...a6, ...b5 y la torre en c8.
+~ o2 Alapin (2.c3) || Alapin (2.c3) || Alapin (2.c3)
+about: As brancas evitam a teoria principal preparando d4 com um peão. || White avoids the main theory by preparing d4 with a pawn. || Las blancas evitan la teoría principal preparando d4 con un peón.
+> c3: Se elas conseguirem d4 e retomarem com o peão de c, terão um centro forte. Não dê esse tempo. || If they get d4 and recapture with the c-pawn, they own a strong center. Don’t give them the time. || Si logran d4 y retoman con el peón de c, tendrán un centro fuerte. No les des ese tiempo.
+> Nf6: Com c3 ocupada, o cavalo branco não pode defender e4 dali. Ataque na hora. || With c3 taken by a pawn, the white knight cannot defend e4 from there. Attack at once. || Con c3 ocupada, el caballo blanco no puede defender e4 desde ahí. Ataca de inmediato.
+> e5: Avançar é a única forma de manter a iniciativa. || Advancing is the only way to keep the initiative. || Avanzar es la única forma de mantener la iniciativa.
+> Nd5: O cavalo fica bem aqui, porque não há peão branco em c2 nem cavalo em c3 para expulsá-lo rápido. || The knight sits well here: a knight on c3 can’t chase it, since the pawn took that square. || El caballo está bien aquí: el peón ocupó c3 y el caballo blanco no puede echarlo desde allí.
+> d4: As brancas abrem o centro com o peão de e5 já avançado. || White opens the center with the e5 pawn already advanced. || Las blancas abren el centro con el peón de e5 ya avanzado.
+> cxd4: Você troca antes que o centro branco se firme. || You exchange before the white center settles. || Cambias antes de que el centro blanco se afirme.
+> Nf3: Elas adiam a retomada para ganhar um lance de desenvolvimento. || They delay the recapture to gain a developing move. || Retrasan la recaptura para ganar una jugada de desarrollo.
+> Nc6: Cavalo em c6 e ...d6 no próximo lance: o peão de e5 passa a ser alvo. || Knight on c6 and ...d6 next: the e5 pawn becomes a target. || Caballo en c6 y ...d6 a continuación: el peón de e5 pasa a ser un objetivo.
+~ o4 Moscou (3.{Bb5+}) || Moscow (3.{Bb5+}) || Moscú (3.{Bb5+})
+about: Xeque com o bispo para trocar peças e fugir das linhas afiadas. || A bishop check to exchange pieces and avoid the sharp lines. || Un jaque de alfil para cambiar piezas y evitar las líneas agudas.
+> Bb5+: As brancas querem trocar os bispos de casas claras e rocar logo. || White wants to exchange light-squared bishops and castle quickly. || Las blancas quieren cambiar los alfiles de casillas claras y enrocar pronto.
+> Bd7: Bloquear com o bispo é o mais simples: ele não tinha casa melhor. || Blocking with the bishop is simplest: it had no better square. || Bloquear con el alfil es lo más simple: no tenía una casilla mejor.
+> Bxd7+: Trocado o bispo, as brancas ficam sem o par, mas ganham tempo. || After the trade White has no bishop pair, but gains time. || Tras el cambio, las blancas pierden la pareja de alfiles, pero ganan tiempo.
+> Qxd7: Retome com a dama e deixe b8 para o cavalo sair por c6. || Recapture with the queen and keep c6 free for the b8 knight. || Retoma con la dama y deja c6 libre para el caballo de b8.
+> c4: As brancas tentam travar ...d5 com dois peões. || White tries to stop ...d5 with two pawns. || Las blancas intentan frenar ...d5 con dos peones.
+> Nf6: Ataque e4 enquanto o centro branco ainda está se formando. || Attack e4 while the white center is still being built. || Ataca e4 mientras el centro blanco aún se forma.
+[read] @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3
+text: As brancas têm mais espaço e peças que saem rápido. O plano delas é atacar antes que você termine de se organizar. // Você tem um peão central a mais e a coluna c aberta. Se a partida chegar ao final sem que o ataque branco dê certo, sua estrutura costuma ser melhor. || White has more space and pieces that come out fast. The plan is to attack before you finish organising. // You have an extra center pawn and the open c-file. If the game reaches an endgame and White’s attack has failed, your structure is usually better. || Las blancas tienen más espacio y piezas que salen rápido. Su plan es atacar antes de que termines de organizarte. // Tú tienes un peón central de más y la columna c abierta. Si se llega al final sin que el ataque blanco funcione, tu estructura suele ser mejor.
+[read] @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5 Nb3 Be7 O-O O-O
+text: Seus peões de d6 e e5 controlam o centro, mas d5 virou um buraco. O jogo gira em torno dessa casa: as brancas querem um cavalo lá, você quer jogar ...d5. || Your pawns on d6 and e5 control the center, but d5 has become a hole. The game turns on that square: White wants a knight there, you want to play ...d5. || Tus peones de d6 y e5 controlan el centro, pero d5 es un agujero. La partida gira en torno a esa casilla: las blancas quieren un caballo allí, tú quieres jugar ...d5.
+> Be3 Be6: O bispo vai para e6 e soma um vigia a d5. || The bishop goes to e6 and adds a guard to d5. || El alfil va a e6 y añade un vigilante a d5.
+> Qd2 Nbd7: O cavalo de b8 vai a d7, não a c6: assim a coluna c fica aberta para a torre. || The b8 knight goes to d7, not c6, so the c-file stays open for the rook. || El caballo de b8 va a d7, no a c6: así la columna c queda abierta para la torre.
+> a4 Rc8: Torre na coluna aberta. Os próximos passos são ...{Nb6} e a pressão em c4. || Rook on the open file. Next come ...{Nb6} and pressure on c4. || Torre en la columna abierta. Los siguientes pasos son ...{Nb6} y la presión sobre c4.
+[mistake] @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 f4 Bg7 e5 dxe5 fxe5
+text: No Dragão, as brancas avançaram f4 e e5 cedo. Seu cavalo está atacado, e g4 parece uma casa ativa. || In the Dragon, White has pushed f4 and e5 early. Your knight is attacked, and g4 looks like an active square. || En el Dragón, las blancas avanzaron f4 y e5 pronto. Tu caballo está atacado y g4 parece una casilla activa.
+> Ng4 Bb5+: O xeque pega o rei antes do roque. Cobrir com o bispo perde o cavalo de g4 para a dama. || The check catches the king before castling. Blocking with the bishop loses the g4 knight to the queen. || El jaque sorprende al rey antes del enroque. Cubrir con el alfil pierde el caballo de g4 ante la dama.
+> Kf8 Ne6+: Garfo: o cavalo ataca o rei e a dama, e o peão de f não ajuda, porque {Qxd8+} viria depois. O cavalo devia recuar para d7. || A fork: the knight hits king and queen, and capturing it with the f-pawn allows {Qxd8+}. The knight should have gone back to d7. || Doble ataque: el caballo da jaque y ataca la dama, y si el peón de f captura llega {Qxd8+}. El caballo debía retroceder a d7.
+[ask idea] @e4 c5 d4 cxd4 Qxd4
+text: As brancas saíram da linha: capturaram com a dama logo no terceiro lance. Aproveite. || White left the line and recaptured with the queen on move three. Take advantage. || Las blancas se salieron de la línea y retomaron con la dama en la tercera jugada. Aprovéchalo.
+hint: Uma dama no centro tão cedo pode ser atacada por uma peça que você já queria desenvolver. || A queen in the center this early can be hit by a piece you already wanted to develop. || Una dama en el centro tan pronto puede ser atacada por una pieza que ya querías desarrollar.
++ Nc6: Você desenvolve e a dama precisa sair. Um lance de graça. || You develop and the queen has to move. A free tempo. || Desarrollas y la dama debe moverse. Un tiempo gratis.
++ Nf6: Também é bom: ataca e4 e, depois de {Nc3}, ...{Nc6} expulsa a dama do mesmo jeito. || Good as well: it hits e4 and, after {Nc3}, ...{Nc6} chases the queen all the same. || También es bueno: ataca e4 y, tras {Nc3}, ...{Nc6} expulsa a la dama igualmente.
+- e5: Ataca a dama, mas deixa d5 e d6 fracas para o resto da partida. Existe um lance que ataca e desenvolve. || It hits the queen but leaves d5 and d6 weak for the rest of the game. There is a move that attacks and develops. || Ataca a la dama, pero deja d5 y d6 débiles para toda la partida. Hay una jugada que ataca y desarrolla.
+?: Esse lance não incomoda a dama de d4. Procure desenvolver uma peça com ganho de tempo. || That move does not bother the queen on d4. Look for a developing move that gains time. || Esa jugada no molesta a la dama de d4. Busca desarrollar una pieza ganando tiempo.
+
+=== caro
+side: b
+level: intermediate
+title: Defesa Caro-Kann || Caro-Kann Defense || Defensa Caro-Kann
+about: Contra 1.e4, uma defesa sólida: você prepara ...d5 com o peão de c apoiando. || A solid defense to 1.e4. Prepare ...d5 with support from the c-pawn. || Una defensa sólida contra 1.e4. Preparas ...d5 con el apoyo del peón de c.
+forwhom: Para quem prefere posição firme e finais bons a ataques rápidos. Os mesmos lances servem contra quase tudo. || For players who prefer a firm position and good endgames to quick attacks. The same moves work against almost everything. || Para quien prefiere una posición firme y buenos finales antes que ataques rápidos. Las mismas jugadas sirven contra casi todo.
+~ base Caro-Kann Clássica || Classical Caro-Kann || Caro-Kann clásica
+> e4: O peão branco controla d5 e f5. || The white pawn controls d5 and f5. || El peón blanco controla d5 y f5.
+> c6: Você apoia ...d5 com um peão, para retomar no centro com outro peão. || You support ...d5 with a pawn, so that a pawn can recapture in the center. || Apoyas ...d5 con un peón, para retomar en el centro con otro peón.
+> d4: Dois peões lado a lado: o centro que toda abertura branca deseja. || Two pawns side by side: the center every White opening wants. || Dos peones juntos: el centro que toda apertura blanca desea.
+> d5: Você ataca e4 na hora. As brancas precisam decidir: defender, avançar ou trocar. || You hit e4 at once. White must decide: defend, advance or exchange. || Atacas e4 de inmediato. Las blancas deben decidir: defender, avanzar o cambiar.
+> Nc3: Elas defendem com uma peça e mantêm a tensão. || They defend with a piece and keep the tension. || Defienden con una pieza y mantienen la tensión.
+> dxe4: A troca libera o seu bispo de c8, a peça que mais sofre na Francesa. || The exchange frees your c8 bishop, the piece that suffers most in the French. || El cambio libera tu alfil de c8, la pieza que más sufre en la Francesa.
+> Nxe4: O cavalo fica no centro, sem peão que o proteja. || The knight stands in the center with no pawn to protect it. || El caballo queda en el centro sin un peón que lo proteja.
+> Bf5: O bispo sai atacando o cavalo, antes que você feche a diagonal com ...e6. || The bishop comes out attacking the knight, before ...e6 closes the diagonal. || El alfil sale atacando al caballo, antes de cerrar la diagonal con ...e6.
+~ v8 Linha principal com {Bg6} || Main line with {Bg6} || Línea principal con {Bg6}
+about: O bispo recua para g6 e você completa o desenvolvimento. || The bishop drops back to g6 and you complete development. || El alfil retrocede a g6 y completas el desarrollo.
+> Ng3: O cavalo sai do ataque e ameaça o bispo. || The knight steps out of attack and hits the bishop. || El caballo sale del ataque y amenaza al alfil.
+> Bg6: Em g6 ele continua na diagonal que vai até c2. || On g6 it stays on the diagonal that runs to c2. || En g6 sigue en la diagonal que llega a c2.
+> h4: Ameaça h5, e o bispo ficaria sem casa. || It threatens h5, and the bishop would have no square. || Amenaza h5 y el alfil se quedaría sin casilla.
+> h6: A casa h7 fica livre para o bispo. Sem esse lance, você perde uma peça. || Now h7 is free for the bishop. Without this move you lose a piece. || Ahora h7 queda libre para el alfil. Sin esta jugada, pierdes una pieza.
+> Nf3: O cavalo quer ir a e5 e atacar o bispo de g6. || The knight wants to reach e5 and hit the g6 bishop. || El caballo quiere llegar a e5 y atacar al alfil de g6.
+> Nd7: Você controla e5 antes que ele chegue. Depois vêm ...{Ngf6} e ...e6. || You control e5 before it arrives. Next come ...{Ngf6} and ...e6. || Controlas e5 antes de que llegue. Después vienen ...{Ngf6} y ...e6.
+~ o4 Avanço (3.e5) || Advance (3.e5) || Avance (3.e5)
+about: As brancas avançam o peão para ganhar espaço. || White advances the pawn to gain space. || Las blancas avanzan el peón para ganar espacio.
+> e5: O centro fecha. O peão de d4 vira a base da cadeia branca. || The center closes. The d4 pawn becomes the base of White’s chain. || El centro se cierra. El peón de d4 pasa a ser la base de la cadena blanca.
+> Bf5: Aproveite a diagonal enquanto ela está aberta. || Use the diagonal while it is open. || Aprovecha la diagonal mientras está abierta.
+> Nf3: Desenvolvimento calmo, sem correr atrás do bispo. || Quiet development, without chasing the bishop. || Desarrollo tranquilo, sin perseguir al alfil.
+> e6: Agora o peão pode avançar, porque o bispo já está do lado de fora. || Now the pawn can move, because the bishop is already outside. || Ahora el peón puede avanzar, porque el alfil ya está fuera.
+> Be2: As brancas vão rocar e só depois decidir o plano. || White will castle and only then choose a plan. || Las blancas van a enrocar y después decidirán el plan.
+> c5: O peão ataca d4, a base da cadeia. Se ela cair, e5 fica fraco. || The pawn hits d4, the base of the chain. If it falls, e5 is weak. || El peón ataca d4, la base de la cadena. Si cae, e5 queda débil.
+~ o4 Troca (3.{exd5}) || Exchange (3.{exd5}) || Cambio (3.{exd5})
+about: As brancas trocam no centro buscando uma posição calma. || White exchanges in the center for a quiet position. || Las blancas cambian en el centro buscando una posición tranquila.
+> exd5: Sem tensão no centro, o jogo fica mais lento. || With no tension in the center, the game slows down. || Sin tensión en el centro, la partida se vuelve más lenta.
+> cxd5: Retome com o peão: você ganha a coluna c meio aberta. || Recapture with the pawn: you get the half-open c-file. || Retoma con el peón: obtienes la columna c semiabierta.
+> Bd3: O bispo ocupa a diagonal que o seu bispo de c8 queria. || The bishop takes the diagonal your c8 bishop wanted. || El alfil ocupa la diagonal que quería tu alfil de c8.
+> Nc6: Ataca d4 e obriga as brancas a gastar um lance. || It hits d4 and makes White spend a move. || Ataca d4 y obliga a las blancas a gastar una jugada.
+> c3: O peão segura d4, mas tira c3 do cavalo. || The pawn holds d4 but takes c3 away from the knight. || El peón sostiene d4, pero quita c3 al caballo.
+> Nf6: Agora ...{Bg4} é uma ideia: o bispo sai e crava o cavalo quando ele for a f3. || Now ...{Bg4} is an idea: the bishop comes out and pins the knight once it reaches f3. || Ahora ...{Bg4} es una idea: el alfil sale y clava al caballo cuando llegue a f3.
+~ o4 Fantasia (3.f3) || Fantasy (3.f3) || Fantasía (3.f3)
+about: As brancas defendem e4 com um peão para manter dois peões no centro. || White defends e4 with a pawn to keep both pawns in the center. || Las blancas defienden e4 con un peón para mantener dos peones en el centro.
+> f3: O centro fica firme, mas o rei branco perde proteção e o cavalo perde f3. || The center is firm, but the white king loses cover and the knight loses f3. || El centro queda firme, pero el rey blanco pierde protección y el caballo pierde f3.
+> e6: Sem pressa de trocar: você apoia d5 e prepara o bispo. || No hurry to exchange: you support d5 and prepare the bishop. || Sin prisa por cambiar: apoyas d5 y preparas el alfil.
+> Nc3: Outra defesa de e4, agora por peça. || Another defender of e4, this time a piece. || Otra defensa de e4, ahora con una pieza.
+> Bb4: A cravada tira o cavalo da defesa de e4 e aumenta a pressão no centro. || The pin removes the knight from the defence of e4 and raises the pressure on the center. || La clavada aparta al caballo de la defensa de e4 y aumenta la presión en el centro.
+~ o2 Dois Cavalos (2.{Nc3} e 3.{Nf3}) || Two Knights (2.{Nc3} and 3.{Nf3}) || Dos Caballos (2.{Nc3} y 3.{Nf3})
+about: As brancas saem com os cavalos e deixam d4 para depois. || White brings out the knights and leaves d4 for later. || Las blancas sacan los caballos y dejan d4 para después.
+> Nc3: O cavalo já defende e4 antes de você jogar ...d5. || The knight defends e4 before you play ...d5. || El caballo ya defiende e4 antes de que juegues ...d5.
+> d5: A ideia da abertura não muda. || The idea of the opening does not change. || La idea de la apertura no cambia.
+> Nf3: Cuidado: aqui trocar em e4 e sair com ...{Bf5} dá às brancas um ataque com {Ng3} e {Ne5}. || Careful: exchanging on e4 and playing ...{Bf5} here gives White an attack with {Ng3} and {Ne5}. || Cuidado: cambiar en e4 y salir con ...{Bf5} da aquí a las blancas un ataque con {Ng3} y {Ne5}.
+> Bg4: Outra diagonal: o bispo crava o cavalo e evita aquele problema. || Another diagonal: the bishop pins the knight and avoids that problem. || Otra diagonal: el alfil clava al caballo y evita ese problema.
+> h3: As brancas perguntam ao bispo o que ele quer. || White asks the bishop what it wants. || Las blancas preguntan al alfil qué quiere.
+> Bxf3: Troque: você perde o par de bispos, mas fica sem peças ruins. || Exchange: you give up the bishop pair, but have no bad pieces left. || Cambia: cedes la pareja de alfiles, pero no te quedan piezas malas.
+> Qxf3: A dama saiu cedo e pode virar alvo. || The queen is out early and can become a target. || La dama salió pronto y puede ser un objetivo.
+> e6: Estrutura firme em d5 e e6. Desenvolva com ...{Nf6} e ...{Nd7}. || A firm d5–e6 structure. Develop with ...{Nf6} and ...{Nd7}. || Estructura firme en d5 y e6. Desarrolla con ...{Nf6} y ...{Nd7}.
+[read] @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5
+text: As brancas têm mais espaço e vão ganhar tempo atacando o seu bispo. Elas querem usar isso antes do final. // Você não tem nenhuma peça ruim nem peão fraco. O plano é terminar o desenvolvimento e jogar ...c5 quando estiver pronto. || White has more space and will gain time by attacking your bishop. They want to use that before the endgame. // You have no bad piece and no weak pawn. The plan is to finish developing and play ...c5 when ready. || Las blancas tienen más espacio y ganarán tiempo atacando tu alfil. Quieren usarlo antes del final. // Tú no tienes piezas malas ni peones débiles. El plan es terminar el desarrollo y jugar ...c5 cuando estés listo.
+[read] @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7
+text: Peões em c6 e e6 fecham o caminho até o seu rei e tiram d5 das peças brancas. O peão branco de d4 é o alvo de longo prazo. || Pawns on c6 and e6 shut the road to your king and take d5 from White’s pieces. The white d4 pawn is the long-term target. || Los peones en c6 y e6 cierran el camino hacia tu rey y quitan d5 a las piezas blancas. El peón blanco de d4 es el objetivo a largo plazo.
+> h5 Bh7: O bispo usa a casa que ...h6 abriu. || The bishop uses the square ...h6 opened. || El alfil usa la casilla que abrió ...h6.
+> Bd3 Bxd3: Trocar é bom para você: some a peça branca que mais atacava. || The exchange suits you: White’s best attacking piece disappears. || El cambio te conviene: desaparece la mejor pieza atacante blanca.
+> Qxd3 e6: Agora o bispo de f8 tem saída, e a cadeia c6–e6 está pronta. || Now the f8 bishop has a way out and the c6–e6 chain is ready. || Ahora el alfil de f8 tiene salida y la cadena c6–e6 está lista.
+> Bd2 Ngf6: Falta só rocar. Depois, ...c5 abre a coluna c para as torres. || Only castling remains. Then ...c5 opens the c-file for the rooks. || Solo falta enrocar. Después, ...c5 abre la columna c para las torres.
+[mistake] @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2
+text: Você escolheu ...{Nd7} para jogar ...{Ngf6} em seguida. As brancas puseram a dama em e2, um lance estranho. Olhe a coluna e. || You chose ...{Nd7} so that ...{Ngf6} could follow. White put the queen on e2, a strange move. Look at the e-file. || Elegiste ...{Nd7} para seguir con ...{Ngf6}. Las blancas pusieron la dama en e2, una jugada extraña. Mira la columna e.
+> Ngf6 Nd6#: Mate! O peão de e7 está cravado pela dama e não pode capturar em d6. O cavalo de d7 ainda tira a fuga do rei. Contra dama em e2, jogue ...{Ndf6}. || Mate! The e7 pawn is pinned by the queen and cannot capture on d6, and your own d7 knight blocks the escape. Against the queen on e2, play ...{Ndf6}. || ¡Mate! El peón de e7 está clavado por la dama y no puede capturar en d6, y tu propio caballo de d7 tapa la huida. Contra la dama en e2, juega ...{Ndf6}.
+[ask engine] @e4 c6 Bc4
+text: As brancas ignoraram o centro e já puseram o bispo em c4. O que a sua abertura prepara desde o primeiro lance? || White ignored the center and already put the bishop on c4. What has your opening been preparing since move one? || Las blancas ignoraron el centro y ya pusieron el alfil en c4. ¿Qué prepara tu apertura desde la primera jugada?
+hint: O bispo está na linha de avanço de um peão seu. || The bishop stands in front of one of your pawns’ advances. || El alfil está en la línea de avance de un peón tuyo.
++ d5: O peão ataca o bispo e o peão de e4 ao mesmo tempo. Se trocarem, você retoma com o peão de c e tem o centro. || The pawn hits the bishop and the e4 pawn at once. If they exchange, the c-pawn recaptures and the center is yours. || El peón ataca a la vez al alfil y al peón de e4. Si cambian, retomas con el peón de c y el centro es tuyo.
+- e6: É jogável, mas perde a chance de atacar o bispo com ganho de tempo. || It is playable, but it misses the chance to hit the bishop with tempo. || Es jugable, pero pierde la ocasión de atacar al alfil ganando tiempo.
+?: Você preparou um avanço no primeiro lance. Aqui ele vem ainda melhor, porque ataca uma peça. || You prepared an advance on move one. Here it is even better, because it hits a piece. || Preparaste un avance en la primera jugada. Aquí es aún mejor, porque ataca una pieza.
+
+=== gdr
+side: b
+level: intermediate
+title: Gambito da Dama Recusado || Queen’s Gambit Declined || Gambito de dama rehusado
+about: Contra 1.d4, você mantém o peão de d5 firme e joga uma partida sólida e clássica. || Against 1.d4, keep a firm hold on d5 and play a solid, classical game. || Contra 1.d4, mantienes firme el peón de d5 y juegas una partida sólida y clásica.
+forwhom: Para quem quer uma resposta única e segura contra 1.d4 e gosta de planos lentos. || For players who want one safe answer to 1.d4 and enjoy slow plans. || Para quien quiere una respuesta única y segura contra 1.d4 y disfruta de planes lentos.
+~ base Linha principal || Main line || Línea principal
+> d4: O peão da dama ocupa o centro já protegido por ela. || The queen’s pawn takes the center, already protected by the queen. || El peón de dama ocupa el centro, ya protegido por ella.
+> d5: Você impede e4 e ocupa a sua parte do centro. || You stop e4 and take your share of the center. || Impides e4 y ocupas tu parte del centro.
+> c4: Elas oferecem o peão de c para tirar o seu de d5. Não é presente: quem captura costuma devolver. || They offer the c-pawn to lure yours away from d5. It is no gift: whoever takes it usually gives it back. || Ofrecen el peón de c para apartar el tuyo de d5. No es un regalo: quien captura suele devolverlo.
+> e6: Você reforça d5 com outro peão. O preço é fechar o bispo de c8 por um tempo. || You reinforce d5 with another pawn. The price is shutting in the c8 bishop for a while. || Refuerzas d5 con otro peón. El precio es encerrar el alfil de c8 por un tiempo.
+> Nc3: Mais uma peça contra d5. || One more piece against d5. || Una pieza más contra d5.
+> Nf6: O cavalo defende d5 e impede e4. || The knight defends d5 and stops e4. || El caballo defiende d5 e impide e4.
+> Bg5: O bispo ataca o defensor de d5. || The bishop attacks the defender of d5. || El alfil ataca al defensor de d5.
+> Be7: A cravada acaba e o roque fica pronto. || The pin is over and castling is ready. || Se acaba la clavada y el enroque queda listo.
+~ v8 Ortodoxa || Orthodox || Ortodoxa
+about: Um plano clássico: roque, cavalo em d7 e a ruptura ...c5. || A classical plan: castle, knight to d7 and the ...c5 break. || Un plan clásico: enroque, caballo a d7 y la ruptura ...c5.
+> e3: O bispo de f1 ganha saída, e o de c1 já está do lado de fora. || The f1 bishop gets a way out, and the c1 bishop is already outside. || El alfil de f1 obtiene salida y el de c1 ya está fuera.
+> O-O: Rei seguro antes de qualquer ruptura. || King safe before any pawn break. || Rey seguro antes de cualquier ruptura.
+> Nf3: As brancas completam o centro com peças. || White completes the center with pieces. || Las blancas completan el centro con piezas.
+> Nbd7: De d7 o cavalo apoia ...c5 e protege o colega de f6. Em c6 ele travaria o peão de c. || From d7 the knight supports ...c5 and protects its partner on f6. On c6 it would block the c-pawn. || Desde d7 el caballo apoya ...c5 y protege a su compañero de f6. En c6 bloquearía el peón de c.
+~ o6 Troca ({cxd5}) || Exchange ({cxd5}) || Cambio ({cxd5})
+about: As brancas trocam em d5 e fixam a estrutura de peões. || White exchanges on d5 and fixes the pawn structure. || Las blancas cambian en d5 y fijan la estructura de peones.
+> cxd5: A tensão acaba e a coluna c se abre pela metade para elas. || The tension ends and the c-file is half open for them. || La tensión termina y la columna c queda semiabierta para ellas.
+> exd5: Retome com o peão de e: o seu bispo de c8 voltou a enxergar. || Recapture with the e-pawn: your c8 bishop can see again. || Retoma con el peón de e: tu alfil de c8 vuelve a ver.
+> Bg5: Mesma pressão no cavalo que defende d5. || The same pressure on the knight that defends d5. || La misma presión sobre el caballo que defiende d5.
+> c6: O peão firma d5. As brancas podem atacar essa base com b4 e b5: é o famoso ataque da minoria. || The pawn firms up d5. White may attack this base with b4 and b5: the famous minority attack. || El peón afirma d5. Las blancas pueden atacar esa base con b4 y b5: el famoso ataque de minorías.
+> e3: Abre a diagonal do bispo de f1. || It opens the f1 bishop’s diagonal. || Abre la diagonal del alfil de f1.
+> Be7: Você prepara o roque. Depois, seu jogo fica no lado do rei, com o cavalo a caminho de e4. || You prepare to castle. Then your play is on the kingside, with a knight heading for e4. || Preparas el enroque. Después tu juego está en el flanco de rey, con el caballo camino de e4.
+~ v3 Gambito Aceito || Accepted || Gambito aceptado
+about: Você captura em c4 e devolve o peão em troca de peças livres. || You take on c4 and give the pawn back in return for free pieces. || Capturas en c4 y devuelves el peón a cambio de piezas libres.
+> dxc4: Capture com a ideia certa: ganhar tempo, não segurar o peão. || Take it with the right idea: to gain time, not to keep the pawn. || Captura con la idea correcta: ganar tiempo, no conservar el peón.
+> e3: O bispo já ataca c4. || The bishop already attacks c4. || El alfil ya ataca c4.
+> Nf6: Desenvolva. Tentar ...b5 aqui custa caro, como mostra a armadilha da Eslava. || Develop. Trying ...b5 here is costly, as the trap in the Slav shows. || Desarrolla. Intentar ...b5 aquí sale caro, como muestra la trampa de la Eslava.
+> Bxc4: O peão voltou e as brancas gastaram dois lances com o bispo. || The pawn is back and White’s bishop is developed. || El peón volvió y el alfil blanco quedó desarrollado.
+> e6: Agora prepare ...c5 e ...a6, para atacar d4 e ganhar espaço na ala da dama. || Now prepare ...c5 and ...a6, to hit d4 and gain queenside space. || Ahora prepara ...c5 y ...a6, para atacar d4 y ganar espacio en el flanco de dama.
+~ v3 Eslava (2...c6) || Slav (2...c6) || Eslava (2...c6)
+about: Você defende d5 com o peão de c e deixa o bispo de c8 livre. || You defend d5 with the c-pawn and leave the c8 bishop free. || Defiendes d5 con el peón de c y dejas libre el alfil de c8.
+> c6: A mesma defesa de d5, sem trancar o bispo. Esta ideia tem um estudo só dela. || The same defence of d5 without locking in the bishop. This idea has a study of its own. || La misma defensa de d5 sin encerrar al alfil. Esta idea tiene su propio estudio.
+> Nf3: As brancas esperam para ver o que você faz com c4. || White waits to see what you do about c4. || Las blancas esperan a ver qué haces con c4.
+> Nf6: Mais controle de e4. || More control of e4. || Más control de e4.
+> Nc3: Agora existe a ameaça de trocar em d5 e atacar b7 com a dama. || Now there is a threat to exchange on d5 and hit b7 with the queen. || Ahora existe la amenaza de cambiar en d5 y atacar b7 con la dama.
+> dxc4: Com o peão em c6, ...b5 passa a defender c4. As brancas precisam gastar a4 para impedir. || With the pawn on c6, ...b5 would hold c4. White has to spend a4 to stop it. || Con el peón en c6, ...b5 defendería c4. Las blancas deben gastar a4 para impedirlo.
+[read] @d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7
+text: As brancas querem pressionar d5 até você ceder o centro e então jogar e4. // Você segura d5, roca e só depois rompe com ...c5. O bispo de c8 é a peça que pede cuidado: ...b6 costuma dar uma diagonal para ele. || White wants to press on d5 until you give up the center, and then play e4. // You hold d5, castle and only then break with ...c5. The c8 bishop needs care: ...b6 usually gives it a diagonal. || Las blancas quieren presionar d5 hasta que cedas el centro y entonces jugar e4. // Sostienes d5, enrocas y después rompes con ...c5. El alfil de c8 pide cuidado: ...b6 suele darle una diagonal.
+[read] @d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3
+text: Peões em d5 e e6: sólidos, mas com pouco espaço. Quando há pouco espaço, trocar uma ou duas peças ajuda. || Pawns on d5 and e6: solid, but short of space. When space is short, exchanging a piece or two helps. || Peones en d5 y e6: sólidos, pero con poco espacio. Cuando falta espacio, cambiar una o dos piezas ayuda.
+> h6 Bh4: Primeiro pergunte ao bispo. Em h4 ele não volta fácil para defender b2. || First ask the bishop. From h4 it cannot easily return to defend b2. || Primero pregunta al alfil. Desde h4 no vuelve fácilmente a defender b2.
+> b6 cxd5: Você prepara ...{Bb7}. As brancas trocam para tentar fechar essa diagonal. || You prepare ...{Bb7}. White exchanges to try to close that diagonal. || Preparas ...{Bb7}. Las blancas cambian para intentar cerrar esa diagonal.
+> exd5: Mantenha o peão em d5. Depois de ...{Bb7} e ...{Nbd7}, a ruptura ...c5 vem com todas as peças em jogo. || Keep the pawn on d5. After ...{Bb7} and ...{Nbd7}, the ...c5 break comes with every piece in play. || Mantén el peón en d5. Tras ...{Bb7} y ...{Nbd7}, la ruptura ...c5 llega con todas las piezas en juego.
+[mistake] @d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5
+text: Agora a armadilha é sua. O cavalo de f6 parece cravado, e o peão de d5 parece de graça. As brancas pegam. || This time the trap is yours. The f6 knight looks pinned and the d5 pawn looks free. White takes it. || Ahora la trampa es tuya. El caballo de f6 parece clavado y el peón de d5 parece gratis. Las blancas lo capturan.
+> Nxd5 Nxd5: O cavalo sai da cravada e deixa a dama para trás. As brancas acham que ganharam a dama. || The knight breaks the pin and leaves the queen behind. White thinks the queen is won. || El caballo rompe la clavada y deja atrás la dama. Las blancas creen que ganaron la dama.
+> Bxd8 Bb4+: Xeque, e só há uma resposta: devolver a dama em d2. || Check, and there is only one answer: giving the queen back on d2. || Jaque, y solo hay una respuesta: devolver la dama en d2.
+> Qd2 Bxd2+: Você recupera a dama com xeque. || You win the queen back with check. || Recuperas la dama con jaque.
+> Kxd2 Kxd8: Conte: você tem uma peça a mais por um peão. Só funciona porque o cavalo de d7 defendia f6. || Count: you are a piece up for a pawn. It works only because the d7 knight protected f6. || Cuenta: tienes una pieza de más por un peón. Solo funciona porque el caballo de d7 defendía f6.
+[ask idea] @d4 d5 c4 e6 c5
+text: As brancas passaram o peão por d5 e montaram uma cadeia em c5. Ataque-a. || White pushed past d5 and built a chain with c5. Attack it. || Las blancas pasaron el peón por d5 y montaron una cadena en c5. Atácala.
+hint: O peão de c5 está longe das peças brancas. Qual peão seu pode tocar nele? || The c5 pawn is far from White’s pieces. Which of your pawns can touch it? || El peón de c5 está lejos de las piezas blancas. ¿Qué peón tuyo puede tocarlo?
++ b6: O peão ataca c5. Se elas trocarem, sua torre de a8 ganha uma coluna aberta. || The pawn hits c5. If they exchange, your a8 rook gets an open file. || El peón ataca c5. Si cambian, tu torre de a8 obtiene una columna abierta.
+- Nf6: Desenvolve, mas dá tempo para b4 e {Nc3} reforçarem c5. Ataque a cadeia antes. || It develops, but it gives White time for b4 and {Nc3} to reinforce c5. Attack the chain first. || Desarrolla, pero da tiempo a b4 y {Nc3} para reforzar c5. Ataca la cadena antes.
+- e5: É uma ideia ativa, porém o peão de d5 fica sem apoio depois de e3 ou {Nc3}. O ataque direto a c5 é mais seguro. || An active idea, but the d5 pawn loses its support after e3 or {Nc3}. The direct attack on c5 is safer. || Es una idea activa, pero el peón de d5 pierde apoyo tras e3 o {Nc3}. El ataque directo a c5 es más seguro.
+?: O peão de c5 aperta a sua posição enquanto ninguém o atacar. Procure um lance de peão. || The c5 pawn cramps you for as long as nobody attacks it. Look for a pawn move. || El peón de c5 te aprieta mientras nadie lo ataque. Busca una jugada de peón.
+
+=== ita
+side: w
+level: beginner
+title: Abertura Italiana || Italian Game || Apertura italiana
+about: Com 1.e4, você desenvolve rápido e aponta o bispo para f7, o ponto fraco das pretas. || With 1.e4, develop quickly and aim the bishop at f7, Black’s weak spot. || Con 1.e4, desarrollas rápido y apuntas con el alfil a f7, el punto débil de las negras.
+forwhom: A melhor primeira abertura: cada lance desenvolve uma peça ou prepara o roque, e os planos são fáceis de lembrar. || The best first opening: every move develops a piece or prepares castling, and the plans are easy to remember. || La mejor primera apertura: cada jugada desarrolla una pieza o prepara el enroque, y los planes son fáciles de recordar.
+~ base Giuoco Piano || Giuoco Piano || Giuoco Piano
+> e4: Você ocupa o centro e libera a dama e o bispo de f1. || You take the center and free the queen and the f1 bishop. || Ocupas el centro y liberas la dama y el alfil de f1.
+> e5: As pretas ocupam a parte delas. || Black takes an equal share. || Las negras ocupan su parte.
+> Nf3: Desenvolve atacando e5: elas precisam responder. || It develops with an attack on e5: they have to respond. || Desarrolla atacando e5: deben responder.
+> Nc6: O cavalo defende o peão. || The knight defends the pawn. || El caballo defiende el peón.
+> Bc4: O bispo mira f7, casa que só o rei defende, e deixa o roque pronto. || The bishop aims at f7, a square only the king protects, and castling is ready. || El alfil apunta a f7, casilla que solo defiende el rey, y deja listo el enroque.
+> Bc5: As pretas fazem o mesmo contra f2. || Black does the same against f2. || Las negras hacen lo mismo contra f2.
+> c3: Prepara d4 com apoio e abre uma casa para o bispo recuar em c2. || It prepares d4 with support and gives the bishop a retreat on c2. || Prepara d4 con apoyo y da al alfil una retirada en c2.
+> Nf6: O cavalo ataca e4 enquanto c3 está ocupada. || The knight attacks e4 while c3 is occupied. || El caballo ataca e4 mientras c3 está ocupada.
+> d3: Você protege e4 e joga com calma. O avanço d4 fica para depois do roque. || You protect e4 and keep things calm. The d4 advance can wait until you castle. || Proteges e4 y juegas con calma. El avance d4 queda para después del enroque.
+~ o5 Dois Cavalos (3...{Nf6}) || Two Knights (3...{Nf6}) || Dos Caballos (3...{Nf6})
+about: As pretas atacam e4 em vez de copiar o seu bispo. || Black attacks e4 instead of copying your bishop. || Las negras atacan e4 en lugar de copiar tu alfil.
+> Nf6: Sem bispo em c5, a casa g5 fica disponível para o seu cavalo. Aqui escolhemos a linha tranquila. || With no bishop on c5, g5 is available to your knight. Here we choose the quiet line. || Sin alfil en c5, g5 queda disponible para tu caballo. Aquí elegimos la línea tranquila.
+> d3: Defende e4 e evita complicações. || It defends e4 and avoids complications. || Defiende e4 y evita complicaciones.
+> Be7: As pretas tiram g5 do cavalo e vão rocar. || Black takes g5 from the knight and gets ready to castle. || Las negras quitan g5 al caballo y van a enrocar.
+> O-O: Primeiro o rei; os planos vêm depois. || King first; plans later. || Primero el rey; los planes después.
+> O-O: Os dois lados completaram a primeira tarefa da abertura. || Both sides have done the first job of the opening. || Los dos bandos cumplieron la primera tarea de la apertura.
+> Re1: A torre defende e4 e libera f1 para o cavalo, que vai de b1 a d2, f1 e g3. || The rook defends e4 and frees f1 for the knight, which travels b1–d2–f1–g3. || La torre defiende e4 y libera f1 para el caballo, que viaja b1–d2–f1–g3.
+~ v6 Gambito Evans || Evans Gambit || Gambito Evans
+about: Você entrega o peão de b para ganhar tempo e abrir o centro. || You give the b-pawn to gain time and open the center. || Entregas el peón de b para ganar tiempo y abrir el centro.
+> b4: O peão ataca o bispo e o convida a capturar. || The pawn hits the bishop and invites it to capture. || El peón ataca al alfil y lo invita a capturar.
+> Bxb4: Elas aceitam. O bispo vai gastar mais dois lances. || They accept. The bishop will spend more moves. || Aceptan. El alfil gastará más jugadas.
+> c3: Você ataca o bispo de novo e já prepara d4. || You hit the bishop again and prepare d4. || Atacas otra vez al alfil y preparas d4.
+> Ba5: De a5 ele crava o peão de c3 contra o rei. || From a5 it pins the c3 pawn to the king. || Desde a5 clava el peón de c3 contra el rey.
+> d4: Abra o centro enquanto o rei preto ainda está em e8. || Open the center while the black king is still on e8. || Abre el centro mientras el rey negro sigue en e8.
+> exd4: Mais um peão. Seu ganho é o tempo, não o material. || One more pawn. Your gain is time, not material. || Un peón más. Tu ganancia es el tiempo, no el material.
+> O-O: Todas as suas peças vão entrar com ataque. Se você não atacar logo, os peões fazem falta. || All your pieces will come in with an attack. If you don’t attack soon, the pawns will be missed. || Todas tus piezas entrarán con ataque. Si no atacas pronto, los peones faltarán.
+~ v8 Centro aberto (5.d4) || Open center (5.d4) || Centro abierto (5.d4)
+about: Você abre o centro na hora, com troca de peças e jogo direto. || You open the center at once, with exchanges and direct play. || Abres el centro de inmediato, con cambios de piezas y juego directo.
+> d4: O peão ataca e5 e o bispo de c5 juntos. || The pawn hits e5 and the c5 bishop together. || El peón ataca e5 y el alfil de c5 a la vez.
+> exd4: Recuar o bispo deixaria e5 cair. || Moving the bishop away would drop e5. || Retirar el alfil dejaría caer e5.
+> cxd4: Dois peões no centro, e o bispo continua atacado. || Two pawns in the center, and the bishop is still attacked. || Dos peones en el centro, y el alfil sigue atacado.
+> Bb4+: O xeque salva o bispo sem perder tempo. || The check saves the bishop without losing time. || El jaque salva al alfil sin perder tiempo.
+> Bd2: Cubra oferecendo a troca. || Block and offer an exchange. || Cubre ofreciendo el cambio.
+> Bxd2+: Elas trocam para ganhar um lance no centro. || They exchange to win a move in the center. || Cambian para ganar una jugada en el centro.
+> Nbxd2: Retome com o cavalo de b1: o de f3 precisa continuar cuidando de d4. || Recapture with the b1 knight: the f3 knight must keep guarding d4. || Retoma con el caballo de b1: el de f3 debe seguir cuidando d4.
+> d5: O contragolpe certo das pretas contra os dois peões. || Black’s correct counterblow against the two pawns. || El contragolpe correcto de las negras contra los dos peones.
+> exd5: Troque antes que elas capturem em e4. || Exchange before they capture on e4. || Cambia antes de que capturen en e4.
+> Nxd5: Você fica com um peão isolado em d4 e peças ativas. Use a coluna e e a dama em b3. || You have an isolated d4 pawn and active pieces. Use the e-file and the queen on b3. || Te queda un peón aislado en d4 y piezas activas. Usa la columna e y la dama en b3.
+~ o5 Húngara (3...{Be7}) || Hungarian (3...{Be7}) || Húngara (3...{Be7})
+about: As pretas jogam de forma cautelosa e você ocupa mais espaço. || Black plays cautiously and you take more space. || Las negras juegan con cautela y tú ocupas más espacio.
+> Be7: O bispo cobre g5, mas não disputa d4. || The bishop covers g5 but does not contest d4. || El alfil cubre g5, pero no disputa d4.
+> d4: Ninguém vigia d4 com força: ocupe já. || Nobody guards d4 firmly: occupy it now. || Nadie vigila d4 con fuerza: ocúpala ya.
+> d6: As pretas seguram e5 e aceitam menos espaço. || Black holds e5 and accepts less space. || Las negras sostienen e5 y aceptan menos espacio.
+> h3: Tira g4 do bispo preto, que poderia cravar o seu cavalo e pressionar d4. || It takes g4 from the black bishop, which could pin your knight and press d4. || Quita g4 al alfil negro, que podría clavar tu caballo y presionar d4.
+> Nf6: Pressão em e4. || Pressure on e4. || Presión en e4.
+> Nc3: Mais espaço e peças livres. Depois do roque, a torre vai a e1. || More space and free pieces. After castling, the rook goes to e1. || Más espacio y piezas libres. Tras el enroque, la torre va a e1.
+~ v9 Plano do roque || The castling plan || El plan del enroque
+about: Como as peças se organizam depois da linha principal. || How the pieces line up after the main line. || Cómo se organizan las piezas tras la línea principal.
+> d6: As pretas também preferem calma. || Black prefers calm as well. || Las negras también prefieren calma.
+> O-O: Com o rei em g1, o avanço d4 deixa de ser perigoso para você. || With the king on g1, the d4 advance is no longer risky for you. || Con el rey en g1, el avance d4 deja de ser peligroso para ti.
+> O-O: Posição simétrica no centro; a diferença são os planos. || The center is symmetrical; the plans make the difference. || El centro es simétrico; la diferencia son los planes.
+> Re1: Reforça e4 e prepara d4. || It reinforces e4 and prepares d4. || Refuerza e4 y prepara d4.
+> a6: O bispo preto ganha a casa a7. || The black bishop gets the a7 square. || El alfil negro obtiene la casilla a7.
+> Bb3: O seu também recua antes de ser atacado por ...{Na5}. || Yours steps back too, before ...{Na5} can hit it. || El tuyo también retrocede antes de que lo ataque ...{Na5}.
+> Ba7: Os dois bispos guardam as diagonais. || Both bishops keep their diagonals. || Los dos alfiles conservan sus diagonales.
+> h3: Impede ...{Bg4}. Agora o cavalo de b1 pode ir a d2, f1 e g3 sem susto. || It stops ...{Bg4}. Now the b1 knight can go to d2, f1 and g3 in peace. || Impide ...{Bg4}. Ahora el caballo de b1 puede ir a d2, f1 y g3 con tranquilidad.
+[read] @e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3
+text: Você quer rocar, levar as peças para o lado do rei e jogar d4 no momento certo. // As pretas querem o contrário: segurar e5 e responder d4 com ...d5. Quem estiver com o rei no centro nessa hora sofre. || You want to castle, bring the pieces to the kingside and play d4 at the right moment. // Black wants the opposite: hold e5 and meet d4 with ...d5. Whoever has the king in the center by then will suffer. || Quieres enrocar, llevar las piezas al flanco de rey y jugar d4 en el momento justo. // Las negras quieren lo contrario: sostener e5 y responder a d4 con ...d5. Sufrirá quien tenga el rey en el centro en ese momento.
+[read] @e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O
+text: Seus peões em c3, d3 e e4 formam uma base segura. O cavalo de b1 ainda dorme: é ele que vai fazer a viagem mais longa. || Your pawns on c3, d3 and e4 form a safe base. The b1 knight is still asleep: it makes the longest trip. || Tus peones en c3, d3 y e4 forman una base segura. El caballo de b1 aún duerme: él hará el viaje más largo.
+> Nbd2 a6: Primeira parada em d2. || First stop on d2. || Primera parada en d2.
+> Bb3 Ba7: O bispo se antecipa a um ataque. || The bishop avoids an attack in advance. || El alfil se anticipa a un ataque.
+> h3 h6: Os dois tiram g4 e g5 dos bispos rivais. || Both sides take g4 and g5 from the rival bishops. || Ambos quitan g4 y g5 a los alfiles rivales.
+> Re1 Re8: A torre sai de f1 para dar passagem ao cavalo. || The rook leaves f1 to let the knight through. || La torre sale de f1 para dejar paso al caballo.
+> Nf1: Próxima parada: g3, de olho em f5. Com tudo no lugar, d4 abre o jogo. || Next stop: g3, eyeing f5. With everything in place, d4 opens the game. || Próxima parada: g3, mirando f5. Con todo en su sitio, d4 abre el juego.
+[mistake] @e4 e5 Nf3 Nc6 Bc4 Nd4
+text: As pretas deixaram o peão de e5 sem defesa e puseram o cavalo em d4. Parece um presente. || Black left the e5 pawn undefended and put the knight on d4. It looks like a gift. || Las negras dejaron el peón de e5 sin defensa y pusieron el caballo en d4. Parece un regalo.
+> Nxe5 Qg5: A dama ataca o cavalo de e5 e o peão de g2 ao mesmo tempo. || The queen hits the e5 knight and the g2 pawn at the same time. || La dama ataca a la vez el caballo de e5 y el peón de g2.
+> Nxf7 Qxg2: Você ataca a dama e a torre, mas ela nem se importa. || You fork queen and rook, but the queen does not care. || Atacas la dama y la torre, pero a ella no le importa.
+> Rf1 Qxe4+: Xeque, com o cavalo de d4 vigiando e2 e f3. || Check, with the d4 knight watching e2 and f3. || Jaque, con el caballo de d4 vigilando e2 y f3.
+> Be2 Nf3#: Mate com o bispo de e2 cravado. Diante de ...{Nd4}, troque em d4 ou faça o roque: você fica melhor sem risco. || Mate, with the e2 bishop pinned. Against ...{Nd4}, exchange on d4 or castle: you are better with no risk. || Mate con el alfil de e2 clavado. Ante ...{Nd4}, cambia en d4 o enroca: quedas mejor sin riesgo.
+[ask idea] @e4 e5 Nf3 f6
+text: As pretas defenderam e5 com o peão de f. Esse lance abre um caminho até o rei. Encontre o castigo. || Black defended e5 with the f-pawn. That move opens a road to the king. Find the punishment. || Las negras defendieron e5 con el peón de f. Esa jugada abre un camino hacia el rey. Encuentra el castigo.
+hint: Se o peão de f sair de f6 ou capturar, a diagonal h5–e8 fica aberta. || If the f-pawn captures, the h5–e8 diagonal is open. || Si el peón de f captura, la diagonal h5–e8 queda abierta.
++ Nxe5: Se capturarem o cavalo, {Qh5+} ganha muito: ...g6 perde a torre depois de {Qxe5+}, e ...{Ke7} leva a um ataque decisivo. || If they take the knight, {Qh5+} wins a lot: ...g6 loses the rook after {Qxe5+}, and ...{Ke7} allows a decisive attack. || Si capturan el caballo, {Qh5+} gana mucho: ...g6 pierde la torre tras {Qxe5+}, y ...{Ke7} permite un ataque decisivo.
++ Bc4: Bom lugar para o bispo, e você fica melhor. Também serve. Mas havia algo imediato: f6 não defende e5 de verdade. || A fine square, and you stand better. This works too. But there was something immediate: f6 does not really defend e5. || Buena casilla, y quedas mejor. También sirve. Pero había algo inmediato: f6 no defiende e5 de verdad.
++ d4: Abrir o centro também dá vantagem. O lance mais forte ataca direto o peão que parece defendido. || Opening the center also gives an edge. The strongest move takes the pawn that only looks defended. || Abrir el centro también da ventaja. La jugada más fuerte captura el peón que solo parece defendido.
+?: Pergunte se e5 está mesmo defendido: o que acontece se o peão de f6 capturar ali? || Ask whether e5 is really defended: what happens if the f6 pawn captures there? || Pregunta si e5 está de verdad defendido: ¿qué pasa si el peón de f6 captura allí?
+
+=== lon
+side: w
+level: beginner
+title: Sistema Londres || London System || Sistema Londres
+about: Com 1.d4, você monta sempre a mesma estrutura sólida, fácil de aprender e de jogar. || With 1.d4, build a solid, recurring structure that is easy to learn and play. || Con 1.d4, construyes una estructura sólida y recurrente, fácil de aprender y de jugar.
+forwhom: Para quem tem pouco tempo de estudo: a mesma formação serve contra quase todas as defesas. || For players with little study time: the same setup works against almost every defence. || Para quien tiene poco tiempo de estudio: la misma formación sirve contra casi todas las defensas.
+~ base Estrutura básica || Basic structure || Estructura básica
+> d4: O peão controla e5 e c5. || The pawn controls e5 and c5. || El peón controla e5 y c5.
+> d5: As pretas impedem e4. || Black stops e4. || Las negras impiden e4.
+> Bf4: O bispo sai antes de e3. É a regra de ouro deste sistema. || The bishop comes out before e3. That is the golden rule of this system. || El alfil sale antes de e3. Es la regla de oro de este sistema.
+> Nf6: Desenvolvimento natural, com olho em e4. || Natural development, eyeing e4. || Desarrollo natural, mirando a e4.
+> e3: Agora sim: d4 fica protegido, e o bispo de f1 ganha saída. || Now it is time: d4 is protected and the f1 bishop has a way out. || Ahora sí: d4 queda protegido y el alfil de f1 tiene salida.
+> e6: As pretas fecham o próprio bispo de c8. || Black shuts in the c8 bishop. || Las negras encierran su alfil de c8.
+> Nf3: O cavalo cobre e5, a casa que ele vai ocupar depois. || The knight covers e5, the square it will occupy later. || El caballo cubre e5, la casilla que ocupará después.
+> c5: O ataque clássico à base d4. || The classical attack on the d4 base. || El ataque clásico a la base d4.
+> c3: Se trocarem em d4, você retoma com o peão de e e mantém a pirâmide c3–d4. || If they exchange on d4, the e-pawn recaptures and the c3–d4 pyramid stays. || Si cambian en d4, retomas con el peón de e y mantienes la pirámide c3–d4.
+~ v9 Desenvolvimento completo || Complete development || Desarrollo completo
+about: As melhores casas para cada peça e o salto do cavalo em e5. || The best square for each piece and the knight jump to e5. || Las mejores casillas para cada pieza y el salto del caballo a e5.
+> Nc6: Mais pressão em d4. || More pressure on d4. || Más presión en d4.
+> Nbd2: Em d2 o cavalo não tapa o peão de c3 e pode ajudar em e4. || On d2 the knight leaves the c3 pawn alone and can help with e4. || En d2 el caballo no estorba al peón de c3 y puede ayudar en e4.
+> Bd6: As pretas oferecem a troca do seu melhor bispo. || Black offers to exchange your best bishop. || Las negras ofrecen cambiar tu mejor alfil.
+> Bg3: Recue: se elas trocarem, o peão de h abre a coluna para a sua torre. || Step back: if they take, the h-pawn opens the file for your rook. || Retrocede: si cambian, el peón de h abre la columna para tu torre.
+> O-O: O rei preto escolheu o lado onde você vai jogar. || The black king chose the side where you will play. || El rey negro eligió el lado donde vas a jugar.
+> Bd3: O bispo aponta para h7. Junto com {Ne5} e a dama, é o plano de ataque mais comum. || The bishop points at h7. With {Ne5} and the queen, it is the most common attacking plan. || El alfil apunta a h7. Con {Ne5} y la dama, es el plan de ataque más común.
+~ o1 Contra a Índia do Rei || Against the King’s Indian || Contra la India de rey
+about: O mesmo sistema quando as pretas colocam o bispo em g7. || The same system when Black puts the bishop on g7. || El mismo sistema cuando las negras ponen el alfil en g7.
+> Nf6: As pretas guardam ...d5 ou ...d6 para depois. || Black keeps ...d5 or ...d6 for later. || Las negras guardan ...d5 o ...d6 para después.
+> Bf4: O plano não muda. || The plan does not change. || El plan no cambia.
+> g6: O bispo irá para g7. || The bishop is going to g7. || El alfil irá a g7.
+> e3: Uma pirâmide firme deixa o bispo de g7 batendo na parede. || A firm pyramid leaves the g7 bishop biting on stone. || Una pirámide firme deja al alfil de g7 chocando contra la pared.
+> Bg7: Ele mira d4 e b2. || It aims at d4 and b2. || Apunta a d4 y b2.
+> Nf3: Mais um defensor de d4. || One more defender of d4. || Otro defensor de d4.
+> O-O: Agora ...d6 e ...e5 viram o plano delas. || Now ...d6 and ...e5 become their plan. || Ahora ...d6 y ...e5 pasan a ser su plan.
+> Be2: Aqui o bispo fica melhor em e2: em d3 ele cairia num garfo de peão. || Here the bishop is better on e2: on d3 it would walk into a pawn fork. || Aquí el alfil está mejor en e2: en d3 caería en un doble ataque de peón.
+> d6: Prepara ...e5 para atacar o bispo de f4. || It prepares ...e5 to hit the f4 bishop. || Prepara ...e5 para atacar al alfil de f4.
+> h3: O bispo ganha h2 para se esconder. Depois do roque, jogue c4 e ganhe espaço. || The bishop gets h2 as a hideout. After castling, play c4 and gain space. || El alfil obtiene h2 como refugio. Tras el enroque, juega c4 y gana espacio.
+~ o5 Bispo em f5 || Bishop to f5 || Alfil en f5
+about: As pretas copiam a ideia do bispo e você muda para c4. || Black copies the bishop idea and you switch to c4. || Las negras copian la idea del alfil y tú cambias a c4.
+> Bf5: O bispo saiu, mas deixou b7 sem defesa. || The bishop is out, but b7 is left undefended. || El alfil salió, pero dejó b7 sin defensa.
+> c4: Mude o plano: aqui c4 é melhor que c3, porque abre a dama para b3. || Change plans: here c4 beats c3, because it opens b3 for the queen. || Cambia el plan: aquí c4 es mejor que c3, porque abre b3 para la dama.
+> e6: Elas seguram d5. || They hold d5. || Sostienen d5.
+> Nc3: Pressione d5. || Put pressure on d5. || Presiona d5.
+> c6: Tudo protegido, menos b7. || Everything is protected except b7. || Todo protegido, menos b7.
+> Qb3: A dama ataca exatamente a casa que o bispo largou. || The queen attacks exactly the square the bishop left. || La dama ataca justo la casilla que dejó el alfil.
+> Qb6: Elas oferecem a troca para defender b7. || They offer a trade to defend b7. || Ofrecen el cambio para defender b7.
+> c5: Ganhe espaço com ataque à dama. Se ela trocar em b3, sua torre ganha a coluna a. || Gain space with an attack on the queen. If she takes on b3, your rook gets the a-file. || Gana espacio atacando la dama. Si cambia en b3, tu torre obtiene la columna a.
+~ o3 Ataque a b2 (...c5 e ...{Qb6}) || Attack on b2 (...c5 and ...{Qb6}) || Ataque a b2 (...c5 y ...{Qb6})
+about: O bispo saiu de c1, e a dama preta mira o peão de b2. || The bishop has left c1, and the black queen aims at the b2 pawn. || El alfil salió de c1 y la dama negra apunta al peón de b2.
+> c5: Ataque imediato ao centro. || An immediate attack on the center. || Ataque inmediato al centro.
+> e3: Defenda d4 antes de tudo. || Defend d4 first of all. || Defiende d4 antes que nada.
+> Nc6: Outra peça contra d4. || Another piece against d4. || Otra pieza contra d4.
+> c3: A pirâmide está pronta. || The pyramid is ready. || La pirámide está lista.
+> Qb6: Aqui está o alvo real: b2, que o bispo deixou de defender. || Here is the real target: b2, which the bishop no longer defends. || Aquí está el verdadero objetivo: b2, que el alfil dejó de defender.
+> Qb3: Defenda oferecendo a troca. Se trocarem, sua torre de a1 ganha a coluna a. || Defend by offering a trade. If they take, your a1 rook gets the a-file. || Defiende ofreciendo el cambio. Si capturan, tu torre de a1 obtiene la columna a.
+> c4: Elas ganham espaço e atacam a dama. || They gain space and hit the queen. || Ganan espacio y atacan la dama.
+> Qc2: O peão de c4 já não ataca d4: agora prepare e4 com {Nd2}. || The c4 pawn no longer attacks d4: now prepare e4 with {Nd2}. || El peón de c4 ya no ataca d4: ahora prepara e4 con {Nd2}.
+[read] @d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3
+text: Você quer peças em casas seguras e um cavalo em e5, de onde ele incomoda o rei preto. // As pretas atacam d4 com ...c5 e procuram b2, que ficou sem o bispo. Se você cuidar desses dois pontos, a posição se joga sozinha. || You want your pieces on safe squares and a knight on e5, where it bothers the black king. // Black attacks d4 with ...c5 and looks at b2, which the bishop abandoned. Take care of those two points and the position almost plays itself. || Quieres piezas en casillas seguras y un caballo en e5, desde donde molesta al rey negro. // Las negras atacan d4 con ...c5 y miran b2, que quedó sin el alfil. Si cuidas esos dos puntos, la posición casi se juega sola.
+[read] @d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6
+text: Peões em c3, d4 e e3: a pirâmide. Ela controla as casas escuras e deixa o seu bispo claro livre. || Pawns on c3, d4 and e3: the pyramid. It controls the dark squares and leaves your light-squared bishop free. || Peones en c3, d4 y e3: la pirámide. Controla las casillas oscuras y deja libre tu alfil de casillas claras.
+> Bg3 O-O: O bispo recua um passo e continua na diagonal. || The bishop takes one step back and stays on the diagonal. || El alfil retrocede un paso y sigue en la diagonal.
+> Bd3 b6: Todas as peças apontam para o lado do rei. || Every piece points at the kingside. || Todas las piezas apuntan al flanco de rey.
+> Ne5: O salto que dá sentido ao sistema. Apoie o cavalo com f4 e traga a dama para f3. || The jump that gives the system its meaning. Support the knight with f4 and bring the queen to f3. || El salto que da sentido al sistema. Apoya el caballo con f4 y trae la dama a f3.
+[mistake soft] @d4 Nf6 Bf4 g6 Nf3 Bg7 e3 d6
+text: Contra o bispo em g7, você repete o costume e quer pôr o bispo em d3. || Against the g7 bishop you follow your habit and want the bishop on d3. || Contra el alfil en g7 repites la costumbre y quieres poner el alfil en d3.
+> Bd3 Nc6: Repare: o bispo está em d3 e o cavalo em f3, com e4 entre eles. || Notice: bishop on d3, knight on f3, and e4 between them. || Fíjate: alfil en d3, caballo en f3 y e4 entre los dos.
+> O-O e5: O peão ataca o bispo de f4 e já pensa no próximo passo. || The pawn hits the f4 bishop and plans one more step. || El peón ataca al alfil de f4 y ya piensa en el siguiente paso.
+> Bg3 e4: Garfo de peão: o bispo e o cavalo estão atacados, e um deles se perde. Contra ...d6 e ...{Bg7}, ponha o bispo em e2. || A pawn fork: bishop and knight are both attacked and one is lost. Against ...d6 and ...{Bg7}, put the bishop on e2. || Doble ataque de peón: alfil y caballo atacados, y uno se pierde. Contra ...d6 y ...{Bg7}, pon el alfil en e2.
+[ask idea] @d4 d5 Bf4 c5 e3 Qb6 Nc3 Qxb2
+text: A dama preta pegou o peão de b2. Ela ficou longe de casa, e o cavalo de c3 já está em jogo. Castigue. || The black queen took the b2 pawn. She is far from home, and your c3 knight is already in play. Punish it. || La dama negra capturó el peón de b2. Quedó lejos de casa y tu caballo de c3 ya está en juego. Castígala.
+hint: Que casa do lado preto ficou sem a dama para vigiar? Um cavalo ali ataca o rei e a torre. || Which square in Black’s camp lost its guard when the queen left? A knight there hits king and rook. || ¿Qué casilla del lado negro perdió a su vigilante cuando salió la dama? Un caballo allí ataca rey y torre.
++ Nxd5: Você ameaça {Nc7+}, garfo no rei e na torre, e o bispo de f4 apoia tudo. || You threaten {Nc7+}, a fork of king and rook, with the f4 bishop backing it up. || Amenazas {Nc7+}, doble ataque a rey y torre, con el apoyo del alfil de f4.
++ Bb5+: Também ganha vantagem, porque o rei preto perde o roque. Capturar em d5 era ainda mais forte. || This also wins an advantage, since the black king loses castling. Capturing on d5 was stronger still. || También da ventaja, porque el rey negro pierde el enroque. Capturar en d5 era aún más fuerte.
+- Nb5: A ideia de ir a c7 é certa, mas ...{Na6} defende. Existe um caminho que ainda pega um peão. || The idea of reaching c7 is right, but ...{Na6} defends. There is a route that also takes a pawn. || La idea de ir a c7 es correcta, pero ...{Na6} defiende. Hay un camino que además captura un peón.
+?: Com a dama longe, c7 é o ponto fraco. Leve o cavalo para perto dela. || With the queen away, c7 is the weak point. Bring the knight closer to it. || Con la dama lejos, c7 es el punto débil. Acerca el caballo.
+
+=== esp
+side: w
+level: advanced
+title: Abertura Espanhola || Ruy Lopez || Apertura española
+about: Com 1.e4, você pressiona o cavalo que defende e5. Uma das aberturas mais jogadas da história. || After 1.e4, put pressure on the knight that defends e5. This is one of the most played openings in chess history. || Tras 1.e4, presionas el caballo que defiende e5. Es una de las aperturas más jugadas de la historia.
+forwhom: Para quem já conhece a Italiana e quer planos longos. A vantagem cresce devagar, com manobras. || For players who know the Italian and want long plans. The advantage grows slowly, through manoeuvres. || Para quien ya conoce la Italiana y quiere planes largos. La ventaja crece despacio, con maniobras.
+~ base Linha principal || Main line || Línea principal
+> e4: Centro e linhas abertas para duas peças. || Center, and open lines for two pieces. || Centro y líneas abiertas para dos piezas.
+> e5: Resposta simétrica. || A symmetrical answer. || Respuesta simétrica.
+> Nf3: O alvo é e5. || The target is e5. || El objetivo es e5.
+> Nc6: O cavalo vira o defensor principal de e5. || The knight becomes the main defender of e5. || El caballo se convierte en el defensor principal de e5.
+> Bb5: Você ataca o defensor, não o peão. A pressão dura a abertura inteira. || You attack the defender, not the pawn. The pressure lasts the whole opening. || Atacas al defensor, no al peón. La presión dura toda la apertura.
+> a6: As pretas perguntam se você vai trocar. || Black asks whether you will exchange. || Las negras preguntan si vas a cambiar.
+> Ba4: O bispo mantém a mira em c6. || The bishop keeps aiming at c6. || El alfil sigue apuntando a c6.
+> Nf6: Contra-ataque em e4. || Counterattack on e4. || Contraataque en e4.
+> O-O: Você nem defende e4: se capturarem, a torre abre o jogo na coluna e. || You don’t even defend e4: if they take it, the rook opens the game on the e-file. || Ni siquiera defiendes e4: si capturan, la torre abre el juego en la columna e.
+~ v9 Fechada || Closed || Cerrada
+about: A linha mais clássica: manobras lentas e plano no centro. || The most classical line: slow manoeuvres and a central plan. || La línea más clásica: maniobras lentas y plan en el centro.
+> Be7: As pretas cobrem a coluna e antes de rocar. || Black covers the e-file before castling. || Las negras cubren la columna e antes de enrocar.
+> Re1: A torre defende e4 e agora sim existe a ameaça de trocar em c6 e ganhar e5. || The rook defends e4, and now exchanging on c6 and winning e5 is a real threat. || La torre defiende e4 y ahora sí amenaza cambiar en c6 y ganar e5.
+> b5: Elas afastam o bispo para eliminar essa ameaça. || They push the bishop away to end that threat. || Alejan al alfil para eliminar esa amenaza.
+> Bb3: Na nova diagonal, ele mira f7. || On the new diagonal it aims at f7. || En la nueva diagonal apunta a f7.
+> d6: O peão de e5 ficou firme. || The e5 pawn is firm now. || El peón de e5 queda firme.
+> c3: Prepara d4 e abre c2 para o bispo, caso venha ...{Na5}. || It prepares d4 and opens c2 for the bishop in case of ...{Na5}. || Prepara d4 y abre c2 para el alfil si llega ...{Na5}.
+~ o5 Defesa Berlim || Berlin Defense || Defensa Berlinesa
+about: A muralha de Berlim: as pretas trocam peças cedo e buscam um final sólido. || The Berlin wall: Black exchanges pieces early and heads for a solid endgame. || El muro de Berlín: las negras cambian piezas pronto y buscan un final sólido.
+> Nf6: As pretas nem perguntam ao bispo: atacam e4. || Black doesn’t even ask the bishop: they hit e4. || Las negras ni preguntan al alfil: atacan e4.
+> O-O: Rei seguro primeiro; o peão volta logo. || King safe first; the pawn will come back. || Primero el rey seguro; el peón volverá pronto.
+> Nxe4: O cavalo entra na coluna que você vai abrir. || The knight steps onto the file you are about to open. || El caballo entra en la columna que vas a abrir.
+> Re1: Ataque o cavalo com desenvolvimento. || Attack the knight while developing. || Ataca al caballo mientras desarrollas.
+> Nd6: Ele recua atacando o bispo de b5. || It retreats and hits the b5 bishop. || Retrocede atacando al alfil de b5.
+> Nxe5: Você recupera o peão, com a torre dando apoio. || You win the pawn back with the rook’s support. || Recuperas el peón con el apoyo de la torre.
+> Be7: As pretas fecham a coluna e a tempo. || Black closes the e-file in time. || Las negras cierran la columna e a tiempo.
+> Bf1: O bispo volta para casa sem ser trocado. Depois vêm d4 e uma pequena vantagem de espaço. || The bishop goes home without being exchanged. Then come d4 and a small space edge. || El alfil vuelve a casa sin cambiarse. Después vienen d4 y una pequeña ventaja de espacio.
+~ o9 Aberta (5...{Nxe4}) || Open (5...{Nxe4}) || Abierta (5...{Nxe4})
+about: As pretas pegam e4 e jogam com peças ativas. || Black takes e4 and plays with active pieces. || Las negras capturan e4 y juegan con piezas activas.
+> Nxe4: Elas aceitam o convite. || They accept the invitation. || Aceptan la invitación.
+> d4: Abra o centro em vez de correr atrás do peão. || Open the center instead of chasing the pawn. || Abre el centro en lugar de perseguir el peón.
+> b5: Afasta o bispo antes que a coluna e se abra. || It drives the bishop off before the e-file opens. || Aparta al alfil antes de que se abra la columna e.
+> Bb3: Agora f7 e d5 estão na mira. || Now f7 and d5 are in its sights. || Ahora f7 y d5 están en la mira.
+> d5: O cavalo de e4 ganha apoio. || The e4 knight gets support. || El caballo de e4 obtiene apoyo.
+> dxe5: O peão voltou, e o de e5 tira f6 das peças pretas. || The pawn is back, and on e5 it takes f6 from Black’s pieces. || El peón volvió y, en e5, quita f6 a las piezas negras.
+> Be6: Protege d5. || It protects d5. || Protege d5.
+> c3: Abre c2 para o bispo e prepara {Nbd2}, para trocar o cavalo de e4. || It opens c2 for the bishop and prepares {Nbd2} to exchange the e4 knight. || Abre c2 para el alfil y prepara {Nbd2}, para cambiar el caballo de e4.
+~ v6 Troca (4.{Bxc6}) || Exchange (4.{Bxc6}) || Cambio (4.{Bxc6})
+about: Você troca em c6 e joga por uma estrutura de peões melhor. || You exchange on c6 and play for the better pawn structure. || Cambias en c6 y juegas por una mejor estructura de peones.
+> Bxc6: Você cede o par de bispos e dobra os peões pretos. || You give up the bishop pair and double Black’s pawns. || Cedes la pareja de alfiles y doblas los peones negros.
+> dxc6: Capturar assim abre a dama e o bispo delas. || Capturing this way opens their queen and bishop. || Capturar así abre su dama y su alfil.
+> O-O: Agora e5 está atacado de verdade. || Now e5 is really attacked. || Ahora e5 está atacado de verdad.
+> f6: O peão segura e5 e enfraquece um pouco o rei. || The pawn holds e5 and loosens the king slightly. || El peón sostiene e5 y debilita un poco al rey.
+> d4: Abra a coluna d para trocar as damas. || Open the d-file to exchange queens. || Abre la columna d para cambiar las damas.
+> exd4: Você terá quatro peões contra três no lado do rei. || You will have four pawns against three on the kingside. || Tendrás cuatro peones contra tres en el flanco de rey.
+> Nxd4: Num final só de peões, essa maioria ganha. Então troque peças sem medo. || In a pure pawn ending that majority wins. So exchange pieces without fear. || En un final solo de peones, esa mayoría gana. Así que cambia piezas sin miedo.
+[read] @e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O
+text: Você quer jogar c3 e d4 para ter dois peões no centro com tudo protegido. // As pretas ganham espaço na ala da dama com ...b5 e procuram o momento de ...d5 ou ...{Nxe4}. Sua pressão em e5 as mantém ocupadas. || You want c3 and d4 for two center pawns with everything protected. // Black gains queenside space with ...b5 and looks for ...d5 or ...{Nxe4}. Your pressure on e5 keeps them busy. || Quieres jugar c3 y d4 para tener dos peones en el centro con todo protegido. // Las negras ganan espacio en el flanco de dama con ...b5 y buscan ...d5 o ...{Nxe4}. Tu presión en e5 las mantiene ocupadas.
+[read] @e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O
+text: O centro ainda está fechado, então há tempo para manobrar. Cada peça sua procura uma casa voltada para o rei preto. || The center is still closed, so there is time to manoeuvre. Each of your pieces looks for a square facing the black king. || El centro sigue cerrado, así que hay tiempo para maniobrar. Cada pieza tuya busca una casilla que mire al rey negro.
+> h3 Na5: Antes de d4, impeça ...{Bg4}. As pretas atacam o seu bispo. || Before d4, stop ...{Bg4}. Black goes after your bishop. || Antes de d4, impide ...{Bg4}. Las negras atacan tu alfil.
+> Bc2 c5: O bispo usa a casa que c3 abriu. || The bishop uses the square c3 opened. || El alfil usa la casilla que abrió c3.
+> d4: O centro está pronto. O cavalo de b1 vai a d2, f1 e g3, e o ataque cresce sem pressa. || The center is ready. The b1 knight goes to d2, f1 and g3, and the attack grows without hurry. || El centro está listo. El caballo de b1 va a d2, f1 y g3, y el ataque crece sin prisa.
+[mistake] @e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4
+text: Houve trocas em d4, e o peão preto parece solto. Antes de pegar com a dama, olhe o seu bispo de b3. || Pieces were exchanged on d4 and the black pawn looks loose. Before taking with the queen, look at your b3 bishop. || Hubo cambios en d4 y el peón negro parece suelto. Antes de capturar con la dama, mira tu alfil de b3.
+> Qxd4 c5: O peão ataca a dama com ganho de tempo. || The pawn hits the queen with tempo. || El peón ataca a la dama ganando tiempo.
+> Qd5 Be6: Mais um tempo. || Another tempo. || Otro tiempo.
+> Qc6+ Bd7: E outro. || And another. || Y otro más.
+> Qd5 c4: O bispo de b3 ficou preso atrás dos peões. É a Arca de Noé. Em vez de capturar em d4, jogue c3 e desenvolva. || The b3 bishop is buried behind the pawns: the Noah’s Ark trap. Instead of taking on d4, play c3 and develop. || El alfil de b3 quedó atrapado tras los peones: es el Arca de Noé. En vez de capturar en d4, juega c3 y desarrolla.
+[ask engine] @e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 exd4
+text: As pretas não jogaram ...b5 e pegaram outro peão. O rei delas continua em e8. Aproveite. || Black skipped ...b5 and took another pawn. Their king is still on e8. Take advantage. || Las negras omitieron ...b5 y tomaron otro peón. Su rey sigue en e8. Aprovéchalo.
+hint: Rei e cavalo estão na mesma coluna. || King and knight are on the same file. || Rey y caballo están en la misma columna.
++ Re1: O cavalo de e4 fica cravado contra o rei. Se for defendido com ...d5, você ataca mais com {Nxd4}. || The e4 knight is pinned to the king. If ...d5 defends it, {Nxd4} adds more pressure. || El caballo de e4 queda clavado contra el rey. Si lo defienden con ...d5, {Nxd4} suma más presión.
+- Nxd4: Recupera um peão, mas ...{Nxd4} troca o seu cavalo e alivia as pretas. Primeiro crave. || It wins a pawn back, but ...{Nxd4} trades your knight and relieves Black. Pin first. || Recupera un peón, pero ...{Nxd4} cambia tu caballo y alivia a las negras. Primero clava.
+- Qe2: Também ataca o cavalo, mas ...{Qe7} oferece a troca de damas. Outra peça faz isso melhor. || It hits the knight too, but ...{Qe7} offers a queen trade. Another piece does it better. || También ataca al caballo, pero ...{Qe7} ofrece el cambio de damas. Otra pieza lo hace mejor.
+?: O cavalo preto está parado na frente do próprio rei. Que peça sua domina essa coluna? || The black knight stands in front of its own king. Which of your pieces can own that file? || El caballo negro está delante de su propio rey. ¿Qué pieza tuya domina esa columna?

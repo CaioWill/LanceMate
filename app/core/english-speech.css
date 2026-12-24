@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Falar: uma coluna no centro, símbolo grande para o resultado e botões do mesmo tamanho. Usa as cores do curso. */
+.fala-tela .en-page{align-content:center;text-align:center;gap:22px}
+.fala-tela .en-page>*{min-width:0}
+.fala-tela :is(h1,h2,p,b){text-wrap:balance}
+.fala-tela .en-foot .en-btn,.fala-tela .en-foot .en-btn.en-go:only-child{width:100%;min-width:0;justify-self:stretch}
+.fala-tela .en-foot .en-two{width:100%;justify-self:stretch;display:grid;grid-template-columns:minmax(0,1fr)}
+@media(max-height:560px),(min-width:760px){.fala-tela .en-foot .en-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fala-cols,.fala-txt{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-content:center}
+.fala-tela .fala-frase .en-pt{font-size:clamp(1.5rem,7vw,2rem);line-height:1.2}
+.fala-frase{display:grid;gap:6px}.fala-frase .en-pt,.fala-frase .en-pt+p{margin:0}
+.en.fala-tela .en-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;padding:4px}
+.en.fala-tela .en-seg button{padding-inline:6px;min-width:0}
+.en.fala-tela :is(.en-player,.fala-txt) .en-btn{min-height:54px;border-width:1px;font-size:1rem;padding:8px 10px;width:100%}
+.fala-tela .en-btn .en-ic{width:22px;height:22px;flex:none}.fala-tela .en-btn>span{min-width:0;overflow-wrap:anywhere}
+.fala-rec{display:grid;justify-items:center;gap:14px}
+.en .fala-mic{--som:0;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--onaccent);margin:8px;box-shadow:0 0 0 calc(8px + var(--som)*20px) color-mix(in srgb,var(--accent) 24%,transparent);transition:box-shadow .08s linear}
+.fala-mic .en-ic{width:42px;height:42px}
+.en .fala-mic:disabled{background:var(--raised);color:var(--muted)}
+.fala-topo{display:grid;justify-items:center;gap:8px}
+.fala-sinal{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--onaccent);margin-bottom:8px}.fala-sinal .en-ic{width:46px;height:46px}
+.fala-res.quase .fala-sinal{background:var(--almost,var(--warn));color:var(--panel)}
+.fala-topo h2{font-size:1.75rem;line-height:1.2;color:var(--accent)}.fala-res.quase h2{color:var(--almost,var(--warn))}
+.fala-aviso{display:grid;gap:4px}
+.fala-said{text-wrap:balance;font-size:1.4375rem;line-height:1.25;font-weight:650}
+.en .fala-w{display:inline-block;margin:3px 1px;min-height:48px;min-width:48px;padding:6px 8px;border-radius:8px 8px 0 0;border-bottom:3px solid var(--accent);font:inherit;color:var(--text);text-align:center}
+.en .fala-w.fraca{border-bottom-color:var(--line)}.en .fala-w.foco{border-bottom:3px dotted var(--warn)}
+.fala-dica{display:grid;gap:4px;padding:14px;border-radius:16px;background:var(--raised)}.fala-um{display:grid}
+@media(max-height:700px){.fala-tela .en-page,.fala-cols,.fala-txt{gap:14px}.en .fala-mic{width:84px;height:84px}.fala-sinal{width:64px;height:64px;margin-bottom:2px}.fala-sinal .en-ic{width:34px;height:34px}}
+@media(max-height:560px) and (min-width:560px){.fala-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:center}.fala-tela .fala-frase .en-pt{font-size:1.375rem}.fala-tela .en-main{padding-block:2px 8px}.fala-cols,.fala-txt{gap:10px 24px}.fala-dica{padding:8px 12px}.fala-said{font-size:1.1875rem}.fala-w{margin-block:0}.en.fala-tela .fala-txt .en-btn{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.en .fala-mic{transition:none}}
+@media(forced-colors:active){.en .fala-w.foco{outline:2px solid Highlight}.en .fala-mic,.fala-sinal{border:2px solid ButtonText}}

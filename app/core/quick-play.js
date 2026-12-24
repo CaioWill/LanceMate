@@ -59,6 +59,40 @@ function paintQuickPlay(point,bounds=quickPlayBounds()) {
   button.style.left=(bounds.left+bounds.width*point[0])+"px";
   button.style.top=(bounds.top+bounds.height*point[1])+"px";
 }
+// The page scrolls under this button. Where it would cover a "report a problem" button, it steps
+// aside just enough, up or down, and goes back to its place as soon as that one is free.
+function clearQuickPlay(point,bounds) {
+  const size=$("#quickPlay").getBoundingClientRect(),gap=6,limit=bounds.top+bounds.height;
+  const marks=[...document.querySelectorAll("#appMain .content-report-action")].filter(mark=>mark.checkVisibility())
+    .map(mark=>mark.getBoundingClientRect()).filter(mark=>mark.width&&mark.bottom>0&&mark.top<innerHeight);
+  const free=side=>{
+    const left=bounds.left+bounds.width*side,wanted=bounds.top+bounds.height*point[1];
+    const near=marks.filter(mark=>mark.right+gap>left&&mark.left-gap<left+size.width);
+    const covers=top=>near.some(mark=>mark.bottom+gap>top&&mark.top-gap<top+size.height);
+    return [wanted,...near.flatMap(mark=>[mark.top-gap-size.height-1,mark.bottom+gap+1])]
+      .filter(top=>top>=bounds.top&&top<=limit&&!covers(top)).sort((a,b)=>Math.abs(a-wanted)-Math.abs(b-wanted))[0];
+  };
+  for (const side of [point[0],1-point[0]]) {
+    const top=free(side);
+    if (top!==undefined) return [side,bounds.height?(top-bounds.top)/bounds.height:point[1]];
+  }
+  return point;
+}
+// What the button would hide: a control, a picture or written text. Blank paper does not count.
+function quickPlayCovers() {
+  const button=$("#quickPlay"),main=$("#appMain"),r=button.getBoundingClientRect(),seen=new Set(),step=(r.width-2)/4;
+  const meets=box=>box.width>0&&box.left<r.right-2&&box.right>r.left+2&&box.top<r.bottom-2&&box.bottom>r.top+2;
+  for (let x=0;x<5;x++) for (let y=0;y<5;y++) for (const element of document.elementsFromPoint(r.left+1+x*step,r.top+1+y*step)) {
+    if (seen.has(element)||element===main||!main.contains(element)) continue;
+    seen.add(element);
+    if (element.closest("button,a,input,select,textarea,summary,label,img,svg,progress,[role=img],[class*=preview]")) return true;
+    for (const node of element.childNodes) if (node.nodeType===3&&node.data.trim()) {
+      const range=document.createRange();range.selectNodeContents(node);
+      if ([...range.getClientRects()].some(meets)) return true;
+    }
+  }
+  return false;
+}
 // A real overlay: anchor to a lateral edge, without reserving page space.
 function placeQuickPlay(animate=false) {
   const button=$("#quickPlay");
@@ -70,8 +104,11 @@ function placeQuickPlay(animate=false) {
   const visible=bounds.fits&&!(window.visualViewport&&window.visualViewport.height<innerHeight-80);
   button.style.visibility=visible?"":"hidden";
   if(!visible) return;
-  paintQuickPlay([point[0]<.5?0:1,point[1]],bounds);
-  if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  paintQuickPlay(clearQuickPlay([point[0]<.5?0:1,point[1]],bounds),bounds);
+  // The menu also has "Play", so in its usual corner the button only shows where it hides nothing.
+  // Whoever dragged it somewhere chose that place, and keeps it there.
+  if(!quickPlayPositions[quickPlayCorner()]&&quickPlayCovers()) {button.style.visibility="hidden";return;}
+  if(animate&&!calmMotion()) {
     const next=button.getBoundingClientRect();
     const dx=previous.left-next.left,dy=previous.top-next.top;
     if(Math.hypot(dx,dy)>1) quickPlaySnap=button.animate([
@@ -134,6 +171,8 @@ function bindQuickPlaySettings() {
 
 function bindQuickPlay() {
   const button=$("#quickPlay");
+  let settled=0;
+  const settle=()=>{clearTimeout(settled);settled=setTimeout(()=>placeQuickPlay(true),120);};
   button.addEventListener("pointerdown",event=>{
     if (event.button!==0||!event.isPrimary||quickPlayDrag) return;
     quickPlayDragged=false;
@@ -147,7 +186,8 @@ function bindQuickPlay() {
     const drag=quickPlayDrag;
     if (!drag||drag.id!==event.pointerId) return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if (!quickPlayDragged&&Math.hypot(dx,dy)<=7) return;
+    // A finger trembles more than a mouse; the browser itself forgives about 15 px.
+    if (!quickPlayDragged&&Math.hypot(dx,dy)<=(event.pointerType==="mouse"?7:14)) return;
     quickPlayDragged=true;
     button.classList.add("dragging");
     const {left,top,width,height}=quickPlayBounds();
@@ -165,25 +205,29 @@ function bindQuickPlay() {
       saveQuickPlayLayout();
       if (tab==="config") syncQuickPlayPosition();
     }
-    placeQuickPlay(event.type==="pointerup"&&Boolean(drag.point));
+    // A plain touch still has its click to come: moving the button now would lose it.
+    if (drag.point) placeQuickPlay(event.type==="pointerup");
+    else settle();
   };
   for (const name of ["pointerup","pointercancel","lostpointercapture"]) button.addEventListener(name,end);
   button.onclick=event=>{
     if (quickPlayDragged&&event.detail) return;
     confirmExit(quickPlay);
   };
+  bindTouchPress(button,()=>!quickPlayDragged);
   $("#quickPlayConventional").onclick=()=>{
     if(quickConventional.hidden||quickConventional.inert||document.body.dataset.entry||document.querySelector("dialog[open]")) return;
     confirmExit(quickPlay);
   };
   window.addEventListener("resize",scheduleQuickPlayPlacement);
+  document.addEventListener("scroll",settle,{capture:true,passive:true});
   new MutationObserver(records=>{
     if(records.some(r=>r.target.matches?.("dialog")||r.target===document.body&&r.attributeName==="data-entry")) refreshQuickPlayVisibility();
   }).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open","data-entry"]});
   quickPlayOrientation.addEventListener("change",()=>{if(tab==="config")syncQuickPlayPosition();});
   refreshQuickPlayVisibility();
   const shellObserver=new ResizeObserver(scheduleQuickPlayPlacement);
-  shellObserver.observe($("#appHeader"));shellObserver.observe($("#appNav"));
+  shellObserver.observe($("#appHeader"));shellObserver.observe($("#appNav"));for(const id of ["learnMenu","lib","playSetup","hl","analysisHub","morePage","helpPage","playerProfile","achievementsPage","settings"])shellObserver.observe($("#"+id));
   const conventionalObserver=new ResizeObserver(syncQuickConventionalLayout);
   for(const element of [quickConventional,$("#quickPlayConventional"),$("#quickPlaySummary")])conventionalObserver.observe(element);
   window.visualViewport?.addEventListener("resize",scheduleQuickPlayPlacement);

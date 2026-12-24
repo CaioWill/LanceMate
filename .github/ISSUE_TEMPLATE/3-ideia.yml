@@ -1,0 +1,20 @@
+name: Ideia
+description: Algo que faria o app melhor para você.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que você queria fazer e não conseguiu?
+    validations: {required: true}
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina que funcionaria?
+  - type: checkboxes
+    id: ajuda
+    attributes:
+      label: Você quer ajudar?
+      options:
+        - label: Posso testar quando estiver pronto
+        - label: Posso ajudar a fazer

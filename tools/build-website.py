@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Build the GitHub Pages artifact without contacting GitHub."""
 import argparse
+import hashlib
+import json
 from html import escape
 from pathlib import Path
 import re
@@ -11,9 +13,24 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("destination", type=Path, help="Novo diretório para o site")
 parser.add_argument("--repository", required=True, help="Conta/repositório no GitHub")
+parser.add_argument("--speech", type=Path, help="Pasta com uma pasta por pacote, com o nome da release: fala-en-1/ e vozes-en-1/")
+parser.add_argument("--without-speech", action="store_true", help="Monta sem os pacotes: quem tocar em Baixar lê que ainda não está disponível")
 options = parser.parse_args()
 if not re.fullmatch(r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}", options.repository):
     parser.error("Use a conta e o nome exatos do repositório.")
+
+# Each deploy replaces the whole site. Leaving the package out by accident would take it away from everybody.
+listed = root/"app/core/packs-list.js"
+packs = {}
+if listed.exists() and not options.without_speech:
+    packs = {release: pack for release, pack in json.loads(listed.read_text(encoding="utf-8").split("LancePackList=")[1]).items() if pack.get("site")}
+    if not options.speech:
+        parser.error("Informe --speech PASTA com os pacotes do site, ou --without-speech.")
+    for release, pack in packs.items():
+        for name, size, digest in pack["files"]:
+            data = (options.speech/release/name).read_bytes()
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                raise SystemExit(f"{name} não é o arquivo que o app espera.")
 
 manifest = ElementTree.parse(root/"android/AndroidManifest.xml").getroot()
 version = manifest.attrib["{http://schemas.android.com/apk/res/android}versionName"]
@@ -22,9 +39,26 @@ destination = options.destination
 destination.mkdir(parents=True, exist_ok=False)
 source = root/"website"
 template = (source/"index.html").read_text(encoding="utf-8")
-destination.joinpath("index.html").write_text(
-    template.replace("{{version}}", escape(version)).replace("{{github}}", escape(github)), encoding="utf-8"
-)
+# The English course is only announced when it is in the app that goes with the site.
+english = (root/"app/raw/english-index.js").exists()
+template = re.sub(r"<!--ingles-->(.*?)<!--/ingles-->\n?", r"\1\n" if english else "", template, flags=re.S)
+owner, name = options.repository.split("/")
+values = {"version": version, "github": github, "repository": options.repository, "site": f"https://{owner.lower()}.github.io/{name}/"}
+# The address and its QR code live in one place, in the app.
+share = (root/"app/core/share.js").read_text(encoding="utf-8")
+size, drawing = re.search(r'SHARE_QR=\{size:(\d+),path:"([Mhvz0-9 -]+)"\}', share).groups()
+values |= {"qrSide": str(int(size) + 8), "qrPath": drawing}
+if re.search(r'SHARE_URL="([^"]+)"', share).group(1) != values["site"]:
+    print("Aviso: o QR code leva ao site oficial, não a " + values["site"])
+for key, value in values.items():
+    template = template.replace("{{" + key + "}}", escape(value))
+if "{{" in template:
+    raise SystemExit("Sobrou uma marca sem valor em website/index.html.")
+destination.joinpath("index.html").write_text(template, encoding="utf-8")
 destination.joinpath(".nojekyll").touch()
 shutil.copytree(source/"assets", destination/"assets")
 shutil.copytree(root/"app", destination/"app")
+for release, pack in packs.items():
+    destination.joinpath(pack["site"]).mkdir(parents=True)
+    for name, _, _ in pack["files"]:
+        shutil.copyfile(options.speech/release/name, destination/pack["site"]/name)

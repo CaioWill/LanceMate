@@ -1,0 +1,72 @@
+# Perguntas frequentes
+
+## Quanto custa?
+
+Nada. Não há plano pago, anúncio nem compra dentro do app, e o código é aberto. A licença garante que continue assim para qualquer cópia.
+
+## É seguro instalar fora da loja?
+
+O APK só vem da página de [versões](https://github.com/CaioWill/LanceMate/releases/latest) deste projeto. O código que gera o arquivo está aqui, para quem quiser ler. Cada versão traz um arquivo `.sha256`: compare com o que você baixou.
+
+```sh
+sha256sum -c LanceMate-vX.Y.Z.apk.sha256
+```
+
+Não instale LanceMate enviado por mensagem ou por outro site.
+
+## Por que o Android mostra um aviso ao instalar?
+
+O Android avisa sempre que um app vem de fora da loja. O Google Play Protect também pode dizer que não conhece o desenvolvedor, porque o app não está na Play Store e tem poucas instalações. O aviso não quer dizer que ele achou um vírus. Se o aviso disser que o app é **prejudicial**, não instale e [conte para nós](https://github.com/CaioWill/LanceMate/issues).
+
+## Meus dados saem do celular?
+
+Partidas, progresso, anotações e preferências ficam no aparelho. O app não tem telemetria nem rastreador. Ele só usa a internet para o que você liga ou toca:
+
+- procurar versão nova, no GitHub;
+- buscar suas partidas públicas no Lichess ou no Chess.com;
+- ver transmissões do Lichess;
+- conta e partidas online, para quem participa do teste fechado.
+
+O texto completo está em [Privacidade](../PRIVACY.md).
+
+## Funciona sem internet?
+
+Sim. Jogar, analisar, estudar e o tutor funcionam sem internet no Android e no computador. No navegador, abra uma vez com internet e espere carregar.
+
+## Funciona no iPhone?
+
+Não há app para iPhone. A [versão do navegador](https://caiowill.github.io/LanceMate/app/) deve abrir no Safari atual, mas ainda não foi testada num iPhone de verdade. Se você testar, conte como foi.
+
+## E no Windows?
+
+Não há instalador para Windows. Use a versão do navegador.
+
+## Qual Android eu preciso?
+
+Android 8 ou mais novo, com o Android System WebView atualizado (versão 111 ou mais nova). Se ele estiver antigo, atualize pela Play Store.
+
+## Posso jogar com outras pessoas pela internet?
+
+Ainda não é aberto. As contas e as partidas online estão em teste fechado. Hoje dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um computador fazendo a ponte, na rede de casa.
+
+## O tutor usa inteligência artificial?
+
+O tutor não conversa e não usa IA que escreve texto. O motor de xadrez encontra o erro, o app confere no tabuleiro o que aconteceu, e as explicações foram escritas antes. O adversário Maia é uma rede neural treinada em partidas de pessoas, e roda no próprio aparelho.
+
+## Como é o curso de inglês?
+
+É para quem fala português e vai do começo ao avançado (A1 a C1). Você escreve frases inteiras, e o tutor marca o que saiu errado e explica em português. Há cartões com desenho, histórias, livros, uma série para ouvir e revisão no dia certo. Para trocar de curso, toque no desenho do cavalo no alto da tela.
+
+Três partes são downloads opcionais: as vozes, a pronúncia e a ligação. Depois de baixadas, funcionam sem internet.
+
+## Na ligação em inglês, quem responde é uma pessoa?
+
+Não. São personagens do app, e quem escreve as respostas é uma inteligência artificial que roda dentro do aparelho. Ela pode errar. O som e o texto somem quando a ligação termina. Só existe no Android, em aparelhos com memória suficiente, e o app confere isso antes de baixar.
+
+## Um professor revisou o conteúdo?
+
+Não. Os lances e as avaliações foram conferidos por programas; a didática ainda não passou por professor de xadrez, nem o curso de inglês por professor de inglês. Se você ensina uma das duas coisas, sua leitura vale muito: veja [Como contribuir](../CONTRIBUTING.md).
+
+## Perco meu progresso se trocar de celular?
+
+Antes de trocar, vá em Configurações → Conta e dados e exporte um backup. No aparelho novo, restaure o arquivo.

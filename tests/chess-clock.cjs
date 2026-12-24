@@ -73,3 +73,24 @@ test("period settings reject missing quotas, invalid seconds, and an invalid mod
   assert.throws(() => new ChessClock("delay", [period(1000, 999)]), RangeError);
   assert.throws(() => new ChessClock("delay", [period(1000, 1000), period(1000, 1000)]), RangeError);
 });
+
+test("a clock comes back paused after the app is closed, counting the time away only while it was running", () => {
+  const clock = new ChessClock("fischer", [period(60000, 60000, 5000, 2), period(30000, 30000, 5000)]);
+  clock.resume(0);
+  clock.press(0, 10000);
+  const back = ChessClock.load(JSON.parse(JSON.stringify(clock.save(14000))), 20000);
+  assert.equal(back.running, false);
+  assert.deepEqual([back.side, back.players, back.view(999999).time], [1, clock.players, [60000, 41000]]);
+  back.resume(0);
+  assert(back.press(1, 1000));
+  assert.deepEqual(back.view(1000).time, [60000, 45000]);
+  clock.pause(15000);
+  assert.deepEqual(ChessClock.load(clock.save(99999), 3600000).view(0).time, [60000, 60000]);
+  const gone = ChessClock.load({ ...clock.save(0), running: true }, 3600000);
+  assert.equal(gone.flag, 1);
+  const saved = clock.save(0);
+  for (const bad of [{ mode: "x" }, { periods: [] }, { players: [] }, { side: 2 }, { flag: 5 }, { elapsed: NaN }, { players: [{ bank: 1, moves: 0, period: 9, periodMoves: 0 }, saved.players[1]] }]) {
+    assert.throws(() => ChessClock.load({ ...saved, ...bad }, 0));
+  }
+  assert.throws(() => ChessClock.load(saved, NaN));
+});

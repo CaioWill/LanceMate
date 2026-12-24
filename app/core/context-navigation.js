@@ -2,23 +2,23 @@
 // I06.2: return to an actually visited, non-session surface. Never retain
 // Chess instances, account credentials, activity objects or competitive state.
 let contextualBackStack=[], contextualRestoring=false, contextualActivityOrigin=null;
-const contextualTabs=new Set(["aprender","analysis","hist","profile","achievements","config","more","jogar"]);
+const contextualTabs=new Set(["aprender","analysis","hist","profile","achievements","config","more","help","jogar","english"]);
 function contextualRoute(){
  if(!contextualTabs.has(tab)||tab==="jogar"&&matchOpen||tab==="aprender"&&(studio||master||puzzle||openingLessonActive()||learnSection==="openings"&&view!=="lib"))return null;
- return tab==="aprender"?tab+":"+learnSection:tab;
+ return tab==="aprender"?tab+":"+learnSection:tab==="english"?tab+":"+appShell.part():tab;
 }
 function contextualFocus(){
  const n=document.activeElement;
  if(!n||n===document.body)return null;
  if(n.id)return {selector:"#"+CSS.escape(n.id),ordinal:0};
- for(const key of ["data-section","data-learn-action","data-learn-mode","data-tutor-tab","data-tutor-unit","data-t","data-lesson-stage","data-training-lesson","data-diagnostic-review"]){
+ for(const key of ["data-section","data-learn-action","data-learn-mode","data-tutor-tab","data-tutor-unit","data-t","data-lesson-stage","data-training-lesson","data-book","data-chapter","data-master","data-diagnostic-review"]){
   if(n.hasAttribute(key)){const selector="["+key+"="+JSON.stringify(n.getAttribute(key))+"]";return {selector,ordinal:[...document.querySelectorAll(selector)].indexOf(n)};}
  }
  return null;
 }
 function contextualSnapshot(){
  const route=contextualRoute();if(!route)return null;
- return {route,tab,section:tab==="aprender"?learnSection:null,mode:learnMode,
+ return {route,tab,course:appShell.course(),part:tab==="english"?appShell.part():null,section:tab==="aprender"?learnSection:null,mode:learnMode,
   tutor:document.querySelector("[data-tutor-tab][aria-pressed=true]")?.dataset.tutorTab??null,
   scroll:$("#appMain").scrollTop,focus:contextualFocus(),identity:playerIdentity.capture(),restore:restoreMarker()};
 }
@@ -69,6 +69,8 @@ function contextualRestore(s){
  contextualActivityOrigin=null;
  contextualRun(()=>{
   if(tab!==s.tab)selectTab(s.tab);
+  if(s.tab==="english")appShell.show(s.part);
+  else if(s.course!==appShell.course()){appShell.setCourse(s.course);draw();}
   if(s.tab==="aprender"){
    learnMode=s.mode;
    openLearn(s.section);

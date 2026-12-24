@@ -45,9 +45,9 @@ function renderPlayerProfile() {
     profileButton("profileSignIn","Entrar na sua conta","arrow",true))+profileButton("profileAccount","Configurações da conta")+'</div></header>'+
     '<div class="player-profile-grid"><section class="settings-card profile-progress-card" aria-labelledby="profileProgressTitle"><h2 id="profileProgressTitle">'+
     uiText("Progresso de estudo")+'</h2><div class="profile-evidence-list">'+
-    profileEvidence("profileLessonsEvidence","Unidades praticadas",lessons,total,uiText("Unidades praticadas: {count} de {total}.",{count:lessons,total}))+
+    profileEvidence("profileLessonsEvidence","Aulas praticadas",lessons,total,uiText("Aulas praticadas: {count} de {total}.",{count:lessons,total}))+
     profileEvidence("profileDiagnosticEvidence","Diagnóstico",diagnostic.length,DIAGNOSTIC_TASKS.length,uiText("Diagnóstico: {count} de {total} posições percorridas.",{count:diagnostic.length,total:DIAGNOSTIC_TASKS.length}))+
-    '</div><div class="row profile-actions">'+profileButton("profileTraining","Treino personalizado","target")+profileButton("profileCurriculum","Currículo","learn")+
+    '</div><div class="row profile-actions">'+profileButton("profileTraining","Treino personalizado","target")+profileButton("profileCurriculum","Aulas","learn")+
     profileButton("profileAchievements","Conquistas","award")+
     '</div></section><section class="settings-card profile-ratings-card" aria-labelledby="profileRatingsTitle"><h2 id="profileRatingsTitle">'+uiText("Ratings competitivos")+
     '</h2><p id="profileRatingsStatus" role="status">'+uiText(signedIn?"Consultando…":"Entre na sua conta para ver seus ratings online.")+
@@ -58,7 +58,7 @@ function renderPlayerProfile() {
     const stats=panel.querySelector("#profileStats");
     stats.innerHTML=localStats("playerStats");
     bindStats("playerStats");
-    if(analysesReady||!H.some(statsMatch)||!playerStudy.legacyDeviceOnly())return;
+    if(analysesReady||!H.some(statsMatch)||!playerStudy.available())return;
     stats.querySelector(".local-evolution h2").insertAdjacentHTML("afterend",
       '<div class="row profile-actions">'+profileButton("playerStatsAnalyses","Incluir análises salvas")+
       '</div><p role="status" id="playerStatsStatus"></p>');
@@ -143,8 +143,9 @@ function refreshPlayerProfile() {
     if (!current()) return;
     $("#playerAvatar").textContent=socialAvatar(profile?.avatar);
     $("#playerName").textContent=profile?.username?"@"+profile.username:uiText("Configure seu perfil");
+    $("#playerName").append(socialBadge(profile?.badge));
     $("#playerVisibility").textContent=uiText(profile?.discoverable?
-      "Disponível para solicitações pelo nome de usuário.":"Solicitações pelo nome de usuário desativadas.");
+      "Aparece na procura de jogadores.":"Não aparece na procura de jogadores.");
   }).catch(error=>{if (current()) $("#playerVisibility").textContent=uiText(error?.status?"Não foi possível consultar o perfil.":
     "Sem conexão. Sua conta continua conectada neste aparelho.");});
   const ratings=request("ratingSummary").then(data=>{

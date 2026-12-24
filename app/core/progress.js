@@ -28,12 +28,10 @@ function puzzleOutcome(activity,summary=false){
 const progressData=readSaved("lcPuzzles",{})||{};
 let puzzleTheme="all", puzzleLength=0, puzzleCollection="all";
 let puzzleMinRating="", puzzleMaxRating="";
-function puzzleProgress(){
-  return playerStudy.personalMode()==="device"?progressData:playerStudy.personalValue("puzzles",{});
-}
+const puzzleProgress=()=>progressData;
 function puzzleStats(data=puzzleProgress()) {
   const progressData=data;
-  const attempts=Object.values(progressData.results||{}).filter(record);
+  const attempts=[...puzzleResultList(progressData)].map(([,result])=>result);
   if (!attempts.length) return uiText("Nenhum exercício avaliado");
   return (Number.isFinite(progressData.rating)?progressData.rating:1000)+" · "+
     uiText("{correct} de {total} na primeira tentativa",{
@@ -41,13 +39,12 @@ function puzzleStats(data=puzzleProgress()) {
     });
 }
 function puzzlePool(collection=puzzleCollection) {
-  const downloaded=installedCollections.get(collection);
-  const source=downloaded?.type==="puzzles"?downloaded.items:[...PUZZLES,...EXTRA_PUZZLES,...collectionItems("puzzles")];
-  return [...new Map(source.map(entry=>[entry[0],entry])).values()];
+  return [...puzzleBaseEntries(collection).values()];
 }
 function startPuzzleEntry(entry,review=false) {
-  const [id,fen,rating,total,tree,theme="mate"]=entry;
-  startPuzzle({id,fen,rating,total,tree,theme,review});
+  if(entry.length<3)return startLibraryReview(entry[0],review);
+  const [id,fen,rating,total,tree,theme="mate",themes]=entry;
+  startPuzzle({id,fen,rating,total,tree,theme,themes,review});
 }
 function nextPracticeReview(previous,correct,now=Date.now()) {
   const step=correct?Math.max(0,Math.min(3,(Number.isInteger(previous?.step)?previous.step:-1)+1)):-1;
@@ -57,48 +54,42 @@ function nextPracticeReview(previous,correct,now=Date.now()) {
 function updatePuzzleProgress(progressData,p) {
   const correct=p.marks.every(value=>value==="correct");
   progressData.results||={};
-  const previous=Object.hasOwnProperty.call(progressData.results,p.id)?progressData.results[p.id]:null;
-  if (previous?.due>Date.now()) return false;
+  const previous=puzzleResult(progressData,p.id);
+  if (Number.isFinite(previous?.due)&&!reviewDue(previous.due)) return false;
   if (!previous) {
     const initial=Number.isFinite(progressData.rating)?progressData.rating:1000;
     const expected=1/(1+10**((p.rating-initial)/400));
     progressData.rating=Math.max(100,Math.round(initial+26*(Number(correct)-expected)));
   }
   const solvedAt=previous?previous.solvedAt:correct?Date.now():undefined;
-  progressData.results[p.id]={solved:previous?.solved??correct,solvedAt,theme:p.theme||"mate",...nextPracticeReview(previous,correct)};
+  forgetPackedPuzzle(progressData,p.id);
+  progressData.results[p.id]={solved:previous?.solved??correct,solvedAt,at:Date.now(),...puzzleStoredTheme(p),...nextPuzzleReview(previous,correct)};
+  compactPuzzleResults(progressData);
   return true;
 }
 function registerPuzzle(p) {
   const authority=p.studyAuthority??playerStudy.capture();
-  if(!playerIdentity.reportCurrent(authority))return Promise.reject(Error("STUDY_SCOPE_UNAVAILABLE"));
-  if(playerStudy.personalMode(authority)==="device"){
-    // Só publique o novo rating depois da gravação. Outra aba pode ter
-    // atualizado ou apagado o histórico desde a abertura deste treino.
-    const next=JSON.parse(localStorage.getItem("lcPuzzles")??"{}");
-    if(!record(next)||JSON.stringify(next)!==JSON.stringify(progressData)||
-       (next.results!==undefined&&!record(next.results)))throw Error("PUZZLE_PROGRESS_CHANGED");
-    if(updatePuzzleProgress(next,p)){
-      writeSaved("lcPuzzles",next);
-      Object.assign(progressData,next);
-      recordTraining("puzzles");
-    }
-    return;
+  if(!playerIdentity.deviceCurrent(authority))return Promise.reject(Error("STUDY_SCOPE_UNAVAILABLE"));
+  // Só publique o novo rating depois da gravação. Outra aba pode ter
+  // atualizado ou apagado o histórico desde a abertura deste treino.
+  const next=JSON.parse(localStorage.getItem("lcPuzzles")??"{}");
+  if(!record(next)||JSON.stringify(next)!==JSON.stringify(progressData)||
+     (next.results!==undefined&&!record(next.results)))throw Error("PUZZLE_PROGRESS_CHANGED");
+  if(updatePuzzleProgress(next,p)){
+    writeSaved("lcPuzzles",next);
+    Object.assign(progressData,next);
+    recordTraining("puzzles");
   }
-  return playerStudy.mutatePersonal(authority,data=>{
-    data.puzzles??={};
-    if(updatePuzzleProgress(data.puzzles,p))data.training=nextTrainingDays(data.training,"puzzles");
-  },{merge:true});
 }
 function duePuzzles(scheduled=false,now=Date.now()) {
   const progressData=puzzleProgress();
   // The plan uses dated attempts across available collections. A manual
   // review keeps its own filter and support for older, undated progress.
-  return puzzlePool(scheduled?"all":puzzleCollection).filter(([id])=>{
-    const attempt=(progressData.results||{})[id];
-    if(!record(attempt))return false;
-    if(scheduled)return Number.isSafeInteger(attempt.due)&&attempt.due>0&&attempt.due<=now;
-    return !Number.isFinite(attempt.due)||attempt.due<=now;
-  }).sort((a,b)=>((progressData.results[a[0]]?.due)||0)-((progressData.results[b[0]]?.due)||0));
+  const collection=scheduled?"all":puzzleCollection,base=puzzleBaseEntries(collection);
+  return duePuzzleIds(progressData,now).filter(([id,attempt])=>
+    (!scheduled||Number.isSafeInteger(attempt.due)&&attempt.due>0)&&
+    (base.has(id)||collection==="all"&&Number.isInteger(attempt.b)&&!puzzleMissing.has(id)))
+    .map(([id])=>base.get(id)??puzzleEntry(id)??[id]);
 }
 function openTrainingPuzzleReview(){
   const next=duePuzzles(true)[0];
@@ -210,10 +201,11 @@ async function verifyPuzzleAlternative(active,history,fen,move,remaining,signal)
   if (codes.length%2===0||codes.length<canonical.length&&!candidate.game_over()) return null;
   let explanation=uiText("A avaliação se manteve próxima da solução cadastrada diante da resposta calculada.");
   if (!candidate.in_checkmate()) {
-    if (active.theme==="promotion") {
+    const theme=PUZZLE_THEME_BASE[active.theme]??active.theme;
+    if (theme==="promotion") {
       if (!promoted) return null;
       explanation=uiText("A linha calculada mantém a promoção do peão.");
-    } else if (active.theme!=="defensiveMove"&&active.theme!=="endgame") {
+    } else if (theme!=="defensiveMove"&&theme!=="endgame") {
       const initial=mat(new Chess(fen),player), target=mat(reference,player);
       // Tactical equivalence needs a material gain visible in the legal continuation.
       const final=mat(candidate,player);
@@ -234,11 +226,11 @@ function renderPuzzleReview(menu) {
   menu.append(button);
 }
 function puzzleFilters(menu) {
-  const lengths=[...new Set(puzzlePool().map(([, , ,total])=>total))].sort((a,b)=>a-b);
+  const lengths=[...new Set([...puzzlePool().map(([, , ,total])=>total),...(puzzleCollection==="all"?[1,2,3,4,5]:[])])].sort((a,b)=>a-b);
   if (puzzleLength&&!lengths.includes(puzzleLength)) puzzleLength=0;
   menu.insertAdjacentHTML("beforeend",'<section class="settings-card puzzle-filters"><p><strong>'+uiText("Rating de puzzles")+'</strong> · '+puzzleStats()+
     '</p><h2>'+uiText("Escolha seu treino")+'</h2><label>'+uiText("Tema")+'<select id="filterTheme"><option value="all">'+uiText("Todos")+'</option>'+
-    Object.entries(PUZZLE_THEMES).map(([id,[title]])=>'<option value="'+id+'">'+uiText(title)+'</option>').join("")+
+    puzzleThemeOptions()+
     '</select></label><label>'+uiText("Lances do jogador")+'<select id="filterLength"><option value="0">'+uiText("Qualquer")+'</option>'+
     lengths.map(n=>'<option value="'+n+'">'+n+'</option>').join("")+'</select></label>'+
     '<div class="row"><label>'+uiText("Rating mínimo")+'<input id="filterMinRating" type="number" inputmode="numeric" min="100" max="4000" step="1"></label>'+
@@ -263,21 +255,6 @@ function puzzleFilters(menu) {
   };
   updatePuzzleFilterStatus();
 }
-function filteredPuzzlePool(level="random") {
-  const min=puzzleMinRating?Number(puzzleMinRating):100, max=puzzleMaxRating?Number(puzzleMaxRating):4000;
-  if (!Number.isInteger(min)||!Number.isInteger(max)||min<100||max>4000||min>max||
-      $("#filterMinRating")?.validity.badInput||$("#filterMaxRating")?.validity.badInput) return null;
-  return puzzlePool().filter(([, , rating,total,,theme="mate"])=>
-    rating>=min&&rating<=max&&(level==="random"||puzzleTier(rating)===level)&&
-    (puzzleTheme==="all"||puzzleTheme===theme)&&(!puzzleLength||puzzleLength===total));
-}
-function updatePuzzleFilterStatus() {
-  const status=$("#puzzleFilterStatus");if(!status)return;
-  const pool=filteredPuzzlePool();
-  status.textContent=pool===null?uiText("Informe uma faixa válida de rating, entre 100 e 4000."):pool.length?uiText("{count} puzzles disponíveis com estes filtros.",{count:pool.length}):uiText("Nenhum puzzle com estes filtros.");
-}
-const TRAINING_THEME={mate:"defensiveMove",missed:"mate",material:"hangingPiece",capture:"hangingPiece",
-  position:"endgame"};
 const TRAINING_ACTIVITY={puzzles:"Puzzles",reviews:"Revisão de lances",openings:"Aberturas",endings:"Finais",library:"Biblioteca"};
 
 function trainingDate(now,offset=0) {
@@ -302,14 +279,11 @@ function recordTraining(activity,now=Date.now(),opening) {
 }
 
 function recordOwnedTraining(activity,authority){
-  if(!authority||!playerIdentity.reportCurrent(authority))return;
-  if(playerStudy.personalMode(authority)==="device"){recordTraining(activity);return;}
-  try{void playerStudy.mutatePersonal(authority,data=>{data.training=nextTrainingDays(data.training,activity);},{merge:true})
-    .catch(()=>{if(studio?.studyAuthority===authority)learningMessage("Não foi possível salvar o progresso da aula. Tente novamente.",true);});}
-  catch(_){if(studio?.studyAuthority===authority)learningMessage("Não foi possível salvar o progresso da aula. Tente novamente.",true);}
+  if(!authority||!playerIdentity.deviceCurrent(authority))return;
+  recordTraining(activity);
 }
 function trainingTotals(now=Date.now()) {
-  const days=playerStudy.legacyDeviceOnly()?readSaved("lc",null)?.$training:playerStudy.personalValue("training",{});
+  const days=readSaved("lc",null)?.$training;
   const total=(offset,length)=>{
     const counts=Object.fromEntries(Object.keys(TRAINING_ACTIVITY).map(type=>[type,0]));
     let active=0;
@@ -344,7 +318,7 @@ function trainingHistory() {
 const TRAINING_GAME_LIMIT=20;
 
 function trainingGameEligible(game) {
-  if (game.variant==="diagnostic") return !game.assessment?.adaptive&&validDiagnosticMatch(game)&&
+  if (game.variant==="diagnostic") return validDiagnosticMatch(game)&&
     ["Empate","Brancas venceram","Pretas venceram"].includes(game.r)&&
     game.assessment.plies.includes("maia")&&!game.assessment.plies.includes("stockfish");
   return Boolean(historyColor(game)&&game.variant!=="prova"&&game.mv?.length);
@@ -367,7 +341,7 @@ function trainingSquareApplications(reviewed) {
           break;
         }
       }
-      if (!position.move(game.mv[index])) break;
+      if (!recordMove(position,game.mv[index])) break;
     }
   }
   return observations;
@@ -395,17 +369,17 @@ function renderSquareApplications(menu,observations) {
 }
 
 function openTutorHistoryExercise(game,ply,prompt="",goal=""){
-  if(!playerStudy.legacyDeviceOnly()||!trainingGameEligible(game)||!validAnalysis(game))return;
+  if(!playerStudy.available()||!trainingGameEligible(game)||!validAnalysis(game))return;
   contextualDirectActivity(()=>{openHistoryGame(game);startExercise(ply,false,prompt,true,goal);});
 }
 
 // A diagnostic priority is a study action, not a new evaluation.
 function tutorPriorityPracticeEligible(item,now=Date.now()){
   const game=item?.game,ply=item?.ply;
-  if(!playerStudy.legacyDeviceOnly()||!game||!Number.isInteger(ply)||ply<1||
+  if(!playerStudy.available()||!game||!Number.isInteger(ply)||ply<1||
     !trainingGameEligible(game)||!validAnalysis(game)||ply>game.mv.length)return false;
   const row=game.an[ply-1],due=game.drills?.[ply-1]?.due;
-  if(Number.isFinite(due)&&due>now||!row||row.provisional||row.source!==STOCKFISH_SOURCE||
+  if(Number.isFinite(due)&&!reviewDue(due,now)||!row||row.provisional||row.source!==STOCKFISH_SOURCE||
     row.san!==game.mv[ply-1]||recordTurn(game,ply-1)!==historyColor(game))return false;
   try{
     const position=validatedRecordMoves(game.mv.slice(0,ply-1),game.initialFen);
@@ -426,7 +400,7 @@ function openTutorHistoryReview(game,{position=0,engine=false}={}) {
   contextualDirectActivity(()=>{
     openHistoryGame(game);
     R.fromTutor=true;
-    if(engine)R.self=false;
+    R.self=!engine;
     if(position||engine)go(position);
     if(engine)$("#ml .cur")?.focus();
   });
@@ -436,20 +410,10 @@ function openTrainingEvidence({game,ply}) {
   openTutorHistoryReview(game,{position:ply,engine:true});
 }
 
-function trainingExerciseCurrent({x,k,j}){
-  return !j.provisional&&(!j.san||j.san===x.mv[k]);
-}
 function trainingEvidence(history=H) {
-  const localOnly=playerStudy.legacyDeviceOnly();
+  const localOnly=playerStudy.available();
   const reviewed=(localOnly?history:[]).filter(game=>trainingGameEligible(game)&&validAnalysis(game)).slice(0,TRAINING_GAME_LIMIT);
-  const themes=new Map();
-  const exercises=reviewEntries(reviewed).filter(trainingExerciseCurrent);
   const recommendations=new Map();
-  for (const {x,j} of exercises) {
-    if (!Object.hasOwnProperty.call(THEMES,j.theme)) continue;
-    if (!themes.has(j.theme)) themes.set(j.theme,new Set());
-    themes.get(j.theme).add(x);
-  }
   const now=Date.now();
   const pending=CURRICULUM_RECOMMENDATIONS.filter(unit=>unit.personal||curriculumPendingStage(curriculumProgress(unit.id))||
     reviewed.some(game=>curriculumRecurrenceEligible(curriculumProgress(unit.id),game,now)));
@@ -468,29 +432,31 @@ function trainingEvidence(history=H) {
           if (recommendations.has(unit.id)||unit.personal&&reviewedMates.has(ply+1)) continue;
           const stage=unit.personal?null:curriculumGameStage(unit,game,ply+1,now);
           if(!unit.personal&&(!stage||stage==="revisit"&&row?.san!==game.mv[ply]))continue;
+          // A lesson is only suggested by a mistake the tutor itself recognises.
+          if(row.cls>=4&&!curriculumUnitFits(unit,row,tutorTaught(row)?tutorCause(position,row):null))continue;
           const evidence=unit.match(position,row);
           if (evidence) recommendations.set(unit.id,{unit,evidence,game,ply:ply+1,...(unit.personal?{mateReview:mateReviews.get(ply+1)}:{stage})});
         }
       }
-      if (candidates.every(unit=>recommendations.has(unit.id))||!position.move(game.mv[ply])) break;
+      if (candidates.every(unit=>recommendations.has(unit.id))||!recordMove(position,game.mv[ply])) break;
     }
     if (recommendations.size===pending.length) break;
   }
-  const sorted=[...themes].filter(([,matches])=>matches.size>=2).sort((a,b)=>b[1].size-a[1].size);
-  const theme=sorted[0]?.[0], gamesWithTheme=sorted[0]?.[1].size;
-  const puzzleData=puzzleProgress(),attempts=Object.values(puzzleData.results||{}).filter(record);
-  const puzzleDue=attempts.some(a=>Number.isSafeInteger(a.due)&&a.due>0&&a.due<=now)&&duePuzzles(true,now).length>0;
+  const puzzleData=puzzleProgress(),attempts=[...puzzleResultList(puzzleData)].map(([,result])=>result);
+  const puzzleDue=attempts.some(a=>Number.isSafeInteger(a.due)&&a.due>0&&reviewDue(a.due,now))&&duePuzzles(true,now).length>0;
   const usePuzzles=attempts.length>=6&&Number.isFinite(puzzleData.rating);
   const useBot=localOnly&&RT.n>=5&&Number.isFinite(RT.me);
   const level=usePuzzles?puzzleTier(puzzleData.rating):useBot?puzzleTier(RT.me):"beginner";
   const source=usePuzzles?"Rating local de puzzles":useBot?"Rating local do bot adaptativo":"Nível inicial enquanto a amostra cresce";
-  const practice=exercises.some(({x,k,j})=>j.theme===theme&&(!x.drills?.[k]||x.drills[k].due<=Date.now()));
   const squareApplications=trainingSquareApplications(reviewed);
+  // Games the tutor could not use yet: waiting for the analysis, or imported without saying which side was the player's.
+  const waiting=localOnly&&!reviewed.length?H.filter(trainingGameEligible).length:0;
+  const sideless=localOnly&&!reviewed.length&&!waiting?H.filter(game=>game.variant==="pgn"&&game.mv?.length&&!historyColor(game)).length:0;
   const answers=diagnosticAnswers();
   const diagnosticReview=diagnosticLessonReview(answers);
   const application=pendingCurriculumApplication(recommendations,diagnosticReview,now);
-  return {theme,gamesWithTheme,level,source,practice,puzzleDue,count:reviewed.length,recommendations,
-    squareApplications,answers,diagnosticReview,application,timeEvidence:diagnosticTimeEvidence(reviewed),...diagnosticGameEvidence(reviewed,answers,squareApplications)};
+  return {level,source,puzzleDue,count:reviewed.length,waiting,sideless,recommendations,
+    squareApplications,answers,diagnosticReview,application,paths:tutorPaths(reviewed,now),guideDue:guideDueList(now),timeEvidence:diagnosticTimeEvidence(reviewed),...diagnosticGameEvidence(reviewed,answers,squareApplications)};
 }
 
 async function confirmTrainingTime(time){
@@ -503,8 +469,12 @@ async function confirmTrainingTime(time){
 // Percurso e Plano de hoje escolhem a mesma atividade. Tempo e idioma
 // alteram a apresentação, sem selecionar um segundo caminho de estudo.
 function trainingFocus(data,dueUnits,library,opening){
-  const {priority,answers,timeEvidence,practice,theme,gamesWithTheme,diagnosticReview,application,observation}=data;
+  const {priority,answers,timeEvidence,diagnosticReview,application,observation}=data;
   const topic=label=>uiText("revisão de {theme}",{theme:uiText(label).toLocaleLowerCase(uiLanguage)});
+  // A study that is two days late goes first; otherwise the repeated mistake that costs most does.
+  const guide=data.guideDue?.[0], path=data.paths?.active.length?tutorPathFocus(data.paths):null, late=Math.min(dueUnits[0]?.due??Infinity,guide?.due??Infinity)<Date.now()-2*DAY;
+  // The mate the diagnosis points at is the same mistake: it is retried on the board of the game.
+  if(path&&!late&&!(priority&&data.paths.active[0].id==="mate-one-missed"))return path;
   if(priority){
     const direct=tutorPriorityPracticeEligible(priority);
     return {kind:"priority",title:uiText(priority.label),reason:diagnosticDecisionReason(priority),activity:topic(priority.label),
@@ -522,9 +492,6 @@ function trainingFocus(data,dueUnits,library,opening){
     return {kind:"clock",title:uiText("Uso do relógio no diagnóstico"),reason,action:"Recalcular sem relógio",
       activity:uiText("recalcular uma decisão tomada com pouco tempo"),start:()=>openTutorHistoryExercise(timed.game,timed.ply,reason)};
   }
-  if(practice)return {kind:"practice",title:uiText(THEMES[theme]),action:"Refazer um lance",activity:topic(THEMES[theme]),
-    reason:uiText("{theme} apareceu em {count} partidas analisadas.",{theme:uiText(THEMES[theme]),count:gamesWithTheme}),
-    start:(button,authority)=>openTrainingPractice(theme,button,authority)};
   const due=dueUnits[0];
   if(due){
     const title=lessonText(due.lesson.title);
@@ -532,6 +499,8 @@ function trainingFocus(data,dueUnits,library,opening){
       reason:uiText("Esta lição tem uma revisão disponível. Resolva a posição antes de consultar a explicação."),
       start:()=>openCurriculumRecall(due.id)};
   }
+  if(guide)return {kind:"guide-review",title:tutorRefTitle([guide.kind,guide.id]),action:"Fazer revisão",activity:tutorRefTitle([guide.kind,guide.id]),
+    reason:uiText("Está na hora de rever “{title}”.",{title:tutorRefTitle([guide.kind,guide.id])}),start:()=>openTutorRef([guide.kind,guide.id])};
   if(diagnosticReview){
     const transfer=diagnosticReview.stage==="transfer",title=diagnosticReview.title;
     return {kind:"diagnostic-review",title,reason:diagnosticLessonReason(diagnosticReview),
@@ -564,7 +533,7 @@ function trainingOpeningReview(now=Date.now()){
   let personal=null;
   for(const group of repertoireItems())for(const line of group.lines){
     const key=group.id+":"+line.id,progress=openingProgress(key);
-    if(!progress.pv||progress.due>now||personal&&personal.due<=(progress.due||0))continue;
+    if(!progress.pv||Number.isFinite(progress.due)&&!reviewDue(progress.due,now)||personal&&personal.due<=(progress.due||0))continue;
     personal={key,group,line,due:progress.due||0,title:group.title,name:line.title};
   }
   const next=dueLessons(now)[0];
@@ -599,50 +568,65 @@ function openTrainingLibrary(game,review=false){
   contextualDirectActivity(()=>{openLearn("masters");openMaster(game,review,origin);});
 }
 
-// Só o pedido explícito do jogador carrega as análises anteriores à amostra.
-async function openTrainingPractice(theme,button,authority){
-  if(!button?.isConnected||button.disabled||!playerStudy.personalCurrent(authority)||!playerStudy.legacyDeviceOnly())return;
-  if(!analysesReady){
-    const status=$("#trainingHistoryStatus");
-    button.disabled=true;
-    status.textContent=uiText("Carregando análises salvas…");
-    try{await loadHistoryAnalyses();}
-    catch(_){
-      if(button.isConnected){
-        button.disabled=false;
-        status.textContent=uiText("Não foi possível abrir as análises salvas.");
-      }
-      return;
-    }
-    if(!button.isConnected||!playerStudy.personalCurrent(authority)||!playerStudy.legacyDeviceOnly())return;
-    button.disabled=false;
-    status.textContent="";
-    if(document.activeElement===document.body)button.focus({preventScroll:true});
+// What the plan opens with. Without any evidence yet, the start is the short diagnosis; after it, puzzles at the right level.
+function tutorPrimaryStep(evidence,focus){
+  if(focus)return focus;
+  if(evidence.waiting){
+    const on=autoAnalysis.state().enabled, reason=uiText(evidence.waiting===1?"Você tem 1 partida sem análise.":"Você tem {count} partidas sem análise.",{count:evidence.waiting});
+    return on?{kind:"reading",title:uiText("O tutor está lendo suas partidas"),action:"Resolver puzzles enquanto isso",reason:reason+" "+uiText("Ele lê sozinho quando você não está jogando, e o plano muda com o que encontrar."),
+      start:()=>contextualDirectActivity(()=>{openLearn("puzzles");pickPuzzle(evidence.level,"all");})}:
+      {kind:"reading",title:uiText("Deixe o tutor ler suas partidas"),action:"Analisar minhas partidas",reason:reason+" "+uiText("A análise automática está desligada. Sem ela, o tutor não sabe o que ensinar."),
+      start:()=>{prefs.autoAnalysis="on";savePrefs();autoAnalysis.start(0);openLearn("training");}};
   }
-  practiceNext(theme,false,true);
+  if(evidence.sideless)return {kind:"side",title:uiText("Diga de que lado você jogou"),action:"Abrir minhas partidas",reason:uiText("As partidas que você trouxe não dizem se você era Brancas ou Pretas. Abra uma e escolha o seu lado."),
+    start:()=>selectTab("hist")};
+  if(!evidence.answers.length&&!evidence.count)return {kind:"start",title:uiText("Descubra por onde começar"),action:"Começar diagnóstico",
+    reason:uiText("São seis posições curtas. Jogar uma partida também ajuda: o tutor analisa sozinho."),start:()=>openDiagnosticProgress()};
+  // Before the first games are read, the diagnosis is what the tutor knows: the plan starts where it says.
+  const from=diagnosticStartPoint(evidence.answers);
+  if(!evidence.count&&from.complete&&from.focus>=0){
+    const task=DIAGNOSTIC_TASKS[from.focus], area=uiText(task.area), lesson=Boolean(task.lesson&&CURRICULUM_LESSONS[task.lesson]);
+    return {kind:"diagnosis",title:uiText("Comece por {area}",{area:area.toLocaleLowerCase(uiLanguage)}),action:lesson?"Abrir a aula":"Rever respostas",
+      reason:uiText("No diagnóstico, foi aqui que apareceu a primeira dúvida. Jogue uma partida quando quiser: o tutor lê e ajusta o plano."),
+      start:()=>contextualDirectActivity(()=>{if(lesson){openLearn("curriculum");openCurriculumStage(task.lesson,"example");}else{openLearn("training");openDiagnosticProgress();}})};
+  }
+  return {kind:"free",title:uiText("Treinar no seu nível"),action:"Treinar puzzles",reason:uiText("Nada se repetiu nas suas partidas. Puzzles do seu nível mantêm o olho treinado."),
+    start:()=>contextualDirectActivity(()=>{openLearn("puzzles");pickPuzzle(evidence.level,"all");})};
+}
+// The sections below the next step stay as the player left them while the app is open.
+const tutorOpenSections=new Set();
+let tutorTabOpen={};
+function tutorSection(menu,id,title,detail){
+  const section=document.createElement("details");
+  section.className="settings-card tutor-section";section.id=id;section.open=tutorOpenSections.has(id);
+  section.innerHTML='<summary><div><h2>'+uiText(title)+'</h2>'+(detail?'<span>'+escapeHTML(detail)+'</span>':"")+'</div></summary><div class="tutor-section-body"></div>';
+  section.ontoggle=()=>{if(section.open)tutorOpenSections.add(id);else tutorOpenSections.delete(id);};
+  menu.append(section);
+  return section.lastElementChild;
 }
 
 function renderTraining(menu,games) {
   const authority=playerStudy.capture();
   const evidence=trainingEvidence(games);
-  const {theme,gamesWithTheme,level,source,count,recommendations,squareApplications,answers,priority,observation,timeEvidence}=evidence;
+  const {level,source,count,recommendations,squareApplications,answers,priority,observation,timeEvidence}=evidence;
   const outer=menu;
-  outer.insertAdjacentHTML("beforeend",'<div class="readingpage tutorpage"><header class="learnhead tutor-head"><div><div class="eyebrow">'+uiText("Tutor · Plano vivo")+'</div><h1>'+uiText("Sua formação")+'</h1><p class="lede">'+uiText("Recomendações explicadas a partir das suas atividades.")+'</p></div></header><div class="tabs tutor-tabs" role="group" aria-label="'+uiText("Seções")+'">'+
+  outer.insertAdjacentHTML("beforeend",'<div class="readingpage tutorpage"><header class="learnhead tutor-head"><div><div class="eyebrow">'+uiText("Tutor")+'</div><h1>'+uiText("Meu plano")+'</h1></div></header><div class="tabs tutor-tabs" role="group" aria-label="'+uiText("Seções")+'">'+
     [["plan","Plano"],["evidence","Evidências"],["competence","Competências"]].map(([id,label])=>'<button type="button" data-tutor-tab="'+id+'" aria-pressed="'+(id==="plan")+'">'+uiText(label)+'</button>').join("")+
     '</div><div id="tutorPlanPanel" class="tutor-panel"></div><div id="tutorEvidencePanel" class="tutor-panel" hidden></div><div id="tutorCompetencePanel" class="tutor-panel" hidden></div></div>');
   const page=outer.querySelector(".tutorpage"), heading=page.querySelector(".tutor-head"), back=outer.querySelector("#learnHome");
   back.setAttribute("aria-label",uiText("‹ Aprender")); back.innerHTML=learnIcon("back",true);heading.prepend(back);
   menu=page.querySelector("#tutorPlanPanel");
   const panels={plan:menu,evidence:page.querySelector("#tutorEvidencePanel"),competence:page.querySelector("#tutorCompetencePanel")};
+  // When the analysis of a game ends, the page is drawn again: the player stays on the tab they were reading.
   const activate=id=>{
-    const history=page.querySelector("#tutorTrainingHistory");
-    if (history&&id!=="competence") panels[id].append(history);
+    tutorTabOpen={visit:TK,id};
     for (const [key,panel] of Object.entries(panels)) panel.hidden=key!==id;
     page.querySelectorAll("[data-tutor-tab]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tutorTab===id)));
   };
   page.querySelectorAll("[data-tutor-tab]").forEach(button=>button.onclick=()=>activate(button.dataset.tutorTab));
-  renderDiagnostic(menu,answers,priority,observation);
-  const tacticsTheme=TRAINING_THEME[theme]||"all";
+  if (tutorTabOpen.visit===TK) activate(tutorTabOpen.id);
+  const top=evidence.paths.active[0], opens=Boolean(top?.id.startsWith("opening"));
+  const tacticsTheme=evidence.paths.active.find(item=>item.path.puzzles)?.path.puzzles||"all";
   const opening=trainingOpeningReview();
   const dueUnits=curriculumReviewDue(),dueLibrary=dueLibraryGames()[0];
   const selected=trainingFocus(evidence,dueUnits,dueLibrary,opening);
@@ -651,14 +635,23 @@ function renderTraining(menu,games) {
   const library=focus?.kind==="library"?null:dueLibrary;
   const lesson=opening?.group?uiText("revisão do repertório {title}",{title:opening.title}):
     opening?uiText("revisão de abertura")+" · "+opening.title:
-    uiText(library?"revisão da Biblioteca":theme==="opening"?"estudo de abertura":"prática de final");
+    uiText(library?"revisão da Biblioteca":opens?"estudo de abertura":"prática de final");
   const tier=PUZZLE_LEVELS.find(([id])=>id===level)[1];
-  menu.insertAdjacentHTML("afterbegin",'<section class="startband tutor-plan-card"><div class="eyebrow">'+uiText(priority?"Plano ajustado pelo tutor":"Próximas atividades")+'</div><h2>'+uiText("Plano de hoje")+'</h2>'+
-    '<label for="trainingMinutes"><span>'+uiText("Tempo disponível")+'</span><select id="trainingMinutes" aria-label="'+uiText("Tempo disponível")+'">'+[10,20,40].map(minutes=>
+  const step=tutorPrimaryStep(evidence,selected);
+  menu.insertAdjacentHTML("beforeend",'<section class="startband tutor-plan-card" id="tutorNext"><div class="eyebrow">'+uiText("Próximo passo")+'</div><h2>'+escapeHTML(step.title)+'</h2><p id="tutorNextReason">'+escapeHTML(step.reason??"")+
+    '</p><button type="button" class="primary" id="tutorNextStart">'+escapeHTML(uiText(step.action))+'</button>'+(step.source?'<button type="button" class="quiet" id="trainingPrioritySource">'+uiText("Ver lance de origem")+'</button>':"")+'</section>'+autoAnalysis.line());
+  $("#tutorNextStart").onclick=event=>{if(playerStudy.personalCurrent(authority))step.start(event.currentTarget,authority);};
+  if($("#trainingPrioritySource"))$("#trainingPrioritySource").onclick=()=>{if(playerStudy.personalCurrent(authority))openTrainingEvidence(priority);};
+  renderTutorPaths(menu,evidence.paths);
+  const today=tutorSection(menu,"tutorToday","Plano de hoje",uiText("{count} minutos",{count:prefs.trainingMinutes}));
+  today.innerHTML='<label for="trainingMinutes"><span>'+uiText("Tempo disponível")+'</span><select id="trainingMinutes" aria-label="'+uiText("Tempo disponível")+'">'+[10,20,40].map(minutes=>
       '<option value="'+minutes+'">'+uiText("{count} minutos",{count:minutes})+'</option>').join("")+
     '</select></label>'+(prefs.trainingConfigured!=="yes"?'<button type="button" class="quiet" id="trainingTimeConfirm" aria-label="'+escapeHTML(uiText("Salvar")+" · "+uiText("Tempo disponível"))+'">'+uiText("Salvar")+'</button>':"")+'<div id="trainingDetails"></div><p>'+uiText(source)+' · '+uiText(tier)+'. '+
-      uiText(count===1?"1 partida recente analisada.":"{count} partidas recentes analisadas.",{count})+'</p><button type="button" id="tutorViewEvidence" class="quiet">'+uiText("Consultar evidências")+'</button></section>');
-  $("#tutorViewEvidence").onclick=()=>{activate("evidence");page.querySelector('[data-tutor-tab="evidence"]').focus({preventScroll:true});};
+      uiText(count===1?"1 partida recente analisada.":"{count} partidas recentes analisadas.",{count})+'</p>';
+  // Everything else stays one tap away, below the next step.
+  menu=tutorSection(menu,"tutorMore","Mais do tutor",uiText("Diagnóstico, revisões e semana"));
+  menu.insertAdjacentHTML("beforeend",'<section class="settings-card" id="tutorWeek"><h2>'+uiText("Sua semana")+'</h2>'+tutorWeek(games).map(text=>'<p>'+escapeHTML(text)+'</p>').join("")+'</section>');
+  renderDiagnostic(menu,answers,priority,observation);
   const time=$("#trainingMinutes");
   time.value=prefs.trainingMinutes;
   playerStudy.bindPlan(time);
@@ -673,13 +666,11 @@ function renderTraining(menu,games) {
       (evidence.puzzleDue||tacticsTheme==="all"?"":" · "+uiText(PUZZLE_THEMES[tacticsTheme][0]))+'.</li><li>'+
       escapeHTML(uiText("{count} min · {activity}",{count:review,activity:reviewActivity}))+'</li><li>'+
       escapeHTML(uiText("{count} min de {activity}",{count:total-tactics-review,activity:lesson}))+'.</li></ol>'+
-      (theme?'<p>'+uiText("{theme} apareceu em {count} partidas analisadas.",{theme:uiText(THEMES[theme]),count:gamesWithTheme})+'</p>':"")+
       (reasonId?'<p id="'+reasonId+'">'+escapeHTML(focus.reason)+'</p>':"")+
       '<div class="row"><button class="primary" id="trainingPuzzles">'+uiText(evidence.puzzleDue?"Revisar puzzles":"Treinar puzzles")+'</button>'+
       '<button id="trainingHistory">'+uiText(focus?.action??(freeReview?"Estudar partida comentada":"Treinar finais"))+'</button>'+
       '<button id="trainingFinals">'+uiText(opening?"Revisar abertura":library?"Revisar partida comentada":
-      theme==="opening"?"Estudar aberturas":"Treinar finais")+'</button></div>'+(focus?.source?'<button type="button" class="quiet" id="trainingPrioritySource">'+uiText("Ver lance de origem")+'</button>':"")+'<p id="trainingHistoryStatus" role="status"></p>';
-    if($("#trainingPrioritySource"))$("#trainingPrioritySource").onclick=()=>{if(playerStudy.personalCurrent(authority))openTrainingEvidence(priority);};
+      opens?"Estudar aberturas":"Treinar finais")+'</button></div>';
     $("#trainingPuzzles").onclick=()=>{
       if(!playerStudy.personalCurrent(authority))return;
       if(evidence.puzzleDue)return openTrainingPuzzleReview();
@@ -695,7 +686,7 @@ function renderTraining(menu,games) {
       if(!playerStudy.personalCurrent(authority))return;
       if (opening) openTrainingOpening(opening);
       else if (library) openTrainingLibrary(library,true);
-      else openLearn(theme==="opening"?"openings":"endings");
+      else openLearn(opens?"openings":"endings");
     };
   };
   time.onchange=async()=>{if(await confirmTrainingTime(time)&&time.isConnected)update();};
@@ -723,24 +714,19 @@ function renderTraining(menu,games) {
   menu.insertAdjacentHTML("beforeend",trainingHistory());
   menu.lastElementChild.id="tutorTrainingHistory";
   renderTutorEvidence(panels.evidence,evidence);
-  renderTutorCompetences(panels.competence);
-  contentReportAction(menu.querySelector(".tutor-plan-card"),()=>tab==="aprender"&&learnSection==="training"&&menu.isConnected&&!menu.hidden?crIncomplete("tutor","plan-guidance"):null);
+  renderTutorCompetences(panels.competence,games);
+  contentReportAction(panels.plan.querySelector(".tutor-plan-card"),()=>tab==="aprender"&&learnSection==="training"&&panels.plan.isConnected&&!panels.plan.hidden?crIncomplete("tutor","plan-guidance"):null);
   contentReportAction(panels.evidence.querySelector(".tutor-reason"),()=>tab==="aprender"&&learnSection==="training"&&panels.evidence.isConnected?crIncomplete("tutor","evidence-explanation"):null);
   contentReportAction(panels.competence.querySelector(".tutor-reason"),()=>tab==="aprender"&&learnSection==="training"&&panels.competence.isConnected?crIncomplete("tutor","competence-guidance"):null);
   outer.insertBefore(quickConventional,page);
-  if(i00Source||i03Source?.authority||i00ReadingSource){
-    const card=menu.querySelector(".tutor-plan-card");
-    i00RenderRecommendation(card,"training");
-    i00RestoreReturnFocus();
-  }
 }
 
 /* tutorPlan()/tutorWhy() from proposta2.js. These panels show actual current
    evidence, not the prototype's fictional change log or mastery scores. */
-function renderTutorEvidence(panel,{count,theme,gamesWithTheme,priority,observation,recommendations,answers,timeEvidence,diagnosticReview,application}) {
+function renderTutorEvidence(panel,{count,priority,observation,recommendations,answers,timeEvidence,diagnosticReview,application,paths}) {
   const authority=playerStudy.capture();
-  panel.innerHTML='<section class="tutor-reason"><div class="eyebrow">'+uiText(playerStudy.legacyDeviceOnly()?"Registros locais do aparelho":"Registros do percurso")+'</div><h2>'+uiText("Por que estas atividades?")+'</h2><p>'+uiText(count===1?"1 partida recente analisada.":"{count} partidas recentes analisadas.",{count})+' · '+uiText("{count} de {total} posições respondidas ou puladas.",{count:answers.length,total:DIAGNOSTIC_TASKS.length})+'</p><p class="insight">'+uiText(playerStudy.legacyDeviceOnly()?"Histórico e avaliações legados pertencem ao aparelho, sem autoria confirmada. Não são evidência individual do Tutor.":"Avaliações provisórias não confirmam uma dificuldade. Prática registrada não equivale a domínio.")+'</p></section>';
-  if (theme) panel.insertAdjacentHTML("beforeend",'<section class="tutor-event"><div><strong>'+uiText(THEMES[theme])+'</strong><p>'+uiText("{theme} apareceu em {count} partidas analisadas.",{theme:uiText(THEMES[theme]),count:gamesWithTheme})+'</p></div></section>');
+  panel.innerHTML='<section class="tutor-reason"><div class="eyebrow">'+uiText("Registros locais do aparelho")+'</div><h2>'+uiText("Por que estas atividades?")+'</h2><p>'+uiText(count===1?"1 partida recente analisada.":"{count} partidas recentes analisadas.",{count})+' '+uiText("{count} de {total} posições respondidas ou puladas.",{count:answers.length,total:DIAGNOSTIC_TASKS.length})+'</p><p class="insight">'+uiText(playerStudy.available()?"O tutor usa as partidas e os exercícios guardados neste aparelho.":"Avaliações provisórias não confirmam uma dificuldade. Prática registrada não equivale a domínio.")+'</p></section>';
+  for (const {title,facts} of paths.active.slice(0,3)) panel.insertAdjacentHTML("beforeend",'<section class="tutor-event"><div><strong>'+escapeHTML(title)+'</strong>'+facts.map(fact=>'<p>'+escapeHTML(fact)+'</p>').join("")+'</div></section>');
   const items=[];
   if (priority) items.push({item:priority,title:uiText(priority.label),label:"Prioridade do plano",reason:diagnosticDecisionReason(priority)});
   if (observation) items.push({item:observation,title:uiText(observation.label),
@@ -764,20 +750,22 @@ function renderTutorEvidence(panel,{count,theme,gamesWithTheme,priority,observat
     panel.insertAdjacentHTML("beforeend",'<article class="tutor-event"><div><span class="eyebrow">'+uiText("Prática registrada")+'</span><strong>'+escapeHTML(application.title)+'</strong><p>'+escapeHTML(curriculumApplicationReason())+'</p></div><button type="button" id="tutorPendingApplication">'+uiText("Aplicar em outra posição")+'</button></article>');
     panel.lastElementChild.querySelector("button").onclick=()=>{if(playerStudy.personalCurrent(authority))openCurriculumApplication(application);};
   }
-  if (!items.length&&!theme&&!diagnosticReview&&!application) panel.insertAdjacentHTML("beforeend",'<p class="small">'+uiText("Ainda não há evidências suficientes para recomendar uma mudança específica no plano.")+'</p>');
+  renderTutorPathEvidence(panel,paths);
+  if (!items.length&&!diagnosticReview&&!application&&!paths.active.length&&!paths.watch.length) panel.insertAdjacentHTML("beforeend",'<p class="small">'+uiText("Ainda não há evidências suficientes para recomendar uma mudança específica no plano.")+'</p>');
   const link=document.createElement("button");link.type="button";link.className="task tutor-reference";link.id="tutorEvidenceHistory";link.innerHTML='<span class="taskicon">'+learnIcon("history")+'</span><span class="tasktext"><strong>'+uiText("Ver histórico")+'</strong></span>'+learnIcon("chevron",true);link.onclick=()=>selectTab("hist");panel.append(link);
 }
 
-function renderTutorCompetences(panel) {
-  panel.innerHTML='<section class="tutor-reason"><div class="eyebrow">'+uiText("Mapa de competências")+'</div><h2>'+uiText("Currículo de referência")+'</h2><p>'+uiText("Prática, aplicação e revisão são registros distintos; não são uma medida de rating ou domínio definitivo.")+'</p></section>';
-  for (const [id,lesson] of Object.entries(CURRICULUM_LESSONS)) {
-    const labels=curriculumOutcomeLabels(curriculumProgress(id));
-    panel.insertAdjacentHTML("beforeend",'<button type="button" class="task tutor-competence" data-tutor-unit="'+id+'"><span class="taskicon">'+learnIcon("learn")+'</span><span class="tasktext"><strong>'+escapeHTML(lessonText(lesson.title))+'</strong><span>'+escapeHTML(labels.join(" · ")||uiText("Sem evidência suficiente"))+'</span></span>'+learnIcon("chevron",true)+'</button>');
-    panel.lastElementChild.onclick=()=>contextualDirectActivity(()=>{
-      openLearn("curriculum");
-      openCurriculumStage(id,"example");
-    });
-  }
+function renderTutorCompetences(panel,games) {
+  const own=tutorOwnGames(), known=own.length?own:games, skills=tutorSkills(known), strong=skills.filter(({state})=>state==="strong"), changes=tutorEvolution(known);
+  const studied=lessonOrder().filter(id=>lessonStudied(id)).length;
+  panel.innerHTML='<section class="tutor-reason"><div class="eyebrow">'+uiText("O que as suas partidas mostram")+'</div><h2>'+uiText("Suas habilidades")+'</h2><p>'+
+    (strong.length?uiText("Pontos fortes: {list}.",{list:strong.map(({name})=>uiText(name).toLocaleLowerCase(uiLanguage)).join(", ")}):uiText("O tutor conta erros nas partidas analisadas. Não é nota nem rating."))+'</p></section>'+
+    skills.map(skill=>'<article class="tutor-event tutor-skill" data-skill="'+skill.id+'" data-state="'+skill.state+'"><div><strong>'+uiText(skill.name)+' · '+uiText(SKILL_STATE[skill.state])+'</strong><p>'+uiText(skill.detail)+'</p><p>'+escapeHTML(tutorSkillText(skill))+'</p></div></article>').join("")+
+    (changes.length?'<div class="sectionhead"><h2>'+uiText("Antes e depois de estudar")+'</h2></div>'+changes.map(change=>'<article class="tutor-event" data-change="'+change.state+'"><div><strong>'+escapeHTML(change.title)+'</strong><p>'+escapeHTML(tutorEvolutionText(change))+'</p></div></article>').join(""):"")+
+    learnTask("learn","Ver as aulas","Abrir a lista de aulas","","lessons");
+  const lessons=panel.lastElementChild;
+  lessons.querySelector(".tasktext > span").textContent=uiText("{count} de {total} estudadas",{count:studied,total:lessonOrder().length});
+  lessons.onclick=()=>openLearn("curriculum");
 }
 
 let statsPeriod="all";
@@ -795,7 +783,7 @@ function matchDate(game) {
 
 function statsMatch(game) {
   const color=historyColor(game);
-  if (!["w","b"].includes(color)||["prova","diagnostic"].includes(game.variant)) return null;
+  if (!["w","b"].includes(color)||["prova","diagnostic"].includes(game.variant)||game.coached) return null;
   const winner=game.r==="Brancas venceram"?"w":game.r==="Pretas venceram"?"b":null;
   const result=winner?(winner===color?0:2):game.r==="Empate"?1:
     game.r==="Abandono"&&game.m==="bot"?2:null;
@@ -834,6 +822,7 @@ function statTable(title, rows, note="") {
 // nominal label, so it is never presented as a calibrated human rating.
 function statsBotLevels(matches) {
   const tiers=new Map();
+  matches=matches.filter(({game})=>!game.coached);
   for (const level of BOT_LEVELS) {
     if (!tiers.has(level.tier)) tiers.set(level.tier,[]);
     tiers.get(level.tier).push(level.rating);
@@ -877,32 +866,24 @@ function statsTrend(values,dates=null) {
 function statsAccuracy(selected) {
   if(!analysesReady||!selected.length)return "";
   let games=0,moves=0,sum=0;
-  const dated=[],themes=new Map(),now=Date.now();
+  const dated=[],points=new Map(),now=Date.now();
   for(const {game,color,date} of selected){
     if(!validAnalysis(game)||!Array.isArray(game.an))continue;
-    const seen=new Set();
-    let total=0,count=0;
-    game.an.forEach((judge,index)=>{
-      if(judge?.cls==null||judge.provisional||!Number.isFinite(judge.acc)||judge.acc<0||judge.acc>100||
-        (judge.san&&judge.san!==game.mv[index])||recordTurn(game,index)!==color)return;
-      total+=judge.acc;
-      count++;
-      if(judge.cls>=4&&Object.hasOwn(THEMES,judge.theme))seen.add(judge.theme);
-    });
+    const rated=ratedMoves(game,color),count=rated.length,played=accuracyOf(rated);
     if(!count)continue;
-    games++;moves+=count;sum+=total;
-    if(date!==null&&date<=now)dated.push({date,count,accuracy:Math.round(total/count)});
-    for(const theme of seen)themes.set(theme,(themes.get(theme)||0)+1);
+    games++;moves+=count;sum+=played*count;
+    if(date!==null&&date<=now)dated.push({date,count,accuracy:Math.round(played)});
+    for(const [point] of tutorPointsOf(game))points.set(point,(points.get(point)||0)+1);
   }
-  const recurring=[...themes].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]);
+  const recurring=[...points].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]);
   const recent=dated.sort((a,b)=>b.date-a.date).slice(0,60).reverse();
   const summary=games>=3&&moves>=20?
-    uiText("Precisão média dos lances classificados · {accuracy}% em {games} partidas analisadas.",{accuracy:Math.round(sum/moves),games}):
+    uiText("Precisão média · {accuracy}% em {games} partidas analisadas.",{accuracy:Math.round(sum/moves),games}):
     uiText("Para mostrar a precisão, são necessários 20 lances classificados em pelo menos 3 partidas. Lances disponíveis no período · {moves}.",{moves});
   return '<p data-accuracy-status>'+summary+'</p>'+
     (recent.length>=3&&recent.reduce((n,g)=>n+g.count,0)>=20?statsTrend(recent.map(g=>g.accuracy),recent.map(g=>g.date)):"")+
-    (recurring.length?'<details><summary>'+uiText("Erros recorrentes no período")+'</summary>'+recurring.map(([theme,count])=>
-      '<p>'+uiText(THEMES[theme])+' · '+uiText("{count} partidas",{count})+'</p>').join("")+'</details>':"");
+    (recurring.length?'<details><summary>'+uiText("Erros recorrentes no período")+'</summary>'+recurring.map(([point,count])=>
+      '<p>'+escapeHTML(tutorTitle(point))+' · '+uiText("{count} partidas",{count})+'</p>').join("")+'</details>':"");
 }
 
 // Fase da posição antes do lance: abertura até o 8º lance (o mesmo corte dos temas de erro);
@@ -931,22 +912,23 @@ function statsPhases(selected) {
   if(!analysesReady)return "";
   const analyzed=selected.filter(({game})=>validAnalysis(game)&&Array.isArray(game.an))
     .sort((a,b)=>(b.date||0)-(a.date||0)).slice(0,PHASE_GAMES);
-  const phases=[["Abertura",0,0],["Meio-jogo",0,0],["Finais",0,0]];
+  const phases=[["Abertura",[]],["Meio-jogo",[]],["Finais",[]]];
   for(const {game,color} of analyzed){
-    plyPhases(game).forEach((phase,index)=>{
-      const judge=game.an[index];
-      if(judge?.cls==null||judge.provisional||!Number.isFinite(judge.acc)||judge.acc<0||judge.acc>100||
-        (judge.san&&judge.san!==game.mv[index])||recordTurn(game,index)!==color)return;
-      phases[phase][1]+=judge.acc;phases[phase][2]++;
-    });
+    const phase=plyPhases(game);
+    for(const move of ratedMoves(game,color))if(phase[move[2]]!==undefined)phases[phase[move[2]]][1].push(move);
   }
-  if(!phases.some(([, ,moves])=>moves))return "";
-  return '<details data-phase-accuracy><summary>'+uiText("Precisão por fase")+'</summary>'+phases.map(([name,sum,moves])=>
-    '<p>'+(moves>=20?uiText("{phase} · {accuracy}% em {moves} lances",{phase:uiText(name),accuracy:Math.round(sum/moves),moves}):
+  if(!phases.some(([,rated])=>rated.length))return "";
+  return '<details data-phase-accuracy><summary>'+uiText("Precisão por fase")+'</summary>'+phases.map(([name,rated])=>[name,rated,rated.length]).map(([name,rated,moves])=>
+    '<p>'+(moves>=20?uiText("{phase} · {accuracy}% em {moves} lances",{phase:uiText(name),accuracy:Math.round(accuracyOf(rated)),moves}):
       uiText("{phase} · amostra insuficiente: {moves}",{phase:uiText(name),moves}))+'</p>').join("")+
     '<p>'+uiText("Abertura até o 8º lance; final com até 6 damas, torres, bispos e cavalos. Considera as 60 partidas analisadas mais recentes do período.")+'</p></details>';
 }
 
+function statsSentence(wins,draws,losses,games) {
+  const result=[[wins,"1 vitória","{count} vitórias"],[draws,"1 empate","{count} empates"],[losses,"1 derrota","{count} derrotas"]]
+    .map(([count,one,many])=>uiText(count===1?one:many,{count})).join(" · ");
+  return uiText(games===1?"{result} em 1 partida.":"{result} em {count} partidas.",{result,count:games});
+}
 function statsContent() {
   const matches=H.map(statsMatch).filter(Boolean), now=Date.now();
   const windowDays=Number(statsPeriod), cutoff=now-windowDays*DAY;
@@ -963,7 +945,7 @@ function statsContent() {
         }):"")+'</p>':"";
   const unknown=windowDays&&matches.filter(({date})=>date===null).length;
   const message=selected.length?
-    uiText("{wins} vitórias · {draws} empates · {losses} derrotas em {games} partidas.",{wins,draws,losses,games:selected.length}):
+    statsSentence(wins,draws,losses,selected.length):
     uiText("Nenhuma partida concluída neste período para a sua cor.");
   const outcomes=selected.length?'<div class="stats-outcomes">'+[["Vitórias",wins,"wins"],["Empates",draws,"draws"],["Derrotas",losses,"losses"]].map(([label,count,kind])=>
     '<div class="stats-outcome '+kind+'"><span>'+uiText(label)+'</span><strong>'+count+'</strong></div>').join("")+'</div><div class="stats-resultbar" aria-hidden="true">'+[wins,draws,losses].map((count,index)=>'<span class="'+["wins","draws","losses"][index]+'" style="flex-grow:'+count+'"></span>').join("")+'</div>':"";

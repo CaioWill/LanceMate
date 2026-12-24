@@ -7,6 +7,13 @@ contextBridge.exposeInMainWorld("LanceDesktopEngine",{
   analyze:fen=>ipcRenderer.invoke("stockfish:analyze",fen),
   cancel:()=>ipcRenderer.invoke("stockfish:cancel")
 });
+contextBridge.exposeInMainWorld("LanceDesktopPacks",{
+  state:id=>ipcRenderer.invoke("packs:state",id),
+  start:id=>ipcRenderer.invoke("packs:start",id),
+  pause:id=>ipcRenderer.invoke("packs:pause",id),
+  erase:id=>ipcRenderer.invoke("packs:erase",id),
+  listen:work=>{ipcRenderer.on("packs:event",(_event,...news)=>work(...news));}
+});
 contextBridge.exposeInMainWorld("LanceDesktopUpdates",{
   version:()=>ipcRenderer.invoke("updates:version"),
   check:language=>ipcRenderer.invoke("updates:check",language)

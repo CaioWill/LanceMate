@@ -29,6 +29,7 @@ const {PGlite}=require("../online/node_modules/@electric-sql/pglite");
         assert.equal(route.request().headers().authorization,"Bearer "+id);
         const action=route.request().postDataJSON();
         if (action.type==="matchState") return route.fulfill({json:{queue:"idle"}});
+        if (url.pathname==="/rest/v1/rpc/lance_my_measures") return route.fulfill({status:404,json:{}});
         assert.equal(url.search,"?community=1");
         const result=await db.transaction(async tx=>{
           await tx.exec("set local role authenticated");

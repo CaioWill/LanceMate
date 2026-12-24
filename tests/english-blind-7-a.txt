@@ -1,0 +1,271 @@
++|23.B9|It's nobody's fault.
++|23.B9|It is no one's fault.
+-|23.B9|The fault is of nobody.
++|23.A13|If we had reacted faster, we would have saved the cat.
++|23.A13|We could have saved the cat if we'd reacted more quickly.
+-|23.A13|If we would have reacted faster, we would have saved the cat.
++|23.D12|He asked if we had insurance.
++|23.D12|He asked whether we were insured.
+-|23.D12|He asked if we have insurance?
++|23.E2|What would you have done in my place?
++|23.E2|What would you have done if you were me?
+-|23.E2|What you would have done in my place?
++|24.D17|It was the best opportunity of my life.
++|24.D17|It was the best chance of my life.
+-|24.D17|It was the better opportunity of my life.
++|24.A15|I would be a lawyer if I had finished college.
++|24.A15|I'd be a lawyer if I'd graduated from college.
+-|24.A15|I would be lawyer if I had finished college.
++|24.C19|Do you think he'll succeed?
++|24.C19|Do you think he is going to succeed?
+-|24.C19|Do you think he will succeeds?
++|24.B7|What's your profession?
++|24.B7|What is your job?
+-|24.B7|Which is your profession do?
++|25.D17|The cat was washing its paw.
++|25.D17|The cat was cleaning its paw.
+-|25.D17|The cat was wash its paw.
++|25.A4|He can't have done that.
++|25.A4|He couldn't have done this.
+-|25.A4|He can not have did that.
++|25.C14|Don't swallow without chewing.
++|25.C14|Do not swallow without chewing it.
+-|25.C14|Don't swallow without chew.
++|25.B20|It's possibly a crack.
++|25.B20|It is possibly a crack.
+-|25.B20|It possibly a crack.
++|26.C17|The ancient map shows a river.
+-|26.C17|The ancient map show a river.
++|26.A10|This tree is said to be a century old.
++|26.A10|This tree is said to be a hundred years old.
+-|26.A10|This tree is said to have a century old.
++|26.B7|Each citizen has one vote.
++|26.B7|Every citizen gets one vote.
+-|26.B7|Each citizen have a vote.
++|26.A1|A stadium is being built here.
++|26.A1|They're building a stadium here.
+-|26.A1|A stadium is been built here.
++|27.D8|Your complaint is being read.
++|27.D8|They are reading your complaint.
+-|27.D8|Your complaint is reading.
++|27.E19|Give me a good reason.
++|27.E19|Give me one good reason.
+-|27.E19|Give to me a good reason.
++|27.B10|He resigned yesterday.
++|27.B10|He quit his job yesterday.
+-|27.B10|He has resigned yesterday.
++|27.B2|I don't like your attitude.
+-|27.B2|I not like your attitude.
++|28.E7|What time will you have finished?
++|28.E7|By what time will you have finished?
+-|28.E7|What time you will have finished?
++|28.E11|Things change.
+-|28.E11|The things changes.
++|28.B8|The new software is slow.
+-|28.B8|The software new is slow.
++|28.D5|They say the climate is changing too fast.
++|28.D5|They say that the climate is changing too quickly.
+-|28.D5|They say the climate is changing too much fast.
++|29.C6|The earring fell into the fountain.
++|29.C6|The earring fell in the fountain.
+-|29.C6|The earring falled into the fountain.
++|29.E3|Roll up your sleeves.
++|29.E3|Roll your sleeves up.
+-|29.E3|Roll up your sleeve's.
++|29.E4|I prefer the striped tie.
++|29.E4|I like the striped tie better.
+-|29.E4|I prefer the tie striped.
++|29.C18|She didn't answer, she just nodded.
++|29.C18|She did not reply, just nodded.
+-|29.C18|She didn't answered, she just nodded.
++|30.C4|His silence bothers me.
+-|30.C4|His silence bother me.
++|30.B1|Pay attention.
+-|30.B1|Pay the attention.
++|30.A11|It was yesterday that she told me.
+-|30.A11|Was yesterday that she told me.
++|30.C13|The noise annoys me, especially in the morning.
++|30.C13|The noise irritates me, especially in the mornings.
+-|30.C13|The noise annoys me, especially at the morning.
++|31.D1|If I had less pressure, I would sleep better.
++|31.D1|I'd sleep better if I were under less pressure.
+-|31.D1|If I had less pressure, I will sleep better.
++|31.B18|How can I make up for my mistake?
++|31.B18|How can I make up for my error?
+-|31.B18|How I can make up for my mistake?
++|31.A2|She came up with a great idea.
++|31.A2|She came up with an excellent idea.
+-|31.A2|She came up a great idea.
++|31.E5|I'm trying to eat better.
++|31.E5|I am trying to eat healthier.
+-|31.E5|I'm trying eat better.
++|32.D15|By Friday, we will have updated all the prices.
++|32.D15|We'll have updated all of the prices by Friday.
+-|32.D15|Until Friday, we will have updated all the prices.
++|32.B7|The warranty has expired.
++|32.B7|The warranty is over.
+-|32.B7|The warranty finish.
++|32.E12|Just a minute.
++|32.E12|One minute, please.
+-|32.E12|Only a minutes.
++|32.C6|Does the warranty cover this purchase?
++|32.C6|Is this purchase covered by the warranty?
+-|32.C6|The warranty covers this purchase?
++|33.E14|It's nothing serious.
++|33.E14|It isn't anything serious.
+-|33.E14|It's not nothing serious.
++|33.E12|Drink a glass of water.
++|33.E12|Have a glass of water.
+-|33.E12|Drink a cup water.
++|33.C19|The infection is not healing.
++|33.C19|The infection isn't getting better.
+-|33.C19|The infection not is healing.
++|33.A12|A cold lasts a week, whereas a chronic illness lasts for years.
++|33.A12|A cold lasts one week, whereas a chronic disease lasts years.
+-|33.A12|A cold last a week, whereas a chronic illness last years.
++|34.C7|Don't post that silly selfie!
++|34.C7|Do not post this silly selfie!
+-|34.C7|Don't posts that silly selfie!
++|34.E9|I owe you one.
+-|34.E9|I owe one to.
++|34.E7|I'm on my way.
+-|34.E7|I'm in my way.
++|34.D18|I want to apologize for the delay.
++|34.D18|I'd like to apologize for the delay.
+-|34.D18|I want to apologize by the delay.
++|35.B9|My dog is more loyal than my boss.
+-|35.B9|My dog is more loyal that my boss.
++|35.D9|She asked if the trial had already ended.
++|35.D9|She asked whether the trial was already over.
+-|35.D9|She asked if the trial has already finish.
++|35.B3|Nobody is innocent in this story.
++|35.B3|No one's innocent in this story.
+-|35.B3|Nobody are innocent in this story.
++|35.C13|I feel guilty when I lie.
+-|35.C13|I feel me guilty when I lie.
++|36.E3|Do you mind if I sit here?
++|36.E3|Would you mind if I sat here?
+-|36.E3|Do you mind if I sitting here?
++|36.E10|It's fine by me.
++|36.E10|That's fine with me.
+-|36.E10|For me, all fine good.
++|36.E8|She has good manners.
++|36.E8|She is well mannered.
+-|36.E8|She have good manners.
++|36.A13|I would rather you didn't slam the door.
++|36.A13|I'd rather you did not slam the door.
+-|36.A13|I would rather you don't slam the door.
++|37.D1|If the sample were larger, the data would be more reliable.
++|37.D1|The data would be more reliable if the sample was bigger.
+-|37.D1|If the sample was larger, the data would be more reliables.
++|37.E19|It looks easy, but it isn't.
++|37.E19|It looks easy, but it's not.
+-|37.E19|It looks easy, but not is.
++|37.C11|Ads can't be misleading.
++|37.C11|The ads must not be misleading.
+-|37.C11|Ads can't to be misleading.
++|37.E5|Do you believe everything you read?
++|37.E5|Do you believe in everything that you read?
+-|37.E5|You believe in everything what you read?
++|38.B8|I heard an echo in the cave.
+-|38.B8|I heard a echo in the cave.
++|38.C15|She stumbled and grabbed my arm.
++|38.C15|She stumbled and held on to my arm.
+-|38.C15|She stumbled and grabs my arm.
++|38.C8|They wandered around the desert for a week.
++|38.C8|For a week, they wandered around the desert.
+-|38.C8|They wandered around the desert during a week.
++|38.D10|The desert is crossed by few travelers.
++|38.D10|Few travelers cross the desert.
+-|38.D10|The desert is crossed for few travelers.
++|39.B10|Every action has a consequence.
++|39.B10|Every action has consequences.
+-|39.B10|All action has a consequence.
++|39.C4|The surplus food was donated.
++|39.C4|The food surplus was donated.
+-|39.C4|The surplus of food was donate.
++|39.B18|The revenue doesn't cover the costs.
++|39.B18|Revenue does not cover costs.
+-|39.B18|The revenue don't cover the costs.
++|39.A10|Was there an improvement in the service?
++|39.A10|Has there been any improvement in service?
+-|39.A10|Had an improvement in the service?
++|40.D14|The negotiations turned out to be harder than we thought.
++|40.D14|The negotiations turned out to be more difficult than we expected.
+-|40.D14|The negotiations turned out to be more hard than we thought.
++|40.C15|The misunderstanding started with an email.
++|40.C15|The misunderstanding began with an e-mail.
+-|40.C15|The misunderstanding started with a email.
++|40.E18|So do we have a deal?
++|40.E18|So we have a deal?
+-|40.E18|So we has a deal?
++|40.C14|The party turned out great.
++|40.C14|The party turned out to be great.
+-|40.C14|The party turned out be great.
++|41.A17|That said, the benefits outweigh the risks.
++|41.A17|That said, the benefits are greater than the risks.
+-|41.A17|That said, the benefits is bigger than the risks.
++|41.B10|Try to see it from another perspective.
++|41.B10|Try to look at this from a different perspective.
+-|41.B10|Try see this from another perspective.
++|41.A2|To be fair, the first episode was good.
+-|41.A2|To be fair, the first episode were good.
++|41.B9|The map is outdated.
++|41.B9|The map is out of date.
+-|41.B9|The map outdated.
++|42.D4|The patient who received the treatment is perfectly fine.
++|42.D4|The patient that got the treatment is perfectly well.
+-|42.D4|The patient which received the treatment is perfect fine.
++|42.C14|I sincerely appreciate your sympathy.
++|42.C14|I sincerely appreciate your solidarity.
+-|42.C14|I sincerely appreciate for your sympathy.
++|42.E12|Can I bring you anything?
++|42.E12|Can I bring you something?
+-|42.E12|Can I bring anything for to you?
++|42.B20|It's bitterly cold outside.
++|42.B20|It is bitterly cold out there.
+-|42.B20|Is bitterly cold outside.
++|43.D9|Instead of renewing the permit, he sold the boat.
++|43.D9|He sold the boat instead of renewing his permit.
+-|43.D9|Instead of renew the permit, he sold the boat.
++|43.A3|She needn't have renewed her passport.
++|43.A3|She need not have renewed the passport.
+-|43.A3|She needn't renewed her passport.
++|43.B18|Let's make a toast.
++|43.B18|Let's raise a toast.
+-|43.B18|Let's to make a toast.
++|43.E13|What a waste of time!
+-|43.E13|What waste of time!
++|44.E15|To each his own.
++|44.E15|To each their own.
+-|44.E15|For each one his taste.
++|44.B3|She inherited the house.
+-|44.B3|She inherit the house.
++|44.D20|By the time you arrive, the twins will have swapped clothes.
++|44.D20|By the time you get here, the twins will already have swapped clothes.
+-|44.D20|By the time you will arrive, the twins will have swapped clothes.
++|44.D3|Dogs are said to resemble their owners.
+-|44.D3|Dogs are said resemble their owners.
++|45.C5|She bit the bullet and learned everything by heart.
++|45.C5|She bit the bullet and learnt it all by heart.
+-|45.C5|She bite the bullet and learned everything by heart.
++|45.C10|She's a bit under the weather; keep an eye on her fever.
++|45.C10|She is feeling a little under the weather; keep an eye on the fever.
+-|45.C10|She is a bit under the weather; keep an eye in the fever.
++|45.E8|Better late than never.
+-|45.E8|More good late than never.
++|45.D9|If you don't stop beating around the bush, I'm leaving.
++|45.D9|If you do not stop beating around the bush, I'll leave.
+-|45.D9|If you don't stop to beat around the bush, I will leave.
++|46.A13|There's no denying that your objection is fair.
++|46.A13|There is no denying your objection is valid.
+-|46.A13|There is no deny that your objection is fair.
++|46.A11|There is no denying that his argument is convincing.
++|46.A11|There's no denying that his argument is compelling.
+-|46.A11|There is no denying that the argument of he is convincing.
++|46.B6|Nobody could refute that.
++|46.B6|No one was able to refute it.
+-|46.B6|Nobody could refuted that.
++|46.E12|Let's take a vote.
++|46.E12|Let us take a vote.
+-|46.E12|Let's take vote.

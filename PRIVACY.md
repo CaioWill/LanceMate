@@ -4,6 +4,8 @@ O jogo local funciona sem conta. Histórico, preferências, rating, notas e prog
 
 Você pode excluir uma partida do histórico atual deste aparelho. O histórico legado, arquivos de backup anteriores e cópias de sincronização já criadas podem conservar a partida. Uma exportação feita depois da exclusão contém o histórico atualizado. A área Sincronização permite administrar a cópia da conta.
 
+A partida local em andamento fica guardada no aparelho a cada lance, para você continuar depois de fechar o app. Ela sai de lá quando termina ou quando você a abandona.
+
 O aparelho guarda um registro local das preferências da última restauração concluída para reaplicá-las se o aplicativo for interrompido. Esse registro fica no IndexedDB do próprio aplicativo.
 
 O Bot de repertório calcula preferências de abertura no dispositivo, usando partidas locais já salvas. O cálculo roda quando o modo é selecionado e fica em memória durante a partida.
@@ -12,20 +14,68 @@ Na rede local, um computador da rede guarda temporariamente a sessão e a partid
 
 A aba Ao vivo consulta o Lichess quando aberta e pode atualizar a rodada enquanto a partida é acompanhada. O Lichess recebe os dados normais de uma conexão HTTP, como endereço IP. Os dados das partidas locais não são enviados para a transmissão.
 
+Em Histórico, "Buscar minhas partidas" consulta o Lichess ou o Chess.com só quando você toca. O site escolhido recebe o nome de usuário que você escreveu, a quantidade, o período e os dados normais da conexão, como o endereço IP. Não há senha. As partidas ficam no aparelho e o app lembra o site e o nome usados por último, também só no aparelho. Nada das suas partidas locais é enviado a esses sites.
+
 As salas privadas usam Auth do Supabase configurado pelo operador. Para você continuar conectado ao reabrir o aplicativo, a credencial de sessão (tokens de acesso e de renovação) fica guardada neste aparelho: no Android, cifrada por uma chave do Android Keystore em armazenamento privado; na Web e no computador, cifrada em um banco local por uma chave não exportável do navegador, o que protege o registro armazenado, mas não contra código malicioso executado na página ou acesso completo ao perfil do navegador. Ela não entra em backups, exportações ou registros e é apagada ao sair da conta, ao excluir a conta ou quando o servidor recusa a renovação. O código da sala fica somente na sessão da página. O servidor recebe os IDs dos participantes, lances, tempos e resultado. O aplicativo não tem telemetria própria. Este repositório não opera um serviço público. Quem operar um servidor precisa publicar contato de privacidade, prazos de retenção e o fluxo para pedidos da LGPD que excedam a exclusão de conta do aplicativo.
 
 Em builds Android com repositório configurado, o aplicativo pode verificar atualizações automaticamente ao abrir ou voltar ao primeiro plano. Você também pode iniciar a verificação manualmente. O GitHub recebe a requisição e os dados normais da conexão, como o endereço IP. A data da última consulta e a escolha "Agora não" ficam no aparelho.
 
 No computador, o aplicativo consulta o GitHub apenas quando você toca em "Verificar atualizações".
 
-Na área online, o nome de usuário e o avatar são exibidos aos jogadores com quem você tem contato ou joga. Você escolhe se outras pessoas podem enviar solicitações pelo nome. A equipe de moderação pode acessar denúncias, seus motivos e partidas relacionadas. E-mails de login ficam no serviço de autenticação.
+Na área online, o nome de usuário e o avatar são exibidos aos jogadores com quem você tem contato ou joga. Você escolhe se aparece na procura de jogadores, que mostra só o nome de usuário e o avatar, e se recebe solicitações por ela. Quem é da equipe tem um distintivo ao lado do nome. O servidor conta suas partidas online e suas sugestões aceitas para dar as conquistas, que ficam guardadas na sua conta e somem com ela. Sem conta, as conquistas ficam só no aparelho, e só entram na sua conta se você tocar em "Juntar à minha conta". A equipe de moderação pode acessar denúncias, seus motivos e partidas relacionadas. E-mails de login ficam no serviço de autenticação.
 
-A sincronização é opcional e acionada pelo usuário. O servidor guarda até 512 KiB em uma cópia privada da conta. Só as categorias selecionadas são enviadas. Histórico de partidas locais pode incluir nomes e anotações. Ratings online, tokens, sessões, APKs e arquivos de coleções ficam fora dessa cópia. A área Sincronização permite apagar a cópia da conta. Antes de receber dados, o app guarda uma cópia de recuperação das categorias afetadas neste aparelho.
+A sincronização é opcional e acionada pelo usuário. O servidor guarda até 512 KiB em uma cópia privada da conta. Só as categorias selecionadas são enviadas. Histórico de partidas locais pode incluir nomes e anotações. O inglês e as conquistas conferidas pelo aparelho também só vão se você escolher: ficam em cópias separadas da conta, de até 512 KiB e 128 KiB, e se juntam às do aparelho em vez de trocá-las. Ratings online, tokens, sessões, APKs e arquivos de coleções ficam fora dessa cópia. A área Sincronização permite apagar a cópia da conta. Antes de receber dados, o app guarda uma cópia de recuperação das categorias afetadas neste aparelho.
 
-A exclusão de conta remove os dados privados e finaliza jogos abertos. O outro jogador pode conservar o resultado dos jogos concluídos, com o perfil e o identificador da conta removidos. O histórico, configurações e progresso locais no aparelho são preservados.
+A exclusão pede a senha ou uma nova entrada com a mesma conta Google. Ela remove os dados privados e finaliza jogos abertos. O outro jogador pode conservar o resultado dos jogos concluídos, com o perfil e o identificador da conta removidos. O histórico, configurações e progresso locais no aparelho são preservados.
 
 Salas de estudo guardam a posição inicial, lances, setas, variantes compartilhadas e anotações no serviço. Integrantes têm acesso a essas informações. Compartilhe o código apenas com quem pode ver e editar o estudo. A conta anfitriã pode encerrar a edição ou excluir um estudo encerrado.
 
+As imagens que você escolher para peças e tabuleiro ficam neste aparelho e entram no arquivo de backup. Elas não vão para a cópia da conta.
+
+## Treino de fala no inglês
+
+O treino de fala é opcional. O microfone só abre quando você toca nele e fecha quando você para de falar, sai do exercício ou deixa o app em segundo plano. Sua voz é conferida dentro do próprio aparelho: o som fica só na memória, não é gravado em arquivo, não vai para a internet, não entra no backup e some quando você sai do exercício. O app guarda apenas as palavras que não entendeu, para trazê-las de volta, e quais frases você já falou. O pacote de voz é baixado do GitHub só quando você toca em "Baixar". O GitHub recebe os dados normais da conexão, como o endereço IP. Você pode apagar o pacote quando quiser. A permissão do microfone pode ser retirada nas configurações do aparelho, e o resto do curso continua igual.
+
+## Vozes em inglês
+
+As 16 vozes em inglês são opcionais e vêm em um pacote baixado do GitHub só quando você toca em "Baixar". O GitHub recebe os dados normais da conexão, como o endereço IP. Depois disso, a leitura em voz alta é feita dentro do aparelho: nenhum texto e nenhum som saem dele. Você pode apagar o pacote quando quiser, em Configurações.
+
+## Ligação em inglês
+
+A ligação é opcional e existe só no app Android, em aparelhos que aguentam. Ela usa um pacote baixado do GitHub só quando você toca em "Baixar" (o GitHub recebe os dados normais da conexão, como o endereço IP). Quem conversa com você é uma inteligência artificial que roda dentro do seu aparelho: o que você fala, o que você escreve e o que ela responde não saem dele. O som fica só na memória e some no fim da ligação, e a conversa não é gravada. O microfone abre quando a ligação começa e fecha quando ela termina ou quando o app sai da tela.
+
+O app guarda, só neste aparelho: até seis frases curtas do que cada pessoa da ligação lembra de você, quantas ligações você fez, em que unidades, e uma frase sua com um jeito melhor de dizer, que aparece no Tutor. Em Configurações você pode fazer com que esqueçam e apagar o pacote. Se você tocar em "!" durante a ligação, o relato leva só a última fala dela, e nada é enviado sem você mandar.
+
+## Convites com o app fechado, no Android
+
+Se você ligar os avisos fora do aplicativo e a categoria Convites, o celular pode perguntar ao servidor, de tempos em tempos, quantos convites e pedidos de contato esperam por você. Ele usa um código próprio, que só serve para isso: a resposta traz quantidades, sem nome, sala ou conta. O servidor guarda uma versão embaralhada do código, ligada à sua conta, e quando ele foi usado. O código some do celular quando você sai da conta e do servidor quando você sai, exclui a conta ou passa 90 dias sem usar. Nenhuma empresa de avisos participa.
+
+## Avisos e suspensões nas partidas online
+
+Depois de uma denúncia confirmada, a equipe pode mandar um aviso ou suspender as partidas online por um prazo. O servidor guarda o motivo, as datas, quem decidiu e a sua resposta, se você mandar uma. Você lê o motivo e o prazo na área online, sem o nome de quem decidiu. Só a equipe que cuida de denúncias vê o seu registro, e ele é apagado junto com a sua conta. Estudar e jogar no aparelho não mudam.
+
+## Sugestões da comunidade
+
+Com a conta aberta, você pode mandar ideias, avisos de falha, traduções e conteúdo. O servidor guarda o texto, a categoria, a data e a resposta da equipe, ligados à sua conta. Só você e a equipe que cuida das sugestões leem. Não escreva senhas nem dados pessoais no texto.
+
+## Relatos de problema no conteúdo
+
+O botão "!" serve para contar que algo no xadrez ou no inglês está errado. Seus relatos ficam em "Meus relatos", neste aparelho, e você pode apagá-los.
+
+Nas versões em que o envio à equipe está ligado, o relato só sai quando você toca em "Enviar relato". Vão junto: o código do item e da parte, o texto do app que aparece na tela, o tipo do problema, o que você escreveu, a versão do app e o idioma. No inglês, vai também a resposta que o curso esperava; a sua só vai se você marcar que ela estava certa. Nome, conta, e-mail, modelo do aparelho e suas partidas não vão no relato.
+
+Para limitar o uso indevido, o app cria um número aleatório que serve só para os relatos. Ele não vem do aparelho nem da conta, não entra no backup e some quando você desinstala o app. Com ele, a equipe sabe quantos relatos vieram da mesma pessoa e pode impedir que ela mande outros. Isso não afeta o estudo, as partidas nem a conta.
+
+Como em qualquer conexão, o servidor recebe o endereço IP. Ele não é guardado com o relato: vira um código embaralhado, usado para contar os envios do dia por rede e apagado no primeiro envio do dia seguinte. Os relatos resolvidos são apagados depois de 180 dias. Se você for da equipe e estiver com a conta aberta, o relato vai marcado como "da equipe", sem dizer de quem.
+
+## Site
+
+O site do projeto fica no GitHub Pages. Para o botão de baixar apontar sempre para a versão mais nova, a página pergunta ao GitHub qual é ela. O GitHub recebe os dados normais da conexão, como o endereço IP. O site não tem rastreador nem cookie; o idioma e o tema que você escolher ficam só no seu navegador.
+
 ## Notificações
 
-Os avisos e suas preferências ficam neste aparelho e não entram em backups. Não há serviço de envio remoto. Convites são consultados na sua própria conta enquanto você está conectado; os avisos ligados à conta são apagados ao sair. Nomes e quantidades só aparecem se você ativar essa opção. No Android, o horário, o título e o texto do lembrete de estudo são guardados no app para que ele continue agendado depois de reiniciar o aparelho.
+Os avisos e suas preferências ficam neste aparelho e não entram em backups. Não há serviço de envio remoto. Convites são consultados na sua própria conta enquanto você está conectado; os avisos ligados à conta são apagados ao sair. Nomes e quantidades só aparecem se você ativar essa opção. No Android, o horário, o título e o texto dos lembretes de estudo e de revisão são guardados no app para que cheguem com ele fechado e continuem agendados depois de reiniciar o aparelho. Se o aviso de atualizações estiver ligado, o app pergunta ao GitHub uma vez por dia qual é a versão mais recente, sem enviar conta, nome do aparelho ou outro dado seu.
+
+## Testes do app
+
+Em Administração, o dono e os administradores podem pedir que o app se confira sozinho. O teste usa uma área separada, sem conta e sem servidor, apagada no fim. Os últimos dez resultados ficam só neste aparelho. O relatório exportado traz versão, modelo, Android, tamanho da janela, tempos e falhas. Não traz nome, e-mail, conta, número de série, partidas nem anotações, e nada é enviado.

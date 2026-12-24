@@ -13,8 +13,8 @@ try{for(const mode of ["desktop","mobile"]){
   const u=new URL(r.request().url());
   if(u.origin!==base)return r.abort();
   if(mode==="desktop"){
-   if(u.pathname==="/")return r.fulfill({contentType:"text/html; charset=utf-8",body:'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAP-01 — dados simulados</title><link rel="stylesheet" href="/panel.css"><script src="/capacity-admin.js"></script><main><div id="fixture"></div></main></html>'});
-   const f=u.pathname==="/panel.css"?path.resolve(__dirname,"../online/admin/panel.css"):u.pathname==="/capacity-admin.js"?path.join(root,"core/capacity-admin.js"):null;
+   if(u.pathname==="/")return r.fulfill({contentType:"text/html; charset=utf-8",body:'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAP-01 — dados simulados</title><link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/admin-panel.css"><script src="/capacity-admin.js"></script><main><div id="fixture" class="adm"></div></main></html>'});
+   const f=u.pathname==="/panel.css"?path.resolve(__dirname,"../online/admin/panel.css"):["/capacity-admin.js","/admin-panel.css"].includes(u.pathname)?path.join(root,"core",u.pathname):null;
    return f?r.fulfill({contentType:mime[path.extname(f)]+"; charset=utf-8",body:await fs.readFile(f)}):r.fulfill({status:404});
   }
   if(u.pathname==="/raw/online.json")return r.fulfill({status:404});
@@ -26,7 +26,7 @@ try{for(const mode of ["desktop","mobile"]){
  try{
  if(mode==="desktop")await p.goto(base);else{
   await openWorkspace(p,base);
-  await p.evaluate(()=>{tab="admin";draw();const fixture=document.createElement("div");fixture.id="fixture";$("#mobileAdmin").replaceChildren(fixture);});
+  await p.evaluate(async()=>{await adminLoadScreens();tab="admin";draw();const fixture=document.createElement("div");fixture.id="fixture";fixture.className="adm";$("#mobileAdmin").replaceChildren(fixture);});
  }
  if(process.env.LANCE_AXE_SOURCE)await p.addScriptTag({path:process.env.LANCE_AXE_SOURCE});
  for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,850],[1440,900]])for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"]){
@@ -38,6 +38,8 @@ try{for(const mode of ["desktop","mobile"]){
     ...(mode==="desktop"?{change:()=>{},measure:()=>{},plan:()=>{}}:{})});
   },{mode,theme,locale,data:capacityFixture()});
   const panel=p.locator("#fixture");
+  assert.equal(await panel.locator(".capacity-section[open]").count(),1); // only the unread alerts
+  await panel.locator(".capacity-section:not([open])>summary").evaluateAll(nodes=>nodes.forEach(node=>node.click()));
   assert.equal(await panel.locator(".capacity-card").count(),18);
   assert.equal(await panel.locator(".capacity-grid progress").count(),7);
   assert.equal(await panel.locator(".capacity-alert progress").count(),2);

@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Recognition only. Never an authentication provider, history store or server award ledger.
 // No credentials are written here. Local recognition is not anti-fraud proof.
-const RECOGNITION_RULES=Object.freeze({primeiro:{version:1,goal:1,source:"local-game"},veterano:{version:1,goal:50,source:"local-game"},maia:{version:1,goal:1,source:"local-game"},biblioteca:{version:1,goal:1,source:"library-exercise"},
+const RECOGNITION_RULES=Object.freeze({torneio:{version:1,goal:1,source:"tournament"},primeiro:{version:1,goal:1,source:"local-game"},veterano:{version:1,goal:50,source:"local-game"},maia:{version:1,goal:1,source:"local-game"},biblioteca:{version:1,goal:1,source:"library-exercise"},
   bullet:{version:1,goal:5,source:"local-game"},blitz:{version:1,goal:5,source:"local-game"},rapida:{version:1,goal:5,source:"local-game"},classica:{version:1,goal:3,source:"local-game"},
-  siciliana:{version:1,goal:5,source:"local-game"},italiana:{version:1,goal:5,source:"local-game"},francesa:{version:1,goal:5,source:"local-game"}});
+  siciliana:{version:1,goal:5,source:"local-game"},italiana:{version:1,goal:5,source:"local-game"},francesa:{version:1,goal:5,source:"local-game"},najdorf:{version:1,goal:3,source:"local-game"},
+  fundamentos:{version:1,goal:3,source:"study-task"},calculo:{version:1,goal:3,source:"study-task"},garfo:{version:1,goal:3,source:"study-task"},finais:{version:1,goal:4,source:"study-task"},aplicacao:{version:1,goal:2,source:"study-task"},defesa:{version:1,goal:3,source:"study-task"},revisao:{version:1,goal:3,source:"study-task"},evolucao:{version:1,goal:2,source:"study-task"},cavalos:{version:1,goal:3,source:"study-task"},estrategia:{version:1,goal:3,source:"study-task"},mate:{version:1,goal:3,source:"study-task"},impossivel:{version:1,goal:3,source:"study-task"},
+  "en-unidade":{version:1,goal:1,source:"course"},"en-meio":{version:1,goal:1,source:"course"},"en-completo":{version:1,goal:1,source:"course"},"en-frases":{version:1,goal:1,source:"course"},"en-palavras":{version:1,goal:1,source:"course"},"en-livro":{version:1,goal:1,source:"course"},"en-serie":{version:1,goal:1,source:"course"},"en-fala":{version:1,goal:1,source:"course"},"en-ligacao":{version:1,goal:1,source:"course"},"en-dias":{version:1,goal:1,source:"course"}});
+const RECOGNITION_DEPENDENCIES=Object.freeze({"local-game":"rules-engine,history-write","library-exercise":"library-exercise,library-write","study-task":"study-exercise,study-write",tournament:"tournament-engine,arena-session",course:"course-tutor,course-store"});
+const RECOGNITION_PROOFS=["issued-grant+authenticated-read+source-v1","device+source-v1"];
+// Reached inside another opening, so it is counted beside it.
+const RECOGNITION_NAJDORF=["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"];
 // Time classes of the offered clocks and openings by their usual move order.
 const RECOGNITION_SPEEDS=Object.freeze({bullet:["1+0","2+1"],blitz:["3+2","3+0","5+0","5+3"],rapida:["15+10","10+0","10+5"],classica:["30+0","30+20"]});
 const RECOGNITION_OPENINGS=Object.freeze({siciliana:["e4","c5"],italiana:["e4","e5","Nf3","Nc6","Bc4"],francesa:["e4","e6"]});
@@ -11,13 +17,32 @@ function recognitionSpeed(time){return Object.keys(RECOGNITION_SPEEDS).find(id=>
 function recognitionOpening(moves){return Object.keys(RECOGNITION_OPENINGS).find(id=>RECOGNITION_OPENINGS[id].every((move,i)=>moves[i]===move))||""}
 // Last unlocks read from the ledger, so a cosmetic stays selectable offline. Cosmetic only; never an authority.
 function recognitionRemember(data,key){
-  try{localStorage.setItem("lcRewards",JSON.stringify({key,rewards:RECOGNITION_CATALOG.filter(a=>data.awards.some(x=>x.id===a.id)).map(a=>a.reward)}))}catch(_){}
+  try{localStorage.setItem("lcRewards",JSON.stringify({key,rewards:RECOGNITION_CATALOG.filter(a=>recognitionAwards(data,key).some(x=>x.id===a.id)).map(a=>a.reward)}))}catch(_){}
 }
 function rewardOwned(reward){
   try{
     const cache=JSON.parse(localStorage.getItem("lcRewards")),session=onlineRoom.session;
-    return Boolean(session?.userId&&onlineRoom.config&&cache?.key===onlineRoom.config.url+"|"+session.userId&&cache.rewards.includes(reward));
+    const key=session?(session.userId&&onlineRoom.config?onlineRoom.config.url+"|"+session.userId:""):RECOGNITION_DEVICE;
+    return Boolean(key&&cache?.key===key&&cache.rewards.includes(reward));
   }catch(_){return false}
+}
+/* What only the server can check: online and rated games, suggestions put into the app and the first 300 accounts.
+   The last answer stays beside the local ledger, never inside it, and only for the account that asked. */
+const RECOGNITION_SERVER="lcServerAwards";
+function recognitionServer(key=recognitionPlace()?.key){
+  try{const saved=JSON.parse(localStorage.getItem(RECOGNITION_SERVER));return key&&saved?.key===key&&Array.isArray(saved.awards)?saved:null}catch(_){return null}
+}
+const recognitionAwards=(data,key)=>[...data.awards,...(recognitionServer(key)?.awards||[])];
+const recognitionKnown=(item,server)=>item.authority==="local"||Number.isSafeInteger(server?.counts?.[item.id]);
+/* Asks once each time the achievements or the profile open. Answers what is new since the last time, or null when it could not know. */
+async function recognitionAsk(scope){
+  const answer=await roomAuthorized("/functions/v1/rooms",{type:"recognition"},AbortSignal.timeout(10000),scope.session);
+  if(!recognitionCurrent(scope)||!answer?.counts||!answer.awards)return null;
+  const before=recognitionServer(scope.key)?.awards||[],wanted=RECOGNITION_CATALOG.filter(a=>a.authority==="server");
+  const awards=wanted.filter(a=>Number.isFinite(Date.parse(answer.awards[a.id]))).map(a=>({id:a.id,date:Date.parse(answer.awards[a.id])}));
+  const counts=Object.fromEntries(wanted.map(a=>[a.id,answer.counts[a.id]]).filter(([,n])=>Number.isSafeInteger(n)&&n>=0));
+  try{localStorage.setItem(RECOGNITION_SERVER,JSON.stringify({key:scope.key,badge:answer.badge||"",counts,awards}))}catch(_){}
+  return awards.filter(a=>!before.some(x=>x.id===a.id));
 }
 const recognitionIssued=new WeakMap(),recognitionDenied=new WeakSet();
 let recognitionGeneration=0,recognitionExpiry=0,recognitionDB=null,recognitionGame=null,recognitionView=null,recognitionNotice=null,recognitionPending=false,recognitionPresenting=false;
@@ -34,8 +59,16 @@ function recognitionScope(){
     issued.id!==session.userId||!session.token||!Number.isFinite(session.expiresAt)||Date.now()>=session.expiresAt)return null;
   return {session,config,generation:recognitionGeneration,key:issued.project+"|"+issued.id};
 }
+/* Without an account the achievements stay on this device, in a ledger of their own that says nothing about who played.
+   An account that is open but could not be checked is not "without an account". */
+const RECOGNITION_DEVICE="device";
+const recognitionOnDevice=()=>onlineRoom.lan?null:{device:true,session:null,config:null,generation:recognitionGeneration,key:RECOGNITION_DEVICE};
+function recognitionPlace(){
+  return recognitionScope()||(onlineRoom.session?null:recognitionOnDevice());
+}
 function recognitionCurrent(scope){
-  const current=recognitionScope();
+  if(scope?.device)return scope.generation===recognitionGeneration&&!onlineRoom.lan;
+  const current=recognitionPlace();
   return Boolean(scope&&current&&scope.session===current.session&&scope.config===current.config&&scope.generation===current.generation&&scope.key===current.key);
 }
 function recognitionBoundary(){
@@ -53,7 +86,7 @@ function recognitionBoundary(){
 }
 function recognitionWatchExpiry(scope){
   clearTimeout(recognitionExpiry);
-  if(!recognitionCurrent(scope))return;
+  if(!recognitionCurrent(scope)||scope.device)return;
   recognitionExpiry=setTimeout(()=>{
     if(onlineRoom.session!==scope.session||recognitionGeneration!==scope.generation)return;
     if(Date.now()>=scope.session.expiresAt)recognitionBoundary();else recognitionWatchExpiry(scope);
@@ -62,10 +95,10 @@ function recognitionWatchExpiry(scope){
 function recognitionReject(scope){
   if(!scope||onlineRoom.session!==scope.session||onlineRoom.config!==scope.config||recognitionGeneration!==scope.generation)return;
   recognitionDenied.add(scope.session);
-  if(typeof playerStudy!=="undefined")void playerStudy.revokeSession(scope.session,scope.config.url);
   recognitionBoundary();
 }
 async function recognitionVerify(scope,{recordIdentity=true}={}){
+  if(scope?.device)return recognitionCurrent(scope);   // nothing to ask anybody
   if(!recognitionCurrent(scope)||!navigator.onLine)return false;
   try {
     // Existing read-only endpoint authenticates Bearer via auth.getUser.
@@ -99,14 +132,18 @@ function recognitionValidate(data,key){
   for(const e of data.events){
     if(!e||typeof e.id!=="string"||e.id.length>180||!Array.isArray(e.criteria)||!e.criteria.length||
       new Set(e.criteria).size!==e.criteria.length||e.criteria.some(id=>!Object.hasOwn(RECOGNITION_RULES,id)||RECOGNITION_RULES[id].source!==e.source)||
-      e.version!==1||e.authority!=="local"||e.state!=="confirmed-local"||e.provenance!=="issued-grant+authenticated-read+source-v1"||
-      !Array.isArray(e.dependencies)||e.dependencies.join(",")!==(e.source==="local-game"?"rules-engine,history-write":"library-exercise,library-write")||
+      e.version!==1||e.authority!=="local"||e.state!=="confirmed-local"||!RECOGNITION_PROOFS.includes(e.provenance)||
+      !Array.isArray(e.dependencies)||e.dependencies.join(",")!==RECOGNITION_DEPENDENCIES[e.source]||
       !Number.isFinite(e.date)||!e.conditions||typeof e.conditions!=="object"||
       (e.source==="local-game"&&(!/^[0-9a-f]{32}$/.test(e.id)||!["2p","bot","fixed","mirror"].includes(e.conditions.mode)||
         e.conditions.terminal!==true||!Number.isSafeInteger(e.conditions.plies)||e.conditions.plies<1||
         !Number.isSafeInteger(e.conditions.maia)||e.conditions.maia<0||e.conditions.maia>e.conditions.plies||
         (e.criteria.includes("maia")&&(!["bot","fixed"].includes(e.conditions.mode)||e.conditions.maia<1))))||
       e.criteria.some(c=>RECOGNITION_SPEEDS[c]&&e.conditions.speed!==c||RECOGNITION_OPENINGS[c]&&e.conditions.opening!==c)||
+      e.criteria.includes("najdorf")&&e.conditions.line!=="najdorf"||
+      (e.source==="study-task"&&(!/^task:[A-Za-z0-9_.:\/-]{1,160}$/.test(e.id)||e.criteria.length!==1||!e.id.startsWith("task:"+e.criteria[0]+":")||e.conditions.correct!==true))||
+      (e.source==="tournament"&&(!/^cup:\d{13}$/.test(e.id)||e.conditions.finished!==true))||
+      (e.source==="course"&&(e.criteria.length!==1||e.id!=="course:"+e.criteria[0]||!Number.isSafeInteger(e.conditions.count)||e.conditions.count<1))||
       (e.source==="library-exercise"&&(!/^library:[A-Za-z0-9_.:-]{1,160}$/.test(e.id)||e.conditions.correct!==true)))throw new Error("Recognition event invalid");
   }
   if(new Set(data.events.map(e=>e.id)).size!==data.events.length)throw new Error("Recognition duplicate event");
@@ -116,9 +153,12 @@ function recognitionValidate(data,key){
       data.events.filter(e=>e.criteria.includes(a.id)).length<rule.goal)throw new Error("Recognition award invalid");
   }
   if(new Set(data.awards.map(a=>a.id)).size!==data.awards.length)throw new Error("Recognition duplicate award");
-  // Presentation fields remain strictly scoped to legitimate local awards.
+  // Presentation fields remain strictly scoped to awards really earned.
   data.showcase??=[];data.avatar??="";data.frame??="";data.title??="";
-  const earned=new Set(data.awards.map(a=>a.id));
+  const earned=new Set(recognitionAwards(data,key).map(a=>a.id)),kept=RECOGNITION_CATALOG.filter(a=>a.authority==="server"&&!earned.has(a.id));
+  // The answer of the server can be gone from this device: what depended on it goes back to the default.
+  if(Array.isArray(data.showcase))data.showcase=data.showcase.filter(id=>!kept.some(a=>a.id===id));
+  for(const field of ["avatar","frame","title"])if(kept.some(a=>a.reward===field+":"+data[field])&&!RECOGNITION_CATALOG.some(a=>a.reward===field+":"+data[field]&&earned.has(a.id)))data[field]="";
   if(!Array.isArray(data.showcase)||data.showcase.length>3||new Set(data.showcase).size!==data.showcase.length||
     data.showcase.some(id=>!earned.has(id))||["avatar","frame","title"].some(field=>data[field]!==""&&
       !RECOGNITION_CATALOG.some(item=>item.reward===field+":"+data[field]&&earned.has(item.id))))throw new Error("Recognition showcase invalid");
@@ -154,34 +194,79 @@ async function recognitionTransaction(scope,mutate=null){
     };
   });
 }
+/* Two devices of the same account. The copy carries the facts and the awards; showcase, avatar, frame and title stay on each device. */
+const recognitionOrder=(a,b)=>a.date-b.date||(a.id<b.id?-1:a.id>b.id?1:0);
+const recognitionCriteria=(...lists)=>Object.keys(RECOGNITION_RULES).filter(id=>lists.some(list=>list.includes(id)));
+function recognitionCopy(data){
+  return {schema:1,events:data.events.map(e=>({...e,criteria:recognitionCriteria(e.criteria)})).sort(recognitionOrder),
+    awards:data.awards.map(({id,version,date})=>({id,version,date})).sort(recognitionOrder)};
+}
+// Every fact of both, once, and the awards they add up to: the same result whichever device joins first.
+function recognitionJoin(data,copy){
+  const facts=new Map(),count={};
+  const other=recognitionValidate({...recognitionEmpty(data.key),events:structuredClone(copy.events),awards:copy.awards.map(a=>({...a,seen:true}))},data.key);
+  for(const event of [...data.events,...other.events].sort(recognitionOrder)){
+    const same=facts.get(event.id);
+    facts.set(event.id,same?{...same,criteria:recognitionCriteria(same.criteria,event.criteria)}:event);
+  }
+  const events=[];
+  for(const event of facts.values()){
+    const criteria=event.criteria.filter(id=>(count[id]||0)<RECOGNITION_RULES[id].goal);
+    for(const id of criteria)count[id]=(count[id]||0)+1;
+    if(criteria.length)events.push({...event,criteria});
+  }
+  const awards=Object.keys(RECOGNITION_RULES).filter(id=>count[id]>=RECOGNITION_RULES[id].goal).map(id=>{
+    const mine=data.awards.find(a=>a.id===id),theirs=other.awards.find(a=>a.id===id);
+    const date=mine||theirs?Math.min(mine?.date??Infinity,theirs?.date??Infinity):events.filter(e=>e.criteria.includes(id)).at(-1).date;
+    // What the other device already celebrated is not news here; what only the two together complete is.
+    return {id,version:RECOGNITION_RULES[id].version,date,seen:mine?mine.seen:theirs?true:!data.celebrate};
+  });
+  data.events=events;data.awards=awards;
+}
+// What was earned here without an account, as a copy to join to the account when the person asks. Null when there is nothing.
+async function recognitionDeviceCopy(){
+  const db=await recognitionOpen();
+  const saved=await new Promise((resolve,reject)=>{
+    const r=db.transaction("accounts").objectStore("accounts").get(RECOGNITION_DEVICE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  });
+  return saved?.events?.length?recognitionCopy(recognitionValidate(saved,RECOGNITION_DEVICE)):null;
+}
+const recognitionAdds=(data,copy)=>{const joined=structuredClone(data);recognitionJoin(joined,copy);return JSON.stringify(recognitionCopy(joined))!==JSON.stringify(recognitionCopy(data));};
 function recognitionUUID(){
   return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
 }
 function recognitionBegin(source,stableId=null){
   try{
-    const scope=recognitionScope();
+    const scope=recognitionPlace()||recognitionOnDevice();
     if(!scope)return null;
-    return {scope,source,id:stableId||recognitionUUID(),verified:recognitionVerify(scope),valid:true,actions:0,completed:false};
+    return {scope,session:onlineRoom.session,source,id:stableId||recognitionUUID(),verified:recognitionVerify(scope),valid:true,actions:0,completed:false};
   }catch(_){return null}
 }
 function recognitionTouch(capture){
   if(!capture)return;
-  if(!recognitionCurrent(capture.scope))capture.valid=false;
+  // The network fell in the middle: the same person goes on, and the result stays on the device.
+  if(!recognitionCurrent(capture.scope)){
+    const scope=capture.session===onlineRoom.session?recognitionOnDevice():null;
+    if(scope)capture.scope=scope;else capture.valid=false;
+  }
   capture.actions++;
 }
+/* An achievement made while the account cannot be checked (no network, most of the time) goes to the ledger of the device.
+   The achievements page offers to join it to the account, as it does with what was earned before signing in. */
 async function recognitionFinish(capture,criteria,conditions){
   if(!capture||capture.completed)return false;
   capture.completed=true;
   if(!capture.valid||!capture.actions||!recognitionCurrent(capture.scope)||!criteria.length)return false;
   try{
-    if(!await capture.verified||!recognitionCurrent(capture.scope)||!await recognitionVerify(capture.scope))return false;
-    const date=Date.now(),{scope,source,id}=capture;
+    const checked=capture.scope.device||await capture.verified&&await recognitionVerify(capture.scope);
+    if(!recognitionCurrent(capture.scope))return false;
+    const date=Date.now(),{source,id}=capture,scope=checked?capture.scope:recognitionOnDevice();
     const result=await recognitionTransaction(scope,data=>{
       if(data.events.some(e=>e.id===id))return {changed:false,result:false};
       const relevant=criteria.filter(c=>RECOGNITION_RULES[c]?.source===source&&
         data.events.filter(e=>e.criteria.includes(c)).length<RECOGNITION_RULES[c].goal);
       if(!relevant.length)return {changed:false,result:false};
-      data.events.push({id,source,criteria:relevant,version:1,authority:"local",state:"confirmed-local",date,conditions,provenance:"issued-grant+authenticated-read+source-v1",dependencies:source==="local-game"?["rules-engine","history-write"]:["library-exercise","library-write"]});
+      data.events.push({id,source,criteria:relevant,version:1,authority:"local",state:"confirmed-local",date,conditions,provenance:RECOGNITION_PROOFS[scope.device?1:0],dependencies:RECOGNITION_DEPENDENCIES[source].split(",")});
       for(const c of relevant){
         if(!data.awards.some(a=>a.id===c)&&data.events.filter(e=>e.criteria.includes(c)).length>=RECOGNITION_RULES[c].goal)
           data.awards.push({id:c,version:1,date,seen:!data.celebrate});
@@ -198,9 +283,22 @@ async function recognitionFinish(capture,criteria,conditions){
 }
 function recognitionStartGame(training,position){
   recognitionGame=null;
-  if(training||position||!["2p","bot","fixed","mirror"].includes(mode))return;
+  if(training||position||coach.on||!["2p","bot","fixed","mirror"].includes(mode))return;
   const capture=recognitionBegin("local-game");
   if(capture)recognitionGame={capture,board:g,mode,time:timeChoice.join("+"),maiaMoves:0,otherBotMoves:0};
+}
+// A match continued after closing the app keeps its identity, for the same account only.
+function recognitionKeep(){
+  const record=recognitionGame;
+  return record?.board===g&&record.capture.valid&&recognitionCurrent(record.capture.scope)?{key:record.capture.scope.key,id:record.capture.id,maia:record.maiaMoves,other:record.otherBotMoves}:undefined;
+}
+function recognitionResume(saved,plies){
+  recognitionGame=null;
+  if(!saved||recognitionPlace()?.key!==saved.key||typeof saved.id!=="string")return;
+  const capture=recognitionBegin("local-game",saved.id);
+  if(!capture)return;
+  capture.actions=plies;
+  recognitionGame={capture,board:g,mode,time:timeChoice.join("+"),maiaMoves:Number(saved.maia)||0,otherBotMoves:Number(saved.other)||0};
 }
 function recognitionGameMove(){
   if(recognitionGame?.board===g&&tab==="jogar"&&matchOpen)recognitionTouch(recognitionGame.capture);
@@ -223,6 +321,7 @@ function recognitionSavedGame(x){
   const speed=record.time===timeChoice.join("+")?recognitionSpeed(record.time):"",opening=recognitionOpening(x.mv);
   if(speed){criteria.push(speed);conditions.speed=speed}
   if(opening){criteria.push(opening);conditions.opening=opening}
+  if(RECOGNITION_NAJDORF.every((move,i)=>x.mv[i]===move)){criteria.push("najdorf");conditions.line="najdorf"}
   return {capture:record.capture,criteria,conditions};
 }
 
@@ -236,7 +335,7 @@ function recognitionClearNotice(){
 }
 async function recognitionMaybeCelebrate(){
   if(recognitionPresenting||!recognitionPending||!recognitionSafeForNotice()||recognitionNotice)return;
-  const scope=recognitionScope(),destination=tab;
+  const scope=recognitionPlace(),destination=tab;
   if(!scope)return;
   recognitionPresenting=true;
   try{
@@ -257,8 +356,8 @@ async function recognitionMaybeCelebrate(){
   }catch(_){}
   finally{recognitionPresenting=false}
 }
-window.addEventListener("offline",()=>recognitionBoundary());
-window.addEventListener("online",()=>{if(typeof tab!=="undefined"&&tab==="achievements")renderAchievements()});
+window.addEventListener("offline",()=>{if(onlineRoom.session)recognitionBoundary()});
+window.addEventListener("online",()=>{if(onlineRoom.session&&typeof tab!=="undefined"&&tab==="achievements")renderAchievements()});
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&typeof tab!=="undefined"&&tab==="achievements")renderAchievements();
 });

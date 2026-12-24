@@ -36,21 +36,18 @@ function alignTransverseHeadings(){
 const transverseObserver=new ResizeObserver(alignTransverseHeadings);
 for(const selector of ["#appMain",".board-column","#sidePanel","#fenWorkspaceHeading"])transverseObserver.observe(document.querySelector(selector));
 window.addEventListener("resize",alignTransverseHeadings);
-function placeStudyHeading(slot,shared){
- const main=$("#appMain"),board=$(".board-column"),session=$("#curriculumSession");
- if(shared){if(slot.parentElement!==main)board.before(slot);}
- else {
-  if(session.parentElement!==board)$("#puzzleBoardHeader").before(session);
-  if(slot.parentElement!==board)$("#boardFrame").before(slot);
- }
- transverseHeading(slot,shared);main.classList.toggle("study-transverse",shared);
+function placeStudyHeading(slot){
+ // Lying down, the headings stay beside the board (board-flat.js).
+ if(boardFlat.fits()){transverseHeading(slot,false);return;}
+ const board=$(".board-column"),session=$("#curriculumSession");
+ if(session.parentElement!==board)$("#puzzleBoardHeader").before(session);
+ if(slot.parentElement!==board)$("#boardFrame").before(slot);
+ transverseHeading(slot,false);
 }
 /* Move the actual lesson/chapter heading before the position, never a cloned control. */
 function positionStudyHeading(slot){
  const activity=$("#learnActivity");
- const shared=!!(studio?.i03&&studio.prompt&&!i03Centered(studio));
- placeStudyHeading(slot,shared);
- if(studio?.i03&&!shared){slot.hidden=true;return;}
+ placeStudyHeading(slot);
  if(master){
   const header=activity.querySelector(".library-reader-header");
   if(!header)return;
@@ -63,7 +60,7 @@ function positionStudyHeading(slot){
    if(current)header.append(current);
   }
   slot.append(header);
- }else if(studio&&!studio.i00&&!i03Centered(studio)&&!studio.editor&&(studio.curriculum||studio.diagnostic||studio.study||studio.notebook)){
+ }else if(studio&&!studio.editor&&(studio.curriculum||studio.diagnostic||studio.study||studio.notebook)){
   const intro=activity.querySelector(".unit-intro");
   if(!intro)return;
   // The existing return action remains with its original activity, preserving native Back.
@@ -75,13 +72,6 @@ function positionStudyHeading(slot){
     eyebrow?.remove(); // area is represented by session line; progress stays with task
     const h=intro.querySelector("h2");
     if(h){const title=document.createElement("header");title.className="unit-intro";title.append(h);slot.append(title);}
-  }else if(shared){
-   // The long prompt is body text, not an introductory notice. Preserve its
-   // literal nodes in the panel; only the title/identification/short notice move.
-   const body=[...intro.children].filter(n=>!n.matches(".eyebrow,h2,.lede"));
-   if(body.length)intro.after(...body);
-   const id=document.createElement("div");id.className="eyebrow";id.textContent=i03Text("studyUnit");intro.prepend(id);
-   slot.lang=uiLanguage;slot.append(intro,$("#curriculumSession"));
   }else slot.append(intro);
  }
  slot.hidden=!slot.childElementCount;
@@ -114,7 +104,7 @@ function bindLocalBoardDrag(board){
     const side=board.dataset.dragSide;
     if(!side||!icon?.classList.contains(side)||side!==localDragSide())return;
     source.setPointerCapture(event.pointerId);
-    drag={source,icon,side,id:event.pointerId,x:event.clientX,y:event.clientY,flip,token:TK,fen:g.fen(),moving:false};
+    drag={source,icon,side,id:event.pointerId,x:event.clientX,y:event.clientY,flip,token:TK,fen:g.fen(),moving:false,left:false};
   });
   board.addEventListener("pointermove",event=>{
     if(!drag||event.pointerId!==drag.id)return;
@@ -122,6 +112,8 @@ function bindLocalBoardDrag(board){
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moving&&Math.hypot(dx,dy)<8)return;
     drag.moving=true;
+    const home=drag.source.getBoundingClientRect();
+    if(event.clientX<home.left||event.clientX>home.right||event.clientY<home.top||event.clientY>home.bottom)drag.left=true;
     drag.source.classList.add("dragging-piece");
     drag.icon.style.translate=dx+"px "+dy+"px";
   });
@@ -139,7 +131,12 @@ function bindLocalBoardDrag(board){
     if(!start.icon.isConnected||TK!==start.token||flip!==start.flip||g.fen()!==start.fen||
        start.side!==localDragSide()||document.querySelector("dialog[open]"))return;
     const end=document.elementFromPoint(event.clientX,event.clientY)?.closest(".sq[data-square]");
-    if(!end||!board.contains(end)||end===start.source)return;
+    if(!end||!board.contains(end))return;
+    if(end===start.source){
+      // A finger that only trembled inside its square meant to tap. One that left and came back gave up.
+      if(!start.left)start.source.click();
+      return;
+    }
     const from=start.source.dataset.square,to=end.dataset.square;
     const selected=()=>g.turn()===start.side?sel:premoveFrom;
     if(selected()!==from)tap(from);
@@ -164,6 +161,32 @@ function bindLocalBoardDrag(board){
   document.addEventListener("visibilitychange",cancel);
 }
 
+/* Standing up, what the tutor says comes right under the board: an answer below the fold looks like no answer. */
+const TALK_ROUTES=new Set(["puzzle","opening","endgame","curriculum","diagnostic"]), talkUpright=matchMedia("(orientation:portrait) and (max-width:1099px)");
+const talkReveal={at:0,home:null,
+  under() {return TALK_ROUTES.has(document.body.dataset.focusView)&&talkUpright.matches&&!boardFlat.fits();},
+  arrange() {
+    const reading=$("#boardDescription"), on=this.under();
+    document.body.toggleAttribute("data-talk-under",on);
+    if (boardFlat.fits()) return;
+    if (!this.home) {this.home=document.createComment("");reading.before(this.home);}
+    if (on) {if (reading.parentElement!==$("#sidePanel")) $("#sidePanel").append(reading);}
+    else if (reading.previousSibling!==this.home) this.home.after(reading);
+  },
+  // After a touch, the text has to be on the screen, with the board still in view as much as it fits.
+  show() {
+    if (!this.under()||performance.now()-this.at>12000) return;
+    const area=$("#msg").getBoundingClientRect(), nav=$("#appNav").getBoundingClientRect(), sticky=[...document.querySelectorAll("#appMain .guide-actions")].find(node=>getComputedStyle(node).position==="sticky"&&node.getClientRects().length);
+    const floor=Math.min(innerHeight,nav.height&&nav.top>innerHeight/2?nav.top:innerHeight)-(sticky?.offsetHeight??0)-8, over=area.bottom-floor;
+    if (over<=0||!area.height) return;
+    const by=Math.min(over,area.top-60);
+    if (by>0) ($("#appMain").scrollHeight>$("#appMain").clientHeight+1&&/auto|scroll/.test(getComputedStyle($("#appMain")).overflowY)?$("#appMain"):document.scrollingElement).scrollBy({top:by});
+  }
+};
+for (const kind of ["pointerup","keydown"]) document.addEventListener(kind,event=>{if (event.target.closest?.("#board,#sidePanel")) talkReveal.at=performance.now();},true);
+new MutationObserver(()=>requestAnimationFrame(()=>talkReveal.show())).observe(document.querySelector("#msg"),{childList:true,subtree:true,characterData:true});
+talkUpright.addEventListener("change",()=>{if (TALK_ROUTES.has(document.body.dataset.focusView)) draw();});
+
 function renderFocusView(route,room) {
   const body=document.body;
   if ((body.dataset.focusView||"")!==route) {
@@ -171,7 +194,8 @@ function renderFocusView(route,room) {
     if (route) body.dataset.focusView=route;
     else delete body.dataset.focusView;
   }
-  $("#reviewFocusHeader").hidden=route!=="review"&&route!=="book"&&route!=="curriculum"&&route!=="diagnostic"&&route!=="puzzle"&&route!=="opening"&&route!=="endgame"&&route!=="lab"&&route!=="editor"&&route!=="notebook";
+  talkReveal.arrange();
+  $("#reviewFocusHeader").hidden=route!=="review"&&route!=="book"&&route!=="curriculum"&&route!=="diagnostic"&&route!=="puzzle"&&route!=="opening"&&route!=="endgame"&&route!=="lab"&&route!=="editor"&&route!=="notebook"&&route!=="arena"&&route!=="live";
   const gameHeader=$("#gameFocusHeader");
   gameHeader.hidden=route!=="game";
   const localGame=route==="game"&&!room;
@@ -184,7 +208,7 @@ function renderFocusView(route,room) {
   workspaceOptions.hidden=!route;
   if (route==="game") {
     // The title and pace describe both the position and the game controls.
-    const parent=localGame?$("#appMain"):$("#sidePanel");
+    const parent=localGame||boardFlat.fits()?$("#appMain"):$("#sidePanel");
     if (gameHeader.parentElement!==parent) parent.prepend(gameHeader);
     $("#gameFocusTitle").textContent=room?roomTitle(room):uiText(exam?"Prova de abertura":
       studyReturn?"Treino da Biblioteca":mode==="diagnostic"?"Partida diagnóstica":"Partida normal");
@@ -195,17 +219,20 @@ function renderFocusView(route,room) {
     $("#reviewFocusTitle").textContent=$("#ttl").textContent;
     $("#reviewFocusContext").textContent=uiText("Análise");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
+  } else if (route==="arena"||route==="live") {
+    $("#reviewFocusTitle").textContent=route==="arena"?$("#arenaActiveTitle")?.textContent||uiText("Arena de treinamento"):"";
+    $("#reviewFocusContext").textContent="";
+    $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="notebook") {
     $("#reviewFocusTitle").textContent=uiText("Caderno de estudos");
     $("#reviewFocusContext").textContent=uiText("Estudo pessoal");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="lab"||route==="editor") {
-    $("#reviewFocusTitle").textContent=uiText(route==="editor"?"Editor de tabuleiro":studio?.labDemo?"Demonstração":"Laboratório FEN");
+    $("#reviewFocusTitle").textContent=uiText(route==="editor"?"Editor de tabuleiro":studio?.labDemo?"Demonstração":"Laboratório");
     $("#reviewFocusContext").textContent=uiText("Ferramentas de análise");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="endgame") {
-    $("#reviewFocusTitle").textContent=uiText(learnSection==="encyclopedia"?"Enciclopédia":"Finais");
-    $("#reviewFocusContext").textContent=uiText(endgameMode(studio.study));
+    [$("#reviewFocusTitle").textContent,$("#reviewFocusContext").textContent]=guideHeading();
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="opening") {
     $("#reviewFocusTitle").textContent=uiText(CO.personal?"Meu repertório":"Aberturas e defesas");
@@ -220,19 +247,20 @@ function renderFocusView(route,room) {
     $("#reviewFocusContext").textContent=uiText("Diagnóstico individual");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="curriculum") {
-    $("#reviewFocusTitle").textContent=studio.i03?i03Text("curriculum"):uiText("Currículo");
-    $("#reviewFocusContext").textContent=studio.i03?i03Text("studyUnit"):uiText(studio.i00?"Aprender":"Unidade de estudo");
+    $("#reviewFocusTitle").textContent=uiText("Aulas");
+    $("#reviewFocusContext").textContent=uiText(lessonGroup(studio.curriculum));
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="book") {
     $("#reviewFocusTitle").textContent=libraryName(master.game);
     $("#reviewFocusContext").textContent=uiText("Biblioteca");
-    $("#bookFocusLine").append(workspaceOptions);
+    $(boardFlat.fits()?"#reviewFocusHeader .focus-menu-slot":"#bookFocusLine").append(workspaceOptions);
   }
   if(route==="game"&&tab==="jogar"&&exam){
     const title=$("#examPanel > strong");
     if(title){const slot=$("#studyPositionHeading");slot.append(title);slot.hidden=false;}
   }
   contentReportRefresh(route);
+  boardFlat.sync(route);
 }
 
 function bindFocusView() {
@@ -241,7 +269,7 @@ function bindFocusView() {
   for (const id of ["#gameFocusBack","#reviewFocusBack"]) {
     $(id).innerHTML=backIcon+'<span data-ui-text="Voltar">'+uiText("Voltar")+'</span>';
     $(id).onclick=()=>{
-      const restoresStudyFocus=tab==="aprender"&&Boolean(studio?.i00||studio?.i03||master||contextualActivityOrigin||contextualBackStack.length);
+      const restoresStudyFocus=tab==="aprender"&&Boolean(master||contextualActivityOrigin||contextualBackStack.length);
       closeFocusMenu(false);
       window.lanceNativeBack();
       if (!restoresStudyFocus&&!$("#leaveDialog").open&&!document.body.dataset.focusView) shellPageHeading().focus({preventScroll:true});

@@ -1,4 +1,4 @@
-const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -31,6 +31,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       });
     });
     await page.locator('[data-t="jogar"]').click();
+    await chooseQuickCorner(page);
     await page.locator("#quickPlay").click();
     assert.deepEqual(await page.evaluate(()=>clock.left),{w:15*60*1000});
     const sq=square=>page.locator('#board [aria-label="'+square+'"],#board [aria-label^="'+square+' "]');

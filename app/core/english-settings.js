@@ -1,0 +1,33 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* A seção "Inglês" das Configurações do app. O resto das Configurações é do app e vale para os dois cursos, e o
+   cartão Vozes também (core/voices.js): aqui ele só ganha a linha "Voz devagar".
+   Desenha na página do app, com os textos nas três línguas dela (uiText). */
+(function(root){
+"use strict";
+root.EnglishSettings={attach(c){
+  let wipe=false,sure=false,forgot=false;
+  function draw(box,focus){
+    const D=c.D(),t=c.text,doc=box.ownerDocument;
+    const select=(id,name,options,now)=>`<label><span>${t(name)}</span><select id="${id}">${options.map(([v,l])=>`<option value="${v}" ${v===now?"selected":""}>${t(l)}</option>`).join("")}</select></label>`;
+    box.innerHTML=`<div class="settings-card settings-preferences"><h3>${t("Estudo")}</h3>${select("englishSize","Frases por sessão",[[5,"5"],[10,"10"],[20,"20"]],D.size)}</div>
+      ${c.canSpeak()?`<div class="settings-card"><h3>${t("Treino de fala")}</h3><p>${t("Você lê em voz alta e o app mostra o que entendeu.")}</p><button type="button" class="settings-action" id="englishSpeech">${t(c.spoken()?"Pacote de fala":"Baixar pacote de fala")}</button></div>`:""}
+      ${c.calls()?`<div class="settings-card"><h3>${t("Ligação")}</h3><p>${t("Converse em inglês, por voz, com seis pessoas. Tudo acontece neste aparelho.")}</p><div class="settings-action-grid"><button type="button" class="settings-action" id="englishCall">${t("Abrir a ligação")}</button>${c.calls().holds()?`<button type="button" class="settings-action${sure?" danger":""}" id="englishCallErase">${t(sure?"Apagar mesmo? Toque de novo":"Apagar o pacote da ligação ({size} GB)",{size:String(c.calls().size()).replace(".",",")})}</button>`:""}${c.calls().remembers()?`<button type="button" class="settings-action" id="englishCallForget">${t("Esquecer o que lembram de mim")}</button>`:""}</div>${forgot&&!c.calls().remembers()?`<p role="status">${t("Pronto, esqueceram.")}</p>`:""}</div>`:""}
+      <div class="settings-card"><h3>${t("Recomeçar")}</h3>${wipe?`<p role="alert"><strong>${t("Apagar todo o seu progresso do inglês? Não tem volta.")}</strong></p><div class="settings-action-grid"><button type="button" class="settings-action" id="englishKeep">${t("Cancelar")}</button><button type="button" class="settings-action danger" id="englishWipe">${t("Apagar tudo")}</button></div>`:`<p>${t("Volta para a primeira unidade. O xadrez não muda.")}</p><button type="button" class="settings-action" id="englishReset">${t("Começar o inglês do zero")}</button>`}</div>`;
+    const at=id=>doc.getElementById(id),on=(id,work)=>{const b=at(id);if(b)b.onclick=work;};
+    c.addVoice(more=>{
+      more.innerHTML=c.voice()?select("englishSlow","Voz devagar",[[1,"Devagar"],[2,"Bem devagar"]],D.slow===2?2:1):`<p>${t("Para ouvir as frases, baixe uma voz aqui ou instale uma voz em inglês no aparelho.")}</p>`;
+      if(at("englishSlow"))at("englishSlow").onchange=e=>{if(e.target.value==="2")D.slow=2;else delete D.slow;c.save();};
+    });
+    at("englishSize").onchange=e=>{D.size=+e.target.value;c.save();};
+    on("englishSpeech",()=>c.speech());
+    on("englishCall",()=>c.call());
+    on("englishCallErase",()=>{if(!sure){sure=true;draw(box,"englishCallErase");return;}sure=false;c.calls().erase().then(()=>draw(box,"englishCall"));});
+    on("englishCallForget",()=>{c.calls().forget();forgot=true;draw(box,"englishCall");});
+    on("englishReset",()=>{wipe=true;draw(box,"englishKeep");});
+    on("englishKeep",()=>{wipe=false;draw(box,"englishReset");});
+    on("englishWipe",()=>{wipe=false;c.reset();draw(box,"englishReset");});
+    if(focus)at(focus)?.focus();
+  }
+  return {draw:box=>{wipe=sure=forgot=false;draw(box);}};
+}};
+})(window);

@@ -1,0 +1,424 @@
++|21.A1|Although it was cold, we went to the beach.
++|21.A1|We went to the beach even though it was cold.
++|21.A2|It was raining. However, we went out.
++|21.A2|It was raining. We went out, however.
++|21.A3|Speak slowly so that I can understand.
++|21.A3|Talk slowly so I can understand.
++|21.A4|Although she was nervous, she sang well.
++|21.A4|Even though she was nervous, she sang beautifully.
++|21.A5|Take a raincoat so that you don't get wet.
++|21.A5|Bring a raincoat so you won't get wet.
++|21.A6|He studied hard. However, he failed the test.
++|21.A6|He studied a lot. However, he failed the exam.
++|21.A7|Although the path is steep, it's beautiful.
++|21.A7|The path is beautiful, even though it's steep.
++|21.A8|I'll remind you so that you don't forget.
++|21.A8|I'm going to remind you so you won't forget.
++|21.A9|The game was postponed. However, nobody complained.
++|21.A9|The match was put off. However, no one complained.
++|21.A10|Although it's dark, I can see you.
++|21.A10|I can see you even though it's dark.
++|21.A11|Put ice on your ankle so that it gets better.
++|21.A11|Put some ice on your ankle so it will get better.
++|21.A12|The bedroom is small. However, it's very bright.
++|21.A12|The room is small. It's very bright, however.
++|21.A13|Although my ankle hurts, I'm going to play.
++|21.A13|Even though my ankle hurts, I'll play.
++|21.A14|She won a medal, although she didn't practice much.
++|21.A14|She won a medal even though she didn't train much.
++|21.A15|They built a shelter so that people would stay dry.
++|21.A15|They built a shelter so people could stay dry.
++|21.A16|Although the wind was blowing, we reached the lake.
++|21.A16|Even though the wind was blowing, we got to the lake.
++|21.A17|He made a great effort. However, he didn't pass the test.
++|21.A17|He made a big effort. However, he did not pass the exam.
++|21.A18|Although the flood was big, nobody was hurt.
++|21.A18|Even though it was a big flood, no one got hurt.
++|21.A19|Close the window so that the room stays dry.
++|21.A19|Shut the window so the bedroom will stay dry.
++|21.A20|I followed her so that she wouldn't get lost.
++|21.A20|I followed her so she didn't get lost.
++|21.B1|My shoes are wet.
++|21.B1|My shoes are all wet.
++|21.B2|Is the light too bright?
++|21.B2|Is that light too bright?
++|21.B3|Did you hear the thunder?
++|21.B3|Did you hear that thunder?
++|21.B4|I forgot my raincoat.
++|21.B4|I've forgotten my raincoat.
++|21.B5|I'm not afraid of thunder.
++|21.B5|I'm not scared of thunder.
++|21.B6|What a brave child!
++|21.B6|What a brave kid!
++|21.B7|Are you nervous?
++|21.B7|Are you feeling nervous?
++|21.B8|Follow this path.
++|21.B8|Take this path.
++|21.B9|This street is too steep.
++|21.B9|This road is too steep.
++|21.B10|I read the whole book.
++|21.B10|I read the entire book.
++|21.B11|Did she pass the test?
++|21.B11|Has she passed the exam?
++|21.B12|Don't give up. Make an effort.
++|21.B12|Don't quit. Make an effort.
++|21.B13|The applause was loud.
++|21.B13|There was loud applause.
++|21.B14|We had no power all night.
++|21.B14|We were without power the whole night.
++|21.B15|There's no shelter here.
++|21.B15|There isn't any shelter here.
++|21.B16|Remind me tomorrow.
++|21.B16|Please remind me tomorrow.
++|21.B17|Do you want to postpone the meeting?
++|21.B17|Would you like to put off the meeting?
++|21.B18|The wind is blowing.
++|21.B18|The wind's blowing.
++|21.B19|Who won the medal?
++|21.B19|Who got the medal?
++|21.B20|I can't reach the shelf.
++|21.B20|I'm not able to reach the shelf.
++|21.C1|Although he's brave, he's afraid of the dark.
++|21.C1|Even though he is brave, he's scared of the dark.
++|21.C2|The thunder was loud. However, the baby didn't wake up.
++|21.C2|The thunder was loud. The baby didn't wake up, however.
++|21.C3|She reminded me so that I wouldn't miss the train.
++|21.C3|She reminded me so I didn't miss the train.
++|21.C4|A brave man saved the dog from the flood.
++|21.C4|A brave man rescued the dog from the flood.
++|21.C5|Although the path is wet, it isn't dangerous.
++|21.C5|The path isn't dangerous, even though it's wet.
++|21.C6|The players were nervous. However, they won the medal.
++|21.C6|The players were nervous. They won the medal, however.
++|21.C7|Stay in the shelter so that you don't get wet.
++|21.C7|Stay in the shelter so you won't get wet.
++|21.C8|The power went out, and the whole house got dark.
++|21.C8|The electricity went out and the entire house went dark.
++|21.C9|Although I made an effort, I failed.
++|21.C9|I failed even though I made an effort.
++|21.C10|The wind blew my hat away.
++|21.C10|The wind blew away my hat.
++|21.C11|He hurt his ankle. However, he didn't stop.
++|21.C11|He injured his ankle. However, he did not stop.
++|21.C12|The applause lasted five minutes.
++|21.C12|The applause went on for five minutes.
++|21.C13|Follow the signs so that you don't get lost.
++|21.C13|Follow the signs so you won't get lost.
++|21.C14|We postponed the trip because of the flood.
++|21.C14|We put off our trip because of the flood.
++|21.C15|Although the stairs were steep, she reached the top.
++|21.C15|Even though the stairs were steep, she got to the top.
++|21.C16|The kitchen is bright, but the living room is dark.
++|21.C16|The kitchen is bright, but the sitting room is dark.
++|21.C17|She wore a raincoat so that her dress would stay dry.
++|21.C17|She wore a raincoat to keep her dress dry.
++|21.C18|If you fail, try again.
++|21.C18|Try again if you fail.
++|21.C19|Although the power went out, the applause didn't stop.
++|21.C19|Even though the electricity went out, the applause did not stop.
++|21.C20|He passed all the tests.
++|21.C20|He passed all of his exams.
++|21.D1|Although she was very tired, she kept working.
++|21.D1|Even though she was really tired, she kept on working.
++|21.D2|I wonder why the power went out.
++|21.D2|I wonder why the electricity went off.
++|21.D3|The player whose ankle was hurt won the medal.
++|21.D3|The player whose ankle was injured won the medal.
++|21.D4|She said she was nervous.
++|21.D4|She said that she was nervous.
++|21.D5|We had been waiting for an hour when the rain stopped.
++|21.D5|We'd been waiting for an hour when it stopped raining.
++|21.D6|If I were brave, I would talk to her.
++|21.D6|I'd speak to her if I were brave.
++|21.D7|The meeting was postponed again.
++|21.D7|The meeting has been put off again.
++|21.D8|Do you know where the shelter is?
++|21.D8|Do you know where the shelter is located?
++|21.D9|The flood had destroyed the whole garden.
++|21.D9|The flood had destroyed the entire yard.
++|21.D10|There isn't enough light. It's too dark.
++|21.D10|There's not enough light. It's too dark.
++|21.D11|He avoided looking down because the path was steep.
++|21.D11|Because the path was steep, he avoided looking down.
++|21.D12|Would you mind reminding me tomorrow?
++|21.D12|Would you mind giving me a reminder tomorrow?
++|21.D13|Have you ever failed a test?
++|21.D13|Have you ever failed an exam?
++|21.D14|The dog that followed us is wet.
++|21.D14|The dog which followed us is wet.
++|21.D15|Put on your raincoat, because it's raining.
++|21.D15|Put your raincoat on, because it's raining.
++|21.D16|She asked me to make an effort.
++|21.D16|She told me to make an effort.
++|21.D17|We have to get to the shelter before the storm.
++|21.D17|We need to reach the shelter before the storm.
++|21.D18|This is the brightest room in the house.
++|21.D18|This is the brightest bedroom in the house.
++|21.D19|When we arrived, the wind was blowing.
++|21.D19|The wind was blowing when we got there.
++|21.D20|The applause was as loud as thunder.
++|21.D20|The applause was just as loud as thunder.
++|21.E1|Although I like coffee, I prefer tea.
++|21.E1|Even though I like coffee, I like tea better.
++|21.E2|The hotel is expensive. However, the breakfast is great.
++|21.E2|The hotel is expensive. However, breakfast is excellent.
++|21.E3|I'll call you so that you don't worry.
++|21.E3|I'll ring you so you won't worry.
++|21.E4|Did you pass your driving test?
++|21.E4|Have you passed the driving test?
++|21.E5|My shirt isn't dry yet.
++|21.E5|My shirt still isn't dry.
++|21.E6|Why are you so nervous?
++|21.E6|How come you're so nervous?
++|21.E7|Can we postpone dinner?
++|21.E7|Could we put off the dinner?
++|21.E8|I've lived here for years. However, I don't know the neighbors.
++|21.E8|I've been living here for years. However, I don't know my neighbours.
++|21.E9|He hurt his ankle playing soccer.
++|21.E9|He injured his ankle playing football.
++|21.E10|I spent the whole day cleaning.
++|21.E10|I spent all day cleaning.
++|21.E11|Speak quietly so that the baby doesn't wake up.
++|21.E11|Talk quietly so the baby won't wake up.
++|21.E12|Although the car is old, it runs well.
++|21.E12|The car runs well even though it's old.
++|21.E13|What time does it get dark?
++|21.E13|When does it get dark?
++|21.E14|Write down the address so that you don't forget it.
++|21.E14|Write the address down so you won't forget it.
++|21.E15|I don't like driving in the dark.
++|21.E15|I don't like to drive in the dark.
++|21.E16|Who taught you to swim?
++|21.E16|Who taught you how to swim?
++|21.E17|Can I follow you in my car?
++|21.E17|May I follow you in my car?
++|21.E18|Although they're sisters, they're very different.
++|21.E18|They are very different, even though they are sisters.
++|21.E19|Leave the door open so that the cat can come in.
++|21.E19|Leave the door open so the cat can get in.
++|21.E20|Everything is going to be fine.
++|21.E20|It'll all be fine.
++|r-although1|Although it was late, we stayed.
++|r-although1|We stayed even though it was late.
++|r-although2|Although she's young, she's very wise.
++|r-although2|Even though she is young, she is very wise.
++|r-although3|I like him, although he talks too much.
++|r-although3|I like him, even though he talks too much.
++|r-although4|Although I have money, I'm not going to buy that.
++|r-although4|Even though I have the money, I won't buy this.
++|r-however1|The movie is long. However, it's very good.
++|r-however1|The film is long. However, it's really good.
++|r-however2|She was sick. However, she went to work.
++|r-however2|She was ill. However, she went to work.
++|r-however3|I like the shirt. However, it's too expensive.
++|r-however3|I like the shirt. It's too expensive, however.
++|r-however4|We arrived early. However, the store was closed.
++|r-however4|We got there early. However, the shop was shut.
++|r-sothat1|Open the window so that the air can come in.
++|r-sothat1|Open the window so the air can get in.
++|r-sothat2|I spoke slowly so that he would understand.
++|r-sothat2|I talked slowly so he could understand.
++|r-sothat3|Take a map so that you don't get lost.
++|r-sothat3|Bring a map so you won't get lost.
++|r-sothat4|She opened the door so that I could come in.
++|r-sothat4|She opened the door so I could get in.
+-|21.A1|Although was cold, we went to the beach.
+-|21.A1|Although it was cold, we went to beach.
+-|21.A2|It was raining. However, we go out.
+-|21.A2|It raining. However, we went out.
+-|21.A3|Speak slowly so that I can to understand.
+-|21.A3|Speak slowly for that I can understand.
+-|21.A4|Although she was nervous, she sing well.
+-|21.A4|Although he was nervous, she sang well.
+-|21.A5|Take a raincoat so that you not get wet.
+-|21.A5|Take a cover of rain so that you don't get wet.
+-|21.A6|He studied a lot. However, he was failed the test.
+-|21.A6|He studied very. However, he failed the test.
+-|21.A7|Although the path is steep, he is beautiful.
+-|21.A7|Although the path steep, it is beautiful.
+-|21.A8|I will remember you so that you don't forget.
+-|21.A8|I will remind you so that you don't forgot.
+-|21.A9|The game was postponed. However, nobody didn't complain.
+-|21.A9|The game postponed. However, nobody complained.
+-|21.A10|Although it is dark, I can you see.
+-|21.A10|Although is dark, I can see you.
+-|21.A11|Put ice in your ankle so that it gets better.
+-|21.A11|Put ice on your ankle so that he gets better.
+-|21.A12|The bedroom is small. However, it is very clear.
+-|21.A12|The bedroom is small. However, it very bright.
+-|21.A13|Although my ankle hurts, I will to play.
+-|21.A13|Although the my ankle hurts, I will play.
+-|21.A14|She won a medal, although she didn't practiced a lot.
+-|21.A14|She won medal, although she didn't practice a lot.
+-|21.A15|They built a shelter so that the peoples could stay dry.
+-|21.A15|They build a shelter so that people could stay dry.
+-|21.A16|Although the wind was blowing, we reached in the lake.
+-|21.A16|Although the wind was blow, we reached the lake.
+-|21.A17|He did a big effort. However, he didn't pass the test.
+-|21.A17|He made a big effort. However, he didn't passed the test.
+-|21.A18|Although the flood was big, nobody were hurt.
+-|21.A18|Although the flood was big, anybody was hurt.
+-|21.A19|Close the window so that the bedroom is stay dry.
+-|21.A19|Close the door so that the bedroom stays dry.
+-|21.A20|I followed she so that she wouldn't get lost.
+-|21.A20|I followed her so that she wouldn't lose.
+-|21.B1|My shoes is wet.
+-|21.B1|My shoes are wets.
+-|21.B2|Is the light too clear?
+-|21.B2|Is the light too much bright?
+-|21.B3|Did you heard the thunder?
+-|21.B3|Did you listen the thunder?
+-|21.B4|I forgot my umbrella.
+-|21.B4|I forget my raincoat.
+-|21.B5|I am not afraid from thunder.
+-|21.B5|I don't afraid of thunder.
+-|21.B6|What brave child!
+-|21.B6|What a child brave!
+-|21.B7|Are you angry?
+-|21.B7|Do you are nervous?
+-|21.B8|Follow these path.
+-|21.B8|Follow to this path.
+-|21.B9|This street is steep too much.
+-|21.B9|This street has too steep.
+-|21.B10|I read whole the book.
+-|21.B10|I readed the whole book.
+-|21.B11|Did she passed the test?
+-|21.B11|Did he pass the test?
+-|21.B12|Don't give up. Do an effort.
+-|21.B12|Don't to give up. Make an effort.
+-|21.B13|The applauses were loud.
+-|21.B13|The applause was high.
+-|21.B14|We were without energy all night.
+-|21.B14|We without power all night.
+-|21.B15|Don't have shelter here.
+-|21.B15|There aren't a shelter here.
+-|21.B16|Remember me tomorrow.
+-|21.B16|Remind to me tomorrow.
+-|21.B17|Do you want postpone the meeting?
+-|21.B17|Do you want to postpone the reunion?
+-|21.B18|The wind is blow.
+-|21.B18|The wind are blowing.
+-|21.B19|Who did won the medal?
+-|21.B19|Who won medal?
+-|21.B20|I can't reach in the shelf.
+-|21.B20|I don't can reach the shelf.
+-|21.C1|Although he is brave, he has afraid of the dark.
+-|21.C1|Although he is brave, he is afraid of dark.
+-|21.C2|The thunder was loud. However, the baby didn't woke up.
+-|21.C2|The thunders were loud. However, the baby didn't wake up.
+-|21.C3|She reminded me so that I wouldn't lose the train.
+-|21.C3|She reminded I so that I wouldn't miss the train.
+-|21.C4|A brave man saved the dog of the flood.
+-|21.C4|A man brave saved the dog from the flood.
+-|21.C5|Although the path is wet, it doesn't is dangerous.
+-|21.C5|Although the path is wet, is not dangerous.
+-|21.C6|The players was nervous. However, they won the medal.
+-|21.C6|The players were nervous. However, them won the medal.
+-|21.C7|Stay on the shelter so that you don't get wet.
+-|21.C7|Stay in the shelter so that you doesn't get wet.
+-|21.C8|The power went out, and the house whole got dark.
+-|21.C8|The power finished, and the whole house got dark.
+-|21.C9|Although I made an effort, I was failed.
+-|21.C9|Although I have make an effort, I failed.
+-|21.C10|The wind blowed away my hat.
+-|21.C10|The wind blew away the my hat.
+-|21.C11|He hurt his ankle. However, he didn't stopped.
+-|21.C11|He hurt your ankle. However, he didn't stop.
+-|21.C12|The applause lasted five minute.
+-|21.C12|The applause lasted during five minutes.
+-|21.C13|Follow the plates so that you don't get lost.
+-|21.C13|Follow the signs so that you don't lost.
+-|21.C14|We postponed the trip because the flood.
+-|21.C14|We postponed the travel because of the flood.
+-|21.C15|Although the stairs was steep, she reached the top.
+-|21.C15|Although the stairs were steep, she arrived the top.
+-|21.C16|The kitchen is bright, but the living room are dark.
+-|21.C16|The kitchen is bright, but the classroom is dark.
+-|21.C17|She used a raincoat so that her dress would stay dry.
+-|21.C17|She wore a raincoat so that his dress would stay dry.
+-|21.C18|If you will fail, try again.
+-|21.C18|If you fail, try of new.
+-|21.C19|Although the power went out, the applause not stopped.
+-|21.C19|Although the power goes out, the applause didn't stop.
+-|21.C20|He passed in all the tests.
+-|21.C20|He passed all the test.
+-|21.D1|Although she was very tired, she kept to work.
+-|21.D1|Although she had very tired, she kept working.
+-|21.D2|I wonder why did the power go out.
+-|21.D2|I wonder because the power went out.
+-|21.D3|The player who ankle was hurt won the medal.
+-|21.D3|The player whose the ankle was hurt won the medal.
+-|21.D4|She said me that she was nervous.
+-|21.D4|She said that was nervous.
+-|21.D5|We had been waiting since an hour when the rain stopped.
+-|21.D5|We had been wait for an hour when the rain stopped.
+-|21.D6|If I were brave, I will talk to her.
+-|21.D6|If I were brave, I would talk to she.
+-|21.D7|The meeting was postpone again.
+-|21.D7|The meeting were postponed again.
+-|21.D8|Do you know where is the shelter?
+-|21.D8|Do you know where the shelter stays?
+-|21.D9|The flood had destroy the whole garden.
+-|21.D9|The flood had destroyed all garden.
+-|21.D10|Doesn't have enough light. It is too dark.
+-|21.D10|There aren't enough light. It is too dark.
+-|21.D11|He avoided to look down because the path was steep.
+-|21.D11|He avoided looking for down because the path was steep.
+-|21.D12|Would you mind to remind me tomorrow?
+-|21.D12|Would you mind remembering me tomorrow?
+-|21.D13|Have you ever fail a test?
+-|21.D13|Have you ever been failed in a test?
+-|21.D14|The dog that followed us are wet.
+-|21.D14|The dog what followed us is wet.
+-|21.D15|Put on your raincoat, because is raining.
+-|21.D15|Dress your raincoat, because it is raining.
+-|21.D16|She asked me to do an effort.
+-|21.D16|She asked to me to make an effort.
+-|21.D17|We have to reach the shelter before of the storm.
+-|21.D17|We must to reach the shelter before the storm.
+-|21.D18|This is the more bright room in the house.
+-|21.D18|This is the brightest room on the house.
+-|21.D19|When we arrived, the wind is blowing.
+-|21.D19|When we arrived, was blowing the wind.
+-|21.D20|The applause was as loud than thunder.
+-|21.D20|The applause was as loudly as thunder.
+-|21.E1|Although I like of coffee, I prefer tea.
+-|21.E1|Although I like coffee, I am prefer tea.
+-|21.E2|The hotel is expensive. However, the coffee of the morning is great.
+-|21.E2|The hotel is expensive. However, the breakfast are great.
+-|21.E3|I will call to you so that you don't worry.
+-|21.E3|I will call you so that you don't worried.
+-|21.E4|Did you pass the direction test?
+-|21.E4|Did you pass in the driving test?
+-|21.E5|My shirt doesn't dry yet.
+-|21.E5|My shirt yet isn't dry.
+-|21.E6|Why you are so nervous?
+-|21.E6|Why are you so much nervous?
+-|21.E7|Can we postpone lunch?
+-|21.E7|Can we to postpone dinner?
+-|21.E8|I live here for years. However, I don't know my neighbors.
+-|21.E8|I have lived here for years. However, I no know my neighbors.
+-|21.E9|He hurted his ankle playing soccer.
+-|21.E9|He hurt his ankle playing the soccer.
+-|21.E10|I passed the whole day cleaning.
+-|21.E10|I spent the whole day to clean.
+-|21.E11|Speak quietly so that the baby doesn't wakes up.
+-|21.E11|Speak quietly for the baby doesn't wake up.
+-|21.E12|Although the car is old, it walks well.
+-|21.E12|Although the car is old, it run well.
+-|21.E13|What time does it gets dark?
+-|21.E13|What time does get dark?
+-|21.E14|Write down the address so that you don't forget him.
+-|21.E14|Write down the address so that you not forget it.
+-|21.E15|I don't like of driving in the dark.
+-|21.E15|I don't like drive in the dark.
+-|21.E16|Who taught you swim?
+-|21.E16|Who learned you to swim?
+-|21.E17|Can I follow you on my car?
+-|21.E17|Can I to follow you in my car?
+-|21.E18|Although they are sister, they are very different.
+-|21.E18|Although are sisters, they are very different.
+-|21.E19|Let the door open so that the cat can enter.
+-|21.E19|Leave the door open so that the cat can enters.
+-|21.E20|Everything will fine.
+-|21.E20|Everything will give right.

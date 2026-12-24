@@ -6,7 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * Posts the scheduled study reminder, also while the app is closed, and arms it again after
+ * Posts the scheduled reminders, with the app open or closed, and arms them again after
  * a restart, an app update or a change of clock or time zone.
  */
 public final class NotifyReceiver extends BroadcastReceiver {
@@ -14,9 +14,10 @@ public final class NotifyReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
         if (action == null) {
-            Notifier.fire(context, intent);
+            Notifier.fire(context);
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action)) {
+            if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) Notifier.updated(context);
             Notifier.restore(context);
         }
     }

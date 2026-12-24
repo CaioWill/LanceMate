@@ -9,9 +9,9 @@ const RECOGNITION_CATALOG=[
       "Base sólida"
     ],
     "description": [
-      "Resolver roque, resposta ao xeque e mate simples sem auxílio, em posições diferentes.",
-      "Solve castling, responses to check and simple mate without help in different positions.",
-      "Resuelve el enroque, respuestas al jaque y mate simple sin ayuda en posiciones diferentes."
+      "Acerte de primeira a segunda posição das aulas de xeque e de lances especiais, e conclua um mate básico contra o motor sem deixar a vitória escapar.",
+      "Get the second position of the lessons on checks and on special moves right the first time, and finish a basic mate against the engine without letting the win slip.",
+      "Acierta a la primera la segunda posición de las lecciones de jaque y de jugadas especiales, y termina un mate básico contra el motor sin dejar escapar la victoria."
     ],
     "category": [
       "Aprendizado",
@@ -20,7 +20,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "frame:folha"
   },
   {
@@ -31,9 +31,9 @@ const RECOGNITION_CATALOG=[
       "Antes de mover"
     ],
     "description": [
-      "Registrar candidatos e calcular todas as defesas em três posições inéditas, sem mover peças.",
-      "Record candidates and calculate all defenses in three unseen positions without moving pieces.",
-      "Registra candidatos y calcula todas las defensas en tres posiciones inéditas sin mover piezas."
+      "Na aula de mate em dois, acerte de primeira o cálculo sem mover peças, a outra posição e a revisão no dia marcado.",
+      "In the mate-in-two lesson, get right the first time the calculation without moving pieces, the other position and the review on its day.",
+      "En la lección de mate en dos, acierta a la primera el cálculo sin mover piezas, la otra posición y el repaso en su día."
     ],
     "category": [
       "Habilidade",
@@ -42,7 +42,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "pieces:geometrico"
   },
   {
@@ -53,9 +53,9 @@ const RECOGNITION_CATALOG=[
       "Doble visión"
     ],
     "description": [
-      "Identificar três garfos distintos em posições inéditas e explicar os alvos.",
-      "Identify three distinct forks in unseen positions and explain the targets.",
-      "Identifica tres dobles ataques distintos en posiciones inéditas y explica los objetivos."
+      "Resolva de primeira, sem dica, três puzzles de garfo que você nunca viu.",
+      "Solve three fork puzzles you have never seen, the first time and without a hint.",
+      "Resuelve a la primera, sin pista, tres puzzles de doble ataque que nunca viste."
     ],
     "category": [
       "Habilidade",
@@ -64,8 +64,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
-    "reward": "board:ardosia"
+    "authority": "local",
+    "reward": "board:crepusculo"
   },
   {
     "id": "finais",
@@ -75,9 +75,9 @@ const RECOGNITION_CATALOG=[
       "Técnica de finales"
     ],
     "description": [
-      "Demonstrar oposição, regra do quadrado, Lucena e Philidor em tarefas independentes.",
-      "Demonstrate opposition, the square rule, Lucena and Philidor in independent tasks.",
-      "Demuestra oposición, regla del cuadrado, Lucena y Philidor en tareas independientes."
+      "Complete os estudos da regra do quadrado, oposição, Lucena e Philidor acertando tudo de primeira, sem dica.",
+      "Complete the studies of the rule of the square, opposition, Lucena and Philidor with everything right the first time and no hint.",
+      "Completa los estudios de la regla del cuadrado, oposición, Lucena y Philidor acertando todo a la primera, sin pista."
     ],
     "category": [
       "Aprendizado",
@@ -86,8 +86,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 4,
-    "authority": "future",
-    "reward": "board:marfim"
+    "authority": "local",
+    "reward": "board:pinho"
   },
   {
     "id": "aplicacao",
@@ -97,9 +97,9 @@ const RECOGNITION_CATALOG=[
       "Conocimiento en juego"
     ],
     "description": [
-      "Aplicar os conceitos estudados em duas partidas independentes, com confirmação da análise e do tutor.",
-      "Apply studied concepts in two independent games, confirmed by analysis and tutor.",
-      "Aplica los conceptos estudiados en dos partidas independientes, con confirmación del análisis y del tutor."
+      "Depois de estudar uma abertura, jogue-a em duas partidas e não erre nos seus oito primeiros lances, conforme a análise.",
+      "After studying an opening, play it in two games without a mistake in your first eight moves, according to the analysis.",
+      "Después de estudiar una apertura, juégala en dos partidas sin errores en tus ocho primeras jugadas, según el análisis."
     ],
     "category": [
       "Partidas",
@@ -108,7 +108,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 2,
-    "authority": "future",
+    "authority": "local",
     "reward": "title:estudioso"
   },
   {
@@ -119,9 +119,9 @@ const RECOGNITION_CATALOG=[
       "Defensa precisa"
     ],
     "description": [
-      "Encontrar recursos defensivos em três situações críticas distintas, sem assistência.",
-      "Find defensive resources in three different critical situations without assistance.",
-      "Encuentra recursos defensivos en tres situaciones críticas distintas, sin asistencia."
+      "Resolva de primeira, sem dica, três puzzles de defesa que você nunca viu.",
+      "Solve three defensive puzzles you have never seen, the first time and without a hint.",
+      "Resuelve a la primera, sin pista, tres puzzles de defensa que nunca viste."
     ],
     "category": [
       "Partidas",
@@ -130,7 +130,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "avatar:torre"
   },
   {
@@ -141,9 +141,9 @@ const RECOGNITION_CATALOG=[
       "Aprendizaje duradero"
     ],
     "description": [
-      "Confirmar uma competência em prática, revisão espaçada e aplicação independente.",
-      "Confirm a skill in practice, spaced review and independent application.",
-      "Confirma una competencia en práctica, revisión espaciada y aplicación independiente."
+      "Acerte a revisão de três estudos diferentes quando ela vencer.",
+      "Get the review of three different studies right when it is due.",
+      "Acierta el repaso de tres estudios diferentes cuando llegue su día."
     ],
     "category": [
       "Evolução",
@@ -152,7 +152,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "palette:aurora"
   },
   {
@@ -163,9 +163,9 @@ const RECOGNITION_CATALOG=[
       "Una nueva etapa"
     ],
     "description": [
-      "Superar dificuldade recorrente confirmada e demonstrar retenção em posições diferentes.",
-      "Overcome a confirmed recurring difficulty and demonstrate retention in different positions.",
-      "Supera una dificultad recurrente confirmada y demuestra retención en posiciones distintas."
+      "Termine dois caminhos do tutor para erros que se repetiam e jogue três partidas analisadas sem o erro voltar.",
+      "Finish two tutor paths for mistakes that kept happening and play three analysed games without the mistake coming back.",
+      "Termina dos caminos del tutor para errores que se repetían y juega tres partidas analizadas sin que el error vuelva."
     ],
     "category": [
       "Evolução",
@@ -174,7 +174,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 2,
-    "authority": "future",
+    "authority": "local",
     "reward": "frame:aurora"
   },
   {
@@ -185,9 +185,9 @@ const RECOGNITION_CATALOG=[
       "Construcción colectiva"
     ],
     "description": [
-      "Receber validação de uma contribuição implementada e relevante.",
-      "Receive validation of a relevant implemented contribution.",
-      "Recibe validación de una contribución relevante e implementada."
+      "Ter uma sugestão sua colocada no app pela equipe.",
+      "Have one of your suggestions put into the app by the team.",
+      "Consigue que el equipo ponga una sugerencia tuya en la aplicación."
     ],
     "category": [
       "Comunidade",
@@ -207,9 +207,9 @@ const RECOGNITION_CATALOG=[
       "Cuidado del juego"
     ],
     "description": [
-      "Ter uma contribuição de acessibilidade ou qualidade validada pelo responsável.",
-      "Have a quality or accessibility contribution validated by the responsible person.",
-      "Consigue que una contribución de calidad o accesibilidad sea validada por el responsable."
+      "Ter uma sugestão de acessibilidade, falha ou teste colocada no app.",
+      "Have a suggestion about accessibility, a problem or testing put into the app.",
+      "Consigue que una sugerencia de accesibilidad, fallo o prueba llegue a la aplicación."
     ],
     "category": [
       "Comunidade",
@@ -295,9 +295,9 @@ const RECOGNITION_CATALOG=[
       "Más allá del tablero"
     ],
     "description": [
-      "Concluir cinco partidas online verificadas pelo servidor.",
-      "Finish five online games verified by the server.",
-      "Completa cinco partidas en línea verificadas por el servidor."
+      "Concluir cinco partidas online, contra pelo menos dois adversários.",
+      "Finish five online games, against at least two opponents.",
+      "Completa cinco partidas en línea, contra al menos dos rivales."
     ],
     "category": [
       "Online",
@@ -317,9 +317,9 @@ const RECOGNITION_CATALOG=[
       "Bajo presión"
     ],
     "description": [
-      "Concluir três partidas competitivas válidas.",
-      "Finish three valid competitive games.",
-      "Completa tres partidas competitivas válidas."
+      "Concluir três partidas competitivas.",
+      "Finish three rated games.",
+      "Completa tres partidas competitivas."
     ],
     "category": [
       "Competição",
@@ -449,9 +449,9 @@ const RECOGNITION_CATALOG=[
       "El enigma de Najdorf"
     ],
     "description": [
-      "Demonstrar decisões da Najdorf em três posições independentes.",
-      "Demonstrate Najdorf decisions in three independent positions.",
-      "Demuestra decisiones de la Najdorf en tres posiciones independientes."
+      "Alcançar a Najdorf em três partidas válidas. Conta pela ordem usual dos lances: 1.e4 c5 2.Cf3 d6 3.d4 cxd4 4.Cxd4 Cf6 5.Cc3 a6.",
+      "Reach the Najdorf in three valid games. The usual move order counts: 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6.",
+      "Alcanza la Najdorf en tres partidas válidas. Cuenta el orden habitual de jugadas: 1.e4 c5 2.Cf3 d6 3.d4 cxd4 4.Cxd4 Cf6 5.Cc3 a6."
     ],
     "category": [
       "Aberturas",
@@ -460,8 +460,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
-    "reward": "pieces:jubileu"
+    "authority": "local",
+    "reward": "title:explorador"
   },
   {
     "id": "italiana",
@@ -515,9 +515,9 @@ const RECOGNITION_CATALOG=[
       "Danza de los caballos"
     ],
     "description": [
-      "Resolver três padrões de cavalo em posições inéditas e justificar a ameaça.",
-      "Solve three knight patterns in unseen positions and justify the threat.",
-      "Resuelve tres patrones de caballo en posiciones inéditas y justifica la amenaza."
+      "Resolva de primeira, sem dica, puzzles de três temas diferentes em que o primeiro lance é de cavalo.",
+      "Solve puzzles of three different themes in which the first move is a knight move, the first time and without a hint.",
+      "Resuelve a la primera, sin pista, puzzles de tres temas diferentes en los que la primera jugada es de caballo."
     ],
     "category": [
       "Habilidade",
@@ -526,8 +526,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
-    "reward": "pieces:minimal"
+    "authority": "local",
+    "reward": "avatar:cavalo"
   },
   {
     "id": "estrategia",
@@ -537,9 +537,9 @@ const RECOGNITION_CATALOG=[
       "Mapa invisible"
     ],
     "description": [
-      "Justificar planos em três estruturas diferentes, sem auxílio.",
-      "Justify plans in three different structures without help.",
-      "Justifica planes en tres estructuras diferentes, sin ayuda."
+      "Complete três capítulos do livro Estratégia sem mistério acertando todas as perguntas de primeira, sem dica.",
+      "Complete three chapters of the book Strategy without mystery with every question right the first time and no hint.",
+      "Completa tres capítulos del libro Estrategia sin misterio acertando todas las preguntas a la primera, sin pista."
     ],
     "category": [
       "Habilidade",
@@ -548,7 +548,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "palette:aurora"
   },
   {
@@ -559,9 +559,9 @@ const RECOGNITION_CATALOG=[
       "El último paso"
     ],
     "description": [
-      "Executar mates básicos em três posições inéditas.",
-      "Execute basic mates in three unseen positions.",
-      "Ejecuta mates básicos en tres posiciones inéditas."
+      "Dê mate no motor em três finais básicos diferentes, sem dica e sem deixar a vitória escapar.",
+      "Checkmate the engine in three different basic endings, without a hint and without letting the win slip.",
+      "Da mate al motor en tres finales básicos diferentes, sin pista y sin dejar escapar la victoria."
     ],
     "category": [
       "Finais",
@@ -570,7 +570,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "title:estudioso"
   },
   {
@@ -581,9 +581,9 @@ const RECOGNITION_CATALOG=[
       "El arte de lo imposible"
     ],
     "description": [
-      "Salvar três posições difíceis com recurso defensivo verificado.",
-      "Save three difficult positions with a verified defensive resource.",
-      "Salva tres posiciones difíciles con un recurso defensivo verificado."
+      "Segure o empate contra o motor em três finais difíceis diferentes, sem dica e sem um lance que perca.",
+      "Hold the draw against the engine in three different difficult endings, without a hint and without a losing move.",
+      "Aguanta el empate contra el motor en tres finales difíciles diferentes, sin pista y sin una jugada que pierda."
     ],
     "category": [
       "Defesa",
@@ -592,7 +592,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
-    "authority": "future",
+    "authority": "local",
     "reward": "frame:aurora"
   },
   {
@@ -625,9 +625,9 @@ const RECOGNITION_CATALOG=[
       "Círculo de competidores"
     ],
     "description": [
-      "Concluir um torneio validado, sem exigir vitória.",
-      "Finish a validated tournament, without requiring a win.",
-      "Completa un torneo validado, sin exigir victoria."
+      "Jogar um torneio da Arena até o fim. Não precisa vencer.",
+      "Play an Arena tournament to the end. Winning is not needed.",
+      "Juega un torneo de la Arena hasta el final. No hace falta ganar."
     ],
     "category": [
       "Competição",
@@ -636,7 +636,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "competition",
     "goal": 1,
-    "authority": "server",
+    "authority": "local",
     "reward": "emblem:comunidade"
   },
   {
@@ -647,9 +647,9 @@ const RECOGNITION_CATALOG=[
       "Constructor de legado"
     ],
     "description": [
-      "Ter contribuição de impacto validada e implementada pela equipe.",
-      "Have an impactful contribution validated and implemented by the team.",
-      "Consigue que una contribución de impacto sea validada e implementada por el equipo."
+      "Ter três sugestões suas colocadas no app pela equipe.",
+      "Have three of your suggestions put into the app by the team.",
+      "Consigue que el equipo ponga tres sugerencias tuyas en la aplicación."
     ],
     "category": [
       "Comunidade",
@@ -657,7 +657,7 @@ const RECOGNITION_CATALOG=[
       "Comunidad"
     ],
     "group": "community",
-    "goal": 1,
+    "goal": 3,
     "authority": "server",
     "reward": "frame:folha"
   },
@@ -669,9 +669,9 @@ const RECOGNITION_CATALOG=[
       "Pionero de LanceMate"
     ],
     "description": [
-      "Reconhecimento permanente proposto para as primeiras 300 contas elegíveis. A concessão ainda não está disponível.",
-      "Proposed permanent recognition for the first 300 eligible accounts. Awards are not available yet.",
-      "Reconocimiento permanente propuesto para las primeras 300 cuentas elegibles. La concesión todavía no está disponible."
+      "Estar entre as primeiras 300 contas com perfil.",
+      "Be among the first 300 accounts with a profile.",
+      "Estar entre las primeras 300 cuentas con perfil."
     ],
     "category": [
       "Comunidade",
@@ -682,5 +682,235 @@ const RECOGNITION_CATALOG=[
     "goal": 1,
     "authority": "server",
     "reward": "emblem:pioneiro"
+  },
+  {
+    "id": "en-unidade",
+    "title": [
+      "Primeira unidade",
+      "First unit",
+      "Primera unidad"
+    ],
+    "description": [
+      "Termine uma unidade do curso de inglês: a regra, as frases, ouvir e ler.",
+      "Finish one unit of the English course: the rule, the sentences, listening and reading.",
+      "Termina una unidad del curso de inglés: la regla, las frases, escuchar y leer."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 1,
+    "authority": "local",
+    "course": true,
+    "reward": "frame:folha"
+  },
+  {
+    "id": "en-dias",
+    "title": [
+      "Sete dias de inglês",
+      "Seven days of English",
+      "Siete días de inglés"
+    ],
+    "description": [
+      "Estude inglês em sete dias diferentes. Não precisam ser seguidos.",
+      "Study English on seven different days. They do not have to be in a row.",
+      "Estudia inglés en siete días distintos. No tienen que ser seguidos."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 7,
+    "authority": "local",
+    "course": true,
+    "reward": "palette:aurora"
+  },
+  {
+    "id": "en-frases",
+    "title": [
+      "Mão na escrita",
+      "Hands on writing",
+      "Manos a la escritura"
+    ],
+    "description": [
+      "Escreva certo 500 frases do curso de inglês.",
+      "Write 500 sentences of the English course correctly.",
+      "Escribe bien 500 frases del curso de inglés."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 500,
+    "authority": "local",
+    "course": true,
+    "reward": "title:estudioso"
+  },
+  {
+    "id": "en-palavras",
+    "title": [
+      "Vocabulário vivo",
+      "Living vocabulary",
+      "Vocabulario vivo"
+    ],
+    "description": [
+      "Leve 200 cartões até usar a palavra numa frase.",
+      "Take 200 cards to the point of using the word in a sentence.",
+      "Lleva 200 tarjetas hasta usar la palabra en una frase."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 200,
+    "authority": "local",
+    "course": true,
+    "reward": "avatar:torre"
+  },
+  {
+    "id": "en-livro",
+    "title": [
+      "Livro inteiro",
+      "A whole book",
+      "Un libro entero"
+    ],
+    "description": [
+      "Leia um livro do curso de inglês até o fim e responda às perguntas.",
+      "Read one book of the English course to the end and answer the questions.",
+      "Lee un libro del curso de inglés hasta el final y responde las preguntas."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 1,
+    "authority": "local",
+    "course": true,
+    "reward": "frame:bronze"
+  },
+  {
+    "id": "en-serie",
+    "title": [
+      "Caso encerrado",
+      "Case closed",
+      "Caso cerrado"
+    ],
+    "description": [
+      "Ouça os seis episódios de Lost and Found e responda às perguntas.",
+      "Listen to the six episodes of Lost and Found and answer the questions.",
+      "Escucha los seis episodios de Lost and Found y responde las preguntas."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 6,
+    "authority": "local",
+    "course": true,
+    "reward": "title:explorador"
+  },
+  {
+    "id": "en-fala",
+    "title": [
+      "Em voz alta",
+      "Out loud",
+      "En voz alta"
+    ],
+    "description": [
+      "Fale 30 frases diferentes no treino de fala.",
+      "Say 30 different sentences in the speaking practice.",
+      "Di 30 frases distintas en la práctica de habla."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 30,
+    "authority": "local",
+    "course": true,
+    "reward": "avatar:dama"
+  },
+  {
+    "id": "en-ligacao",
+    "title": [
+      "Alô?",
+      "Hello?",
+      "¿Hola?"
+    ],
+    "description": [
+      "Converse em inglês com alguém da ligação, com pelo menos três falas suas.",
+      "Talk in English with someone on the call, with at least three turns of yours.",
+      "Conversa en inglés con alguien de la llamada, con al menos tres intervenciones tuyas."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 1,
+    "authority": "local",
+    "course": true,
+    "reward": "avatar:cavalo"
+  },
+  {
+    "id": "en-meio",
+    "title": [
+      "Metade do caminho",
+      "Halfway there",
+      "La mitad del camino"
+    ],
+    "description": [
+      "Termine 29 das 58 unidades do curso de inglês.",
+      "Finish 29 of the 58 units of the English course.",
+      "Termina 29 de las 58 unidades del curso de inglés."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 29,
+    "authority": "local",
+    "course": true,
+    "reward": "board:pinho"
+  },
+  {
+    "id": "en-completo",
+    "title": [
+      "Do hello ao C1",
+      "From hello to C1",
+      "Del hello al C1"
+    ],
+    "description": [
+      "Termine as 58 unidades do curso de inglês.",
+      "Finish the 58 units of the English course.",
+      "Termina las 58 unidades del curso de inglés."
+    ],
+    "category": [
+      "Curso de inglês",
+      "English course",
+      "Curso de inglés"
+    ],
+    "group": "english",
+    "goal": 58,
+    "authority": "local",
+    "course": true,
+    "reward": "frame:aurora"
   }
 ];

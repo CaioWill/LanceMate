@@ -31,11 +31,26 @@ const physicalClockPanel = (() => {
   };
   let clock = null;
   let timer = null;
-  let wakeLock = null;
-  let requestingWakeLock = false;
   let previous = readTime();
   let hidden = document.hidden;
   let elapsed = 0;
+
+  const KEPT = "lcPhysicalClock";
+  function keep() {
+    try {
+      if (clock?.started && clock.flag === null) localStorage.setItem(KEPT, JSON.stringify({ wall: Date.now(), clock: clock.save(now()) }));
+      else localStorage.removeItem(KEPT);
+    } catch (_) {}
+  }
+  // A game left for more than half a day is over.
+  function kept() {
+    try {
+      const { wall, clock: saved } = JSON.parse(localStorage.getItem(KEPT)), away = Math.max(0, Date.now() - wall);
+      if (away < 12 * 3600000) return ChessClock.load(saved, away);
+    } catch (_) {}
+    try { localStorage.removeItem(KEPT); } catch (_) {}
+    return null;
+  }
 
   function readTime() {
     return { monotonic: performance.now(), wall: Date.now() };
@@ -143,35 +158,17 @@ const physicalClockPanel = (() => {
       clearInterval(timer);
       timer = null;
     }
-    if (flagged) syncWakeLock();
+    if (flagged) { syncWakeLock(); keep(); }
   }
 
-  async function syncWakeLock() {
-    const wanted = () => dialog.open && clock?.running && !document.hidden;
-    if (!wanted()) {
-      const old = wakeLock;
-      wakeLock = null;
-      await old?.release().catch(() => {});
-    } else if (!requestingWakeLock && !wakeLock && navigator.wakeLock) {
-      requestingWakeLock = true;
-      try {
-        const lock = await navigator.wakeLock.request("screen");
-        if (!wanted()) await lock.release();
-        else {
-          wakeLock = lock;
-          lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; }, { once: true });
-        }
-      } catch (_) {
-        // The clock is usable when the OS or browser declines the display lock.
-      } finally {
-        requestingWakeLock = false;
-      }
-    }
+  function syncWakeLock() {
+    screenAwake.set("clock",Boolean(dialog.open&&clock?.running));
   }
 
   function close() {
     if (!dialog.open) return false;
     clock?.pause(now());
+    keep();
     dialog.close();
     clearInterval(timer);
     timer = null;
@@ -201,9 +198,11 @@ const physicalClockPanel = (() => {
   document.addEventListener("visibilitychange", () => {
     now();
     hidden = document.hidden;
+    if (hidden && clock) keep();
     paint();
     syncWakeLock();
   });
+  window.addEventListener("pagehide", () => { if (clock) keep(); });
   window.addEventListener("pageshow", () => { paint(); syncWakeLock(); });
 
   preset.onchange = () => applyPreset(preset.value);
@@ -242,21 +241,24 @@ const physicalClockPanel = (() => {
       write(adjustStatus, "");
       clock.resume(time);
     }
+    keep();
     paint();
     syncWakeLock();
   };
   for (const [index, pad] of pads.entries()) {
-    pad.onclick = () => { clock.press(index, now()); paint(); };
+    pad.onclick = () => { if (clock.press(index, now())) keep(); paint(); };
   }
   reset.onclick = () => {
     if (clock.started && !confirm(uiText("Reiniciar relógio?"))) return;
     clock = new ChessClock(clock.mode, clock.periods);
+    keep();
     paint();
     run.focus();
   };
   configure.onclick = () => {
     if (clock.started && !confirm(uiText("Reiniciar relógio?"))) return;
     clock = null;
+    keep();
     setup.hidden = false;
     play.hidden = true;
     showPlayLayout(false);
@@ -266,7 +268,7 @@ const physicalClockPanel = (() => {
     event.preventDefault();
     const deltas = ["white", "black"].map(name => adjust.elements[name].valueAsNumber * 1000);
     const changed = clock.adjust(deltas);
-    if (changed) adjust.reset();
+    if (changed) { adjust.reset(); keep(); }
     write(adjustStatus, uiText(changed ? "Ajustes aplicados." : "O ajuste deve deixar tempo no relógio."));
     paint();
     adjustStatus.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -277,6 +279,7 @@ const physicalClockPanel = (() => {
       if (!periods.hasChildNodes()) applyPreset(preset.value);
       [...periods.children].forEach((field, index) =>
         write(field.querySelector("legend"), uiText("Período {number}", { number: index + 1 })));
+      if (!clock && (clock = kept())) { setup.hidden = true; play.hidden = false; }
       showPlayLayout(Boolean(clock));
       dialog.showModal();
       paint();

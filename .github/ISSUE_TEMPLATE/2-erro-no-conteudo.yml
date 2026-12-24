@@ -1,0 +1,26 @@
+name: Erro no conteúdo
+description: Lance errado, explicação confusa, resposta boa que o app recusou.
+labels: [conteúdo]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Onde está?
+      options: [Aula, Puzzle, Abertura, Final, Livro, Partida comentada, Tutor, Estudo de posição, Outro]
+    validations: {required: true}
+  - type: input
+    id: item
+    attributes:
+      label: Nome da aula, número do puzzle ou título do capítulo
+    validations: {required: true}
+  - type: textarea
+    id: errado
+    attributes:
+      label: O que está errado?
+      description: Copie a frase ou escreva o lance. Se souber, cole o FEN da posição.
+    validations: {required: true}
+  - type: textarea
+    id: certo
+    attributes:
+      label: Como deveria ser?
+      description: Opcional. Uma fonte ajuda muito.

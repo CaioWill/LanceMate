@@ -1,242 +1,127 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const assert = require("node:assert/strict");
-const {capacityFixture}=require("./capacity-fixture.cjs");
-const fs = require("node:fs/promises");
-const path = require("node:path");
-const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || "playwright");
-
-const panel = "https://admin.lance.test";
-const project = "https://synthetic.supabase.co";
-const factor = "a0000000-0000-4000-8000-000000000001";
-const challenge = "a0000000-0000-4000-8000-000000000002";
-const account = "a0000000-0000-4000-8000-000000000003";
-const caseId = "a0000000-0000-4000-8000-000000000004";
-const publishableKey = "sb_publishable_test_only_000000000000";
-const firstToken = "local.password.signature";
-
-(async () => {
-  const browser = await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
+// The web panel: sign-in, authenticator setup, ownership recovery and the same screens as the app. Fictional data.
+const assert=require("node:assert/strict"),fs=require("node:fs/promises"),path=require("node:path");
+const {adminServer,FACTOR,CHALLENGE,PEOPLE,USER}=require("./admin-fixture.cjs");
+const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
+const panelOrigin="https://admin.lance.test",project="https://synthetic.supabase.co",publishableKey="sb_publishable_test_only_000000000000";
+const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),tokenOf=aal=>part({alg:"none"})+"."+part({sub:USER,aal})+".signature";
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
-    const page = await browser.newPage({viewport:{width:390,height:840},serviceWorkers:"block"});
-    const errors = [];
-    page.on("pageerror", error => errors.push(error.message));
-    await page.route(panel + "/**", async route => {
-      const name = new URL(route.request().url()).pathname.slice(1);
-      if (name === ".env.panel.json") return route.fulfill({json:{url:project,publishableKey}});
-      assert(["index.html","panel.js","panel.css","capacity-admin.js"].includes(name));
-      const contentType = {html:"text/html",js:"text/javascript",css:"text/css"}[name.split(".").at(-1)];
-      return route.fulfill({contentType,body:await fs.readFile(name==="capacity-admin.js"?path.join(__dirname,"../app/core",name):path.join(__dirname,"../online/admin",name))});
+    const context=await browser.newContext({viewport:{width:390,height:840},serviceWorkers:"block"}),page=await context.newPage(),errors=[];
+    page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(error.message));page.on("console",item=>{if(item.type()==="error"&&/Content Security/.test(item.text()))errors.push(item.text());});
+    let server=adminServer({role:"owner",features:true}),enroll=false,signouts=0,wrongPassword=true;
+    const requested=new Set(),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css"];
+    await page.route(panelOrigin+"/**",async route=>{
+      const name=new URL(route.request().url()).pathname.slice(1);requested.add(name);
+      if(name===".env.panel.json")return route.fulfill({json:{url:project,publishableKey}});
+      assert(["index.html","panel.js","panel.css",...shared].includes(name),name);
+      return route.fulfill({contentType:{html:"text/html",js:"text/javascript",css:"text/css"}[name.split(".").at(-1)],body:await fs.readFile(path.join(__dirname,shared.includes(name)?"../app/core":"../online/admin",name))});
     });
-
-    let authenticated = 0, authorizations = 0, role = "owner", enroll = false, invalid = true, invalidLogin = true;
-    let staff = [], revisions = [], signouts = 0, contributionState = "received";
-    const bodyLog = {};
-    const cap=capacityFixture();let capacityWrites=0;
-    const permissions = () => role === "owner" ? ["staff.manage","reports.review","audit.read","community.review"] : ["reports.review"];
-    await page.route(project + "/**", async route => {
-      const req = route.request(), url = new URL(req.url()), body = req.postDataJSON();
-      const auth = req.headers().authorization;
-      const cors = {"access-control-allow-origin":panel,"access-control-allow-headers":"apikey, authorization, content-type",
-        "access-control-allow-methods":"GET, POST, OPTIONS"};
-      const send = (json, status = 200) => route.fulfill(json === null ? {headers:cors,status} : {headers:cors,status,json});
-      if (req.method() === "OPTIONS") return send(null,204);
-      assert.equal(req.headers().apikey,publishableKey);
-      if (url.pathname === "/auth/v1/token") {
-        assert.deepEqual(body,{email:"owner@example.org",password:"synthetic-test-password"});
-        assert.equal(auth,undefined);
-        if (invalidLogin) {
-          invalidLogin = false;
-          return send({error_code:"invalid_credentials",msg:"detalhe interno de teste"},400);
-        }
-        return send({access_token:firstToken,refresh_token:"unused-refresh"});
+    await page.route(project+"/**",route=>{
+      const request=route.request(),url=new URL(request.url()),body=request.postDataJSON(),auth=request.headers().authorization;
+      const headers={"access-control-allow-origin":panelOrigin,"access-control-allow-headers":"apikey, authorization, content-type","access-control-allow-methods":"GET, POST, OPTIONS"};
+      const send=(json,status=200)=>route.fulfill(json===undefined?{headers,status}:{headers,status,json});
+      if(request.method()==="OPTIONS")return send(undefined,204);
+      assert.equal(request.headers().apikey,publishableKey);
+      if(url.pathname==="/auth/v1/token"){
+        assert.deepEqual(body,{email:"owner@example.org",password:"synthetic-test-password"});assert.equal(auth,undefined);
+        if(wrongPassword){wrongPassword=false;return send({error_code:"invalid_credentials",msg:"detalhe interno de teste"},400);}
+        server.level=0;return send({access_token:tokenOf("aal1"),refresh_token:"unused-refresh"});
       }
-      if (url.pathname === "/auth/v1/user") {
-        assert.equal(auth,"Bearer " + firstToken);
-        return send({factors:enroll ? [] : [{id:factor,status:"verified",factor_type:"totp"}]});
-      }
-      if (url.pathname === "/auth/v1/factors") {
-        assert.deepEqual(body,{factor_type:"totp"});
-        return send({id:factor,totp:{secret:"AAAAAAAAAAAAAAAA"}});
-      }
-      if (url.pathname === "/auth/v1/factors/" + factor + "/challenge") return send({id:challenge});
-      if (url.pathname === "/auth/v1/factors/" + factor + "/verify") {
-        assert.equal(body.challenge_id,challenge);
-        if (invalid) { invalid = false; return send({code:"mfa_verification_failed"},400); }
-        assert.equal(body.code,"123456");
-        authenticated++;
-        return send({access_token:"local.verified" + authenticated + ".signature"});
-      }
-      assert.equal(auth,"Bearer local.verified" + authenticated + ".signature");
-      if (url.pathname === "/auth/v1/logout") {
-        assert.equal(url.searchParams.get("scope"),"local");
-        signouts++;
-        return send(null,204);
-      }
-      const name = url.pathname.split("lance_admin_")[1];
-      bodyLog[name] = body;
-      switch (name) {
-        case "access":
-          authorizations++;
-          return send([{member_role:role,permissions:permissions()}]);
-        case "reports":
-          if (role === "revoked") return send({code:"42501"},403);
-          return send([{case_id:caseId,reported:account,category:"fair_play",note:"<em>Relato</em>",
-            created_at:"2026-12-12T12:00Z",revision:revisions.length,decision:revisions[0]?.decision ?? "open"}]);
-        case "report_history": return send(revisions);
-        case "review_report":
-          assert.equal(authenticated,2);
-          revisions.unshift({revision:1,decision:body.resolution,rationale:body.explanation,decided_at:"2026-12-12T12:10Z"});
-          return send(1);
-        case "set_member":
-          assert.equal(authenticated,3);
-          staff = [{user_id:body.target,member_role:body.new_role,permissions:body.grants}];
-          return send(null,200);
-        case "contributions":
-          return send(body.queue_state===contributionState?[{id:caseId,title:"<em>Ideia</em>",category:"idea",
-            description:"<b>Descrição enviada</b>",submitted_at:"2026-12-12T12:00Z",state:contributionState,
-            revision:contributionState==="received"?0:1}]:[]);
-        case "review_contribution":
-          assert.equal(authenticated,4);
-          contributionState=body.next_state;
-          return send(1);
-        case "capacity": assert.equal(role,"owner");return send(cap);
-        case "capacity_read":
-          assert.equal(role,"owner");for(const a of cap.alerts)if(body.target_id===null||a.id===body.target_id)a.read=true;
-          cap.unread=cap.alerts.filter(a=>!a.read).length;return send(null,200);
-        case "capacity_config":
-          assert.equal(role,"owner");capacityWrites++;
-          assert.equal(body.target,"database");assert.equal(body.new_budget,420000000);
-          assert.equal(body.reason,"Planejamento fictício");return send(null,200);
-        case "staff": return send(staff);
-        case "audit": return send([{id:1,at:"2026-12-12T12:00Z",actor:account,action:"owner.bootstrap",subject:account,details:{}}]);
-        default: throw new Error("Rota inesperada no teste");
-      }
+      assert.match(auth,/^Bearer /);
+      if(url.pathname==="/auth/v1/user")return send({factors:enroll?[]:[{id:FACTOR,status:"verified",factor_type:"totp"}]});
+      if(url.pathname==="/auth/v1/factors")return send({id:FACTOR,totp:{secret:"AAAAAAAAAAAAAAAA"}});
+      if(url.pathname==="/auth/v1/logout"){assert.equal(url.searchParams.get("scope"),"local");signouts++;return send(undefined,204);}
+      const answer=server.respond(url.pathname.split("/").at(-1).replace("lance_admin_",""),body??{});
+      if(answer.json?.access_token)answer.json.access_token=tokenOf("aal2");
+      return send(answer.json,answer.status);
     });
+    const button=name=>page.getByRole("button",{name,exact:true}),panel=page.locator("#admin-panel"),dialog=page.locator("dialog.adm-dialog"),status=text=>panel.locator(".adm-status").getByText(text).waitFor();
+    const login=async()=>{await page.getByLabel("E-mail").fill("owner@example.org");await page.getByLabel("Senha").fill("synthetic-test-password");await button("Entrar").click();};
+    const code=page.locator("#verify [name=code]"),ready=()=>page.waitForFunction(()=>{const rows=[...document.querySelectorAll(".adm-rowtext span")];return rows.length&&!rows.some(row=>/Conferindo|Checking|Comprobando/.test(row.textContent));});
+    const heading=text=>page.waitForFunction(text=>document.querySelector("#panel-title").textContent===text,text);
 
-    await page.goto(panel + "/index.html");
-    const button = name => page.getByRole("button",{name,exact:true});
-    const text = (value) => page.getByText(value,{exact:true});
-    const fillLogin = async () => {
-      await page.getByLabel("E-mail").fill("owner@example.org");
-      await page.getByLabel("Senha").fill("synthetic-test-password");
-      await button("Entrar").click();
-    };
-    const confirm = async () => {
-      await page.getByLabel("Código de seis dígitos").fill("123456");
-      await button("Confirmar").click();
-    };
-    await fillLogin();
-    await page.getByRole("status").getByText(/Confira o e-mail e a senha da conta de jogo/).waitFor();
-    assert.equal(await page.getByText("detalhe interno de teste").count(),0);
-    assert.equal(await page.getByLabel("Código de seis dígitos").isVisible(),false);
-    await fillLogin();
-    await confirm();
-    await page.getByRole("status").getByText(/O autenticador não confirmou o código/).waitFor();
-    assert.equal(authorizations,0);
-    await confirm();
-    await text("Função: Proprietário").waitFor();
-    assert.equal(await page.locator(".admin-nav a:visible").count(),6);
-    await page.locator("#admin-mode").selectOption("advanced");
-    await page.locator('.admin-nav [data-section="cases"]').click();
-    assert.equal(await page.locator('.admin-nav [data-section="cases"]').getAttribute("aria-current"),"location");
-    await button("Consultar denúncias").click();
-    await text("<em>Relato</em>").waitFor();
-    assert.equal(await page.locator("#case-list em").count(),0);
-    await page.locator("#case-list details").filter({has:page.locator("form")}).locator("summary").click();
-    await page.getByLabel("Justificativa").fill("Coleta humana de contexto.");
-    await button("Revisar decisão").click();
-    await button("Cancelar").click();
-    assert.equal(revisions.length,0);
-    await button("Revisar decisão").click();
-    await confirm();
-    await text("Decisão registrada.").waitFor();
-    assert.deepEqual(bodyLog.review_report,{target_case:caseId,expected_revision:0,
-      resolution:"dismissed",explanation:"Coleta humana de contexto."});
-    await text("Histórico da denúncia").click();
-    await page.getByText(/Arquivada · Coleta humana/).waitFor();
+    await page.goto(panelOrigin+"/index.html");
+    await login();await page.locator("#status").getByText("E-mail ou senha não conferem.").waitFor();
+    assert.equal(await page.getByText("detalhe interno de teste").count(),0);assert(await page.locator("#verify").isHidden());
+    await login();await code.fill("000000");await page.locator("#status").getByText(/Código errado ou vencido/).waitFor();assert(!server.calls.includes("access"));
+    await code.fill("123456");await ready(); // the sixth digit confirms and everything loads by itself
+    assert.equal(await panel.locator("h2").first().textContent(),"5 coisas esperam por você");
+    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Equipe","Servidor","Histórico"]);
+    // Same actions as in the app, and the browser's Back button
+    await panel.locator("[data-area=reports]").click();await heading("Denúncias");await panel.locator("[data-answer=dismissed]").first().click();await button("Falta de prova").click();await status("Decisão registrada.");
+    assert.equal(server.writes.at(-1)[1].explanation,"Falta de prova");assert.equal(server.codes,1);
+    await page.goBack();await heading("Administração");await page.goForward();await heading("Denúncias");await panel.locator(".adm-back").click();await ready();
+    await panel.locator("[data-area=contributions]").click();await panel.locator("[data-answer=accepted]").first().click();await button("Enviar resposta").click();await status("Resposta enviada.");await panel.locator(".adm-back").click();await ready();
+    await panel.locator("[data-area=staff]").click();await button("Adicionar pessoa").click();await panel.locator("form input").fill("cau");await panel.locator(".adm-list .adm-row").click();
+    await panel.getByText("Personalizar").click();await panel.locator("input[value='reports.review']").check();await panel.locator("input[value='audit.read']").check();await button("Usar esta escolha").click();
+    await panel.getByText("caua vai poder ler e decidir denúncias e ver o histórico da equipe.").waitFor();await button("Confirmar").click();await dialog.locator("input").fill("123456");await status("Pronto. caua já pode entrar na Administração.");
+    assert.deepEqual(server.writes.at(-1)[1],{target:PEOPLE.caua,new_role:"administrator",grants:["reports.review","audit.read"]});
+    await page.goBack();await heading("Adicionar pessoa");await page.evaluate(()=>history.go(-2));await heading("Administração");await ready();
+    // Limits stay here, in the details, with a reason
+    await panel.locator("[data-area=capacity]").click();await button("Ver detalhes").click();await heading("Detalhes do servidor");
+    await panel.locator(".capacity-settings>summary").click();const form=panel.locator(".capacity-settings form").first();
+    await form.locator("[name=budget]").fill("420000000");await form.locator("[name=reason]").fill("Planejamento fictício");server.capacity.settings.revision++;await form.locator("button").click();
+    await page.waitForFunction(()=>!document.querySelector(".capacity-settings[open]"));assert.equal(server.writes.at(-1)[0],"capacity_config");assert.equal(server.writes.at(-1)[1].new_budget,420000000);
+    // Content reports: most repeated first, copy, resolve, undo, stop one person and allow again
+    await panel.locator(".adm-back").click();await panel.locator(".adm-back").click();await ready();
+    assert.equal(await panel.locator("[data-area=content] .adm-rowtext span").textContent(),"Ainda não ligado");assert.equal(await panel.locator(".adm-retry").count(),0);
+    const report=(number,sender,more={})=>({id:"f0000000-0000-4000-8000-"+String(number).padStart(12,"0"),sender,state:"new",course:"ingles",unit:"c1",item:"c1.A1",part:"frase",category:"portugues",excerpt:"Eu sou estudante.",expected:"I am a student.",note:"",answer:null,app_version:"1.2.0",language:"pt-BR",received_at:new Date().toISOString(),team:false,...more});
+    server.content=[report(1,"x",{item:"c1.A2",excerpt:"Ela é médica.",note:"<img src=x onerror=alert(1)> palavra\nfeia"}),report(2,"y",{category:"resposta",answer:"I'm a student"}),report(3,"z",{team:true}),report(4,"y",{course:"xadrez",unit:"",item:"puzzle:00a1",part:"solution",category:"solucao",excerpt:"",expected:""})];
+    await page.evaluate(()=>{window.copied=[];Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied.push(text);}}});});
+    await panel.locator("[data-area=audit]").click();await panel.locator(".adm-back").click();await ready();assert.equal(await panel.locator("[data-area=content] .adm-count").textContent(),"4");
+    await panel.locator("[data-area=content]").click();await heading("Relatos de conteúdo");const cards=panel.locator(".adm-cards>.adm-card[data-item]"),items=()=>cards.evaluateAll(list=>list.map(card=>card.dataset.item));
+    await cards.first().waitFor();assert.deepEqual(await items(),["c1.A1","c1.A2","puzzle:00a1"]);const text=await cards.first().innerText();for(const piece of [/2 relatos · 2 pessoas diferentes/,/O app esperava: I am a student\./,/Resposta da pessoa: I'm a student/,/da equipe/])assert.match(text,piece);
+    assert.equal(await panel.locator("img").count(),0,"text stays text");assert.match(await cards.nth(1).innerText(),/<img src=x/);
+    if(process.env.LANCE_ADMIN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_ADMIN_REVIEW_DIR+"/relatos-390.png",fullPage:true});
+    await button("Copiar estes relatos").click();await status("Relatos copiados.");const copied=await page.evaluate(()=>window.copied[0]);assert.match(copied,/^1\. Inglês · c1\.A1 · frase \(2\)\n {3}Eu sou estudante\.\n {3}O app esperava: I am a student\./);assert.match(copied,/3\. Xadrez · puzzle:00a1/);
+    await panel.locator("[data-course=xadrez]").click();await page.waitForFunction(()=>document.querySelectorAll(".adm-card[data-item]").length===1);assert.deepEqual(await items(),["puzzle:00a1"]);await panel.locator("[data-course=all]").click();await cards.nth(2).waitFor();
+    await cards.first().locator("[data-answer=resolved]").click();await status("Marcado como resolvido.");assert.deepEqual(server.content.map(row=>row.state),["new","resolved","resolved","new"]);assert.deepEqual(await items(),["c1.A2","puzzle:00a1"]);
+    await button("Desfazer").click();await status("Relato reaberto.");assert(server.content.every(row=>row.state==="new"));
+    await cards.nth(1).locator("[data-answer=declined]").click();await status("Marcado como não procede.");await panel.locator("[data-tab=declined]").click();await button("Reabrir").first().click();await status("Relato reaberto.");await panel.locator("[data-tab=new]").click();await cards.nth(2).waitFor();
+    const suspect=panel.locator('.adm-card[data-item="puzzle:00a1"]');await suspect.locator("summary").click();await suspect.getByText("A mesma pessoa mandou 2 no total").waitFor();await suspect.getByRole("button",{name:"Impedir esta pessoa de mandar relatos"}).click();
+    await suspect.getByText("Só os relatos param. Estudar, jogar e a conta continuam iguais.").waitFor();await suspect.getByRole("button",{name:"Confirmar impedimento"}).click();await suspect.getByText("Escreva o motivo no campo acima.").waitFor();assert.equal(server.blocks.length,0);
+    server.codeAt=Date.now()-301000;await suspect.locator("textarea").fill("Mandou ofensas");await suspect.getByRole("button",{name:"30 dias"}).click();await suspect.getByRole("button",{name:"Confirmar impedimento"}).click();
+    await dialog.locator("input").fill("123456");await status("Pessoa impedida de mandar relatos.");assert.deepEqual(server.writes.at(-1),["block_reporter",{target:"f0000000-0000-4000-8000-000000000004",reason:"Mandou ofensas",days:30}]);
+    await panel.getByRole("heading",{name:"Pessoas impedidas"}).waitFor();assert.match(await suspect.innerText(),/Impedida até/);await button("Permitir de novo").click();await status("A pessoa pode mandar relatos de novo.");assert.equal(server.blocks.length,0);
+    await panel.locator(".adm-back").click();await ready();await panel.locator("[data-area=audit]").click();await panel.getByText(/Você impediu alguém de mandar relatos/).waitFor();await panel.locator(".adm-back").click();await ready();
+    // More than one page: what was decided on the screen never hides what comes next
+    const kept=server.content,many=(from,to)=>Array.from({length:to-from+1},(_,index)=>report(100+from+index,"m",{item:"m."+(from+index)}));
+    server.content=many(1,30);await panel.locator("[data-area=content]").click();await cards.nth(24).waitFor();for(let left=24;left>21;left--){await cards.first().locator("[data-answer=resolved]").click();await page.waitForFunction(n=>document.querySelectorAll(".adm-card[data-item]").length===n,left);}
+    await button("Mostrar mais").click();await page.waitForFunction(()=>document.querySelectorAll(".adm-card[data-item]").length===25);await button("Mostrar mais").click();await page.waitForFunction(()=>document.querySelectorAll(".adm-card[data-item]").length>25);assert.equal(new Set(await items()).size,27);assert.equal(await button("Mostrar mais").count(),0);
+    server.content=many(1,26);await panel.locator("[data-tab=new]").click();await cards.nth(24).waitFor();await page.waitForFunction(()=>document.querySelectorAll(".adm-card[data-item]").length===25);
+    for(let left=24;left>0;left--){await cards.first().locator("[data-answer=resolved]").click();await page.waitForFunction(n=>document.querySelectorAll(".adm-card[data-item]").length===n,left);}
+    const last=(await items())[0];await cards.first().locator("[data-answer=resolved]").click();await page.waitForFunction(old=>{const card=document.querySelector(".adm-card[data-item]");return card&&card.dataset.item!==old;},last);assert.equal((await items()).length,1);
+    server.content=kept;await panel.locator(".adm-back").click();await ready();
+    await panel.locator("[data-area=capacity]").click();await button("Ver detalhes").click();await heading("Detalhes do servidor");
+    // Language and size, nothing cut
+    await page.locator("#admin-language").selectOption("en");await heading("Server details");await panel.locator(".adm-back").click();await heading("Server");await panel.locator(".adm-back").click();await ready();
+    assert.match(await panel.locator("h2").first().textContent(),/things are waiting for you/);
+    if(process.env.LANCE_AXE_SOURCE)await page.evaluate(await fs.readFile(process.env.LANCE_AXE_SOURCE,"utf8"));
+    for (const [width,height,theme,text,language] of [[320,640,"dark","extra","es"],[390,840,"light","normal","pt-BR"],[1280,850,"dark","large","pt-BR"]]) {
+      await page.setViewportSize({width,height});await page.locator("#admin-theme").selectOption(theme);await page.locator("#admin-text").selectOption(text);await page.locator("#admin-language").selectOption(language);await ready();
+      const cut=async()=>assert.deepEqual(await page.evaluate(()=>[Math.max(0,document.documentElement.scrollWidth-innerWidth),...[...document.querySelectorAll("button,select,summary")].filter(node=>node.getClientRects().length&&(node.getBoundingClientRect().height<43.5||node.getBoundingClientRect().right>innerWidth+1)).map(node=>node.textContent)]),[0],width+" "+language);
+      if(process.env.LANCE_AXE_SOURCE)assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa"]})).violations.map(item=>[item.id,item.nodes[0].target.join(" ")])),[],width+" "+theme);
+      await cut();if(process.env.LANCE_ADMIN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_ADMIN_REVIEW_DIR+"/web-"+width+"-"+theme+".png",fullPage:true});
+      await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();await cut();await panel.locator(".adm-back").click();await ready();
+      await panel.locator("[data-area=content]").click();await cards.nth(2).waitFor();await panel.locator(".adm-report summary").first().click();await panel.locator(".adm-block>button").first().click();await cut();
+      if(process.env.LANCE_AXE_SOURCE)assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa"]})).violations.map(item=>[item.id,item.nodes[0].target.join(" ")])),[],"content "+width+" "+theme);
+      if(process.env.LANCE_ADMIN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_ADMIN_REVIEW_DIR+"/relatos-"+width+"-"+theme+".png",fullPage:true});await panel.locator(".adm-back").click();await ready();
+    }
+    assert.deepEqual(await page.evaluate(()=>[localStorage.length,sessionStorage.length]),[0,0]);
+    await button("Sair").click();await page.locator("#status").getByText("Você saiu.").waitFor();assert.equal(signouts,1);assert.equal(await panel.textContent(),"");
 
-    await page.getByLabel("UUID da conta").fill(account);
-    await page.getByLabel("Função",{exact:true}).selectOption("moderator");
-    assert(await page.getByLabel("Consultar auditoria",{exact:true}).isDisabled());
-    await page.getByLabel("Revisar denúncias").check();
-    await button("Revisar mudança de acesso").click();
-    await confirm();
-    await text("Permissões atualizadas.").waitFor();
-    assert.deepEqual(bodyLog.set_member,{target:account,new_role:"moderator",grants:["reports.review"]});
-    await button("Consultar auditoria").click();
-    await page.getByText(/Atribuição de propriedade/).waitFor();
-    await button("Consultar contribuições").click();
-    await text("<em>Ideia</em>").waitFor();
-    assert.equal(await page.locator("#community-list em, #community-list b").count(),0);
-    await page.locator("#community-list details").filter({has:page.locator("form")}).locator("summary").click();
-    await page.getByLabel("Resposta visível ao autor").fill("Vamos avaliar no próximo ciclo.");
-    await button("Revisar contribuição").click();
-    await confirm();
-    await text("Contribuição atualizada.").waitFor();
-    assert.deepEqual(bodyLog.review_contribution,{target:caseId,expected_revision:0,
-      next_state:"reviewing",reply:"Vamos avaliar no próximo ciclo."});
-    await page.getByLabel("Estado da fila").selectOption("reviewing");
-    await button("Consultar contribuições").click();
-    await text("<em>Ideia</em>").waitFor();
-    await button("Consultar capacidade").click();
-    await page.getByRole("heading",{name:"Capacidade da infraestrutura"}).waitFor();
-    assert.equal(await page.locator("#capacity-content .capacity-card").count(),18);
-    assert(await page.locator("#load-capacity").isHidden());
-    assert(await page.getByRole("button",{name:"Atualizar painel",exact:true}).isVisible());
-    await page.getByText("O orçamento por jogador refere-se ao servidor; não limita o armazenamento local.",{exact:true}).waitFor();
-    await page.locator("#capacity-content").getByRole("button",{name:"Marcar como lido",exact:true}).first().click();
-    await page.locator(".capacity-alert-count .capacity-value").filter({hasText:/^1$/}).waitFor();
-    await page.locator("#capacity-content .capacity-settings > summary").click();
-    const cfg=page.locator("#capacity-content form").first();
-    await cfg.locator("[name=budget]").fill("420000000");
-    await cfg.locator("[name=reason]").fill("Planejamento fictício");
-    await cfg.getByRole("button",{name:"Revisar e confirmar"}).click();
-    assert.equal(capacityWrites,0);
-    await confirm();
-    await page.getByRole("heading",{name:"Capacidade da infraestrutura"}).waitFor();
-    assert.equal(capacityWrites,1);
-    await page.locator("#capacity-language").selectOption("en");
-    await page.getByRole("heading",{name:"Infrastructure capacity"}).waitFor();
-    assert.equal(await page.locator("#cases > h2").textContent(),"Reports");
-    assert.equal(await page.locator(".admin-nav [data-section=cases]").textContent(),"Reports");
-    await page.locator("#capacity-language").selectOption("pt-BR");
-    assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage),localStorage.getItem("lm-admin-view"),sessionStorage.length]),[["lm-admin-view"],"advanced",0]);
-    await button("Sair").click();
-    await text("Sessão encerrada.").waitFor();
-    assert.equal(signouts,1);
-
-    role = "moderator";
-    enroll = true;
-    await fillLogin();
-    await button("Gerar chave de configuração").click();
-    await text("AAAAAAAAAAAAAAAA").waitFor();
-    await confirm();
-    await text("Função: Moderador").waitFor();
-    assert.equal(await page.locator(".admin-nav a:visible").count(),2);
-    assert.equal(await page.locator("#setup-key code").textContent(),"");
-    assert(!(await button("Consultar auditoria").isVisible()));
-    assert(!(await button("Consultar capacidade").isVisible()));
-    assert(!(await button("Consultar equipe").isVisible()));
-    assert(!(await button("Consultar contribuições").isVisible()));
-    role = "revoked";
-    await button("Consultar denúncias").click();
-    await page.getByText(/Acesso administrativo indisponível/).waitFor();
-    assert.equal(signouts,2);
-    assert.equal(await page.locator("#case-list").textContent(),"");
-
-    enroll = false;
-    const previousChecks = authorizations;
-    await page.getByLabel("Preparar conta para atribuição ou recuperação de propriedade").check();
-    await fillLogin();
-    await confirm();
-    await text("Autenticador confirmado").waitFor();
-    assert.equal(authorizations,previousChecks);
-    role = "owner";
-    await button("Abrir painel após a confirmação").click();
-    await text("Função: Proprietário").waitFor();
-    assert.equal(authorizations,previousChecks+1);
+    // First authenticator, and access removed while the panel is open
+    server=adminServer({role:"moderator",permissions:["reports.review"]});enroll=true;await login();await button("Gerar chave").click();await page.getByText("AAAAAAAAAAAAAAAA",{exact:true}).waitFor();await code.fill("123456");await ready();
+    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias"]);assert.equal(await page.locator("#setup-key code").textContent(),"");
+    server.denied=true;await panel.locator("[data-area=reports]").click();await panel.locator("[data-answer=dismissed]").first().click();await button("Falta de prova").click();await dialog.locator("input").fill("123456");
+    await page.locator("#status").getByText("Sua conta não tem acesso à administração.").waitFor();assert.equal(signouts,2);assert.equal(await panel.textContent(),"");assert(await page.locator("#login").isVisible());
+    // Ownership assignment waits for the operator
+    server=adminServer({role:"owner"});enroll=false;await page.getByLabel(/Preparar esta conta/).check();await login();await code.fill("123456");await page.getByText("Autenticador confirmado",{exact:true}).waitFor();
+    assert(!server.calls.includes("access"));await button("Abrir o painel").click();await ready();assert(server.calls.includes("access"));
     assert.deepEqual(errors,[]);
-  } finally {
-    await browser.close();
-  }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+    const serve=await fs.readFile(path.join(__dirname,"../online/admin/serve.py"),"utf8");for(const name of requested)assert(serve.includes('"/'+name+'"'),name+" is not served");
+    console.log("Painel web: entrada, autenticador, mesmas telas do app, voltar do navegador, limites, três idiomas e saída.");
+  } finally {await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,16 +1,28 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="br.com.lancecerto.aprender"
-    android:versionCode="81" android:versionName="1.0.1">
+    android:versionCode="83" android:versionName="1.2.0">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 14 recusa, com erro, uma tarefa que espera pela rede sem esta permissão. Ela não pede nada à pessoa. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Falar, no curso de inglês: só quando a pessoa toca no microfone. A página não recebe som sem as duas. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
     <application android:theme="@style/LanceMateTheme"
         android:label="LanceMate" android:icon="@drawable/ic_lancemate"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules" android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network" android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="true">
         <receiver android:name="br.com.lancecerto.app.NotifyReceiver" android:exported="false">
             <intent-filter>
@@ -20,11 +32,15 @@
                 <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
+        <service android:name="br.com.lancecerto.app.UpdateCheckJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name="br.com.lancecerto.app.NoticeCheckJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <provider android:name="br.com.lancecerto.app.UpdateFileProvider"
             android:authorities="br.com.lancecerto.aprender.updates" android:exported="false"
             android:grantUriPermissions="true" />
         <activity android:name="br.com.lancecerto.app.MainActivity"
-            android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|keyboardHidden|screenLayout|screenSize|smallestScreenSize|uiMode">
+            android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|uiMode|fontScale|density|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

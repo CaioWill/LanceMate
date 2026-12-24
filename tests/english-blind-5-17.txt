@@ -1,0 +1,422 @@
++|17.A1|I enjoy working with wood.
++|17.A1|I like working with wood.
++|17.A2|She refuses to climb the ladder.
++|17.A2|She refuses to go up the ladder.
++|17.A3|Do you mind holding the bucket?
++|17.A3|Would you mind holding the bucket?
++|17.A4|He offered to sweep the floor.
++|17.A4|He volunteered to sweep the floor.
++|17.A5|We hope to finish the ceiling tomorrow.
++|17.A5|We're hoping to finish the ceiling tomorrow.
++|17.A6|My uncle suggested using glue.
++|17.A6|My uncle suggested that we use glue.
++|17.A7|She keeps looking for the scissors.
++|17.A7|She's still looking for the scissors.
++|17.A8|I hate cleaning dust.
++|17.A8|I hate dusting.
++|17.A9|They expect to find volunteers.
++|17.A9|They're expecting to find volunteers.
++|17.A10|I prefer to use bricks.
++|17.A10|I prefer using bricks.
++|17.A11|Measure the wood before cutting.
++|17.A11|Measure the wood before you cut it.
++|17.A12|She is good at measuring walls.
++|17.A12|She's great at measuring walls.
++|17.A13|We decided to paint the ceiling blue.
++|17.A13|We've decided to paint the ceiling blue.
++|17.A14|Thank you for bringing the broom.
++|17.A14|Thanks for bringing the broom.
++|17.A15|Don't leave without tying the rope.
++|17.A15|Don't go out without tying up the rope.
++|17.A16|I don't mind waiting.
++|17.A16|I don't mind having to wait.
++|17.A17|She learned to use the hammer from her grandfather.
++|17.A17|She learnt how to use the hammer from her grandad.
++|17.A18|Stop playing with the nails!
++|17.A18|Quit playing with the nails!
++|17.A19|Working as a volunteer is fun.
++|17.A19|Volunteering is fun.
++|17.A20|We need to buy nails and glue.
++|17.A20|We need to get some nails and glue.
++|17.B1|Be careful! The ladder isn't safe.
++|17.B1|Watch out! The ladder is not safe.
++|17.B2|Who left the scissors on the floor?
++|17.B2|Who left the pair of scissors on the floor?
++|17.B3|The bucket is full of dust.
++|17.B3|The bucket's filled with dust.
++|17.B5|I hate this noise!
++|17.B5|I can't stand this noise!
++|17.B6|Do you prefer coffee or tea?
++|17.B6|Would you rather have coffee or tea?
++|17.B7|They offered help, but she refused.
++|17.B7|They offered to help, but she said no.
++|17.B8|How many volunteers do you expect?
++|17.B8|How many volunteers are you expecting?
++|17.B9|The rope broke.
++|17.B9|The rope snapped.
++|17.B10|Where is the broom?
++|17.B10|Where's the broom?
++|17.B11|I hope so.
++|17.B11|Hopefully.
++|17.B12|Enjoy the party!
++|17.B12|Have fun at the party!
++|17.B13|This hammer isn't heavy.
++|17.B13|This hammer is not heavy.
++|17.B14|Keep the scissors in the drawer.
++|17.B14|Put the scissors away in the drawer.
++|17.B15|What did the doctor suggest?
++|17.B15|What did the doctor recommend?
++|17.B16|Have you measured the floor yet?
++|17.B16|Did you already measure the floor?
++|17.B17|There is a hole in the ceiling.
++|17.B17|There's a hole in the ceiling.
++|17.B18|Don't touch the glue!
++|17.B18|Do not touch the glue!
++|17.B19|Are the chairs made of wood or plastic?
++|17.B19|Are the chairs wooden or plastic?
++|17.B20|She refused to answer.
++|17.B20|She refused to reply.
++|17.C1|The volunteers enjoy working on Saturdays.
++|17.C1|The volunteers like to work on Saturdays.
++|17.C2|Do you mind if I open the window?
++|17.C2|Would you mind if I opened the window?
++|17.C3|I offered to hold the ladder.
++|17.C3|I volunteered to hold the ladder.
++|17.C4|We hope to sell the house in the summer.
++|17.C4|We're hoping to sell the house this summer.
++|17.C5|He suggested throwing away the bricks.
++|17.C5|He suggested that we throw the bricks away.
++|17.C6|My cat keeps climbing on the table.
++|17.C6|My cat keeps getting up on the table.
++|17.C7|She hates carrying buckets of water.
++|17.C7|She hates to carry buckets of water.
++|17.C8|Nobody expected to find a rope there.
++|17.C8|No one was expecting to find a rope there.
++|17.C9|I prefer to stay home tonight.
++|17.C9|I'd rather stay at home tonight.
++|17.C10|He hurt his hand using the hammer.
++|17.C10|He injured his hand while using the hammer.
++|17.C11|Take the nails out of the wood.
++|17.C11|Remove the nails from the wood.
++|17.C12|Use the broom before painting.
++|17.C12|Use the broom before you paint.
++|17.C13|Dust makes me cough.
++|17.C13|The dust makes me cough.
++|17.C14|I'm tired of measuring everything twice.
++|17.C14|I'm sick of measuring everything twice.
++|17.C15|Did you remember to lock the door?
++|17.C15|Have you remembered to lock the door?
++|17.C16|They finished painting at six.
++|17.C16|They finished painting at six o'clock.
++|17.C17|She is afraid of falling off the ladder.
++|17.C17|She's scared of falling off the ladder.
++|17.C18|We avoid driving at night.
++|17.C18|We try not to drive at night.
++|17.C19|He promised to fix the roof.
++|17.C19|He promised to repair the roof.
++|17.C20|It's impossible to sleep with this noise.
++|17.C20|Sleeping with this noise is impossible.
++|17.D1|When I arrived, they had already painted the ceiling.
++|17.D1|They had already painted the ceiling when I got there.
++|17.D2|How long have you been holding that ladder?
++|17.D2|How long have you been holding this ladder for?
++|17.D3|She said she hated dust.
++|17.D3|She said that she hated dust.
++|17.D4|The man whose hammer I used is my neighbor.
++|17.D4|The man whose hammer I borrowed is my neighbour.
++|17.D5|If we had a rope, we would get out of here.
++|17.D5|We'd get out of here if we had a rope.
++|17.D6|The floor was washed by the volunteers.
++|17.D6|The floor was cleaned by the volunteers.
++|17.D7|This glue is stronger than nails.
++|17.D7|This glue's stronger than nails.
++|17.D8|You don't have to bring your own scissors.
++|17.D8|You needn't bring your own scissors.
++|17.D9|I was sweeping up the dust when the bucket fell.
++|17.D9|The bucket fell over while I was sweeping the dust.
++|17.D10|They should have measured the wood.
++|17.D10|They ought to have measured the wood.
++|17.D11|Who suggested this horrible color?
++|17.D11|Who suggested this awful colour?
++|17.D12|I used to hate cooking.
++|17.D12|I used to hate to cook.
++|17.D13|This is the oldest brick house on the street.
++|17.D13|This is the oldest brick house in the street.
++|17.D14|She might not mind.
++|17.D14|She may not mind.
++|17.D15|The broom is behind the door.
++|17.D15|The broom's behind the door.
++|17.D16|Have you ever refused to pay a bill?
++|17.D16|Did you ever refuse to pay a bill?
++|17.D17|I'll offer them a coffee.
++|17.D17|I'll offer them some coffee.
++|17.D18|He asked if we were enjoying the party.
++|17.D18|He asked whether we were enjoying the party.
++|17.D19|I hope you get better soon!
++|17.D19|I hope you feel better soon!
++|17.D20|Which place do you prefer, the beach or the mountains?
++|17.D20|Which do you like better, the beach or the mountains?
++|17.E1|We didn't expect so many people.
++|17.E1|We weren't expecting so many people.
++|17.E2|Keep walking to the bridge.
++|17.E2|Carry on walking until you get to the bridge.
++|17.E3|Thank you for letting me know.
++|17.E3|Thanks for letting me know.
++|17.E4|He left without saying goodbye.
++|17.E4|He went away without saying bye.
++|17.E5|I want to learn to swim.
++|17.E5|I want to learn how to swim.
++|17.E6|She is very good at telling stories.
++|17.E6|She's really good at telling stories.
++|17.E7|Swimming in this river is dangerous.
++|17.E7|Swimming in this river isn't safe.
++|17.E8|We're thinking about moving.
++|17.E8|We're thinking of moving house.
++|17.E9|The baby won't stop crying.
++|17.E9|The baby doesn't stop crying.
++|17.E10|You forgot to buy milk again!
++|17.E10|You've forgotten to buy milk again!
++|17.E11|How about eating out today?
++|17.E11|How about going out for dinner tonight?
++|17.E12|I brush my teeth before going to bed.
++|17.E12|I brush my teeth before I go to bed.
++|17.E13|They managed to open the door.
++|17.E13|They were able to open the door.
++|17.E14|She spent the morning cleaning the kitchen.
++|17.E14|She spent all morning cleaning the kitchen.
++|17.E15|I can't wait to see you!
++|17.E15|I can hardly wait to see you!
++|17.E16|Did you agree to share the bill?
++|17.E16|Did you agree to split the bill?
++|17.E17|Smoking is not allowed here.
++|17.E17|Smoking isn't permitted here.
++|17.E18|She pretended not to see me.
++|17.E18|She pretended she didn't see me.
++|17.E19|After having lunch, I sleep for twenty minutes.
++|17.E19|I take a twenty-minute nap after lunch.
++|17.E20|We love living near the sea.
++|17.E20|We love living by the sea.
++|r-gerund1|I enjoy reading at night.
++|r-gerund1|I like reading in the evening.
++|r-gerund2|She stopped drinking coffee.
++|r-gerund2|She quit drinking coffee.
++|r-gerund3|Do you mind opening the door?
++|r-gerund3|Would you mind opening the door?
++|r-gerund4|Keep trying!
++|r-gerund4|Keep on trying!
++|r-infin1|They refused to help.
++|r-infin1|They wouldn't help.
++|r-infin2|I hope to see you tomorrow.
++|r-infin2|I hope I'll see you tomorrow.
++|r-infin3|He offered to wash the dishes.
++|r-infin3|He offered to do the washing-up.
++|r-infin4|We decided to stay.
++|r-infin4|We've decided to stay.
++|r-ingprep1|Thank you for helping me.
++|r-ingprep1|Thanks for helping me.
++|r-ingprep2|She is good at drawing.
++|r-ingprep2|She's good at drawing.
++|r-ingprep3|Wash your hands before eating.
++|r-ingprep3|Wash your hands before you eat.
++|r-ingprep4|He is afraid of flying.
++|r-ingprep4|He's scared of flying.
+-|17.A1|I enjoy to work with wood.
+-|17.A1|I enjoying working with wood.
+-|17.A2|She refuses climbing the ladder.
+-|17.A2|She refuse to climb the ladder.
+-|17.A3|Do you mind to hold the bucket?
+-|17.A3|Are you mind holding the bucket?
+-|17.A4|He offered sweeping the floor.
+-|17.A4|He offered to wash the floor.
+-|17.A5|We wait to finish the ceiling tomorrow.
+-|17.A5|We hope finishing the ceiling tomorrow.
+-|17.A6|My uncle suggested to use glue.
+-|17.A6|My uncle suggested using cola.
+-|17.A7|She keeps to look for the scissors.
+-|17.A7|She keeps looking the scissors.
+-|17.A8|I hate clean dust.
+-|17.A8|I hate cleaning powder.
+-|17.A9|They expect finding volunteers.
+-|17.A9|They expect to find volunteer.
+-|17.A10|I prefer use bricks.
+-|17.A10|I prefer to use tiles.
+-|17.A11|Measure the wood before to cut.
+-|17.A11|Measures the wood before cutting.
+-|17.A12|She is good in measuring walls.
+-|17.A12|She good at measuring walls.
+-|17.A13|We decided paint the ceiling blue.
+-|17.A13|We decided to paint the ceiling of blue.
+-|17.A14|Thank you for bring the broom.
+-|17.A14|Thank you for taking the broom.
+-|17.A15|Don't leave without tie the rope.
+-|17.A15|No leave without tying the rope.
+-|17.A16|I don't mind to wait.
+-|17.A16|I not mind waiting.
+-|17.A17|She learned use the hammer from her grandfather.
+-|17.A17|She learned to use the hammer from his grandfather.
+-|17.A18|Stop to play with the nails!
+-|17.A18|Stop playing with the screws!
+-|17.A19|Working like volunteer is fun.
+-|17.A19|Working as a volunteer is funny.
+-|17.A20|We need buy nails and glue.
+-|17.A20|We need to buy nail and glue.
+-|17.B1|Be careful! The ladder not is safe.
+-|17.B1|Be careful! The ladder isn't sure.
+-|17.B2|Who did left the scissors on the floor?
+-|17.B2|Who left the scissors in the floor?
+-|17.B3|The bucket is full with dust.
+-|17.B3|The bucket full of dust.
+-|17.B4|This house was make of bricks.
+-|17.B4|These house was made of bricks.
+-|17.B5|I hate this noisy!
+-|17.B5|I hate these noise!
+-|17.B6|Are you prefer coffee or tea?
+-|17.B6|Do you prefers coffee or tea?
+-|17.B7|They offered help, but she refuse.
+-|17.B7|They offered a help, but she refused.
+-|17.B8|How much volunteers do you expect?
+-|17.B8|How many volunteers you expect?
+-|17.B9|The rope breaked.
+-|17.B9|Broke the rope.
+-|17.B10|Where the broom is?
+-|17.B10|Where are the broom?
+-|17.B11|I hope yes.
+-|17.B11|I wait so.
+-|17.B12|Enjoy of the party!
+-|17.B12|Take advantage of the party!
+-|17.B13|This hammer doesn't heavy.
+-|17.B13|These hammer isn't heavy.
+-|17.B14|Keep the scissors on the drawer.
+-|17.B14|Guard the scissors in the drawer.
+-|17.B15|What the doctor suggested?
+-|17.B15|What did the doctor suggested?
+-|17.B16|Have you already measure the floor?
+-|17.B16|Do you have already measured the floor?
+-|17.B17|Have a hole in the ceiling.
+-|17.B17|There are a hole in the ceiling.
+-|17.B18|Don't touch in the glue!
+-|17.B18|Don't play the glue!
+-|17.B19|Are the chairs made by wood or plastic?
+-|17.B19|Is the chairs made of wood or plastic?
+-|17.B20|She refused answering.
+-|17.B20|She refused to ask.
+-|17.C1|The volunteers enjoy to work on Saturdays.
+-|17.C1|The volunteers enjoy working in Saturdays.
+-|17.C2|Do you mind if I to open the window?
+-|17.C2|Do you import if I open the window?
+-|17.C3|I offered me to hold the ladder.
+-|17.C3|I offered to hold the stair.
+-|17.C4|We hope to sell the house on summer.
+-|17.C4|We hope to sell the house in the winter.
+-|17.C5|He suggested to throw the bricks away.
+-|17.C5|He suggested playing the bricks away.
+-|17.C6|My cat keeps climbing in the table.
+-|17.C6|My cat keep climbing on the table.
+-|17.C7|She hates carry buckets of water.
+-|17.C7|She hates charging buckets of water.
+-|17.C8|Nobody didn't expect to find a rope there.
+-|17.C8|Nobody waited to find a rope there.
+-|17.C9|I prefer stay at home tonight.
+-|17.C9|I prefer to stay in home tonight.
+-|17.C10|He hurt the hand using the hammer.
+-|17.C10|He hurted his hand using the hammer.
+-|17.C11|Put the nails out of the wood.
+-|17.C11|Take the nail out of the wood.
+-|17.C12|Use the broom before to paint.
+-|17.C12|Wear the broom before painting.
+-|17.C13|The dust makes me to cough.
+-|17.C13|The dust make me cough.
+-|17.C14|I am tired to measure everything twice.
+-|17.C14|I am tired of measuring everything two time.
+-|17.C15|Did you remembered to lock the door?
+-|17.C15|Did you remind to lock the door?
+-|17.C16|They finished to paint at six.
+-|17.C16|They finished painting at the six.
+-|17.C17|She has afraid of falling off the ladder.
+-|17.C17|She is afraid of fall off the ladder.
+-|17.C18|We avoid to drive at night.
+-|17.C18|We avoid directing at night.
+-|17.C19|He promised fix the roof.
+-|17.C19|He promised to fix the ceiling.
+-|17.C20|Is impossible to sleep with this noise.
+-|17.C20|It's impossible sleep with this noise.
+-|17.D1|When I arrived, they already have painted the ceiling.
+-|17.D1|When I arrived, they were already painted the ceiling.
+-|17.D2|How long are you holding that ladder?
+-|17.D2|How long you have been holding that ladder?
+-|17.D3|She said me that she hated dust.
+-|17.D3|She said that she hate dust.
+-|17.D4|The man who hammer I used is my neighbor.
+-|17.D4|The man whose hammer I used it is my neighbor.
+-|17.D5|If we have a rope, we would get out of here.
+-|17.D5|If we had a rope, we would to get out of here.
+-|17.D6|The floor was washed for the volunteers.
+-|17.D6|The floor was wash by the volunteers.
+-|17.D7|This glue is more strong than nails.
+-|17.D7|This glue is stronger as nails.
+-|17.D8|You don't need bring your own scissors.
+-|17.D8|You don't need to bring your proper scissors.
+-|17.D9|I was sweeping the dust when the bucket fall.
+-|17.D9|I was sweep the dust when the bucket fell.
+-|17.D10|They should had measured the wood.
+-|17.D10|They must have measured the wood.
+-|17.D11|Who suggested this color horrible?
+-|17.D11|Who suggested these horrible color?
+-|17.D12|I was used to hate cooking.
+-|17.D12|I used to hate cook.
+-|17.D13|This is the most old brick house on the street.
+-|17.D13|This is the oldest house brick on the street.
+-|17.D14|She might doesn't mind.
+-|17.D14|She might not matter.
+-|17.D15|The broom is behind of the door.
+-|17.D15|The broom is behind door.
+-|17.D16|Have you ever refuse to pay a bill?
+-|17.D16|Have you ever refused to pay an account?
+-|17.D17|I'll offer a coffee to they.
+-|17.D17|I will to offer them a coffee.
+-|17.D18|He asked if were we enjoying the party.
+-|17.D18|He asked if we were enjoying of the party.
+-|17.D19|I hope you to get better soon!
+-|17.D19|I hope you get best soon!
+-|17.D20|Which place you prefer, the beach or the mountains?
+-|17.D20|Where place do you prefer, the beach or the mountains?
+-|17.E1|We didn't expected so many people.
+-|17.E1|We didn't expect so much people.
+-|17.E2|Keep walk to the bridge.
+-|17.E2|Keep walking to bridge.
+-|17.E3|Thank you for let me know.
+-|17.E3|Thank you for letting me to know.
+-|17.E4|He left without say goodbye.
+-|17.E4|He leaved without saying goodbye.
+-|17.E5|I want learn to swim.
+-|17.E5|I want to learn to swimming.
+-|17.E6|She is very good at tell stories.
+-|17.E6|She is very well at telling stories.
+-|17.E7|Swimming in this river is danger.
+-|17.E7|Swimming in this river are dangerous.
+-|17.E8|We are thinking in moving.
+-|17.E8|We thinking about moving.
+-|17.E9|The baby doesn't stop to cry.
+-|17.E9|The baby not stop crying.
+-|17.E10|You forgot buy milk again!
+-|17.E10|You forgot to buy milk of new!
+-|17.E11|How about to eat out tonight?
+-|17.E11|How about we eating out tonight?
+-|17.E12|I brush the teeth before going to bed.
+-|17.E12|I brush my teeth before go to bed.
+-|17.E13|They managed open the door.
+-|17.E13|They did managed to open the door.
+-|17.E14|She spent the morning to clean the kitchen.
+-|17.E14|She spent the morning cleaning the chicken.
+-|17.E15|I can't wait for see you!
+-|17.E15|I can't hope to see you!
+-|17.E16|Did you agree share the bill?
+-|17.E16|Were you agree to share the bill?
+-|17.E17|Smoking is not allow here.
+-|17.E17|Smoke is not allowed here.
+-|17.E18|She pretended to don't see me.
+-|17.E18|She pretend not to see me.
+-|17.E19|After to have lunch, I sleep for twenty minutes.
+-|17.E19|After having lunch, I sleep during twenty minutes.
+-|17.E20|We love living near of the sea.
+-|17.E20|We love live near the sea.

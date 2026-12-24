@@ -1,0 +1,282 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Board screens with the device lying down (board-flat.js puts data-board-flat on the document).
+   Left: the board, whole height. Right: one line on top, the part that scrolls, the buttons, the player.
+   The older landscape rules of each screen are many and specific, hence the !important on the structure. */
+html[data-board-flat] { --flat-pad:8px; --flat-gap:14px; --flat-board:calc(100dvh - 2*var(--flat-pad)); }
+html[data-board-flat="tablet"] { --flat-pad:16px; --flat-gap:24px; --flat-board:min(calc(100dvh - 2*var(--flat-pad)),66vw); }
+html[data-board-flat] body[data-focus-view] { display:block; }
+html[data-board-flat] body[data-focus-view] :is(#appHeader,#quickPlay,#quickPlayConventional,#ttl,#focusBoard) { display:none!important; }
+html[data-board-flat] body[data-focus-view]:not([data-workspace-menu="open"]) #appNav { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain.workspace {
+  --board-size:var(--flat-board);
+  display:grid!important; box-sizing:border-box; width:100%; max-width:none!important; height:100dvh; min-height:0; margin:0;
+  padding:var(--flat-pad) max(14px,env(safe-area-inset-right)) var(--flat-pad) max(14px,env(safe-area-inset-left))!important;
+  grid-template:"board back name menu" 44px "board side side side" minmax(0,1fr) "board steps steps steps" auto "board me me me" auto / auto 44px minmax(0,1fr) auto!important;
+  gap:0!important; align-content:stretch!important; align-items:stretch!important; justify-content:stretch!important; overflow:hidden!important;
+}
+html[data-board-flat="tablet"] body[data-focus-view] #appMain.workspace { align-content:center!important; grid-template-rows:52px minmax(0,1fr) auto auto!important; }
+html[data-board-flat] body[data-focus-view] #appMain.workspace > .board-column,
+html[data-board-flat] body[data-focus-view] #appMain.workspace > :is(#gameFocusHeader,#reviewFocusHeader):not([hidden]) { display:contents!important; }
+
+/* The board */
+html[data-board-flat] body[data-focus-view] #appMain #boardFrame {
+  grid-area:board!important; align-self:start; width:auto!important; max-width:none!important; margin:0 var(--flat-gap) 0 0!important;
+}
+html[data-board-flat] body[data-focus-view] #appMain #boardFrame > .wrap { width:var(--flat-board)!important; max-width:none!important; margin:0!important; }
+html[data-board-flat] body[data-focus-view] #appMain #boardFrame:not(.has-evaluation) { display:block!important; }
+html[data-board-flat] body[data-focus-view] #appMain #boardFrame.has-evaluation { grid-template-columns:30px var(--flat-board)!important; }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain #boardFrame { align-self:center; }
+
+/* The top line: back, who is on the other side (or the short name of the screen), menu */
+html[data-board-flat] body[data-focus-view] #appMain > :is(#gameFocusHeader,#reviewFocusHeader) > .backfocus {
+  grid-area:back; width:44px; min-width:0; min-height:44px; height:44px; margin:0 0 0 -10px; padding:0; border:0; background:none; color:var(--muted); display:grid; place-items:center;
+}
+html[data-board-flat] body[data-focus-view] #appMain > :is(#gameFocusHeader,#reviewFocusHeader) > .backfocus > span { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain > :is(#gameFocusHeader,#reviewFocusHeader) > .backfocus .icon { width:24px; height:24px; }
+html[data-board-flat] body[data-focus-view] #appMain > :is(#gameFocusHeader,#reviewFocusHeader) > .focus-menu-slot { grid-area:menu; display:grid!important; place-items:center; margin:0 -8px 0 0; }
+html[data-board-flat] body[data-focus-view] #appMain > #gameFocusHeader > div { display:none; }
+html[data-board-flat] body[data-focus-view] #appMain > #reviewFocusHeader > .focus-heading { grid-area:name; min-width:0; align-self:center; text-align:start; display:block; }
+html[data-board-flat] body[data-focus-view] #appMain > #reviewFocusHeader > .focus-heading b { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:calc(16px*var(--fontScale,1)); line-height:1.2; text-align:start; }
+html[data-board-flat] body[data-focus-view] #appMain > #reviewFocusHeader > .focus-heading small { display:none; }
+
+/* The two players */
+html[data-board-flat] body[data-focus-view] #appMain :is(#playerTop,#playerBottom) {
+  box-sizing:border-box; width:auto; max-width:none; margin:0!important; display:flex; align-items:center; gap:8px; min-width:0; box-shadow:none;
+}
+html[data-board-flat] body[data-focus-view] #appMain :is(#playerTop,#playerBottom)[hidden] { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain #playerTop { grid-area:name; min-height:44px; padding:0!important; border:0!important; background:none; }
+html[data-board-flat] body[data-focus-view] #appMain #playerBottom {
+  grid-area:me; min-height:48px; margin-top:8px!important; padding:0 12px!important; border:1px solid var(--line)!important; border-radius:12px; background:var(--panel);
+}
+html[data-board-flat] body[data-focus-view] #appMain #playerBottom.active { border-color:var(--accent)!important; }
+html[data-board-flat] body[data-focus-view] #appMain #playerTop.active .player-identity strong { color:var(--accent); }
+html[data-board-flat] body[data-focus-view] #appMain .player-identity { flex:1; min-width:0; display:flex!important; flex-wrap:nowrap; align-items:center; gap:6px; }
+html[data-board-flat] body[data-focus-view] #appMain .player-identity strong { font-size:calc(16px*var(--fontScale,1)); line-height:1.2; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-board-flat] body[data-focus-view] #appMain .player-identity small { margin:0!important; font-size:calc(13px*var(--fontScale,1)); line-height:1.2; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-board-flat] body[data-focus-view] #appMain #playerBottom .player-identity small { display:none; }
+html[data-board-flat] body[data-focus-view] #appMain .player-captures { display:flex; flex-wrap:nowrap; min-width:0; overflow:hidden; }
+html[data-board-flat] body[data-focus-view] #appMain .player-captures[hidden] { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain .player-captures .pc { width:14px; height:14px; font-size:12px; flex:none; }
+html[data-board-flat] body[data-focus-view] #appMain .player-strip .clock:not([hidden]) { flex:none; margin:0; padding:0; border:0; background:none; box-shadow:none; }
+html[data-board-flat] body[data-focus-view] #appMain #playerTop .clock time { font-size:calc(20px*var(--fontScale,1)); font-weight:650; }
+html[data-board-flat] body[data-focus-view] #appMain #playerBottom .clock time { font-size:calc(26px*var(--fontScale,1)); font-weight:700; }
+
+/* The part that scrolls */
+html[data-board-flat] body[data-focus-view] #appMain.workspace > #sidePanel {
+  grid-area:side!important; align-self:stretch!important; box-sizing:border-box; width:auto; min-width:0; max-width:none; height:auto!important; max-height:none!important; min-height:0;
+  display:flex!important; flex-direction:column; gap:8px; margin:0; padding:8px 4px 0!important; border:0!important; border-top:1px solid var(--line)!important; border-radius:0!important;
+  background:none!important; box-shadow:none!important; overflow:hidden auto!important; overscroll-behavior:contain; scrollbar-width:thin;
+}
+html[data-board-flat] body[data-focus-view] #appMain > #sidePanel > * { flex:none; margin-block:0; min-width:0; }
+html[data-board-flat] body[data-focus-view] #appMain #msg:not([hidden]) { margin:0!important; padding:0!important; border:0!important; background:none!important; min-height:0; box-shadow:none; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #msg { order:0!important; color:var(--accent); font-size:calc(15px*var(--fontScale,1)); font-weight:700; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel > :is(#gameScore) { order:1!important; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #match { display:none; }
+
+/* The moves, always open, the last one marked */
+html[data-board-flat] body[data-focus-view] #appMain #gameScore { padding:0!important; border:0!important; background:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore > summary { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore .game-score-list { max-height:none; overflow:visible; }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore tbody tr { display:grid; grid-template-columns:36px minmax(0,1fr) minmax(0,1fr); }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore :is(th,td) { justify-self:start; border:0; padding:2px 8px; font-size:calc(15px*var(--fontScale,1)); line-height:1.4; text-align:start; }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore th { padding-inline-start:0; color:var(--muted); font-weight:500; }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore td { font-weight:600; }
+html[data-board-flat] body[data-focus-view] #appMain #gameScore td.last { background:var(--accent); color:var(--on-accent,var(--onaccent)); border-radius:6px; font-weight:750; }
+
+/* One line of small buttons at the foot of the scrolling part. It stays in sight while the rest moves. */
+html[data-board-flat] body[data-focus-view] #appMain :is(#gameTools,#resultActions,#tools):not([hidden]) {
+  order:9!important; position:sticky; bottom:0; z-index:2; margin-top:auto!important; padding:8px 0 0!important; border-top:1px solid var(--line); background:var(--bg);
+  display:flex!important; flex-wrap:wrap; gap:8px; width:100%;
+}
+html[data-board-flat] body[data-focus-view] #appMain :is(#gameTools,#resultActions,#tools) > button:not([hidden]) {
+  flex:1 1 0!important; min-width:min-content!important; width:auto; min-height:44px; margin:0; padding:4px 6px; border:1px solid var(--line); border-radius:11px; font-size:calc(14px*var(--fontScale,1)); font-weight:600; line-height:1.15;
+  display:flex; align-items:center; justify-content:center; gap:6px; white-space:normal; overflow-wrap:break-word;
+}
+html[data-board-flat] body[data-focus-view] #appMain :is(#gameTools,#tools,#reviewTools) > button .icon { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; position:static; }
+html[data-board-flat] body[data-focus-view] #appMain :is(#reviewTop,#bookFocusSteps):not([hidden]) { grid-area:steps!important; margin:0!important; padding:8px 0 0!important; border-top:1px solid var(--line)!important; }
+html[data-board-flat] body[data-focus-view] #appMain #reviewTop:not([hidden]) { display:grid!important; grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px!important; gap:8px!important; }
+html[data-board-flat] body[data-focus-view] #appMain #reviewTop button { min-height:44px; font-size:calc(14px*var(--fontScale,1))!important; border-radius:11px; }
+
+/* The opponent's line: rating by the name, "no clock" at the end */
+html[data-board-flat] body[data-focus-view] #appMain #playerTop .player-identity small { flex:1; display:flex; gap:8px; }
+html[data-board-flat] body[data-focus-view] #appMain #playerTop .player-identity small .flat-clock { margin-inline-start:auto; padding-inline-end:4px; }
+html[data-board-flat] .flat-out { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+/* The short name of the screen */
+html[data-flat-name] body[data-focus-view] #appMain > #reviewFocusHeader > .focus-heading { display:none; }
+html[data-board-flat] #reviewFocusHeader > .flat-name { grid-area:name; align-self:center; min-width:0; font-size:calc(16px*var(--fontScale,1)); line-height:1.2; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+html[data-board-flat] #reviewFocusHeader > .flat-name small { margin-inline-start:6px; font-size:calc(13px*var(--fontScale,1)); color:var(--muted); font-weight:500; }
+
+/* Study screens: every part of the column sits directly in it, so each can take its place */
+html[data-board-flat] body:is([data-focus-view="puzzle"],[data-focus-view="curriculum"],[data-focus-view="endgame"],[data-focus-view="diagnostic"],[data-focus-view="opening"],[data-focus-view="lab"],[data-focus-view="editor"],[data-focus-view="notebook"]) #appMain #sidePanel
+  :is(#studyPositionHeading:not([hidden]),#studyPositionHeading > .unit-intro,#learnActivity:not([hidden]),#learnActivity > article,.diag4 > .unit-intro) { display:contents!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(p,.lede,.reading-prose) { text-align:start; hyphens:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(#learnActivity > article > *,#studyPositionHeading .unit-intro > *,.diag4 > .unit-intro > *) { flex:none; margin-block:0; box-sizing:border-box; max-width:none; }
+
+/* Whose turn it is, big, then the explanation */
+html[data-board-flat] body[data-focus-view] #appMain #curriculumSession:not([hidden]) { order:-3; display:flex!important; flex-direction:column-reverse; align-items:flex-start; justify-content:flex-start; gap:2px; min-height:0; padding:2px 48px 0 0!important; border:0; }
+html[data-board-flat] body[data-focus-view] #appMain #curriculumSessionTurn { font-size:calc(24px*var(--fontScale,1)); line-height:1.2; font-weight:750; color:var(--text); text-align:start; }
+html[data-board-flat] body[data-focus-view] #appMain #curriculumSessionStage { font-size:calc(12px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="puzzle"] #appMain :is(#curriculumSessionStage,#puzzleBoardHeader .learn-heading) { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .unit-intro > .content-report-row { order:-2; align-self:flex-end; width:44px; height:44px; min-height:0; margin:-50px 0 0!important; padding:0; display:block; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.unit-intro > .content-report-row h2,#studyPositionHeading .unit-intro > h2) { display:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .unit-intro .content-report-row .content-report-action { width:44px; min-width:44px; height:44px; min-height:44px; margin:0; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #msg { order:-1!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg .tu { display:flex; flex-direction:row-reverse!important; align-items:flex-start; gap:8px; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg .bb { flex:1; min-width:0; font-size:calc(16px*var(--fontScale,1)); line-height:1.45; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg .av { flex:0 0 44px; width:44px; height:44px; min-height:44px; margin:-6px 0 0; font-size:20px; border:0; background:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .lede { color:var(--muted); font-size:calc(15px*var(--fontScale,1)); line-height:1.45; }
+
+/* Quiet, last thing to read */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #boardDescription { order:6; margin:0; padding:0; border:0; background:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #boardDescription > summary { min-height:44px; padding:0; border:0; background:none; color:var(--muted); font-size:calc(14px*var(--fontScale,1)); font-weight:500; justify-content:flex-start; gap:6px; }
+
+/* Progress sits just above the buttons */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.guide-parts,.curriculum-phase,.diagnostic-progress) { order:7; margin-top:auto!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .guide-parts { padding:0; border:0; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #puzzleBoardHeader:not([hidden]) { order:7; margin-top:auto!important; padding:0!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .puzzle-progress { margin:0; justify-content:flex-start; }
+
+/* The buttons of each study screen: one line, always at the foot */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .fen-card:nth-of-type(3) .action-grid,.fen-editor > .fen-card:nth-of-type(2) > .action-grid):not([hidden]):not(:empty),
+html[data-board-flat] body[data-focus-view="review"] #appMain:has(#reviewTop[hidden]) #sidePanel #reviewActions:not([hidden]) {
+  order:9!important; position:sticky; bottom:0; z-index:2; display:flex!important; flex-wrap:wrap; gap:8px; width:100%; margin:0!important; padding:8px 0 0!important; border:0; border-top:1px solid var(--line); background:var(--bg);
+}
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .sessioncta:empty { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .fen-card:nth-of-type(3) .action-grid,.fen-editor > .fen-card:nth-of-type(2) > .action-grid,#reviewActions) > button:not([hidden]) {
+  flex:1 1 0!important; min-width:min-content!important; width:auto; min-height:44px; margin:0; padding:4px 6px; border-radius:11px; font-size:calc(14px*var(--fontScale,1)); font-weight:600; line-height:1.15; white-space:normal; overflow-wrap:break-word;
+}
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.guide-goal,.puzzlework > .content-report-row,.diag4 > .small) { order:6; width:100%; padding:0; font-size:calc(14px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .learn-credit { padding:0; font-size:calc(13px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .curriculum-stage-title { display:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel #curriculumSessionStage:empty { display:none; }
+
+/* Position lab and editor: no card inside the column */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #fenWorkspaceHeading { display:none!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .fen-card { padding:0; border:0; background:none; box-shadow:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.fen-lab > .fen-card:nth-of-type(3),.fen-editor > .fen-card:nth-of-type(2)) { display:contents; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .fen-lab > .fen-card:nth-of-type(3) > h3 { display:none; }
+
+/* Review: the move being read, then the explanation */
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel .review-intro { display:none; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #reviewSession { min-height:0; padding:2px 0!important; border:0; display:flex; flex-direction:row; align-items:baseline; gap:8px; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #reviewSessionText { display:none; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #reviewSessionPosition { font-size:calc(18px*var(--fontScale,1)); font-weight:700; color:var(--text); text-align:start; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel > #rv { display:contents!important; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #reviewPhases { margin:0; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #reviewPhases button { min-height:44px; padding:4px; font-size:calc(14px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #msg { order:0!important; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #reviewTools { padding:0; border:0; }
+html[data-board-flat] body[data-focus-view] #appMain #gameTools > #pen { order:0; }
+html[data-board-flat] body[data-focus-view] #appMain #gameTools > #flipGame { order:1; }
+html[data-board-flat] body[data-focus-view] #appMain #gameTools > #abandonGame { order:2; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #rv > * { flex:none; margin-block:0; min-width:0; }
+html[data-board-flat] body[data-focus-view="curriculum"] #appMain #sidePanel #msg .bb { font-family:inherit; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel #msg:has(.tu) { color:var(--text); font-weight:500; }
+/* The last move stays above the buttons when the list moves by itself */
+html[data-board-flat] body[data-focus-view] #appMain #gameScore td.last { scroll-margin:8px 0 72px; }
+/* What the game is (pace, rating, colour): at the end of the column */
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel > #match { order:5!important; display:block; padding:0!important; border:0!important; background:none!important; color:var(--muted); font-size:calc(13px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel > #match p { margin:0; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel > #gameResultSummary { order:0; margin:0; font-size:calc(16px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="game"] #appMain #resultActions:not([hidden]) ~ #gameTools { display:none!important; }
+/* Without a stronger action on the screen, the hint is the main button and comes last */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(#puzzleHint,#guideHint) { order:2; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions):not(:has(.primary:not([hidden]))) > :is(#puzzleHint,#guideHint) { background:var(--accent); color:var(--on-accent,var(--onaccent)); border-color:var(--accent); }
+html[data-board-flat] .flat-icon { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; position:static; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel button:has(> .flat-icon) { display:flex; align-items:center; justify-content:center; gap:6px; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel button[hidden] { display:none!important; }
+
+/* Online rooms: state first, moves, then the buttons at the foot. "Back to Play" is the arrow on top. */
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel > #roomControls:not([hidden]),
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .room-end { display:contents!important; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > * { order:2; flex:none; margin-block:0; min-width:0; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls .room-end > * { order:2; flex:none; margin-block:0; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > #roomGameState { order:0; padding:0; color:var(--accent); font-size:calc(15px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .room-notice { order:0; margin:0; padding:8px 12px; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls .game-actions3 #roomBack { display:none; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls:not(:has(> .room-end)) > .game-actions3,
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .room-end > .room-action-group:last-child {
+  order:9; position:sticky; bottom:0; z-index:2; display:flex; flex-wrap:wrap; gap:8px; width:100%; margin:auto 0 0; padding:8px 0 0; border:0; border-top:1px solid var(--line); background:var(--bg);
+}
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls:not(:has(> .room-end)) > .game-actions3 > button,
+html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .room-end > .room-action-group:last-child > button {
+  flex:1 1 0; width:auto; min-width:min-content; min-height:44px; padding:4px 6px; border-radius:11px; font-size:calc(14px*var(--fontScale,1)); line-height:1.15;
+}
+
+/* Openings: the variation, the three phases and the progress; the title is on the top line */
+html[data-board-flat] body[data-focus-view="opening"] #appMain #sidePanel > #lesson { display:contents; }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > * { order:1; flex:none; margin-block:0; }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > :is(.eyebrow,#vl) { display:none; }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > .content-report-row { order:-2; align-self:flex-end; width:44px; height:44px; margin:-50px 0 0!important; padding:0; display:block; }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > .content-report-row h2 { display:none; }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > #phases button { min-height:44px; font-size:calc(14px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > :is(.bar,#mt) { order:7; }
+html[data-board-flat] body[data-focus-view="opening"] #appMain #lesson > .bar { margin-top:auto!important; }
+html[data-board-flat] body[data-focus-view] #appMain #tools > #pen { order:-1; }
+html[data-board-flat] body[data-focus-view] #appMain #tools > #next { background:var(--accent); color:var(--on-accent,var(--onaccent)); border-color:var(--accent); }
+/* Words are never broken inside a small button; when they do not fit, the buttons take a second line */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(#gameTools,#resultActions,#tools,#reviewActions,.room-action-group,.puzzle-actions,.guide-actions,.sessioncta) > button { overflow-wrap:normal; word-break:normal; hyphens:manual; }
+html[data-board-flat] body[data-focus-view] #appMain #playerTop .flat-clock { white-space:normal; line-height:1.1; text-align:end; }
+
+/* A narrow column (640 px wide phones): words come before icons, and the two steps become arrows */
+@media (max-width:700px) {
+  html[data-board-flat] body[data-focus-view] #appMain #sidePanel button:has(> span) > .flat-icon { display:none; }
+  html[data-board-flat="phone"] body[data-focus-view] #appMain #sidePanel :is(#gameTools,#resultActions,#roomControls .room-action-group,.puzzle-actions) > button { font-size:calc(13px*var(--fontScale,1)); }
+  html[data-board-flat] body[data-focus-view] #appMain #curriculumSessionTurn { font-size:calc(20px*var(--fontScale,1)); }
+  html[data-board-flat] body[data-focus-view] #appMain #playerTop:not(:has(.flat-clock)) small { display:none; }
+  html[data-board-flat] body[data-focus-view] #appMain #reviewTop { grid-template-columns:repeat(4,minmax(44px,1fr))!important; }
+  html[data-board-flat] body[data-focus-view] #appMain #reviewTop [data-ui-text] { display:none; }
+  html[data-board-flat] body[data-focus-view] #appMain #sidePanel .editor-palette > div { display:grid!important; grid-template-columns:repeat(3,minmax(44px,1fr))!important; }
+}
+
+/* A tablet has room to spare: the same column, with larger words */
+html[data-board-flat="tablet"] body[data-focus-view] #appMain.workspace { padding-inline:max(16px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))!important; }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain #playerBottom { min-height:64px; padding-inline:16px!important; }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain #playerBottom .clock time { font-size:calc(34px*var(--fontScale,1)); }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain .player-identity strong,
+html[data-board-flat="tablet"] #reviewFocusHeader > .flat-name { font-size:calc(18px*var(--fontScale,1)); }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain #gameScore :is(th,td) { font-size:calc(17px*var(--fontScale,1)); padding-block:4px; }
+html[data-board-flat="tablet"] body[data-focus-view="game"] #appMain #msg { font-size:calc(17px*var(--fontScale,1)); }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain #sidePanel #msg .bb { font-size:calc(18px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="notebook"] #appMain #sidePanel .noteview3 > .unit-intro { display:none; }
+
+/* Arena: the chosen board on the left; the state, the other boards and the two actions beside it */
+html[data-board-flat] body:is([data-focus-view="arena"],[data-focus-view="live"]) #appMain > #competitionHeading,
+html[data-board-flat] body[data-focus-view="arena"] #appMain :is(#msg,#arenaActiveTitle,.arena-active > .eyebrow,#arenaControls > h2,.arena-pause-note) { display:none!important; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #sidePanel > #arenaControls { display:contents!important; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaControls > * { flex:none; margin-block:0; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaControls > p { order:3; color:var(--muted); font-size:calc(14px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaControls > .arena-active { order:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:0; border:0; background:none; box-shadow:none; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaActiveStatus { flex:1; order:-1; margin:0; padding:0; border:0; background:none; color:var(--accent); font-size:calc(18px*var(--fontScale,1)); font-weight:700; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-pairing { order:2; flex:1 0 100%; margin:0; font-size:calc(14px*var(--fontScale,1)); color:var(--muted); }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaActiveClock { font-size:calc(20px*var(--fontScale,1)); font-weight:700; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #sidePanel > #arenaBoards:not([hidden]) { order:2; display:grid!important; grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--fontScale,1))),1fr))!important; gap:8px; width:100%; margin:0; padding:0; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaBoards > .arena-session-filters { order:9; grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-session-filters > * { flex:1 1 auto; min-width:0; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-session-filters > details { flex:1 0 100%; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-card { padding:8px; min-width:0; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-card .arena-mini { width:100%; max-width:120px; margin-inline:auto; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaControls > .arena-session-actions,
+html[data-board-flat] body[data-focus-view="live"] #appMain #liveBoardTools > .live-transport {
+  order:9; position:sticky; bottom:0; z-index:2; display:flex!important; flex-wrap:wrap; gap:8px; width:100%; margin:auto 0 0!important; padding:8px 0 0!important; border-top:1px solid var(--line); background:var(--bg);
+}
+html[data-board-flat] body[data-focus-view] #appMain :is(.arena-session-actions,.live-transport) > button:not([hidden]) { flex:1 1 0!important; width:auto; min-width:min-content!important; min-height:44px; margin:0; padding:4px 6px; border-radius:11px; font-size:calc(13px*var(--fontScale,1)); font-weight:600; line-height:1.15; overflow-wrap:normal; }
+
+/* A live game: the two players around it, like in a game */
+html[data-board-flat] body[data-focus-view="live"] #appMain > #reviewFocusHeader > .focus-heading { display:none; }
+html[data-board-flat] body[data-focus-view="live"] #appMain :is(#livePlayerTop,#livePlayerBottom) { box-sizing:border-box; display:flex; align-items:center; gap:8px; width:auto; min-width:0; max-width:none; margin:0!important; }
+html[data-board-flat] body[data-focus-view="live"] #appMain #livePlayerTop { grid-area:name; min-height:44px; padding:0!important; border:0!important; background:none; }
+html[data-board-flat] body[data-focus-view="live"] #appMain #livePlayerBottom { grid-area:me; min-height:48px; margin-top:8px!important; padding:0 12px!important; border:1px solid var(--line)!important; border-radius:12px; background:var(--panel); }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-player-name { flex:1; min-width:0; }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-player-name strong { display:block; font-size:calc(15px*var(--fontScale,1)); line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-board-flat] body[data-focus-view="live"] #appMain :is(.live-player-name small,.live-recorded-clock small,#liveClocks,#liveBack) { display:none!important; }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock { flex:none; }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock strong { font-size:calc(18px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="live"] #appMain #sidePanel > :is(#liveControls,#liveBoardTools):not([hidden]) { display:contents!important; }
+html[data-board-flat] body[data-focus-view="live"] #appMain :is(#liveControls,#liveBoardTools) > * { order:2; flex:none; margin-block:0; min-width:0; }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-score-panel { padding:0; border:0; background:none; box-shadow:none; }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-score-panel > p { margin:4px 0; font-size:calc(14px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="live"] #appMain #sidePanel > #msg { order:3!important; }
+html[data-flat-following] body[data-focus-view="live"] #appMain :is(#liveReturn,.live-follow-status) { display:none!important; }

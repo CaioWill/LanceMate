@@ -1,0 +1,424 @@
++|14.A1|How long have you been waiting in line?
++|14.A1|How long have you been standing in the queue?
++|14.A2|I've been learning the violin for two years.
++|14.A2|I have been learning to play the violin for two years.
++|14.A3|She's been knitting since lunch.
++|14.A3|She has been knitting since lunchtime.
++|14.A4|The band has been rehearsing for three hours.
++|14.A4|The band have been practising for three hours.
++|14.A5|Have you been practicing lately?
++|14.A5|Have you practised recently?
++|14.A6|I haven't been sleeping well.
++|14.A6|I haven't slept well lately.
++|14.A7|He's been doing this puzzle for a week.
++|14.A7|He has been working on this jigsaw puzzle for a week.
++|14.A8|They've been playing chess since two o'clock.
++|14.A8|They have been playing chess since 2 p.m.
++|14.A9|My grandmother has been writing a diary for forty years.
++|14.A9|My grandma has kept a diary for forty years.
++|14.A10|I'm sweating because I was running.
++|14.A10|I'm sweating because I've been running.
++|14.A11|How long have you been collecting stamps?
++|14.A11|How long have you guys collected stamps?
++|14.A12|She's been working on this project since March.
++|14.A12|She has worked on this project since March.
++|14.A13|The coach has been shouting for twenty minutes.
++|14.A13|The coach has been yelling for twenty minutes.
++|14.A14|We've been looking for the needle for half an hour.
++|14.A14|We have been searching for the needle for half an hour.
++|14.A15|They've been training for the marathon.
++|14.A15|They have been preparing for the marathon.
++|14.A16|How long have you been using this brush?
++|14.A16|How long have you used this paintbrush?
++|14.A17|We've been making a lot of progress with the band.
++|14.A17|We've made a lot of progress with the band.
++|14.A18|She hasn't been playing the drums lately.
++|14.A18|She hasn't played the drums recently.
++|14.A19|I've been sewing this costume since Tuesday.
++|14.A19|I have been making this costume since Tuesday.
++|14.A20|It's been raining since yesterday.
++|14.A20|It has been raining since yesterday.
++|14.B1|What's your favorite hobby?
++|14.B1|Which hobby do you like best?
++|14.B2|I have violin lessons on Thursdays.
++|14.B2|I have a violin class every Thursday.
++|14.B3|He doesn't have the patience for puzzles.
++|14.B3|He has no patience for jigsaws.
++|14.B4|Can you play chess?
++|14.B4|Do you know how to play chess?
++|14.B5|The race starts at seven.
++|14.B5|The race begins at seven o'clock.
++|14.B6|She has already run two marathons this year.
++|14.B6|She's run two marathons already this year.
++|14.B7|The clay is still wet.
++|14.B7|The clay's still wet.
++|14.B8|Who broke my brush?
++|14.B8|Who broke my paintbrush?
++|14.B9|Did she win the race?
++|14.B9|Was she the winner of the race?
++|14.B10|We didn't make any progress today.
++|14.B10|We made no progress today.
++|14.B11|Who used to collect these stamps?
++|14.B11|Who collected these stamps?
++|14.B12|Practice every day!
++|14.B12|Do some practice every day!
++|14.B13|The chess club has a new project.
++|14.B13|The chess club has got a new project.
++|14.B14|She knitted this blanket for the baby.
++|14.B14|She knit the baby this blanket.
++|14.B15|Why don't you join a band?
++|14.B15|Why not join a band?
++|14.B16|I can't sew without a needle.
++|14.B16|I'm not able to sew without a needle.
++|14.B17|How many marathons have you run?
++|14.B17|How many marathons have you done so far?
++|14.B18|The coach is very patient with the children.
++|14.B18|The coach has a lot of patience with the kids.
++|14.B19|Someone is reading my diary!
++|14.B19|Somebody's reading my journal!
++|14.B20|My hands are sweating.
++|14.B20|My hands are sweaty.
++|14.C1|How long have you been playing the violin?
++|14.C1|How long have you played the violin?
++|14.C2|I've been trying to call you all morning!
++|14.C2|I've been trying to ring you all morning!
++|14.C3|She's been making progress in her drum lessons.
++|14.C3|She has made progress in drum class.
++|14.C4|What have you been doing lately?
++|14.C4|What have you guys been up to recently?
++|14.C5|His brushes are dirty because he was painting.
++|14.C5|His paintbrushes are dirty because he's been painting.
++|14.C6|She makes clay bowls.
++|14.C6|She makes bowls out of clay.
++|14.C7|Have you finished the puzzle yet?
++|14.C7|Did you finish the jigsaw puzzle already?
++|14.C8|Be careful with the needle!
++|14.C8|Watch out for the needle!
++|14.C9|Is the club open on Saturdays?
++|14.C9|Does the club open on Saturdays?
++|14.C10|The club race was canceled because of the rain.
++|14.C10|The club's race was called off due to the rain.
++|14.C11|He's been collecting stamps since he was a child.
++|14.C11|He has collected stamps since he was a kid.
++|14.C12|Sewing takes patience.
++|14.C12|Sewing requires patience.
++|14.C13|How much is a drum lesson?
++|14.C13|How much does a drum class cost?
++|14.C14|She hasn't practiced for three days.
++|14.C14|It's been three days since she last practised.
++|14.C15|What hobby did you start this year?
++|14.C15|Which hobby have you taken up this year?
++|14.C16|The clay project is almost ready.
++|14.C16|The clay project is nearly finished.
++|14.C17|Do you still write in your diary?
++|14.C17|Are you still writing in your journal?
++|14.C18|Is knitting an expensive hobby?
++|14.C18|Is knitting a costly hobby?
++|14.C19|Who is your team's coach?
++|14.C19|Who's the coach of your team?
++|14.C20|Why is he sweating so much?
++|14.C20|How come he's sweating so much?
++|14.D1|If you practice every day, you'll play in the band.
++|14.D1|You'll play in the band if you practise every day.
++|14.D2|When I arrived, the race had already finished.
++|14.D2|The race was already over when I got there.
++|14.D3|The man who won the marathon is my neighbor.
++|14.D3|The man that won the marathon is a neighbour of mine.
++|14.D4|She used to knit while the baby slept.
++|14.D4|She would knit while the baby was sleeping.
++|14.D5|This is the hardest puzzle I've ever done.
++|14.D5|This is the most difficult jigsaw I have ever done.
++|14.D6|You shouldn't read her diary.
++|14.D6|You shouldn't be reading her journal.
++|14.D7|If I had more patience, I would learn to sew.
++|14.D7|I'd learn how to sew if I were more patient.
++|14.D8|The stamps were stolen last night.
++|14.D8|Someone stole the stamps last night.
++|14.D9|The coach must be angry. We lost!
++|14.D9|The coach must be mad. We lost!
++|14.D10|The drums make more noise than the violin.
++|14.D10|The drums are louder than the violin.
++|14.D11|You don't have to buy a new brush.
++|14.D11|You don't need to buy a new paintbrush.
++|14.D12|We're going to join the chess club.
++|14.D12|We're joining the chess club.
++|14.D13|I was looking for the needle when I found a stamp.
++|14.D13|I was searching for the needle when I came across a stamp.
++|14.D14|She has never missed a class.
++|14.D14|She's never missed a lesson.
++|14.D15|This cup was made of clay.
++|14.D15|This cup was made from clay.
++|14.D16|The project is as important as the salary.
++|14.D16|The project is just as important as the pay.
++|14.D17|Maybe the club closes in the summer.
++|14.D17|The club might close in summer.
++|14.D18|She started sweating before the interview.
++|14.D18|She began to sweat before the interview.
++|14.D19|My hobby is cheaper than yours.
++|14.D19|My hobby is less expensive than yours.
++|14.D20|My friends collect movie posters.
++|14.D20|My friends collect film posters.
++|14.E1|I've been thinking about you.
++|14.E1|I have been thinking of you.
++|14.E2|Who is using my computer?
++|14.E2|Who's on my computer?
++|14.E3|She hasn't been feeling well lately.
++|14.E3|She hasn't felt well recently.
++|14.E4|Have you been waiting long?
++|14.E4|Have you been waiting for a long time?
++|14.E5|I didn't make much progress today.
++|14.E5|I haven't made much progress today.
++|14.E6|I've known the coach for ten years.
++|14.E6|I have known the coach for a decade.
++|14.E7|Why are your eyes red? Were you crying?
++|14.E7|Why are your eyes red? Have you been crying?
++|14.E8|We've painted three walls today.
++|14.E8|We painted three walls today.
++|14.E9|I haven't eaten since breakfast.
++|14.E9|I've had nothing to eat since breakfast.
++|14.E10|The neighbor has been playing the violin since midnight!
++|14.E10|Our neighbour's been playing the violin since midnight!
++|14.E11|Don't touch the clay! It's wet.
++|14.E11|Do not touch the clay! It is wet.
++|14.E12|Did you learn anything new this year?
++|14.E12|Have you learned anything new this year?
++|14.E13|It's been cold for three days.
++|14.E13|It has been cold for the past three days.
++|14.E14|The children are quiet. What are they doing?
++|14.E14|The kids are quiet. What are they up to?
++|14.E15|If the race is canceled, we'll stay home.
++|14.E15|We're going to stay at home if the race is cancelled.
++|14.E16|I promise I won't tell anyone.
++|14.E16|I promise not to tell anybody.
++|14.E17|She cooks well because she's been practicing.
++|14.E17|She's a good cook because she has been practising.
++|14.E18|We haven't talked since the wedding.
++|14.E18|We haven't spoken to each other since the wedding.
++|14.E19|Where were you? I've been looking for you for an hour!
++|14.E19|Where have you been? I've been looking for you for an hour!
++|14.E20|This band is the best in the club.
++|14.E20|This is the best band in the club.
++|r-perfcont1|They've been talking for an hour.
++|r-perfcont1|They have been chatting for an hour.
++|r-perfcont2|How long has the baby been crying?
++|r-perfcont2|For how long has the baby been crying?
++|r-perfcont3|She's been studying since eight.
++|r-perfcont3|She has been studying since eight o'clock.
++|r-perfcont4|I've been working too much.
++|r-perfcont4|I've been working too hard.
++|r-perfcont5|We haven't been traveling lately.
++|r-perfcont5|We haven't travelled recently.
++|r-perfcont6|Have you been running for a long time?
++|r-perfcont6|Have you been running long?
++|r-perfcount1|I've already written five pages.
++|r-perfcount1|I've written five pages already.
++|r-perfcount2|We've known Rosa for years.
++|r-perfcount2|We have known Rosa for many years.
++|r-perfcount3|He's had this watch since 2010.
++|r-perfcount3|He has owned this watch since 2010.
++|r-perfcount4|She has already called three times today.
++|r-perfcount4|She's phoned three times today already.
++|r-perfcount5|I've always wanted a dog.
++|r-perfcount5|I have always wanted to have a dog.
++|r-perfcount6|How many cups of coffee have you had today?
++|r-perfcount6|How many cups of coffee have you drunk today?
+-|14.A1|How long are you waiting in line?
+-|14.A1|How long have you been waiting in the row?
+-|14.A2|I am learning violin for two years.
+-|14.A2|I have been learning violin since two years.
+-|14.A3|She is knitting since lunch.
+-|14.A3|She has been knit since lunch.
+-|14.A4|The band is rehearsing there are three hours.
+-|14.A4|The band has been rehearsing since three hours.
+-|14.A5|Do you have practiced lately?
+-|14.A5|Have you been practicing ultimately?
+-|14.A6|I don't have been sleeping well.
+-|14.A6|I haven't been sleep well.
+-|14.A7|He has been doing this puzzle since one week.
+-|14.A7|He has been riding this puzzle for a week.
+-|14.A8|They play chess since two o'clock.
+-|14.A8|They have been playing chess since the two hours.
+-|14.A9|My grandmother writes a diary for forty years.
+-|14.A9|My grandmother has been writing a daily for forty years.
+-|14.A10|I sweating because I was running.
+-|14.A10|I am sweating because I was run.
+-|14.A11|How long do you collect stamps?
+-|14.A11|How long have you been collecting seals?
+-|14.A12|She comes working on this project since March.
+-|14.A12|She has been working in this project since March.
+-|14.A13|The coach is shouting for twenty minutes.
+-|14.A13|The coach has been shouting for twenty minute.
+-|14.A14|We have been looking the needle for half an hour.
+-|14.A14|We have been looking for the needle for half hour.
+-|14.A15|They has been training for the marathon.
+-|14.A15|They have been training to the marathon.
+-|14.A16|How long do you use this brush?
+-|14.A16|How long have you been using this pencil?
+-|14.A17|We have done a lot of progress with the band.
+-|14.A17|We have been making many progress with the band.
+-|14.A18|She hasn't been playing battery lately.
+-|14.A18|She doesn't have played the drums lately.
+-|14.A19|I have been sewing this fantasy since Tuesday.
+-|14.A19|I am sewing this costume since Tuesday.
+-|14.A20|It is raining since yesterday.
+-|14.A20|There has been raining since yesterday.
+-|14.B1|What your favorite hobby?
+-|14.B1|What is your hobby favorite?
+-|14.B2|I have violin class in Thursdays.
+-|14.B2|I have class of violin on Thursdays.
+-|14.B3|He doesn't has patience for puzzles.
+-|14.B3|He doesn't have patience for break-heads.
+-|14.B4|Do you know play chess?
+-|14.B4|Can you to play chess?
+-|14.B5|The race start at seven.
+-|14.B5|The race starts at the seven.
+-|14.B6|She has already runned two marathons this year.
+-|14.B6|She has already run two marathon this year.
+-|14.B7|The clay still wet.
+-|14.B7|The clay is yet wet.
+-|14.B8|Who breaked my brush?
+-|14.B8|Who broke the my brush?
+-|14.B9|Did she won the race?
+-|14.B9|Did she win the career?
+-|14.B10|We didn't made any progress today.
+-|14.B10|We didn't make any progresses today.
+-|14.B11|Who used to collect this stamps?
+-|14.B11|Who collects these stamps?
+-|14.B12|Practice all the days!
+-|14.B12|To practice every day!
+-|14.B13|The chess club has a project new.
+-|14.B13|The chess club has new project.
+-|14.B14|She knitted this blanket to the baby.
+-|14.B14|She knits this blanket for the baby.
+-|14.B15|Why you don't join a band?
+-|14.B15|Why don't you enter in a band?
+-|14.B16|I can't sew without needle.
+-|14.B16|I don't can sew without a needle.
+-|14.B17|How much marathons have you run?
+-|14.B17|How many marathons you have run?
+-|14.B18|The coach have a lot of patience with the children.
+-|14.B18|The coach has a lot of patience with the childrens.
+-|14.B19|Someone are reading my diary!
+-|14.B19|Anyone is reading my diary!
+-|14.B20|My hands is sweating.
+-|14.B20|My hands are sweat.
+-|14.C1|How long do you play the violin?
+-|14.C1|How long time have you been playing the violin?
+-|14.C2|I am trying to call you all morning!
+-|14.C2|I have been trying call you all morning!
+-|14.C3|She has been doing progress in her drum lessons.
+-|14.C3|She has been making progress in her battery lessons.
+-|14.C4|What you have been doing lately?
+-|14.C4|What do you have done lately?
+-|14.C5|His brushes are dirties because he was painting.
+-|14.C5|His brushes are dirty because was painting.
+-|14.C6|She make clay bowls.
+-|14.C6|She makes bowls clay.
+-|14.C7|Have you finish the puzzle already?
+-|14.C7|Do you have finished the puzzle?
+-|14.C8|Have careful with the needle!
+-|14.C8|Be careful with the nail!
+-|14.C9|Does the club opens on Saturdays?
+-|14.C9|Does the club open in Saturdays?
+-|14.C10|The club race was canceled because the rain.
+-|14.C10|The club race canceled because of the rain.
+-|14.C11|He collects stamps since he was a child.
+-|14.C11|He has been collecting stamps since he was child.
+-|14.C12|Sewing asks patience.
+-|14.C12|Sew takes patience.
+-|14.C13|How much costs a drum lesson?
+-|14.C13|How much does a drum lesson costs?
+-|14.C14|She doesn't practice for three days.
+-|14.C14|Makes three days that she hasn't practiced.
+-|14.C15|What hobby you started this year?
+-|14.C15|What hobby did you started this year?
+-|14.C16|The project clay is almost ready.
+-|14.C16|The clay project is almost prompt.
+-|14.C17|Do you yet write in your diary?
+-|14.C17|Do you still writes in your diary?
+-|14.C18|Is knitting a hobby expensive?
+-|14.C18|Is knit an expensive hobby?
+-|14.C19|Who is the coach of your time?
+-|14.C19|Who the coach of your team is?
+-|14.C20|Why he is sweating so much?
+-|14.C20|Why is he sweating so many?
+-|14.D1|If you will practice every day, you will play in the band.
+-|14.D1|If you practice every day, you will to play in the band.
+-|14.D2|When I arrived, the race has already finished.
+-|14.D2|When arrived, the race had already finished.
+-|14.D3|The man which won the marathon is my neighbor.
+-|14.D3|The man who won the marathon is my neighborhood.
+-|14.D4|She used to knitting while the baby slept.
+-|14.D4|She knits while the baby sleeps.
+-|14.D5|This is the most hard puzzle I have ever done.
+-|14.D5|This is the most difficult puzzle I already did.
+-|14.D6|You shouldn't to read her diary.
+-|14.D6|You shouldn't read his diary.
+-|14.D7|If I had more patience, I will learn to sew.
+-|14.D7|If I had more patient, I would learn to sew.
+-|14.D8|The stamps stole last night.
+-|14.D8|The stamps were robbed last night.
+-|14.D9|The coach must to be angry. We lost!
+-|14.D9|The coach must be angry. We missed!
+-|14.D10|The drums make more noise that the violin.
+-|14.D10|The drums makes more noise than the violin.
+-|14.D11|You don't need buy a new brush.
+-|14.D11|You mustn't buy a new brush.
+-|14.D12|We are going to join in the chess club.
+-|14.D12|We going to join the chess club.
+-|14.D13|I was searching the needle when I found a stamp.
+-|14.D13|I was looking for the needle when I find a stamp.
+-|14.D14|She has never lost a class.
+-|14.D14|She have never missed a class.
+-|14.D15|This cup was made by clay.
+-|14.D15|This cup was make of clay.
+-|14.D16|The project is as important than the salary.
+-|14.D16|The project as important as the salary.
+-|14.D17|Maybe the club close in the summer.
+-|14.D17|Maybe the club closes on the summer.
+-|14.D18|She started to sweat before of the interview.
+-|14.D18|She started sweat before the interview.
+-|14.D19|My hobby is more cheap than yours.
+-|14.D19|My hobby is cheaper than your.
+-|14.D20|My friends collects movie posters.
+-|14.D20|My friends collect movie postcards.
+-|14.E1|I have been thinking in you.
+-|14.E1|I have been think about you.
+-|14.E2|Who using my computer?
+-|14.E2|Who is wearing my computer?
+-|14.E3|She hasn't been feeling herself well lately.
+-|14.E3|She doesn't feeling well lately.
+-|14.E4|Are you waiting for a long time?
+-|14.E4|Have you been waiting long time ago?
+-|14.E5|I didn't make many progress today.
+-|14.E5|I not made much progress today.
+-|14.E6|I know the coach for ten years.
+-|14.E6|I have met the coach for ten years.
+-|14.E7|Why your eyes are red? Were you crying?
+-|14.E7|Why are your eyes red? Were you cry?
+-|14.E8|We painted three wall today.
+-|14.E8|We paint three walls today.
+-|14.E9|I don't eat since breakfast.
+-|14.E9|I haven't eaten since the coffee of the morning.
+-|14.E10|The neighbor is playing the violin since midnight!
+-|14.E10|The neighbor has been touching the violin since midnight!
+-|14.E11|Don't touch in the clay! It is wet.
+-|14.E11|Don't touch the clay! He is wet.
+-|14.E12|Did you learned anything new this year?
+-|14.E12|Did you teach anything new this year?
+-|14.E13|It is cold for three days.
+-|14.E13|It has been cold since three days.
+-|14.E14|The children are quiet. What are doing they?
+-|14.E14|The children is quiet. What are they doing?
+-|14.E15|If the race will be canceled, we will stay home.
+-|14.E15|If the race is canceled, we will stay in home.
+-|14.E16|I promise I won't say anyone.
+-|14.E16|I promise I don't will tell anyone.
+-|14.E17|She cook well because she has been practicing.
+-|14.E17|She cooks well because has been practicing.
+-|14.E18|We don't talk since the wedding.
+-|14.E18|We haven't talked since the marriage.
+-|14.E19|Where you were? I have been looking for you for an hour!
+-|14.E19|Where were you? I have been looking at you for an hour!
+-|14.E20|This band is the better in the club.
+-|14.E20|These band is the best in the club.

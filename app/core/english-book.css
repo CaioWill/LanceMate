@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Livro: parágrafos com o botão de ouvir. O resto vem do curso. */
+.livro-par{scroll-margin-top:12px}
+/* o som fica no fim do parágrafo, como mais uma palavra: o texto usa a largura toda */
+.en .livro-ouvir{display:inline-grid;vertical-align:middle;margin:-8px 0 -8px 4px;color:var(--accent)}
+.livro-par br{line-height:2.2}

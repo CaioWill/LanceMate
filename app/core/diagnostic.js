@@ -10,21 +10,8 @@ function diagnosticAnswers() {
     answers.every(answer=>typeof answer==="string"&&Object.hasOwn(DIAGNOSTIC_RESULTS,answer))?answers:[];
 }
 
-function diagnosticPaceCard(){
-  const bot='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4M8 13h1m6 0h1"/></svg>',person='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>';
-  return '<section class="diagnostic-pace" aria-label="'+uiText("Partida diagnóstica")+'"><div class="diagnostic-pace-row">'+bot+'<div><strong>Maia</strong><small>'+uiText("Sem relógio")+'</small></div></div><hr class="separator"><div class="diagnostic-pace-row">'+person+'<div><strong>'+uiText("Você")+'</strong><small>'+uiText("Tempo adicional de 50%")+'</small></div><time>'+formatTime(10*90000)+'</time></div></section>';
-}
 function startDiagnosticMatch() {
-  if(i03Source?.initialAdaptive&&!onlineRoom?.session){
-   const opener=document.activeElement,modal=openSocialDialog("Partida diagnóstica");
-   modal.classList.add("diagnostic-intro");
-   modal.querySelector(".social-content").innerHTML=diagnosticPaceCard()+'<hr class="diagnostic-divider" aria-hidden="true"><p>'+escapeHTML(uiText("Ensaio local: a dificuldade do Maia pode mudar durante esta partida. As avaliações não são exibidas durante o jogo e não alteram seu rating. Os lances e avaliações são guardados no histórico local do aparelho, sem memória pedagógica individual. Você pode recusar."))+'</p><div class="diagnostic-actions"><button id="i07GameAccept" class="primary">'+uiText("Participar do ensaio")+'</button><button id="i07GameRefuse">'+uiText("Recusar")+'</button></div>';
-   modal.querySelector("form").hidden=true;
-   modal.addEventListener("close",()=>opener?.isConnected&&opener.focus(),{once:true});
-   modal.querySelector("#i07GameRefuse").onclick=()=>modal.close();
-   modal.querySelector("#i07GameAccept").onclick=()=>{modal.close();selectTab("jogar");mode="diagnostic";timeChoice=[10,0];newGame(null,null,true);};
-   return;
-  }
+  if (openMatch.blocks(startDiagnosticMatch)) return;
   selectTab("jogar");
   mode="diagnostic";
   timeChoice=[10,0];
@@ -39,7 +26,7 @@ function validDiagnosticMatch(game) {
       !Number.isSafeInteger(evidence.initialMs)||evidence.initialMs<=0||
       !Array.isArray(evidence.plies)||evidence.plies.length!==game.mv?.length) return false;
   let remaining=evidence.initialMs;
-  return i07ValidTrace(game,evidence)&&evidence.plies.every((value,index)=>{
+  return evidence.adaptive===undefined&&evidence.plies.every((value,index)=>{
     if ((index%2===0)!==(game.c==="w")) return value==="maia"||value==="stockfish";
     if (!Number.isSafeInteger(value)||value<0||value>remaining) return false;
     remaining=value;
@@ -233,7 +220,7 @@ function diagnosticCanCheck(signal){
 }
 
 function openDiagnosticCheck(signal){
-  if(!diagnosticCanCheck(signal)||!playerStudy.legacyDeviceOnly())return;
+  if(!diagnosticCanCheck(signal)||!playerStudy.available())return;
   const review=Boolean(diagnosticProbeAnswer(signal.probe));
   contextualDirectActivity(()=>{openLearn("training");openDiagnostic(0,review,signal.probe);});
 }
@@ -295,7 +282,7 @@ function bindDiagnosticReview(lastMatch) {
   section.append(status);
   const authority=playerStudy.capture();
   const current=()=>button.isConnected&&!button.closest("[hidden]")&&tab==="aprender"&&learnSection==="training"&&
-    playerStudy.legacyDeviceOnly()&&playerStudy.personalCurrent(authority);
+    playerStudy.available()&&playerStudy.personalCurrent(authority);
   const show=text=>{status.hidden=!text;status.textContent=text?uiText(text):"";};
   const review=async(ply=0)=>{
     if(!current()||button.hasAttribute("aria-busy"))return;
@@ -325,10 +312,6 @@ function bindDiagnosticReview(lastMatch) {
     }
   };
   button.onclick=()=>review();
-  if(lastMatch){
-    const report=i07ReportNode(lastMatch,review);
-    if(report)section.append(report);
-  }
 }
 
 function diagnosticStartPoint(answers) {
@@ -364,7 +347,7 @@ function renderDiagnostic(menu,answers,priority,observation) {
     :uiText("Experimente seis posições de regras, tática e finais. Você pode pular uma posição e continuar depois.");
   const primary=complete?"Rever respostas":answers.length?"Continuar diagnóstico":"Começar diagnóstico";
   const followUp=[priority,observation].find(item=>item?.probe);
-  const lastMatch=playerStudy.legacyDeviceOnly()?H.find(game=>game.variant==="diagnostic"&&game.mv.length):null;
+  const lastMatch=playerStudy.available()?H.find(game=>game.variant==="diagnostic"&&game.mv.length):null;
   menu.insertAdjacentHTML("beforeend",'<section class="settings-card" id="trainingDiagnostic"><h2>'+
     uiText("Diagnóstico inicial")+'</h2><p>'+description+'</p><progress class="diagnostic-progress" value="'+answers.length+'" max="'+total+'" aria-label="'+escapeHTML(uiText("Posições registradas"))+'"></progress>'+
     (complete?'<ul class="diagnostic-results">'+rows+'</ul><p>'+uiText("Esta amostra orienta o estudo. O rating de jogo segue separado.")+'</p>':
@@ -376,8 +359,8 @@ function renderDiagnostic(menu,answers,priority,observation) {
     (!priority&&observation?'<button type="button" id="diagnosticObserve">'+uiText("Rever o lance observado")+'</button>':"")+
     (followUp?'<button type="button" id="diagnosticFollowUp">'+
       uiText(followUp.probeAnswer?"Rever posição complementar":"Verificar em outra posição")+'</button>':"")+
-    (complete||i03Source?.initialAdaptive?'<button type="button" id="diagnosticPlay">'+uiText("Jogar partida diagnóstica")+'</button>':"")+
-    (lastMatch||playerStudy.legacyDeviceOnly()&&!basicHistoryReady?'<button type="button" id="diagnosticReviewMatch">'+
+    (complete?'<button type="button" id="diagnosticPlay">'+uiText("Jogar partida diagnóstica")+'</button>':"")+
+    (lastMatch||playerStudy.available()&&!basicHistoryReady?'<button type="button" id="diagnosticReviewMatch">'+
       uiText(lastMatch?"Rever última partida diagnóstica":"Buscar partida diagnóstica no histórico")+'</button>':"")+'</div></section>');
   menu.querySelectorAll("[data-diagnostic-review]").forEach(button=>button.onclick=()=>openDiagnostic(Number(button.dataset.diagnosticReview),true));
   $("#diagnosticStart").onclick=openDiagnosticProgress;
@@ -385,12 +368,6 @@ function renderDiagnostic(menu,answers,priority,observation) {
   if (followUp) $("#diagnosticFollowUp").onclick=()=>openDiagnostic(0,Boolean(followUp.probeAnswer),followUp.probe);
   if ($("#diagnosticPlay")) $("#diagnosticPlay").onclick=startDiagnosticMatch;
   bindDiagnosticReview(lastMatch);
-  if(typeof i03Source!=="undefined"&&i03Source?.diagnostic){
-    const section=$("#trainingDiagnostic");
-    const actions=section.querySelector(".action-grid");
-    const button=document.createElement("button");button.type="button";button.id="diagnosticConsult";button.textContent=i03Text("i06Read");button.onclick=()=>i03Start("training",true);actions.append(button);
-    actions.classList.add("action-grid-adaptive");
-  }
 }
 
 function returnDiagnosticSummary() {
@@ -400,6 +377,8 @@ function returnDiagnosticSummary() {
     if(TK!==token||tab!=="aprender"||learnSection!=="training")return;
     const section=$("#trainingDiagnostic"), heading=section?.querySelector("h2");
     if(!heading)return;
+    // The result was asked for: the section that holds it opens by itself.
+    const holder=section.closest("details");if(holder)holder.open=true;
     heading.tabIndex=-1;heading.focus({preventScroll:true});section.scrollIntoView({block:"start"});
   };
   if($("#trainingDiagnostic"))show();else loadJourneyTrainingGames().then(show).catch(()=>{});
@@ -470,7 +449,7 @@ async function diagnosticSubmit(move=null) {
     return;
   }
   finally {activity.saving=false;}
-  if(studio!==activity||!playerIdentity.current(activity.studyAuthority))return;
+  if(studio!==activity||!playerStudy.personalCurrent(activity.studyAuthority))return;
   if (move) play(move);
   activity.done=true;
   showDiagnostic();

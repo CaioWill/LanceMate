@@ -1,5 +1,109 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const strings={"pageTitle":["LanceMate · Evolua a cada lance","LanceMate · Grow with every move","LanceMate · Evoluciona con cada jugada"],"langLabel":["Idioma","Language","Idioma"],"themeLabel":["Tema","Theme","Tema"],"system":["Sistema","System","Sistema"],"light":["Claro","Light","Claro"],"dark":["Escuro","Dark","Oscuro"],"themeDark":["Ativar tema escuro","Switch to dark theme","Activar tema oscuro"],"themeLight":["Ativar tema claro","Switch to light theme","Activar tema claro"],"closeMenu":["Fechar","Close","Cerrar"],"navLabel":["Navegação principal","Main navigation","Navegación principal"],"skip":["Pular para o conteúdo","Skip to content","Saltar al contenido"],"brandSlogan":["Evolua a cada lance.","Grow with every move.","Evoluciona con cada jugada."],"navLearn":["Aprender","Learn","Aprender"],"navPlay":["Jogar e analisar","Play & analyse","Jugar y analizar"],"navAccess":["Disponibilidade","Availability","Disponibilidad"],"navProject":["Projeto","Project","Proyecto"],"menu":["Menu","Menu","Menú"],"heroK":["Xadrez · formação · prática","Chess · learning · practice","Ajedrez · formación · práctica"],"headline":["Evolua a cada lance.","Grow with every move.","Evoluciona con cada jugada."],"heroIntro":["Aprenda, jogue e analise suas partidas em um percurso de estudo individual.","Learn, play and analyse your games through an individual study path.","Aprende, juega y analiza tus partidas con un itinerario de estudio individual."],"try":["Abrir no navegador", "Open in the browser", "Abrir en el navegador"],"learnMore":["Conhecer o aprendizado","Explore the learning path","Conocer el aprendizaje"],"private":["Projeto livre e gratuito, com código aberto.", "Free and open-source project.", "Proyecto libre y gratuito, con código abierto."],"play":["Partida local de demonstração com tabuleiro e controles de jogo.","Demonstration local game with chessboard and game controls.","Partida local de demostración con tablero y controles de juego."],"playCaption":["Interface real · demonstração","Actual interface · demonstration","Interfaz real · demostración"],"zoom":["Ver imagem ampliada","View larger image","Ver imagen ampliada"],"free":["Gratuito","Free","Gratuito"],"noads":["Sem anúncios nem premium","No ads or premium features","Sin anuncios ni premium"],"offline":["Recursos essenciais offline","Essential offline features","Funciones esenciales sin conexión"],"learnK":["01 · Aprendizado","01 · Learning","01 · Aprendizaje"],"learnH":["Aprender é mais do que decorar lances.","Learning is more than memorising moves.","Aprender es más que memorizar jugadas."],"learnP":["O percurso atual reúne diagnóstico inicial, treino, conteúdos e revisão de decisões. Explore no seu ritmo e retome os estudos no Caderno.","The current path brings together initial assessment, training, learning content and review of decisions. Explore at your own pace and return to your studies in the Notebook.","El itinerario actual reúne diagnóstico inicial, entrenamiento, contenidos y revisión de decisiones. Explora a tu ritmo y retoma el estudio en el Cuaderno."],"learn":["Tela Aprender do aplicativo, com percurso e opções de estudo.","The app’s Learn screen, with learning path and study options.","Pantalla Aprender de la aplicación, con itinerario y opciones de estudio."],"learnCaption":["Interface real · demonstração","Actual interface · demonstration","Interfaz real · demostración"],"s1":["Descubra por onde começar","Find your starting point","Descubre por dónde empezar"],"p1":["Use o diagnóstico disponível para identificar dificuldades iniciais em regras, tática e finais.","Use the available assessment to identify initial difficulties in rules, tactics and endgames.","Usa el diagnóstico disponible para identificar dificultades iniciales en reglas, táctica y finales."],"s2":["Estude e pratique","Study and practise","Estudia y practica"],"p2":["Explore unidades, puzzles, aberturas, finais e posições interativas.","Explore units, puzzles, openings, endgames and interactive positions.","Explora unidades, problemas, aperturas, finales y posiciones interactivas."],"s3":["Aplique e revise","Apply and review","Aplica y revisa"],"p3":["Jogue partidas, consulte o histórico e organize as próximas sessões de estudo.","Play games, revisit your history and organise your next study sessions.","Juega partidas, consulta el historial y organiza tus próximas sesiones de estudio."],"tutorNote":["Tutor: a orientação de estudo, com plano e revisão, está no app. A ampliação do percurso continua em andamento.","Tutor: study guidance, with plan and review, is in the app. The learning path is still being expanded.","Tutor: la orientación de estudio, con plan y repaso, está en la app. El recorrido sigue ampliándose."],"playK":["02 · Jogo e análise","02 · Play and analysis","02 · Juego y análisis"],"playH":["Do tabuleiro à compreensão.","From the board to understanding.","Del tablero a la comprensión."],"playP":["Partidas e análise fazem parte da mesma experiência de estudo. Escolha o modo de jogo e use as ferramentas de revisão para examinar posições.","Games and analysis are part of the same study experience. Choose a game mode and use review tools to examine positions.","Partidas y análisis forman parte de la misma experiencia de estudio. Elige el modo de juego y usa las herramientas de revisión para examinar posiciones."],"gameH":["Jogue no seu ritmo","Play at your own pace","Juega a tu ritmo"],"gameP":["Enfrente Maia, jogue em dupla no mesmo aparelho, pratique simultâneas locais ou utilize o relógio presencial. A rede local exige um anfitrião; partidas online exigem um servidor configurado.","Play Maia, play together on one device, practise local simuls or use the over-the-board clock. Local network play needs a host; online games need a configured server.","Juega contra Maia, en pareja en el mismo dispositivo, practica simultáneas locales o usa el reloj presencial. La red local necesita un anfitrión; las partidas en línea necesitan un servidor configurado."],"analysisH":["Investigue suas decisões","Investigate your decisions","Investiga tus decisiones"],"analysisP":["Use Stockfish e o laboratório de posições, consulte variantes e revisite o histórico. Avaliações do motor ajudam a estudar, mas não substituem a compreensão.","Use Stockfish and the position lab, explore variations and revisit history. Engine evaluations help you study but do not replace understanding.","Usa Stockfish y el laboratorio de posiciones, consulta variantes y revisita el historial. Las evaluaciones del motor ayudan a estudiar, pero no sustituyen la comprensión."],"libraryH":["Biblioteca e estudo","Library and study","Biblioteca y estudio"],"libraryP":["Explore o material integrado, partidas históricas e ferramentas de estudo. Coleções adicionais dependem de disponibilidade e licença.","Explore included material, historical games and study tools. Additional collections depend on availability and licence.","Explora el material integrado, partidas históricas y herramientas de estudio. Las colecciones adicionales dependen de disponibilidad y licencia."],"analysis":["Laboratório FEN do aplicativo com posição de demonstração e ferramentas de análise.","The app’s FEN lab with a demonstration position and analysis tools.","Laboratorio FEN de la aplicación con posición de demostración y herramientas de análisis."],"analysisCaption":["Interface real · demonstração","Actual interface · demonstration","Interfaz real · demostración"],"accessK":["03 · Disponibilidade","03 · Availability","03 · Disponibilidad"],"accessH":["O mesmo projeto, em diferentes plataformas.","One project, different platforms.","Un proyecto, diferentes plataformas."],"accessP":["Baixe pela página de versões no GitHub ou abra direto no navegador.", "Download from the releases page on GitHub or open it right in the browser.", "Descarga desde la página de versiones en GitHub o ábrelo directamente en el navegador."],"webStatus":["Disponível", "Available", "Disponible"],"webH":["Web","Web","Web"],"webP":["Aplicação no navegador. O modo local pode funcionar offline após completar o cache dos recursos essenciais.","Browser application. Local play can work offline once the essential files are cached.","Aplicación en el navegador. El modo local puede funcionar sin conexión tras guardar los recursos esenciales."],"webOpen":["Abrir no navegador", "Open in the browser", "Abrir en el navegador"],"androidStatus":["Disponível", "Available", "Disponible"],"androidH":["Android","Android","Android"],"androidP":["APK assinado, para Android 8 ou mais novo, com os recursos essenciais no próprio pacote. As próximas versões chegam pelo app: ele confere a assinatura e pede a sua confirmação antes de instalar.", "Signed APK for Android 8 or newer, with the essential features in the package itself. Later versions arrive through the app: it verifies the signature and asks for your confirmation before installing.", "APK firmado para Android 8 o posterior, con las funciones esenciales en el propio paquete. Las próximas versiones llegan por la app: comprueba la firma y pide tu confirmación antes de instalar."],"androidFoot":["Baixar para Android", "Download for Android", "Descargar para Android"],"desktopStatus":["Linux disponível", "Linux available", "Linux disponible"],"desktopH":["Desktop","Desktop","Escritorio"],"desktopP":["Pacote .deb para Ubuntu e Debian de 64 bits. No Windows ainda não há instalador; o aplicativo pode ser compilado a partir do código.", ".deb package for 64-bit Ubuntu and Debian. There is no Windows installer yet; the app can be built from source.", "Paquete .deb para Ubuntu y Debian de 64 bits. En Windows todavía no hay instalador; la aplicación se puede compilar desde el código."],"desktopFoot":["Baixar para Linux", "Download for Linux", "Descargar para Linux"],"versionLabel":["Versão atual:", "Current version:", "Versión actual:"],"versionWarning":["novidades", "what’s new", "novedades"],"projectK":["04 · Projeto e comunidade","04 · Project and community","04 · Proyecto y comunidad"],"projectH":["Construído para aprender, com responsabilidade.","Built for learning, with responsibility.","Construido para aprender, con responsabilidad."],"projectP":["A proposta é manter o acesso gratuito e sem publicidade, com código e conteúdo livres.","The goal is to stay free and without advertising, with open code and content.","La propuesta es mantener el acceso gratuito y sin publicidad, con código y contenido libres."],"communityH":["Comunidade e contribuições","Community and contributions","Comunidad y contribuciones"],"communityP":["Sugestões de conteúdo, tradução, acessibilidade e falhas são bem-vindas no repositório.","Suggestions on content, translation, accessibility and bugs are welcome in the repository.","Las sugerencias de contenido, traducción, accesibilidad y errores son bienvenidas en el repositorio."],"contribLink":["Orientações de contribuição","Contribution guidelines","Guía de contribución"],"versionsH":["Versões e desenvolvimento","Versions and development","Versiones y desarrollo"],"versionsP":["O código, o histórico e as instruções de compilação estão no repositório público.","The code, history and build instructions are in the public repository.","El código, el historial y las instrucciones de compilación están en el repositorio público."],"changelog":["Instruções de compilação","Build instructions","Instrucciones de compilación"],"repository":["Repositório no GitHub","Repository on GitHub","Repositorio en GitHub"],"privacyH":["Privacidade e dados","Privacy and data","Privacidad y datos"],"privacyP":["Jogo local sem conta: histórico, preferências e progresso ficam no dispositivo ou navegador. Sincronização é opcional e depende de um servidor configurado; partidas online e transmissões usam serviços de rede. O projeto não tem telemetria própria.","Local play needs no account: history, preferences and progress stay on the device or browser. Sync is optional and needs a configured server; online games and broadcasts use network services. The project has no telemetry of its own.","El juego local no necesita cuenta: historial, preferencias y progreso quedan en el dispositivo o navegador. La sincronización es opcional y necesita un servidor configurado; las partidas en línea y las retransmisiones usan servicios de red. El proyecto no tiene telemetría propia."],"privacyLink":["Documento de privacidade","Privacy document","Documento de privacidad"],"licenseH":["Licenças e segurança","Licences and security","Licencias y seguridad"],"licenseP":["Código próprio AGPL-3.0-only; materiais didáticos e ilustrações próprias CC BY-SA 4.0. Componentes de terceiros mantêm suas licenças. Relate vulnerabilidades pelo canal privado do repositório.","Own code AGPL-3.0-only; own teaching material and artwork CC BY-SA 4.0. Third-party components keep their licences. Report vulnerabilities through the repository's private channel.","Código propio AGPL-3.0-only; material didáctico e ilustraciones propias CC BY-SA 4.0. Los componentes de terceros conservan sus licencias. Informa vulnerabilidades por el canal privado del repositorio."],"noticeLink":["Créditos e licenças","Credits and licences","Créditos y licencias"],"securityLink":["Segurança","Security","Seguridad"],"footerNote":["LanceMate · software livre","LanceMate · free software","LanceMate · software libre"],"top":["Voltar ao início","Back to top","Volver al inicio"]};
+const strings={
+ "pageTitle":["LanceMate · Evolua a cada lance", "LanceMate · Improve with every move", "LanceMate · Mejora con cada jugada"],
+ "langLabel":["Idioma", "Language", "Idioma"],
+ "themeDark":["Ativar tema escuro", "Switch to dark theme", "Activar tema oscuro"],
+ "themeLight":["Ativar tema claro", "Switch to light theme", "Activar tema claro"],
+ "closeMenu":["Fechar", "Close", "Cerrar"],
+ "navLabel":["Navegação principal", "Main navigation", "Navegación principal"],
+ "skip":["Pular para o conteúdo", "Skip to content", "Saltar al contenido"],
+ "brandSlogan":["Evolua a cada lance.", "Improve with every move.", "Mejora con cada jugada."],
+ "navLearn":["Aprender", "Learn", "Aprender"],
+ "menu":["Menu", "Menu", "Menú"],
+ "headline":["Evolua a cada lance.", "Improve with every move.", "Mejora con cada jugada."],
+ "top":["Voltar ao início", "Back to top", "Volver al inicio"],
+ "navTutor":["Tutor", "Tutor", "Tutor"],
+ "navPlay":["Jogar", "Play", "Jugar"],
+ "navGet":["Baixar", "Download", "Descargar"],
+ "heroK":["Xadrez e inglês, grátis e sem anúncio", "Free chess and English, no ads", "Ajedrez e inglés, gratis y sin anuncios"],
+ "heroIntro":["Aprenda, jogue e entenda por que errou. Tudo no seu celular, mesmo sem internet.", "Learn, play and understand your mistakes. All on your phone, even without internet.", "Aprende, juega y entiende por qué te equivocaste. Todo en tu móvil, incluso sin internet."],
+ "try":["Usar no navegador", "Use in the browser", "Usar en el navegador"],
+ "getAndroid":["Baixar para Android", "Download for Android", "Descargar para Android"],
+ "getLinux":["Baixar para Linux", "Download for Linux", "Descargar para Linux"],
+ "versionLabel":["Versão", "Version", "Versión"],
+ "needs":["Android 8 ou mais novo · sem conta", "Android 8 or newer · no account", "Android 8 o más nuevo · sin cuenta"],
+ "step1":["Toque em Baixar para Android e espere o arquivo chegar.", "Tap Download for Android and wait for the file.", "Toca Descargar para Android y espera el archivo."],
+ "step2":["Abra o arquivo. Se o Android perguntar, permita instalar apps deste navegador.", "Open the file. If Android asks, allow installing apps from this browser.", "Abre el archivo. Si Android pregunta, permite instalar apps de este navegador."],
+ "step3":["Toque em Instalar. Pronto.", "Tap Install. Done.", "Toca Instalar. Listo."],
+ "free":["Grátis de verdade", "Really free", "Gratis de verdad"],
+ "noads":["Sem anúncio e sem plano pago", "No ads and no paid plan", "Sin anuncios ni plan de pago"],
+ "offline":["Funciona sem internet", "Works without internet", "Funciona sin internet"],
+ "tutorK":["Tutor", "Tutor", "Tutor"],
+ "tutorH":["Ele mostra o erro no tabuleiro.", "It shows the mistake on the board.", "Te muestra el error en el tablero."],
+ "tutorP":["Depois da partida, o tutor analisa sozinho e diz o que aconteceu, o que olhar da próxima vez e qual era o lance melhor.", "After the game, the tutor analyses by itself and tells you what happened, what to look at next time and which move was better.", "Después de la partida, el tutor analiza solo y dice qué pasó, qué mirar la próxima vez y cuál era la mejor jugada."],
+ "t1":["Um passo de cada vez", "One step at a time", "Un paso a la vez"],
+ "t1p":["Ele encontra o erro que mais custou nas suas partidas e indica uma aula e puzzles sobre ele.", "It finds the mistake that cost you most and suggests a lesson and puzzles about it.", "Encuentra el error que más te costó y te propone una clase y puzzles sobre él."],
+ "t2":["Acompanha você", "Follows your progress", "Te acompaña"],
+ "t2p":["Quando o erro para, o plano muda. Quando volta, a explicação é outra.", "When the mistake stops, the plan changes. When it comes back, the explanation is a new one.", "Cuando el error desaparece, el plan cambia. Cuando vuelve, la explicación es otra."],
+ "t3":["Sem conversa inventada", "No made-up talk", "Sin charla inventada"],
+ "t3p":["Não é um robô de conversa. O app confere no tabuleiro, e as explicações foram escritas antes. Quando ele não sabe, ele diz.", "It is not a chatbot. The app checks the board, and the explanations were written beforehand. When it does not know, it says so.", "No es un chatbot. La app comprueba el tablero, y las explicaciones se escribieron antes. Cuando no sabe, lo dice."],
+ "learnK":["Aprender", "Learn", "Aprender"],
+ "learnH":["Do primeiro lance ao final de torres.", "From the first move to rook endings.", "De la primera jugada a los finales de torre."],
+ "learnP":["Tudo em português, inglês e espanhol, com o tabuleiro para mexer em cada página.", "All in Portuguese, English and Spanish, with a board to play on in every page.", "Todo en portugués, inglés y español, con un tablero para mover en cada página."],
+ "nPuzzles":["puzzles, do fácil ao difícil", "puzzles, from easy to hard", "puzzles, de fácil a difícil"],
+ "nLessons":["aulas passo a passo", "step-by-step lessons", "clases paso a paso"],
+ "nOpenings":["aberturas explicadas", "openings explained", "aperturas explicadas"],
+ "nEndings":["finais guiados", "guided endings", "finales guiados"],
+ "nBooks":["livros, para ler e jogar", "books to read and play", "libros para leer y jugar"],
+ "nGames":["partidas famosas comentadas", "famous games with notes", "partidas famosas comentadas"],
+ "honest":["Os lances foram conferidos por programas. Nenhum professor de xadrez revisou as aulas ainda. Se você ensina, sua ajuda faz diferença.", "The moves were checked by software. No chess teacher has reviewed the lessons yet. If you teach, your help matters.", "Las jugadas se comprobaron con programas. Ningún profesor de ajedrez revisó las clases todavía. Si enseñas, tu ayuda importa."],
+ "engK":["Inglês", "English", "Inglés"],
+ "engH":["Aprenda inglês no mesmo app.", "Learn English in the same app.", "Aprende inglés en la misma app."],
+ "engP":["58 unidades curtas, do começo ao avançado (A1 a C1), com áudio, histórias, 3 livros e revisão. Também sem anúncio e sem conta.", "58 short units for Portuguese speakers, from beginner to advanced (A1 to C1), with audio, stories, 3 books and review. Also without ads or an account.", "58 unidades cortas para quien habla portugués, del comienzo al avanzado (A1 a C1), con audio, historias, 3 libros y repaso. También sin anuncios ni cuenta."],
+ "english":["Começo do curso de inglês, com o próximo passo e o progresso da unidade.", "Start of the English course, with the next step and the progress of the unit.", "Inicio del curso de inglés, con el próximo paso y el progreso de la unidad."],
+ "fix":["O tutor marca a palavra errada na frase escrita e explica o motivo.", "The tutor marks the wrong word in the written sentence and explains why.", "El tutor marca la palabra equivocada en la frase escrita y explica el motivo."],
+ "word":["Um cartão com desenho, a palavra em inglês e uma frase.", "A card with a drawing, the word in English and a sentence.", "Una tarjeta con dibujo, la palabra en inglés y una frase."],
+ "en1":["Você escreve, ele explica", "You write, it explains", "Tú escribes, él explica"],
+ "en1p":["O curso é feito de escrever frases inteiras. Quando sai errado, o tutor mostra onde e diz a regra em português.", "The course is about writing whole sentences. When something is wrong, the tutor shows where and gives the rule in Portuguese.", "El curso consiste en escribir frases enteras. Cuando algo sale mal, el tutor muestra dónde y dice la regla en portugués."],
+ "en2":["Para ouvir e falar", "To listen and speak", "Para escuchar y hablar"],
+ "en2p":["Um download opcional traz 16 vozes, e outro ouve a sua pronúncia. Depois de baixados, funcionam sem internet.", "One optional download brings 16 voices, and another listens to your pronunciation. Once downloaded, they work offline.", "Una descarga opcional trae 16 voces, y otra escucha tu pronunciación. Después de descargadas, funcionan sin internet."],
+ "en3":["Ligue para treinar conversa", "Call to practise conversation", "Llama para practicar conversación"],
+ "en3p":["No Android, com memória suficiente, você conversa por voz com seis personagens. Quem responde é uma inteligência artificial que roda no aparelho: a sua voz não sai dele.", "On Android, with enough memory, you talk by voice with six characters. An artificial intelligence that runs on the device answers: your voice never leaves it.", "En Android, con memoria suficiente, conversas por voz con seis personajes. Responde una inteligencia artificial que funciona en el aparato: tu voz no sale de él."],
+ "playK":["Jogar e analisar", "Play and analyse", "Jugar y analizar"],
+ "playH":["Jogue do seu jeito, a qualquer hora.", "Play your way, at any time.", "Juega a tu manera, a cualquier hora."],
+ "g1":["Contra o app", "Against the app", "Contra la app"],
+ "g1p":["Níveis para iniciante e para quem já joga bem. Se quiser, o tutor avisa antes de um erro grave.", "Levels for beginners and for stronger players. If you like, the tutor warns you before a serious mistake.", "Niveles para principiantes y para quien ya juega bien. Si quieres, el tutor avisa antes de un error grave."],
+ "g2":["Com alguém ao lado", "With someone beside you", "Con alguien al lado"],
+ "g2p":["No mesmo aparelho, com relógio, em torneios de casa ou pela rede local.", "On the same device, with a clock, in home tournaments or over the local network.", "En el mismo dispositivo, con reloj, en torneos de casa o por la red local."],
+ "g3":["Reveja qualquer partida", "Review any game", "Revisa cualquier partida"],
+ "g3p":["O motor aponta onde a partida mudou. Traga suas partidas do Lichess ou do Chess.com só com o nome de usuário.", "The engine shows where the game turned. Bring your games from Lichess or Chess.com with just the username.", "El motor señala dónde cambió la partida. Trae tus partidas de Lichess o Chess.com solo con el nombre de usuario."],
+ "online":["Partidas pela internet estão em teste fechado. Ainda não dá para criar conta.", "Games over the internet are in a closed test. You cannot create an account yet.", "Las partidas por internet están en prueba cerrada. Todavía no se puede crear una cuenta."],
+ "getK":["Baixar", "Download", "Descargar"],
+ "getH":["Escolha onde usar.", "Choose where to use it.", "Elige dónde usarlo."],
+ "androidP":["Android 8 ou mais novo. As próximas versões chegam pelo próprio app, e você confirma antes de instalar.", "Android 8 or newer. The next versions arrive through the app itself, and you confirm before installing.", "Android 8 o más nuevo. Las próximas versiones llegan por la propia app, y tú confirmas antes de instalar."],
+ "webH":["Navegador", "Browser", "Navegador"],
+ "webP":["Abra e jogue, sem instalar. Depois da primeira visita, funciona também sem internet. Ainda não testamos num iPhone.", "Open and play, nothing to install. After the first visit it also works without internet. We have not tested it on an iPhone yet.", "Abre y juega, sin instalar. Tras la primera visita también funciona sin internet. Todavía no lo probamos en un iPhone."],
+ "linuxP":["Pacote .deb para Ubuntu e Debian de 64 bits. No Windows, use o navegador.", ".deb package for 64-bit Ubuntu and Debian. On Windows, use the browser.", "Paquete .deb para Ubuntu y Debian de 64 bits. En Windows, usa el navegador."],
+ "safeP":["O Android avisa quando um app vem de fora da loja.", "Android warns you when an app comes from outside the store.", "Android avisa cuando una app viene de fuera de la tienda."],
+ "safeLink":["Por que aparece esse aviso e como conferir o arquivo", "Why the warning appears and how to check the file (in Portuguese)", "Por qué aparece ese aviso y cómo comprobar el archivo (en portugués)"],
+ "shareH":["Abra em outro celular ou mostre a alguém.", "Open it on another phone or show it to someone.", "Ábrelo en otro celular o muéstraselo a alguien."],
+ "shareP":["Aponte a câmera para o código. O endereço é este:", "Point the camera at the code. The address is:", "Apunta con la cámara al código. La dirección es:"],
+ "qr":["QR code deste site", "QR code of this site", "Código QR de este sitio"],
+ "shareSend":["Compartilhar", "Share", "Compartir"],
+ "shareCopy":["Copiar link", "Copy link", "Copiar enlace"],
+ "shareText":["LanceMate: aprenda e jogue xadrez, grátis e sem anúncio.", "LanceMate: learn and play chess, free and with no ads.", "LanceMate: aprende y juega ajedrez, gratis y sin anuncios."],
+ "copied":["Link copiado.", "Link copied.", "Enlace copiado."],
+ "projectK":["Projeto aberto", "Open project", "Proyecto abierto"],
+ "projectH":["Feito por gente, para ficar livre.", "Made by people, to stay free.", "Hecho por personas, para seguir libre."],
+ "projectP":["O código e as aulas são abertos. Qualquer pessoa pode ler, copiar e melhorar.", "The code and the lessons are open. Anyone can read, copy and improve them.", "El código y las clases son abiertos. Cualquiera puede leer, copiar y mejorar."],
+ "helpH":["Ajude", "Help", "Ayuda"],
+ "helpP":["Conte um erro, corrija uma tradução ou escreva um exercício. Não precisa programar.", "Report a mistake, fix a translation or write an exercise. No coding needed.", "Cuenta un error, corrige una traducción o escribe un ejercicio. No hace falta programar."],
+ "helpLink":["Como contribuir", "How to help", "Cómo contribuir"],
+ "repository":["Ver no GitHub", "See it on GitHub", "Ver en GitHub"],
+ "privacyH":["Seus dados", "Your data", "Tus datos"],
+ "privacyP":["Partidas e progresso ficam no seu aparelho. O app não tem rastreador.", "Games and progress stay on your device. The app has no tracker.", "Las partidas y el progreso quedan en tu dispositivo. La app no tiene rastreador."],
+ "privacyLink":["Privacidade", "Privacy", "Privacidad"],
+ "faqLink":["Perguntas frequentes", "Common questions", "Preguntas frecuentes"],
+ "news":["Novidades", "What is new", "Novedades"],
+ "licence":["Licença AGPL-3.0", "AGPL-3.0 licence", "Licencia AGPL-3.0"],
+ "credits":["Créditos", "Credits", "Créditos"],
+ "security":["Segurança", "Security", "Seguridad"],
+ "home":["Tela inicial, com o próximo passo de estudo.", "Home screen, with the next study step.", "Pantalla inicial, con el próximo paso de estudio."],
+ "tutor":["O tutor mostra no tabuleiro a captura que o lance permitiu e explica o erro.", "The tutor shows on the board the capture the move allowed, and explains the mistake.", "El tutor muestra en el tablero la captura que permitió la jugada y explica el error."],
+ "puzzle":["Um puzzle, com o tabuleiro e a dica.", "A puzzle, with the board and the hint.", "Un puzzle, con el tablero y la pista."],
+ "plan":["O plano do tutor, com um próximo passo e o motivo.", "The tutor's plan, with one next step and the reason.", "El plan del tutor, con un próximo paso y el motivo."],
+ "play":["Uma partida em andamento contra o app.", "A game in progress against the app.", "Una partida en curso contra la app."]
+};
 const language=document.querySelector("#language"),theme=document.querySelector("#theme");
 const query=new URLSearchParams(location.search);
 const langs=["pt-BR","en","es"],themes=["system","light","dark"];
@@ -7,8 +111,39 @@ const media=matchMedia("(prefers-color-scheme: dark)");
 function read(k){try{return localStorage.getItem("lm-site-"+k)}catch(_){return null}}
 function store(k,v){try{localStorage.setItem("lm-site-"+k,v)}catch(_){}}
 const pick=(items,...values)=>values.find(v=>items.includes(v))||items[0];
-language.value=pick(langs,query.get("lang"),read("lang"));
+language.value=pick(langs,query.get("lang"),read("lang"),langs.find(id=>navigator.language?.slice(0,2)===id.slice(0,2)));
 let themePreference=pick(themes,query.get("theme"),read("theme"));
+/* The download buttons follow the latest release by themselves. Without an answer from GitHub they open its page. */
+const files={};
+function sizes(){
+ for(const el of document.querySelectorAll("[data-size]")){const file=files[el.dataset.size];el.textContent=file?file.version+" · "+Math.round(file.size/1048576).toLocaleString(language.value)+" MB":"";}
+}
+async function release(){
+ const repository=document.body.dataset.repository;
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repository||""))return;
+ let data;
+ try{data=JSON.parse(sessionStorage.getItem("lm-site-release"))}catch(_){}
+ if(!data){
+  const answer=await fetch("https://api.github.com/repos/"+repository+"/releases/latest",{headers:{Accept:"application/vnd.github+json"},credentials:"omit",referrerPolicy:"no-referrer"});
+  if(!answer.ok)return;
+  const {tag_name,assets}=await answer.json();data={version:tag_name,assets:assets.map(({name,size,browser_download_url})=>({name,size,url:browser_download_url}))};
+  try{sessionStorage.setItem("lm-site-release",JSON.stringify(data))}catch(_){}
+ }
+ if(!/^v\d+\.\d+\.\d+$/.test(data.version))return;
+ for(const kind of ["apk","deb"]){
+  const file=data.assets.find(item=>item.name.endsWith("."+kind)&&item.url.startsWith("https://github.com/"+repository+"/releases/download/"));
+  if(!file)continue;
+  files[kind]={size:file.size,version:data.version};
+  for(const link of document.querySelectorAll('[data-download="'+kind+'"]'))link.href=file.url;
+ }
+ document.querySelector("[data-version]").textContent=data.version.slice(1);
+ sizes();
+}
+/* On an Android phone the first button is the download, with the three steps right below it. */
+if(/Android/i.test(navigator.userAgent)){
+ const [browser,android]=document.querySelectorAll("#heroActions a");
+ android.after(browser);android.className="primary";browser.className="secondary";document.querySelector("#heroSteps").hidden=false;
+}
 function apply(){
  const lang=language.value,i=langs.indexOf(lang),mode=themePreference==="system"?(media.matches?"dark":"light"):themePreference;
  document.documentElement.lang=lang;document.documentElement.dataset.theme=mode;
@@ -17,14 +152,12 @@ function apply(){
  for(const el of document.querySelectorAll("[data-i]"))el.textContent=strings[el.dataset.i][i];
  for(const el of document.querySelectorAll("[data-aria]"))el.setAttribute("aria-label",strings[el.dataset.aria][i]);
  for(const img of document.querySelectorAll("[data-shot]")){
-  img.alt=strings[img.dataset.alt][i];
-  const prefix="assets/"+img.dataset.shot+"-"+lang+"-"+mode;
-  for(const source of img.parentElement.querySelectorAll("source"))source.srcset=prefix+"-"+source.dataset.variant+".webp";
-  const src=prefix+".webp";
-  const zoom=img.closest("figure").querySelector("[data-zoom]");
-  zoom.href=prefix+(matchMedia("(max-width: 420px)").matches?"-phone":matchMedia("(max-width: 999px)").matches?"-tablet":"")+".webp";
+  img.alt=strings[img.dataset.shot][i];
+  const src="assets/"+img.dataset.shot+"-"+lang+"-"+mode+".webp";
   if(img.getAttribute("src")!==src)img.setAttribute("src",src);
  }
+ for(const el of document.querySelectorAll("[data-count]")){el.dataset.value??=el.textContent.replace(/\D/g,"");el.textContent=Number(el.dataset.value).toLocaleString(lang,{useGrouping:true});}
+ sizes();
 }
 language.addEventListener("change",()=>{store("lang",language.value);apply()});
 theme.addEventListener("click",()=>{themePreference=document.documentElement.dataset.theme==="dark"?"light":"dark";store("theme",themePreference);apply()});
@@ -38,11 +171,17 @@ function setMenu(open,focus=false){
 }
 const isOpen=()=>compact.matches&&menu.getAttribute("aria-expanded")==="true";
 menu.addEventListener("click",()=>{const open=!isOpen();setMenu(open);if(open)tools.querySelector("nav a").focus({preventScroll:true})});
-tools.addEventListener("click",e=>{const a=e.target.closest("nav a");if(isOpen()&&a){setMenu(false);const target=document.querySelector(a.hash);if(target){target.tabIndex=-1;target.focus({preventScroll:true})}}});
+tools.addEventListener("click",e=>{const a=e.target.closest("nav a");if(isOpen()&&a){setMenu(false);const target=a.hash&&document.querySelector(a.hash);if(target){target.tabIndex=-1;target.focus({preventScroll:true})}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&isOpen())setMenu(false,true)});
 document.addEventListener("pointerdown",e=>{if(isOpen()&&!e.target.closest(".masthead"))setMenu(false)});
 document.addEventListener("focusin",e=>{if(isOpen()&&!e.target.closest(".masthead"))setMenu(false)});
 compact.addEventListener("change",()=>{const inside=tools.contains(document.activeElement);setMenu(false,compact.matches&&inside);apply()});
+/* Each button only appears where the browser can do it. The address is written next to the code anyway. */
+const address=document.querySelector(".share-address").textContent,say=key=>strings[key][langs.indexOf(language.value)],shareStatus=document.querySelector("#share-status");
+const send=document.querySelector("#share"),copy=document.querySelector("#copy");
+send.hidden=typeof navigator.share!=="function";copy.hidden=!navigator.clipboard?.writeText;
+send.addEventListener("click",()=>{shareStatus.textContent="";navigator.share({title:"LanceMate",text:say("shareText"),url:address}).catch(()=>{})});
+copy.addEventListener("click",()=>navigator.clipboard.writeText(address).then(()=>{shareStatus.textContent=say("copied")},()=>{shareStatus.textContent=""}));
 setMenu(false);
-matchMedia("(max-width: 420px)").addEventListener("change",apply);
 media.addEventListener("change",apply);apply();
+release().catch(()=>{});

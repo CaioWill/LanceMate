@@ -162,7 +162,6 @@ function renderCapacityAdmin(root,data,options={}){
  const submit=(form,fn)=>{const b=el("button",t("save"));b.type="submit";form.append(b);form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())fn(form);};};
  root.replaceChildren();
  root.classList.add("capacity-panel");
- root.append(el("h2",t("title")));
  if(options.simulated)root.append(el("p",t("simulation")));
  root.append(button("refresh",options.refresh||(()=>{})));
  const current=data.resources.filter(r=>r.availability==="fresh");
@@ -176,7 +175,7 @@ function renderCapacityAdmin(root,data,options={}){
  el("p",t("simultaneous")),el("p",t("forecast")),el("p",t("server_budget_note")),
  disclosure("details_estimate","capacity-technical",line("existing_gap",num(data.estimate.existing_gap,"bytes")),line("denominator",num(data.estimate.denominator,"bytes")),
  line("owner_limit",num(data.settings.owner_limit)),line("player_budget",num(data.settings.player_budget,"bytes")),line("pending_bytes",num(data.settings.pending_bytes,"bytes")),line("growth_bytes",num(data.settings.growth_bytes,"bytes"))));
- root.append(estimate);
+ root.append(disclosure("estimate","capacity-section",estimate));
  const center=card(t("alerts"));center.classList.add("capacity-alert-center");
  const title=center.firstElementChild;title.className="capacity-alert-title";
  const ns="http://www.w3.org/2000/svg",bell=document.createElementNS(ns,"svg");
@@ -223,7 +222,7 @@ function renderCapacityAdmin(root,data,options={}){
  }
  if(unread.length)center.append(unreadGroup);
  if(read.length)center.append(history);
- root.append(center,el("h2",t("usage")));
+ const alerts=disclosure("alerts","capacity-section",center);alerts.querySelector("summary").textContent=t("alerts")+" ("+num(data.unread)+")";alerts.open=data.unread>0;root.append(alerts);
  const grid=el("div");grid.className="capacity-grid";
  for(const r of data.resources){
   const item=card(r.service+" · "+t(r.id));item.classList.add("capacity-resource");
@@ -247,7 +246,7 @@ function renderCapacityAdmin(root,data,options={}){
   extra.push(line("source",r.source?t(r.source):"—"),line("last",date(r.observed_at)),line("interval",num(r.interval_minutes)),line("window",r.window_start?date(r.window_start)+" – "+date(r.window_end):t(r.window_kind)));
   item.append(disclosure("technical","capacity-technical",...extra));grid.append(item);
  }
- root.append(grid,el("p",t("no_charge")));
+ root.append(disclosure("usage","capacity-section",grid,el("p",t("no_charge"))));
  if(!options.change&&!options.measure&&!options.plan)return;
  const section=el("details");section.className="settings-card capacity-settings";section.append(el("summary",t("settings")));
  function chooser(heading,rows,build){

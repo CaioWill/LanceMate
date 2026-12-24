@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/CaioWill/LanceMate/security/advisories/new
+    about: Relato privado. Não abra uma issue pública com a falha.
+  - name: Dúvida antes de instalar
+    url: https://github.com/CaioWill/LanceMate/blob/main/docs/perguntas.md
+    about: É seguro? Funciona no iPhone? Meus dados saem do celular?

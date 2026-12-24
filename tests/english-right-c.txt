@@ -1,0 +1,3674 @@
+c1.A1|I am a student.
+c1.A1|I'm a student.
+c1.A2|You are a teacher.
+c1.A2|You're a professor.
+c1.A2|You're a teacher.
+c1.A3|She is a doctor.
+c1.A3|She's a doctor.
+c1.A3|She's a physician.
+c1.A4|He is a driver.
+c1.A4|He works as a driver.
+c1.A4|He's a driver.
+c1.A5|I am happy.
+c1.A5|I feel happy.
+c1.A5|I'm happy.
+c1.A6|You are sad.
+c1.A6|You're feeling sad.
+c1.A6|You're sad.
+c1.A7|We are friends.
+c1.A7|We're friends.
+c1.A7|We're mates.
+c1.A8|They are at home.
+c1.A8|They're at home.
+c1.A8|They're home.
+c1.A9|She is a nurse.
+c1.A9|She works as a nurse.
+c1.A9|She's a nurse.
+c1.A10|The girl is tall.
+c1.A10|The girl's tall.
+c1.A11|We are here.
+c1.A11|We're here.
+c1.A12|She is a singer.
+c1.A12|She's a singer.
+c1.A12|She's a vocalist.
+c1.A13|You are strong.
+c1.A13|You're strong.
+c1.A14|They are unwell.
+c1.A14|They're ill.
+c1.A14|They're sick.
+c1.A15|I am married.
+c1.A15|I'm a married man.
+c1.A15|I'm married.
+c1.A16|She is young.
+c1.A16|She's young.
+c1.A17|The man is elderly.
+c1.A17|The man is old.
+c1.A17|The man's old.
+c1.A18|The woman is angry.
+c1.A18|The woman is cross.
+c1.A18|The woman's mad.
+c1.A19|The boy is short.
+c1.A19|The boy is small.
+c1.A19|The boy's short.
+c1.A20|My friend is at work.
+c1.A20|My friend's at work.
+c1.A20|My mate's at work.
+c1.B1|Are you a student?
+c1.B1|You're a student, are you?
+c1.B1|You're a student?
+c1.B2|I am not a doctor.
+c1.B2|I'm not a doctor.
+c1.B2|I'm not a physician.
+c1.B3|Is she feeling happy?
+c1.B3|Is she happy?
+c1.B3|She's happy?
+c1.B4|We are not sad.
+c1.B4|We aren't sad.
+c1.B4|We're not sad.
+c1.B5|Is he a friend of yours?
+c1.B5|Is he your friend?
+c1.B5|Is he your mate?
+c1.B6|They are not here.
+c1.B6|They aren't here.
+c1.B6|They're not here.
+c1.B7|Are you angry?
+c1.B7|Are you cross?
+c1.B7|Are you mad?
+c1.B8|He is not tall.
+c1.B8|He isn't tall.
+c1.B8|He's not tall.
+c1.B9|Who is she?
+c1.B9|Who's she?
+c1.B9|Who's that?
+c1.B10|She is the nurse.
+c1.B10|She's the nurse.
+c1.B11|Where are you at?
+c1.B11|Where are you?
+c1.B11|Whereabouts are you?
+c1.B12|I am at work.
+c1.B12|I'm at my job.
+c1.B12|I'm at work.
+c1.B13|Is the driver ill?
+c1.B13|Is the driver sick?
+c1.B13|Is the driver unwell?
+c1.B14|You are not old.
+c1.B14|You aren't old.
+c1.B14|You're not old.
+c1.B15|Is the professor married?
+c1.B15|Is the teacher married?
+c1.B16|The boy is not strong.
+c1.B16|The boy isn't strong.
+c1.B16|The boy's not strong.
+c1.B17|Are they at home today?
+c1.B17|Are they home today?
+c1.B17|Are they in today?
+c1.B18|The girl is not sad.
+c1.B18|The girl isn't sad.
+c1.B18|The girl's not sad.
+c1.B19|Who is the tall man?
+c1.B19|Who's the tall bloke?
+c1.B19|Who's the tall guy?
+c1.B20|I am not a singer.
+c1.B20|I'm not a singer.
+c1.C1|I am old, but I am strong.
+c1.C1|I may be old, but I'm strong.
+c1.C1|I'm old, but I'm strong.
+c1.C2|The short woman is a friend of mine.
+c1.C2|The short woman is my friend.
+c1.C2|The short woman's my friend.
+c1.C3|We are not old. We are young.
+c1.C3|We aren't old. We're young.
+c1.C3|We're not old. We're young.
+c1.C4|Is the doctor here?
+c1.C4|Is the doctor in?
+c1.C4|Is the physician here?
+c1.C5|My friend is unwell today.
+c1.C5|My friend's sick today.
+c1.C5|My mate's ill today.
+c1.C6|The students are feeling happy.
+c1.C6|The students are happy.
+c1.C7|Where is the girl?
+c1.C7|Where's the girl?
+c1.C8|She is a strong woman.
+c1.C8|She's a strong woman.
+c1.C9|Is the singer a married man?
+c1.C9|Is the singer married?
+c1.C10|Which one is the teacher?
+c1.C10|Who is the teacher?
+c1.C10|Who's the teacher?
+c1.C11|They are tall boys.
+c1.C11|They're tall boys.
+c1.C11|They're tall lads.
+c1.C12|Are you angry today?
+c1.C12|Are you guys mad today?
+c1.C12|Are you lot cross today?
+c1.C13|The nurse is not here.
+c1.C13|The nurse isn't here.
+c1.C13|The nurse isn't in.
+c1.C14|The driver is young.
+c1.C14|The driver's young.
+c1.C15|She is not married.
+c1.C15|She isn't married.
+c1.C15|She's not married.
+c1.C16|The boys are at home.
+c1.C16|The boys are home.
+c1.C16|The boys are in the house.
+c1.C17|He is a short man.
+c1.C17|He's a short guy.
+c1.C17|He's a short man.
+c1.C18|I am not at work today.
+c1.C18|I'm not at work today.
+c1.C18|I'm not in work today.
+c1.C19|The singer is a friend of mine.
+c1.C19|The singer is my friend.
+c1.C19|The singer's my friend.
+c1.C20|How come you're sad?
+c1.C20|Why are you feeling sad?
+c1.C20|Why are you sad?
+c1.D1|My professor is very tall.
+c1.D1|My teacher is very tall.
+c1.D1|My teacher's really tall.
+c1.D2|You are a good friend.
+c1.D2|You're a good friend.
+c1.D2|You're a good mate.
+c1.D3|Are they nurses?
+c1.D3|Are those women nurses?
+c1.D3|Do they work as nurses?
+c1.D4|The man who's married is a driver.
+c1.D4|The married guy's a driver.
+c1.D4|The married man is a driver.
+c1.D5|Today we're happy.
+c1.D5|We are happy today.
+c1.D5|We're happy today.
+c1.D6|I am young and strong.
+c1.D6|I'm young and strong.
+c1.D7|The ill girl is at home.
+c1.D7|The sick girl is at home.
+c1.D7|The sick girl is home.
+c1.D8|Why is he angry?
+c1.D8|Why is he cross?
+c1.D8|Why's he mad?
+c1.D9|We are not doctors.
+c1.D9|We aren't doctors.
+c1.D9|We're not doctors.
+c1.D10|The short boy is a friend of mine.
+c1.D10|The short boy is my friend.
+c1.D10|The short boy's my friend.
+c1.D11|Is she a singer or a professor?
+c1.D11|Is she a singer or a teacher?
+c1.D11|Is she a singer or teacher?
+c1.D12|The woman is not at work.
+c1.D12|The woman isn't at work.
+c1.D12|The woman's not at work.
+c1.D13|Are you all students?
+c1.D13|Are you guys students?
+c1.D13|Are you students?
+c1.D14|They are not angry.
+c1.D14|They aren't cross.
+c1.D14|They're not mad.
+c1.D15|Where are the boys?
+c1.D15|Where are the lads?
+c1.D16|My friend is a tall woman.
+c1.D16|My friend's a tall woman.
+c1.D17|You aren't sick.
+c1.D17|You're not ill.
+c1.D17|You're not sick.
+c1.D18|The elderly man is sad.
+c1.D18|The old man is sad.
+c1.D18|The old man's sad.
+c1.D19|Is she around today?
+c1.D19|Is she here today?
+c1.D19|Is she in today?
+c1.D20|We are married.
+c1.D20|We're a married couple.
+c1.D20|We're married.
+c1.E1|I am not sad. I am angry.
+c1.E1|I'm not sad. I'm cross.
+c1.E1|I'm not sad. I'm mad.
+c1.E2|Who are they?
+c1.E2|Who are those guys?
+c1.E2|Who are those people?
+c1.E3|My doctor is elderly.
+c1.E3|My doctor is old.
+c1.E3|My doctor's old.
+c1.E4|Are you a professor or a student?
+c1.E4|Are you a teacher or a student?
+c1.E4|Are you a teacher or student?
+c1.E5|Are the girls at home?
+c1.E5|Are the girls home?
+c1.E5|Are the girls in?
+c1.E6|He isn't a friend of mine.
+c1.E6|He's not my friend.
+c1.E6|He's not my mate.
+c1.E7|The drivers are here.
+c1.E7|The drivers are in.
+c1.E8|The nurse is a strong woman.
+c1.E8|The nurse is strong.
+c1.E9|I am sick and sad.
+c1.E9|I'm ill and sad.
+c1.E9|I'm sick and sad.
+c1.E10|The singer is not married.
+c1.E10|The singer isn't married.
+c1.E10|The singer's not married.
+c1.E11|Where is your teacher?
+c1.E11|Where's your professor?
+c1.E11|Where's your teacher?
+c1.E12|They are young women.
+c1.E12|They're young ladies.
+c1.E12|They're young women.
+c1.E13|We are at work today.
+c1.E13|We're at work today.
+c1.E13|We're in work today.
+c1.E14|Are you happy here?
+c1.E14|Do you feel happy here?
+c1.E14|You're happy here?
+c1.E15|The guy's short but strong.
+c1.E15|The man is short, but he's strong.
+c1.E15|The man is short, but strong.
+c1.E16|Am I old?
+c1.E16|I'm old?
+c1.E17|Are they friends with each other?
+c1.E17|Are they friends?
+c1.E17|Are they mates?
+c1.E18|The teacher is not here today.
+c1.E18|The teacher isn't in today.
+c1.E18|The teacher's not here today.
+c1.E19|My friends are tall.
+c1.E19|My mates are tall.
+c1.E20|How come they're happy?
+c1.E20|Why are they happy?
+c1.L1|I am at home.
+c1.L1|I'm at home.
+c1.L1|I'm home.
+c1.L2|She is a good doctor.
+c1.L2|She's a good doctor.
+c1.L2|She's a good physician.
+c1.L3|We are good friends.
+c1.L3|We're good friends.
+c1.L3|We're good mates.
+c1.L4|Why are you angry?
+c1.L4|Why are you cross?
+c1.L4|Why are you mad?
+c1.L5|He is not short.
+c1.L5|He isn't short.
+c1.L5|He's not short.
+c1.L6|The professor is at work.
+c1.L6|The teacher is at work.
+c1.L6|The teacher's at work.
+c1.Q1|He is a teacher.
+c1.Q1|He's a professor.
+c1.Q1|He's a teacher.
+c2.A1|This house is mine.
+c2.A1|This is my home.
+c2.A1|This is my house.
+c2.A2|This is a desk.
+c2.A2|This is a table.
+c2.A3|That is a chair.
+c2.A3|That's a chair.
+c2.A4|Here's the kitchen.
+c2.A4|This is the kitchen.
+c2.A5|It's a new door.
+c2.A5|The door is new.
+c2.A5|The door's new.
+c2.A6|The window is dirty.
+c2.A6|The window's dirty.
+c2.A7|It's an apple.
+c2.A7|This is an apple.
+c2.A8|That is a small orange.
+c2.A8|That's a little orange.
+c2.A8|That's a small orange.
+c2.A9|I have an old computer.
+c2.A9|My computer is old.
+c2.A9|My computer's old.
+c2.A10|These are my books.
+c2.A10|These books are mine.
+c2.A11|The couch is big.
+c2.A11|The settee is big.
+c2.A11|The sofa is large.
+c2.A12|This is your phone.
+c2.A12|This is your telephone.
+c2.A12|This phone is yours.
+c2.A13|The bathroom is small.
+c2.A13|The bathroom's small.
+c2.A13|The loo is small.
+c2.A14|That is my bag.
+c2.A14|That's my handbag.
+c2.A14|That's my purse.
+c2.A15|I have a new bed.
+c2.A15|My bed is new.
+c2.A15|My bed's new.
+c2.A16|Those are new pens.
+c2.A16|Those pens are new.
+c2.A17|The dish is dirty.
+c2.A17|The plate is dirty.
+c2.A17|The plate's dirty.
+c2.A18|That is a big box.
+c2.A18|That's a big box.
+c2.A18|That's a large box.
+c2.A19|This bottle is old.
+c2.A19|This is an old bottle.
+c2.A20|The cups are small.
+c2.A20|The mugs are small.
+c2.A20|The teacups are small.
+c2.B1|Is it an orange?
+c2.B1|Is this an orange?
+c2.B1|This is an orange?
+c2.B2|This is not my pen.
+c2.B2|This isn't my pen.
+c2.B2|This pen isn't mine.
+c2.B3|Is that computer yours?
+c2.B3|Is that your computer?
+c2.B3|That's your computer?
+c2.B4|What is that?
+c2.B4|What's that thing?
+c2.B4|What's that?
+c2.B5|The bedroom isn't big.
+c2.B5|The bedroom's not big.
+c2.B5|The room is not large.
+c2.B6|Is the kitchen dirty?
+c2.B7|Where is my phone?
+c2.B7|Where's my mobile?
+c2.B7|Where's my phone?
+c2.B8|These dishes aren't new.
+c2.B8|These plates are not new.
+c2.B8|These plates aren't new.
+c2.B9|Are those cups yours?
+c2.B9|Are those your cups?
+c2.B9|Are those your mugs?
+c2.B10|The box is not small.
+c2.B10|The box isn't little.
+c2.B10|The box isn't small.
+c2.B11|The book is on the desk.
+c2.B11|The book is on the table.
+c2.B11|The book's on the table.
+c2.B12|What is this?
+c2.B12|What's this thing?
+c2.B12|What's this?
+c2.B13|That is not an apple.
+c2.B13|That isn't an apple.
+c2.B13|That's not an apple.
+c2.B14|The bottle is in the kitchen.
+c2.B14|The bottle's in the kitchen.
+c2.B15|Is the bathroom here?
+c2.B15|Is the toilet here?
+c2.B15|Is this the bathroom?
+c2.B16|My bed is not large.
+c2.B16|My bed isn't big.
+c2.B16|My bed's not big.
+c2.B17|Is it a new window?
+c2.B17|Is that a new window?
+c2.B17|Is the window new?
+c2.B18|That book isn't mine.
+c2.B18|That isn't my book.
+c2.B18|That's not my book.
+c2.B19|Where are the chairs?
+c2.B19|Whereabouts are the chairs?
+c2.B20|The couch isn't dirty.
+c2.B20|The settee isn't dirty.
+c2.B20|The sofa is not dirty.
+c2.C1|This door is very old.
+c2.C1|This door's really old.
+c2.C1|This is a very old door.
+c2.C2|That big house is new.
+c2.C2|That large house is new.
+c2.C3|The apple is in the bag.
+c2.C3|The apple is in the handbag.
+c2.C3|The apple's in the purse.
+c2.C4|The oranges are in the box.
+c2.C4|The oranges are inside the box.
+c2.C5|Your bag is on the chair.
+c2.C5|Your handbag is on the chair.
+c2.C5|Your purse is on the chair.
+c2.C6|My mobile's on the bed.
+c2.C6|My phone is on the bed.
+c2.C6|My phone's on the bed.
+c2.C7|This computer is very small.
+c2.C7|This computer's really small.
+c2.C7|This is a very small computer.
+c2.C8|The bedroom is filthy.
+c2.C8|The bedroom's really dirty.
+c2.C8|The room is very dirty.
+c2.C9|Where is the restroom?
+c2.C9|Where's the bathroom?
+c2.C9|Where's the loo?
+c2.C10|Those are old plates.
+c2.C10|Those dishes are old.
+c2.C10|Those plates are old.
+c2.C11|The cup and bottle are here.
+c2.C11|The cup and the bottle are here.
+c2.C11|The mug and the bottle are here.
+c2.C12|This house is not old.
+c2.C12|This house isn't old.
+c2.C12|This isn't an old house.
+c2.C13|The new table is in the kitchen.
+c2.C13|The new table's in the kitchen.
+c2.C14|Are these couches big?
+c2.C14|Are these settees big?
+c2.C14|Are these sofas large?
+c2.C15|Who is in the bedroom?
+c2.C15|Who's in the bedroom?
+c2.C15|Who's in the room?
+c2.C16|The doors are not dirty.
+c2.C16|The doors aren't dirty.
+c2.C17|This is a new pen.
+c2.C17|This pen is new.
+c2.C18|Is your friend in the kitchen?
+c2.C18|Is your mate in the kitchen?
+c2.C19|Those windows are really big.
+c2.C19|Those windows are very big.
+c2.C19|Those windows are very large.
+c2.C20|What is in the box?
+c2.C20|What's in the box?
+c2.C20|What's inside the box?
+c2.D1|This is a friend of mine.
+c2.D1|This is my friend.
+c2.D1|This is my mate.
+c2.D2|That lady is a doctor.
+c2.D2|That woman is a doctor.
+c2.D2|That woman's a doctor.
+c2.D3|The girls are in the kitchen.
+c2.D3|The girls are over in the kitchen.
+c2.D4|These boys are students.
+c2.D4|These lads are students.
+c2.D5|Who is that man?
+c2.D5|Who's that bloke?
+c2.D5|Who's that guy?
+c2.D6|My new mobile is small.
+c2.D6|My new phone is small.
+c2.D6|My new phone's small.
+c2.D7|My home is here.
+c2.D7|My house is here.
+c2.D7|This is my house.
+c2.D8|The books are not in the bag.
+c2.D8|The books aren't in the bag.
+c2.D8|The books aren't in the purse.
+c2.D9|How come the window's dirty?
+c2.D9|Why is the window dirty?
+c2.D9|Why's the window dirty?
+c2.D10|The nurse is in the bedroom.
+c2.D10|The nurse is in the room.
+c2.D11|This apple is small and old.
+c2.D11|This apple's small and old.
+c2.D12|The bed and sofa are new.
+c2.D12|The bed and the couch are new.
+c2.D12|The bed and the settee are new.
+c2.D13|Is that man your teacher?
+c2.D13|Is that your professor?
+c2.D13|Is that your teacher?
+c2.D14|The computer is not on the desk.
+c2.D14|The computer isn't on the table.
+c2.D14|The computer's not on the table.
+c2.D15|Where is the bottle?
+c2.D15|Where's the bottle?
+c2.D16|Here are the dirty plates.
+c2.D16|The dirty dishes are here.
+c2.D16|The dirty plates are here.
+c2.D17|Is that a new door?
+c2.D17|Is that door new?
+c2.D17|That door's new?
+c2.D18|I am not in the bathroom.
+c2.D18|I'm not in the bathroom.
+c2.D18|I'm not in the loo.
+c2.D19|These are very old chairs.
+c2.D19|These chairs are really old.
+c2.D19|These chairs are very old.
+c2.D20|The phone is new but dirty.
+c2.D20|The phone is new, but it is dirty.
+c2.D20|The phone's new, but it's dirty.
+c2.E1|Are the pens in the box?
+c2.E1|Are the pens inside the box?
+c2.E2|Is it a cup or a plate?
+c2.E2|Is this a cup or a plate?
+c2.E2|Is this a mug or a plate?
+c2.E3|Those are not my oranges.
+c2.E3|Those aren't my oranges.
+c2.E3|Those oranges aren't mine.
+c2.E4|My friend is on the settee.
+c2.E4|My friend is on the sofa.
+c2.E4|My friend's on the couch.
+c2.E5|Is your bedroom big?
+c2.E5|Is your bedroom large?
+c2.E5|Is your room big?
+c2.E6|This book is very good.
+c2.E6|This book's really good.
+c2.E6|This is a very good book.
+c2.E7|That old box is dirty.
+c2.E7|That old box over there is dirty.
+c2.E8|The singer is not at home.
+c2.E8|The singer isn't at home.
+c2.E8|The singer's not home.
+c2.E9|These are new cups.
+c2.E9|These cups are new.
+c2.E9|These mugs are new.
+c2.E10|Where are my pens at?
+c2.E10|Where are my pens?
+c2.E11|The house is old but big.
+c2.E11|The house is old, but it's big.
+c2.E11|The house is old, but large.
+c2.E12|What are those boxes?
+c2.E12|What're those boxes?
+c2.E13|The new bathroom is very small.
+c2.E13|The new bathroom's really small.
+c2.E13|The new loo is very small.
+c2.E14|Here's your computer.
+c2.E14|Your computer is here.
+c2.E14|Your computer's here.
+c2.E15|The apple is not dirty.
+c2.E15|The apple isn't dirty.
+c2.E15|The apple's not dirty.
+c2.E16|That tall girl is a friend of mine.
+c2.E16|That tall girl is my friend.
+c2.E16|That tall girl's my friend.
+c2.E17|This is not your plate.
+c2.E17|This isn't your plate.
+c2.E17|This plate isn't yours.
+c2.E18|The windows and doors are new.
+c2.E18|The windows and the doors are new.
+c2.E19|Are the books on the desk?
+c2.E19|Are the books on the table?
+c2.E20|Is that an apple or an orange?
+c2.E20|Is that an orange or an apple?
+c2.L1|This is my bedroom.
+c2.L1|This is my room.
+c2.L1|This room is mine.
+c2.L2|What is that on the table?
+c2.L2|What's that on the table?
+c2.L2|What's that thing on the table?
+c2.L3|Is that house yours?
+c2.L3|Is that your home?
+c2.L3|Is that your house?
+c2.L4|The boxes are big.
+c2.L4|The boxes are large.
+c2.L5|The phone is not here.
+c2.L5|The phone isn't here.
+c2.L5|The phone's not here.
+c2.L6|These are small oranges.
+c2.L6|These oranges are little.
+c2.L6|These oranges are small.
+c2.Q1|It is on the table.
+c2.Q1|It's on the desk.
+c2.Q1|It's on the table.
+c3.A1|It is seven o'clock.
+c3.A1|It's seven o'clock.
+c3.A1|It's seven.
+c3.A2|It is early.
+c3.A2|It's early.
+c3.A3|It's Monday today.
+c3.A3|It's Monday.
+c3.A3|Today's Monday.
+c3.A4|I am 20 years old.
+c3.A4|I'm twenty years old.
+c3.A4|I'm twenty.
+c3.A5|She is 30 years old.
+c3.A5|She's thirty years old.
+c3.A5|She's thirty.
+c3.A6|It's Sunday tomorrow.
+c3.A6|Tomorrow is Sunday.
+c3.A6|Tomorrow's Sunday.
+c3.A7|The film's at eight o'clock.
+c3.A7|The movie starts at eight.
+c3.A7|The movie's at eight.
+c3.A8|Class is in the morning.
+c3.A8|The class is in the morning.
+c3.A8|The lesson's in the morning.
+c3.A9|The bus has arrived.
+c3.A9|The bus is here now.
+c3.A9|The bus is here.
+c3.A10|It's a new school.
+c3.A10|The school is new.
+c3.A10|The school's new.
+c3.A11|It is midnight.
+c3.A11|It's midnight.
+c3.A11|It's twelve o'clock at night.
+c3.A12|It's half past seven.
+c3.A12|It's half seven.
+c3.A12|It's seven thirty.
+c3.A13|My friend is 15.
+c3.A13|My friend is fifteen years old.
+c3.A13|My friend's fifteen.
+c3.A14|Here's my number.
+c3.A14|This is my number.
+c3.A14|This is my phone number.
+c3.A15|Class is in the evening.
+c3.A15|The class is in the evening.
+c3.A15|The lesson's in the evening.
+c3.A16|The film's in the afternoon.
+c3.A16|The movie is in the afternoon.
+c3.A16|The movie's in the afternoon.
+c3.A17|It's a good day today.
+c3.A17|Today is a good day.
+c3.A17|Today's a good day.
+c3.A18|This is a short month.
+c3.A18|This month is short.
+c3.A19|It's a short week this week.
+c3.A19|This is a short week.
+c3.A19|This week is short.
+c3.A20|The bus is at midnight.
+c3.A20|The bus is at twelve midnight.
+c3.A20|The bus leaves at midnight.
+c3.B1|Do you have the time?
+c3.B1|What time is it?
+c3.B1|What's the time?
+c3.B2|What day is it today?
+c3.B2|What day is it?
+c3.B2|What day is today?
+c3.B3|How old are you?
+c3.B3|What age are you?
+c3.B3|What's your age?
+c3.B4|I am not 12 years old.
+c3.B4|I'm not twelve years old.
+c3.B4|I'm not twelve.
+c3.B5|Is it Sunday today?
+c3.B5|Is it Sunday?
+c3.B5|Is today Sunday?
+c3.B6|It isn't Monday tomorrow.
+c3.B6|Tomorrow isn't Monday.
+c3.B6|Tomorrow's not Monday.
+c3.B7|Does class start at nine?
+c3.B7|Is the class at nine?
+c3.B7|Is the lesson at nine o'clock?
+c3.B8|Is it early?
+c3.B9|The film isn't at night.
+c3.B9|The movie is not at night.
+c3.B9|The movie's not at night.
+c3.B10|How old is she?
+c3.B10|What age is she?
+c3.B10|What's her age?
+c3.B11|Is it a big school?
+c3.B11|Is the school big?
+c3.B11|Is the school large?
+c3.B12|What is your number?
+c3.B12|What's your number?
+c3.B12|What's your phone number?
+c3.B13|I am not 30 years old.
+c3.B13|I'm not thirty years old.
+c3.B13|I'm not thirty.
+c3.B14|What time is class?
+c3.B14|What time is the class?
+c3.B14|What time's the lesson?
+c3.B15|When is the movie?
+c3.B15|When's the film on?
+c3.B15|When's the movie?
+c3.B16|Class is not in the morning.
+c3.B16|The class isn't in the morning.
+c3.B16|The lesson isn't in the morning.
+c3.B17|Is it half past ten?
+c3.B17|Is it half ten?
+c3.B17|Is it ten thirty?
+c3.B18|It is not midnight.
+c3.B18|It isn't midnight.
+c3.B18|It's not midnight.
+c3.B19|Is he 30?
+c3.B19|Is he thirty years old?
+c3.B19|Is he thirty?
+c3.B20|This is not a good month.
+c3.B20|This isn't a good month.
+c3.C1|Class is in twenty minutes.
+c3.C1|The class starts in twenty minutes.
+c3.C1|The lesson's in twenty minutes.
+c3.C2|The film's in an hour.
+c3.C2|The movie starts in one hour.
+c3.C2|The movie's in an hour.
+c3.C3|The bus is at half past six.
+c3.C3|The bus is at half six.
+c3.C3|The bus is at six thirty.
+c3.C4|The class is Monday night.
+c3.C4|The class is on Monday night.
+c3.C4|The lesson's on Monday evening.
+c3.C5|I'll be here tomorrow afternoon.
+c3.C5|I'm here tomorrow afternoon.
+c3.C5|Tomorrow afternoon I'm here.
+c3.C6|A week is seven days.
+c3.C6|One week is seven days.
+c3.C6|There are seven days in a week.
+c3.C7|A year is twelve months.
+c3.C7|One year is twelve months.
+c3.C7|There are twelve months in a year.
+c3.C8|It's a quarter past twelve.
+c3.C8|It's quarter past twelve.
+c3.C8|It's twelve fifteen.
+c3.C9|It's early. It's five o'clock.
+c3.C9|It's early. It's five.
+c3.C9|It's early. It's only five o'clock.
+c3.C10|Are your friends at school?
+c3.C10|Are your friends in school?
+c3.C10|Are your mates at school?
+c3.C11|The bus is in fifteen minutes.
+c3.C11|The bus leaves in fifteen minutes.
+c3.C12|An hour is sixty minutes.
+c3.C12|One hour is sixty minutes.
+c3.C12|There are sixty minutes in an hour.
+c3.C13|Does the movie start in two hours?
+c3.C13|Is the film in two hours?
+c3.C13|Is the movie in two hours?
+c3.C14|At night, my nurse is here.
+c3.C14|My nurse is here at night.
+c3.C15|At night, I'm not at work.
+c3.C15|I am not at work at night.
+c3.C15|I'm not at work at night.
+c3.C16|We'll be at home on Sunday morning.
+c3.C16|We're at home on Sunday morning.
+c3.C16|We're home Sunday morning.
+c3.C17|What is the number of the bus?
+c3.C17|What number is the bus?
+c3.C17|What's the bus number?
+c3.C18|The doctor is here in the afternoon.
+c3.C18|The doctor's here in the afternoon.
+c3.C19|Evening! Are you the doctor?
+c3.C19|Good evening! Are you the doctor?
+c3.C19|Hello, good evening! Are you the doctor?
+c3.C20|Twenty weeks are five months.
+c3.C20|Twenty weeks is five months.
+c3.D1|The bus driver is old.
+c3.D1|The bus driver's old.
+c3.D1|The driver of the bus is old.
+c3.D2|How old is your teacher?
+c3.D2|How old's your teacher?
+c3.D2|What age is your teacher?
+c3.D3|Is that the house number?
+c3.D3|Is that the number of the house?
+c3.D4|The pupils are at school.
+c3.D4|The students are at school.
+c3.D4|The students are in school.
+c3.D5|Is it Monday or Sunday today?
+c3.D5|Is it Monday or Sunday?
+c3.D5|Is today Monday or Sunday?
+c3.D6|The girl is 15.
+c3.D6|The girl is fifteen years old.
+c3.D6|The girl's fifteen.
+c3.D7|I am happy this week.
+c3.D7|I'm happy this week.
+c3.D7|This week I'm happy.
+c3.D8|That film's very old.
+c3.D8|That is a very old movie.
+c3.D8|That movie's really old.
+c3.D9|My book is at school.
+c3.D9|My book is at the school.
+c3.D9|My book's at school.
+c3.D10|What time does the bus come?
+c3.D10|What time is the bus?
+c3.D10|What time's the bus?
+c3.D11|It's 3 p.m.
+c3.D11|It's three in the afternoon.
+c3.D11|It's three o'clock in the afternoon.
+c3.D12|This house is 20 years old.
+c3.D12|This house is twenty years old.
+c3.D12|This is a twenty-year-old house.
+c3.D13|Tomorrow is a new day.
+c3.D13|Tomorrow's a new day.
+c3.D14|We aren't at home in the evening.
+c3.D14|We're not at home at night.
+c3.D14|We're not home at night.
+c3.D15|Why is class so early?
+c3.D15|Why is the class early?
+c3.D15|Why is the lesson early?
+c3.D16|My friend is not 30.
+c3.D16|My friend isn't thirty.
+c3.D16|My friend's not thirty years old.
+c3.D17|These are new buses.
+c3.D17|These buses are new.
+c3.D18|Is the film at seven or eight o'clock?
+c3.D18|Is the movie at seven or at eight?
+c3.D18|Is the movie at seven or eight?
+c3.D19|Where is your class?
+c3.D19|Where's your class?
+c3.D19|Where's your lesson?
+c3.D20|Are you at home on Monday morning?
+c3.D20|Are you home Monday morning?
+c3.D20|Will you be at home on Monday morning?
+c3.E1|Is New Year's tomorrow?
+c3.E1|Is it New Year tomorrow?
+c3.E1|Is the new year tomorrow?
+c3.E2|Class is in thirty minutes.
+c3.E2|The class is in thirty minutes.
+c3.E2|The lesson's in half an hour.
+c3.E3|It is midnight, and she is sad.
+c3.E3|It's midnight and she's upset.
+c3.E3|It's midnight, and she's sad.
+c3.E4|How old are they?
+c3.E4|What age are they?
+c3.E4|What are their ages?
+c3.E5|Afternoon! Are you the driver?
+c3.E5|Good afternoon! Are you the driver?
+c3.E5|Hello, good afternoon! Are you the driver?
+c3.E6|This is a very good week.
+c3.E6|This week is very good.
+c3.E6|This week's really good.
+c3.E7|The door of the school is new.
+c3.E7|The school door's new.
+c3.E7|The school's door is new.
+c3.E8|It's half past two.
+c3.E8|It's half two.
+c3.E8|It's two thirty.
+c3.E9|Sunday is not a sad day.
+c3.E9|Sunday isn't a sad day.
+c3.E9|Sunday's not a sad day.
+c3.E10|Is the film in the evening?
+c3.E10|Is the movie in the evening?
+c3.E10|Is the movie on in the evening?
+c3.E11|Here's my new number.
+c3.E11|This is my new number.
+c3.E11|This is my new phone number.
+c3.E12|The boy is 12.
+c3.E12|The boy is twelve years old.
+c3.E12|The boy's twelve.
+c3.E13|What month is it?
+c3.E13|What month is this?
+c3.E13|Which month is this?
+c3.E14|Class is not on Monday.
+c3.E14|The class isn't on Monday.
+c3.E14|The lesson isn't on Monday.
+c3.E15|At eight, I'm at work.
+c3.E15|I'm at work at eight o'clock.
+c3.E15|I'm at work at eight.
+c3.E16|The bus is in an hour.
+c3.E16|The bus is in one hour.
+c3.E16|The bus leaves in an hour.
+c3.E17|She is not 20.
+c3.E17|She isn't twenty years old.
+c3.E17|She's not twenty.
+c3.E18|You are young. You are fifteen years old!
+c3.E18|You're young. You're fifteen!
+c3.E18|You're young. You're only fifteen!
+c3.E19|Are the films at the school?
+c3.E19|Are the movies at school?
+c3.E19|Are the movies at the school?
+c3.E20|It is not early. It is midnight!
+c3.E20|It isn't early. It's midnight!
+c3.E20|It's not early. It's midnight!
+c3.L1|It's a quarter past two.
+c3.L1|It's quarter past two.
+c3.L1|It's two fifteen.
+c3.L2|Class is at ten.
+c3.L2|The class is at ten.
+c3.L2|The lesson's at ten o'clock.
+c3.L3|What time is it now?
+c3.L3|What time is it right now?
+c3.L3|What's the time now?
+c3.L4|It is early. I am at school.
+c3.L4|It's early. I'm at school.
+c3.L4|It's early. I'm in school.
+c3.L5|The bus comes in twenty minutes.
+c3.L5|The bus is in twenty minutes.
+c3.L5|The bus leaves in twenty minutes.
+c3.L6|It's my first day today.
+c3.L6|It's my first day.
+c3.L6|Today is my first day.
+c3.Q1|It is tomorrow.
+c3.Q1|It's tomorrow.
+c4.A1|I have a brother.
+c4.A1|I have one brother.
+c4.A1|I've got a brother.
+c4.A2|She has a sister.
+c4.A2|She has one sister.
+c4.A2|She's got a sister.
+c4.A3|This is my mom.
+c4.A3|This is my mother.
+c4.A3|This is my mum.
+c4.A4|My dad is tall.
+c4.A4|My dad's tall.
+c4.A4|My father is tall.
+c4.A5|We have a dog.
+c4.A5|We have one dog.
+c4.A5|We've got a dog.
+c4.A6|He has a blue car.
+c4.A6|He's got a blue car.
+c4.A6|His car is blue.
+c4.A7|I've got a big family.
+c4.A7|My family is large.
+c4.A7|My family's big.
+c4.A8|They have a baby.
+c4.A8|They have one baby.
+c4.A8|They've got a baby.
+c4.A9|My uncle is a doctor.
+c4.A9|My uncle is a physician.
+c4.A9|My uncle's a doctor.
+c4.A10|Her eyes are brown.
+c4.A10|She has brown eyes.
+c4.A10|She's got brown eyes.
+c4.A11|It's a black cat.
+c4.A11|The cat is black.
+c4.A11|The cat's black.
+c4.A12|My gran's got short hair.
+c4.A12|My grandma has short hair.
+c4.A12|My grandmother has short hair.
+c4.A13|I have a son and a daughter.
+c4.A13|I have one son and one daughter.
+c4.A13|I've got a son and a daughter.
+c4.A14|My grandad's got an old car.
+c4.A14|My grandfather has an old car.
+c4.A14|My grandpa has an old car.
+c4.A15|My mum and dad are at home.
+c4.A15|My parents are at home.
+c4.A15|My parents are home.
+c4.A16|Her aunt is a teacher.
+c4.A16|Her aunt's a teacher.
+c4.A16|Her auntie's a teacher.
+c4.A17|Her husband is tall.
+c4.A17|Her husband's tall.
+c4.A17|She has a tall husband.
+c4.A18|He's married to a singer.
+c4.A18|His wife is a singer.
+c4.A18|His wife's a singer.
+c4.A19|My cousin has a cat.
+c4.A19|My cousin has one cat.
+c4.A19|My cousin's got a cat.
+c4.A20|Her hair is long.
+c4.A20|She has long hair.
+c4.A20|She's got long hair.
+c4.B1|Is this one your brother?
+c4.B1|Is this your brother?
+c4.B2|Who is your aunt?
+c4.B2|Who's your aunt?
+c4.B2|Who's your auntie?
+c4.B3|She is not my sister.
+c4.B3|She isn't my sister.
+c4.B3|She's not my sister.
+c4.B4|Does she have a blue car?
+c4.B4|Has she got a blue car?
+c4.B4|Is her car blue?
+c4.B5|They aren't my parents.
+c4.B5|They're not my mum and dad.
+c4.B5|They're not my parents.
+c4.B6|How old is the baby?
+c4.B6|How old's the baby?
+c4.B6|What age is the baby?
+c4.B7|He doesn't have black hair.
+c4.B7|His hair isn't black.
+c4.B7|His hair's not black.
+c4.B8|Who has a dog?
+c4.B8|Who owns a dog?
+c4.B8|Who's got a dog?
+c4.B9|Where is your wife?
+c4.B9|Where's your wife?
+c4.B10|Is your husband at home?
+c4.B10|Is your husband home?
+c4.B10|Is your husband in?
+c4.B11|Our cat is not old.
+c4.B11|Our cat isn't old.
+c4.B11|Our cat's not old.
+c4.B12|Do you have a small family?
+c4.B12|Have you got a small family?
+c4.B12|Is your family small?
+c4.B13|Her eyes aren't blue.
+c4.B13|She doesn't have blue eyes.
+c4.B13|She hasn't got blue eyes.
+c4.B14|Who is the baby's father?
+c4.B14|Who's the baby's dad?
+c4.B14|Who's the father of the baby?
+c4.B15|Is his daughter a student?
+c4.B15|Is his daughter in school?
+c4.B16|This dog is not brown.
+c4.B16|This dog isn't brown.
+c4.B16|This dog's not brown.
+c4.B17|Who has blue eyes?
+c4.B17|Who's got blue eyes?
+c4.B17|Whose eyes are blue?
+c4.B18|My grandad isn't ill.
+c4.B18|My grandfather isn't sick.
+c4.B18|My grandpa's not sick.
+c4.B19|What is your son's name?
+c4.B19|What's your son called?
+c4.B19|What's your son's name?
+c4.B20|His mom's not married.
+c4.B20|His mother is not married.
+c4.B20|His mum isn't married.
+c4.C1|My gran's got a black cat.
+c4.C1|My grandma has a black cat.
+c4.C1|My grandmother has a black cat.
+c4.C2|My uncle has a new car.
+c4.C2|My uncle's car is new.
+c4.C2|My uncle's got a new car.
+c4.C3|Nina has a tall sister.
+c4.C3|Nina's sister is tall.
+c4.C3|Nina's sister's tall.
+c4.C4|Our family is small.
+c4.C4|We have a small family.
+c4.C4|We've got a small family.
+c4.C5|My cousins have got long hair.
+c4.C5|My cousins have long hair.
+c4.C6|Theo is married to a nurse.
+c4.C6|Theo's wife is a nurse.
+c4.C6|Theo's wife's a nurse.
+c4.C7|Her brother is 30.
+c4.C7|Her brother is thirty years old.
+c4.C7|Her brother's thirty.
+c4.C8|His mother and father are at work.
+c4.C8|His mum and dad are at work.
+c4.C8|His parents are at work.
+c4.C9|My husband has brown eyes.
+c4.C9|My husband's eyes are brown.
+c4.C9|My husband's got brown eyes.
+c4.C10|My daughter has a new book.
+c4.C10|My daughter's got a new book.
+c4.C11|Who is your grandfather?
+c4.C11|Who's your grandad?
+c4.C11|Who's your grandpa?
+c4.C12|Her son is not short.
+c4.C12|Her son isn't short.
+c4.C12|Her son's not short.
+c4.C13|That one is my aunt.
+c4.C13|That's my aunt.
+c4.C13|That's my auntie.
+c4.C14|My cousin has long hair.
+c4.C14|My cousin's got long hair.
+c4.C14|My cousin's hair is long.
+c4.C15|My uncle and grandmother are here.
+c4.C15|My uncle and my gran are here.
+c4.C15|My uncle and my grandma are here.
+c4.C16|Has your dad got a black car?
+c4.C16|Is your dad's car black?
+c4.C16|Is your father's car black?
+c4.C17|My mom's not home.
+c4.C17|My mother is not at home.
+c4.C17|My mum isn't at home.
+c4.C18|Our car's really old.
+c4.C18|Our car's very old.
+c4.C18|We have a very old car.
+c4.C19|Do they have a big dog?
+c4.C19|Have they got a big dog?
+c4.C19|Is their dog big?
+c4.C20|She has three cats and a dog.
+c4.C20|She has three cats and one dog.
+c4.C20|She's got three cats and a dog.
+c4.D1|My brother is at school.
+c4.D1|My brother is in school.
+c4.D1|My brother's at school.
+c4.D2|The nurse has got two daughters.
+c4.D2|The nurse has two daughters.
+c4.D2|The nurse has two girls.
+c4.D3|My son has a small room.
+c4.D3|My son's bedroom is small.
+c4.D3|My son's room is small.
+c4.D4|I have a class on Monday.
+c4.D4|I have class Monday.
+c4.D4|I've got a lesson on Monday.
+c4.D5|The cat is on the bed.
+c4.D5|The cat is on top of the bed.
+c4.D5|The cat's on the bed.
+c4.D6|Our house has got three bedrooms.
+c4.D6|Our house has three bedrooms.
+c4.D6|We have a three-bedroom house.
+c4.D7|My gran isn't old.
+c4.D7|My grandma's not old.
+c4.D7|My grandmother is not old.
+c4.D8|Why is the baby sad?
+c4.D8|Why is the baby upset?
+c4.D8|Why's the baby sad?
+c4.D9|My cousin is 12.
+c4.D9|My cousin is twelve years old.
+c4.D9|My cousin's twelve.
+c4.D10|Her family are here today.
+c4.D10|Her family is here today.
+c4.D10|Her family's here today.
+c4.D11|Is that brown car a new one?
+c4.D11|Is that brown car new?
+c4.D12|I have a black pen.
+c4.D12|I've got a black pen.
+c4.D13|Her husband is not a driver.
+c4.D13|Her husband isn't a driver.
+c4.D13|Her husband's not a driver.
+c4.D14|Are your mum and dad young?
+c4.D14|Are your parents young?
+c4.D14|Do you have young parents?
+c4.D15|My mom's phone is new.
+c4.D15|My mother's phone is new.
+c4.D15|My mum's got a new phone.
+c4.D16|The school has a blue bus.
+c4.D16|The school's got a blue bus.
+c4.D17|Me and my sister are students.
+c4.D17|My sister and I are both students.
+c4.D17|My sister and I are students.
+c4.D18|Is the dog in the kitchen right now?
+c4.D18|Is the dog in the kitchen?
+c4.D19|Theo has a class tomorrow.
+c4.D19|Theo has class tomorrow.
+c4.D19|Theo's got a lesson tomorrow.
+c4.D20|Who is the lady with long hair?
+c4.D20|Who's the woman with long hair?
+c4.D20|Who's the woman with the long hair?
+c4.E1|My grandad's got a good mate.
+c4.E1|My grandfather has a good friend.
+c4.E1|My grandpa has a good friend.
+c4.E2|My aunt isn't married.
+c4.E2|My aunt's not married.
+c4.E2|My auntie isn't married.
+c4.E3|They have four black chairs.
+c4.E3|They own four black chairs.
+c4.E3|They've got four black chairs.
+c4.E4|The dog's called Biscuit.
+c4.E4|The dog's name is Biscuit.
+c4.E4|The name of the dog is Biscuit.
+c4.E5|My uncle isn't well today.
+c4.E5|My uncle's ill today.
+c4.E5|My uncle's sick today.
+c4.E6|What is her name?
+c4.E6|What's her name?
+c4.E6|What's she called?
+c4.E7|He has a very tall wife.
+c4.E7|His wife is very tall.
+c4.E7|His wife's really tall.
+c4.E8|Our sofa is brown.
+c4.E8|We have a brown couch.
+c4.E8|We've got a brown sofa.
+c4.E9|My dad isn't here.
+c4.E9|My dad's not here.
+c4.E9|My father is not here.
+c4.E10|The baby has blue eyes.
+c4.E10|The baby's eyes are blue.
+c4.E10|The baby's got blue eyes.
+c4.E11|Is this one your sister?
+c4.E11|Is this your sister?
+c4.E12|I have a small bag.
+c4.E12|I have a small purse.
+c4.E12|I've got a small handbag.
+c4.E13|Our mom's really strong.
+c4.E13|Our mother is very strong.
+c4.E13|Our mum's very strong.
+c4.E14|His car is dirty.
+c4.E14|His car's dirty.
+c4.E15|Are your cousins married?
+c4.E16|She has a computer at her house.
+c4.E16|She has a computer at home.
+c4.E16|She's got a computer at home.
+c4.E17|Rosa doesn't have long hair.
+c4.E17|Rosa hasn't got long hair.
+c4.E17|Rosa's hair isn't long.
+c4.E18|My daughter is 15.
+c4.E18|My daughter is fifteen years old.
+c4.E18|My daughter's fifteen.
+c4.E19|Our son is in the bedroom.
+c4.E19|Our son's in his room.
+c4.E19|Our son's in the bedroom.
+c4.E20|Who has a black phone?
+c4.E20|Who's got a black phone?
+c4.E20|Whose phone is black?
+c4.L1|My dad has a blue car.
+c4.L1|My dad's got a blue car.
+c4.L1|My father has a blue car.
+c4.L2|Her sister is a nurse.
+c4.L2|Her sister works as a nurse.
+c4.L2|Her sister's a nurse.
+c4.L3|We have two black cats.
+c4.L3|We own two black cats.
+c4.L3|We've got two black cats.
+c4.L4|My gran and grandad are here.
+c4.L4|My grandma and grandpa are here.
+c4.L4|My grandparents are here.
+c4.L5|The baby has big eyes.
+c4.L5|The baby's eyes are big.
+c4.L5|The baby's got big eyes.
+c4.L6|My gran's very strong.
+c4.L6|My grandma's really strong.
+c4.L6|My grandmother is very strong.
+c4.Q1|The mom has long hair.
+c4.Q1|The mother has long hair.
+c4.Q1|The mum's got long hair.
+c5.A1|I live here.
+c5.A1|This is where I live.
+c5.A2|She lives in a little house.
+c5.A2|She lives in a small house.
+c5.A3|We drink coffee.
+c5.A3|We're coffee drinkers.
+c5.A4|He drinks milk.
+c5.A5|At night, I read.
+c5.A5|I read at night.
+c5.A5|I read in the evening.
+c5.A6|My sis reads books.
+c5.A6|My sister reads books.
+c5.A7|They can speak English.
+c5.A7|They speak English.
+c5.A7|They're English speakers.
+c5.A8|My dad can speak English.
+c5.A8|My dad speaks English.
+c5.A8|My father speaks English.
+c5.A9|I get up at seven o'clock.
+c5.A9|I wake up at 7 a.m.
+c5.A9|I wake up at seven.
+c5.A10|She gets up early.
+c5.A10|She wakes up early.
+c5.A10|She's up early.
+c5.A11|We eat bread at lunch.
+c5.A11|We eat bread for lunch.
+c5.A11|We have bread for lunch.
+c5.A12|My husband cooks dinner.
+c5.A12|My husband cooks the dinner.
+c5.A12|My husband makes dinner.
+c5.A13|I study in the afternoon.
+c5.A13|I study in the afternoons.
+c5.A13|In the afternoon, I study.
+c5.A14|The boy is studying music.
+c5.A14|The boy studies music.
+c5.A14|The little boy studies music.
+c5.A15|At school, the boys play.
+c5.A15|The boys play at school.
+c5.A15|The boys play in school.
+c5.A16|He drives a bus.
+c5.A16|He's a bus driver.
+c5.A17|I cook and he cleans up the kitchen.
+c5.A17|I cook, and he cleans the kitchen.
+c5.A17|I do the cooking and he cleans the kitchen.
+c5.A18|In the morning, the baby sleeps.
+c5.A18|The baby sleeps in the morning.
+c5.A18|The baby sleeps in the mornings.
+c5.A19|Class starts at nine.
+c5.A19|The class begins at nine.
+c5.A19|The lesson starts at nine o'clock.
+c5.A20|At eight, we have breakfast.
+c5.A20|We eat breakfast at eight o'clock.
+c5.A20|We have breakfast at eight.
+c5.B1|Who is it that lives here?
+c5.B1|Who lives here?
+c5.B2|Who drinks coffee?
+c5.B2|Who here drinks coffee?
+c5.B3|The coffee is not on the table.
+c5.B3|The coffee isn't on the table.
+c5.B3|The coffee's not on the table.
+c5.B4|Who cooks at your house?
+c5.B4|Who cooks in your house?
+c5.B4|Who does the cooking in your house?
+c5.B5|Is the water in the bottle?
+c5.B5|Is the water inside the bottle?
+c5.B6|Who can speak English here?
+c5.B6|Who here speaks English?
+c5.B6|Who speaks English here?
+c5.B7|Is lunch at noon?
+c5.B7|Is lunch at twelve o'clock?
+c5.B7|Is lunch at twelve?
+c5.B8|Dinner is not at six.
+c5.B8|Dinner isn't at six.
+c5.B8|Dinner's not at six o'clock.
+c5.B9|Who is it that writes these books?
+c5.B9|Who writes these books?
+c5.B9|Who's the author of these books?
+c5.B10|The milk is not here.
+c5.B10|The milk isn't here.
+c5.B10|The milk's not here.
+c5.B11|Who cleans the bathroom?
+c5.B11|Who cleans the toilet?
+c5.B11|Who does the bathroom cleaning?
+c5.B12|Who watches films at school?
+c5.B12|Who watches movies at school?
+c5.B12|Who watches movies in school?
+c5.B13|Who begins work at seven?
+c5.B13|Who starts work at seven o'clock?
+c5.B13|Who starts work at seven?
+c5.B14|Is it a good song?
+c5.B14|Is the music good?
+c5.B14|Is the song good?
+c5.B15|Who drives your car?
+c5.B15|Who is it that drives your car?
+c5.B16|This water is not dirty.
+c5.B16|This water isn't dirty.
+c5.B16|This water's not dirty.
+c5.B17|Who does their studying at night?
+c5.B17|Who studies at night?
+c5.B17|Who studies in the evening?
+c5.B18|Who finishes their work early?
+c5.B18|Who finishes work early?
+c5.B18|Who gets off work early?
+c5.B19|Where is the bread?
+c5.B19|Where's the bread?
+c5.B20|Who gets to school on foot?
+c5.B20|Who goes to school on foot?
+c5.B20|Who walks to school?
+c5.C1|The film finishes at midnight.
+c5.C1|The movie ends at midnight.
+c5.C1|The movie is over at midnight.
+c5.C2|I eat bread at breakfast.
+c5.C2|I eat bread for breakfast.
+c5.C2|I have bread for breakfast.
+c5.C3|She gets to work on foot.
+c5.C3|She goes to work on foot.
+c5.C3|She walks to work.
+c5.C4|At night, we watch movies.
+c5.C4|We watch films in the evening.
+c5.C4|We watch movies at night.
+c5.C5|Every year, my grandmother watches this movie.
+c5.C5|My gran watches this film every year.
+c5.C5|My grandma watches this movie every year.
+c5.C6|He writes to his mom.
+c5.C6|He writes to his mother.
+c5.C6|He writes to his mum.
+c5.C7|I use a blue pen to write.
+c5.C7|I write in blue pen.
+c5.C7|I write with a blue pen.
+c5.C8|Her job starts at six.
+c5.C8|Her work begins at six.
+c5.C8|She starts work at six o'clock.
+c5.C9|We finish dinner at nine.
+c5.C9|We finish eating dinner at nine.
+c5.C9|We finish having dinner at nine o'clock.
+c5.C10|My daughter plays music at school.
+c5.C10|My daughter plays music in school.
+c5.C11|The cat drinks the dog's water.
+c5.C11|The cat drinks up the dog's water.
+c5.C12|After lunch, they sleep.
+c5.C12|They have a sleep after lunch.
+c5.C12|They sleep after lunch.
+c5.C13|I get up and have some milk.
+c5.C13|I wake up and I drink milk.
+c5.C13|I wake up and drink milk.
+c5.C14|My aunt drives to work.
+c5.C14|My aunt goes to work by car.
+c5.C14|My auntie drives to work.
+c5.C15|On Sundays, we clean the house.
+c5.C15|We clean the house on Sunday.
+c5.C15|We clean the house on Sundays.
+c5.C16|The cat sleeps in my bed.
+c5.C16|The cat sleeps on my bed.
+c5.C17|After school, the girls play.
+c5.C17|The girls play after school.
+c5.C18|Before breakfast, I read.
+c5.C18|I do some reading before breakfast.
+c5.C18|I read before breakfast.
+c5.C19|Who eats in the kitchen?
+c5.C19|Who has their meals in the kitchen?
+c5.C20|Every morning, we walk to school.
+c5.C20|We go to school on foot every morning.
+c5.C20|We walk to school every morning.
+c5.D1|My uncle and his family live together.
+c5.D1|My uncle lives with his family.
+c5.D2|The doctor works at night.
+c5.D2|The doctor works nights.
+c5.D2|The doctor works the night shift.
+c5.D3|I work at a school.
+c5.D3|I work in a school.
+c5.D3|My job is at a school.
+c5.D4|My mom drinks coffee every afternoon.
+c5.D4|My mother drinks coffee every afternoon.
+c5.D4|My mum has coffee every afternoon.
+c5.D5|The baby gets twelve hours of sleep.
+c5.D5|The baby sleeps for twelve hours.
+c5.D5|The baby sleeps twelve hours.
+c5.D6|Dinner is on the table.
+c5.D6|Dinner's on the table.
+c5.D6|The dinner is on the table.
+c5.D7|They have a music class.
+c5.D7|They have music class.
+c5.D7|They have music lessons.
+c5.D8|She reads to her little boy.
+c5.D8|She reads to her son.
+c5.D9|We are not singers.
+c5.D9|We aren't singers.
+c5.D9|We're not singers.
+c5.D10|Theo writes a book a year.
+c5.D10|Theo writes a book every year.
+c5.D10|Theo writes one book per year.
+c5.D11|My mom and dad wake up at five.
+c5.D11|My parents get up at five o'clock.
+c5.D11|My parents wake up at five.
+c5.D12|The kitchen window is not dirty.
+c5.D12|The kitchen window isn't dirty.
+c5.D12|The kitchen window's not dirty.
+c5.D13|My cousin does her studying at home.
+c5.D13|My cousin studies at home.
+c5.D13|My cousin studies from home.
+c5.D14|The milk is not for the cat.
+c5.D14|The milk isn't for the cat.
+c5.D14|The milk's not for the cat.
+c5.D15|Lunch is at half past twelve.
+c5.D15|Lunch is at twelve thirty.
+c5.D16|I take my dog for a walk.
+c5.D16|I walk my dog.
+c5.D16|I walk with my dog.
+c5.D17|Are you a good driver?
+c5.D17|Are you good at driving?
+c5.D17|Do you drive well?
+c5.D18|My dad reads every evening.
+c5.D18|My dad reads every night.
+c5.D18|My father reads every night.
+c5.D19|Where is my water?
+c5.D19|Where's my water?
+c5.D20|Her job ends at three.
+c5.D20|Her work finishes at three.
+c5.D20|She finishes work at three o'clock.
+c5.E1|Nina cooks for her friends.
+c5.E1|Nina does the cooking for her friends.
+c5.E1|Nina makes food for her friends.
+c5.E2|The nurse drives an old car.
+c5.E2|The nurse drives around in an old car.
+c5.E3|I clean my bedroom on Sundays.
+c5.E3|I clean my room on Sunday.
+c5.E3|On Sundays, I clean my room.
+c5.E4|They eat bread and drink milk.
+c5.E4|They eat bread and they drink milk.
+c5.E5|Breakfast is not at nine.
+c5.E5|Breakfast isn't at nine.
+c5.E5|Breakfast's not at nine o'clock.
+c5.E6|Who do you play with?
+c5.E6|Who plays with you?
+c5.E7|At school, my daughter speaks English.
+c5.E7|My daughter speaks English at school.
+c5.E7|My daughter speaks English in school.
+c5.E8|Every week, we watch a movie.
+c5.E8|We watch a film every week.
+c5.E8|We watch a movie every week.
+c5.E9|This coffee is not very good.
+c5.E9|This coffee isn't very good.
+c5.E9|This coffee's not very nice.
+c5.E10|He and his wife live here.
+c5.E10|He lives here with his wife.
+c5.E11|The film starts at midnight.
+c5.E11|The movie begins at midnight.
+c5.E11|The movie starts at midnight.
+c5.E12|In the morning, my cousins study.
+c5.E12|My cousins study in the morning.
+c5.E12|My cousins study in the mornings.
+c5.E13|The music is not very good.
+c5.E13|The music isn't very good.
+c5.E13|The song's not very good.
+c5.E14|I write to my grandad.
+c5.E14|I write to my grandfather.
+c5.E14|I write to my grandpa.
+c5.E15|Who sleeps in this bedroom?
+c5.E15|Who sleeps in this room?
+c5.E16|Our cat gets up early.
+c5.E16|Our cat is up early.
+c5.E16|Our cat wakes up early.
+c5.E17|They work in a big kitchen.
+c5.E17|They work in a large kitchen.
+c5.E18|Every year, I read this book.
+c5.E18|I read this book every year.
+c5.E19|Class isn't after lunch.
+c5.E19|The class is not after lunch.
+c5.E19|The lesson isn't after lunch.
+c5.E20|The doctor speaks to my parents.
+c5.E20|The doctor speaks with my parents.
+c5.E20|The doctor talks to my parents.
+c5.L1|My brother works at night.
+c5.L1|My brother works nights.
+c5.L1|My brother works the night shift.
+c5.L2|Every morning, he drinks coffee.
+c5.L2|He drinks coffee every morning.
+c5.L2|He has coffee every morning.
+c5.L3|We eat dinner at seven.
+c5.L3|We have dinner at seven.
+c5.L3|We have our dinner at seven o'clock.
+c5.L4|I get up at six thirty.
+c5.L4|I wake up at half past six.
+c5.L4|I wake up at six thirty.
+c5.L5|The cat sleeps on the couch.
+c5.L5|The cat sleeps on the sofa.
+c5.L6|Her mom studies English.
+c5.L6|Her mother is studying English.
+c5.L6|Her mum studies English.
+c5.Q1|She drinks coffee with milk.
+c5.Q1|She has milk in her coffee.
+c5.Q1|She takes her coffee with milk.
+c6.A1|I enjoy tea.
+c6.A1|I like tea.
+c6.A1|I'm fond of tea.
+c6.A2|I do not like meat.
+c6.A2|I don't like meat.
+c6.A2|I'm not keen on meat.
+c6.A3|Are you fond of cheese?
+c6.A3|Do you like cheese?
+c6.A3|You like cheese?
+c6.A4|She loves football.
+c6.A4|She loves soccer.
+c6.A4|She really loves soccer.
+c6.A5|We want juice.
+c6.A5|We want some juice.
+c6.A5|We'd like some juice.
+c6.A6|He does not want sugar.
+c6.A6|He doesn't want any sugar.
+c6.A6|He doesn't want sugar.
+c6.A7|Do you want rice?
+c6.A7|Do you want some rice?
+c6.A7|Would you like some rice?
+c6.A8|I do not understand.
+c6.A8|I don't get it.
+c6.A8|I don't understand.
+c6.A9|I do not know.
+c6.A9|I don't know.
+c6.A9|I've no idea.
+c6.A10|She knows you.
+c6.A11|I need a hand.
+c6.A11|I need help.
+c6.A11|I need some help.
+c6.A12|On Sundays, we buy fruit.
+c6.A12|We buy fruit on Sunday.
+c6.A12|We buy fruit on Sundays.
+c6.A13|They do chicken.
+c6.A13|They sell chicken.
+c6.A14|He always pays.
+c6.A14|He pays every time.
+c6.A14|He's always the one who pays.
+c6.A15|I don't ever eat meat.
+c6.A15|I never eat meat.
+c6.A16|Do you love me?
+c6.A16|You love me?
+c6.A17|He calls me every day.
+c6.A17|He phones me every day.
+c6.A17|He rings me every day.
+c6.A18|I have a question.
+c6.A18|I have something to ask.
+c6.A18|I've got a question.
+c6.A19|This game is good.
+c6.A19|This game's good.
+c6.A19|This is a good game.
+c6.A20|She never gives me a hand.
+c6.A20|She never helps me out.
+c6.A20|She never helps me.
+c6.B1|Can you speak English?
+c6.B1|Do you speak English?
+c6.B1|You speak English?
+c6.B2|Does she like chicken?
+c6.B2|Is she keen on chicken?
+c6.B3|He does not understand the question.
+c6.B3|He doesn't get the question.
+c6.B3|He doesn't understand the question.
+c6.B4|Do you guys sell cheese?
+c6.B4|Do you sell any cheese?
+c6.B4|Do you sell cheese?
+c6.B5|What do you want?
+c6.B5|What is it you want?
+c6.B5|What would you like?
+c6.B6|We do not need sugar.
+c6.B6|We don't need any sugar.
+c6.B6|We don't need sugar.
+c6.B7|Where does she buy fruit?
+c6.B7|Where does she buy her fruit?
+c6.B7|Where does she get her fruit?
+c6.B8|Do you know the answer?
+c6.B8|You know the answer?
+c6.B9|My dad doesn't drink tea.
+c6.B9|My dad never drinks tea.
+c6.B9|My father doesn't drink tea.
+c6.B10|Do they want juice?
+c6.B10|Do they want some juice?
+c6.B10|Would they like some juice?
+c6.B11|Do you always play football?
+c6.B11|Do you always play soccer?
+c6.B11|Do you play soccer all the time?
+c6.B12|She does not eat rice.
+c6.B12|She doesn't eat rice.
+c6.B13|Who needs a hand?
+c6.B13|Who needs help?
+c6.B13|Who needs some help?
+c6.B14|I do not know this game.
+c6.B14|I don't know this game.
+c6.B14|I'm not familiar with this game.
+c6.B15|Why do you never call?
+c6.B15|Why do you never ring?
+c6.B15|Why don't you ever call?
+c6.B16|Does your brother pay for dinner?
+c6.B16|Does your brother pay for the dinner?
+c6.B16|Is your brother the one who pays for dinner?
+c6.B17|Do you get this answer?
+c6.B17|Do you understand this answer?
+c6.B18|They do not sell meat.
+c6.B18|They don't sell any meat.
+c6.B18|They don't sell meat.
+c6.B19|What does she need?
+c6.B19|What is it she needs?
+c6.B20|Yeah, I do.
+c6.B20|Yes, I do.
+c6.B20|Yes, I like it.
+c6.C1|No, she does not.
+c6.C1|No, she doesn't like it.
+c6.C1|No, she doesn't.
+c6.C2|Yeah, we do.
+c6.C2|Yes, we do.
+c6.C2|Yes, we want it.
+c6.C3|The baby loves orange juice.
+c6.C3|The baby really loves orange juice.
+c6.C4|Who calls me at night?
+c6.C4|Who phones me at night?
+c6.C4|Who rings me at night?
+c6.C5|I buy cheese and fruit.
+c6.C5|I get cheese and fruit.
+c6.C6|Do you take sugar in your tea?
+c6.C6|Do you want sugar in your tea?
+c6.C6|Would you like some sugar in your tea?
+c6.C7|We eat chicken and rice.
+c6.C7|We eat rice with chicken.
+c6.C7|We have rice with chicken.
+c6.C8|She always buys lunch.
+c6.C8|She always pays for lunch.
+c6.C8|She's always the one who pays for lunch.
+c6.C9|My son watches the football match.
+c6.C9|My son watches the soccer game.
+c6.C10|The pupil doesn't know the answer.
+c6.C10|The student does not know the answer.
+c6.C10|The student doesn't know the answer.
+c6.C11|I do not understand your questions.
+c6.C11|I don't get your questions.
+c6.C11|I don't understand your questions.
+c6.C12|Do you know my cousin?
+c6.C12|You know my cousin?
+c6.C13|I like him.
+c6.C13|I'm fond of him.
+c6.C14|They do not help us.
+c6.C14|They don't give us any help.
+c6.C14|They don't help us.
+c6.C15|Do you all need a new computer?
+c6.C15|Do you guys need a new computer?
+c6.C15|Do you need a new computer?
+c6.C16|Where do you live?
+c6.C16|Whereabouts do you live?
+c6.C17|My wife does not drive.
+c6.C17|My wife doesn't drive.
+c6.C18|What time does class end?
+c6.C18|What time does the lesson finish?
+c6.C18|When does the class end?
+c6.C19|I don't ever drink coffee at night.
+c6.C19|I never drink coffee at night.
+c6.C19|I never have coffee in the evening.
+c6.C20|I don't know them. Do you?
+c6.C20|I don't know them. How about you?
+c6.C20|I don't know those people. Do you?
+c6.D1|My dog does not eat fruit.
+c6.D1|My dog doesn't eat fruit.
+c6.D1|My dog won't eat fruit.
+c6.D2|Does your sister work here?
+c6.D2|Is this where your sister works?
+c6.D3|I don't have a car.
+c6.D3|I don't own a car.
+c6.D3|I haven't got a car.
+c6.D4|What do you eat at lunch?
+c6.D4|What do you eat for lunch?
+c6.D4|What do you have for lunch?
+c6.D5|He does not wake up early.
+c6.D5|He doesn't get up early.
+c6.D5|He doesn't wake up early.
+c6.D6|These oranges are for juice.
+c6.D6|These oranges are for making the juice.
+c6.D6|These oranges are for the juice.
+c6.D7|My mum and dad don't drink milk.
+c6.D7|My parents do not drink milk.
+c6.D7|My parents don't drink milk.
+c6.D8|Do you study in the afternoon?
+c6.D8|Do you study in the afternoons?
+c6.D9|She does not have a phone.
+c6.D9|She doesn't have a phone.
+c6.D9|She hasn't got a phone.
+c6.D10|Where do your grandma and grandpa live?
+c6.D10|Where do your grandparents live?
+c6.D10|Whereabouts do your grandparents live?
+c6.D11|This cheese is not good.
+c6.D11|This cheese isn't good.
+c6.D11|This cheese isn't very nice.
+c6.D12|Do you guys watch movies in English?
+c6.D12|Do you watch films in English?
+c6.D12|Do you watch movies in English?
+c6.D13|My uncle is a car salesman.
+c6.D13|My uncle sells cars.
+c6.D14|When does he call you?
+c6.D14|When does he phone you?
+c6.D14|When does he ring you?
+c6.D15|We always eat at home.
+c6.D15|We always eat in.
+c6.D15|We always have our meals at home.
+c6.D16|The girl wants a cat.
+c6.D16|The girl would like a cat.
+c6.D16|The little girl wants a cat.
+c6.D17|I don't sleep in the afternoon.
+c6.D17|I don't sleep in the afternoons.
+c6.D17|I don't take naps in the afternoon.
+c6.D18|She pays by phone.
+c6.D18|She pays with her phone.
+c6.D18|She uses her phone to pay.
+c6.D19|The sugar is not on the table.
+c6.D19|The sugar isn't on the table.
+c6.D19|The sugar's not on the table.
+c6.D20|Who knows his name?
+c6.D20|Who knows what he's called?
+c6.D20|Who knows what his name is?
+c6.E1|You do not understand me.
+c6.E1|You don't get me.
+c6.E1|You don't understand me.
+c6.E2|My grandad loves music.
+c6.E2|My grandfather loves music.
+c6.E2|My grandpa loves music.
+c6.E3|What do you drink in the morning?
+c6.E3|What do you drink in the mornings?
+c6.E3|What do you have to drink in the morning?
+c6.E4|They don't ever play soccer.
+c6.E4|They never play football.
+c6.E4|They never play soccer.
+c6.E5|Your mom needs you.
+c6.E5|Your mother needs you.
+c6.E5|Your mum needs you.
+c6.E6|We do not buy meat.
+c6.E6|We don't buy any meat.
+c6.E6|We don't buy meat.
+c6.E7|That's not the answer.
+c6.E7|This is not the answer.
+c6.E7|This isn't the answer.
+c6.E8|Does she read your books?
+c6.E8|She reads your books?
+c6.E9|I want a cup of tea.
+c6.E9|I'd like a cup of tea.
+c6.E9|I'd love a cup of tea.
+c6.E10|Can you help us in the kitchen?
+c6.E10|Do you help us in the kitchen?
+c6.E10|Will you give us a hand in the kitchen?
+c6.E11|The game begins at four.
+c6.E11|The game starts at four.
+c6.E11|The match starts at four o'clock.
+c6.E12|She does not like my cat.
+c6.E12|She doesn't like my cat.
+c6.E12|She isn't keen on my cat.
+c6.E13|Do you have a question?
+c6.E13|Have you got a question?
+c6.E13|You have a question?
+c6.E14|Rice with cheese is really good.
+c6.E14|Rice with cheese is very good.
+c6.E14|Rice with cheese is very nice.
+c6.E15|He never answers my questions.
+c6.E15|He never replies to my questions.
+c6.E15|He never responds to my questions.
+c6.E16|Babies do not drink juice.
+c6.E16|Babies don't drink juice.
+c6.E16|The babies don't drink juice.
+c6.E17|Do you guys sell water?
+c6.E17|Do you sell water?
+c6.E18|My husband does not like chicken.
+c6.E18|My husband doesn't like chicken.
+c6.E18|My husband isn't keen on chicken.
+c6.E19|We need bread and milk.
+c6.E19|We need some bread and milk.
+c6.E19|We need to get bread and milk.
+c6.E20|No, I do not.
+c6.E20|No, I don't know.
+c6.E20|No, I don't.
+c6.L1|Do you want juice?
+c6.L1|Do you want some juice?
+c6.L1|Would you like some juice?
+c6.L2|She can't understand English.
+c6.L2|She does not understand English.
+c6.L2|She doesn't understand English.
+c6.L3|What do you want for lunch?
+c6.L3|What do you want to eat for lunch?
+c6.L3|What would you like for lunch?
+c6.L4|I always buy the coffee.
+c6.L4|I always pay for coffee.
+c6.L4|I always pay for the coffee.
+c6.L5|They never call us.
+c6.L5|They never phone us.
+c6.L5|They never ring us.
+c6.L6|Where does she live?
+c6.L6|Whereabouts does she live?
+c6.Q1|No, he does not eat meat.
+c6.Q1|No, he doesn't eat meat.
+c6.Q1|No, he never eats meat.
+c7.A1|There is a park here.
+c7.A1|There's a park here.
+c7.A1|We have a park here.
+c7.A2|There are a couple of stores.
+c7.A2|There are two shops.
+c7.A2|There are two stores.
+c7.A3|This city is beautiful.
+c7.A3|This city is lovely.
+c7.A3|This is a beautiful city.
+c7.A4|The hotel is at the corner.
+c7.A4|The hotel is on the corner.
+c7.A4|The hotel's on the corner.
+c7.A5|There is one tree in the garden.
+c7.A5|There's a tree in the garden.
+c7.A5|There's a tree in the yard.
+c7.A6|There are a few flowers on the table.
+c7.A6|There are flowers on the table.
+c7.A6|There are some flowers on the table.
+c7.A7|The grocery store is near here.
+c7.A7|The supermarket is close by.
+c7.A7|The supermarket's near here.
+c7.A8|The hospital is on the left.
+c7.A8|The hospital is on your left.
+c7.A8|The hospital's on the left.
+c7.A9|The restaurant is on the right-hand side.
+c7.A9|The restaurant is on the right.
+c7.A9|The restaurant's on the right.
+c7.A10|The cat is under the bed.
+c7.A10|The cat is underneath the bed.
+c7.A10|The cat's under the bed.
+c7.A11|The dog is behind the door.
+c7.A11|The dog's behind the door.
+c7.A12|The shop is beside the hotel.
+c7.A12|The shop is next to the hotel.
+c7.A12|The store is next to the hotel.
+c7.A13|There are a lot of people here.
+c7.A13|There are lots of people here.
+c7.A13|There are many people here.
+c7.A14|The road is empty.
+c7.A14|The street is deserted.
+c7.A14|The street's empty.
+c7.A15|There is a bench under the tree.
+c7.A15|There's a bench beneath the tree.
+c7.A15|There's a bench under the tree.
+c7.A16|It's a new airport.
+c7.A16|The airport is new.
+c7.A16|The airport's new.
+c7.A17|The station is close to the park.
+c7.A17|The station is not far from the park.
+c7.A17|The station's near the park.
+c7.A18|The park is between two hotels.
+c7.A18|The park is located between two hotels.
+c7.A18|The park's between two hotels.
+c7.A19|Our garden has got lovely flowers.
+c7.A19|Our yard has beautiful flowers.
+c7.A19|There are beautiful flowers in our garden.
+c7.A20|There are people in the street.
+c7.A20|There are people on the street.
+c7.A20|There are some people out on the street.
+c7.B1|Is there a hospital around here?
+c7.B1|Is there a hospital near here?
+c7.B1|Is there a hospital nearby?
+c7.B2|There is not an airport here.
+c7.B2|There isn't an airport here.
+c7.B2|There's no airport here.
+c7.B3|Are there any restaurants in this street?
+c7.B3|Are there any restaurants on this street?
+c7.B3|Are there restaurants on this street?
+c7.B4|Where is the station located?
+c7.B4|Where is the station?
+c7.B4|Where's the station?
+c7.B5|There are no trees here.
+c7.B5|There are not any trees here.
+c7.B5|There aren't any trees here.
+c7.B6|How many bedrooms are there?
+c7.B6|How many bedrooms does it have?
+c7.B6|How many rooms are there?
+c7.B7|The grocery store isn't on the corner.
+c7.B7|The supermarket is not on the corner.
+c7.B7|The supermarket isn't on the corner.
+c7.B8|Is the shop on the left-hand side?
+c7.B8|Is the shop on the left?
+c7.B8|Is the store on the left?
+c7.B9|What is there under the bed?
+c7.B9|What is under the bed?
+c7.B9|What's under the bed?
+c7.B10|Who is behind the tree?
+c7.B10|Who's behind the tree?
+c7.B10|Who's that behind the tree?
+c7.B11|There are no flowers in the garden.
+c7.B11|There aren't any flowers in the garden.
+c7.B11|There aren't any flowers in the yard.
+c7.B12|Is this bench empty?
+c7.B12|Is this bench free?
+c7.B13|The hotel is not beautiful.
+c7.B13|The hotel isn't pretty.
+c7.B13|The hotel isn't very nice-looking.
+c7.B14|Is there a park close to your house?
+c7.B14|Is there a park near your home?
+c7.B14|Is there a park near your house?
+c7.B15|How many shops are there?
+c7.B15|How many stores are there?
+c7.B16|The station is not on the right.
+c7.B16|The station isn't on the right.
+c7.B16|The station's not on the right.
+c7.B17|Are there any people in the restaurant?
+c7.B17|Are there people in the restaurant?
+c7.B17|Is there anyone in the restaurant?
+c7.B18|Is the garden between the houses?
+c7.B18|Is the garden located between the houses?
+c7.B18|Is the yard between the houses?
+c7.B19|Why is the city empty?
+c7.B19|Why is the town empty?
+c7.B19|Why's the city empty?
+c7.B20|Who is the woman beside him?
+c7.B20|Who's that woman next to him?
+c7.B20|Who's the woman next to him?
+c7.C1|The grocery store is behind the school.
+c7.C1|The supermarket is behind the school.
+c7.C1|The supermarket is located behind the school.
+c7.C2|The bench is beside the door.
+c7.C2|The bench is by the door.
+c7.C2|The bench is next to the door.
+c7.C3|The hospital is between two roads.
+c7.C3|The hospital is located between two streets.
+c7.C3|The hospital's between two streets.
+c7.C4|The corner shop sells fruit.
+c7.C4|The shop on the corner sells fruit.
+c7.C4|The store on the corner sells fruit.
+c7.C5|The airport is very big.
+c7.C5|The airport is very large.
+c7.C5|The airport's really big.
+c7.C6|My home is on the left.
+c7.C6|My house is on the left-hand side.
+c7.C6|My house is on the left.
+c7.C7|Are the flowers on the right-hand side?
+c7.C7|Are the flowers on the right?
+c7.C8|We live close to a beautiful park.
+c7.C8|We live near a beautiful park.
+c7.C8|We live near a lovely park.
+c7.C9|Does she work at a hotel?
+c7.C9|Does she work in a hotel?
+c7.C10|There are three cats under the car.
+c7.C10|There are three cats underneath the car.
+c7.C11|There isn't any milk in the supermarket.
+c7.C11|There's no milk at the grocery store.
+c7.C11|There's no milk at the supermarket.
+c7.C12|I do not like this city.
+c7.C12|I don't like this city.
+c7.C12|I don't like this town.
+c7.C13|People are happy here.
+c7.C13|People here are happy.
+c7.C13|The people here are happy.
+c7.C14|Does a bus go to the airport?
+c7.C14|Is there a bus that goes to the airport?
+c7.C14|Is there a bus to the airport?
+c7.C15|The students eat at the park.
+c7.C15|The students eat in the park.
+c7.C15|The students have their meals in the park.
+c7.C16|There are no trees on this street.
+c7.C16|This street doesn't have any trees.
+c7.C16|This street hasn't got any trees.
+c7.C17|The restaurant is empty today.
+c7.C17|The restaurant's empty today.
+c7.C17|Today the restaurant is empty.
+c7.C18|Where is your hotel located?
+c7.C18|Where is your hotel?
+c7.C18|Where's your hotel?
+c7.C19|There is a bottle behind the sofa.
+c7.C19|There's a bottle behind the couch.
+c7.C19|There's a bottle behind the sofa.
+c7.C20|My uncle sells flowers in the street.
+c7.C20|My uncle sells flowers on the street.
+c7.D1|Does the room have a computer?
+c7.D1|Is there a computer in the bedroom?
+c7.D1|Is there a computer in the room?
+c7.D2|My brother lives in a little town.
+c7.D2|My brother lives in a small city.
+c7.D2|My brother lives in a small town.
+c7.D3|There is no coffee in the cup.
+c7.D3|There isn't any coffee in the cup.
+c7.D3|There's no coffee in the cup.
+c7.D4|Are you in need of a hotel?
+c7.D4|Do you need a hotel?
+c7.D5|There are 15 students in class.
+c7.D5|There are fifteen pupils in the class.
+c7.D5|There are fifteen students in the class.
+c7.D6|The baby sleeps under the tree.
+c7.D6|The baby sleeps underneath the tree.
+c7.D7|The bus is behind our car.
+c7.D7|The bus is right behind our car.
+c7.D8|The nurse works at this hospital.
+c7.D8|The nurse works in this hospital.
+c7.D9|How many days are in a month?
+c7.D9|How many days are there in a month?
+c7.D9|How many days does a month have?
+c7.D10|My gran has got a lovely garden.
+c7.D10|My grandma has a beautiful yard.
+c7.D10|My grandmother has a beautiful garden.
+c7.D11|The chair between the windows is new.
+c7.D11|The chair in between the windows is new.
+c7.D12|I go to the station on foot.
+c7.D12|I walk to the station.
+c7.D13|She does not live near the school.
+c7.D13|She doesn't live close to the school.
+c7.D13|She doesn't live near the school.
+c7.D14|The cups are on the right-hand side.
+c7.D14|The cups are on the right.
+c7.D14|The mugs are on the right.
+c7.D15|Is there a good film on today?
+c7.D15|Is there a good movie on today?
+c7.D15|Is there a good movie today?
+c7.D16|We buy bread on the corner.
+c7.D16|We buy our bread on the corner.
+c7.D16|We get bread on the corner.
+c7.D17|The boxes are all empty.
+c7.D17|The boxes are empty.
+c7.D18|Who is on the bench?
+c7.D18|Who's on the bench?
+c7.D18|Who's sitting on the bench?
+c7.D19|The grocery store is next to my house.
+c7.D19|The supermarket is next to my house.
+c7.D19|The supermarket is right beside my house.
+c7.D20|There are a lot of sick people here.
+c7.D20|There are lots of ill people here.
+c7.D20|There are many sick people here.
+c7.E1|There is a cat under the window.
+c7.E1|There's a cat below the window.
+c7.E1|There's a cat under the window.
+c7.E2|The city is not very large.
+c7.E2|The city isn't very big.
+c7.E2|The town isn't very big.
+c7.E3|Where do people eat?
+c7.E3|Where do people have their meals?
+c7.E3|Where do the people eat?
+c7.E4|Is there any water in the bottle?
+c7.E4|Is there some water in the bottle?
+c7.E4|Is there water in the bottle?
+c7.E5|The shop is not on the left.
+c7.E5|The shop isn't on the left.
+c7.E5|The store isn't on the left.
+c7.E6|This flower is for you.
+c7.E6|This flower's for you.
+c7.E7|No buses run at midnight.
+c7.E7|There are no buses at midnight.
+c7.E7|There aren't any buses at midnight.
+c7.E8|My cousins play in the street.
+c7.E8|My cousins play on the street.
+c7.E8|My cousins play outside in the street.
+c7.E9|The station is old, but beautiful.
+c7.E9|The station is old, but it's beautiful.
+c7.E9|The station's old but pretty.
+c7.E10|Is there a school between the parks?
+c7.E10|Is there a school in between the parks?
+c7.E11|I want a bench in the garden.
+c7.E11|I want a bench in the yard.
+c7.E11|I'd like a bench in the garden.
+c7.E12|The airport is not near the city.
+c7.E12|The airport isn't close to the city.
+c7.E12|The airport isn't near the city.
+c7.E13|How many trees are in the park?
+c7.E13|How many trees are there in the park?
+c7.E13|How many trees does the park have?
+c7.E14|Theo lives behind the grocery store.
+c7.E14|Theo lives behind the supermarket.
+c7.E15|There is a restaurant on the corner.
+c7.E15|There's a restaurant at the corner.
+c7.E15|There's a restaurant on the corner.
+c7.E16|The hospital has got two doors.
+c7.E16|The hospital has two doors.
+c7.E16|There are two doors in the hospital.
+c7.E17|Who lives beside you?
+c7.E17|Who lives next door to you?
+c7.E17|Who lives next to you?
+c7.E18|The book is under the chair.
+c7.E18|The book is underneath the chair.
+c7.E18|The book's under the chair.
+c7.E19|Does this hotel have a doctor?
+c7.E19|Is there a doctor at this hotel?
+c7.E19|Is there a doctor in this hotel?
+c7.E20|The street is beautiful at night.
+c7.E20|The street is lovely at night.
+c7.E20|The street's pretty at night.
+c7.L1|The garden has two trees.
+c7.L1|There are two trees in the garden.
+c7.L1|There are two trees in the yard.
+c7.L2|The restaurant is on the left-hand side.
+c7.L2|The restaurant is on the left.
+c7.L2|The restaurant's on the left.
+c7.L3|Is there a hotel around here?
+c7.L3|Is there a hotel near here?
+c7.L3|Is there a hotel nearby?
+c7.L4|The bench is empty.
+c7.L4|The bench is free.
+c7.L4|There's nobody on the bench.
+c7.L5|How many people are here?
+c7.L5|How many people are there here?
+c7.L6|It's a very beautiful park.
+c7.L6|The park is very beautiful.
+c7.L6|The park's really pretty.
+c7.Q1|It is right next to the tree.
+c7.Q1|It's beside the tree.
+c7.Q1|It's next to the tree.
+c8.A1|I can sing.
+c8.A1|I know how to sing.
+c8.A1|I'm able to sing.
+c8.A2|She can draw.
+c8.A2|She knows how to draw.
+c8.A2|She's able to draw.
+c8.A3|My son can ride a bicycle.
+c8.A3|My son can ride a bike.
+c8.A3|My son knows how to ride a bike.
+c8.A4|Birds can fly.
+c8.A4|Birds know how to fly.
+c8.A4|The birds can fly.
+c8.A5|I can see the house.
+c8.A5|I'm able to see the house.
+c8.A6|You can open the window.
+c8.A6|You may open the window.
+c8.A7|He runs fast.
+c8.A7|He runs quickly.
+c8.A7|He's a fast runner.
+c8.A8|We can close the door.
+c8.A8|We can shut the door.
+c8.A8|We may close the door.
+c8.A9|I can play piano.
+c8.A9|I can play the piano.
+c8.A9|I know how to play the piano.
+c8.A10|She can't play guitar.
+c8.A10|She can't play the guitar.
+c8.A10|She doesn't know how to play the guitar.
+c8.A11|It's a fast horse.
+c8.A11|The horse is fast.
+c8.A11|The horse is quick.
+c8.A12|My uncle can fix cars.
+c8.A12|My uncle can repair cars.
+c8.A12|My uncle knows how to fix cars.
+c8.A13|I can't carry this box.
+c8.A13|I cannot carry this box.
+c8.A13|I'm not able to carry this box.
+c8.A14|The boy can jump.
+c8.A14|The boy knows how to jump.
+c8.A14|The little boy can jump.
+c8.A15|She paints really well.
+c8.A15|She paints very well.
+c8.A15|She's a very good painter.
+c8.A16|I can't remember his name.
+c8.A16|I don't recall his name.
+c8.A16|I don't remember his name.
+c8.A17|He can't find the boat.
+c8.A17|He cannot find the boat.
+c8.A17|He's unable to find the boat.
+c8.A18|The ball is under the car.
+c8.A18|The ball is underneath the car.
+c8.A18|The ball's under the car.
+c8.A19|I have a dirty hand.
+c8.A19|My hand is dirty.
+c8.A19|My hand's dirty.
+c8.A20|I can hear the music.
+c8.A20|I can hear the song.
+c8.A20|I'm able to hear the music.
+c8.B1|Are you able to sing?
+c8.B1|Can you sing?
+c8.B1|Do you know how to sing?
+c8.B2|Can your brother play guitar?
+c8.B2|Can your brother play the guitar?
+c8.B2|Does your brother know how to play the guitar?
+c8.B3|I can't draw.
+c8.B3|I cannot draw.
+c8.B3|I don't know how to draw.
+c8.B4|Are you able to hear the phone?
+c8.B4|Can you hear the phone?
+c8.B4|Can you hear the telephone?
+c8.B5|She can't see the boat.
+c8.B5|She cannot see the boat.
+c8.B5|She's not able to see the boat.
+c8.B6|Can you fix this chair?
+c8.B6|Can you mend this chair?
+c8.B6|Could you repair this chair?
+c8.B7|Who can ride a horse?
+c8.B7|Who can ride horses?
+c8.B7|Who knows how to ride a horse?
+c8.B8|Dogs can't fly.
+c8.B8|Dogs cannot fly.
+c8.B8|Dogs don't know how to fly.
+c8.B9|Where can I find a ball?
+c8.B9|Where can I get a ball?
+c8.B9|Where could I find a ball?
+c8.B10|Can you carry my bag?
+c8.B10|Can you carry my purse?
+c8.B10|Could you carry my bag?
+c8.B11|The baby can't open the box.
+c8.B11|The baby cannot open the box.
+c8.B11|The baby isn't able to open the box.
+c8.B12|Do you remember me?
+c8.B12|Remember me?
+c8.B13|Can your horse jump?
+c8.B13|Is your horse able to jump?
+c8.B14|I can't run. I've got a bad leg.
+c8.B14|I can't run. My leg's bad.
+c8.B14|I cannot run. My leg is bad.
+c8.B15|Am I allowed to touch the flowers?
+c8.B15|Can I touch the flowers?
+c8.B15|May I touch the flowers?
+c8.B16|Who can close the windows?
+c8.B16|Who can shut the windows?
+c8.B16|Who could close the windows?
+c8.B17|You can't touch the baby.
+c8.B17|You mustn't touch the baby.
+c8.B17|You're not allowed to touch the baby.
+c8.B18|Is it an old piano?
+c8.B18|Is the piano old?
+c8.B19|What can she paint?
+c8.B19|What does she know how to paint?
+c8.B19|What is she able to paint?
+c8.B20|Are you able to run fast?
+c8.B20|Can you run fast?
+c8.B20|Can you run quickly?
+c8.C1|Yeah, I can.
+c8.C1|Yes, I can.
+c8.C2|The horse has a bad leg.
+c8.C2|The horse has got a bad leg.
+c8.C2|The horse's leg is bad.
+c8.C3|My grandad sings very well.
+c8.C3|My grandfather sings very well.
+c8.C3|My grandpa sings really well.
+c8.C4|Aeroplanes fly fast.
+c8.C4|Planes fly fast.
+c8.C4|The planes fly fast.
+c8.C5|My daughter does drawings of horses.
+c8.C5|My daughter draws horses.
+c8.C6|Can you paint the door?
+c8.C6|Could you paint the door?
+c8.C6|Would you be able to paint the door?
+c8.C7|He can't carry his son.
+c8.C7|He cannot carry his son.
+c8.C7|He isn't able to carry his son.
+c8.C8|There is a boat on the water.
+c8.C8|There's a boat in the water.
+c8.C8|There's a boat on the water.
+c8.C9|The cat jumps on the table.
+c8.C9|The cat jumps onto the table.
+c8.C9|The cat jumps up on the table.
+c8.C10|I can't find my guitar.
+c8.C10|I cannot find my guitar.
+c8.C10|I'm not able to find my guitar.
+c8.C11|My sister goes horse riding on Sundays.
+c8.C11|My sister goes horseback riding on Sunday.
+c8.C11|My sister rides a horse on Sundays.
+c8.C12|We can't open this door.
+c8.C12|We cannot open this door.
+c8.C12|We're not allowed to open this door.
+c8.C13|I remember your mom well.
+c8.C13|I remember your mother very well.
+c8.C13|I remember your mum well.
+c8.C14|The shop closes at six.
+c8.C14|The shop shuts at six o'clock.
+c8.C14|The store closes at six.
+c8.C15|I have the book in my hand.
+c8.C15|The book is in my hand.
+c8.C15|The book's in my hand.
+c8.C16|He fixes the car by hand.
+c8.C16|He fixes the car with his hands.
+c8.C16|He repairs the car with his hands.
+c8.C17|The ball is behind the piano.
+c8.C17|The ball's behind the piano.
+c8.C18|I can both see and hear you.
+c8.C18|I can see and hear you.
+c8.C18|I can see you and hear you.
+c8.C19|Do not touch my guitar.
+c8.C19|Don't touch my guitar.
+c8.C19|Hands off my guitar.
+c8.C20|He has long legs.
+c8.C20|He's got long legs.
+c8.C20|His legs are long.
+c8.D1|I can't cook.
+c8.D1|I cannot cook.
+c8.D1|I don't know how to cook.
+c8.D2|Does the hotel have a piano?
+c8.D2|Is there a piano at the hotel?
+c8.D2|Is there a piano in the hotel?
+c8.D3|The nurse can't find her pen.
+c8.D3|The nurse can't find the pen.
+c8.D3|The nurse cannot find the pen.
+c8.D4|Are you able to drive a bus?
+c8.D4|Can you drive a bus?
+c8.D4|Do you know how to drive a bus?
+c8.D5|My dad goes running in the park.
+c8.D5|My dad runs in the park.
+c8.D5|My father runs in the park.
+c8.D6|Her hands are small.
+c8.D6|She has small hands.
+c8.D6|She's got small hands.
+c8.D7|What time does the shop open?
+c8.D7|What time does the store open?
+c8.D7|When does the store open?
+c8.D8|My cousin has a blue boat.
+c8.D8|My cousin's boat is blue.
+c8.D9|I always remember your name.
+c8.D9|I never forget your name.
+c8.D10|Theo can't speak English very well.
+c8.D10|Theo cannot speak English very well.
+c8.D10|Theo doesn't speak English very well.
+c8.D11|Can you hear that music?
+c8.D11|Do you hear that music?
+c8.D11|Do you hear that song?
+c8.D12|The black horse is really fast.
+c8.D12|The black horse is very fast.
+c8.D12|The black horse is very quick.
+c8.D13|My brother is a house painter.
+c8.D13|My brother paints houses.
+c8.D14|Can we eat now?
+c8.D14|Could we eat now?
+c8.D14|May we eat now?
+c8.D15|There are two balls under the bed.
+c8.D15|There are two balls underneath the bed.
+c8.D16|The baby can't walk.
+c8.D16|The baby cannot walk.
+c8.D16|The baby doesn't know how to walk.
+c8.D17|Who in your family sings?
+c8.D17|Who sings in your family?
+c8.D17|Who's the singer in your family?
+c8.D18|Every Sunday I see my grandmother.
+c8.D18|I see my gran every Sunday.
+c8.D18|I see my grandma every Sunday.
+c8.D19|Can you give me a hand?
+c8.D19|Can you help me?
+c8.D19|Could you help me?
+c8.D20|The leg of the table is short.
+c8.D20|The table leg is short.
+c8.D20|The table's leg is short.
+c8.E1|My dog can open the door.
+c8.E1|My dog is able to open the door.
+c8.E1|My dog knows how to open the door.
+c8.E2|I can't call you today.
+c8.E2|I can't phone you today.
+c8.E2|I can't ring you today.
+c8.E3|The boys jump on the bed.
+c8.E3|The kids jump on the bed.
+c8.E4|Can she ride a bicycle?
+c8.E4|Can she ride a bike?
+c8.E4|Does she know how to ride a bike?
+c8.E5|I carry the books for my teacher.
+c8.E5|I carry the books for the teacher.
+c8.E5|I carry the teacher's books for her.
+c8.E6|The birds fly over to the tree.
+c8.E6|The birds fly to the tree.
+c8.E7|Are you able to fix my phone?
+c8.E7|Can you fix my phone?
+c8.E7|Can you repair my phone?
+c8.E8|I have short legs.
+c8.E8|I've got short legs.
+c8.E8|My legs are short.
+c8.E9|I can't get to sleep here.
+c8.E9|I can't sleep here.
+c8.E9|I'm not able to sleep here.
+c8.E10|He draws a boat for his son.
+c8.E10|He draws his son a boat.
+c8.E11|We can't touch the water.
+c8.E11|We mustn't touch the water.
+c8.E11|We're not allowed to touch the water.
+c8.E12|Can you close your eyes?
+c8.E12|Can you shut your eyes?
+c8.E12|Could you close your eyes?
+c8.E13|My aunt paints beautiful flowers.
+c8.E13|My aunt paints lovely flowers.
+c8.E13|My aunt paints pretty flowers.
+c8.E14|What are you able to see?
+c8.E14|What can you see?
+c8.E15|The hotel doesn't close at night.
+c8.E15|The hotel doesn't shut at night.
+c8.E15|The hotel stays open at night.
+c8.E16|My son does not run very fast.
+c8.E16|My son doesn't run very fast.
+c8.E16|My son isn't a very fast runner.
+c8.E17|Are you able to play this guitar?
+c8.E17|Can you play this guitar?
+c8.E17|Do you know how to play this guitar?
+c8.E18|The girl can't find her mom.
+c8.E18|The girl can't find her mum.
+c8.E19|We can't hear the phone.
+c8.E19|We do not hear the telephone.
+c8.E19|We don't hear the phone.
+c8.E20|Yeah, we can.
+c8.E20|Yes, we can.
+c8.L1|Are you able to hear me?
+c8.L1|Can you hear me?
+c8.L2|She can't swim.
+c8.L2|She cannot swim.
+c8.L2|She doesn't know how to swim.
+c8.L3|Can I open the window?
+c8.L3|Could I open the window?
+c8.L3|May I open the window?
+c8.L4|My brother plays guitar.
+c8.L4|My brother plays the guitar.
+c8.L5|Horses are really fast.
+c8.L5|Horses are very fast.
+c8.L5|The horses are very fast.
+c8.L6|Can you remember my name?
+c8.L6|Do you recall my name?
+c8.L6|Do you remember my name?
+c8.Q1|He can draw.
+c8.Q1|He knows how to draw.
+c8.Q1|He's able to draw.
+c9.A1|I am working now.
+c9.A1|I'm working at the moment.
+c9.A1|I'm working right now.
+c9.A2|It is raining.
+c9.A2|It's raining.
+c9.A3|Baby's crying.
+c9.A3|The baby is crying.
+c9.A3|The baby's crying.
+c9.A4|She has a blue dress on.
+c9.A4|She's got a blue dress on.
+c9.A4|She's wearing a blue dress.
+c9.A5|They are waiting for the bus.
+c9.A5|They're waiting for the bus.
+c9.A5|They're waiting on the bus.
+c9.A6|Nina is washing the socks.
+c9.A6|Nina's washing her socks.
+c9.A6|Nina's washing the socks.
+c9.A7|We are having a conversation.
+c9.A7|We're having a chat.
+c9.A7|We're talking.
+c9.A8|The guy's reading the paper.
+c9.A8|The man is reading the paper.
+c9.A8|The man's reading the newspaper.
+c9.A9|The children are playing outdoors.
+c9.A9|The children are playing outside.
+c9.A9|The kids are playing outside.
+c9.A10|He is sweeping the kitchen.
+c9.A10|He's sweeping the kitchen floor.
+c9.A10|He's sweeping the kitchen.
+c9.A11|You are smiling.
+c9.A11|You're smiling.
+c9.A12|My uncle is pushing the car.
+c9.A12|My uncle's giving the car a push.
+c9.A12|My uncle's pushing the car.
+c9.A13|She is sitting on her bed.
+c9.A13|She's sat on the bed.
+c9.A13|She's sitting on the bed.
+c9.A14|The teacher is on his feet.
+c9.A14|The teacher is standing.
+c9.A14|The teacher's standing up.
+c9.A15|I am looking for my hat.
+c9.A15|I'm looking for my hat.
+c9.A15|I'm trying to find my hat.
+c9.A16|My shirt is black.
+c9.A16|My shirt's black.
+c9.A17|He has new shoes.
+c9.A17|His shoes are new.
+c9.A18|These pants are short.
+c9.A18|These trousers are short.
+c9.A19|The children are having a laugh.
+c9.A19|The children are laughing.
+c9.A19|The kids are laughing.
+c9.A20|I have a long coat.
+c9.A20|I own a long coat.
+c9.A20|I've got a long coat.
+c9.B1|Are you working at the moment?
+c9.B1|Are you working right now?
+c9.B1|Are you working?
+c9.B2|What are you doing right now?
+c9.B2|What are you doing?
+c9.B2|What are you up to?
+c9.B3|I am not crying.
+c9.B3|I'm not crying.
+c9.B4|Is it raining out there?
+c9.B4|Is it raining out?
+c9.B4|Is it raining outside?
+c9.B5|She hasn't got any shoes on.
+c9.B5|She isn't wearing any shoes.
+c9.B5|She's not wearing shoes.
+c9.B6|Who is laughing?
+c9.B6|Who's laughing?
+c9.B6|Who's that laughing?
+c9.B7|What is the child crying about?
+c9.B7|Why is the child crying?
+c9.B7|Why's the kid crying?
+c9.B8|What are you looking for?
+c9.B8|What are you trying to find?
+c9.B8|What is it you're looking for?
+c9.B9|It is not raining now.
+c9.B9|It isn't raining at the moment.
+c9.B9|It's not raining right now.
+c9.B10|Where is he waiting?
+c9.B10|Where's he waiting?
+c9.B11|Are you wearing my coat?
+c9.B11|Have you got my coat on?
+c9.B11|Is that my coat you're wearing?
+c9.B12|They aren't chatting.
+c9.B12|They aren't talking to each other.
+c9.B12|They're not talking.
+c9.B13|Who is sitting on my chair?
+c9.B13|Who's sat in my chair?
+c9.B13|Who's sitting in my chair?
+c9.B14|Why is the dog pulling at the sock?
+c9.B14|Why is the dog tugging on the sock?
+c9.B14|Why's the dog pulling the sock?
+c9.B15|Is she washing her dress?
+c9.B15|Is she washing the dress?
+c9.B16|We are not pushing on the door.
+c9.B16|We aren't pushing the door.
+c9.B16|We're not pushing the door.
+c9.B17|How come you're standing?
+c9.B17|Why are you standing up?
+c9.B17|Why are you standing?
+c9.B18|Theo isn't sweeping the road.
+c9.B18|Theo isn't sweeping the street.
+c9.B18|Theo's not sweeping the street.
+c9.B19|Where is the newspaper?
+c9.B19|Where's the newspaper?
+c9.B19|Where's the paper?
+c9.B20|Is this a dirty shirt?
+c9.B20|Is this shirt dirty?
+c9.B20|Is this shirt mucky?
+c9.C1|My mom's washing my pants.
+c9.C1|My mother is washing my pants.
+c9.C1|My mum's washing my trousers.
+c9.C2|Now the baby is smiling.
+c9.C2|The baby is smiling now.
+c9.C2|The baby's smiling now.
+c9.C3|I am waiting outside.
+c9.C3|I'm waiting out here.
+c9.C3|I'm waiting outside.
+c9.C4|He is looking for his shoes.
+c9.C4|He's looking for his shoes.
+c9.C4|He's trying to find his shoes.
+c9.C5|The women are laughing and chatting.
+c9.C5|The women are laughing and talking.
+c9.C5|The women are talking and laughing.
+c9.C6|The girl in the hat is smiling.
+c9.C6|The girl wearing the hat is smiling.
+c9.C6|The girl with the hat on is smiling.
+c9.C7|My grandad's sitting in the garden.
+c9.C7|My grandfather is sitting in the garden.
+c9.C7|My grandpa's sitting in the yard.
+c9.C8|There are two men standing on the corner.
+c9.C8|Two guys are standing on the corner.
+c9.C8|Two men are standing at the corner.
+c9.C9|My daughter is sweeping the bedroom.
+c9.C9|My daughter's sweeping her room.
+c9.C9|My daughter's sweeping the bedroom.
+c9.C10|Are they giving the bus a push?
+c9.C10|Are they pushing the bus?
+c9.C11|The boy is pulling on my coat.
+c9.C11|The boy's pulling my coat.
+c9.C11|The little boy's tugging at my coat.
+c9.C12|How come you're pulling my hair?
+c9.C12|What are you pulling my hair for?
+c9.C12|Why are you pulling my hair?
+c9.C13|She has a brown shirt on.
+c9.C13|She's got a brown shirt on.
+c9.C13|She's wearing a brown shirt.
+c9.C14|Your dress is on the bed.
+c9.C14|Your dress is there on the bed.
+c9.C15|Where are my black pants?
+c9.C15|Where are my black trousers?
+c9.C15|Where did my black pants go?
+c9.C16|His hat is dirty.
+c9.C16|His hat's dirty.
+c9.C17|There is a sock under the bed.
+c9.C17|There's a sock under the bed.
+c9.C17|There's a sock underneath the bed.
+c9.C18|My dad reads the newspaper every day.
+c9.C18|My dad reads the paper every day.
+c9.C18|My father reads the newspaper every day.
+c9.C19|I am studying English.
+c9.C19|I'm learning English.
+c9.C19|I'm studying English.
+c9.C20|Yeah, it is.
+c9.C20|Yes, it is.
+c9.D1|My husband is cooking now.
+c9.D1|My husband's cooking at the moment.
+c9.D1|My husband's cooking right now.
+c9.D2|Every Sunday, Nina wears a hat.
+c9.D2|Nina wears a hat every Sunday.
+c9.D2|Nina wears a hat on Sundays.
+c9.D3|What are the children eating?
+c9.D3|What are the children having to eat?
+c9.D3|What are the kids eating?
+c9.D4|I can't understand this newspaper.
+c9.D4|I don't get this newspaper.
+c9.D4|I don't understand this newspaper.
+c9.D5|Babies cry at night.
+c9.D5|Babies cry during the night.
+c9.D5|The babies cry at night.
+c9.D6|Who is playing piano?
+c9.D6|Who's playing the piano?
+c9.D6|Who's that playing the piano?
+c9.D7|The nurse is sat near you.
+c9.D7|The nurse is sitting close to you.
+c9.D7|The nurse is sitting near you.
+c9.D8|Can you wait outside?
+c9.D8|Could you wait outside?
+c9.D8|Would you mind waiting outside?
+c9.D9|These shoes are really big.
+c9.D9|These shoes are too big.
+c9.D9|These shoes are very big.
+c9.D10|My aunt is talking with the doctor.
+c9.D10|My aunt's talking to the doctor.
+c9.D10|My auntie's speaking to the doctor.
+c9.D11|Do they sell socks at the supermarket?
+c9.D11|Does the grocery store sell socks?
+c9.D11|Does the supermarket sell socks?
+c9.D12|Theo is running to the station.
+c9.D12|Theo's running to the station.
+c9.D13|How come they're laughing?
+c9.D13|What are they laughing about?
+c9.D13|Why are they laughing?
+c9.D14|I wash my shirts on Sunday.
+c9.D14|I wash my shirts on Sundays.
+c9.D15|We are looking for a hotel.
+c9.D15|We're looking for a hotel.
+c9.D15|We're trying to find a hotel.
+c9.D16|It isn't raining in the city.
+c9.D16|It isn't raining in town.
+c9.D16|It's not raining in the city.
+c9.D17|There is a coat on the chair.
+c9.D17|There's a coat on the chair.
+c9.D17|There's a jacket on the chair.
+c9.D18|She always gives me a smile.
+c9.D18|She always smiles at me.
+c9.D18|She's always smiling at me.
+c9.D19|Is the bus driver sleeping on the bus?
+c9.D19|Is the driver asleep on the bus?
+c9.D19|Is the driver sleeping on the bus?
+c9.D20|My son doesn't sweep his bedroom.
+c9.D20|My son doesn't sweep his room.
+c9.E1|I am cleaning the shoes.
+c9.E1|I'm cleaning my shoes.
+c9.E1|I'm cleaning the shoes.
+c9.E2|How come you're crying?
+c9.E2|What are you crying for?
+c9.E2|Why are you crying?
+c9.E3|There are two people pushing the car.
+c9.E3|Two people are pushing the car.
+c9.E4|The girl is pulling the horse along.
+c9.E4|The girl is pulling the horse.
+c9.E4|The girl's pulling the horse.
+c9.E5|What is she wearing?
+c9.E5|What's she got on?
+c9.E5|What's she wearing?
+c9.E6|My new dress is beautiful.
+c9.E6|My new dress is lovely.
+c9.E6|My new dress is pretty.
+c9.E7|They are not waiting for you.
+c9.E7|They aren't waiting for you.
+c9.E7|They're not waiting for you.
+c9.E8|The students are on their feet.
+c9.E8|The students are standing up.
+c9.E8|The students are standing.
+c9.E9|Who is sitting out there?
+c9.E9|Who's sat outside?
+c9.E9|Who's sitting outside?
+c9.E10|Your pants are in the box.
+c9.E10|Your trousers are in the box.
+c9.E11|I am writing to my sister.
+c9.E11|I'm writing to my sister.
+c9.E12|My hat is out there.
+c9.E12|My hat is outside.
+c9.E12|My hat's outside.
+c9.E13|We are eating now.
+c9.E13|We're eating at the moment.
+c9.E13|We're eating right now.
+c9.E14|My brother hasn't got any socks on.
+c9.E14|My brother isn't wearing any socks.
+c9.E14|My brother's not wearing socks.
+c9.E15|No, he is not.
+c9.E15|No, he isn't.
+c9.E15|No, he's not.
+c9.E16|Rosa is sweeping the street.
+c9.E16|Rosa's sweeping the road.
+c9.E16|Rosa's sweeping the street.
+c9.E17|He reads the newspaper in the morning.
+c9.E17|He reads the paper in the morning.
+c9.E17|In the mornings, he reads the paper.
+c9.E18|They are laughing at my hat.
+c9.E18|They're laughing at my hat.
+c9.E19|I am not talking to you.
+c9.E19|I'm not speaking to you.
+c9.E19|I'm not talking to you.
+c9.E20|Where are the children at the moment?
+c9.E20|Where are the children now?
+c9.E20|Where are the kids right now?
+c9.L1|It is raining again.
+c9.L1|It's raining again.
+c9.L2|What are they doing right now?
+c9.L2|What are they doing?
+c9.L2|What are they up to?
+c9.L3|I am looking for my socks.
+c9.L3|I'm looking for my socks.
+c9.L3|I'm trying to find my socks.
+c9.L4|She hasn't got a hat on.
+c9.L4|She isn't wearing a hat.
+c9.L4|She's not wearing a hat.
+c9.L5|The children are playing at the moment.
+c9.L5|The children are playing now.
+c9.L5|The kids are playing right now.
+c9.L6|Who are you speaking to?
+c9.L6|Who are you talking to?
+c9.L6|Who are you talking with?
+c9.Q1|He has a coat on.
+c9.Q1|He's got a coat on.
+c9.Q1|He's wearing a coat.
+c10.A1|I was at home yesterday.
+c10.A1|I was home yesterday.
+c10.A1|Yesterday I was at home.
+c10.A2|It was an easy test.
+c10.A2|The exam was easy.
+c10.A2|The test was easy.
+c10.A3|She was working yesterday.
+c10.A3|She worked yesterday.
+c10.A3|Yesterday she worked.
+c10.A4|We visited my grandma.
+c10.A4|We visited my grandmother.
+c10.A4|We went to see my gran.
+c10.A5|It was a funny movie.
+c10.A5|The film was funny.
+c10.A5|The movie was funny.
+c10.A6|Dinner was delicious.
+c10.A6|Dinner was lovely.
+c10.A6|The dinner was delicious.
+c10.A7|They arrived early.
+c10.A7|They got here early.
+c10.A7|They got there early.
+c10.A8|I used your phone.
+c10.A8|I used your telephone.
+c10.A9|He took a trip last month.
+c10.A9|He traveled last month.
+c10.A9|He went travelling last month.
+c10.A10|We stayed at a hotel.
+c10.A10|We stayed in a hotel.
+c10.A11|It was a sunny day.
+c10.A11|It was sunny that day.
+c10.A11|The day was sunny.
+c10.A12|The classes were boring.
+c10.A12|The lessons were boring.
+c10.A12|The lessons were dull.
+c10.A13|My brother was alone.
+c10.A13|My brother was by himself.
+c10.A13|My brother was on his own.
+c10.A14|I asked about the price.
+c10.A14|I asked how much it was.
+c10.A14|I asked the price.
+c10.A15|The homework was difficult.
+c10.A15|The homework was hard.
+c10.A15|The homework was tough.
+c10.A16|She said thank you to me.
+c10.A16|She thanked me.
+c10.A16|She told me thank you.
+c10.A17|They worked together.
+c10.A17|They worked with each other.
+c10.A18|It was an expensive restaurant.
+c10.A18|The restaurant was expensive.
+c10.A18|The restaurant was pricey.
+c10.A19|It was the wrong answer.
+c10.A19|The answer was incorrect.
+c10.A19|The answer was wrong.
+c10.A20|I enjoyed the story.
+c10.A20|I liked the story.
+c10.A20|I really liked the story.
+c10.B1|Were you at home yesterday?
+c10.B1|Were you home yesterday?
+c10.B1|Were you in yesterday?
+c10.B2|I wasn't alone.
+c10.B2|I wasn't by myself.
+c10.B2|I wasn't on my own.
+c10.B3|Was it a hard test?
+c10.B3|Was the exam difficult?
+c10.B3|Was the test hard?
+c10.B4|They did not arrive yesterday.
+c10.B4|They didn't arrive yesterday.
+c10.B4|They didn't get here yesterday.
+c10.B5|Did you enjoy the song?
+c10.B5|Did you like the song?
+c10.B6|How was your holiday?
+c10.B6|How was your vacation?
+c10.B6|How were your holidays?
+c10.B7|She did not use the computer.
+c10.B7|She didn't use the computer.
+c10.B8|Who came to see you?
+c10.B8|Who came to visit you?
+c10.B8|Who visited you?
+c10.B9|Where did you guys stay?
+c10.B9|Where did you stay?
+c10.B9|Where were you staying?
+c10.B10|It wasn't a boring story.
+c10.B10|The story was not boring.
+c10.B10|The story wasn't boring.
+c10.B11|Was it the wrong price?
+c10.B11|Was the price incorrect?
+c10.B11|Was the price wrong?
+c10.B12|I did not work last week.
+c10.B12|I didn't work last week.
+c10.B12|I wasn't working last week.
+c10.B13|Why did he travel by himself?
+c10.B13|Why did he travel on his own?
+c10.B13|Why'd he travel alone?
+c10.B14|We were not together.
+c10.B14|We weren't together.
+c10.B15|What did she ask?
+c10.B15|What was her question?
+c10.B15|What was she asking?
+c10.B16|The café wasn't expensive.
+c10.B16|The coffee was not expensive.
+c10.B16|The coffee wasn't expensive.
+c10.B17|Did you finish the homework?
+c10.B17|Did you finish your homework?
+c10.B17|Have you finished your homework?
+c10.B18|What time did they arrive?
+c10.B18|When did they arrive?
+c10.B18|When did they get here?
+c10.B19|Was it sunny out yesterday?
+c10.B19|Was it sunny yesterday?
+c10.B20|I did not thank the teacher.
+c10.B20|I didn't say thank you to the teacher.
+c10.B20|I didn't thank the teacher.
+c10.C1|We took a trip together during the vacation.
+c10.C1|We traveled together on vacation.
+c10.C1|We travelled together on holiday.
+c10.C2|The final song was funny.
+c10.C2|The last song was funny.
+c10.C2|The last song was hilarious.
+c10.C3|Was the chicken delicious yesterday?
+c10.C3|Was the chicken good yesterday?
+c10.C3|Was the chicken tasty yesterday?
+c10.C4|My cousins visited the park.
+c10.C4|My cousins went to the park.
+c10.C5|I stayed at home on Sunday.
+c10.C5|I stayed home on Sunday.
+c10.C5|I stayed in on Sunday.
+c10.C6|She asked me for your name.
+c10.C6|She asked me what your name was.
+c10.C6|She asked me your name.
+c10.C7|We said thank you to the doctor.
+c10.C7|We thanked the doctor.
+c10.C8|Who used my pen?
+c10.C8|Who's been using my pen?
+c10.C8|Who's used my pen?
+c10.C9|It was a short vacation.
+c10.C9|The holidays were short.
+c10.C9|The vacation was short.
+c10.C10|The last exam wasn't easy.
+c10.C10|The last test was not easy.
+c10.C10|The last test wasn't easy.
+c10.C11|The homework for today is easy.
+c10.C11|Today's homework is easy.
+c10.C11|Today's homework's easy.
+c10.C12|She performed our song.
+c10.C12|She played our song.
+c10.C13|Your story is so funny.
+c10.C13|Your story is very funny.
+c10.C13|Your story's really funny.
+c10.C14|The hotel price is good.
+c10.C14|The hotel's price is good.
+c10.C14|The price of the hotel is good.
+c10.C15|This book is boring and difficult.
+c10.C15|This book is difficult and boring.
+c10.C15|This book's hard and boring.
+c10.C16|These shoes cost a lot.
+c10.C16|These shoes were really expensive.
+c10.C16|These shoes were very expensive.
+c10.C17|The rice tasted delicious.
+c10.C17|The rice was delicious.
+c10.C17|The rice was lovely.
+c10.C18|It is a sunny day.
+c10.C18|It's a sunny day.
+c10.C19|This is the wrong number.
+c10.C19|This number is wrong.
+c10.C19|This number's wrong.
+c10.C20|Yeah, I did.
+c10.C20|Yes, I did.
+c10.C20|Yes, I liked it.
+c10.D1|She cleaned the house yesterday.
+c10.D1|She did the cleaning yesterday.
+c10.D1|Yesterday she cleaned the house.
+c10.D2|I did not use the sugar.
+c10.D2|I didn't use the sugar.
+c10.D3|The hospital was empty.
+c10.D3|There was nobody in the hospital.
+c10.D4|On Monday we played soccer.
+c10.D4|We played football on Monday.
+c10.D4|We played soccer on Monday.
+c10.D5|Did you call me?
+c10.D5|Did you phone me?
+c10.D5|Did you ring me?
+c10.D6|The children were out there.
+c10.D6|The children were outside.
+c10.D6|The kids were outside.
+c10.D7|My uncle studied at this school.
+c10.D7|My uncle was a student at this school.
+c10.D7|My uncle went to this school.
+c10.D8|Where were you last night?
+c10.D8|Where were you yesterday evening?
+c10.D9|Who cooked dinner?
+c10.D9|Who cooked the dinner?
+c10.D9|Who made dinner?
+c10.D10|It rained last week.
+c10.D10|Last week it rained.
+c10.D11|My mom always travels alone.
+c10.D11|My mother always travels by herself.
+c10.D11|My mum always travels on her own.
+c10.D12|The baby did not cry.
+c10.D12|The baby didn't cry.
+c10.D13|This is a very long story.
+c10.D13|This story is very long.
+c10.D13|This story's really long.
+c10.D14|My mum and dad visited the school.
+c10.D14|My parents visited the school.
+c10.D14|My parents went to see the school.
+c10.D15|She fixed the computer.
+c10.D15|She mended the computer.
+c10.D15|She repaired the computer.
+c10.D16|We saw a boring movie.
+c10.D16|We watched a boring film.
+c10.D16|We watched a boring movie.
+c10.D17|There was a dog in the garden.
+c10.D17|There was a dog in the yard.
+c10.D18|The airport was not near the hotel.
+c10.D18|The airport wasn't close to the hotel.
+c10.D18|The airport wasn't near the hotel.
+c10.D19|You can borrow my car.
+c10.D19|You can use my car.
+c10.D19|You may use my car.
+c10.D20|They sell expensive fruit.
+c10.D20|They sell expensive fruits.
+c10.D20|They sell pricey fruit.
+c10.E1|I finished my homework.
+c10.E1|I finished the homework.
+c10.E1|I've finished my homework.
+c10.E2|The exam wasn't difficult.
+c10.E2|The test was not difficult.
+c10.E2|The test wasn't hard.
+c10.E3|Nina stayed with her gran.
+c10.E3|Nina stayed with her grandma.
+c10.E3|Nina stayed with her grandmother.
+c10.E4|Did you have a good vacation?
+c10.E4|Was your holiday good?
+c10.E4|Was your vacation good?
+c10.E5|They arrived together yesterday.
+c10.E5|They got here together yesterday.
+c10.E5|Yesterday they arrived together.
+c10.E6|I asked him his name.
+c10.E6|I asked his name.
+c10.E6|I asked what his name was.
+c10.E7|Breakfast was delicious.
+c10.E7|Breakfast was lovely.
+c10.E7|The breakfast was delicious.
+c10.E8|We walked to the station.
+c10.E8|We went to the station on foot.
+c10.E9|Why were you alone?
+c10.E9|Why were you by yourself?
+c10.E9|Why were you on your own?
+c10.E10|The last bus goes at midnight.
+c10.E10|The last bus is at midnight.
+c10.E10|The last bus leaves at midnight.
+c10.E11|She did not like the answer.
+c10.E11|She didn't like the answer.
+c10.E11|She wasn't happy with the answer.
+c10.E12|It isn't sunny today.
+c10.E12|It's not sunny today.
+c10.E12|Today it's not sunny.
+c10.E13|Theo said thank you to the driver.
+c10.E13|Theo thanked the driver.
+c10.E14|That song is so funny.
+c10.E14|That song is very funny.
+c10.E14|That song's really funny.
+c10.E15|Did the hat cost a lot?
+c10.E15|Was the hat really expensive?
+c10.E15|Was the hat very expensive?
+c10.E16|My number was incorrect.
+c10.E16|My number was wrong.
+c10.E17|The boys jumped in the water.
+c10.E17|The boys jumped into the water.
+c10.E18|How much does this dress cost?
+c10.E18|How much is this dress?
+c10.E18|What's the price of this dress?
+c10.E19|This exam is easy.
+c10.E19|This is an easy test.
+c10.E19|This test is easy.
+c10.E20|No, I was not.
+c10.E20|No, I wasn't.
+c10.L1|I was at home last night.
+c10.L1|I was home last night.
+c10.L1|Last night I was at home.
+c10.L2|Did you enjoy the story?
+c10.L2|Did you like the story?
+c10.L3|We paid my uncle a visit.
+c10.L3|We visited my uncle.
+c10.L3|We went to see my uncle.
+c10.L4|The exam wasn't easy.
+c10.L4|The test was not easy.
+c10.L4|The test wasn't easy.
+c10.L5|It was the wrong price.
+c10.L5|The price was incorrect.
+c10.L5|The price was wrong.
+c10.L6|I asked what your name was.
+c10.L6|I asked you your name.
+c10.L6|I asked your name.
+c10.Q1|Yeah, it rained.
+c10.Q1|Yes, it did.
+c10.Q1|Yes, it rained.
+c11.A1|I went to the park yesterday.
+c11.A1|Yesterday I went to the park.
+c11.A2|She came alone.
+c11.A2|She came by herself.
+c11.A2|She came on her own.
+c11.A3|We baked a cake.
+c11.A3|We made a cake.
+c11.A4|He gave a book to me.
+c11.A4|He gave me a book.
+c11.A5|The boy fell down in the street.
+c11.A5|The boy fell in the street.
+c11.A5|The little boy fell over in the street.
+c11.A6|I can't remember your name.
+c11.A6|I forgot your name.
+c11.A6|I've forgotten your name.
+c11.A7|They caught the train.
+c11.A7|They got the train.
+c11.A7|They took the train.
+c11.A8|My aunt brought some soup.
+c11.A8|My aunt brought soup.
+c11.A8|My auntie brought some soup.
+c11.A9|I felt ill yesterday.
+c11.A9|I felt sick yesterday.
+c11.A9|Yesterday I felt sick.
+c11.A10|Nina has said something.
+c11.A10|Nina said something.
+c11.A11|Everybody came to dinner.
+c11.A11|Everyone came to dinner.
+c11.A11|Everyone came to the dinner.
+c11.A12|I got your message.
+c11.A12|I received your message.
+c11.A12|I've got your message.
+c11.A13|He placed the fish on the table.
+c11.A13|He put the fish on the table.
+c11.A13|He set the fish on the table.
+c11.A14|The train departed at six.
+c11.A14|The train left at six o'clock.
+c11.A14|The train left at six.
+c11.A15|We met his wife for the first time yesterday.
+c11.A15|We met his wife yesterday.
+c11.A15|Yesterday we met his wife.
+c11.A16|She told me the story.
+c11.A16|She told the story to me.
+c11.A17|I got an idea.
+c11.A17|I had an idea.
+c11.A17|I've had an idea.
+c11.A18|The children want ice cream.
+c11.A18|The children want some ice cream.
+c11.A18|The kids want ice cream.
+c11.A19|I thought about you.
+c11.A19|I thought of you.
+c11.A20|Theo left his house early.
+c11.A20|Theo left home early.
+c11.A20|Theo left the house early.
+c11.B1|Did you go into school yesterday?
+c11.B1|Did you go to school yesterday?
+c11.B1|Did you go to the school yesterday?
+c11.B2|She did not come.
+c11.B2|She didn't come.
+c11.B2|She didn't turn up.
+c11.B3|I did not forget the cake.
+c11.B3|I didn't forget the cake.
+c11.B3|I haven't forgotten the cake.
+c11.B4|Who brought the ice cream?
+c11.B4|Who was it that brought the ice cream?
+c11.B5|What did he say?
+c11.B5|What was it he said?
+c11.B6|They didn't catch the train.
+c11.B6|They didn't get the train.
+c11.B6|They didn't take the train.
+c11.B7|Did you get my message?
+c11.B7|Did you receive my message?
+c11.B7|Have you got my message?
+c11.B8|Where did you place the fish?
+c11.B8|Where did you put the fish?
+c11.B8|Where have you put the fish?
+c11.B9|We didn't cook dinner.
+c11.B9|We didn't make dinner.
+c11.B9|We haven't made dinner.
+c11.B10|Did the baby fall down?
+c11.B10|Did the baby fall over?
+c11.B10|Did the baby fall?
+c11.B11|Why did everybody leave?
+c11.B11|Why did everyone leave?
+c11.B11|Why has everyone left?
+c11.B12|She did not tell me.
+c11.B12|She didn't tell me.
+c11.B12|She hasn't told me.
+c11.B13|Who came up with this idea?
+c11.B13|Who had this idea?
+c11.B13|Whose idea was this?
+c11.B14|I didn't feel good yesterday.
+c11.B14|I didn't feel well yesterday.
+c11.B14|I wasn't feeling well yesterday.
+c11.B15|Where did you guys meet?
+c11.B15|Where did you meet each other?
+c11.B15|Where did you two meet?
+c11.B16|Do you want anything?
+c11.B16|Do you want something?
+c11.B16|Would you like anything?
+c11.B17|He didn't give me the answer.
+c11.B17|He didn't give the answer to me.
+c11.B17|He hasn't given me the answer.
+c11.B18|What do you reckon?
+c11.B18|What do you think?
+c11.B18|What's your opinion?
+c11.B19|Who cooked this soup?
+c11.B19|Who made this soup?
+c11.B20|I did not say that.
+c11.B20|I didn't say that.
+c11.B20|I never said that.
+c11.C1|My dad went to the supermarket.
+c11.C1|My dad's gone to the supermarket.
+c11.C1|My father went to the supermarket.
+c11.C2|The doctor didn't get the message.
+c11.C2|The doctor didn't receive the message.
+c11.C2|The doctor hasn't got the message.
+c11.C3|My gran gave me a cat.
+c11.C3|My grandma gave me a cat.
+c11.C3|My grandmother gave me a cat.
+c11.C4|We caught the train to the city.
+c11.C4|We got the train into town.
+c11.C4|We took the train to the city.
+c11.C5|Did you bring anything for me?
+c11.C5|Did you bring me something?
+c11.C5|Have you brought anything for me?
+c11.C6|Who told you about that?
+c11.C6|Who told you that?
+c11.C6|Who told you this?
+c11.C7|She came up with a good idea.
+c11.C7|She had a good idea.
+c11.C7|She's had a good idea.
+c11.C8|I first met my wife on the train.
+c11.C8|I met my wife on a train.
+c11.C8|I met my wife on the train.
+c11.C9|The book fell behind the couch.
+c11.C9|The book fell behind the sofa.
+c11.C9|The book has fallen behind the sofa.
+c11.C10|Everybody felt happy.
+c11.C10|Everyone felt happy.
+c11.C10|Everyone was happy.
+c11.C11|Theo forgot the cake on the bus.
+c11.C11|Theo left the cake on the bus.
+c11.C11|Theo's left the cake on the bus.
+c11.C12|Where did I leave my hat?
+c11.C12|Where did I put my hat?
+c11.C12|Where have I put my hat?
+c11.C13|This soup is delicious.
+c11.C13|This soup is lovely.
+c11.C13|This soup tastes delicious.
+c11.C14|My husband does not eat fish.
+c11.C14|My husband doesn't eat fish.
+c11.C14|My husband never eats fish.
+c11.C15|The ice cream dropped on my shirt.
+c11.C15|The ice cream fell on my shirt.
+c11.C15|The ice cream fell onto my shirt.
+c11.C16|Did you go to the park together?
+c11.C16|Did you guys go to the park together?
+c11.C16|Did you two go to the park together?
+c11.C17|I finished work at five.
+c11.C17|I got off work at five.
+c11.C17|I left work at five.
+c11.C18|She thought about her mom.
+c11.C18|She thought about her mum.
+c11.C18|She thought of her mother.
+c11.C19|Did the nurse come today?
+c11.C19|Has the nurse been today?
+c11.C19|Has the nurse come today?
+c11.C20|Yeah, I did.
+c11.C20|Yes, I did.
+c11.C20|Yes, I went.
+c11.D1|We went to hospital yesterday.
+c11.D1|We went to the hospital yesterday.
+c11.D1|Yesterday we went to the hospital.
+c11.D2|Who added sugar to the soup?
+c11.D2|Who put sugar in the soup?
+c11.D2|Who's put sugar in the soup?
+c11.D3|My train arrived early.
+c11.D3|My train came early.
+c11.D3|My train got in early.
+c11.D4|I always forget the house number.
+c11.D4|I always forget the number of the house.
+c11.D4|I'm always forgetting the house number.
+c11.D5|They did not go to the restaurant.
+c11.D5|They didn't go to the restaurant.
+c11.D6|The cake is in the kitchen.
+c11.D6|The cake's in the kitchen.
+c11.D7|Can you bring me some water?
+c11.D7|Can you get me some water?
+c11.D7|Could you bring me some water?
+c11.D8|My sister is baking a cake.
+c11.D8|My sister is making a cake.
+c11.D8|My sister's making a cake.
+c11.D9|What did you do yesterday?
+c11.D9|What did you get up to yesterday?
+c11.D10|We don't have any ice cream.
+c11.D10|We have no ice cream.
+c11.D10|We haven't got any ice cream.
+c11.D11|Everybody likes my soup.
+c11.D11|Everyone likes my soup.
+c11.D12|Why did he go away?
+c11.D12|Why did he leave?
+c11.D12|Why has he left?
+c11.D13|I met your teacher for the first time yesterday.
+c11.D13|I met your teacher yesterday.
+c11.D13|Yesterday I met your teacher.
+c11.D14|The shop didn't have any fish.
+c11.D14|The store didn't have any fish.
+c11.D14|There was no fish at the store.
+c11.D15|The black horse fell down.
+c11.D15|The black horse fell over.
+c11.D15|The black horse fell.
+c11.D16|Nina is thinking about the exam.
+c11.D16|Nina is thinking about the test.
+c11.D16|Nina's thinking about the test.
+c11.D17|I gave two books to you.
+c11.D17|I gave you two books.
+c11.D18|Was that a good idea?
+c11.D18|Was this a good idea?
+c11.D19|The driver told a story to us.
+c11.D19|The driver told us a story.
+c11.D20|Something is wrong.
+c11.D20|Something isn't right.
+c11.D20|Something's wrong.
+c11.E1|I didn't take your coat.
+c11.E1|I didn't take your jacket.
+c11.E1|I haven't taken your coat.
+c11.E2|Did you forget anything?
+c11.E2|Did you forget something?
+c11.E2|Have you forgotten something?
+c11.E3|My mum and dad came on Sunday.
+c11.E3|My parents came on Sunday.
+c11.E3|My parents came over on Sunday.
+c11.E4|She laid the baby on the bed.
+c11.E4|She put the baby in bed.
+c11.E4|She put the baby to bed.
+c11.E5|Where did you first meet Theo?
+c11.E5|Where did you meet Theo?
+c11.E6|I don't feel good today.
+c11.E6|I don't feel well today.
+c11.E6|I'm not feeling well today.
+c11.E7|We cooked fish with rice.
+c11.E7|We made fish and rice.
+c11.E7|We made fish with rice.
+c11.E8|The teacher called my name.
+c11.E8|The teacher said my name.
+c11.E9|The morning train is fast.
+c11.E9|The morning train is quick.
+c11.E9|The train in the morning is fast.
+c11.E10|He did not bring the books.
+c11.E10|He didn't bring the books.
+c11.E10|He hasn't brought the books.
+c11.E11|How do they feel about the idea?
+c11.E11|What do they think about the idea?
+c11.E11|What do they think of the idea?
+c11.E12|My daughter got a dog.
+c11.E12|My daughter was given a dog.
+c11.E13|Everybody left early.
+c11.E13|Everyone left early.
+c11.E13|Everyone went home early.
+c11.E14|The number you gave me was wrong.
+c11.E14|You gave me the wrong number.
+c11.E14|You've given me the wrong number.
+c11.E15|There is a message for you.
+c11.E15|There's a message for you.
+c11.E15|You've got a message.
+c11.E16|My gran had a fall yesterday.
+c11.E16|My grandma fell yesterday.
+c11.E16|My grandmother fell down yesterday.
+c11.E17|Every day I go to school.
+c11.E17|I go to school every day.
+c11.E18|Rosa didn't want any cake.
+c11.E18|Rosa didn't want any of the cake.
+c11.E18|Rosa didn't want cake.
+c11.E19|How come you took my book?
+c11.E19|Why did you take my book?
+c11.E19|Why have you taken my book?
+c11.E20|No, she did not.
+c11.E20|No, she didn't come.
+c11.E20|No, she didn't.
+c11.L1|I went to the grocery store.
+c11.L1|I went to the supermarket.
+c11.L1|I've been to the supermarket.
+c11.L2|What did she say?
+c11.L2|What was it she said?
+c11.L3|Who brought the fish?
+c11.L3|Who was it that brought the fish?
+c11.L4|I forgot about your message.
+c11.L4|I forgot your message.
+c11.L4|I've forgotten your message.
+c11.L5|She gave me an idea.
+c11.L5|She's given me an idea.
+c11.L6|Everybody came together.
+c11.L6|Everyone came together.
+c11.L6|They all came together.
+c11.Q1|She baked a big cake.
+c11.Q1|She made a big cake.
+c11.Q1|She made a large cake.
+c12.A1|I'm going on a trip tomorrow.
+c12.A1|I'm going to travel tomorrow.
+c12.A1|I'm travelling tomorrow.
+c12.A2|She wants to learn English.
+c12.A2|She'd like to learn English.
+c12.A3|We have to pay the bill.
+c12.A3|We need to pay the bill.
+c12.A3|We've got to pay the bill.
+c12.A4|He is going to switch jobs.
+c12.A4|He's changing jobs.
+c12.A4|He's going to change jobs.
+c12.A5|I wanna go to the gym.
+c12.A5|I want to go to the gym.
+c12.A5|I'd like to go to the gym.
+c12.A6|Nina has to go to the dentist's.
+c12.A6|Nina needs to go to the dentist.
+c12.A6|Nina needs to see the dentist.
+c12.A7|I'm going to send an e-mail.
+c12.A7|I'm going to send an email.
+c12.A8|You have to turn the light off.
+c12.A8|You need to switch the light off.
+c12.A8|You need to turn off the light.
+c12.A9|We are going to leave later on.
+c12.A9|We're going to leave later.
+c12.A9|We're leaving later.
+c12.A10|They want to see the world.
+c12.A10|They'd like to see the world.
+c12.A11|I need to have a shower.
+c12.A11|I need to shower.
+c12.A11|I need to take a shower.
+c12.A12|He's going to do the laundry.
+c12.A12|He's going to do the washing.
+c12.A12|He's going to wash the clothes.
+c12.A13|Maybe tomorrow.
+c12.A13|Perhaps tomorrow.
+c12.A13|Tomorrow, maybe.
+c12.A14|The baby has got two teeth.
+c12.A14|The baby has two teeth.
+c12.A14|The baby's got two teeth.
+c12.A15|The garbage is outside.
+c12.A15|The rubbish is outside.
+c12.A15|The trash is outside.
+c12.A16|I want to get a haircut.
+c12.A16|I want to get my hair cut.
+c12.A16|I want to have my hair cut.
+c12.A17|This country is big.
+c12.A17|This country is large.
+c12.A17|This is a big country.
+c12.A18|She's arriving soon.
+c12.A18|She's going to arrive soon.
+c12.A19|He wants to show you something.
+c12.A19|He'd like to show you something.
+c12.A19|There's something he wants to show you.
+c12.A20|We're going to have a go tomorrow.
+c12.A20|We're going to try tomorrow.
+c12.B1|Are you going away for the holidays?
+c12.B1|Are you going to travel during your vacation?
+c12.B1|Are you going to travel on vacation?
+c12.B2|She doesn't want to change her job.
+c12.B2|She doesn't want to change jobs.
+c12.B2|She doesn't want to switch jobs.
+c12.B3|What are you doing tomorrow?
+c12.B3|What are you going to do tomorrow?
+c12.B3|What are your plans for tomorrow?
+c12.B4|Who has to go to the dentist?
+c12.B4|Who needs to go to the dentist?
+c12.B4|Who needs to see the dentist?
+c12.B5|Who is going to pay this bill?
+c12.B5|Who's going to pay this bill?
+c12.B5|Who's paying this bill?
+c12.B6|Do they want to learn the language?
+c12.B6|Would they like to learn the language?
+c12.B7|Who is going to send the e-mail?
+c12.B7|Who's going to send the email?
+c12.B7|Who's sending the email?
+c12.B8|We don't have to leave right now.
+c12.B8|We don't need to leave now.
+c12.B8|We needn't leave now.
+c12.B9|Do you want to have a go?
+c12.B9|Do you want to try?
+c12.B9|Would you like to try?
+c12.B10|He isn't going to exercise today.
+c12.B10|He's not going to exercise today.
+c12.B10|He's not going to work out today.
+c12.B11|How many languages can you speak?
+c12.B11|How many languages do you speak?
+c12.B12|How come you want this job?
+c12.B12|Why do you want this job?
+c12.B13|I do not want to show you.
+c12.B13|I don't want to show it to you.
+c12.B13|I don't want to show you.
+c12.B14|Who switched the light off?
+c12.B14|Who turned off the light?
+c12.B14|Who turned the light off?
+c12.B15|Is she going to cut the cake?
+c12.B16|I do not like this gym.
+c12.B16|I don't like this gym.
+c12.B16|I'm not keen on this gym.
+c12.B17|Do you need to have a shower?
+c12.B17|Do you need to shower?
+c12.B17|Do you need to take a shower?
+c12.B18|What country are you from?
+c12.B18|What country do you come from?
+c12.B18|Which country are you from?
+c12.B19|The garbage is not in the kitchen.
+c12.B19|The rubbish isn't in the kitchen.
+c12.B19|The trash isn't in the kitchen.
+c12.B20|When do you do the laundry?
+c12.B20|When do you do the washing?
+c12.B20|When do you wash your clothes?
+c12.C1|Next year we're going to travel.
+c12.C1|We're going to travel next year.
+c12.C1|We're going travelling next year.
+c12.C2|I might need to switch gyms.
+c12.C2|Maybe I need to change gyms.
+c12.C2|Perhaps I need to change gyms.
+c12.C3|I want to learn a new language.
+c12.C3|I want to learn another language.
+c12.C3|I'd like to learn a new language.
+c12.C4|You have to send the e-mail soon.
+c12.C4|You need to send the email soon.
+c12.C4|You've got to send the email soon.
+c12.C5|I want to show my country to you.
+c12.C5|I want to show you my country.
+c12.C5|I'd like to show you my country.
+c12.C6|He never switches the light off.
+c12.C6|He never turns off the light.
+c12.C6|He never turns the light off.
+c12.C7|After work, we exercise.
+c12.C7|We exercise after work.
+c12.C7|We work out after work.
+c12.C8|I want to do some exercise next week.
+c12.C8|I want to exercise next week.
+c12.C8|I want to work out next week.
+c12.C9|She cut her hand.
+c12.C9|She's cut her hand.
+c12.C10|Maybe later on.
+c12.C10|Maybe later.
+c12.C10|Perhaps later.
+c12.C11|The dentist has to look at your teeth.
+c12.C11|The dentist needs to have a look at your teeth.
+c12.C11|The dentist needs to see your teeth.
+c12.C12|I have clean teeth.
+c12.C12|My teeth are clean.
+c12.C13|I'm going to have a go in the next lesson.
+c12.C13|I'm going to try in the next class.
+c12.C14|There are a lot of countries in the world.
+c12.C14|There are lots of countries in the world.
+c12.C14|There are many countries in the world.
+c12.C15|It's a very small world.
+c12.C15|The world is really small.
+c12.C15|The world is very small.
+c12.C16|Every month the bills come.
+c12.C16|The bills arrive every month.
+c12.C16|The bills come every month.
+c12.C17|I have a shower in the morning.
+c12.C17|I shower in the morning.
+c12.C17|I take a shower in the morning.
+c12.C18|The garbage is beside the door.
+c12.C18|The rubbish is by the door.
+c12.C18|The trash is next to the door.
+c12.C19|We have to wash the clothes later.
+c12.C19|We need to do the laundry later.
+c12.C19|We need to do the washing later.
+c12.C20|The train is going to depart soon.
+c12.C20|The train is leaving soon.
+c12.C20|The train's going to leave soon.
+c12.D1|I have to buy a coat.
+c12.D1|I need to buy a coat.
+c12.D1|I need to get a coat.
+c12.D2|I'm going to stay at home.
+c12.D2|I'm going to stay home.
+c12.D2|I'm staying home.
+c12.D3|What do you feel like eating?
+c12.D3|What do you want to eat?
+c12.D3|What would you like to eat?
+c12.D4|My cousin works at a gym.
+c12.D4|My cousin works at the gym.
+c12.D4|My cousin works in the gym.
+c12.D5|We went to the dentist yesterday.
+c12.D5|We went to the dentist's yesterday.
+c12.D5|Yesterday we went to the dentist.
+c12.D6|Can you turn off the bedroom light?
+c12.D6|Can you turn off the light in the bedroom?
+c12.D6|Could you switch off the bedroom light?
+c12.D7|I'm not going for a run today.
+c12.D7|I'm not going running today.
+c12.D7|I'm not going to run today.
+c12.D8|Who needs a job?
+c12.D8|Who needs work?
+c12.D9|Did she get my email?
+c12.D9|Did she receive my email?
+c12.D9|Has she got my email?
+c12.D10|They are going to sell their house.
+c12.D10|They're going to sell the house.
+c12.D10|They're selling the house.
+c12.D11|The dog has big teeth.
+c12.D11|The dog has large teeth.
+c12.D11|The dog's got big teeth.
+c12.D12|We want to speak with the doctor.
+c12.D12|We want to talk to the doctor.
+c12.D12|We'd like to speak to the doctor.
+c12.D13|He might be at home.
+c12.D13|Maybe he's home.
+c12.D13|Perhaps he's at home.
+c12.D14|Do you exercise daily?
+c12.D14|Do you exercise every day?
+c12.D14|Do you work out every day?
+c12.D15|The kitchen light is new.
+c12.D15|The light in the kitchen is new.
+c12.D16|I am trying to sleep.
+c12.D16|I'm trying to get to sleep.
+c12.D16|I'm trying to sleep.
+c12.D17|The next bus comes at nine.
+c12.D17|The next bus is at nine o'clock.
+c12.D17|The next bus is at nine.
+c12.D18|We changed our phone number.
+c12.D18|We changed the phone number.
+c12.D18|We've changed our phone number.
+c12.D19|You have to help me.
+c12.D19|You need to help me.
+c12.D19|You've got to help me.
+c12.D20|When does the movie start?
+c12.D20|When is the film going to start?
+c12.D20|When's the movie going to start?
+c12.E1|I want to see your country.
+c12.E1|I want to visit your country.
+c12.E1|I'd like to see your country.
+c12.E2|She's cooking fish today.
+c12.E2|She's going to cook fish today.
+c12.E2|She's going to make fish today.
+c12.E3|You don't have to pay.
+c12.E3|You don't need to pay.
+c12.E3|You needn't pay.
+c12.E4|We are going to learn this song.
+c12.E4|We're going to learn this song.
+c12.E5|My brother wants to change the world.
+c12.E5|My brother would like to change the world.
+c12.E6|I'm going to call you later.
+c12.E6|I'm going to ring you later.
+c12.E7|Who cut the bread?
+c12.E7|Who sliced the bread?
+c12.E7|Who's cut the bread?
+c12.E8|This bill is incorrect.
+c12.E8|This bill is wrong.
+c12.E8|This bill isn't right.
+c12.E9|They can speak my language.
+c12.E9|They speak my language.
+c12.E10|I don't want to go alone.
+c12.E10|I don't want to go by myself.
+c12.E10|I don't want to go on my own.
+c12.E11|Who can take out the trash?
+c12.E11|Who can take the garbage out?
+c12.E11|Who can take the rubbish out?
+c12.E12|Can you show me the garden?
+c12.E12|Can you show me the yard?
+c12.E12|Could you show me the garden?
+c12.E13|He needs to have a shower now.
+c12.E13|He needs to shower now.
+c12.E13|He needs to take a shower now.
+c12.E14|I do laundry on Sundays.
+c12.E14|I do the laundry on Sunday.
+c12.E14|I do the washing on Sundays.
+c12.E15|Is the doctor going to arrive soon?
+c12.E15|Is the doctor going to get here soon?
+c12.E16|We sent an e-mail yesterday.
+c12.E16|We sent an email yesterday.
+c12.E16|Yesterday we sent an email.
+c12.E17|Maybe next year.
+c12.E17|Next year, maybe.
+c12.E17|Perhaps next year.
+c12.E18|The gym is open from six.
+c12.E18|The gym opens at six o'clock.
+c12.E18|The gym opens at six.
+c12.E19|The dentist is not here today.
+c12.E19|The dentist isn't here today.
+c12.E19|The dentist isn't in today.
+c12.E20|Yeah, I am.
+c12.E20|Yes, I am.
+c12.E20|Yes, I'm going to.
+c12.L1|She wants to send a message.
+c12.L1|She wants to send a text.
+c12.L1|She'd like to send a message.
+c12.L2|What are you going to do?
+c12.L2|What are you gonna do?
+c12.L3|We have to turn the light off.
+c12.L3|We need to switch off the light.
+c12.L3|We need to turn off the light.
+c12.L4|He isn't going to travel.
+c12.L4|He's not going to travel.
+c12.L4|He's not travelling.
+c12.L5|Do you have to pay the bill?
+c12.L5|Do you need to pay the bill?
+c12.L5|Have you got to pay the bill?
+c12.L6|I'm going to have a shower.
+c12.L6|I'm going to take a shower.
+c12.L6|I'm gonna take a shower.
+c12.Q1|She works at a gym.
+c12.Q1|She works at the gym.
+c12.Q1|She works in the gym.
+c1.E15|The man is short but strong.
+c1.E15|The man's short, but he's strong.
+c1.D4|The man who is married is a driver.
+c1.D4|The married man's a driver.
+c1.D15|Where are the kids?
+c1.D1|My teacher is really tall.
+c1.D1|My teacher's very tall.
+c1.A5|I'm feeling happy.
+c2.B5|The bedroom is not large.
+c2.B5|The room's not big.
+c2.E6|This book is really good.
+c2.E6|This book's very good.
+c2.E4|My friend is on the couch.
+c2.B19|Where are the chairs at?
+c3.C1|The lesson is in twenty minutes.
+c3.B4|I am not twelve years old.
+c3.E6|This week is really good.
+c3.E6|This week's very good.
+c3.B10|What is her age?
+c3.B16|Class isn't in the morning.
+c3.B16|The class is not in the morning.
+c3.E10|Is the movie at night?
+c3.D10|When is the bus?
+c3.C18|The doctor is here in the afternoons.
+c3.B14|What time does the class start?
+c3.B14|What time is the lesson?
+c4.E1|My grandad's got a good friend.
+c4.D20|Who is the long-haired woman?
+c4.E11|Is she your sister?
+c4.E13|Our mom is really strong.
+c4.E13|Our mum is very strong.
+c4.C19|Is their dog large?
+c4.A5|We own a dog.
+c4.B20|His mom isn't married.
+c4.B20|His mum's not married.
+c4.D6|We have three bedrooms in our house.
+c5.E18|Every year I read this book.
+c5.E18|I read this book each year.
+c5.E15|Who sleeps in here?
+c5.A20|We eat breakfast at eight.
+c5.A20|We have breakfast at eight o'clock.
+c5.C9|We finish our dinner at nine o'clock.
+c6.C14|They don't help us out.
+c6.E9|I would like a cup of tea.
+c6.C19|I never drink coffee in the evening.
+c6.C19|I never have coffee at night.
+c6.E14|Rice and cheese is very good.
+c7.D1|Does the bedroom have a computer?
+c7.C16|There aren't any trees on this street.
+c7.C16|This street has no trees.
+c7.D7|The bus is in back of our car.
+c7.D10|My gran's got a lovely garden.
+c7.B16|The station isn't on the right-hand side.
+c7.A14|The street is empty.
+c8.B5|She isn't able to see the boat.
+c8.E11|We cannot touch the water.
+c8.E3|The boys jump up and down on the bed.
+c8.E10|He draws a ship for his son.
+c8.D18|I see my grandmother every Sunday.
+c9.D8|Can you wait out there?
+c9.A9|The kids are outside playing.
+c9.C8|Two men are standing on the corner.
+c9.D12|Theo is running towards the station.
+c10.E17|The kids jumped into the water.
+c10.B13|Why did he travel alone?
+c10.E12|Today isn't sunny.
+c10.D4|On Monday, we played soccer.
+c10.D6|The children were outdoors.
+c11.E13|They all left early.
+c11.C8|My wife and I met on the train.
+c11.D10|We don't have ice cream.
+c11.E12|My daughter received a dog.
+c11.E1|I did not take your coat.
+c12.C15|The world's very small.
+c12.D17|The next bus leaves at nine.
+c12.C4|You have to send the email soon.
+c12.E19|The dentist's not in today.

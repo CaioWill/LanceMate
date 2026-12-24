@@ -1,0 +1,424 @@
++|16.A1|I have a friend whose brother is an artist.
++|16.A1|I've got a friend whose brother is an artist.
++|16.A2|This is the roommate I told you about.
++|16.A2|This is the flatmate that I told you about.
++|16.A3|Lia, who is my niece, lives in Chile.
++|16.A3|Lia, who's my niece, lives in Chile.
++|16.A4|The woman whose purse was stolen is crying.
++|16.A4|The woman whose handbag was stolen is crying.
++|16.A5|The couple we traveled with was very kind.
++|16.A5|The couple with whom we travelled were very nice.
++|16.A6|He arrived late, which was rude.
++|16.A6|He was late, which was rude.
++|16.A7|I know an author whose books are read in ten countries.
++|16.A7|I know a writer whose books are read in ten countries.
++|16.A8|This is the reason why I admire her.
++|16.A8|This is why I admire her.
++|16.A9|The stranger you were talking to is my boss.
++|16.A9|The stranger who you were speaking to is my boss.
++|16.A10|Do you remember the day we met?
++|16.A10|Do you remember the day when we first met?
++|16.A11|The boy whose father is a firefighter is my classmate.
++|16.A11|The boy whose dad is a firefighter is in my class.
++|16.A12|My nephew, who is five years old, can already read.
++|16.A12|My nephew, who's five, already knows how to read.
++|16.A13|Whose keys are these?
++|16.A13|Who do these keys belong to?
++|16.A14|A leader is someone people trust.
++|16.A14|A leader is somebody that people trust.
++|16.A15|I have a coworker whose husband is very jealous.
++|16.A15|I have a colleague whose husband is really jealous.
++|16.A16|He washed the dishes, which made me happy.
++|16.A16|He did the washing-up, which made me happy.
++|16.A17|My uncle, who was lazy, never had a job.
++|16.A17|My uncle, who was lazy, never held a job.
++|16.A18|The city he comes from is small.
++|16.A18|The town where he comes from is small.
++|16.A19|Friendship is something everyone needs.
++|16.A19|Friendship is something that everybody needs.
++|16.A20|The twins whose party was canceled were sad.
++|16.A20|The twins whose party was called off were sad.
++|16.B1|Don't be rude to the waiter!
++|16.B1|Do not be rude to the waiter!
++|16.B2|She is clever and honest.
++|16.B2|She's smart and honest.
++|16.B3|I respect my relatives.
++|16.B3|I respect my family members.
++|16.B4|Did the children behave well at the party?
++|16.B4|Did the kids behave themselves at the party?
++|16.B5|My twin brother is lazier than me.
++|16.B5|My twin brother is lazier than I am.
++|16.B6|Be polite to strangers.
++|16.B6|Be polite with strangers.
++|16.B7|He's selfish, but he has a lot of friends.
++|16.B7|He is selfish, but he has many friends.
++|16.B8|Your nephew is a kind boy.
++|16.B8|Your nephew is a nice boy.
++|16.B9|Are you jealous of my roommate?
++|16.B9|Are you jealous of my flatmate?
++|16.B10|Who is your hero?
++|16.B10|Who's your hero?
++|16.B11|She looks very confident today.
++|16.B11|She seems really confident today.
++|16.B12|The couple doesn't have any children.
++|16.B12|The couple have no children.
++|16.B13|Why weren't you honest with me?
++|16.B13|Why were you not honest with me?
++|16.B14|The artist painted her own niece.
++|16.B14|The artist painted a picture of her own niece.
++|16.B15|What a clever idea!
++|16.B15|What a smart idea!
++|16.B16|Our friendship began at school.
++|16.B16|Our friendship started in school.
++|16.B17|Who is the leader of your team?
++|16.B17|Who's your team leader?
++|16.B18|All my relatives live near here.
++|16.B18|All of my relatives live close by.
++|16.B19|Heroes are afraid too.
++|16.B19|Heroes also get scared.
++|16.B20|She admires the author of this book.
++|16.B20|She admires this book's author.
++|16.C1|My classmate is lazy but polite.
++|16.C1|My classmate is lazy, but he's polite.
++|16.C2|The author behaved like a hero.
++|16.C2|The author acted like a hero.
++|16.C3|I admire people who are kind to strangers.
++|16.C3|I admire people that are nice to strangers.
++|16.C4|My roommate is selfish. She never cleans the kitchen.
++|16.C4|My flatmate is selfish. She never cleans the kitchen.
++|16.C5|A good leader respects the team.
++|16.C5|A good leader respects their team.
++|16.C6|The twins are as confident as their mother.
++|16.C6|The twins are just as confident as their mom.
++|16.C7|My nephews behave badly at school.
++|16.C7|My nephews misbehave at school.
++|16.C8|Which of your relatives is the rudest?
++|16.C8|Which one of your relatives is the rudest?
++|16.C9|The couple was arguing because he was jealous.
++|16.C9|The couple were arguing because he was jealous.
++|16.C10|I am honest with my classmates.
++|16.C10|I'm honest with my classmates.
++|16.C11|My niece wants to be an artist.
++|16.C11|My niece wants to become an artist.
++|16.C12|Is friendship more important than money?
++|16.C12|Does friendship matter more than money?
++|16.C13|It's not selfish to ask for help.
++|16.C13|Asking for help isn't selfish.
++|16.C14|That lawyer is clever and confident.
++|16.C14|That lawyer is smart and confident.
++|16.C15|Please be polite to my grandmother.
++|16.C15|Be polite to my grandma, please.
++|16.C16|Do they respect each other?
++|16.C16|Do they respect one another?
++|16.C17|The man whose car broke down needs help.
++|16.C17|The man whose car has broken down needs some help.
++|16.C18|The day I moved was very sad.
++|16.C18|The day that I moved house was really sad.
++|16.C19|She passed the test, which wasn't easy.
++|16.C19|She passed the exam, which was not easy.
++|16.C20|The store where I bought this gift closed.
++|16.C20|The shop where I bought this present has closed down.
++|16.D1|When I arrived, the couple had already left.
++|16.D1|The couple had already gone when I got there.
++|16.D2|How long have you been roommates?
++|16.D2|How long have you two been flatmates?
++|16.D3|My nephew said he was hungry.
++|16.D3|My nephew said that he was hungry.
++|16.D4|If you were more polite, you would have more friends.
++|16.D4|You'd have more friends if you were more polite.
++|16.D5|The book was written by a famous author.
++|16.D5|The book was written by a famous writer.
++|16.D6|You must be her twin sister!
++|16.D6|You must be her twin!
++|16.D7|The stranger asked me where the bank was.
++|16.D7|The stranger asked me where the bank was located.
++|16.D8|We used to be classmates.
++|16.D8|We used to be in the same class.
++|16.D9|This is the most honest person I know.
++|16.D9|This is the most honest person I've ever known.
++|16.D10|If you behave, I'll buy you an ice cream.
++|16.D10|I'll buy you some ice cream if you behave yourself.
++|16.D11|I shouldn't have been so rude.
++|16.D11|I should not have been that rude.
++|16.D12|You don't have to be a hero.
++|16.D12|You don't need to be a hero.
++|16.D13|My niece is smarter than her teacher.
++|16.D13|My niece is cleverer than her teacher.
++|16.D14|Nobody respects a selfish leader.
++|16.D14|No one respects a selfish leader.
++|16.D15|I was jealous while they were dancing.
++|16.D15|I was feeling jealous while they danced.
++|16.D16|Their friendship might end.
++|16.D16|Their friendship may come to an end.
++|16.D17|I used to be lazy, but I've changed.
++|16.D17|I used to be lazy, but I changed.
++|16.D18|Have you ever felt so confident?
++|16.D18|Have you ever felt this confident?
++|16.D19|She is admired by all the students.
++|16.D19|She's admired by every student.
++|16.D20|The artists have been working hard.
++|16.D20|The artists have been working a lot.
++|16.E1|The house where I was born doesn't exist anymore.
++|16.E1|The house I was born in no longer exists.
++|16.E2|Whose bike is that?
++|16.E2|Who does that bicycle belong to?
++|16.E3|It was very kind of you to call me.
++|16.E3|It was really nice of you to ring me.
++|16.E4|The doctor I trust is on vacation.
++|16.E4|The doctor who I trust is on holiday.
++|16.E5|I lost the watch my grandfather gave me.
++|16.E5|I've lost the watch that my grandad gave me.
++|16.E6|What's the movie you were talking about?
++|16.E6|Which film were you talking about?
++|16.E7|They got married in 1990, the year I was born.
++|16.E7|They married in 1990, the year when I was born.
++|16.E8|My oldest relative is one hundred years old.
++|16.E8|My oldest relative is a hundred.
++|16.E9|The neighbor whose dog barks at night moved away.
++|16.E9|The neighbour whose dog barks at night has moved out.
++|16.E10|This is the chair my grandmother used to sit in.
++|16.E10|This is the chair where my grandma used to sit.
++|16.E11|Why is the baby crying?
++|16.E11|Why's the baby crying?
++|16.E12|Be kind to each other.
++|16.E12|Be nice to one another.
++|16.E13|I don't know whose suitcase this is.
++|16.E13|I don't know who this suitcase belongs to.
++|16.E14|The bus was crowded, which is normal on Mondays.
++|16.E14|The bus was packed, which is normal on Mondays.
++|16.E15|My father, who hates noise, lives next to a bar.
++|16.E15|My dad, who hates noise, lives next door to a bar.
++|16.E16|We need someone who speaks Spanish.
++|16.E16|We need somebody who can speak Spanish.
++|16.E17|Do you remember the summer when it rained every day?
++|16.E17|Do you remember the summer it rained every single day?
++|16.E18|He never admits that he's wrong.
++|16.E18|He never admits he is wrong.
++|16.E19|The coworker I have lunch with is from Japan.
++|16.E19|The colleague who I have lunch with is from Japan.
++|16.E20|Everything she said was a lie.
++|16.E20|All that she said was a lie.
++|r-whose1|I know a man whose son is a pilot.
++|r-whose1|I know a guy whose son is a pilot.
++|r-whose2|Whose book is this?
++|r-whose2|Who does this book belong to?
++|r-whose3|The girl whose cat disappeared is sad.
++|r-whose3|The girl whose cat went missing is sad.
++|r-whose4|She has a neighbor whose daughters are twins.
++|r-whose4|She's got a neighbour whose daughters are twins.
++|r-whichcomma1|He forgot my birthday, which made me sad.
++|r-whichcomma1|He forgot about my birthday, which made me sad.
++|r-whichcomma2|She always arrives early, which is good.
++|r-whichcomma2|She always gets here early, which is good.
++|r-whichcomma3|The train was late, which is normal.
++|r-whichcomma3|The train was delayed, which is normal.
++|r-whichcomma4|He didn't call, which was strange.
++|r-whichcomma4|He didn't phone, which was weird.
++|r-prepend1|The woman I work with is from Peru.
++|r-prepend1|The woman who I work with comes from Peru.
++|r-prepend2|This is the song I told you about.
++|r-prepend2|This is the song that I told you about.
++|r-prepend3|The house they live in is old.
++|r-prepend3|The house that they live in is old.
++|r-prepend4|The bus I'm waiting for is late.
++|r-prepend4|The bus that I'm waiting for is running late.
+-|16.A1|I have a friend who brother is an artist.
+-|16.A1|I have a friend whose brother is artist.
+-|16.A2|This is the roommate who I told you.
+-|16.A2|This is the roommate I said you about.
+-|16.A3|Lia, that is my niece, lives in Chile.
+-|16.A3|Lia, who is my nephew, lives in Chile.
+-|16.A4|The woman whose purse was stole is crying.
+-|16.A4|The woman whose the purse was stolen is crying.
+-|16.A5|The couple we traveled was very kind.
+-|16.A5|The couple which we traveled with was very kind.
+-|16.A6|He arrived late, what was rude.
+-|16.A6|He arrived late, which was lack of education.
+-|16.A7|I know an author whose books is read in ten countries.
+-|16.A7|I know an author whose books are reading in ten countries.
+-|16.A8|This is the reason why I admire she.
+-|16.A8|This is the reason for what I admire her.
+-|16.A9|The stranger you was talking to is my boss.
+-|16.A9|The stranger you were talking is my boss.
+-|16.A10|Do you remember of the day we met?
+-|16.A10|Do you remember the day we knew each other?
+-|16.A11|The boy whose father is firefighter is my classmate.
+-|16.A11|The boy that the father is a firefighter is my classmate.
+-|16.A12|My nephew, who has five years, can already read.
+-|16.A12|My nephew, who is five years old, already knows read.
+-|16.A13|Whose keys are this?
+-|16.A13|Of who are these keys?
+-|16.A14|A leader is someone which people trust.
+-|16.A14|A leader is someone who trusts people.
+-|16.A15|I have a coworker who her husband is very jealous.
+-|16.A15|I have a coworker whose wife is very jealous.
+-|16.A16|He washed the dishes, which let me happy.
+-|16.A16|He washed the dishes, what made me happy.
+-|16.A17|My uncle, who was lazy, never had job.
+-|16.A17|My uncle, who was lazy, didn't never have a job.
+-|16.A18|The city where he comes is small.
+-|16.A18|The city he come from is small.
+-|16.A19|The friendship is something that everybody needs.
+-|16.A19|Friendship is something that everybody need.
+-|16.A20|The twins whose party was canceled was sad.
+-|16.A20|The twins whose party canceled were sad.
+-|16.B1|Don't rude to the waiter!
+-|16.B1|Don't be rude to waiter!
+-|16.B2|She is clever and honesty.
+-|16.B2|Is clever and honest.
+-|16.B3|I respect my parents.
+-|16.B3|I respect mine relatives.
+-|16.B4|Did the children behaved well at the party?
+-|16.B4|Do the children behave well at the party?
+-|16.B5|My twin brother is more lazier than me.
+-|16.B5|My twin brother lazier than me.
+-|16.B6|Be polite to the foreigners.
+-|16.B6|Be polite to stranger.
+-|16.B7|He is selfish, but he has much friends.
+-|16.B7|He is selfish, but he have many friends.
+-|16.B8|Your nephew is kind boy.
+-|16.B8|Your nephew is a boy kind.
+-|16.B9|Are you jealous my roommate?
+-|16.B9|Do you have jealous of my roommate?
+-|16.B10|Who your hero is?
+-|16.B10|How is your hero?
+-|16.B11|She looks very confidence today.
+-|16.B11|She look very confident today.
+-|16.B12|The couple doesn't have sons.
+-|16.B12|The couple not have children.
+-|16.B13|Why you weren't honest with me?
+-|16.B13|Why didn't you be honest with me?
+-|16.B14|The artist painted her own nephew.
+-|16.B14|The artist painted the own niece.
+-|16.B15|What clever idea!
+-|16.B15|What an idea clever!
+-|16.B16|Our friendship was began at school.
+-|16.B16|Ours friendship began at school.
+-|16.B17|Who the leader of your team?
+-|16.B17|Who is the leader of his team?
+-|16.B18|All my relatives live near of here.
+-|16.B18|All my relatives lives near here.
+-|16.B19|Heroes also have afraid.
+-|16.B19|Heroes is also afraid.
+-|16.B20|She admires the actor of this book.
+-|16.B20|She admire the author of this book.
+-|16.C1|My classmate is lazy, but educated.
+-|16.C1|My classmate lazy, but polite.
+-|16.C2|The author behaved like hero.
+-|16.C2|The author behaved how a hero.
+-|16.C3|I admire people who is kind to strangers.
+-|16.C3|I admire people are kind to strangers.
+-|16.C4|My roommate is selfish. She never clean the kitchen.
+-|16.C4|My roommate is selfish. She never cleans the chicken.
+-|16.C5|A leader good respects the team.
+-|16.C5|A good leader respects to the team.
+-|16.C6|The twins are so confident as their mother.
+-|16.C6|The twins are as confident as her mother.
+-|16.C7|My nieces behave badly at school.
+-|16.C7|My nephews behaves badly at school.
+-|16.C8|Which of your parents is the rudest?
+-|16.C8|Which your relatives is the rudest?
+-|16.C9|The couple was discussing because he was jealous.
+-|16.C9|The couple was arguing because he had jealous.
+-|16.C10|I'm honest with my colleagues of class.
+-|16.C10|I honest with my classmates.
+-|16.C11|My niece wants be an artist.
+-|16.C11|My niece wants to be artist.
+-|16.C12|Does friendship is more important than money?
+-|16.C12|Is friendship most important than money?
+-|16.C13|Is not selfish to ask for help.
+-|16.C13|It's not selfish ask for help.
+-|16.C14|Those lawyer is clever and confident.
+-|16.C14|That lawyer is clever and reliable.
+-|16.C15|Please be polites to my grandmother.
+-|16.C15|Please be polite to your grandmother.
+-|16.C16|Do they respect?
+-|16.C16|Are they respect each other?
+-|16.C17|The man whose car broke down need help.
+-|16.C17|The man whose car broke down needs of help.
+-|16.C18|The day which I moved was very sad.
+-|16.C18|The day when I move was very sad.
+-|16.C19|She made the test, which wasn't easy.
+-|16.C19|She passed the test, which it wasn't easy.
+-|16.C20|The store where I buyed this gift closed.
+-|16.C20|The store which I bought this gift closed.
+-|16.D1|When I arrived, the couple has already left.
+-|16.D1|When I arrived, the couple had already lived.
+-|16.D2|How long are you roommates?
+-|16.D2|How long have you been roommate?
+-|16.D3|My nephew said he was with hunger.
+-|16.D3|My nephew told he was hungry.
+-|16.D4|If you were more polite, you will have more friends.
+-|16.D4|If you were more polite, would have more friends.
+-|16.D5|The book was wrote by a famous author.
+-|16.D5|The book was written for a famous author.
+-|16.D6|You must to be her twin sister!
+-|16.D6|You must be his twin sister!
+-|16.D7|The stranger asked to me where the bank was.
+-|16.D7|The stranger asked me where the bank stayed.
+-|16.D8|We used to being classmates.
+-|16.D8|We used to be classmate.
+-|16.D9|This is the more honest person I know.
+-|16.D9|This is the person most honest I know.
+-|16.D10|If you will behave, I'll buy you an ice cream.
+-|16.D10|If you behave, I'll buy an ice cream to you.
+-|16.D11|I shouldn't have be so rude.
+-|16.D11|I shouldn't have been such rude.
+-|16.D12|You mustn't be a hero.
+-|16.D12|You don't have to be hero.
+-|16.D13|My niece is cleverer than his teacher.
+-|16.D13|My niece is clever than her teacher.
+-|16.D14|Nobody doesn't respect a selfish leader.
+-|16.D14|Nobody respects a leader selfish.
+-|16.D15|I was jealous while they dancing.
+-|16.D15|I was with jealous while they were dancing.
+-|16.D16|Their friendship might ends.
+-|16.D16|They friendship might end.
+-|16.D17|I used to was lazy, but I changed.
+-|16.D17|I used to be lazy, but I change.
+-|16.D18|Have you ever feel so confident?
+-|16.D18|Did you already feel so confident?
+-|16.D19|She is admired for all the students.
+-|16.D19|She is admire by all the students.
+-|16.D20|The artists have been worked a lot.
+-|16.D20|The artists have been working very.
+-|16.E1|The house where I was born doesn't exist more.
+-|16.E1|The house where I born doesn't exist anymore.
+-|16.E2|Who is that bicycle?
+-|16.E2|Whose bicycle that is?
+-|16.E3|It was very kind of you call me.
+-|16.E3|It was very kind of your part to call me.
+-|16.E4|The doctor I trust is in vacation.
+-|16.E4|The doctor whose I trust is on vacation.
+-|16.E5|I lost the clock that my grandfather gave me.
+-|16.E5|I lost the watch that my grandfather gave it to me.
+-|16.E6|What is the movie you were talking?
+-|16.E6|What is the movie that were you talking about?
+-|16.E7|They married themselves in 1990, the year I was born.
+-|16.E7|They got married in 1990, the year what I was born.
+-|16.E8|My oldest relative has a hundred years.
+-|16.E8|My more old relative is a hundred years old.
+-|16.E9|The neighbor whose dog bark at night moved away.
+-|16.E9|The neighbor who the dog barks at night moved away.
+-|16.E10|This is the chair where my grandmother used to sat.
+-|16.E10|This is the chair that my grandmother used to sit.
+-|16.E11|Why the baby is crying?
+-|16.E11|Why is the baby cry?
+-|16.E12|Be kinds to each other.
+-|16.E12|Be kind to yourselves.
+-|16.E13|I don't know of who is this suitcase.
+-|16.E13|I not know whose suitcase this is.
+-|16.E14|The bus was crowded, what is normal on Mondays.
+-|16.E14|The bus was crowded, which is normal in Mondays.
+-|16.E15|My father, who hates noise, lives next a bar.
+-|16.E15|My father, who hates noisy, lives next to a bar.
+-|16.E16|We need of someone who speaks Spanish.
+-|16.E16|We need someone who speak Spanish.
+-|16.E17|Do you remember the summer when rained every day?
+-|16.E17|Do you remember the summer when it rained all the days?
+-|16.E18|He never admits that is wrong.
+-|16.E18|He never admits that he's mistake.
+-|16.E19|The coworker who I have lunch is from Japan.
+-|16.E19|The coworker I have lunch with is of Japan.
+-|16.E20|All what she said was a lie.
+-|16.E20|Everything she said was lie.

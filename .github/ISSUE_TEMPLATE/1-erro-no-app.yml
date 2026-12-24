@@ -1,0 +1,42 @@
+name: Erro no app
+description: Alguma coisa travou, sumiu ou não respondeu.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Não coloque senha, e-mail nem partida que você queira manter privada. Falha de segurança tem outro caminho, na página anterior.
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu?
+      placeholder: Toquei em Analisar e a tela ficou parada em 40%.
+    validations: {required: true}
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como fazer acontecer de novo?
+      placeholder: |
+        1. Abri Jogar
+        2. ...
+    validations: {required: true}
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde você usa?
+      options: [Android, Navegador, Linux]
+    validations: {required: true}
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e versão do sistema
+      placeholder: Galaxy A35, Android 16
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do LanceMate
+      description: Está em Configurações → Ajuda → Detalhes técnicos.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Foto da tela, FEN ou PGN
+      description: Opcional. Você pode arrastar uma imagem para cá.

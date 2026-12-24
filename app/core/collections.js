@@ -4,7 +4,7 @@ const COLLECTION_STORAGE="lcCollection:";
 let activeCollectionDownload=null;
 let collectionNotice=null;
 const fullText=(text,max)=>typeof text==="string"&&text.trim().length>0&&text.length<=max;
-const collectionBytes=n=>n.toLocaleString(uiLanguage)+" B";
+const collectionBytes=n=>n<1e6?Math.max(1,Math.round(n/1000)).toLocaleString(uiLanguage)+" KB":(n/1e6).toLocaleString(uiLanguage,{maximumFractionDigits:1})+" MB";
 const collectionProgressLabel=(received,total)=>uiText("{received} de {total}",{
   received:collectionBytes(received),total:collectionBytes(total)
 });
@@ -163,7 +163,7 @@ async function acquireCollection(spec,file=null) {
     const aborted=task.controller.signal.aborted;
     const message=aborted?(task.controller.signal.reason==="timeout"?"O download demorou demais.":"Download cancelado."):
       error.name==="QuotaExceededError"?"Sem espaço disponível para instalar a coleção.":
-      Object.hasOwn(UI_MESSAGES,error.message)?error.message:"Coleção indisponível.";
+      errorKey(error,"Coleção indisponível.");
     collectionNotice={message};
   } finally {
     clearTimeout(timer);
@@ -175,7 +175,10 @@ async function acquireCollection(spec,file=null) {
 function renderCollections(menu) {
   const {message,title}=collectionNotice||{};
   const notice=message?uiText(message,title?{collection:uiText(title)}:{}):"";
-  menu.insertAdjacentHTML("beforeend",'<h2>'+uiText("Coleções opcionais")+'</h2><p role="status" id="collectionNotice">'+
+  const heading=document.createElement("header");heading.className="learnhead study-catalog-head";
+  heading.innerHTML='<div><h1>'+uiText("Coleções")+'</h1><p class="lede">'+uiText("Instale puzzles e partidas comentadas para usar offline.")+'</p></div>';
+  const back=menu.querySelector("#learnHome");learnBackIcon(back);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
+  menu.insertAdjacentHTML("beforeend",'<p role="status" id="collectionNotice">'+
     escapeHTML(notice)+'</p><div id="collectionList"></div>');
   const list=menu.querySelector("#collectionList");
   for (const spec of COLLECTION_CATALOG) {
@@ -184,8 +187,7 @@ function renderCollections(menu) {
     const installed=installedCollections.has(spec.id);
     const running=activeCollectionDownload?.spec===spec?activeCollectionDownload:null;
     entry.dataset.collection=spec.id;
-    entry.innerHTML='<h3>'+escapeHTML(uiText(spec.title))+'</h3><p>'+collectionBytes(spec.bytes)+" · "+
-      escapeHTML(spec.license)+(installed?" · "+uiText("SHA-256 verificado"):"")+'</p>'+
+    entry.innerHTML='<h3>'+escapeHTML(uiText(spec.title))+'</h3><p>'+collectionBytes(spec.bytes)+(installed?" · "+uiText("Instalada"):"")+'</p>'+
       (running?'<progress id="collectionProgress" aria-label="'+uiText("Progresso da coleção")+'" max="'+spec.bytes+'" value="'+running.received+'"></progress>'+
         '<p id="collectionProgressText">'+collectionProgressLabel(running.received,spec.bytes)+'</p>'+
         (running.file?'':'<button data-collection-action="cancel">'+uiText("Cancelar download")+'</button>'):
@@ -193,7 +195,7 @@ function renderCollections(menu) {
           '<button data-collection-action="open">'+uiText("Abrir")+'</button><button data-collection-action="remove">'+uiText("Remover coleção")+'</button>':
           '<button data-collection-action="download">'+uiText("Baixar")+'</button><button data-collection-action="import">'+uiText("Instalar arquivo")+'</button>'+
           '<input type="file" accept=".json,application/json" hidden>')+'</div>')+
-      '<details><summary>'+uiText("Integridade do arquivo")+'</summary><code class="collection-digest">'+spec.sha256+'</code></details>';
+      '<details><summary>'+uiText("Detalhes do arquivo")+'</summary><p>'+uiText("Licença")+": "+escapeHTML(spec.license)+'</p><code class="collection-digest">'+spec.sha256+'</code></details>';
     const run=(key,action)=>{
       const button=entry.querySelector('[data-collection-action="'+key+'"]');
       if (button) button.onclick=action;

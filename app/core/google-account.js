@@ -5,8 +5,8 @@ const ANDROID_GOOGLE_CALLBACK="io.github.caiowill.lancemate://auth/google";
 const googleCodePattern=/^[A-Za-z0-9_-]{16,256}$/;
 
 // Official Google brand mark; the provider still uses the existing PKCE flow.
-function googleButtonLabel() {
-  return '<img src="./raw/google-signin-mark.png" width="20" height="20" alt="" aria-hidden="true"><span>'+uiText("Continuar com Google")+'</span>';
+function googleButtonLabel(text="Continuar com Google") {
+  return '<img src="./raw/google-signin-mark.png" width="20" height="20" alt="" aria-hidden="true"><span>'+uiText(text)+'</span>';
 }
 function googleAccountAvailable() {
   return Boolean(onlineRoom.config?.googleOAuth&&location.protocol==="https:"&&isSecureContext&&
@@ -30,8 +30,7 @@ function stopGoogleAccount() {
   const cancel=$("#roomGoogleCancel");
   if (cancel) cancel.hidden=true;
 }
-function googleStatus(message) {
-  const status=$("#roomStatus");
+function googleStatus(message,status=$("#roomStatus")) {
   if (status) status.textContent=uiText(message);
 }
 function bindGoogleCancel(container) {
@@ -62,7 +61,7 @@ async function googleAuthorization(attempt,params) {
   if (settings.disable_signup!==true||settings.external?.google!==true) {
     throw new Error("Configuração Google incompatível com este aplicativo");
   }
-  if (!attempt.session) {
+  if (!attempt.session||attempt.onProof) {
     return attempt.config.url+"/auth/v1/authorize?"+params;
   }
   if (attempt.session.refreshToken&&Date.now()+30000>=attempt.session.expiresAt) {
@@ -89,6 +88,12 @@ async function finishGoogleAccount(attempt,code) {
     const current=attempt===googleAttempt&&onlineRoom.session===attempt.session&&onlineRoom.config===attempt.config;
     const valid=session.userId&&session.refreshToken&&session.googleLinked&&
       (!attempt.session||session.userId===attempt.session.userId);
+    if (current&&valid&&attempt.onProof) {
+      stopGoogleAccount();
+      try {await attempt.onProof(session.token);}
+      finally {void revokeAuthGrant(session,attempt.config);}
+      return;
+    }
     // PKCE issues a separate session. Keep the original session after a link,
     // including its MFA assurance, and discard the grant used to prove the link.
     if ((!current||!valid||attempt.session)&&session.token!==onlineRoom.session?.token) {
@@ -106,15 +111,13 @@ async function finishGoogleAccount(attempt,code) {
     roomRender();
     googleStatus(attempt.session?"Conta Google vinculada.":"Você entrou com Google.");
     if (!onlineRoom.accountView) {
-      const code=roomRemembered();
       if (onlineRoom.searchIntent) void resumeMatchSearch();
-      else if (/^[0-9a-f]{24}$/.test(code)) roomSend({type:"state",code});
-      else roomSend({type:"matchState"});
+      else void roomEnter();
     }
   } catch (_) {
     if (googleAttempt!==attempt) return;
     stopGoogleAccount();
-    googleStatus("Não foi possível concluir a autenticação com Google.");
+    googleStatus("Não foi possível concluir a autenticação com Google.",attempt.status);
   }
 }
 async function startGoogleAuthorization(attempt,callback) {
@@ -133,22 +136,32 @@ async function startGoogleAuthorization(attempt,callback) {
     if (googleAttempt!==attempt) return;
     attempt.channel?.postMessage({type:"failed"});
     stopGoogleAccount();
-    googleStatus("Não foi possível concluir a autenticação com Google.");
+    googleStatus("Não foi possível concluir a autenticação com Google.",attempt.status);
   }
 }
 function startGoogleAccount(link) {
   if (!googleAccountAvailable()||onlineRoom.pending||googleAttempt) return;
   const session=onlineRoom.session;
   if (link?(!session?.userId||session.googleLinked):Boolean(session)) return;
+  openGoogleAttempt();
+}
+// Signs in again, without replacing the session in use, to prove who is asking for something serious.
+function proveGoogleAccount(onProof,status) {
+  if (!googleAccountAvailable()||!onlineRoom.session?.googleLinked) return;
+  stopGoogleAccount();
+  openGoogleAttempt(onProof,status);
+}
+function openGoogleAttempt(onProof,status) {
+  const session=onlineRoom.session;
   const flow=googleRandom(24),native=Boolean(window.LanceGoogle);
   const callback=new URL(native?ANDROID_GOOGLE_CALLBACK:"./raw/google-callback.html",location.href);
   callback.searchParams.set("flow",flow);
-  const attempt={config:onlineRoom.config,session,flow,native,verifier:googleRandom(32),controller:new AbortController()};
+  const attempt={config:onlineRoom.config,session,onProof,status,flow,native,verifier:googleRandom(32),controller:new AbortController()};
   googleAttempt=attempt;
   attempt.timeout=setTimeout(()=>{
     if (googleAttempt!==attempt) return;
     stopGoogleAccount();
-    googleStatus("A confirmação do Google expirou. Tente novamente.");
+    googleStatus("A confirmação do Google expirou. Tente novamente.",attempt.status);
   },GOOGLE_TIMEOUT);
   if (native) startGoogleAuthorization(attempt,callback);
   else {
@@ -165,8 +178,8 @@ function startGoogleAccount(link) {
     };
     window.open(launcher.href,"_blank","noopener,noreferrer");
   }
-  $("#roomGoogleCancel").hidden=false;
-  googleStatus("Conclua a autenticação na janela do Google.");
+  if (!onProof) $("#roomGoogleCancel").hidden=false;
+  googleStatus("Conclua a autenticação na janela do Google.",status);
 }
 
 window.lanceGoogleResult=(flow,code)=>{

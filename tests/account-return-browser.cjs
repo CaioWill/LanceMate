@@ -55,16 +55,18 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
  const account=p.locator(".account-hub");
  const back=p.locator("#roomBack");
  const expected={ "pt-BR":"Voltar",en:"Back",es:"Volver"}[locale];
+ const page_=page=>page.evaluate(()=>{
+  const main=document.querySelector("#appMain"),b=document.querySelector("#roomBack").getBoundingClientRect(),title=[...main.querySelectorAll("h1")].find(node=>node.checkVisibility({visibilityProperty:true})&&node.getBoundingClientRect().width>2)?.getBoundingClientRect();
+  return {round:Math.round(b.width)===44&&Math.round(b.height)===44,beside:Boolean(title)&&Math.abs(b.top+b.bottom-title.top-title.bottom)/2<=3,overflow:main.scrollWidth-main.clientWidth};
+ });
  async function check(originTab){
   await account.waitFor();
-  assert.equal(await back.textContent(),expected);
+  assert.equal(await back.getAttribute("aria-label"),expected);
   assert.equal(await back.count(),1);
   assert.equal(await p.evaluate(()=>onlineRoom.accountReturn?.tab),originTab);
-  const geometry=await account.evaluate(e=>{
-   const b=e.querySelector("#roomBack").getBoundingClientRect(),g=e.querySelector(".account-hub-groups").getBoundingClientRect(),t=e.querySelector("#accountActionsHeading").getBoundingClientRect(),label=e.querySelector("#roomBack span").getBoundingClientRect();
-   return {aligned:Math.abs(b.left-g.left)<=1&&Math.abs(b.right-g.right)<=1,above:b.bottom<=t.top&&t.bottom<=g.top,height:b.height,centered:Math.abs((b.left+b.right-label.left-label.right)/2)<=1,overflow:e.scrollWidth-e.clientWidth};
-  });
-  assert(geometry.aligned&&geometry.above&&geometry.centered&&geometry.height>=44&&geometry.overflow<=1,JSON.stringify(geometry));
+  // The same round "back" as every other screen, beside the title.
+  const geometry=await page_(p);
+  assert(geometry.round&&geometry.beside&&geometry.overflow<=1,JSON.stringify(geometry));
  }
  await check("aprender");
  await back.click();await p.waitForFunction(()=>tab==="aprender");

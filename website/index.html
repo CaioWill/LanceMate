@@ -2,20 +2,27 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="LanceMate: plataforma gratuita de estudo, partidas e análise de xadrez. Software livre.">
 <title>LanceMate · Evolua a cada lance</title>
+<meta name="description" content="Aprenda, jogue e entenda seus erros no xadrez. Grátis, sem anúncio e sem precisar de internet. Para Android, Linux e navegador.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="LanceMate"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="LanceMate · Xadrez e inglês, grátis e sem anúncio">
+<meta property="og:description" content="Aprenda, jogue e entenda seus erros. Funciona sem internet no Android, no Linux e no navegador.">
+<meta property="og:url" content="{{site}}"><meta property="og:image" content="{{site}}assets/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LanceMate: o tutor mostra no tabuleiro o que aconteceu depois do lance."><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{site}}">
 <link rel="icon" href="app/raw/lancemate-monogram.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
-</head><body>
+</head><body data-repository="{{repository}}">
 <a href="#main" data-i="skip" class="skip">Pular para o conteúdo</a>
 <header class="frame masthead" id="inicio">
 <a class="identity" href="#inicio"><img src="app/raw/lancemate-monogram.svg" width="44" height="44" alt=""><span><strong>LanceMate</strong><small data-i="brandSlogan">Evolua a cada lance.</small></span></a>
 <div class="header-tools" id="site-tools"><nav data-aria="navLabel" aria-label="Navegação principal">
-<a href="#aprender" data-i="navLearn" class="">Aprender</a>
-<a href="#jogar" data-i="navPlay" class="">Jogar e analisar</a>
-<a href="#disponibilidade" data-i="navAccess" class="">Disponibilidade</a>
-<a href="#projeto" data-i="navProject" class="">Projeto</a>
+<a href="#tutor" data-i="navTutor">Tutor</a>
+<a href="#aprender" data-i="navLearn">Aprender</a>
+<!--ingles--><a href="#ingles" data-i="engK">Inglês</a><!--/ingles--><a href="#jogar" data-i="navPlay">Jogar</a>
+<a href="#baixar" data-i="navGet">Baixar</a>
+<a href="{{github}}">GitHub</a>
 </nav>
 <div class="preferences"><label><span data-i="langLabel">Idioma</span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label></div></div>
 <div class="header-actions"><button type="button" id="theme" aria-label="Ativar tema escuro" title="Ativar tema escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13z"/></svg></button>
@@ -24,56 +31,80 @@
 <main id="main" tabindex="-1">
 <section class="frame hero">
 <div class="hero-copy">
-<p data-i="heroK" class="eyebrow">Xadrez · formação · prática</p>
+<p data-i="heroK" class="eyebrow">Xadrez e inglês, grátis e sem anúncio</p>
 <h1 data-i="headline">Evolua a cada lance.</h1>
-<p data-i="heroIntro" class="intro">Aprenda, jogue e analise suas partidas em um percurso de estudo individual.</p>
-<div class="actions"><a href="app/" data-i="try" class="primary">Abrir no navegador</a><a href="#aprender" data-i="learnMore" class="secondary">Conhecer o aprendizado</a></div>
-<p data-i="private" class="status-note">Projeto livre e gratuito, com código aberto.</p>
+<p data-i="heroIntro" class="intro">Aprenda, jogue e entenda por que errou. Tudo no seu celular, mesmo sem internet.</p>
+<div class="actions" id="heroActions"><a href="app/" data-i="try" class="primary">Usar no navegador</a><a href="{{github}}/releases/latest" data-download="apk" data-i="getAndroid" class="secondary">Baixar para Android</a></div>
+<p class="status-note"><span data-i="versionLabel">Versão</span> <span data-version>{{version}}</span> · <span data-i="needs">Android 8 ou mais novo · sem conta</span></p>
+<ol class="steps" id="heroSteps" hidden>
+<li data-i="step1">Toque em Baixar para Android e espere o arquivo chegar.</li>
+<li data-i="step2">Abra o arquivo. Se o Android perguntar, permita instalar apps deste navegador.</li>
+<li data-i="step3">Toque em Instalar. Pronto.</li>
+</ol>
 </div>
-<div class="hero-product"><figure class="product-shot" data-product="play"><div class="shot-frame"><picture><source media="(max-width: 420px)" data-variant="phone" srcset="assets/play-pt-BR-light-phone.webp"><source media="(max-width: 999px)" data-variant="tablet" srcset="assets/play-pt-BR-light-tablet.webp"><img data-shot="play" data-alt="play" src="assets/play-pt-BR-light.webp" width="1280" height="850" alt="Partida local de demonstração com tabuleiro e controles de jogo." fetchpriority="high"></picture></div><figcaption><span data-i="playCaption">Interface real · demonstração</span><a class="shot-zoom" data-zoom="play" href="assets/play-pt-BR-light.webp" target="_blank" rel="noopener"><span data-i="zoom">Ver imagem ampliada</span></a></figcaption></figure></div>
+<div class="phones"><img class="phone" data-shot="home" src="assets/home-pt-BR-light.webp" width="720" height="1480" alt="Tela inicial, com o próximo passo de estudo."><img class="phone phone-main" data-shot="tutor" src="assets/tutor-pt-BR-light.webp" width="720" height="1480" alt="O tutor mostra no tabuleiro a captura que o lance permitiu e explica o erro." fetchpriority="high"><img class="phone" data-shot="puzzle" src="assets/puzzle-pt-BR-light.webp" width="720" height="1480" alt="Um puzzle, com o tabuleiro e a dica."></div>
 </section>
 <div class="value-band"><div class="frame values">
-<strong data-i="free">Gratuito</strong>
-<strong data-i="noads">Sem anúncios nem premium</strong>
-<strong data-i="offline">Recursos essenciais offline</strong>
+<strong data-i="free">Grátis de verdade</strong>
+<strong data-i="noads">Sem anúncio e sem plano pago</strong>
+<strong data-i="offline">Funciona sem internet</strong>
 </div></div>
+<section id="tutor" class="frame sections"><div class="split">
+<div class="phone-holder"><img class="phone" data-shot="plan" src="assets/plan-pt-BR-light.webp" width="720" height="1480" alt="O plano do tutor, com um próximo passo e o motivo." loading="lazy"></div>
+<div class="feature-copy"><div class="section-heading"><p data-i="tutorK" class="eyebrow">Tutor</p><h2 data-i="tutorH">Ele mostra o erro no tabuleiro.</h2><p data-i="tutorP">Depois da partida, o tutor analisa sozinho e diz o que aconteceu, o que olhar da próxima vez e qual era o lance melhor.</p></div>
+<article><h3 data-i="t1">Um passo de cada vez</h3><p data-i="t1p">Ele encontra o erro que mais custou nas suas partidas e indica uma aula e puzzles sobre ele.</p></article>
+<article><h3 data-i="t2">Acompanha você</h3><p data-i="t2p">Quando o erro para, o plano muda. Quando volta, a explicação é outra.</p></article>
+<article><h3 data-i="t3">Sem conversa inventada</h3><p data-i="t3p">Não é um robô de conversa. O app confere no tabuleiro, e as explicações foram escritas antes. Quando ele não sabe, ele diz.</p></article></div>
+</div></section>
 <section id="aprender" class="frame sections">
-<div class="section-heading"><p data-i="learnK" class="eyebrow">01 · Aprendizado</p>
-<h2 data-i="learnH">Aprender é mais do que decorar lances.</h2>
-<p data-i="learnP">O percurso atual reúne diagnóstico inicial, treino, conteúdos e revisão de decisões. Explore no seu ritmo e retome os estudos no Caderno.</p></div>
-<div class="split"><div><figure class="product-shot" data-product="learn"><div class="shot-frame"><picture><source media="(max-width: 420px)" data-variant="phone" srcset="assets/learn-pt-BR-light-phone.webp"><source media="(max-width: 999px)" data-variant="tablet" srcset="assets/learn-pt-BR-light-tablet.webp"><img data-shot="learn" data-alt="learn" src="assets/learn-pt-BR-light.webp" width="1280" height="850" alt="Tela Aprender do aplicativo, com percurso e opções de estudo." loading="lazy"></picture></div><figcaption><span data-i="learnCaption">Interface real · demonstração</span><a class="shot-zoom" data-zoom="learn" href="assets/learn-pt-BR-light.webp" target="_blank" rel="noopener"><span data-i="zoom">Ver imagem ampliada</span></a></figcaption></figure></div><div class="path">
-<article><span class="step" aria-hidden="true">01</span><div><h3 data-i="s1">Descubra por onde começar</h3><p data-i="p1">Use o diagnóstico disponível para identificar dificuldades iniciais em regras, tática e finais.</p></div></article>
-<article><span class="step" aria-hidden="true">02</span><div><h3 data-i="s2">Estude e pratique</h3><p data-i="p2">Explore unidades, puzzles, aberturas, finais e posições interativas.</p></div></article>
-<article><span class="step" aria-hidden="true">03</span><div><h3 data-i="s3">Aplique e revise</h3><p data-i="p3">Jogue partidas, consulte o histórico e organize as próximas sessões de estudo.</p></div></article>
-</div></div>
-<div class="note"><p data-i="tutorNote">Tutor: a orientação de estudo, com plano e revisão, está no app. A ampliação do percurso continua em andamento.</p></div>
+<div class="section-heading"><p data-i="learnK" class="eyebrow">Aprender</p><h2 data-i="learnH">Do primeiro lance ao final de torres.</h2><p data-i="learnP">Tudo em português, inglês e espanhol, com o tabuleiro para mexer em cada página.</p></div>
+<ul class="numbers">
+<li><strong data-count="puzzles">11.620</strong><span data-i="nPuzzles">puzzles, do fácil ao difícil</span></li>
+<li><strong data-count="lessons">20</strong><span data-i="nLessons">aulas passo a passo</span></li>
+<li><strong data-count="openings">24</strong><span data-i="nOpenings">aberturas explicadas</span></li>
+<li><strong data-count="endings">40</strong><span data-i="nEndings">finais guiados</span></li>
+<li><strong data-count="books">6</strong><span data-i="nBooks">livros, para ler e jogar</span></li>
+<li><strong data-count="games">20</strong><span data-i="nGames">partidas famosas comentadas</span></li>
+</ul>
+<p class="note" data-i="honest">Os lances foram conferidos por programas. Nenhum professor de xadrez revisou as aulas ainda. Se você ensina, sua ajuda faz diferença.</p>
 </section>
-<section id="jogar" class="frame sections">
-<div class="section-heading"><p data-i="playK" class="eyebrow">02 · Jogo e análise</p><h2 data-i="playH">Do tabuleiro à compreensão.</h2>
-<p data-i="playP">Partidas e análise fazem parte da mesma experiência de estudo. Escolha o modo de jogo e use as ferramentas de revisão para examinar posições.</p></div>
-<div class="split reverse"><div class="feature-copy"><article><h3 data-i="gameH">Jogue no seu ritmo</h3><p data-i="gameP">Enfrente Maia, jogue em dupla no mesmo aparelho, pratique simultâneas locais ou utilize o relógio presencial. A rede local exige um anfitrião; partidas online exigem um servidor configurado.</p></article>
-<article><h3 data-i="analysisH">Investigue suas decisões</h3><p data-i="analysisP">Use Stockfish e o laboratório de posições, consulte variantes e revisite o histórico. Avaliações do motor ajudam a estudar, mas não substituem a compreensão.</p></article>
-<article><h3 data-i="libraryH">Biblioteca e estudo</h3><p data-i="libraryP">Explore o material integrado, partidas históricas e ferramentas de estudo. Coleções adicionais dependem de disponibilidade e licença.</p></article></div><div><figure class="product-shot" data-product="analysis"><div class="shot-frame"><picture><source media="(max-width: 420px)" data-variant="phone" srcset="assets/analysis-pt-BR-light-phone.webp"><source media="(max-width: 999px)" data-variant="tablet" srcset="assets/analysis-pt-BR-light-tablet.webp"><img data-shot="analysis" data-alt="analysis" src="assets/analysis-pt-BR-light.webp" width="1280" height="850" alt="Laboratório FEN do aplicativo com posição de demonstração e ferramentas de análise." loading="lazy"></picture></div><figcaption><span data-i="analysisCaption">Interface real · demonstração</span><a class="shot-zoom" data-zoom="analysis" href="assets/analysis-pt-BR-light.webp" target="_blank" rel="noopener"><span data-i="zoom">Ver imagem ampliada</span></a></figcaption></figure></div></div>
-</section>
-<section id="disponibilidade" class="frame sections">
-<div class="section-heading"><p data-i="accessK" class="eyebrow">03 · Disponibilidade</p><h2 data-i="accessH">O mesmo projeto, em diferentes plataformas.</h2>
-<p data-i="accessP">Baixe pela página de versões no GitHub ou abra direto no navegador.</p></div>
+<!--ingles--><section id="ingles" class="frame sections"><div class="split">
+<div class="phones"><img class="phone" data-shot="english" src="assets/english-pt-BR-light.webp" width="720" height="1480" alt="Começo do curso de inglês, com o próximo passo e o progresso da unidade." loading="lazy"><img class="phone phone-main" data-shot="fix" src="assets/fix-pt-BR-light.webp" width="720" height="1480" alt="O tutor marca a palavra errada na frase escrita e explica o motivo." loading="lazy"><img class="phone" data-shot="word" src="assets/word-pt-BR-light.webp" width="720" height="1480" alt="Um cartão com desenho, a palavra em inglês e uma frase." loading="lazy"></div>
+<div class="feature-copy"><div class="section-heading"><p data-i="engK" class="eyebrow">Inglês</p><h2 data-i="engH">Aprenda inglês no mesmo app.</h2><p data-i="engP">58 unidades curtas, do começo ao avançado (A1 a C1), com áudio, histórias, 3 livros e revisão. Também sem anúncio e sem conta.</p></div>
+<article><h3 data-i="en1">Você escreve, ele explica</h3><p data-i="en1p">O curso é feito de escrever frases inteiras. Quando sai errado, o tutor mostra onde e diz a regra em português.</p></article>
+<article><h3 data-i="en2">Para ouvir e falar</h3><p data-i="en2p">Um download opcional traz 16 vozes, e outro ouve a sua pronúncia. Depois de baixados, funcionam sem internet.</p></article>
+<article><h3 data-i="en3">Ligue para treinar conversa</h3><p data-i="en3p">No Android, com memória suficiente, você conversa por voz com seis personagens. Quem responde é uma inteligência artificial que roda no aparelho: a sua voz não sai dele.</p></article></div>
+</div></section><!--/ingles-->
+<section id="jogar" class="frame sections"><div class="split reverse">
+<div class="feature-copy"><div class="section-heading"><p data-i="playK" class="eyebrow">Jogar e analisar</p><h2 data-i="playH">Jogue do seu jeito, a qualquer hora.</h2></div>
+<article><h3 data-i="g1">Contra o app</h3><p data-i="g1p">Níveis para iniciante e para quem já joga bem. Se quiser, o tutor avisa antes de um erro grave.</p></article>
+<article><h3 data-i="g2">Com alguém ao lado</h3><p data-i="g2p">No mesmo aparelho, com relógio, em torneios de casa ou pela rede local.</p></article>
+<article><h3 data-i="g3">Reveja qualquer partida</h3><p data-i="g3p">O motor aponta onde a partida mudou. Traga suas partidas do Lichess ou do Chess.com só com o nome de usuário.</p></article>
+<p class="note" data-i="online">Partidas pela internet estão em teste fechado. Ainda não dá para criar conta.</p></div>
+<div class="phone-holder"><img class="phone" data-shot="play" src="assets/play-pt-BR-light.webp" width="720" height="1480" alt="Uma partida em andamento contra o app." loading="lazy"></div>
+</div></section>
+<section id="baixar" class="frame sections">
+<div class="section-heading"><p data-i="getK" class="eyebrow">Baixar</p><h2 data-i="getH">Escolha onde usar.</h2></div>
 <div class="platforms">
-<article><p data-i="webStatus" class="state">Disponível</p><h3 data-i="webH">Web</h3><p data-i="webP">Aplicação no navegador. O modo local pode funcionar offline após completar o cache dos recursos essenciais.</p><a href="app/" data-i="webOpen" class="secondary">Abrir no navegador</a></article>
-<article><p data-i="androidStatus" class="state">Disponível</p><h3 data-i="androidH">Android</h3><p data-i="androidP">APK assinado, para Android 8 ou mais novo, com os recursos essenciais no próprio pacote. As próximas versões chegam pelo app: ele confere a assinatura e pede a sua confirmação antes de instalar.</p><a href="{{github}}/releases/latest" data-i="androidFoot" class="secondary">Baixar para Android</a></article>
-<article><p data-i="desktopStatus" class="state">Linux disponível</p><h3 data-i="desktopH">Desktop</h3><p data-i="desktopP">Pacote .deb para Ubuntu e Debian de 64 bits. No Windows ainda não há instalador; o aplicativo pode ser compilado a partir do código.</p><a href="{{github}}/releases/latest" data-i="desktopFoot" class="secondary">Baixar para Linux</a></article>
+<article id="android"><h3>Android</h3><p data-i="androidP">Android 8 ou mais novo. As próximas versões chegam pelo próprio app, e você confirma antes de instalar.</p>
+<ol class="steps"><li data-i="step1">Toque em Baixar para Android e espere o arquivo chegar.</li><li data-i="step2">Abra o arquivo. Se o Android perguntar, permita instalar apps deste navegador.</li><li data-i="step3">Toque em Instalar. Pronto.</li></ol>
+<a href="{{github}}/releases/latest" data-download="apk" data-i="getAndroid" class="primary">Baixar para Android</a><p class="status-note" data-size="apk"></p></article>
+<article><h3 data-i="webH">Navegador</h3><p data-i="webP">Abra e jogue, sem instalar. Depois da primeira visita, funciona também sem internet. Ainda não testamos num iPhone.</p><a href="app/" data-i="try" class="secondary">Usar no navegador</a></article>
+<article><h3>Linux</h3><p data-i="linuxP">Pacote .deb para Ubuntu e Debian de 64 bits. No Windows, use o navegador.</p><a href="{{github}}/releases/latest" data-download="deb" data-i="getLinux" class="secondary">Baixar para Linux</a><p class="status-note" data-size="deb"></p></article>
 </div>
-<div class="note"><span data-i="versionLabel">Versão atual:</span> <strong>{{version}}</strong> · <a href="{{github}}/blob/main/CHANGELOG.md" data-i="versionWarning">novidades</a></div>
+<div class="share" id="compartilhar"><div class="share-code"><svg viewBox="-4 -4 {{qrSide}} {{qrSide}}" role="img" data-aria="qr" aria-label="QR code deste site" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h{{qrSide}}v{{qrSide}}h-{{qrSide}}z"/><path fill="#000" d="{{qrPath}}"/></svg></div>
+<div class="feature-copy"><h3 data-i="shareH">Abra em outro celular ou mostre a alguém.</h3><p data-i="shareP">Aponte a câmera para o código. O endereço é este:</p><p class="share-address">{{site}}</p>
+<div class="actions"><button type="button" id="share" class="primary" data-i="shareSend" hidden>Compartilhar</button><button type="button" id="copy" class="secondary" data-i="shareCopy" hidden>Copiar link</button></div><p class="status-note" id="share-status" role="status"></p></div></div>
+<p class="note"><span data-i="safeP">O Android avisa quando um app vem de fora da loja.</span> <a href="{{github}}/blob/main/docs/perguntas.md" data-i="safeLink">Por que aparece esse aviso e como conferir o arquivo</a></p>
 </section>
 <section id="projeto" class="frame sections">
-<div class="section-heading"><p data-i="projectK" class="eyebrow">04 · Projeto e comunidade</p><h2 data-i="projectH">Construído para aprender, com responsabilidade.</h2><p data-i="projectP">A proposta é manter o acesso gratuito e sem publicidade, com código e conteúdo livres.</p></div>
+<div class="section-heading"><p data-i="projectK" class="eyebrow">Projeto aberto</p><h2 data-i="projectH">Feito por gente, para ficar livre.</h2><p data-i="projectP">O código e as aulas são abertos. Qualquer pessoa pode ler, copiar e melhorar.</p></div>
 <div class="project">
-<article><h3 data-i="communityH">Comunidade e contribuições</h3><p data-i="communityP">Sugestões de conteúdo, tradução, acessibilidade e falhas são bem-vindas no repositório.</p><a href="{{github}}/blob/main/CONTRIBUTING.md" data-i="contribLink" class="doclink">Orientações de contribuição</a></article>
-<article><h3 data-i="versionsH">Versões e desenvolvimento</h3><p data-i="versionsP">O código, o histórico e as instruções de compilação estão no repositório público.</p><a href="{{github}}/blob/main/BUILD.md" data-i="changelog" class="doclink">Instruções de compilação</a><a href="{{github}}" data-i="repository" class="doclink">Repositório no GitHub</a></article>
-<article><h3 data-i="privacyH">Privacidade e dados</h3><p data-i="privacyP">Jogo local sem conta: histórico, preferências e progresso ficam no dispositivo ou navegador. Sincronização é opcional e depende de um servidor configurado; partidas online e transmissões usam serviços de rede. O projeto não tem telemetria própria.</p><a href="{{github}}/blob/main/PRIVACY.md" data-i="privacyLink" class="doclink">Documento de privacidade</a></article>
-<article><h3 data-i="licenseH">Licenças e segurança</h3><p data-i="licenseP">Código próprio AGPL-3.0-only; materiais didáticos e ilustrações próprias CC BY-SA 4.0. Componentes de terceiros mantêm suas licenças. Relate vulnerabilidades pelo canal privado do repositório.</p><a href="{{github}}/blob/main/THIRD_PARTY_NOTICES.md" data-i="noticeLink" class="doclink">Créditos e licenças</a><a href="{{github}}/blob/main/SECURITY.md" data-i="securityLink" class="doclink">Segurança</a></article>
+<article><h3 data-i="helpH">Ajude</h3><p data-i="helpP">Conte um erro, corrija uma tradução ou escreva um exercício. Não precisa programar.</p><a href="{{github}}/blob/main/CONTRIBUTING.md" data-i="helpLink" class="doclink">Como contribuir</a><a href="{{github}}" data-i="repository" class="doclink">Ver no GitHub</a></article>
+<article><h3 data-i="privacyH">Seus dados</h3><p data-i="privacyP">Partidas e progresso ficam no seu aparelho. O app não tem rastreador.</p><a href="{{github}}/blob/main/PRIVACY.md" data-i="privacyLink" class="doclink">Privacidade</a><a href="{{github}}/blob/main/docs/perguntas.md" data-i="faqLink" class="doclink">Perguntas frequentes</a></article>
 </div>
 </section>
 </main>
-<footer class="frame footer"><div class="identity"><img src="app/raw/lancemate-monogram.svg" width="36" height="36" alt=""><strong>LanceMate</strong></div><p data-i="footerNote">LanceMate · software livre</p><a href="#inicio" data-i="top" class="secondary">Voltar ao início</a></footer>
+<footer class="frame footer"><div class="identity"><img src="app/raw/lancemate-monogram.svg" width="36" height="36" alt=""><strong>LanceMate</strong></div>
+<p class="footer-links"><a href="{{github}}/blob/main/CHANGELOG.md" data-i="news">Novidades</a><a href="{{github}}/blob/main/LICENSE" data-i="licence">Licença AGPL-3.0</a><a href="{{github}}/blob/main/docs/creditos.md" data-i="credits">Créditos</a><a href="{{github}}/blob/main/SECURITY.md" data-i="security">Segurança</a></p><a href="#inicio" data-i="top" class="secondary">Voltar ao início</a></footer>
 </body></html>

@@ -141,8 +141,8 @@ const publishableKey="sb_publishable_test_only_0000000000000";
     await returned.getByText("1 victoria · 1 empate · 0 derrotas",{exact:true}).waitFor();
     const report=returned.locator('#simulFinalReport');
     await report.getByText('Terminadas: 2 · Interrumpidas: 0',{exact:false}).waitFor();
-    assert.match(await report.locator('li').nth(0).textContent(),/Tablero 1.*1-0 · Abandono.*1 media jugada · 3\+2.*Relojes finales/);
-    assert.match(await report.locator('li').nth(1).textContent(),/Tablero 2.*½–½ · Tablas por acuerdo.*2 medias jugadas · 10\+0/);
+    assert.match(await report.locator('li').nth(0).textContent(),/Tablero 1.*1-0 · Abandono.*1 jugada · 3\+2.*Relojes finales/);
+    assert.match(await report.locator('li').nth(1).textContent(),/Tablero 2.*½–½ · Tablas por acuerdo.*1 jugada · 10\+0/);
     assert.deepEqual(errors,[]);
     console.log("Simultânea online validada com três sessões Chromium, PostgreSQL local e relógios independentes.");
   } finally {

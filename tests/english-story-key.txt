@@ -1,0 +1,174 @@
+c1.T1|Is Laura a teacher?|No, she is a doctor.
+c1.T2|Where is Alice?|She is here.
+c1.T3|Who is very tall?|Hugo
+c2.T1|Where is the big box?|In the kitchen.
+c2.T2|Is Hugo’s box big?|No, it is small.
+c2.T3|What is in the big box?|A cat.
+c3.T1|What time is Hugo’s class?|At half past eight.
+c3.T2|Where is Hugo at half past eight?|At school.
+c3.T3|Why is the school empty?|It is Sunday.
+c4.T1|Who is Alice?|The grandmother.
+c4.T2|Who has a blue car?|The grandfather.
+c4.T3|Whose dog is Toby?|The father’s.
+c5.T1|Who lives with Alice?|Her dog.
+c5.T2|Where does Toby sleep?|Under the table.
+c5.T3|What time does Laura finish work?|At six.
+c6.T1|Does Hugo eat chicken?|No, he doesn’t.
+c6.T2|What does Hugo love?|Pizza.
+c6.T3|Who pays for the pizza?|Hugo.
+c7.T1|How many hotels are there?|Two.
+c7.T2|Where is the old hotel?|Behind the station.
+c7.T3|What is under the tree?|A bench.
+c8.T1|What can Laura do?|She can sing.
+c8.T2|Where is the guitar?|Behind the door.
+c8.T3|Can Mr. Costa play the guitar?|Yes, he can.
+c9.T1|What is Hugo looking for?|His shoe.
+c9.T2|Where is Toby?|Outside, in the rain.
+c9.T3|What is Laura doing?|She is laughing.
+c10.T1|Was the hotel expensive?|No, it wasn’t.
+c10.T2|When was it sunny?|On the last day.
+c10.T3|Who played songs every night?|An old man.
+c11.T1|Who made the cake?|Laura.
+c11.T2|Where did Hugo take the cake?|To the garden.
+c11.T3|Did Hugo forget the cake?|No, it fell.
+c12.T1|What does Hugo want to change?|His life.
+c12.T2|What does Hugo need to buy?|New shoes.
+c12.T3|Did Hugo go to the gym?|No, he is in bed.
+1.T1|Why did Nina call a plumber?|Because there was a leak in the wall.
+1.T2|What did Mr. Duarte do about the leak?|He did not complain.
+1.T3|What was inside the box?|A letter that nobody opened
+2.T1|Where was the bus when the storm started?|It was on a bridge.
+2.T2|What did the old woman catch?|The letter
+2.T3|Why did the woman get off the bus?|She had to catch another bus.
+3.T1|What did Mr. Duarte use to do?|He used to drive a bus.
+3.T2|What did the two children share?|A bicycle
+3.T3|Why did he hide the letter?|He was too shy to send it.
+4.T1|How did Theo hurt his back?|He lifted a heavy box.
+4.T2|What does Mr. Duarte think about the letter now?|He should have sent it.
+4.T3|Why was Mr. Duarte tired?|He did not sleep last night.
+5.T1|Has Mr. Duarte ever cooked this fish before?|No, but he has eaten it many times.
+5.T2|Why did the fish burn?|Because he was talking to Rosa on the phone.
+5.T3|Where was the dog at the end?|He was still in the kitchen.
+6.T1|How long has Nina worked at the hospital?|For six years
+6.T2|Does Mr. Duarte still drive a bus?|No, he drove one for forty years, but he stopped.
+6.T3|Why did the boss laugh?|Nina gave a funny and true answer.
+7.T1|Why did they buy a new sofa?|Because the old one was not comfortable.
+7.T2|Which sofa did they choose?|The one where Theo was sleeping
+7.T3|What was the problem at home?|The sofa did not fit through the door.
+8.T1|What are Rosa and Mr. Duarte going to do on Sunday?|They are going to have a picnic.
+8.T2|Why did Theo go to the store?|To get flowers
+8.T3|What was Rosa carrying?|A kite
+9.T1|What will they do if it rains?|They will eat under a tree.
+9.T2|Why did Mr. Duarte think the kite would not fly?|There was no wind.
+9.T3|What does Rosa want him to do?|Write to her and send the letter
+10.T1|What would Rosa do if she had the money?|She would buy the house.
+10.T2|What does Nina think Theo should buy?|A new backpack
+10.T3|How did Mr. Duarte get his money?|He saved it for many years.
+11.T1|Where was the radio made?|At home, by Mr. Duarte’s father
+11.T2|What happened to the old windows?|They were replaced.
+11.T3|What fell on the table?|A key
+12.T1|Why can’t the key be for the front door?|It is too small.
+12.T2|What does the note say?|He does not have to be rich.
+12.T3|Who found the place of the box?|Biscuit
+13.T1|Why did they not need the key?|Somebody had already opened the door.
+13.T2|When did Mr. Duarte buy the theater?|Before the wedding.
+13.T3|How did Nina know that someone was there?|The popcorn was still warm.
+14.T1|Why did they go back to the theater?|Somebody had been using the place.
+14.T2|What did Alba do on the stage?|She sewed and sang.
+14.T3|Is Alba still taking care of the theater?|Yes, she started thirty years ago.
+15.T1|What did Alba say about her old job?|She had made costumes.
+15.T2|What did the headline say?|The town was going to close the theater.
+15.T3|What did Rosa ask?|If it was only a rumor.
+16.T1|Who is Clara?|The reporter who came to the theater.
+16.T2|What was on the wall?|The names of the artists.
+16.T3|Why was Clara surprised?|Her grandmother’s name was there.
+17.T1|What did Mr. Duarte think?|Not many people would come.
+17.T2|Why did Nina say “avoid looking down”?|Theo was afraid of falling.
+17.T3|What did the mayor want to do?|Help them paint.
+18.T1|What did Theo want to know?|If he should throw the machine away.
+18.T2|What happened when Nina plugged it in?|The power went out.
+18.T3|Why was Clara crying?|She heard her grandmother’s voice.
+19.T1|What did the man want to know first?|Where the theater was.
+19.T2|Who is Ivo?|The man who played the piano there.
+19.T3|What did Ivo ask Alba to do?|Sing.
+20.T1|What was the problem at the beginning?|They did not have enough money.
+20.T2|What happened to the jar?|People put money in it.
+20.T3|What is the problem at the end?|There are more tickets than seats.
+21.T1|What did people do in the rain?|They stayed on the street.
+21.T2|What happened when the power went out?|Ivo kept playing.
+21.T3|What was louder than the thunder?|The applause.
+22.T1|Who is the letter for?|Clara’s grandmother.
+22.T2|What did they have fixed?|The roof.
+22.T3|Where did Clara leave the letter?|On a seat.
+23.T1|Why did Mrs. Okafor go into the workshop?|The light was on, but there was no music.
+23.T2|What would have happened if she had waited until the morning?|Walter would have died.
+23.T3|Why does Marco feel bad?|He did not go when Walter asked for help.
+24.T1|Why did Marco reject the scholarship?|His family needed money.
+24.T2|How does Marco feel about it now?|He thinks about it, but he is not sorry.
+24.T3|What do we learn about the blue clock?|It belonged to a woman who never came back.
+25.T1|How did Tess know that somebody took the clock a short time ago?|There was no dust in the empty square.
+25.T2|Why did they think that it was not a burglar?|The money and the watches were still there.
+25.T3|What shows that a person had just been upstairs?|The tea was still warm.
+26.T1|What will happen to the workshop if the plan does not change?|It will be demolished.
+26.T2|Why can’t the tunnel start at the empty land by the river?|Somebody has already bought that land.
+26.T3|Why did Mr. Dale’s face turn red?|The rumor was probably true.
+27.T1|What did Marco do?|He agreed to sell the workshop.
+27.T2|Why did he do it?|He was worried about his uncle.
+27.T3|Why is the woman in the blue coat important?|She already knew about the clock.
+28.T1|What did Walter do for Marco?|He saved money for his studies.
+28.T2|Why was the first tunnel never built?|There is water under the street.
+28.T3|Why is the old drawing so important now?|It shows that the new tunnel is dangerous.
+29.T1|Why did Helen lose her job?|She told the truth about the river.
+29.T2|Why did Walter never open the folded paper?|He was afraid of what it said.
+29.T3|Who was in Walter’s kitchen before Tess and Marco?|Helen
+30.T1|Who asked Helen to come back?|Mrs. Okafor
+30.T2|Why had Helen not visited Walter?|She was afraid of his reaction.
+30.T3|What does Walter care about most?|His life on that street, next to his neighbor.
+31.T1|What is Marco’s idea?|The tunnel can go around the street.
+31.T2|How did Marco learn to do that?|He studied by himself at night.
+31.T3|Why is the plan difficult for the mayor?|It uses his brother’s land.
+32.T1|What did Helen ask the mayor for?|Time to speak
+32.T2|How did they discover the secret?|The city sent them a private message by mistake.
+32.T3|Why do they need to knock on doors that night?|The vote is the next morning.
+33.T1|Why did Mr. Dale sit down?|The lawyer had his secret message.
+33.T2|What does Helen think about the tunnel?|It should follow another line.
+33.T3|Why did the last man vote for the new plan?|He remembered something kind that Walter did.
+34.T1|Why is Mrs. Okafor selling soup?|To thank the lawyer
+34.T2|What was in Marco’s envelope?|Good news from the university
+34.T3|What does Walter want Tess to do about the radio?|Nothing at all
+35.T1|What did the photographs seem to show?|A mayor taking a bribe.
+35.T2|What was really in the package?|Money that belonged to the family.
+35.T3|Why is the old mayor smiling at the end?|He no longer has anything to hide.
+36.T1|Why was the third shelf always empty?|It had belonged to his wife.
+36.T2|How did Maya apologize?|She brought something for the shelf.
+36.T3|What does rule twelve mean?|He wants music in the house again.
+37.T1|What was wrong with the headline?|It turned a link into a cause.
+37.T2|What really seemed to help people live longer?|Having friends who notice them.
+37.T3|Why does Lena call her father at the end?|She wants to have coffee with him.
+38.T1|What did the page in the cave show?|Only one of the brothers reached the summit.
+38.T2|Why did the grandfather never talk about the view?|He had never seen it.
+38.T3|What does the page say about Tomas?|He did not want his brother to feel guilty.
+39.T1|What was wrong with Hugo’s first two reports?|They hid the truth with nice words.
+39.T2|Why did sales really go down?|The company had started to use bad wood.
+39.T3|Why did the owner’s fall help Hugo?|It proved that the report was true.
+46.T1|Why was the speech so difficult for Ines?|She had to argue for something that would hurt her mother.
+46.T2|What does Ines admit at the town meeting?|She had hidden some of the facts.
+46.T3|What does Ines want people to learn?|To question even a speech that sounds good
+45.T1|What did Lia do with Mr. Hale’s words?|She made them kinder.
+45.T2|Why did Dona Celeste say that his shoes were clean?|She thought that he had never really worked.
+45.T3|What surprised everybody at the table?|Dona Celeste spoke perfect English.
+44.T1|Why did both brothers put the review in the window?|Each one thought that he was the former.
+44.T2|What did the boy find out?|The bread was the same in both shops.
+44.T3|What did Owen mean by “If so, then so is the other one”?|Both loaves were their father’s bread.
+40.T1|Why did Nadia put the notebook in a drawer?|She trusted her own plan more.
+40.T2|Why did the man with the coat sit down again?|Nadia had told people the truth.
+40.T3|What did Mrs. Lund decide in the end?|To pay for the new roof.
+41.T1|What did Iris mean by “The phone is not the problem”?|Her children do not call her enough.
+41.T2|What does Iris think is underrated?|Having somebody who visits every week.
+41.T3|Why does she say “I was just making coffee”?|She was waiting for the visit.
+43.T1|Why did Mr. Abel keep coming back with the form?|He wanted the bench to stay there legally.
+43.T2|Who was the “monster at City Hall”?|Dora herself.
+43.T3|What does the plate mean by “who did not wait”?|Rosa used the bench before it was legal.
+42.T1|Why was “We are deeply sorry for your loss” not good enough?|He used the same words for a lost cake.
+42.T2|Why did Dolores think that he was on vacation?|She had stopped seeing him at the third door.
+42.T3|Why did the old woman lift the newspaper?|To thank Dolores as her husband used to.

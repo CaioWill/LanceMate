@@ -6,8 +6,11 @@ let socialInbox=null;
 let socialTimer=0;
 const socialWork=new WeakMap();
 
-function socialLabel(player) {
-  return player?.username?socialAvatar(player.avatar)+" "+escapeHTML(player.username):escapeHTML(uiText("Jogador sem perfil"));
+/* The badge the server gives to who is in the team. An unknown one shows nothing. */
+const SOCIAL_BADGES={owner:"Proprietário",team:"Equipe",contributor:"Colaborador"};
+function socialBadge(badge) {
+  if (!Object.hasOwn(SOCIAL_BADGES,badge??"")) return "";
+  const mark=document.createElement("span");mark.className="player-badge";mark.textContent=uiText(SOCIAL_BADGES[badge]);return mark;
 }
 
 function closeSocialDialog() {
@@ -57,7 +60,7 @@ async function socialSend(action,modal,suffix="",onError=null) {
     return data;
   } catch (error) {
     if (modal.open&&onlineRoom.session===session) {
-      status.textContent=uiText(error.name==="AbortError"?"A consulta demorou demais.":error.message);
+      status.textContent=uiText(error.name==="AbortError"?"A consulta demorou demais.":errorKey(error));
       onError?.(error);
     }
     return null;
@@ -144,12 +147,12 @@ function renderSocial(modal,data,background) {
     '<div><h3 class="profile-name"></h3><p class="profile-visibility"></p></div></header>'+
     '<section class="social-section"><h3>'+uiText("Perfil social")+'</h3><form class="social-profile"><label>'+uiText("Nome de usuário")+'<input name="username" pattern="[A-Za-z0-9_]{3,24}" required maxlength="24" autocomplete="off"></label>'+
     '<label>'+uiText("Avatar")+'<select name="avatar">'+Object.entries(SOCIAL_ICONS).map(([id,icon])=>'<option value="'+id+'">'+icon+'</option>').join("")+'</select></label>'+
-    '<label><input type="checkbox" name="discoverable"> '+uiText("Permitir solicitações pelo nome de usuário")+'</label>'+
+    '<label><input type="checkbox" name="discoverable"> '+uiText("Aparecer na procura e receber solicitações")+'</label>'+
     '<button class="social-primary">'+uiText("Salvar perfil")+'</button></form></section>'+
     '<section class="social-section social-notices"><div class="social-section-heading"><h3>'+uiText("Notificações")+'</h3><p role="status"></p></div>'+
     '<div class="social-invites"></div></section>'+
-    '<section class="social-section"><h3>'+uiText("Contatos")+'</h3><form class="social-find"><label>'+uiText("Nome exato do jogador")+'<input name="username" pattern="[A-Za-z0-9_]{3,24}" required maxlength="24" autocomplete="off"></label>'+
-    '<button class="social-primary">'+uiText("Enviar solicitação")+'</button></form><div class="social-contacts"></div></section>'+
+    '<section class="social-section"><h3>'+uiText("Contatos")+'</h3><form class="social-find"><label>'+uiText("Procurar jogador")+'<input type="search" name="username" maxlength="25" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>'+
+    '<p class="social-find-note" role="status"></p><div class="social-found"></div></form><div class="social-contacts"></div></section>'+
     '<section class="social-section"><h3>'+uiText("Jogadores bloqueados")+'</h3><div class="social-blocked"></div></section>';
   const profileForm=body.querySelector(".social-profile");
   if (!initialized||!background) {
@@ -158,8 +161,9 @@ function renderSocial(modal,data,background) {
     profileForm.elements.discoverable.checked=profile?.discoverable===true;
     body.querySelector(".profile-avatar").textContent=socialAvatar(profile?.avatar);
     body.querySelector(".profile-name").textContent=profile?.username?"@"+profile.username:uiText("Configure seu perfil");
+    body.querySelector(".profile-name").append(socialBadge(profile?.badge));
     body.querySelector(".profile-visibility").textContent=uiText(profile?.discoverable?
-      "Disponível para solicitações pelo nome de usuário.":"Solicitações pelo nome de usuário desativadas.");
+      "Aparece na procura de jogadores.":"Não aparece na procura de jogadores.");
   }
   const notices=body.querySelector(".social-notices p");
   const pending=visible.filter(player=>player.state==="received").length+invites.length;
@@ -177,26 +181,33 @@ function renderSocial(modal,data,background) {
     const form=event.target.elements;
     change({type:"profileSave",username:form.username.value,avatar:form.avatar.value,discoverable:form.discoverable.checked});
   };
-  body.querySelector(".social-find").onsubmit=event=>{
-    event.preventDefault();
-    change({type:"friendRequest",username:event.target.elements.username.value});
-  };
+  if (!initialized) {
+    const form=body.querySelector(".social-find");
+    const find=playerFind({input:form.elements.username,list:form.querySelector(".social-found"),note:form.querySelector(".social-find-note"),
+      words:{none:uiText("Ninguém com esse nome."),one:uiText("1 pessoa encontrada."),many:count=>uiText("{count} pessoas encontradas.",{count}),
+        fail:error=>error.name==="AbortError"?"":uiText(errorKey(error))},
+      check:value=>/^[a-z0-9_]{1,24}$/.test(value)?"":uiText("Use só letras, números e sublinhado."),
+      search:async name=>{
+        const {players}=await roomAuthorized("/functions/v1/rooms",{type:"playerFind",name},AbortSignal.timeout(12000),onlineRoom.session,true);
+        return Array.isArray(players)?players:[];
+      },
+      row:player=>{
+        const item=document.createElement("div");item.className="social-record social-match";
+        const act=(label,type)=>{const button=socialControl(label,async()=>{await change({type,username:player.username});await find();});button.className="social-primary";button.setAttribute("aria-label",uiText(label)+" @"+player.username);return button;};
+        item.append(socialIdentity(player));
+        if (!player.state) item.append(act("Adicionar","friendRequest"));
+        else if (player.state==="received") item.append(act("Aceitar","friendAccept"));
+        return item;
+      }});
+    form.onsubmit=event=>{event.preventDefault();find();};
+  }
   const contacts=body.querySelector(".social-contacts");
   contacts.replaceChildren();
   if (!visible.length) contacts.append(socialEmpty("Nenhum contato ou solicitação."));
   for (const player of visible) {
     const item=document.createElement("div");
     item.className="social-record";
-    const identity=document.createElement("div");
-    identity.className="social-identity";
-    const avatar=document.createElement("span");
-    avatar.className="social-record-avatar";avatar.setAttribute("aria-hidden","true");
-    avatar.textContent=socialAvatar(player.avatar);
-    const info=document.createElement("div"),name=document.createElement("strong");
-    name.textContent=player.username?"@"+player.username:uiText("Jogador sem perfil");
-    const details=document.createElement("small");
-    details.textContent=uiText(({friend:"Amigo",received:"Solicitação recebida",sent:"Solicitação enviada"})[player.state]||"");
-    info.append(name,details);identity.append(avatar,info);item.append(identity);
+    item.append(socialIdentity(player));
     const row=document.createElement("div");
     row.className="action-grid";
     if (player.state==="received") row.append(socialControl("Aceitar",()=>change({type:"friendAccept",username:player.username})));
@@ -243,6 +254,21 @@ function renderSocial(modal,data,background) {
   if (!initialized) body.append(socialControl("Atualizar notificações",()=>refreshSocial(modal)));
 }
 
+/* Picture, name and what the person is to the player, the same in the contacts and in the search. */
+function socialIdentity(player) {
+  const identity=document.createElement("div");identity.className="social-identity";
+  const avatar=document.createElement("span");
+  avatar.className="social-record-avatar";avatar.setAttribute("aria-hidden","true");avatar.textContent=socialAvatar(player.avatar);
+  const info=document.createElement("div"),name=document.createElement("strong");
+  // A long name breaks after "_", never in the middle of a word.
+  if (player.username) name.append(...("@"+player.username).split(/(?<=_)/).flatMap(part=>[part,document.createElement("wbr")]));
+  else name.textContent=uiText("Jogador sem perfil");
+  info.append(name,socialBadge(player.badge));
+  const state=({friend:"Amigo",received:"Solicitação recebida",sent:"Solicitação enviada"})[player.state];
+  if (state) {const details=document.createElement("small");details.textContent=uiText(state);info.append(details);}
+  identity.append(avatar,info);return identity;
+}
+
 function socialEmpty(label) {
   const p=document.createElement("p");p.className="social-empty";p.textContent=uiText(label);return p;
 }
@@ -287,25 +313,42 @@ function openAccountPrivacy() {
     '<p>'+uiText("Resultados de partidas concluídas podem permanecer com a outra pessoa, sem o seu perfil.")+'</p></div>'+
     '<form class="account-delete social-section">'+passwordFieldMarkup("Senha atual","password","current-password")+
     '<label>'+uiText("Digite EXCLUIR para confirmar")+'<input name="confirmation" pattern="EXCLUIR" maxlength="7" autocomplete="off" required></label>'+
-    '<button class="account-danger" type="submit">'+uiText("Excluir minha conta")+'</button></form>';
+    '<button class="account-danger" type="submit">'+uiText("Excluir minha conta")+'</button>'+
+    (onlineRoom.session?.googleLinked&&googleAccountAvailable()?
+      '<p class="account-google-note">'+uiText("Entra com Google e não usa senha? Escreva EXCLUIR e confirme por aqui.")+'</p>'+
+      '<button type="button" class="auth-google-button account-google-delete">'+googleButtonLabel("Excluir com Google")+'</button>':"")+'</form>';
   const form=body.querySelector("form");
+  const status=modal.querySelector(".social-status");
+  const remove=async proof=>{
+    const result=await socialSend({type:"deleteAccount",confirmation:form.elements.confirmation.value,...proof},modal);
+    if (result?.deleted===true) accountDeleted();
+  };
+  const google=form.querySelector(".account-google-delete");
+  if (google) {
+    google.onclick=()=>{
+      if (form.elements.confirmation.reportValidity()) proveGoogleAccount(token=>remove({googleProof:token}),status);
+    };
+    modal.addEventListener("close",stopGoogleAccount,{once:true});
+  }
   form.elements.password.maxLength=256;
   bindPasswordVisibility(form);
   form.onsubmit=async event=>{
     event.preventDefault();
     const password=form.elements.password.value;
     form.elements.password.value="";
-    const result=await socialSend({type:"deleteAccount",password,confirmation:form.elements.confirmation.value},modal);
-    if (result?.deleted!==true) return;
-    void accountSession.signOut();
-    roomPause();
-    Object.assign(onlineRoom,{session:null,room:null,position:null,queued:false,connected:false,
-      error:"Conta excluída. Seus dados locais foram preservados."});
-    roomRemember("");
-    if (tab==="profile") {
-      renderPlayerProfile();
-      $("#playerVisibility").textContent=uiText(onlineRoom.error);
-      $("#ttl").focus({preventScroll:true});
-    } else roomRender();
+    await remove({password});
   };
+}
+
+function accountDeleted() {
+  void accountSession.signOut();
+  roomPause();
+  Object.assign(onlineRoom,{session:null,room:null,position:null,queued:false,connected:false,
+    error:"Conta excluída. Seus dados locais foram preservados."});
+  roomRemember("");
+  if (tab==="profile") {
+    renderPlayerProfile();
+    $("#playerVisibility").textContent=uiText(onlineRoom.error);
+    $("#ttl").focus({preventScroll:true});
+  } else roomRender();
 }

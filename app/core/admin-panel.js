@@ -1,0 +1,865 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+// Administration screens shared by the app (mobile-admin.js) and the web panel (online/admin/panel.js).
+// The server decides who may do what; this file only shows and asks. Text written by people is never translated.
+const ADMIN_AREAS=[
+  ["reports","Denúncias","reports.review"],
+  ["contributions","Sugestões","community.review"],
+  ["content","Relatos de conteúdo","community.review"],
+  ["staff","Equipe","staff.manage"],
+  ["capacity","Servidor","owner"],
+  ["tests","Testes do app","tests"],
+  ["audit","Histórico","audit.read"]
+];
+const ADMIN_ICONS={
+  content:"M12 7v6M12 16.500h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",
+  reports:"M5 21V4h13l-3 4 3 4H5",contributions:"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10",
+  staff:"M16 20v-1a5 5 0 0 0-10 0v1M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 19v-1a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 7",
+  capacity:"M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01",tests:"m4 12 5 5L20 6",audit:"M3 12a9 9 0 1 0 3-7L3 8V3m0 5h5M12 7v5l4 2",
+  back:"m15 5-7 7 7 7",go:"m9 5 7 7-7 7"
+};
+const ADMIN_ID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const ADMIN_CONTENT_KINDS={resposta:"Minha resposta estava certa",portugues:"O português está errado",ingles:"O inglês está errado",desenho:"O desenho não combina",som:"O som está errado",
+  texto:"Texto mal escrito",traducao:"Tradução errada",conceito:"Explicação errada",posicao:"Posição ou lance errado",solucao:"Solução errada",incompleto:"Falta alguma coisa",acessibilidade:"Difícil de ler ou usar",creditos:"Crédito errado",outro:"Outra coisa"};
+const ADMIN_TEXT={
+  "Relatos de conteúdo":["Content reports","Informes de contenido"],"Xadrez":["Chess","Ajedrez"],"Inglês":["English","Inglés"],"Todos":["All","Todos"],
+  "Minha resposta estava certa":["My answer was right","Mi respuesta era correcta"],"O português está errado":["The Portuguese is wrong","El portugués está mal"],"O inglês está errado":["The English is wrong","El inglés está mal"],
+  "O desenho não combina":["The picture does not match","El dibujo no corresponde"],"O som está errado":["The sound is wrong","El sonido está mal"],"Texto mal escrito":["Badly written text","Texto mal escrito"],"Tradução errada":["Wrong translation","Traducción incorrecta"],
+  "Explicação errada":["Wrong explanation","Explicación incorrecta"],"Posição ou lance errado":["Wrong position or move","Posición o jugada incorrecta"],"Solução errada":["Wrong solution","Solución incorrecta"],"Falta alguma coisa":["Something is missing","Falta algo"],
+  "Difícil de ler ou usar":["Hard to read or use","Difícil de leer o usar"],"Crédito errado":["Wrong credit","Crédito incorrecto"],"Outra coisa":["Something else","Otra cosa"],
+  "Resolvidos":["Resolved","Resueltos"],"Não procedem":["Not valid","No proceden"],"Nenhum relato esperando.":["No reports waiting.","No hay informes en espera."],"Nenhum relato aqui ainda.":["No reports here yet.","Aún no hay informes aquí."],
+  "Resolvido":["Resolved","Resuelto"],"Não procede":["Not valid","No procede"],"1 relato":["1 report","1 informe"],"{n} relatos":["{n} reports","{n} informes"],"{n} pessoas diferentes":["{n} different people","{n} personas distintas"],
+  "O app esperava":["The app expected","La app esperaba"],"Resposta da pessoa":["The person's answer","Respuesta de la persona"],"da equipe":["from the team","del equipo"],"versão {v}":["version {v}","versión {v}"],
+  "Marcado como resolvido.":["Marked as resolved.","Marcado como resuelto."],"Marcado como não procede.":["Marked as not valid.","Marcado como no procede."],"Relato reaberto.":["Report reopened.","Informe reabierto."],"Desfazer":["Undo","Deshacer"],
+  "Copiar estes relatos":["Copy these reports","Copiar estos informes"],"Relatos copiados.":["Reports copied.","Informes copiados."],"Não deu para copiar.":["Could not copy.","No se pudo copiar."],
+  "Impedir esta pessoa de mandar relatos":["Stop this person from sending reports","Impedir que esta persona envíe informes"],"Só os relatos param. Estudar, jogar e a conta continuam iguais.":["Only reports stop. Studying, playing and the account stay the same.","Solo se detienen los informes. Estudiar, jugar y la cuenta siguen igual."],
+  "Por quê?":["Why?","¿Por qué?"],"Por quanto tempo?":["For how long?","¿Por cuánto tiempo?"],"7 dias":["7 days","7 días"],"30 dias":["30 days","30 días"],"Até alguém liberar":["Until someone allows it","Hasta que alguien lo permita"],
+  "Pessoa impedida de mandar relatos.":["This person can no longer send reports.","Esta persona ya no puede enviar informes."],"Impedida até {day}":["Stopped until {day}","Impedida hasta {day}"],"Impedida até alguém liberar":["Stopped until someone allows it","Impedida hasta que alguien lo permita"],
+  "Permitir de novo":["Allow again","Permitir de nuevo"],"A pessoa pode mandar relatos de novo.":["This person can send reports again.","La persona puede enviar informes de nuevo."],"Pessoas impedidas":["Stopped people","Personas impedidas"],"Confirmar impedimento":["Confirm","Confirmar"],
+  "Você cuidou de relatos de conteúdo":["You handled content reports","Atendiste informes de contenido"],"{who} cuidou de relatos de conteúdo":["{who} handled content reports","{who} atendió informes de contenido"],
+  "Você impediu alguém de mandar relatos":["You stopped someone from sending reports","Impediste que alguien enviara informes"],"{who} impediu alguém de mandar relatos":["{who} stopped someone from sending reports","{who} impidió que alguien enviara informes"],
+  "Avisar ou suspender":["Warn or suspend","Avisar o suspender"],"O que fazer com {name}?":["What to do about {name}?","¿Qué hacer con {name}?"],"Só avisar":["Only warn","Solo avisar"],"Suspender 1 dia":["Suspend for 1 day","Suspender 1 día"],"Suspender 7 dias":["Suspend for 7 days","Suspender 7 días"],"Suspender 30 dias":["Suspend for 30 days","Suspender 30 días"],
+  "O que a pessoa vai ler":["What the person will read","Lo que leerá la persona"],"Você ofendeu outra pessoa durante uma partida online. Trate bem quem joga com você.":["You insulted someone during an online game. Treat the people you play with well.","Ofendiste a otra persona durante una partida online. Trata bien a quien juega contigo."],
+  "Recebemos uma denúncia sobre as suas partidas online e ela foi confirmada. Jogue sem ajuda de programa ou de outra pessoa.":["We received a report about your online games and it was confirmed. Play without help from a program or another person.","Recibimos una denuncia sobre tus partidas online y fue confirmada. Juega sin ayuda de un programa ni de otra persona."],
+  "Recebemos uma denúncia sobre você nas partidas online e ela foi confirmada.":["We received a report about you in online games and it was confirmed.","Recibimos una denuncia sobre ti en las partidas online y fue confirmada."],
+  "A pessoa vê o aviso ao abrir o jogo online. Nada mais muda.":["The person sees the warning when opening online play. Nothing else changes.","La persona ve el aviso al abrir el juego online. Nada más cambia."],"A pessoa não começa partida online nova até o prazo acabar. Quem está jogando termina a partida. Estudar, jogar no aparelho e a conta continuam iguais.":["The person cannot start a new online game until the time ends. A game in progress finishes. Studying, playing on the device and the account stay the same.","La persona no empieza una partida online nueva hasta que termine el plazo. La partida en curso termina. Estudiar, jugar en el dispositivo y la cuenta siguen iguales."],
+  "Enviar aviso":["Send warning","Enviar aviso"],"Suspender":["Suspend","Suspender"],"Aviso enviado.":["Warning sent.","Aviso enviado."],"Pessoa suspensa das partidas online.":["Person suspended from online games.","Persona suspendida de las partidas online."],"Você não pode fazer isto com esta conta.":["You cannot do this to this account.","No puedes hacer esto con esta cuenta."],
+  "{name} respondeu":["{name} answered","{name} respondió"],"A equipe escreveu":["The team wrote","El equipo escribió"],"Marcar como lida":["Mark as read","Marcar como leída"],"Resposta lida.":["Answer read.","Respuesta leída."],"Suspensão":["Suspension","Suspensión"],
+  "Aviso":["Warning","Aviso"],"Suspensão até {day}":["Suspension until {day}","Suspensión hasta {day}"],"Suspensão que terminou":["Suspension that ended","Suspensión terminada"],"Retirado":["Removed","Retirado"],"Por que desfazer? A pessoa vai ler.":["Why undo it? The person will read this.","¿Por qué deshacerlo? La persona lo leerá."],
+  "Aviso retirado.":["Warning removed.","Aviso retirado."],"Suspensão retirada. A pessoa já pode jogar online.":["Suspension removed. The person can play online again.","Suspensión retirada. La persona ya puede jugar online."],"Outra pessoa da equipe precisa desfazer.":["Someone else on the team has to undo it.","Otra persona del equipo debe deshacerlo."],
+  "Decisão registrada. Para avisar ou suspender, abra Resolvidas.":["Decision saved. To warn or suspend, open Resolved.","Decisión registrada. Para avisar o suspender, abre Resueltas."],
+  "Você avisou {person}":["You warned {person}","Avisaste a {person}"],"{who} avisou {person}":["{who} warned {person}","{who} avisó a {person}"],"Você suspendeu {person}":["You suspended {person}","Suspendiste a {person}"],"{who} suspendeu {person}":["{who} suspended {person}","{who} suspendió a {person}"],"Você desfez um aviso ou uma suspensão":["You undid a warning or suspension","Deshiciste un aviso o una suspensión"],"{who} desfez um aviso ou uma suspensão":["{who} undid a warning or suspension","{who} deshizo un aviso o una suspensión"],
+  "Você permitiu relatos de novo":["You allowed reports again","Permitiste informes de nuevo"],"{who} permitiu relatos de novo":["{who} allowed reports again","{who} permitió informes de nuevo"],
+  "A mesma pessoa mandou {n} no total":["The same person sent {n} in total","La misma persona envió {n} en total"],"Ainda não ligado":["Not turned on yet","Aún no activado"],
+  "Administração":["Administration","Administración"],"Voltar":["Back","Volver"],"Cancelar":["Cancel","Cancelar"],
+  "Denúncias":["Reports","Denuncias"],"Sugestões":["Suggestions","Sugerencias"],"Equipe":["Team","Equipo"],"Servidor":["Server","Servidor"],
+  "Testes do app":["App tests","Pruebas de la app"],"Histórico":["History","Historial"],
+  "Proprietário":["Owner","Propietario"],"Administrador":["Administrator","Administrador"],"Moderador":["Moderator","Moderador"],"Colaborador":["Contributor","Colaborador"],
+  "Conferindo…":["Checking…","Comprobando…"],"Carregando…":["Loading…","Cargando…"],"Verificando…":["Verifying…","Verificando…"],
+  "Tudo em dia":["All caught up","Todo al día"],"1 coisa espera por você":["1 thing is waiting for you","1 cosa te espera"],
+  "{n} coisas esperam por você":["{n} things are waiting for you","{n} cosas te esperan"],
+  "Não deu para conferir tudo":["Could not check everything","No se pudo comprobar todo"],
+  "Nenhuma esperando":["None waiting","Ninguna en espera"],"1 esperando resposta":["1 waiting for an answer","1 espera respuesta"],"{n} esperando resposta":["{n} waiting for an answer","{n} esperan respuesta"],
+  "Só você, por enquanto":["Only you for now","Solo tú por ahora"],"1 pessoa":["1 person","1 persona"],"{n} pessoas":["{n} people","{n} personas"],
+  "O que a equipe fez":["What the team did","Lo que hizo el equipo"],"Confira se tudo funciona neste aparelho":["Check that everything works on this device","Comprueba que todo funcione en este dispositivo"],
+  "O app foi atualizado. Vale um teste rápido.":["The app was updated. A quick test is worthwhile.","La app se actualizó. Conviene una prueba rápida."],
+  "Tudo certo":["All good","Todo bien"],"Atenção":["Watch","Atención"],"Perto do limite":["Near the limit","Cerca del límite"],"Sem medição":["Not measured","Sin medición"],
+  "Medição ainda não ligada":["Measurement not turned on yet","La medición aún no está activada"],
+  "Não carregou":["Did not load","No se cargó"],"Tentar de novo":["Try again","Intentar de nuevo"],
+  "Código do autenticador":["Authenticator code","Código del autenticador"],"Abra seu aplicativo autenticador e digite os seis números.":["Open your authenticator app and type the six digits.","Abre tu aplicación de autenticación y escribe los seis números."],
+  "Autenticador":["Authenticator","Autenticador"],"Autenticador {n}":["Authenticator {n}","Autenticador {n}"],"Confirmar":["Confirm","Confirmar"],
+  "Código errado ou vencido. Tente com o código que aparece agora.":["Wrong or expired code. Try the code shown now.","Código incorrecto o vencido. Prueba con el código que aparece ahora."],
+  "Por segurança, confirme de novo. O que você escreveu continua aqui.":["For safety, confirm again. What you wrote is still here.","Por seguridad, confirma de nuevo. Lo que escribiste sigue aquí."],
+  "Sem internet. Tente de novo quando a conexão voltar.":["No internet. Try again when the connection is back.","Sin internet. Inténtalo de nuevo cuando vuelva la conexión."],
+  "Sua sessão terminou. Entre de novo na sua conta.":["Your session ended. Sign in again.","Tu sesión terminó. Vuelve a entrar en tu cuenta."],
+  "Sua conta não tem mais acesso a esta área.":["Your account no longer has access to this area.","Tu cuenta ya no tiene acceso a esta área."],
+  "Sua conta não tem acesso à administração.":["Your account has no access to administration.","Tu cuenta no tiene acceso a la administración."],
+  "Esta parte ainda não foi ligada no servidor.":["This part is not turned on in the server yet.","Esta parte aún no está activada en el servidor."],
+  "Este item não existe mais. A lista foi atualizada.":["This item no longer exists. The list was updated.","Este elemento ya no existe. La lista se actualizó."],
+  "Outra pessoa mexeu neste item antes. A lista foi atualizada.":["Someone else changed this item first. The list was updated.","Otra persona cambió este elemento antes. La lista se actualizó."],
+  "Esta sugestão é sua. Outra pessoa da equipe precisa responder.":["This suggestion is yours. Someone else on the team has to answer it.","Esta sugerencia es tuya. Otra persona del equipo debe responder."],
+  "Esta denúncia é contra a sua conta. Outra pessoa da equipe precisa decidir.":["This report is about your account. Someone else on the team has to decide.","Esta denuncia es contra tu cuenta. Otra persona del equipo debe decidir."],
+  "Conta não encontrada.":["Account not found.","No se encontró la cuenta."],
+  "Muitas tentativas. Espere um pouco e tente de novo.":["Too many attempts. Wait a little and try again.","Demasiados intentos. Espera un poco e inténtalo de nuevo."],
+  "Não deu certo. Tente de novo.":["That did not work. Try again.","No funcionó. Inténtalo de nuevo."],
+  "Esperando":["Waiting","En espera"],"Resolvidas":["Resolved","Resueltas"],"Respondidas":["Answered","Respondidas"],
+  "Nenhuma denúncia esperando.":["No reports waiting.","No hay denuncias en espera."],"Nenhuma denúncia resolvida ainda.":["No resolved reports yet.","Aún no hay denuncias resueltas."],
+  "Nenhuma sugestão esperando.":["No suggestions waiting.","No hay sugerencias en espera."],"Nenhuma sugestão respondida ainda.":["No answered suggestions yet.","Aún no hay sugerencias respondidas."],
+  "Mostrar mais":["Show more","Mostrar más"],"Ver detalhes":["See details","Ver detalles"],
+  "Ofensa ou abuso":["Insult or abuse","Ofensa o abuso"],"Suspeita de trapaça":["Suspected cheating","Sospecha de trampa"],"Outro motivo":["Another reason","Otro motivo"],
+  "Contra {name}":["About {name}","Contra {name}"],"Conta sem nome disponível":["Account without an available name","Cuenta sin nombre disponible"],"A pessoa não escreveu nada.":["The person did not write anything.","La persona no escribió nada."],
+  "Não é problema":["Not a problem","No es un problema"],"É problema":["It is a problem","Es un problema"],
+  "Conversa normal":["Normal conversation","Conversación normal"],"Jogo normal":["Normal play","Juego normal"],"Falta de prova":["Not enough evidence","Falta de pruebas"],"Ofensa clara":["Clear insult","Ofensa clara"],"Trapaça clara":["Clear cheating","Trampa clara"],"Outro":["Other","Otro"],
+  "Por quê? Um toque já registra.":["Why? One tap records it.","¿Por qué? Un toque ya lo registra."],"Quer acrescentar algo? (opcional)":["Anything to add? (optional)","¿Quieres añadir algo? (opcional)"],
+  "Escreva o motivo no campo acima.":["Write the reason in the field above.","Escribe el motivo en el campo de arriba."],
+  "Isto só registra a decisão. Ninguém é avisado, suspenso nem perde pontos.":["This only records the decision. Nobody is notified, suspended or loses points.","Esto solo registra la decisión. Nadie recibe aviso, suspensión ni pierde puntos."],
+  "Decisão registrada.":["Decision recorded.","Decisión registrada."],"Reabrir":["Reopen","Reabrir"],"Denúncia reaberta.":["Report reopened.","Denuncia reabierta."],"Reaberta para conferir de novo.":["Reopened to check again.","Reabierta para revisarla de nuevo."],
+  "Por {name}":["By {name}","Por {name}"],"Decisões anteriores":["Previous decisions","Decisiones anteriores"],"Reaberta":["Reopened","Reabierta"],
+  "Conta: {id}":["Account: {id}","Cuenta: {id}"],"Denúncia: {id}":["Report: {id}","Denuncia: {id}"],"Sugestão: {id}":["Suggestion: {id}","Sugerencia: {id}"],
+  "Aceitar":["Accept","Aceptar"],"Já existe":["Already exists","Ya existe"],"Não vai dar":["Will not happen","No se podrá"],"Mais opções":["More options","Más opciones"],
+  "Só avisar que estamos olhando":["Just say we are looking at it","Solo avisar que lo estamos viendo"],"Marcar como planejada":["Mark as planned","Marcar como planeada"],"Marcar como feita":["Mark as done","Marcar como hecha"],
+  "Resposta para quem enviou":["Reply to the person who sent it","Respuesta para quien la envió"],"Enviar resposta":["Send reply","Enviar respuesta"],"Resposta enviada.":["Reply sent.","Respuesta enviada."],
+  "Quem enviou vai ler esta resposta. O app não muda sozinho.":["The person who sent it will read this reply. The app does not change by itself.","Quien la envió leerá esta respuesta. La app no cambia sola."],
+  "Boa ideia! Vamos fazer. Obrigado por ajudar.":["Good idea! We will do it. Thank you for helping.","¡Buena idea! Lo haremos. Gracias por ayudar."],
+  "Isso já existe no app. Obrigado por avisar.":["The app already has this. Thank you for telling us.","Esto ya existe en la app. Gracias por avisar."],
+  "Obrigado pela ideia. Por enquanto não vai dar para fazer.":["Thank you for the idea. We cannot do it for now.","Gracias por la idea. Por ahora no podremos hacerlo."],
+  "Recebemos e estamos olhando. Obrigado por ajudar.":["We got it and are looking at it. Thank you for helping.","La recibimos y la estamos viendo. Gracias por ayudar."],
+  "Está nos planos. Obrigado por ajudar.":["It is in our plans. Thank you for helping.","Está en los planes. Gracias por ayudar."],"Pronto, já está no app. Obrigado por ajudar.":["Done, it is in the app now. Thank you for helping.","Listo, ya está en la app. Gracias por ayudar."],
+  "Vamos olhar de novo.":["We will look at it again.","Lo veremos de nuevo."],"Sugestão reaberta.":["Suggestion reopened.","Sugerencia reabierta."],
+  "Nova":["New","Nueva"],"Olhando":["Being reviewed","En revisión"],"Aceita":["Accepted","Aceptada"],"Planejada":["Planned","Planeada"],"Feita":["Done","Hecha"],"Já existia":["Already existed","Ya existía"],"Recusada":["Declined","Rechazada"],
+  "Ideia":["Idea","Idea"],"Falha no app":["App problem","Fallo en la app"],"Acessibilidade":["Accessibility","Accesibilidad"],"Aparência":["Look","Apariencia"],"Código":["Code","Código"],"Tradução":["Translation","Traducción"],"Aulas e conteúdo":["Lessons and content","Lecciones y contenido"],"Teste":["Test","Prueba"],
+  "Resposta":["Reply","Respuesta"],
+  "Adicionar pessoa":["Add a person","Añadir persona"],"Ainda não há ninguém na equipe além do proprietário.":["There is nobody on the team besides the owner yet.","Aún no hay nadie en el equipo además del propietario."],
+  "Mudar":["Change","Cambiar"],"Remover":["Remove","Quitar"],"Remover {name}":["Remove {name}","Quitar a {name}"],"Mudar {name}":["Change {name}","Cambiar a {name}"],
+  "{name} vai sair da equipe e perder o acesso agora.":["{name} will leave the team and lose access now.","{name} saldrá del equipo y perderá el acceso ahora."],
+  "{name} saiu da equipe.":["{name} left the team.","{name} salió del equipo."],"Pronto. {name} já pode entrar na Administração.":["Done. {name} can now open Administration.","Listo. {name} ya puede entrar en Administración."],
+  "Pronto. O acesso de {name} mudou.":["Done. Access for {name} changed.","Listo. El acceso de {name} cambió."],
+  "Nome de usuário":["Username","Nombre de usuario"],"Procurar":["Search","Buscar"],"Nome de usuário ou código da conta":["Username or account code","Nombre de usuario o código de la cuenta"],"Use só letras, números e sublinhado.":["Use only letters, numbers and underscores.","Usa solo letras, números y guion bajo."],"Procurar jogador":["Find a player","Buscar jugador"],"Procurar outra pessoa":["Find someone else","Buscar a otra persona"],"1 pessoa encontrada.":["1 person found.","1 persona encontrada."],"{n} pessoas encontradas.":["{n} people found.","{n} personas encontradas."],"Ninguém com esse nome.":["Nobody with that name.","Nadie con ese nombre."],
+  "Código da conta":["Account code","Código de la cuenta"],
+  "Esse código não está completo.":["That code is not complete.","Ese código no está completo."],"Continuar":["Continue","Continuar"],
+  "Esta pessoa":["This person","Esta persona"],"O que esta pessoa vai fazer?":["What will this person do?","¿Qué hará esta persona?"],"O que {name} vai fazer?":["What will {name} do?","¿Qué hará {name}?"],"Cuida das denúncias":["Handles reports","Se ocupa de las denuncias"],"Cuida das sugestões e dos relatos":["Handles suggestions and content reports","Se ocupa de las sugerencias y los informes"],
+  "Personalizar":["Customise","Personalizar"],"Ler e decidir denúncias":["Read and decide reports","Leer y decidir denuncias"],"Ler e responder sugestões e relatos de conteúdo":["Read and answer suggestions and content reports","Leer y responder sugerencias e informes de contenido"],"Ver o histórico da equipe":["See the team history","Ver el historial del equipo"],
+  "Usar esta escolha":["Use this choice","Usar esta opción"],
+  "{name} vai poder {list}.":["{name} will be able to {list}.","{name} podrá {list}."],"{name} vai aparecer na equipe, sem acesso ao painel.":["{name} will be listed on the team, without access to the panel.","{name} aparecerá en el equipo, sin acceso al panel."],
+  "ler e decidir denúncias":["read and decide reports","leer y decidir denuncias"],"ler e responder sugestões e relatos de conteúdo":["read and answer suggestions and content reports","leer y responder sugerencias e informes de contenido"],"ver o histórico da equipe":["see the team history","ver el historial del equipo"],
+  "Pode {list}":["Can {list}","Puede {list}"],"Sem acesso ao painel":["No access to the panel","Sin acceso al panel"],"e":["and","y"],
+  "Esta conta já é sua.":["This is your own account.","Esta cuenta ya es tuya."],
+  "O servidor tem folga.":["The server has room to spare.","El servidor tiene margen."],"O que foi medido está com folga. Falta medição em parte dos itens.":["What was measured has room to spare. Some items are not measured.","Lo que se midió tiene margen. Falta medir algunos elementos."],
+  "{name}: {p}% do limite.":["{name}: {p}% of the limit.","{name}: {p}% del límite."],"Ainda não há medição recente para mostrar.":["There is no recent measurement to show yet.","Aún no hay medición reciente para mostrar."],
+  "A medição do servidor ainda não foi ligada":["Server measurement is not turned on yet","La medición del servidor aún no está activada"],
+  "O app funciona normalmente. Falta só instalar a medição no servidor para ver o consumo aqui.":["The app works normally. Usage will show here once measurement is installed on the server.","La app funciona con normalidad. Solo falta instalar la medición en el servidor para ver el consumo aquí."],
+  "Banco de dados":["Database","Base de datos"],"Tráfego do mês":["Traffic this month","Tráfico del mes"],"Conexões ao mesmo tempo":["Connections at the same time","Conexiones simultáneas"],"Contas":["Accounts","Cuentas"],
+  "{used} de {total}":["{used} of {total}","{used} de {total}"],"Medido {when}":["Measured {when}","Medido {when}"],"1 aviso não lido":["1 unread alert","1 aviso sin leer"],"{n} avisos não lidos":["{n} unread alerts","{n} avisos sin leer"],
+  "Cópias do histórico":["History copies","Copias del historial"],"Arquivos":["Files","Archivos"],"Tráfego repetido":["Repeated traffic","Tráfico repetido"],"Contas ativas no mês":["Accounts active this month","Cuentas activas en el mes"],"Mensagens ao vivo":["Live messages","Mensajes en vivo"],"Pedidos ao servidor":["Server requests","Solicitudes al servidor"],"E-mails de conta":["Account e-mails","Correos de cuenta"],"Disco":["Disk","Disco"],"Processamento":["Processing","Procesamiento"],"Um item do servidor":["A server item","Un elemento del servidor"],
+  "Detalhes do servidor":["Server details","Detalles del servidor"],
+  "Nada registrado ainda.":["Nothing recorded yet.","Aún no hay nada registrado."],"Você":["You","Tú"],"Alguém da equipe":["Someone on the team","Alguien del equipo"],"uma pessoa":["a person","una persona"],
+  "Registro {id}":["Record {id}","Registro {id}"],"Quem fez: {id}":["Done by: {id}","Quién lo hizo: {id}"],"Sobre: {id}":["About: {id}","Sobre: {id}"],
+  "hoje às {time}":["today at {time}","hoy, {time}"],"ontem às {time}":["yesterday at {time}","ayer, {time}"],"{day} às {time}":["{day} at {time}","{day}, {time}"],
+  "Você arquivou uma denúncia":["You closed a report","Archivaste una denuncia"],"{who} arquivou uma denúncia":["{who} closed a report","{who} archivó una denuncia"],
+  "Você confirmou uma denúncia":["You confirmed a report","Confirmaste una denuncia"],"{who} confirmou uma denúncia":["{who} confirmed a report","{who} confirmó una denuncia"],
+  "Você reabriu uma denúncia":["You reopened a report","Reabriste una denuncia"],"{who} reabriu uma denúncia":["{who} reopened a report","{who} reabrió una denuncia"],
+  "Você aceitou uma sugestão":["You accepted a suggestion","Aceptaste una sugerencia"],"{who} aceitou uma sugestão":["{who} accepted a suggestion","{who} aceptó una sugerencia"],
+  "Você recusou uma sugestão":["You declined a suggestion","Rechazaste una sugerencia"],"{who} recusou uma sugestão":["{who} declined a suggestion","{who} rechazó una sugerencia"],
+  "Você respondeu a uma sugestão":["You answered a suggestion","Respondiste a una sugerencia"],"{who} respondeu a uma sugestão":["{who} answered a suggestion","{who} respondió a una sugerencia"],
+  "Você colocou {person} na equipe":["You added {person} to the team","Añadiste a {person} al equipo"],"{who} colocou {person} na equipe":["{who} added {person} to the team","{who} añadió a {person} al equipo"],
+  "Você tirou {person} da equipe":["You removed {person} from the team","Quitaste a {person} del equipo"],"{who} tirou {person} da equipe":["{who} removed {person} from the team","{who} quitó a {person} del equipo"],
+  "Você mudou o acesso de {person}":["You changed access for {person}","Cambiaste el acceso de {person}"],"{who} mudou o acesso de {person}":["{who} changed access for {person}","{who} cambió el acceso de {person}"],
+  "Você mudou os limites do servidor":["You changed the server limits","Cambiaste los límites del servidor"],"{who} mudou os limites do servidor":["{who} changed the server limits","{who} cambió los límites del servidor"],
+  "Você virou proprietário":["You became the owner","Te convertiste en propietario"],"{who} virou proprietário":["{who} became the owner","{who} pasó a ser propietario"],"A propriedade passou para outra conta":["Ownership moved to another account","La propiedad pasó a otra cuenta"],
+  "Você fez uma mudança na administração":["You made an administration change","Hiciste un cambio en la administración"],"{who} fez uma mudança na administração":["{who} made an administration change","{who} hizo un cambio en la administración"]
+};
+const ADMIN_REPORT_KINDS={abuse:"Ofensa ou abuso",fair_play:"Suspeita de trapaça",other:"Outro motivo"};
+const ADMIN_REPORT_STATES={dismissed:"Não é problema",substantiated:"É problema",open:"Reaberta"};
+const ADMIN_SUGGESTION_KINDS={idea:"Ideia",bug:"Falha no app",accessibility:"Acessibilidade",interface:"Aparência",code:"Código",translation:"Tradução",content:"Aulas e conteúdo",testing:"Teste"};
+const ADMIN_SUGGESTION_STATES={received:"Nova",reviewing:"Olhando",accepted:"Aceita",planned:"Planejada",implemented:"Feita",duplicate:"Já existia",declined:"Recusada"};
+const ADMIN_REPLIES={accepted:"Boa ideia! Vamos fazer. Obrigado por ajudar.",duplicate:"Isso já existe no app. Obrigado por avisar.",declined:"Obrigado pela ideia. Por enquanto não vai dar para fazer.",
+  reviewing:"Recebemos e estamos olhando. Obrigado por ajudar.",planned:"Está nos planos. Obrigado por ajudar.",implemented:"Pronto, já está no app. Obrigado por ajudar."};
+// What each state may become; the server checks the same table. "accepted" from "received" takes two steps there.
+const ADMIN_SUGGESTION_MOVES={received:["accepted","duplicate","declined","reviewing"],reviewing:["accepted","duplicate","declined"],accepted:["planned","implemented"],planned:["implemented"],implemented:[],duplicate:[],declined:[]};
+const ADMIN_MOVE_LABELS={accepted:"Aceitar",duplicate:"Já existe",declined:"Não vai dar",reviewing:"Só avisar que estamos olhando",planned:"Marcar como planejada",implemented:"Marcar como feita"};
+const ADMIN_RESOURCES={history_segments:"Cópias do histórico",storage:"Arquivos",cached_egress:"Tráfego repetido",mau:"Contas ativas no mês",realtime_messages:"Mensagens ao vivo",edge_invocations:"Pedidos ao servidor",auth_email:"E-mails de conta",disk:"Disco",compute:"Processamento"};
+const ADMIN_ROLES={owner:"Proprietário",administrator:"Administrador",moderator:"Moderador",contributor:"Colaborador"};
+const ADMIN_GRANTS=[["reports.review","Ler e decidir denúncias","ler e decidir denúncias"],["community.review","Ler e responder sugestões e relatos de conteúdo","ler e responder sugestões e relatos de conteúdo"],["audit.read","Ver o histórico da equipe","ver o histórico da equipe"]];
+
+/* options: language() · user (own account id) · factors:[{id,label}] · confirmed (code already accepted) · rpc(name,body) · elevate(factor,code)
+   title(text) · leave() or null · lost(message) · pending(number) · tests:{open(body,status),hint()} or null · capacityWrites */
+function createAdminPanel(root,options) {
+  const slot=()=>{const language=options.language();return language.startsWith("en")?0:language.startsWith("es")?1:-1;};
+  const t=(key,values={})=>{
+    const phrase=slot()<0?key:ADMIN_TEXT[key]?.[slot()]??key;
+    return phrase.replace(/\{(\w+)\}/g,(match,name)=>Object.hasOwn(values,name)?String(values[name]):match);
+  };
+  const node=(tag,text,className)=>{const item=document.createElement(tag);if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;};
+  const button=(text,action,className)=>{const item=node("button",text,className);item.type="button";item.onclick=action;return item;};
+  const icon=name=>{
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",ADMIN_ICONS[name]);svg.append(path);return svg;
+  };
+  const details=(label,...children)=>{const box=node("details",undefined,"adm-details"),body=node("div");body.append(...children);box.append(node("summary",t(label)),body);return box;};
+  const group=(className,...children)=>{const box=node("div",undefined,className);box.append(...children);return box;};
+  const status=node("p",undefined,"adm-status"),body=node("div",undefined,"adm-body"),backButton=button("",()=>back(),"adm-back");
+  status.setAttribute("role","status");
+  root.classList.add("adm");root.replaceChildren(backButton,status,body);
+
+  let access=null,features=new Set(),place={area:null,step:null},turn=0,closed=false,asking=null,person=null,notice=null,capacityTimer=null;
+  const names=new Map(),lists={reports:null,contributions:null,staff:null,audit:null},home=new Map();
+  const say=text=>{status.replaceChildren();notice=null;if(text)status.textContent=text;};
+  const announce=(text,label,action)=>{status.replaceChildren(node("span",text));notice=text;if(action)status.append(button(t(label),action));};
+  const alive=mark=>!closed&&mark===turn;
+  const rpc=(name,args={})=>{if(closed)throw stopped();return options.rpc(name,args);};
+  const stopped=()=>Object.assign(new Error("stopped"),{stopped:true});
+  const refused=error=>error.code==="42501"||error.status===403;
+  const missing=error=>error.code==="PGRST202"||error.status===404&&error.code!=="P0404";
+  const offline=error=>error instanceof TypeError||["TimeoutError","NetworkError"].includes(error.name)||!error.status&&!error.code;
+  const explain=error=>t(error.status===401?"Sua sessão terminou. Entre de novo na sua conta.":refused(error)?"Sua conta não tem mais acesso a esta área.":
+    missing(error)?"Esta parte ainda não foi ligada no servidor.":error.code==="P0404"?"Este item não existe mais. A lista foi atualizada.":error.code==="P0409"?"Outra pessoa mexeu neste item antes. A lista foi atualizada.":
+    error.code==="P0422"?(place.area==="reports"?"Esta denúncia é contra a sua conta. Outra pessoa da equipe precisa decidir.":"Esta sugestão é sua. Outra pessoa da equipe precisa responder."):error.code==="23503"?"Conta não encontrada.":
+    error.status===429?"Muitas tentativas. Espere um pouco e tente de novo.":offline(error)?"Sem internet. Tente de novo quando a conexão voltar.":"Não deu certo. Tente de novo.");
+
+  // ---- Dates, names and lists
+  function when(value) {
+    const date=new Date(value),language=options.language();
+    if(!value||!Number.isFinite(date.getTime()))return "";
+    const time=date.toLocaleTimeString(language,{hour:"2-digit",minute:"2-digit"}),day=new Date(date).setHours(0,0,0,0),today=new Date().setHours(0,0,0,0),far=Math.round((today-day)/86400000);
+    if(far===0)return t("hoje às {time}",{time});
+    if(far===1)return t("ontem às {time}",{time});
+    return t("{day} às {time}",{day:date.toLocaleDateString(language,{day:"numeric",month:"long",...(date.getFullYear()!==new Date().getFullYear()&&{year:"numeric"})}),time});
+  }
+  const nameOf=(id,known)=>known||names.get(id)||t("Conta sem nome disponível");
+  const together=list=>list.length<2?list.join(""):list.slice(0,-1).join(", ")+" "+t("e")+" "+list.at(-1);
+  const canDo=grants=>together(ADMIN_GRANTS.filter(([id])=>grants.includes(id)).map(([,,phrase])=>t(phrase)));
+  async function learnNames(ids) {
+    const unknown=[...new Set(ids)].filter(id=>ADMIN_ID.test(id??"")&&!names.has(id));
+    if(!features.has("names")||!unknown.length)return;
+    try{for(let from=0;from<unknown.length;from+=50)for(const row of await rpc("names",{ids:unknown.slice(from,from+50)}))if(row.username)names.set(row.user_id,row.username);}catch(error){if(error.stopped)throw error;}
+  }
+  // One server list read page by page. "last" is the cursor even when a row leaves the screen.
+  function pages(size,key,load) {
+    const list={rows:[],end:false,last:null,at:0,busy:null};
+    list.more=()=>list.end?Promise.resolve():list.busy??=(async()=>{
+      const page=await load(list.last);
+      if(!Array.isArray(page))throw new Error("list");
+      const seen=new Set(list.rows.map(row=>row[key]));
+      list.rows.push(...page.filter(row=>!seen.has(row[key])));list.last=page.at(-1)??list.last;list.end=page.length<size;list.at=Date.now();
+    })().finally(()=>{list.busy=null;});
+    return list;
+  }
+  const LISTS={
+    reports() {
+      const load=async(name,args)=>{const rows=await rpc(name,args);if(Array.isArray(rows))await learnNames(rows.filter(row=>!row.reported_name).map(row=>row.reported));return rows;};
+      if(!features.has("queue")){const all=pages(50,"case_id",last=>load("reports",{before_case:last?.case_id}));return {waiting:[all],done:[all]};}
+      const part=resolved=>pages(50,"case_id",last=>load("report_queue",{resolved,before_case:last?.case_id}));
+      return {waiting:[part(false)],done:[part(true)]};
+    },
+    contributions() {
+      const part=state=>pages(25,"id",last=>rpc("contributions",{queue_state:state,before_id:last?.id}));
+      return {waiting:["received","reviewing"].map(part),done:["accepted","planned","implemented","duplicate","declined"].map(part)};
+    },
+    staff() {return {all:[pages(50,"user_id",async last=>{const rows=await rpc("staff",{after_user:last?.user_id});if(Array.isArray(rows))await learnNames(rows.map(row=>row.user_id));return rows;})]};},
+    audit() {return {all:[pages(50,"id",async last=>{const rows=await rpc("audit",{before_id:last?.id});if(Array.isArray(rows))await learnNames(rows.flatMap(row=>[row.actor,...(row.action.startsWith("staff.")?[row.subject]:[])]));return rows;})]};}
+  };
+  const waitingRow={reports:row=>row.decision==="open",contributions:row=>["received","reviewing"].includes(row.state)};
+  const moment=row=>new Date(row.submitted_at??row.created_at??0).getTime();
+  function rows(kind,tab="all") {
+    const found=lists[kind][tab].flatMap(list=>list.rows);
+    return tab==="all"?found:found.filter(row=>waitingRow[kind](row)===(tab==="waiting")).sort((a,b)=>moment(b)-moment(a));
+  }
+  const ended=(kind,tab="all")=>lists[kind][tab].every(list=>list.end);
+  // Reads until the screen has something to show. A long list never loads whole by itself.
+  async function fill(kind,tab="all",more=0) {
+    lists[kind]??=LISTS[kind]();
+    const own=lists[kind],before=rows(kind,tab).length;
+    for(let round=0;round<4&&!ended(kind,tab);round++){
+      if(own[tab].every(list=>list.at)&&rows(kind,tab).length>=(more?before+more:10))break;
+      await Promise.all(own[tab].filter(list=>!list.end).map(list=>list.more()));
+      if(lists[kind]!==own)throw stopped();
+    }
+  }
+  const stale=kind=>!lists[kind]||Date.now()-Math.min(...Object.values(lists[kind]).flat().map(list=>list.at||Infinity))>60000;
+
+  // ---- Authenticator code
+  function codeForm(title,text,done,cancel) {
+    const form=node("form",undefined,"adm-code"),heading=node("h2",title),label=node("label",t("Código do autenticador")),code=node("input"),fail=node("p",undefined,"adm-error"),choose=node("select"),submit=node("button",t("Confirmar"),"adm-primary");
+    code.type="text";code.inputMode="numeric";code.autocomplete="one-time-code";code.required=true;code.spellcheck=false;submit.type="submit";fail.setAttribute("role","alert");
+    options.factors.forEach((factor,index)=>choose.add(new Option(factor.label||t("Autenticador {n}",{n:index+1}),factor.id)));
+    choose.setAttribute("aria-label",t("Autenticador"));choose.hidden=options.factors.length<2;label.append(code);
+    let busy=false;
+    // Pasted text may bring spaces; the sixth digit already confirms.
+    code.oninput=()=>{const digits=code.value.replace(/\D/g,"").slice(0,6);if(code.value!==digits)code.value=digits;if(digits.length===6)form.requestSubmit();};
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(busy||!/^\d{6}$/.test(code.value))return;
+      busy=true;fail.textContent="";submit.disabled=true;submit.textContent=t("Verificando…");code.readOnly=true;
+      const value=code.value;
+      try{await options.elevate(choose.value,value);}
+      catch(error){
+        if(closed)return;
+        busy=false;submit.disabled=false;submit.textContent=t("Confirmar");code.readOnly=false;code.value="";
+        fail.textContent=error.status===429||error.status===401&&error.code!=="mfa_verification_failed"||offline(error)&&error.name!=="Error"?explain(error):t("Código errado ou vencido. Tente com o código que aparece agora.");
+        code.focus();return;
+      }
+      if(!closed)done();
+    };
+    form.append(heading,node("p",text),choose,label,fail,group("adm-actions",submit,...(cancel?[button(t("Cancelar"),cancel)]:[])));
+    return Object.assign(form,{start:()=>code.focus()});
+  }
+  // Over the current screen, so nothing already written is lost.
+  function askCode(title,text) {
+    return asking??=new Promise(resolve=>{
+      const dialog=node("dialog",undefined,"adm adm-dialog"),finish=answer=>{dialog.close();dialog.remove();resolve(answer);};
+      const form=codeForm(title,text,()=>finish(true),()=>finish(false));
+      form.querySelector("h2").id="admDialogTitle";dialog.setAttribute("aria-labelledby","admDialogTitle");
+      dialog.addEventListener("cancel",event=>{event.preventDefault();finish(false);});
+      dialog.append(form);root.append(dialog);dialog.showModal();form.start();
+    }).finally(()=>{asking=null;});
+  }
+  // An old code and a lost permission come back as the same refusal: ask for the code once, repeat once.
+  async function guard(run,{fresh=null}={}) {
+    if(fresh&&!await askCode(fresh.title,fresh.text))throw stopped();
+    try{return await run();}
+    catch(error){
+      if(!refused(error)||error.status===401||closed)throw error;
+      if(!fresh){
+        if(!await askCode(t("Código do autenticador"),t("Por segurança, confirme de novo. O que você escreveu continua aqui.")))throw stopped();
+        try{return await run();}catch(again){if(!refused(again))throw again;}
+      }
+      await recheck();throw stopped();
+    }
+  }
+  async function readAccess() {
+    const [row]=await rpc("access");
+    if(!Object.hasOwn(ADMIN_ROLES,row?.member_role)||!Array.isArray(row.permissions))throw Object.assign(new Error(),{status:403});
+    access=row;
+  }
+  async function recheck() {
+    try{await readAccess();}
+    catch(error){if(refused(error)||error.status===401)return end(t(error.status===401?"Sua sessão terminou. Entre de novo na sua conta.":"Sua conta não tem acesso à administração."));throw error;}
+    lists.reports=lists.contributions=lists.staff=lists.audit=null;home.clear();go(null);say(t("Sua conta não tem mais acesso a esta área."));
+  }
+  const may=area=>{const need=ADMIN_AREAS.find(([id])=>id===area)?.[2];return Boolean(access)&&(need==="owner"?access.member_role==="owner":need==="tests"?Boolean(options.tests)&&["owner","administrator"].includes(access.member_role):access.permissions.includes(need));};
+
+  // ---- Screens
+  const titles={add:"Adicionar pessoa",find:"Procurar jogador",details:"Detalhes do servidor"};
+  function go(area,step=null,{focus=true}={}) {
+    if(closed)return;
+    if(area&&!may(area)){area=null;step=null;}
+    turn++;place={area,step};clearInterval(capacityTimer);say("");body.replaceChildren();body.className="adm-body";
+    backButton.replaceChildren(icon("back"),node("span",t("Voltar")));backButton.hidden=!area&&!options.leave;
+    options.title(t(step?titles[step]:area?ADMIN_AREAS.find(([id])=>id===area)[1]:"Administração"),focus,place);
+    void ({reports:step==="find"?playerScreen:()=>queueScreen("reports","waiting"),contributions:()=>queueScreen("contributions","waiting"),content:()=>contentScreen("new"),staff:step==="add"?addScreen:staffScreen,capacity:step==="details"?capacityDetails:capacityScreen,
+      tests:()=>options.tests.open(body,status),audit:auditScreen}[area]??homeScreen)(turn);
+  }
+  function back() {
+    if(asking)return true;
+    if(place.step)go(place.area);
+    else if(place.area)go(null);
+    else if(options.leave)options.leave();
+    else return false;
+    return true;
+  }
+  function end(message) {if(closed)return;close();options.lost(message);}
+  function close() {
+    closed=true;turn++;clearInterval(capacityTimer);root.classList.remove("adm");root.replaceChildren();
+    for(const key of Object.keys(lists))lists[key]=null;
+    names.clear();home.clear();person=null;access=null;
+  }
+  function failure(box,error,retry) {
+    if(error.stopped||closed||error.name==="AbortError")return;
+    if(error.status===401)return end(t("Sua sessão terminou. Entre de novo na sua conta."));
+    const text=node("p",explain(error));text.setAttribute("role","alert");
+    box.replaceChildren(group("adm-card adm-failed",text,button(t("Tentar de novo"),retry)));
+  }
+  // Reading an area: loads, and only this area shows an error.
+  async function show(mark,box,load,render) {
+    box.replaceChildren(node("p",t("Carregando…"),"adm-muted"));
+    try{await guard(load);if(alive(mark)){box.replaceChildren();render();}}
+    catch(error){if(alive(mark))failure(box,error,()=>show(mark,box,load,render));}
+  }
+
+  // ---- Home
+  const HOME={
+    async reports(){if(features.has("pending"))return {count:home.pending.reports};await fill("reports","waiting");while(!ended("reports","waiting")&&lists.reports.waiting[0].rows.length<200)await lists.reports.waiting[0].more();return {count:rows("reports","waiting").length,more:!ended("reports","waiting")};},
+    async contributions(){if(features.has("pending"))return {count:home.pending.contributions};await fill("contributions","waiting");return {count:rows("contributions","waiting").length,more:!ended("contributions","waiting")};},
+    async content(){try{return {count:Number(await rpc("content_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
+    async staff(){await fill("staff");const count=rows("staff").length;return {line:count?count===1?t("1 pessoa"):t("{n} pessoas",{n:count}):t("Só você, por enquanto")};},
+    async capacity(){try{const state=capacityState(await rpc("capacity"));return {line:t(state.word),alarm:state.level>=3};}catch(error){if(missing(error))return {line:t("Medição ainda não ligada")};throw error;}},
+    async tests(){return {line:t(await options.tests.hint()?"O app foi atualizado. Vale um teste rápido.":"Confira se tudo funciona neste aparelho")};},
+    async audit(){return {line:t("O que a equipe fez")};}
+  };
+  async function readPending() {
+    try{const answer=await rpc("pending");home.pending=answer;features=new Set(["pending",...(Array.isArray(answer.features)?answer.features:[])]);}
+    catch(error){if(!missing(error)&&!refused(error))throw error;features=new Set();}
+  }
+  async function homeScreen(mark) {
+    const phrase=node("h2",t("Conferindo…"),"adm-headline"),list=group("adm-list"),role=node("p",t(ADMIN_ROLES[access.member_role]),"adm-muted"),result=new Map();
+    phrase.setAttribute("aria-live","polite");body.append(phrase,role,list);
+    const areas=ADMIN_AREAS.filter(([id])=>may(id));
+    const lines=new Map(areas.map(([id,label])=>{
+      const row=button(undefined,()=>go(id),"adm-row"),text=node("span",undefined,"adm-rowtext"),line=node("span",t("Conferindo…")),count=node("span",undefined,"adm-count"),mark=node("span",undefined,"adm-icon");
+      count.hidden=true;mark.append(icon(id));text.append(node("strong",t(label)),line);row.dataset.area=id;row.append(mark,text,count,icon("go"));list.append(row);
+      return [id,{line,count,row}];
+    }));
+    const total=()=>{
+      if(result.size<areas.length)return;
+      const done=[...result.values()],waiting=done.reduce((sum,item)=>sum+(item.count||0)+(item.alarm?1:0),0);
+      phrase.textContent=waiting?waiting===1?t("1 coisa espera por você"):t("{n} coisas esperam por você",{n:waiting}):done.some(item=>item.error)?t("Não deu para conferir tudo"):t("Tudo em dia");
+      if(!done.some(item=>item.error))options.pending?.(done.reduce((sum,item)=>sum+(item.count||0),0));
+    };
+    const check=async id=>{
+      const {line,count,row}=lines.get(id);row.nextElementSibling?.matches(".adm-retry")&&row.nextElementSibling.remove();
+      line.textContent=t("Conferindo…");result.delete(id);
+      try{
+        const answer=await HOME[id]();
+        if(!alive(mark))return;
+        result.set(id,answer);
+        line.textContent=answer.line??(answer.count?answer.count===1&&!answer.more?t("1 esperando resposta"):t("{n} esperando resposta",{n:answer.count+(answer.more?"+":"")}):t("Nenhuma esperando"));
+        count.hidden=!(answer.count||answer.alarm);count.textContent=answer.alarm?"!":answer.count?answer.count+(answer.more?"+":""):"";count.setAttribute("aria-hidden","true");
+      }catch(error){
+        if(!alive(mark)||error.stopped)return;
+        if(error.status===401)return end(t("Sua sessão terminou. Entre de novo na sua conta."));
+        result.set(id,{error:true});line.textContent=t("Não carregou")+". "+explain(error);
+        const again=button(t("Tentar de novo"),()=>check(id),"adm-retry");again.setAttribute("aria-label",t("Tentar de novo")+": "+t(ADMIN_AREAS.find(([key])=>key===id)[1]));row.after(again);
+      }
+      total();
+    };
+    for(const kind of ["reports","contributions","staff","audit"])if(lists[kind]&&stale(kind))lists[kind]=null;
+    try{await readPending();}catch(error){if(alive(mark)&&error.status===401)return end(t("Sua sessão terminou. Entre de novo na sua conta."));features=new Set();}
+    if(alive(mark))await Promise.all(areas.map(([id])=>check(id)));
+  }
+
+  // ---- Reports and suggestions: the same queue, one waiting and one finished tab
+  const KIND={
+    reports:{key:"case_id",done:"Resolvidas",empty:{waiting:"Nenhuma denúncia esperando.",done:"Nenhuma denúncia resolvida ainda."},card:reportCard},
+    contributions:{key:"id",done:"Respondidas",empty:{waiting:"Nenhuma sugestão esperando.",done:"Nenhuma sugestão respondida ainda."},card:suggestionCard}
+  };
+  function queueScreen(kind,tab,mark=turn) {
+    const spec=KIND[kind],tabs=group("adm-tabs"),box=group("adm-cards");
+    if(lists[kind]&&stale(kind)&&!notice)lists[kind]=null;
+    tabs.setAttribute("role","group");
+    for(const [id,label] of [["waiting","Esperando"],["done",spec.done]]){const item=button(t(label),()=>{say("");queueScreen(kind,id);});item.setAttribute("aria-pressed",String(id===tab));item.dataset.tab=id;tabs.append(item);}
+    const seek=kind==="reports"?button(t("Procurar jogador"),()=>go("reports","find")):null;if(seek)seek.hidden=!features.has("measures")||!features.has("find");
+    const replies=group("adm-cards");replies.hidden=true;
+    body.replaceChildren(tabs,...(seek?[seek]:[]),replies,box);body.dataset.tab=tab;
+    if(kind==="reports"&&tab==="waiting"&&features.has("replies"))void showReplies(replies,mark);
+    const paint=()=>{
+      const shown=rows(kind,tab);
+      box.replaceChildren(...shown.map(row=>spec.card(row,mark)));
+      if(!shown.length&&ended(kind,tab))box.append(node("p",t(spec.empty[tab]),"adm-empty"));
+      if(!ended(kind,tab)){
+        const more=button(t("Mostrar mais"),async()=>{more.disabled=true;const at=shown.length;try{await guard(()=>fill(kind,tab,1));if(alive(mark)&&body.contains(box)){paint();box.querySelectorAll(".adm-card h2")[at]?.focus();}}catch(error){if(alive(mark)&&!error.stopped){more.disabled=false;say(explain(error));}}});
+        box.append(more);
+      }
+    };
+    KIND[kind].paint=paint;
+    return show(mark,box,async()=>{if(kind==="reports"){await learnMeasures();if(alive(mark))seek.hidden=!features.has("measures")||!features.has("find");}await fill(kind,tab);},paint);
+  }
+  const redraw=kind=>{if(place.area===kind&&!closed)KIND[kind].paint();};
+  function heading(text) {const item=node("h2",text);item.tabIndex=-1;return item;}
+  // A stale card reloads the list; anything else keeps the card open, with the text untouched.
+  function decideFailed(kind,error,fail,mark) {
+    if(error.stopped||!alive(mark))return;
+    if(error.status===401)return end(explain(error));
+    if(["P0404","P0409"].includes(error.code)){lists[kind]=null;void queueScreen(kind,body.dataset.tab||"waiting");announce(explain(error));return;}
+    fail.textContent=explain(error);
+  }
+  async function write(card,fail,kind,mark,run,after) {
+    if(card.dataset.busy)return;
+    card.dataset.busy="1";fail.textContent="";say("");
+    const controls=[...card.querySelectorAll("button,textarea")].filter(item=>!item.disabled);controls.forEach(item=>{item.disabled=true;});
+    const index=[...body.querySelectorAll(".adm-card")].indexOf(card);
+    try{await guard(run);if(!alive(mark))return;after();redraw(kind);const cards=body.querySelectorAll(".adm-card h2");(cards[Math.min(index,cards.length-1)]??body.querySelector(".adm-tabs button"))?.focus({preventScroll:cards.length<1});}
+    catch(error){decideFailed(kind,error,fail,mark);}
+    finally{delete card.dataset.busy;controls.forEach(item=>{item.disabled=false;});}
+  }
+  // One action inside a card that stays where it is.
+  async function perform(mark,holder,fail,run,after,words=explain) {
+    if(holder.dataset.busy)return;
+    holder.dataset.busy="1";fail.textContent="";say("");
+    const controls=[...holder.querySelectorAll("button,textarea")].filter(item=>!item.disabled);controls.forEach(item=>{item.disabled=true;});
+    try{await guard(run);lists.audit=null;if(alive(mark))after();}
+    catch(error){if(!alive(mark)||error.stopped)return;if(error.status===401)return end(explain(error));fail.textContent=words(error);}
+    finally{delete holder.dataset.busy;controls.forEach(item=>{item.disabled=false;});}
+  }
+  async function decideReport(row,resolution,explanation) {
+    const revision=await rpc("review_report",{target_case:row.case_id,expected_revision:row.revision,resolution,explanation});
+    Object.assign(row,{revision:Number.isInteger(revision)?revision:row.revision+1,decision:resolution,rationale:explanation,decided_at:new Date().toISOString(),decided_by:options.user,decided_by_name:null});
+    move("reports",row,resolution==="open"?"waiting":"done");
+  }
+  // Separate server lists (waiting, resolved) need the row in the right one.
+  function move(kind,row,tab) {
+    const own=lists[kind],key=KIND[kind].key,target=own[tab][0];
+    for(const list of [...own.waiting,...own.done])if(own.waiting[0]!==own.done[0])list.rows=list.rows.filter(item=>item[key]!==row[key]);
+    if(!target.rows.includes(row))target.rows.unshift(row);
+  }
+  function reopenReport(row,mark) {
+    return ()=>{const card=body.querySelector(".adm-tabs");const fail=node("p");void write(card,fail,"reports",mark,()=>decideReport(row,"open",t("Reaberta para conferir de novo.")),()=>announce(t("Denúncia reaberta."))).then(()=>{if(fail.textContent)announce(fail.textContent);});};
+  }
+  function reportCard(row,mark) {
+    const card=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),open=row.decision==="open",actions=group("adm-actions"),choice=group("adm-choice");
+    fail.setAttribute("role","alert");choice.hidden=true;card.dataset.id=row.case_id;
+    card.append(heading(t(ADMIN_REPORT_KINDS[row.category]??"Outro motivo")),node("p",[row.reported_name||names.get(row.reported)?t("Contra {name}",{name:nameOf(row.reported,row.reported_name)}):nameOf(row.reported),when(row.created_at)].filter(Boolean).join(" · "),"adm-muted"),
+      row.note?node("p",row.note,"adm-quote"):node("p",t("A pessoa não escreveu nada."),"adm-muted"));
+    if(!open)card.append(node("p",t(ADMIN_REPORT_STATES[row.decision]??"Outro motivo"),"adm-answer"),node("p",[row.rationale,when(row.decided_at),row.decided_by||row.decided_by_name?t("Por {name}",{name:row.decided_by===options.user?t("Você"):nameOf(row.decided_by,row.decided_by_name)}):""].filter(Boolean).join(" · "),"adm-muted"));
+    const choose=resolution=>{
+      const label=node("label",t("Quer acrescentar algo? (opcional)")),text=node("textarea");text.maxLength=440;text.rows=2;label.append(text);
+      const abuse=row.category!=="fair_play",reasons=resolution==="dismissed"?[abuse?"Conversa normal":"Jogo normal","Falta de prova","Outro"]:[abuse?"Ofensa clara":"Trapaça clara","Outro"];
+      const chips=group("adm-chips",...reasons.map(reason=>button(t(reason),()=>{
+        const extra=text.value.trim();
+        if(reason==="Outro"&&!extra){fail.textContent=t("Escreva o motivo no campo acima.");text.focus();return;}
+        void write(card,fail,"reports",mark,()=>decideReport(row,resolution,reason==="Outro"?extra:t(reason)+(extra?". "+extra:"")),()=>announce(t(resolution==="substantiated"&&features.has("measures")?"Decisão registrada. Para avisar ou suspender, abra Resolvidas.":"Decisão registrada."),"Reabrir",reopenReport(row,mark)));
+      })));
+      const question=node("h3",t(ADMIN_REPORT_STATES[resolution]));question.tabIndex=-1;
+      choice.replaceChildren(question,label,node("p",t("Por quê? Um toque já registra.")),chips,fail,node("p",t("Isto só registra a decisão. Ninguém é avisado, suspenso nem perde pontos."),"adm-muted"),
+        button(t("Voltar"),()=>{choice.hidden=true;actions.hidden=false;fail.textContent="";actions.querySelector("button").focus();}));
+      choice.hidden=false;actions.hidden=true;question.focus({preventScroll:true});choice.scrollIntoView({block:"nearest"});
+    };
+    if(open)actions.append(...[["dismissed","Não é problema"],["substantiated","É problema"]].map(([id,label])=>{const item=button(t(label),()=>choose(id));item.dataset.answer=id;return item;}));
+    else actions.append(button(t("Reabrir"),()=>void write(card,fail,"reports",mark,()=>decideReport(row,"open",t("Reaberta para conferir de novo.")),()=>announce(t("Denúncia reaberta.")))));
+    const more=details("Ver detalhes",node("p",t("Conta: {id}",{id:row.reported})),node("p",t("Denúncia: {id}",{id:row.case_id})));
+    if(row.revision>0)more.addEventListener("toggle",()=>{if(more.open&&!more.dataset.read){more.dataset.read="1";void earlier(row,more.lastElementChild,mark);}});
+    card.append(actions,choice,...(open?[]:[fail]),...(row.decision==="substantiated"&&features.has("measures")?[measuresOf(row,mark)]:[]),more);return card;
+  }
+  // Proposal 029. Asking about the own account answers an empty list, or that the server does not have it yet.
+  async function learnMeasures() {
+    if(features.has("measures")||features.has("no-measures"))return;
+    try{await rpc("measures",{person:options.user});features.add("measures");}
+    catch(error){if(missing(error))features.add("no-measures");else if(error.stopped||error.status===401)throw error;}
+  }
+  // What someone answered to a warning or suspension waits here until the team reads it (proposal 038).
+  async function showReplies(box,mark) {
+    const paint=found=>{box.replaceChildren(...found.map(row=>replyCard(row,mark,()=>paint(found.filter(item=>item!==row)))));box.hidden=!found.length;};
+    try{const found=await guard(()=>rpc("measure_replies"));if(alive(mark)&&Array.isArray(found))paint(found);}
+    catch(error){if(alive(mark)&&!error.stopped){box.hidden=false;failure(box,error,()=>void showReplies(box,mark));}}
+  }
+  function replyCard(row,mark,gone) {
+    const card=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),name=nameOf(row.person,row.username);fail.setAttribute("role","alert");card.dataset.reply=row.id;
+    card.append(heading(t("{name} respondeu",{name})),node("p",[t(row.kind==="suspension"?"Suspensão":"Aviso"),when(row.replied_at)].filter(Boolean).join(" · "),"adm-muted"),node("p",t("A equipe escreveu")+": "+row.reason),node("p",row.reply,"adm-quote"),fail,
+      group("adm-actions",button(t("Marcar como lida"),()=>void perform(mark,card,fail,()=>rpc("reply_seen",{measure:row.id}),()=>{gone();announce(t("Resposta lida."));(body.querySelector(".adm-card h2")??body.querySelector(".adm-tabs button")).focus();}),"adm-primary")),
+      measuresOf({reported:row.person,reported_name:row.username,case_id:null},mark));
+    return card;
+  }
+  function measuresOf(row,mark) {
+    const box=details("Avisar ou suspender"),inside=box.lastElementChild,name=nameOf(row.reported,row.reported_name);box.dataset.measures="1";
+    const blocked=text=>error=>error.code==="P0422"?t(text):explain(error);
+    const past=item=>{
+      const holder=group("adm-report"),fail=node("p",undefined,"adm-error"),suspension=item.kind==="suspension",over=suspension&&new Date(item.ends_at)<=new Date();fail.setAttribute("role","alert");
+      holder.append(node("h3",suspension?over?t("Suspensão que terminou"):t("Suspensão até {day}",{day:new Date(item.ends_at).toLocaleDateString(options.language())}):t("Aviso")),node("p",item.reason,"adm-quote"),node("p",when(item.created_at),"adm-muted"));
+      if(item.reply)holder.append(node("p",t("Resposta da pessoa")+": "+item.reply,"adm-answer"));
+      if(item.lifted_at)holder.append(node("p",t("Retirado")+" · "+when(item.lifted_at)+" · "+item.lift_reason,"adm-answer"));
+      else if(!over){
+        const open=button(t("Desfazer"),()=>{open.hidden=true;form.hidden=false;why.focus();}),form=group("adm-choice"),label=node("label",t("Por que desfazer? A pessoa vai ler.")),why=node("textarea");form.hidden=true;why.maxLength=500;why.rows=2;label.append(why);
+        form.append(label,fail,group("adm-actions",button(t("Confirmar"),()=>{
+          const text=why.value.trim();if(!text){fail.textContent=t("Escreva o motivo no campo acima.");why.focus();return;}
+          void perform(mark,holder,fail,()=>rpc("lift",{measure:item.id,why:text}),()=>{void load().then(()=>announce(t(suspension?"Suspensão retirada. A pessoa já pode jogar online.":"Aviso retirado.")));},blocked("Outra pessoa da equipe precisa desfazer."));
+        },"adm-primary"),button(t("Voltar"),()=>{form.hidden=true;open.hidden=false;open.focus();})));holder.append(open,form);
+      }
+      return holder;
+    };
+    const fresh=()=>{
+      const holder=group("adm-choice"),label=node("label",t("O que a pessoa vai ler")),text=node("textarea"),fail=node("p",undefined,"adm-error"),effect=node("p",undefined,"adm-muted"),chips=group("adm-chips");let days=null;
+      text.maxLength=500;text.rows=4;label.append(text);fail.setAttribute("role","alert");
+      text.value=t({abuse:"Você ofendeu outra pessoa durante uma partida online. Trate bem quem joga com você.",fair_play:"Recebemos uma denúncia sobre as suas partidas online e ela foi confirmada. Jogue sem ajuda de programa ou de outra pessoa."}[row.category]??(row.case_id?"Recebemos uma denúncia sobre você nas partidas online e ela foi confirmada.":""));
+      const send=button("",()=>{
+        const why=text.value.trim();if(!why){fail.textContent=t("Escreva o motivo no campo acima.");text.focus();return;}
+        void perform(mark,holder,fail,()=>rpc("measure",{person:row.reported,days,why,report:row.case_id}),()=>{const done=t(days?"Pessoa suspensa das partidas online.":"Aviso enviado.");void load().then(()=>announce(done));},blocked("Você não pode fazer isto com esta conta."));
+      },"adm-primary");
+      const pick=value=>{days=value;for(const chip of chips.children)chip.setAttribute("aria-pressed",String(chip.dataset.days===String(value)));send.textContent=t(value?"Suspender":"Enviar aviso");
+        effect.textContent=t(value?"A pessoa não começa partida online nova até o prazo acabar. Quem está jogando termina a partida. Estudar, jogar no aparelho e a conta continuam iguais.":"A pessoa vê o aviso ao abrir o jogo online. Nada mais muda.");};
+      for(const [value,words] of [[null,"Só avisar"],[1,"Suspender 1 dia"],[7,"Suspender 7 dias"],[30,"Suspender 30 dias"]]){const chip=button(t(words),()=>pick(value));chip.dataset.days=String(value);chips.append(chip);}
+      pick(null);holder.append(node("h3",t("O que fazer com {name}?",{name})),chips,effect,label,fail,send);return holder;
+    };
+    const load=async()=>{
+      inside.replaceChildren(node("p",t("Carregando…"),"adm-muted"));
+      try{const found=await guard(()=>rpc("measures",{person:row.reported}));if(!alive(mark))return;inside.replaceChildren(...found.map(past),...(row.reported===options.user?[]:[fresh()]));}
+      catch(error){if(alive(mark)&&!error.stopped)inside.replaceChildren(node("p",explain(error),"adm-error"),button(t("Tentar de novo"),()=>void load()));}
+    };
+    box.addEventListener("toggle",()=>{if(box.open&&!box.dataset.read){box.dataset.read="1";void load();}});
+    return box;
+  }
+  async function earlier(row,box,mark) {
+    const list=node("ol");box.append(node("h3",t("Decisões anteriores")),list);
+    let cursor;
+    const load=async()=>{
+      try{
+        const found=await guard(()=>rpc("report_history",{target_case:row.case_id,before_revision:cursor}));
+        if(!alive(mark))return;
+        for(const item of found)list.append(node("li",t(ADMIN_REPORT_STATES[item.decision]??"Outro motivo")+" · "+when(item.decided_at)+" · "+item.rationale));
+        cursor=found.at(-1)?.revision;
+        if(found.length===50){const next=button(t("Mostrar mais"),()=>{next.remove();void load();});box.append(next);}
+      }catch(error){if(alive(mark)&&!error.stopped)list.append(node("li",explain(error)));}
+    };
+    await load();
+  }
+  async function answerSuggestion(row,state,reply) {
+    const step=async next=>{const revision=await rpc("review_contribution",{target:row.id,expected_revision:row.revision,next_state:next,reply});Object.assign(row,{state:next,response:reply,revision:Number.isInteger(revision)?revision:row.revision+1,updated_at:new Date().toISOString()});};
+    if(row.state==="received"&&state==="accepted")await step("reviewing"); // the server only accepts what is under review
+    await step(state);move("contributions",row,["received","reviewing"].includes(state)?"waiting":"done");
+  }
+  function suggestionCard(row,mark) {
+    const card=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),actions=group("adm-actions"),choice=group("adm-choice"),moves=ADMIN_SUGGESTION_MOVES[row.state]??[],waiting=waitingRow.contributions(row);
+    fail.setAttribute("role","alert");choice.hidden=true;card.dataset.id=row.id;
+    card.append(heading(row.title),node("p",[t(ADMIN_SUGGESTION_KINDS[row.category]??"Ideia"),t(ADMIN_SUGGESTION_STATES[row.state]??"Nova"),when(row.submitted_at)].filter(Boolean).join(" · "),"adm-muted"),node("p",row.description,"adm-quote"));
+    if(row.response)card.append(node("p",t("Resposta")+": "+row.response,"adm-answer"));
+    const choose=state=>{
+      const label=node("label",t("Resposta para quem enviou")),text=node("textarea");text.maxLength=500;text.rows=3;text.value=t(ADMIN_REPLIES[state]);label.append(text);
+      const question=node("h3",t(ADMIN_MOVE_LABELS[state]));question.tabIndex=-1;
+      const send=button(t("Enviar resposta"),()=>{
+        const reply=text.value.trim();if(!reply){text.focus();return;}
+        void write(card,fail,"contributions",mark,()=>answerSuggestion(row,state,reply),()=>announce(t("Resposta enviada."),"Reabrir",state==="reviewing"?null:()=>{const tabs=body.querySelector(".adm-tabs"),note=node("p");void write(tabs,note,"contributions",mark,()=>answerSuggestion(row,"reviewing",t("Vamos olhar de novo.")),()=>announce(t("Sugestão reaberta."))).then(()=>{if(note.textContent)announce(note.textContent);});}));
+      },"adm-primary");
+      choice.replaceChildren(question,label,fail,node("p",t("Quem enviou vai ler esta resposta. O app não muda sozinho."),"adm-muted"),group("adm-actions",send,button(t("Voltar"),()=>{choice.hidden=true;actions.hidden=false;extra.hidden=false;fail.textContent="";})));
+      choice.hidden=false;actions.hidden=true;extra.hidden=true;question.focus({preventScroll:true});choice.scrollIntoView({block:"nearest"});
+    };
+    const option=state=>{const item=button(t(ADMIN_MOVE_LABELS[state]),()=>choose(state));item.dataset.answer=state;return item;};
+    const main=moves.filter(state=>waiting?["accepted","duplicate","declined"].includes(state):true),others=moves.filter(state=>!main.includes(state));
+    actions.append(...main.map(option));
+    if(!waiting)actions.append(button(t("Reabrir"),()=>void write(card,fail,"contributions",mark,()=>answerSuggestion(row,"reviewing",t("Vamos olhar de novo.")),()=>announce(t("Sugestão reaberta.")))));
+    const extra=details("Mais opções",...others.map(option),node("p",t("Sugestão: {id}",{id:row.id}),"adm-muted"));
+    card.append(actions,choice,...(waiting?[]:[fail]),extra);return card;
+  }
+
+  // ---- Content reports: one card per item, the most repeated first
+  const CONTENT_STATES=[["new","Esperando"],["resolved","Resolvidos"],["declined","Não procedem"]];
+  let contentCourse=null;
+  const contentPlace=row=>[t(row.course==="ingles"?"Inglês":"Xadrez"),row.item,row.part].filter(Boolean).join(" · ");
+  // Ready to paste in a message: what, where, what the app expected and what the person said.
+  const contentText=list=>list.map((row,index)=>[`${index+1}. ${contentPlace(row)} (${row.total})`,row.reports[0]?.excerpt&&"   "+row.reports[0].excerpt,row.reports[0]?.expected&&`   ${t("O app esperava")}: ${row.reports[0].expected}`,
+    ...row.reports.map(item=>`   - ${t(ADMIN_CONTENT_KINDS[item.category]??"Outra coisa")}${item.answer?`. ${t("Resposta da pessoa")}: ${item.answer}`:""}${item.note?`. ${item.note.replace(/\s+/g," ")}`:""} (${item.app_version})`)].filter(Boolean).join("\n")).join("\n\n");
+  function contentScreen(state,mark=turn) {
+    const tabs=group("adm-tabs"),courses=group("adm-tabs"),tools=group("adm-actions"),box=group("adm-cards"),blocked=group("adm-cards");let found=[],end=false;
+    for(const item of [tabs,courses])item.setAttribute("role","group");
+    for(const [id,label] of CONTENT_STATES){const item=button(t(label),()=>{say("");contentScreen(id);});item.setAttribute("aria-pressed",String(id===state));item.dataset.tab=id;tabs.append(item);}
+    for(const [id,label] of [[null,"Todos"],["xadrez","Xadrez"],["ingles","Inglês"]]){const item=button(t(label),()=>{contentCourse=id;say("");contentScreen(state);});item.setAttribute("aria-pressed",String(id===contentCourse));item.dataset.course=id??"all";courses.append(item);}
+    body.replaceChildren(tabs,courses,tools,box,blocked);
+    // What was decided here left the server list, so the next page is counted from what is still on the screen.
+    const load=async()=>{
+      for(let page=Math.floor(found.length/25);;page++){
+        const rows=await rpc("content_reports",{queue_state:state,only_course:contentCourse,page});if(!Array.isArray(rows))throw new Error("list");
+        const seen=new Set(found.map(row=>row.course+row.item+"|"+row.part)),fresh=rows.filter(row=>!seen.has(row.course+row.item+"|"+row.part));found.push(...fresh);end=rows.length<25;if(end||fresh.length)return;
+      }
+    };
+    const paint=()=>{
+      tools.replaceChildren(...(found.length?[button(t("Copiar estes relatos"),async()=>{try{await navigator.clipboard.writeText(contentText(found));announce(t("Relatos copiados."));}catch(_){say(t("Não deu para copiar."));}})]:[]));
+      box.replaceChildren(...found.map(card));if(!found.length)box.append(node("p",t(state==="new"?"Nenhum relato esperando.":"Nenhum relato aqui ainda."),"adm-empty"));
+      if(!end){const more=button(t("Mostrar mais"),async()=>{more.disabled=true;try{await guard(load);if(alive(mark))paint();}catch(error){if(alive(mark)&&!error.stopped){more.disabled=false;say(explain(error));}}});box.append(more);}
+    };
+    const act=(...step)=>perform(mark,...step);
+    const card=row=>{
+      const item=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),actions=group("adm-actions"),first=row.reports[0]??{},total=Number(row.total),people=Number(row.people);fail.setAttribute("role","alert");item.dataset.item=row.item;
+      item.append(heading(first.excerpt||row.item),node("p",[contentPlace(row),total===1?t("1 relato"):t("{n} relatos",{n:total}),people>1?t("{n} pessoas diferentes",{n:people}):"",when(row.last_at)].filter(Boolean).join(" · "),"adm-muted"));
+      if(first.expected)item.append(node("p",t("O app esperava")+": "+first.expected));
+      for(const report of row.reports)item.append(reportLine(report));
+      const ids=row.reports.map(report=>report.id),move=(next,text)=>void act(item,fail,()=>rpc("decide_content",{targets:ids,next_state:next}),()=>{
+        // The server sends thirty at a time for one item: the others of it come now.
+        if(total>ids.length)return void contentScreen(state).then(()=>announce(t(text)));
+        const at=found.indexOf(row),next=()=>{
+          if(!alive(mark))return;paint();
+          announce(t(text),"Desfazer",()=>{const note=node("p");void act(tabs,note,()=>rpc("decide_content",{targets:ids,next_state:state}),()=>{contentScreen(state).then(()=>announce(t("Relato reaberto.")));}).then(()=>{if(note.textContent)say(note.textContent);});});
+          (box.querySelectorAll(".adm-card h2")[Math.min(at,found.length-1)]??tabs.querySelector("button")).focus({preventScroll:!found.length});
+        };
+        found.splice(at,1);if(found.length||end)next();else void guard(load).then(next,next);
+      });
+      if(state!=="new")actions.append(button(t("Reabrir"),()=>move("new","Relato reaberto.")));
+      else for(const [id,label,text] of [["resolved","Resolvido","Marcado como resolvido."],["declined","Não procede","Marcado como não procede."]]){const choice=button(t(label),()=>move(id,text));choice.dataset.answer=id;actions.append(choice);}
+      item.append(fail,actions);return item;
+    };
+    const reportLine=report=>{
+      const line=group("adm-report"),label=t(ADMIN_CONTENT_KINDS[report.category]??"Outra coisa");
+      line.append(node("h3",label));if(report.answer)line.append(node("p",t("Resposta da pessoa")+": "+report.answer,"adm-quote"));if(report.note)line.append(node("p",report.note,"adm-quote"));
+      line.append(node("p",[when(report.received_at),t("versão {v}",{v:report.app_version}),report.team?t("da equipe"):""].filter(Boolean).join(" · "),"adm-muted"));
+      if(report.block_id)line.append(blockState(report.blocked_until));
+      else if(!report.team)line.append(details("Ver detalhes",...(Number(report.same_person)>1?[node("p",t("A mesma pessoa mandou {n} no total",{n:Number(report.same_person)}))]:[]),blockForm(report)));
+      return line;
+    };
+    const blockState=until=>node("p",until?t("Impedida até {day}",{day:new Date(until).toLocaleDateString(options.language())}):t("Impedida até alguém liberar"),"adm-answer");
+    const blockForm=report=>{
+      const holder=group("adm-block"),open=button(t("Impedir esta pessoa de mandar relatos"),()=>{open.hidden=true;form.hidden=false;reason.focus();}),form=group("adm-choice"),label=node("label",t("Por quê?")),reason=node("textarea"),fail=node("p",undefined,"adm-error"),terms=group("adm-chips");
+      form.hidden=true;reason.maxLength=300;reason.rows=2;label.append(reason);fail.setAttribute("role","alert");let days=7;
+      for(const [value,text] of [[7,"7 dias"],[30,"30 dias"],[null,"Até alguém liberar"]]){const chip=button(t(text),()=>{days=value;for(const other of terms.children)other.setAttribute("aria-pressed",String(other===chip));});chip.setAttribute("aria-pressed",String(value===days));terms.append(chip);}
+      form.append(node("p",t("Só os relatos param. Estudar, jogar e a conta continuam iguais."),"adm-muted"),label,node("p",t("Por quanto tempo?")),terms,fail,group("adm-actions",button(t("Confirmar impedimento"),()=>{
+        const why=reason.value.trim();if(!why){fail.textContent=t("Escreva o motivo no campo acima.");reason.focus();return;}
+        void act(holder,fail,()=>rpc("block_reporter",{target:report.id,reason:why,days}),()=>{contentScreen(state).then(()=>announce(t("Pessoa impedida de mandar relatos.")));});
+      },"adm-primary"),button(t("Voltar"),()=>{form.hidden=true;open.hidden=false;open.focus();})));
+      holder.append(open,form);return holder;
+    };
+    const showBlocks=async()=>{
+      const rows=await rpc("report_blocks");if(!alive(mark)||!Array.isArray(rows)||!rows.length)return;
+      blocked.append(node("h2",t("Pessoas impedidas")),...rows.map(row=>{const item=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error");fail.setAttribute("role","alert");
+        item.append(node("p",row.reason,"adm-quote"),blockState(row.until),fail,group("adm-actions",button(t("Permitir de novo"),()=>void act(item,fail,()=>rpc("unblock_reporter",{target:row.id}),()=>{contentScreen(state).then(()=>announce(t("A pessoa pode mandar relatos de novo.")));}))));return item;}));
+    };
+    return show(mark,box,load,paint).then(()=>showBlocks().catch(()=>{}));
+  }
+
+  // ---- Team
+  function staffScreen(mark) {
+    const box=group("adm-cards"),add=button(t("Adicionar pessoa"),()=>{person=null;go("staff","add");},"adm-primary");
+    body.append(add,box);if(lists.staff&&stale("staff"))lists.staff=null;
+    return show(mark,box,async()=>{await fill("staff");},()=>{
+      const people=rows("staff");
+      if(!people.length)box.append(node("p",t("Ainda não há ninguém na equipe além do proprietário."),"adm-empty"));
+      for(const row of people){
+        const name=nameOf(row.user_id),card=node("article",undefined,"adm-card"),fail=node("p",undefined,"adm-error"),can=canDo(row.permissions);
+        fail.setAttribute("role","alert");card.dataset.id=row.user_id;
+        const change=button(t("Mudar"),()=>{person={id:row.user_id,name:names.get(row.user_id),row};go("staff","add");}),remove=button(t("Remover"),async()=>{
+          try{
+            await guard(()=>rpc("set_member",{target:row.user_id,new_role:null,grants:[]}),{fresh:{title:t("Remover {name}",{name}),text:t("{name} vai sair da equipe e perder o acesso agora.",{name})}});
+            if(!alive(mark))return;
+            lists.staff=lists.audit=null;go("staff");announce(t("{name} saiu da equipe.",{name}));
+          }catch(error){if(alive(mark)&&!error.stopped)fail.textContent=explain(error);}
+        },"adm-danger");
+        change.setAttribute("aria-label",t("Mudar {name}",{name}));remove.setAttribute("aria-label",t("Remover {name}",{name}));
+        card.append(heading(name),node("p",t(ADMIN_ROLES[row.member_role]??"Colaborador"),"adm-muted"),node("p",can?t("Pode {list}",{list:can})+".":t("Sem acesso ao painel")+"."),group("adm-actions",change,remove),fail,details("Ver detalhes",node("p",t("Conta: {id}",{id:row.user_id}))));
+        box.append(card);
+      }
+      if(!ended("staff"))box.append(button(t("Mostrar mais"),()=>show(mark,box,()=>lists.staff.all[0].more(),()=>go("staff"))));
+    });
+  }
+  async function addScreen(mark) {
+    const box=group("adm-cards");body.append(box);
+    if(person)return roleStep(box,mark);
+    findPerson(box,mark,(id,name)=>{person={id,name,row:lists.staff&&rows("staff").find(row=>row.user_id===id)};go("staff","add");});
+  }
+  // The field that finds a person by name or by the code of the account. The code leads to the same row, so nobody is chosen without being seen.
+  function findPerson(box,mark,pick) {
+    const byName=features.has("find"),form=node("form",undefined,"adm-card"),label=node("label",t(byName?"Nome de usuário ou código da conta":"Código da conta")),input=node("input"),note=node("p",undefined,"adm-error"),found=group("adm-list");
+    note.setAttribute("role","status");input.type="text";input.autocomplete="off";input.autocapitalize="none";input.spellcheck=false;input.maxLength=60;label.append(input);
+    form.append(label,note);box.append(form,found);
+    const search=playerFind({input,list:found,note,
+      words:{none:t("Ninguém com esse nome."),one:t("1 pessoa encontrada."),many:n=>t("{n} pessoas encontradas.",{n}),fail:error=>alive(mark)&&!error.stopped?explain(error):""},
+      check:value=>ADMIN_ID.test(value)||byName&&/^[a-z0-9_]{1,24}$/.test(value)?"":t(byName&&!/^[a-f0-9]{8}-/.test(value)?"Use só letras, números e sublinhado.":"Esse código não está completo."),
+      search:async value=>{
+        if(!ADMIN_ID.test(value))return guard(()=>rpc("find",{name_start:value}));
+        await learnNames([value]);return [{user_id:value,username:names.get(value)}];
+      },
+      row:item=>{
+        const mine=item.user_id===options.user,row=button(undefined,()=>{if(item.username)names.set(item.user_id,item.username);pick(item.user_id,item.username);},"adm-row"),text=node("span",undefined,"adm-rowtext");
+        text.append(node("strong",item.username??t("Conta sem nome disponível")),node("span",mine?t("Esta conta já é sua."):item.member_role?t(ADMIN_ROLES[item.member_role]):""));
+        row.disabled=mine;row.append(text,...(mine?[]:[icon("go")]));return row;
+      }});
+    form.onsubmit=event=>{event.preventDefault();void search();};
+  }
+  // Warning or suspending someone nobody reported yet.
+  async function playerScreen(mark) {
+    const box=group("adm-cards");body.append(box);
+    findPerson(box,mark,(id,name)=>{
+      const card=node("article",undefined,"adm-card"),title=heading(nameOf(id,name)),measures=measuresOf({reported:id,reported_name:name,case_id:null},mark);
+      card.dataset.id=id;card.append(title,measures);box.replaceChildren(card,button(t("Procurar outra pessoa"),()=>go("reports","find")));measures.open=true;title.focus();
+    });
+  }
+  function roleStep(box,mark) {
+    const known=person.name||names.get(person.id),name=known||t("Esta pessoa"),before=person.row,question=heading(known?t("O que {name} vai fazer?",{name}):t("O que esta pessoa vai fazer?")),card=group("adm-card",question,...(known?[]:[node("p",t("Conta: {id}",{id:person.id}),"adm-muted")]));
+    const confirm=(role,grants)=>{
+      const can=canDo(grants),fail=node("p",undefined,"adm-error"),sentence=heading(can?t("{name} vai poder {list}.",{name,list:can}):t("{name} vai aparecer na equipe, sem acesso ao painel.",{name}));fail.setAttribute("role","alert");
+      const yes=button(t("Confirmar"),async()=>{
+        yes.disabled=true;
+        try{
+          await guard(()=>rpc("set_member",{target:person.id,new_role:role,grants}),role==="administrator"?{fresh:{title:t("Administrador"),text:t("{name} vai poder {list}.",{name,list:can})}}:{});
+          if(!alive(mark))return;
+          lists.staff=lists.audit=null;person=null;go("staff");announce(t(before||!can?"Pronto. O acesso de {name} mudou.":"Pronto. {name} já pode entrar na Administração.",{name}));
+        }catch(error){if(alive(mark)){yes.disabled=false;if(!error.stopped)fail.textContent=explain(error);}}
+      },"adm-primary");
+      box.replaceChildren(group("adm-card",sentence,node("p",t(ADMIN_ROLES[role]),"adm-muted"),fail,group("adm-actions",yes,button(t("Voltar"),()=>{box.replaceChildren(card);question.focus();}))));sentence.focus();
+    };
+    const all=ADMIN_GRANTS.map(([id])=>id);
+    for(const [label,role,grants] of [["Cuida das denúncias","moderator",["reports.review"]],["Cuida das sugestões e dos relatos","moderator",["community.review"]],["Administrador","administrator",all]]){
+      const pick=button(undefined,()=>confirm(role,grants),"adm-row"),text=node("span",undefined,"adm-rowtext");text.append(node("strong",t(label)),node("span",canDo(grants)));pick.append(text,icon("go"));pick.dataset.role=role+":"+grants[0];
+      if(before&&before.member_role===role&&before.permissions.length===grants.length&&grants.every(id=>before.permissions.includes(id)))pick.setAttribute("aria-current","true");
+      card.append(pick);
+    }
+    const boxes=ADMIN_GRANTS.map(([id,label])=>{const row=node("label",undefined,"adm-check"),tick=node("input");tick.type="checkbox";tick.value=id;tick.checked=Boolean(before?.permissions.includes(id));row.append(tick,node("span",t(label)));return {row,tick};});
+    card.append(details("Personalizar",...boxes.map(item=>item.row),button(t("Usar esta escolha"),()=>{const grants=boxes.filter(item=>item.tick.checked).map(item=>item.tick.value);confirm(grants.includes("audit.read")?"administrator":grants.length?"moderator":"contributor",grants);})));
+    box.replaceChildren(card);question.focus({preventScroll:true});
+  }
+
+  // ---- Server
+  function capacityState(data) {
+    if(!Array.isArray(data?.resources))throw new Error("capacity");
+    const find=id=>data.resources.find(item=>item.id===id),steps=[70,80,90,100],levelOf=percent=>steps.filter(limit=>percent>=limit).length;
+    const bars=[["database","Banco de dados"],["egress","Tráfego do mês"],["realtime_connections","Conexões ao mesmo tempo"]].map(([id,label])=>{
+      const item=find(id),ready=item?.availability==="fresh"&&item.used!=null&&item.budget>0;
+      return {id,label,ready,used:item?.used,total:item?.budget,unit:item?.unit,percent:ready?100*item.used/item.budget:null,level:ready?item.level??levelOf(100*item.used/item.budget):0,at:item?.observed_at};
+    });
+    const people=find("registered"),limit=data.settings?.owner_limit,counted=people?.availability==="fresh"&&people.used!=null&&limit>0;
+    bars.push({id:"registered",label:"Contas",ready:counted,used:people?.used,total:limit,unit:"",percent:counted?100*people.used/limit:null,level:counted?levelOf(100*people.used/limit):0,at:people?.observed_at});
+    const others=data.resources.filter(item=>item.availability==="fresh"&&item.level>=1&&!bars.some(bar=>bar.id===item.id)).map(item=>({id:item.id,label:null,level:item.level,percent:item.percent,ready:true}));
+    const worst=[...bars.filter(bar=>bar.ready),...others].sort((a,b)=>b.level-a.level||(b.percent??0)-(a.percent??0))[0],level=worst?.level??0;
+    return {bars,worst,level,word:!worst?"Sem medição":level>=3?"Perto do limite":level?"Atenção":"Tudo certo",colour:!worst?"none":level>=3?"red":level?"yellow":"green"};
+  }
+  function amount(value,unit) {
+    const language=options.language(),number=(n,digits=1)=>Number(n).toLocaleString(language,{maximumFractionDigits:digits});
+    if(unit==="bytes")return value>=1e9?number(value/1e9)+" GB":number(value/1e6,0)+" MB";
+    return number(value,0);
+  }
+  let capacity=null;
+  const readCapacity=async()=>{capacity=await rpc("capacity");};
+  async function capacityScreen(mark) {
+    const box=group("adm-cards");body.append(box);
+    const paint=()=>{
+      const state=capacityState(capacity),worst=state.worst,light=group("adm-card adm-light",node("span",undefined,"adm-lamp"),heading(t(state.word)));light.dataset.colour=state.colour;
+      const label=worst&&(worst.label?t(worst.label):t(ADMIN_RESOURCES[worst.id]??"Um item do servidor"));
+      light.append(node("p",state.level?t("{name}: {p}% do limite.",{name:label,p:Math.round(worst.percent)}):!worst?t("Ainda não há medição recente para mostrar."):t(state.bars.every(bar=>bar.ready)?"O servidor tem folga.":"O que foi medido está com folga. Falta medição em parte dos itens.")));
+      const bars=group("adm-card adm-bars");
+      for(const bar of state.bars){
+        const row=node("div"),line=group("adm-barline",node("strong",t(bar.label)),node("span",bar.ready?t("{used} de {total}",{used:amount(bar.used,bar.unit),total:amount(bar.total,bar.unit)}):t("Sem medição")));row.append(line);
+        if(bar.ready){const meter=node("progress");meter.max=100;meter.value=Math.min(100,bar.percent);meter.dataset.level=String(bar.level);meter.setAttribute("aria-label",t(bar.label)+": "+Math.round(bar.percent)+"%");row.append(meter);}
+        bars.append(row);
+      }
+      box.append(light,bars);
+      const times=state.bars.filter(bar=>bar.ready).map(bar=>bar.at).sort();
+      if(times.length)box.append(node("p",t("Medido {when}",{when:when(times.at(-1))}),"adm-muted"));
+      if(capacity.unread)box.append(node("p",capacity.unread===1?t("1 aviso não lido"):t("{n} avisos não lidos",{n:capacity.unread}),"adm-muted"));
+      box.append(button(t("Ver detalhes"),()=>go("capacity","details")));
+    };
+    box.append(node("p",t("Carregando…"),"adm-muted"));
+    try{await guard(readCapacity);if(alive(mark)){box.replaceChildren();paint();}}
+    catch(error){
+      if(!alive(mark))return;
+      if(missing(error))box.replaceChildren(group("adm-card",heading(t("A medição do servidor ainda não foi ligada")),node("p",t("O app funciona normalmente. Falta só instalar a medição no servidor para ver o consumo aqui."))));
+      else failure(box,error,()=>go("capacity"));
+      return;
+    }
+    capacityTimer=setInterval(()=>{if(alive(mark)&&!document.hidden)void readCapacity().then(()=>{if(alive(mark)){box.replaceChildren();paint();}},()=>{});},120000);
+  }
+  async function capacityDetails(mark) {
+    const box=node("div");body.append(box);
+    const change=name=>async args=>{try{await guard(()=>rpc(name,args));if(alive(mark))go("capacity","details");}catch(error){if(alive(mark)&&!error.stopped)say(explain(error));}};
+    await show(mark,box,async()=>{if(!capacity)await readCapacity();},()=>{
+      const current=capacity;capacity=null;
+      renderCapacityAdmin(box,current,{locale:options.language(),refresh:()=>go("capacity","details"),read:target_id=>change("capacity_read")({target_id}),
+        ...(options.capacityWrites&&{change:change("capacity_config"),measure:change("capacity_measure"),plan:change("capacity_plan")})});
+    });
+  }
+
+  // ---- History
+  function sentence(row) {
+    const mine=row.actor===options.user,who=nameOfStaff(row.actor),person=row.subject===options.user?t("Você"):names.get(row.subject)||t("uma pessoa"),d=row.details??{};
+    const say=(own,other)=>t(mine?own:other,{who,person});
+    if(row.action==="report.review"){const verb={dismissed:"arquivou",substantiated:"confirmou",open:"reabriu"}[d.decision];if(verb)return say("Você "+verb+" uma denúncia","{who} "+verb+" uma denúncia");}
+    if(row.action==="community.review"){const verb=d.after==="accepted"?"aceitou uma sugestão":d.after==="declined"?"recusou uma sugestão":"respondeu a uma sugestão";return say("Você "+verb,"{who} "+verb);}
+    if(row.action==="content.review")return say("Você cuidou de relatos de conteúdo","{who} cuidou de relatos de conteúdo");
+    if(row.action==="content.block")return say("Você impediu alguém de mandar relatos","{who} impediu alguém de mandar relatos");
+    if(row.action==="content.unblock")return say("Você permitiu relatos de novo","{who} permitiu relatos de novo");
+    if(row.action==="player.measure")return d.days?say("Você suspendeu {person}","{who} suspendeu {person}"):say("Você avisou {person}","{who} avisou {person}");
+    if(row.action==="player.lift")return say("Você desfez um aviso ou uma suspensão","{who} desfez um aviso ou uma suspensão");
+    if(row.action==="staff.change")return !d.after?say("Você tirou {person} da equipe","{who} tirou {person} da equipe"):!d.before?say("Você colocou {person} na equipe","{who} colocou {person} na equipe"):say("Você mudou o acesso de {person}","{who} mudou o acesso de {person}");
+    if(row.action.startsWith("capacity."))return say("Você mudou os limites do servidor","{who} mudou os limites do servidor");
+    if(row.action==="owner.bootstrap")return say("Você virou proprietário","{who} virou proprietário");
+    if(row.action==="owner.recover")return t("A propriedade passou para outra conta");
+    return say("Você fez uma mudança na administração","{who} fez uma mudança na administração");
+  }
+  const nameOfStaff=id=>names.get(id)||t("Alguém da equipe");
+  function auditScreen(mark) {
+    const box=group("adm-cards");body.append(box);if(lists.audit&&stale("audit"))lists.audit=null;
+    const paint=()=>{
+      const all=rows("audit"),list=node("ol",undefined,"adm-history");
+      for(const row of all){
+        const item=node("li"),after=row.action==="staff.change"&&row.details?.after,can=after&&canDo(after.permissions??[]);
+        item.append(node("p",sentence(row)+", "+when(row.at)+"."));if(can)item.append(node("p",t(ADMIN_ROLES[after.role]??"Colaborador")+": "+can+".","adm-muted"));
+        item.append(details("Ver detalhes",node("p",t("Registro {id}",{id:row.id})),...(row.actor?[node("p",t("Quem fez: {id}",{id:row.actor}))]:[]),node("p",t("Sobre: {id}",{id:row.subject})),...(row.details?.incident?[node("p",row.details.incident)]:[]),...(row.details?.reason?[node("p",row.details.reason)]:[])));list.append(item);
+      }
+      box.replaceChildren(all.length?list:node("p",t("Nada registrado ainda."),"adm-empty"));
+      if(!ended("audit")){const more=button(t("Mostrar mais"),async()=>{more.disabled=true;try{await guard(()=>fill("audit","all",1));if(alive(mark))paint();}catch(error){if(alive(mark)&&!error.stopped){more.disabled=false;say(explain(error));}}});box.append(more);}
+    };
+    return show(mark,box,()=>fill("audit"),paint);
+  }
+
+  // ---- Entry
+  async function enter(area=null) {
+    const mark=++turn;say("");body.replaceChildren(node("p",t("Carregando…"),"adm-muted"));
+    try{await readAccess();if(alive(mark)){options.entered?.();go(area);}}
+    catch(error){
+      if(!alive(mark)||error.stopped)return;
+      if(refused(error)||error.status===401)return end(t(error.status===401?"Sua sessão terminou. Entre de novo na sua conta.":"Sua conta não tem acesso à administração."));
+      failure(body,error,()=>enter(area));
+    }
+  }
+  function start() {
+    options.title(t("Administração"),true,place);backButton.replaceChildren(icon("back"),node("span",t("Voltar")));backButton.hidden=!options.leave;
+    if(options.confirmed)return enter();
+    const form=codeForm(t("Código do autenticador"),t("Abra seu aplicativo autenticador e digite os seis números."),()=>void enter(),null);
+    body.replaceChildren(form);form.start();
+  }
+  start();
+  return Object.freeze({back,close,go,
+    redraw() {if(access)go(place.area,place.step,{focus:false});else if(!closed)start();},
+    get area() {return place.area;},get closed() {return closed;},get allowed() {return ADMIN_AREAS.filter(([id])=>may(id)).map(([id])=>id);}});
+}

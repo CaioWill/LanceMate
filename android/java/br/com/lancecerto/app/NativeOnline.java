@@ -219,7 +219,7 @@ final class NativeOnline {
         }
     }
 
-    private static byte[] read(InputStream source,int limit) throws IOException {
+    static byte[] read(InputStream source,int limit) throws IOException {
         ByteArrayOutputStream result=new ByteArrayOutputStream();
         byte[] chunk=new byte[8192];
         for (int count;(count=source.read(chunk))!=-1;) {

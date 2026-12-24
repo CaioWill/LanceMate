@@ -257,7 +257,7 @@ function tutorPlan(before,after,move,ending=tutorBoardEnding(after)) {
     const file=move.to[0];
     const open=board=>Array.from({length:6},(_,index)=>board.get(file+(index+2))).every(piece=>piece?.type!=="p");
     if (open(after)&&(move.from[0]!==file||!open(before))) {
-      return uiText("A torre ocupa a coluna {file}, livre de peões. Procure casas de entrada antes de avançar.",{file});
+      return uiText("A torre ocupa a coluna {file}, livre de peões. Procure casas de entrada antes de avançar.",{file:"“"+file+"”"});
     }
   }
   if (move.piece==="k") {

@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos da unidade 24. As capas e as peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,NIGHT,PEACH,PALE,arrow,at,bill,bubble,burst,c,clock,coins,cross,desk,door,face,flat,g,ground,heart,house,line,p,paper,person,phone,plane,r,room,say,scale,shine,sky,tick,tower,tree,txt}=A.kit;
+const cap=(x,y,k)=>at(x,y,k,p("M-24 4V22Q0 36 24 22V4z",NIGHT)+p("M-48-4 0-24 48-4 0 16z",NIGHT)+line("M0-4 34 6V26",GOLD,4)+c(34,30,5,GOLD,""));
+const gown=(x,y,k,o={})=>at(x,y,k,person(0,0,{b:NIGHT,...o})+p("M-22 50V14Q-20 2 0 2T22 14V50z",NIGHT)+line("M-8 4 0 18 8 4",GOLD,4)+cap(0,-42,.62));
+const helmet=(x,y,k,f)=>at(x,y,k,p("M-22 0Q-22-24 0-24T22 0z",f)+r(-28,-3,56,8,f,4));
+A.add({
+degree:room(SKY,WOOD)+at(160,96,1.15,r(-86,-56,172,112,"#fff",4)+r(-76,-46,152,92,"none",2)+line("M-50-22H50M-36-4H36",STONE,6)+c(44,30,17,HOT)+p("M34 42 30 66 44 56 58 66 54 42z",HOT))+txt(136,132,"BA",24),
+college:sky()+ground(192)+p("M60 92 160 34 260 92z",WALL)+r(72,92,176,100,WALL,2)+[92,128,176,212].map(x=>r(x,98,16,90,"#fff",2)).join("")+r(148,140,24,52,WOOD2,2)+c(160,70,12,HOT)+line("M52 192H268",INK,5),
+graduate:sky()+ground(200)+gown(110,132,1.15,{r:"M17 8 34-14 40-34"})+gown(216,138,1.05,{k:SKIN2,l:"M-17 8-34-14-40-34",long:1})+shine(164,58,1.2)+shine(280,60,.9),
+scholarship:room(PEACH,WOOD)+at(118,112,1.1,cap(0,-10,1.15))+coins(250,166,6,1.35)+arrow("M182 112H200",208,112,0,HOT2),
+engineer:room(SKY,WOOD)+at(222,96,1,r(-54,-46,108,92,NIGHT,4)+line("M-38 28V-6L-6-30 26-6V28zM-38-6H26M-6 28V8",GLASS,4))+person(108,124,{b:HOT,s:1.25,r:"M17 8 40 0"})+helmet(108,84,1.05,GOLD),
+lawyer:room(WALL,WOOD)+person(108,122,{b:NIGHT,s:1.25,bib:"#fff"})+p("M108 124 102 132 108 158 114 132z",HOT)+scale(226,116,.95,-8),
+scientist:room(SKY,WOOD)+person(104,122,{b:"#fff",s:1.25,r:"M17 8 40 2 48-10",long:1})+line("M92 98H100M108 98H116",INK,4)+at(196,110,1.1,p("M-10-40H10V-10L30 34Q32 44 20 44H-20Q-32 44-30 34L-10-10z","#fff")+flat("M-16 12H16L26 36Q26 40 20 40H-20Q-26 40-26 36z",LEAF)+c(-4,24,4,"#fff","")+c(8,18,3,"#fff",""))+c(204,56,6,LEAF)+c(192,42,4,LEAF),
+pilot:sky()+plane(226,74,"#fff",.72,-14)+person(110,134,{b:NIGHT,s:1.25})+p("M84 100Q84 80 110 78T136 100L144 106H76z","#fff")+r(84,96,52,9,NIGHT,2)+c(110,90,5,GOLD)+line("M94 140H104M116 140H126",GOLD,4),
+architect:room(WALL,WOOD)+desk(168)+r(120,148,150,20,"#fff",2)+at(206,120,.62,house(-60,-52,{s:1}))+person(78,122,{b:LEAF,s:1.15,k:SKIN2,r:"M17 8 34 20 50 22"})+g("translate(142 126) rotate(28)",r(-4,-30,8,44,GOLD,2)+p("M-4 14H4L0 24z",INK)),
+fluent:room(PEACH,WOOD)+face(76,124,.95,{mouth:"o"})+say(124,28,84,42,"Hello",-1,"#fff",22)+say(212,62,82,42,"Hola",-1,LEAF,22)+say(140,104,96,42,"Bonjour",-1,GOLD,20),
+opportunity:flat("M0 0H320V240H0z",NIGHT)+flat("M110 30H210V200H110z","#fff3c9")+flat("M110 200H210L262 240H58z","#ffe6a1")+p("M210 30 262 50V222L210 200z",WOOD2)+c(222,122,4,GOLD)+person(160,146,{b:HOT,s:.95,back:0})+shine(136,60,.8)+shine(188,74,.7),
+accept:room(SKY,WOOD)+at(112,114,1.25,paper(0,0,1,4))+at(232,112,1.2,c(0,0,36,LEAF)+tick(0,0,1.2,"#fff"))+line("M96 154H126",INK,4),
+reject:room(PEACH,WOOD)+at(112,114,1.25,paper(0,0,1,4))+at(232,112,1.2,c(0,0,36,HOT)+cross(0,0,1.2,"#fff")),
+wealthy:sky()+ground(188)+at(214,112,1,r(-70,-24,140,100,WALL,2)+p("M-82-24 0-72 82-24z",HOT)+[-46,-14,18,50].map(x=>r(x-8,-14,16,90,"#fff",2)).join("")+r(-14,36,28,40,WOOD2,2))+person(70,142,{b:NIGHT,s:1.05,bib:"#fff"})+c(104,186,8,GOLD)+coins(116,206,4,.8),
+poor:room("#e4ddca",WOOD2)+person(120,124,{b:"#9aa59e",s:1.2,sad:1,l:"M-17 8-34 26-30 46",r:"M17 8 34 26 30 46"})+line("M74 188H82M156 188H164",INK,0)+p("M196 122H246L238 160H204z",STONE)+line("M206 122Q221 92 236 122",INK,4)+p("M66 168 78 162 90 170 78 176z",PEACH)+c(221,140,6,GOLD)+r(110,140,14,12,PEACH,1),
+courage:sky()+flat("M0 240V170Q80 150 140 176L320 200V240z",LEAF)+person(84,132,{b:HOT,s:.85,r:"M17 8 36-10 46-22"})+line("M128 104 142 74",STONE,7)+at(232,120,1.3,p("M-46 48Q-56-8-26-30L-34-54-10-40Q10-48 26-32L46-48 44-14Q58 16 44 48z","#4d7a5c")+c(-12,-12,5,"#fff")+c(14,-12,5,"#fff")+line("M-20 10 -10 18 0 10 10 18 20 10","#fff",5)),
+divorce:room(PEACH,WOOD)+p("M160 176C70 120 78 48 118 48 144 48 156 68 160 80z",HOT)+p("M176 172C254 116 246 46 206 46 184 46 172 62 166 78L182 100 162 122 184 146z",HOT)+line("M160 80 176 100 156 122 178 148 162 174","#fff",6),
+single:room(SKY,WOOD)+desk(168)+person(118,128,{b:LEAF,s:1.15,half:1})+at(178,150,.8,p("M-16-24H16Q16 0 0 2T-16-24z",GLASS)+line("M0 2V22M-12 22H12",INK,5))+r(214,110,44,58,WOOD2,4)+r(220,116,32,30,WALL,2),
+profession:room(WALL,WOOD)+[[54,GOLD,1],[122,NIGHT,2],[190,HOT,3],[258,LEAF,4]].map(([x,f,i])=>person(x,136,{b:i===2?"#fff":f,s:.92,k:i%2?SKIN:SKIN2})+(i===1?helmet(x,106,.8,GOLD):i===2?p(`M${x-15} 104Q${x-15} 86 ${x} 86T${x+15} 104z`,"#fff")+line(`M${x} 92V100M${x-4} 96H${x+4}`,HOT2,3):i===3?p(`M${x-17} 102Q${x-24} 74 ${x} 76 ${x+24} 74 ${x+17} 102z`,"#fff"):line(`M${x+22} 158V120`,WOOD2,5)+p(`M${x+16} 122V106H${x+28}V122z`,STONE))).join(""),
+apply:room(SKY,WOOD)+desk(170)+paper(196,116,1.15,4,{head:HOT})+person(96,126,{b:LEAF,s:1.2,half:1,r:"M17 8 34 20 52 14"})+g("translate(168 136) rotate(40)",r(-4,-34,8,40,GOLD,2)+p("M-4 6H4L0 16z",INK)),
+succeed:sky()+p("M20 210 126 70 172 130 200 98 300 210z",LEAF)+p("M106 97 126 70 146 97 134 106 122 98z","#fff")+line("M126 70V22",INK,5)+p("M126 22H168L156 36 168 50H126z",HOT)+person(100,58,{b:GOLD,s:.6,r:"M17 8 34-14 38-30",l:"M-17 8-34-14-38-30"}),
+independent:sky()+ground(186)+person(150,126,{b:HOT,s:1.2,long:1,l:"M-17 8-30 18-18 30",r:"M17 8 30 18 18 30"})+tree(262,186,.95)+at(66,150,.62,house(-60,-40,{s:1}))+line("M206 200Q236 196 262 210",WOOD2,0),
+responsible:room(WALL,WOOD)+person(92,122,{b:LEAF,s:1.2,r:"M17 8 38 0"})+at(212,104,1.25,r(-46,-52,92,104,"#fff",5)+r(-18,-60,36,14,STONE,4)+[-28,0,28].map(y=>r(-34,y-8,16,16,"none",2)+tick(-26,y,.45)+line(`M-8 ${y}H32`,STONE,5)).join("")),
+lonely:flat("M0 0H320V240H0z","#c9d3d6")+flat("M0 176H320V240H0z","#9aa59e")+line("M0 176H320",INK,3)+r(96,140,140,12,WOOD2,3)+r(96,108,140,12,WOOD2,3)+line("M108 108V186M224 108V186",INK,6)+person(136,112,{b:NIGHT,s:.95,half:1,sad:1,l:"M-17 8-20 26-4 34",r:"M17 8 20 26 6 34"})+r(122,152,12,30,"#4b5f63",3)+r(140,152,12,30,"#4b5f63",3)+[[40,40],[70,80],[270,50],[290,100]].map(([x,y])=>line(`M${x} ${y}l-6 16`,"#8fa4ab",4)).join(""),
+otherwise:sky()+flat("M0 160H320V240H0z",LEAF)+flat("M136 240 146 176 52 120 72 104 160 160 248 104 268 120 174 176 184 240z","#ead7b0")+at(60,84,.9,c(0,0,26,LEAF)+tick(0,0,.9,"#fff"))+at(260,84,.9,c(0,0,26,HOT)+cross(0,0,.9,"#fff"))+arrow("M160 220V196",160,186,-90,HOT2),
+s24:flat("M0 0H320V240H0z","#cfd9d6")+flat("M0 176H320V240H0z","#a9b8b4")+line("M0 176H320",INK,3)+r(206,46,82,134,HOT,5)+r(218,60,40,46,NIGHT,3)+r(224,124,34,34,INK,3)+at(241,146,.42,p("M-16-20H16L12 20H-12z","#fff"))+c(272,70,4,GOLD)+c(272,86,4,GOLD)+line("M36 176V150H176V176M36 150V112M176 150V112",INK,6)+person(74,116,{b:LEAF,s:.98,half:1,long:1,r:"M17 8 26 22 14 28"})+person(140,116,{b:NIGHT,s:.98,half:1,r:"M17 8 30 18 20 6"})+at(160,122,.34,p("M-20-22H20L15 20H-15z","#fff"))+clock(110,44,22,INK,90,0)+r(60,152,12,34,"#4b5f63",3)+r(78,152,12,34,"#4b5f63",3)+r(126,152,12,34,"#4b5f63",3)+r(144,152,12,34,"#4b5f63",3)
+});
+})(typeof window!=="undefined"?window:globalThis);

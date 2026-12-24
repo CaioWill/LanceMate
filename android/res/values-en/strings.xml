@@ -53,4 +53,9 @@
     <string name="notice_study">Study</string>
     <string name="notice_review">Reviews</string>
     <string name="notice_update">Updates</string>
+    <string name="notice_update_body">LanceMate %1$s is ready to install. Tap to open.</string>
+    <string name="webview_old">The Android component that shows the LanceMate screens is out of date. Update it so the app works properly. Your data stays on the device.</string>
+    <string name="webview_update">Update now</string>
+    <string name="webview_open">Open anyway</string>
+    <string name="webview_store_missing">Open your app store and search for Android System WebView.</string>
 </resources>

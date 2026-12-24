@@ -6,7 +6,7 @@ let accountSignupView=false;
 let roomSessionValue=null,lanSessionValue=null;
 const onlineRoom={config:null,get session(){return this.lan?lanSessionValue:roomSessionValue},set session(value){
   if(this.lan){if(value!==lanSessionValue){lanSessionValue=value;recognitionBoundary();}return;}
-  if(value!==roomSessionValue){const prior=roomSessionValue;roomSessionValue=value;if(prior&&prior.token!==value?.token&&typeof playerStudy!=="undefined")void playerStudy.revokeSession(prior,onlineRoom.config?.url);recognitionBoundary();if(value)keepAccountSession(value);if(prior&&prior.userId!==value?.userId&&typeof notifications!=="undefined")notifications.forgetAccount();}
+  if(value!==roomSessionValue){const prior=roomSessionValue;roomSessionValue=value;recognitionBoundary();if(value)keepAccountSession(value);if(prior&&prior.userId!==value?.userId&&typeof notifications!=="undefined")notifications.forgetAccount();}
 },room:null,position:null,error:"",pending:false,
   poll:0,tick:0,epoch:0,request:null,received:0,connected:false,queued:false,rematchUntil:0,
   simultaneous:null,simulSetup:false,simulAuto:true,simulOptions:[{side:"w",speed:"rapid"},{side:"b",speed:"rapid"}],
@@ -22,6 +22,7 @@ function saveOnlineLobby() {
 
 function startMatchSearch() {
   if (!onlineRoom.session||onlineRoom.lan||onlineRoom.accountView||onlineRoom.pending) return;
+  if (roomWaits()) {onlineRoom.searchIntent=true;return resumeMatchSearch();}
   const {speed,competitive}=onlineRoom.lobby;
   saveOnlineLobby();
   return roomSend({type:"matchmake",speed,competitive});
@@ -55,8 +56,8 @@ async function roomFetch(path, data, signal, token, details=false, config=online
     const error=new Error(({401:"Sua sessão expirou. Entre novamente.",403:"Esta origem não está autorizada.",
       404:"Sala indisponível.",409:"A ação não foi aceita. Confira a posição atual.",
       429:"Limite temporário. Aguarde um pouco."})[response.status]||"O serviço está indisponível.");
-    const administrative=path.startsWith("/rest/v1/rpc/lance_admin_");
-    if (administrative) {
+    const database=path.startsWith("/rest/v1/rpc/"); // its own codes say what happened
+    if (database) {
       const failure=await response.json().catch(()=>null);
       if (typeof failure?.code==="string"&&/^[0-9A-Z]{5}$/.test(failure.code)) error.code=failure.code;
     } else if (details&&(response.status===400||response.status===409||
@@ -183,15 +184,31 @@ async function roomAuthorized(path,data,signal,session,details=false) {
     const result=await roomFetch(path,data,signal,session.token,details,config); checkSession(); return result;
   }
 }
+/* The room of a game by invitation is only found by its code, so the code waits here until the game ends: Android may end the app in
+   the middle, and the clock on the server goes on. A room of the local network lives as long as this window. */
+const roomShelf=()=>onlineRoom.lan?[sessionStorage,"lcLanRoom"]:[localStorage,"lcRoom"];
 function roomRemember(code) {
   try {
-    if (code) sessionStorage.setItem(onlineRoom.lan?"lcLanRoom":"lcRoom",code);
-    else sessionStorage.removeItem(onlineRoom.lan?"lcLanRoom":"lcRoom");
+    const [shelf,key]=roomShelf();
+    if (code) shelf.setItem(key,code); else shelf.removeItem(key);
   } catch (_) {}
 }
 function roomRemembered() {
-  try { return sessionStorage.getItem(onlineRoom.lan?"lcLanRoom":"lcRoom")||""; }
+  try { const [shelf,key]=roomShelf(),code=shelf.getItem(key)||""; return /^[0-9a-f]{24}$/.test(code)?code:""; }
   catch (_) { return ""; }
+}
+const roomWaits=()=>!onlineRoom.lan&&Boolean(onlineRoom.session&&roomRemembered());
+// True when back in that room, or while the code still waits for the network. Nothing else may take its place before that.
+async function roomReturn() {
+  const state=onlineRoom, epoch=state.epoch, code=roomRemembered();
+  if (!code) return false;
+  await roomSend({type:"state",code});
+  return state.epoch!==epoch||Boolean(state.room||roomRemembered());
+}
+async function roomEnter() {
+  const state=onlineRoom;
+  if (await roomReturn()) return;
+  if (tab==="online"&&state.session&&!state.room) {state.error="";await roomSend({type:"matchState"});}
 }
 function roomPause() {
   accountSignupView=false;
@@ -226,7 +243,6 @@ async function roomLogout() {
   roomRemember("");
   roomRender();
   try {
-    await playerStudy.revokeSession(session,config?.url);
     if (session.refreshing) await session.refreshing.catch(()=>{});
     else if (session.refreshToken&&Date.now()>=session.expiresAt&&onlineRoom.session===null&&onlineRoom.config===config) await roomRefreshSession(session,true);
     if (session.token===onlineRoom.session?.token) return;
@@ -292,10 +308,10 @@ async function roomOpen() {
   else if (onlineRoom.room) roomSend({type:"state"});
   else if (onlineRoom.lan&&onlineRoom.session) {
     const code=roomRemembered();
-    if (/^[0-9a-f]{24}$/.test(code)) roomSend({type:"state",code});
+    if (code) roomSend({type:"state",code});
     else roomRender();
   }
-  else if (onlineRoom.session&&!onlineRoom.simulSetup) roomSend({type:"matchState"});
+  else if (onlineRoom.session&&!onlineRoom.simulSetup) roomEnter();
   else roomRender();
 }
 async function resumeMatchSearch() {
@@ -304,6 +320,7 @@ async function resumeMatchSearch() {
   state.searchIntent=false;
   if (state.simultaneous) return roomSend({type:"simulState"});
   if (state.room?.status==="playing"||state.room?.status==="waiting") return roomSend({type:"state"});
+  if (!state.room&&await roomReturn()) return;
   state.room=state.position=null;
   const found=await roomSend({type:"matchState"});
   if (state.epoch===epoch&&tab==="online"&&found&&state.session&&!state.queued&&
@@ -357,7 +374,7 @@ function roomPosition(board) {
   onlineRoom.position=position;
   onlineRoom.connected=true;
   onlineRoom.received=received;
-  if (!onlineRoom.simultaneous) roomRemember(data.code);
+  if (!onlineRoom.simultaneous) roomRemember(onlineRoom.lan||data.status!=="over"?data.code:"");
   g=position;
   flip=data.side==="b";
   if (!sameBoard) { sel=null;hint=null;arrows=[];AN=null; }
@@ -387,6 +404,8 @@ function roomSchedule() {
     onlineRoom.poll=setTimeout(()=>roomSend({type:"state"}),delay);
   } else if (onlineRoom.room?.result&&onlineRoom.room.rematch!=="unavailable"&&performance.now()<onlineRoom.rematchUntil) {
     onlineRoom.poll=setTimeout(()=>roomSend({type:"state"}),6500);
+  } else if (!onlineRoom.room&&!onlineRoom.connected&&!onlineRoom.accountView&&!onlineRoom.simulSetup&&roomWaits()) {
+    onlineRoom.poll=setTimeout(roomEnter,5500); // its clock goes on at the server: keep trying without being asked
   }
 }
 async function roomSend(action) {
@@ -405,7 +424,7 @@ async function roomSend(action) {
     if(state.lan&&!state.lanReady)throw new Error("Rede local indisponível.");
     const data=state.lan?await lanFetch(request,controller.signal,state.session.token):
       await roomAuthorized("/functions/v1/rooms",request,controller.signal,state.session,
-        action.type==="matchmake"||action.type.startsWith("rematch")||action.type.startsWith("simul"));
+        action.type==="matchmake"||action.type.startsWith("rematch")||action.type.startsWith("simul")||action.type==="state"&&Boolean(action.code));
     if (state.epoch!==epoch) return;
     if (data.queue==="waiting"||data.queue==="idle") {
       const wasQueued=state.queued;
@@ -443,8 +462,8 @@ async function roomSend(action) {
       }
     } else if (state.lan&&error.status===404) {
       if (action.type==="state") {state.room=state.position=null;roomRemember("");}
-    }
-    state.error=error.status?error.message:error.name==="AbortError"?"A consulta demorou demais. Tentando novamente.":
+    } else if (action.type==="state"&&action.code&&[400,404,409].includes(error.status)&&error.message!=="Outra atualização chegou antes. Atualize a posição.") roomRemember(""); // the room is gone, or was never of this account
+    state.error=error.status?errorKey(error):error.name==="AbortError"?"A consulta demorou demais. Tentando novamente.":
       state.room?"Conexão interrompida. O relógio oficial continua no servidor.":"Conexão interrompida.";
     state.connected=false;
   } finally {
@@ -560,11 +579,9 @@ async function roomLogin(form,signUp=false) {
     if (onlineRoom.request===controller) onlineRoom.pending=false;
     if (epoch===onlineRoom.epoch&&config===onlineRoom.config) {
       onlineRoom.pending=false;
-      const code=roomRemembered();
       if (onlineRoom.accountView) roomRender();
       else if (onlineRoom.session&&onlineRoom.searchIntent) void resumeMatchSearch();
-      else if (onlineRoom.session&&/^[0-9a-f]{24}$/.test(code)) roomSend({type:"state",code});
-      else if (onlineRoom.session&&!onlineRoom.simulSetup) roomSend({type:"matchState"});
+      else if (onlineRoom.session&&!onlineRoom.simulSetup) roomEnter();
       else roomRender();
       if (confirmationEmail&&active()&&$("#roomLogin")) openSignupConfirmation(confirmationEmail);
     }
@@ -642,6 +659,7 @@ function renderOnlineLobby(target,alert,buttonBack) {
   target.querySelectorAll("button,input,select").forEach(control=>{
     if (control.id!=="roomBack") control.disabled=state.pending;
   });
+  measuresNotice(target.querySelector(".lobby-match"));
 }
 function roomRender() {
   if (tab!=="online") return;
@@ -656,6 +674,7 @@ function roomRender() {
   $(room?"#roomArea":"#roomControls").replaceChildren();
   const buttonBack='<button type="button" id="roomBack">'+
     uiText(welcomeAuth?"Voltar às boas-vindas":profileAuth?"Voltar ao perfil":state.accountView?"Voltar":"Voltar a Jogar")+'</button>';
+  const offlinePlay='<button type="button" class="primary" id="roomOffline">'+uiText("Jogar contra o app")+'</button>';
   const alert='<p id="roomStatus" role="status">'+escapeHTML(uiText(state.error))+'</p>';
   if (room) {
     const status=room.status==="over"?(room.result?uiText("Resultado {result}",{result:room.result})+" · ":"")+roomReason(room.reason):
@@ -716,15 +735,17 @@ function roomRender() {
     roomClocks();
   } else if (state.lan&&!state.accountView) {
     if(state.lanReady)renderLanLobby(target,alert,buttonBack);
-    else target.innerHTML='<section class="settings-card"><h2>'+uiText("Rede local")+'</h2><p>'+uiText("A rede local está indisponível neste endereço.")+'</p></section>'+buttonBack;
+    else target.innerHTML='<section class="settings-card"><p>'+uiText("Jogar na mesma rede Wi‑Fi não está disponível aqui.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.config||state.accountView&&state.lan) {
-    target.innerHTML=state.accountView?'<section class="settings-card account-unavailable"><h2>'+uiText("Conta indisponível")+'</h2><p><strong>'+uiText("A conta está indisponível no momento.")+'</strong> '+uiText("Você pode continuar usando os recursos offline.")+'</p></section>'+buttonBack:
-      '<h2>'+uiText("Jogar online")+'</h2><p>'+uiText("O serviço de partidas online está indisponível neste endereço.")+'</p>'+buttonBack;
+    target.innerHTML=state.accountView?'<section class="settings-card account-unavailable"><h2>'+uiText(state.communityAsked?"Comunidade":"Conta indisponível")+'</h2>'+(state.communityAsked?'<p>'+uiText("Aqui você sugere conteúdo, avisa sobre falhas e acompanha a resposta da equipe. Para isso é preciso entrar em uma conta.")+'</p>':"")+'<p><strong>'+uiText("A conta está indisponível no momento.")+'</strong> '+uiText("Você pode continuar usando os recursos offline.")+'</p></section>'+buttonBack:
+      '<section class="settings-card"><p>'+uiText("Jogar pela internet ainda não está disponível. Enquanto isso, jogue contra o app ou com alguém neste aparelho.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.session) {
     if(accountSignupView&&state.config.allowSignUp) {
       renderDedicatedSignup(target,alert,buttonBack);
-      $("#roomBack").textContent=uiText("Voltar à entrada");
-      $("#roomBack").onclick=()=>{
+      const back=target.querySelector("#roomBack");
+      back.textContent=uiText("Voltar à entrada");
+      if (!document.body.dataset.entry) screenBack(back);
+      back.onclick=()=>{
         accountSignupView=false;
         state.epoch++;state.request?.abort();state.pending=false;
         state.error="";roomRender();
@@ -738,7 +759,7 @@ function roomRender() {
       '<label>'+uiText("E-mail")+'<input type="email" name="email" autocomplete="email" required></label>'+
       passwordFieldMarkup("Senha","password","current-password")+
       '<button type="submit" class="auth-primary">'+uiText("Entrar")+'</button>'+
-      (state.config.allowSignUp?'<button type="button" id="roomSignup">'+uiText("Criar conta")+'</button>':"")+
+      (state.config.allowSignUp?'<button type="button" id="roomSignup">'+uiText("Criar conta")+'</button>':'<p class="auth-intent">'+uiText("Contas novas ainda não estão abertas. Sem conta, você estuda e joga contra o app normalmente.")+'</p>')+
       (googleAccountAvailable()?'<button type="button" id="roomGoogle" class="auth-alternative auth-google-button">'+googleButtonLabel()+'</button>':"")+
       alert+'</form>'+buttonBack+'</div>';
     $("#roomLogin").onsubmit=event=>{event.preventDefault();roomLogin(event.target);};
@@ -778,6 +799,7 @@ function roomRender() {
         '<button type="button" id="roomGoogleLink">'+uiText("Vincular conta Google")+'</button>':"")+
       accountActions(["roomLogout"])+'</div></section></div>'+alert+'</section>';
     bindAccountActions(target);
+    measuresNotice(target.querySelector(".account-hub-groups"));
     if ($("#roomGoogleLink")) {
       const button=$("#roomGoogleLink");
       button.onclick=()=>startGoogleAccount(true);
@@ -786,6 +808,7 @@ function roomRender() {
   } else if (state.queued) {
     target.innerHTML='<div class="online-lobby lobby-queue"><section class="auth-surface online-queue"><div class="eyebrow">'+uiText("Sala de jogo")+'</div><h2 id="queueHeading" tabindex="-1">'+uiText("Buscando adversário")+'</h2>'+
       '<p class="lobby-selection">'+uiText("Seleção neste dispositivo")+": "+escapeHTML(lobbySelectionText())+'</p><div class="queue-state" data-connected="'+state.connected+'" role="status"><span class="queue-indicator" aria-hidden="true"></span><span>'+uiText(!state.connected?"Reconectando…":"Aguardando um jogador no mesmo ritmo.")+'</span></div>'+
+      '<p class="lobby-hint">'+uiText("Procuramos primeiro alguém de força parecida. Se demorar, a busca abre para todos.")+'</p>'+
       alert+'<div class="action-grid"><button id="matchCancel">'+uiText("Cancelar busca")+'</button>'+buttonBack+'</div><p class="lobby-hint">'+uiText("Voltar não cancela a busca. Use Cancelar busca para sair da fila.")+'</p></section></div>';
     $("#matchCancel").onclick=()=>roomSend({type:"matchCancel"});
     $("#matchCancel").disabled=state.pending;
@@ -795,7 +818,11 @@ function roomRender() {
     renderOnlineLobby(target,alert,buttonBack);
   }
   target.lang=uiLanguage;
-  $("#roomBack").onclick=()=>state.accountView?returnFromAccount():returnFromNetwork();
+  const back=target.querySelector("#roomBack");
+  back.onclick=()=>state.accountView?returnFromAccount():returnFromNetwork();
+  if ($("#roomOffline")) $("#roomOffline").onclick=()=>selectTab("jogar");
+  // While someone waits in the queue, "back" stays beside "cancel"; in the entry flow there is no title to sit beside.
+  if (!room&&!state.queued&&!document.body.dataset.entry) {target.querySelector(".account-hub-back")?.remove();screenBack(back);}
   if (focused) {
     const replacement=focused.id?document.getElementById(focused.id):focused.dataset.roomAction?
       target.querySelector('[data-room-action="'+focused.dataset.roomAction+'"]'):["onlinePace","onlineMode"].includes(focused.name)?target.querySelector('[name="'+focused.name+'"]:checked'):
@@ -896,7 +923,7 @@ function renderSimultaneousBoards(target) {
   target.insertAdjacentHTML("beforeend",'<section class="panel simul-session" aria-labelledby="simulSessionTitle"><div class="eyebrow">'+uiText("Simultâneas")+'</div><h2 id="simulSessionTitle">'+uiText("Simultânea online")+'</h2>'+
     '<p class="simul-summary">'+summary+'</p><p class="simul-progress-note">'+uiText("{completed} de {total} partidas concluídas",{completed,total:boards.length})+' · '+uiText("{count} aguardando adversário",{count:waiting})+'</p>'+
     '<p class="simul-ready">'+uiText(state.connected?"{count} tabuleiros na sua vez":"Reconectando…",{count:ready})+'</p>'+
-    '<label class="simul-toggle"><input type="checkbox" id="simulAuto"'+(state.simulAuto?" checked":"")+'>'+uiText("Avançar para a próxima vez")+'</label>'+
+    '<label class="simul-toggle"><input type="checkbox" id="simulAuto"'+(state.simulAuto?" checked":"")+'>'+uiText("Ir para o próximo tabuleiro em que é minha vez")+'</label>'+
     '<div class="arena-boards simul-boards">'+boards.map(({room},i)=>{
       const selected=room.code===state.room.code;
       const status=room.status==="over"?(room.result||"Encerrado"):!state.connected?"Reconectando…":room.status==="waiting"?"Aguardando adversário":room.side===room.turn?"Sua vez":"Vez do adversário";
@@ -1002,7 +1029,7 @@ async function roomResumeSession() {
   try {await roomRefreshSession(session);}
   catch (error) {
     if (error.status!==401||onlineRoom.session!==session) return;
-    onlineRoom.session=null;onlineRoom.error=error.message;
+    onlineRoom.session=null;onlineRoom.error=errorKey(error);
   }
   roomAccountRedraw();
 }

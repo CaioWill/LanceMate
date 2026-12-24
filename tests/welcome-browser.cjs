@@ -3,6 +3,8 @@ const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
 
+// The English course opens inside the app: the address stays, the course changes.
+const inEnglish=async page=>{await page.waitForFunction(()=>document.documentElement.dataset.course==="english");await page.locator("#englishFrame").waitFor();};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
@@ -29,17 +31,31 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
         await page.screenshot({path:process.env.LANCE_WELCOME_REVIEW_DIR+"/"+width+".png"});
       }
     }
-    await welcome.getByRole("button",{name:"Continuar offline sem conta"}).click();
+    // Escolha do curso: xadrez vem marcado, trocar muda só o texto e continuar segue no xadrez.
+    assert.deepEqual(await welcome.locator("[data-welcome-course]").evaluateAll(list=>list.map(b=>[b.dataset.welcomeCourse,b.getAttribute("aria-pressed")])),[["chess","true"],["english","false"]]);
+    await welcome.locator("[data-welcome-course=english]").click();
+    assert.equal(await page.evaluate(()=>[document.activeElement.id,localStorage.getItem("lcCourse")].join()),"welcomeCourse-english,");
+    await welcome.locator("[data-welcome-course=chess]").click();
+    await welcome.getByRole("button",{name:"Começar",exact:true}).click();
     const paths=page.getByRole("region",{name:"Como você quer começar?"});
     assert(await page.locator("#welcomeHeading").evaluate(node=>document.activeElement===node));
     await page.reload();
     await paths.waitFor();
     await paths.getByRole("button",{name:/Sou iniciante/}).click();
-    await page.waitForFunction(()=>learnSection==="encyclopedia");
-    assert.equal(await page.evaluate(()=>learnSection),"encyclopedia");
+    await page.waitForFunction(()=>learnSection==="book");
+    assert.match(await page.locator("#learnMenu").textContent(),/Primeiros passos.*Cada casa tem um nome.*Peões não voltam/s);
     await page.reload();
     await page.locator("#welcomePanel").waitFor({state:"hidden"});
     assert(await page.locator("#appNav").isVisible());
+    // Who chose a course on the welcome screen is never told about it again; who comes from a version without English is, once.
+    assert.equal(await page.locator("#englishNotice").count(),0);
+    await page.evaluate(()=>localStorage.removeItem("lcEnglishNotice"));await page.reload();
+    const notice=page.locator("#englishNotice");await notice.waitFor();
+    if(process.env.LANCE_SHOTS)await page.screenshot({path:process.env.LANCE_SHOTS});
+    await notice.getByRole("button",{name:"Agora não"}).click();assert.equal(await notice.count(),0);
+    await page.reload();await page.locator(".journeygrid").waitFor();assert.equal(await notice.count(),0);
+    await page.evaluate(()=>localStorage.removeItem("lcEnglishNotice"));await page.reload();
+    await notice.getByRole("button",{name:"Conhecer o inglês"}).click();await inEnglish(page);
     const basic=await fresh();
     await basic.locator("#welcomeOffline").click();
     await basic.locator("[data-welcome-path=basic]").click();
@@ -54,9 +70,13 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert(await update.locator("#welcomePanel").isHidden());
     const installation=await fresh(()=>{window.LanceFiles={initialInstallation:()=>true};});
     await installation.locator("#welcomeOffline").waitFor();
-    assert.equal(await installation.locator("#welcomeEmail,#welcomeGoogle").count(),2);
-    assert(await installation.locator("#welcomeEmail").isDisabled());
-    assert(await installation.locator("#welcomeGoogle").isDisabled());
+    assert.equal(await installation.locator("#welcomeEmail,#welcomeGoogle").count(),0);
+    const learner=await fresh();
+    await learner.locator("[data-welcome-course=english]").click();
+    await learner.locator("#welcomeOffline").click();
+    await inEnglish(learner);
+    await learner.goto(base);
+    await inEnglish(learner); // reabre no último curso
     const existing=await fresh(()=>{localStorage.setItem("lcPrefs",JSON.stringify({palette:"oceano"}));});
     assert(await existing.locator("#welcomePanel").isHidden());
     assert.equal(await existing.evaluate(()=>prefs.palette),"oceano");
@@ -102,7 +122,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await applicant.goto(base);
     await applicant.locator("#welcomeEmail:enabled").waitFor();
     assert.equal(await applicant.locator("#welcomeEmail").textContent(),"Entrar ou criar conta com e-mail");
-    assert(await applicant.locator("#welcomeGoogle").isDisabled());
+    assert.equal(await applicant.locator("#welcomeGoogle").count(),0);
     await applicant.locator("#welcomeEmail").click();
     await applicant.locator("#roomSignup").waitFor();
     await applicant.locator("#roomSignup").click();

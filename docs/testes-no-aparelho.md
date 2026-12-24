@@ -1,0 +1,118 @@
+# Testes no aparelho
+
+Lista de todas as funções do LanceMate e de como cada uma é conferida em **Mais → Administração → Testes do app**.
+
+- **automático**: o app se confere sozinho, usando os próprios botões numa área separada.
+- **à mão**: a pessoa faz, olha e marca *Funcionou*, *Não funcionou* ou *Pular*.
+- **fora do app**: não dá para conferir de dentro do aplicativo. O motivo está ao lado, com a conferência que existe no computador.
+
+`tests/device-tests.cjs` falha se aparecer uma área, página, arquivo do app ou parte do Android que não esteja aqui, ou se um teste citado aqui não existir.
+
+## Páginas e estudo
+
+| Função | Códigos | Como | Teste ou motivo |
+|---|---|---|---|
+| Componente do Android que mostra as telas (mínimo 111) | `WebViewVersion.java` | automático e aviso ao abrir | `files.webview` |
+| Abrir o app, páginas do menu | `aprender` `jogar` `analysis` `more` `context-navigation.js` `layout.js` | automático | `files.open` `look.screens` `look.all` |
+| Conteúdo guardado no aparelho | `test-area.js` `device-tests.js` `device-test-cases.js` | automático | `files.data` `files.pictures` |
+| Abrir sem internet | `offline` | automático | `files.offline` (no Android os arquivos já vêm dentro do app) |
+| Página inicial de estudo | `home` `learning-home.js` `progress.js` | automático | `look.screens` |
+| Aulas | `curriculum` `curriculum.js` `lessons.js` | automático | `learn.lesson` `learn.lessons-all` |
+| Puzzles: erro, acerto, níveis | `puzzles` `puzzle-library.js` `puzzle-tutor.js` | automático | `learn.puzzle` `learn.puzzle-list` |
+| Finais | `endings` `guide.js` | automático | `learn.ending` `learn.endings-all` (a prática inteira contra o motor é conferida no computador, por `guide-browser`) |
+| Aberturas | `openings` `opening-guides.js` | automático | `learn.opening` `learn.openings-all` |
+| Livros | `book` `books.js` | automático | `learn.book` `learn.books-all` |
+| Partidas comentadas | `masters` `library` `games.js` `study.js` | automático | `learn.library` |
+| Caderno de estudos | `notebook` `notebook.js` | automático | `learn.notebook` |
+| Meu repertório | `repertoire` `repertoire.js` | automático | `learn.sections` abre a página; criar e treinar linhas: `regression` e `features`, no computador |
+| Coleções para baixar | `collections` `collections.js` | automático | `learn.sections` abre a página; instalar uma coleção: `collections-browser`, no computador |
+| Enciclopédia | `encyclopedia` | automático | `learn.sections` |
+| Laboratório e montar posição | `lab` `board-editor.js` | automático | `board.squares` `board.special` `board.editor` |
+| Treino personalizado e tutor | `training` `tutor.js` `tutor-path.js` `tutor-cause.js` `tutor-voice.js` `tutor-board.js` `tutor-student.js` `auto-analysis.js` | automático | `tutor.advice` `tutor.explain` `tutor.coach` |
+| Avaliação de nível | `diagnostic.js` | fora do app | São muitas partidas curtas com o motor. No computador: `diagnostic-browser` |
+| Estudos por posição, autoria | `position-studies.js` | fora do app | Conferido no computador: `position-studies-browser` |
+| Estudo em grupo | `shared-study.js` | fora do app | Precisa de duas pessoas conectadas. No computador: `study-browser` |
+| Avisar erro de conteúdo | `content-report.js`, `report-send.js` | fora do app | O teste do app não envia nada. O envio só existe com `"reports": true` na configuração do servidor. No computador, com banco local: `content-report-browser`, `english-report-send-browser` e `report-send` |
+
+## Tabuleiro e partidas
+
+| Função | Códigos | Como | Teste ou motivo |
+|---|---|---|---|
+| Regras do xadrez | `chess.js` | automático | `board.rules` `board.rules-deep` |
+| Dois jogadores no aparelho | `2p` `play-home.js` `open-match.js` | automático | `games.mate` `games.resume` |
+| Bot com nível fixo | `fixed` `engines.js` `maia-encoding.js` `maia-worker.js` | automático | `games.bot` `engines.maia` |
+| Bot que se adapta | `bot` | fora do app | Mudaria o rating; usa o mesmo motor de `games.bot`. No computador: `features` |
+| Relógio da partida | `clock` | automático | `games.clock` |
+| Relógio de mesa | `chess-clock.js` `chess-clock-ui.js` `screen-awake.js` | automático | `games.table-clock` |
+| Vários tabuleiros | `arena.js` | automático | `games.arena` |
+| Torneios | `robin` `swiss` `knockout` `tournaments.js` | fora do app | Torneio inteiro demora muito. No computador: `tournaments` e `features` |
+| Partida rápida | `quick-play.js` | à mão | Arrastar o botão redondo. No computador: `quick-play-browser` |
+| Lance antecipado | `premove.js` | fora do app | Depende de tempo muito curto. No computador: `premove-browser` |
+| Tocar e arrastar peças | `focus-view.js` `touch-press.js` `board-flat.js` `move-refusal.js` | automático | `touch.menu` `touch.glide`; arrastar com o dedo e com a caneta: à mão |
+| Sala online, sua vez | `online` `rooms.js` `room-realtime.js` `android-online.js` | fora do app | Precisa de duas pessoas e do servidor. No computador: `rooms-browser` |
+| Aviso ou suspensão da equipe | `online` `my-measures.js` | fora do app | Vem do servidor, depois de uma decisão da equipe. No computador, com banco local: `player-measures-browser` |
+| Rede local | `lan.js` | fora do app | Precisa de outro aparelho na mesma rede. No computador: `lan-browser` |
+| Transmissões | `broadcast` `broadcast.js` | fora do app | Vem de outro site. No computador: `broadcast-spectator-browser` |
+
+## Inglês
+
+| Função | Códigos | Como | Teste ou motivo |
+|---|---|---|---|
+| Um app para os dois cursos: topo, menu, Mais e Configurações | `app-shell.js` | automático | `english.open` e `english.look-all` passam pelas telas do app com o inglês aberto. Item por item nos dois cursos: `one-app-browser`, no computador |
+| Trocar de curso | `english` `course.js` | automático | `english.switch` abre o inglês, volta ao xadrez e abre o inglês de novo |
+| Inglês nas Configurações | `settingsEnglish` `english-settings.js` | automático | `english.open` abre a seção |
+| Pacotes para baixar | `packs-list.js` `packs.js` `AppPacks.java` `PackStore.java` | à mão | Baixar, pausar, continuar e apagar em Configurações, Treino de fala. No computador: `packs`, `packs-browser` e o teste em Java |
+| Telas do inglês | `english-app.js` `english-boot.js` | automático | `english.open` `english.look-all` |
+| Unidades, frases, histórias e desenhos | `english-store.js` | automático | `english.files` `english.units-all` `english.cards` `english.story`; o backup leva o inglês junto: `data.backup` |
+| Corretor e tutor do inglês | `english-tutor.js` `english-coach.js` | automático | `english.answer` `english.tutor` |
+| Voz do aparelho no xadrez | `device-voice.js` | à mão | Ligar a voz no retrato do tutor, em uma aula. No computador: `device-voice-browser` |
+| Vozes em português | `voices-pt.js` `voices-pt-core.js` `TutorVoice.java` | à mão | Configurações, Vozes, Em português: ouvir uma amostra, baixar, escolher e ouvir o tutor ler uma explicação com lances. No computador: `voices-pt` e `voices-pt-browser`, com um motor de mentira |
+| Vozes | `voices.js` `voices-core.js` `voices-worker.js` | à mão | Configurações, Vozes: ouvir uma amostra, baixar, escolher e ouvir uma frase normal e devagar. No computador: `voices` e `voices-browser`, com `LANCE_VOICES_PACK` para o motor de verdade |
+| Voz em inglês | `EnglishVoice.java` | automático e à mão | `english.listen` confere o pedido; `english.voice` diz se o aparelho tem voz em inglês. Ouvir a pronúncia é à mão |
+| Relatos de problema no inglês | `english-report.js` | automático e à mão | A janela e a lista são as mesmas do xadrez. `english.open` abre a tela que tem o “!”; o backup leva os relatos junto: `data.backup`. Compartilhar pela folha do sistema é à mão |
+| Livro em inglês | `english-book.js` `english-book-core.js` | automático | `english.book` confere os capítulos, os desenhos, o significado de cada palavra e a tela |
+| Palavras mais usadas do inglês | `english-more.js` | no computador | `tests/english-more-browser.cjs` faz o caminho inteiro. No aparelho, `english.cards` confere a revisão, que é a mesma |
+| Procurar palavra nos cartões do inglês | `english-find.js` | no computador | `tests/english-more-browser.cjs` procura em inglês e em português, com e sem acento, e abre o cartão |
+| Série para ouvir em inglês | `english-series.js` | automático e à mão | `english.series` confere os episódios, os desenhos, as vozes de cada personagem, o significado de cada palavra e a tela, sem tocar. Ouvir as vozes é à mão |
+| Falar em inglês | `english-speech.js` `english-speech-core.js` `english-speech-worker.js` `english-speech-tap.js` | automático e à mão | `english.speech` confere as frases, as dicas, o reconhecedor e a tela, sem abrir o microfone. Baixar o pacote e falar de verdade são à mão |
+| Aviso tocado com o inglês aberto, e lembrete de revisão dos dois cursos | `english-due.js` | à mão | Depende da barra do Android. No computador: `one-app-browser` e `english-browser` |
+
+## Análise, dados e conta
+
+| Função | Códigos | Como | Teste ou motivo |
+|---|---|---|---|
+| Motor de análise | `stockfish` | automático | `engines.stockfish` `engines.judgement` |
+| Analisar e classificar lances | `rev` | automático | `analysis.review` |
+| Lista de partidas | `hist` `history.js` `history-store.js` `online-games.js` | automático | `analysis.history` `data.save` `data.online` (a resposta do site é preparada; a busca de verdade não sai no teste) |
+| Importar e exportar partida | `pgn` | automático | `analysis.pgn` |
+| Perfil, conquistas, recompensas | `profile` `achievements` `player-profile.js` `achievements.js` `recognition.js` `recognition-catalog.js` `recognition-study.js` `recognition-course.js` | automático | `analysis.profile` abre as páginas; ganhar cada conquista: `achievements-browser`, no computador |
+| Backup | `data.js` `study-scope.js` | automático | `data.backup`; seus dados antes e depois: `data.untouched` |
+| Copiar dados entre aparelhos | `sync.js` | fora do app | Usa a conta de verdade. No computador: `sync-browser` |
+| Juntar o inglês de dois aparelhos | `english-merge.js` | fora do app | Usa a conta de verdade. No computador: `english-merge` e `english-sync-browser` |
+| Entrar na conta | `auth-forms.js` `account-session.js` `google-account.js` `password-recovery.js` `identity-context.js` | automático | `account.screen`; entrar de verdade não é testado para não mexer na conta |
+| Resposta do servidor | `server` | automático | `account.server` usa a confirmação já feita ao abrir a Administração |
+| Contatos e contribuições | `community` `social.js` `player-find.js` `contributions.js` | fora do app | Precisa de outra pessoa. No computador: `social-browser` e `admin-browser` |
+| Primeira abertura | `welcome.js` | à mão | Botão *Ver o app como usuário novo* |
+| Administração: denúncias, sugestões, equipe, servidor, histórico | `reports` `content` `contributions` `staff` `capacity` `tests` `audit` `mobile-admin.js` `admin-panel.js` `capacity-admin.js` | automático | `account.panel` (com uma equipe inventada; nada é enviado). Cada tela inteira, no computador: `mobile-admin-browser` |
+
+## Aparelho e aparência
+
+| Função | Códigos | Como | Teste ou motivo |
+|---|---|---|---|
+| Avisos dentro do app | `settingsNotify` `notifications.js` | automático | `notices.inside` |
+| Compartilhar o app | `share.js` `ShareText.java` | automático e à mão | `files.share` abre a folha, confere o endereço, o QR code e o copiar; enviar por outro app e ler o código com outro celular é à mão |
+| Avisos na barra do Android | `Notifier.java` `NoticePlan.java` `NotifyReceiver.java` | à mão | `notices.device` lê a permissão; ver o aviso chegar é à mão, com *Mandar aviso* |
+| Convites com o app fechado | `NoticeCheckJob.java` `AccountNotice.java` | fora do app | Depende do servidor e de o Android acordar o app. No computador: `notifications-browser`, `tools/test-update.sh` e `online/closed-notices.test.mjs` |
+| Ligação em inglês | `call-better.js` `call-core.js` `call-ear-core.js` `call-ear-worker.js` `call-engine.js` `call-faces.js` `call-fits.js` `call-ideas.js` `call-people.js` `call-screen.js` `call-themes.js` `call.js` `CallBrain.java` | à mão | Pede o microfone, dois pacotes e alguém falando. Ligar para uma pessoa, responder por voz e por escrito, desligar, e ver se tudo fecha ao sair do app. No computador: `call` confere as respostas e `call-browser` a ligação inteira |
+| Ajuda, dos dois cursos | `help` `help.js` | à mão | Abrir pelo Mais, procurar uma palavra e tocar no botão da resposta. No computador: `help-browser` abre as perguntas e os botões, nos três idiomas |
+| Botão de atualização | `config` `settingsHelp` | automático | `update.button` |
+| Instalar uma atualização | `AndroidUpdates.java` `UpdateCheckJob.java` `UpdateChannelPolicy.java` `UpdateFileProvider.java` `UpdateManifest.java` `UpdateTransfer.java` | fora do app | Troca o próprio app que está testando. No computador: `tools/test-update.sh` |
+| Idioma, tema, letra, peças, tabuleiro | `settingsLook` `settingsAccess` `i18n.js` `seasonal.js` | automático | `look.choices` `look.all` |
+| Mensagens de erro e leitura de PGN | `error-messages.js` `pgn-reader.js` | automático | `data.pgn` |
+| Peças e tabuleiro próprios | `own-look.js` | automático | `look.own` |
+| Som e vibração | `settingsPlay` | à mão | O app não ouve nem sente |
+| Conta e dados nas configurações | `settingsAccount` | automático | `look.screens` `data.backup` |
+| Janela, voltar, girar, teclado | `MainActivity.java` | à mão | Dependem do aparelho |
+| Ligação com o servidor no Android | `NativeOnline.java` `OnlinePolicy.java` `SessionVault.java` `GoogleOAuthPolicy.java` | fora do app | Guardam a conta de verdade, que o teste não toca. No computador: `tests/java` |
+| Leitor de tela e caneta | `reader` `pen` | à mão | Só uma pessoa confere |
+| Bateria, reiniciar o aparelho, muita gente | `limits` | fora do app | A tela explica como conferir cada um |

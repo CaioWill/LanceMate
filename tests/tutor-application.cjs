@@ -3,10 +3,10 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const records=new Map(),opened=[];
 const context=vm.createContext({
-  uiLanguage:"pt-BR",playerStudy:{curriculum:id=>records.get(id)||{}},
+  uiLanguage:"pt-BR",UI_MESSAGES:{},playerStudy:{curriculum:id=>records.get(id)||{}},
   contextualDirectActivity:go=>go(),openLearn:()=>{}
 });
-for(const f of ["raw/curriculum.js","core/tutor.js","core/curriculum.js"]){
+for(const f of ["raw/curriculum.js","raw/lessons.js","core/lessons.js","core/tutor.js","core/curriculum.js"]){
   vm.runInContext(fs.readFileSync(path.join(__dirname,"../app",f),"utf8"),context,{filename:f});
 }
 const now=2000,opposition="king-pawn-opposition",lucena="lucena-bridge";

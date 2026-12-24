@@ -6,7 +6,8 @@ const PHILIDOR_ID = "philidor-third-rank";
 const MATE_CALCULATION_ID = "mate-two-calculation";
 const CURRICULUM_LESSONS = {
   [OPPOSITION_ID]:OPPOSITION_LESSON,[SQUARE_RULE_ID]:SQUARE_RULE_LESSON,
-  [LUCENA_ID]:LUCENA_LESSON,[PHILIDOR_ID]:PHILIDOR_LESSON,[MATE_CALCULATION_ID]:MATE_CALCULATION_LESSON
+  [LUCENA_ID]:LUCENA_LESSON,[PHILIDOR_ID]:PHILIDOR_LESSON,[MATE_CALCULATION_ID]:MATE_CALCULATION_LESSON,
+  ...Object.fromEntries(STUDY_LESSONS.map(item=>[item.id,studyLesson(item)]))
 };
 const CURRICULUM_RECOMMENDATIONS = [
   {
@@ -41,6 +42,11 @@ const CURRICULUM_RECOMMENDATIONS = [
     training:"A torre podia recuar a {square} para responder à entrada do rei em {entry}."
   }
 ];
+
+// The endings are recognised exactly, by the pieces on the board and the legal moves: once the mistake is
+// confirmed, the lesson fits even when no general cause has a name.
+const curriculumUnitFits=(unit,row,cause)=>row.sure===1&&Boolean(cause&&cause.point!=="unclear"||
+  [SQUARE_RULE_ID,OPPOSITION_ID,LUCENA_ID,PHILIDOR_ID].includes(unit.id)&&row.before-row.after>=CONFIRM_DROP);
 
 function curriculumProgress(id) {
   return playerStudy.curriculum(id);
@@ -117,11 +123,11 @@ function openCurriculumApplication({id,practiceAt}){
 }
 function curriculumReviewDue(now=Date.now()){
   return Object.entries(CURRICULUM_LESSONS).map(([id,lesson])=>({id,lesson,due:curriculumProgress(id).due}))
-    .filter(({due})=>Number.isFinite(due)&&due<=now).sort((a,b)=>a.due-b.due);
+    .filter(({due})=>reviewDue(due,now)).sort((a,b)=>a.due-b.due);
 }
 function openCurriculumRecall(id){
   const due=curriculumProgress(id).due;
-  if(!Number.isFinite(due)||due>Date.now())return;
+  if(!reviewDue(due))return;
   contextualDirectActivity(()=>{openLearn("curriculum");openCurriculumStage(id,"recall");});
 }
 // Revisit a confirmed opportunity in a completed ordinary game recorded after
@@ -138,7 +144,7 @@ function curriculumGameStage(unit,game,ply,now=Date.now()){
   if(stage)return stage;
   if(!curriculumRecurrenceEligible(progress,game,now))return null;
   const drill=game.drills?.[ply-1];
-  return !drill||Number.isFinite(drill.due)&&drill.due<=now?"revisit":null;
+  return !drill||reviewDue(drill.due,now)?"revisit":null;
 }
 function curriculumRecommendationAction(item){
   return item.stage==="transfer"?"Aplicar em outra posição":item.stage==="revisit"?"Refazer posição":item.unit.action;
@@ -161,7 +167,6 @@ function curriculumRecommendationReason(item){
 }
 
 function saveCurriculumProgress(id,progress,authority=playerStudy.capture()) {
-  if(studio?.dr01||i00Reading) return Promise.reject(Error("DR01_READ_ONLY"));
   return playerStudy.saveCurriculum(id,progress,authority);
 }
 
@@ -169,18 +174,9 @@ function lessonText(parts) {
   return parts[uiLanguage==="en"?1:uiLanguage==="es"?2:0];
 }
 
-function renderCurriculum(menu) {
-  const heading=document.createElement("header");heading.className="learnhead curriculum-head";
-  heading.innerHTML='<div><div class="eyebrow">'+uiText("Formação individual")+'</div><h1>'+uiText("Currículo de referência")+'</h1><p class="lede">'+uiText("Este mapa não determina a ordem individual.")+'</p></div>';
-  const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);
-  for (const [id,lesson] of Object.entries(CURRICULUM_LESSONS)) renderCurriculumLesson(menu,id,lesson);
-  i00CurriculumEntry(menu);
-  placeQuickPlayConventional(heading);
-}
-
 // Describe recorded outcomes separately; an old successful recall never hides a new due date.
 function curriculumReviewStatus(progress,now=Date.now()) {
-  return Number.isFinite(progress.due)&&progress.due<=now?uiText("Revisão disponível."):
+  return reviewDue(progress.due,now)?uiText("Revisão disponível."):
     Number.isFinite(progress.due)?uiText("Revisão a partir de {date}.",{
       date:new Date(progress.due).toLocaleString(uiLanguage,{dateStyle:"short",timeStyle:"short"})
     }):"";
@@ -194,25 +190,6 @@ function curriculumOutcomeLabels(progress) {
   if(progress.recalledAt)labels.push(uiText("Revisão posterior concluída."));
   const status=curriculumReviewStatus(progress);if(status)labels.push(status);
   return labels;
-}
-
-function renderCurriculumLesson(menu,id,lesson) {
-  const progress=curriculumProgress(id);
-  const due=Number.isFinite(progress.due)&&progress.due<=Date.now();
-  const labels=curriculumOutcomeLabels(progress);
-  const visualization=progress.visualization?.solvedAt?uiText("Visualização concluída."):"";
-  const practice=labels.length?labels.shift():uiText("Sem evidência suficiente");
-  menu.insertAdjacentHTML("beforeend",'<section class="settings-card curriculum-unit" data-curriculum="'+id+'"><div class="eyebrow">'+uiText(id===MATE_CALCULATION_ID?"Cálculo e visualização":"Finais")+'</div><h2>'+escapeHTML(lessonText(lesson.title))+
-    '</h2><p>'+escapeHTML(lessonText(lesson.objective))+'</p><div class="curriculum-records"><span>'+escapeHTML(practice)+'</span>'+
-    labels.map(label=>"<p>"+escapeHTML(label)+"</p>").join("")+
-    (visualization?"<p>"+escapeHTML(visualization)+"</p>":"")+'</div><div class="row action-grid">'+
-    '<button class="primary" data-lesson-stage="example">'+uiText("Ver exemplo")+'</button>'+
-    (lesson.visualize?'<button data-lesson-stage="visualize">'+uiText("Calcular sem mover peças")+'</button>':"")+
-    (progress.practiceAt?'<button data-lesson-stage="transfer">'+uiText("Aplicar em outra posição")+'</button>':"")+
-    (due?'<button data-lesson-stage="recall">'+uiText("Fazer revisão")+'</button>':"")+'</div></section>');
-  menu.lastElementChild.querySelectorAll("[data-lesson-stage]").forEach(button=>{
-    button.onclick=()=>openCurriculumStage(id,button.dataset.lessonStage);
-  });
 }
 
 function openCurriculumStage(id,stage,returnToReview=null,returnLabel="Voltar ao lance analisado",personal=null,fromPlan=false) {
@@ -235,7 +212,7 @@ function openCurriculumRecommendation(item){
   const stage=curriculumGameStage(unit,game,ply);
   if(!stage)return;
   if(stage==="revisit"){
-    if(!playerStudy.legacyDeviceOnly()||!validAnalysis(game)||!trainingGameEligible(game))return;
+    if(!playerStudy.available()||!validAnalysis(game)||!trainingGameEligible(game))return;
     const row=game.an[ply-1],position=validatedRecordMoves(game.mv.slice(0,ply-1),game.initialFen);
     if(!position||position.turn()!==historyColor(game)||row?.san!==game.mv[ply-1]||!unit.match(position,row))return;
     openTutorHistoryExercise(game,ply);return;
@@ -265,22 +242,21 @@ function studyCurriculumFromReview(unit,game,ply,evidence,stage="example",fromPl
 }
 
 function showCurriculumMessage() {
-  const text=lessonText(studio.text);
+  const text=guideWords(studio.text);
   const issue=studio.attemptIssue?uiText(studio.attemptIssue):"";
   msg('<span lang="'+uiLanguage+'">'+escapeHTML(text)+'</span>',
     studio.error,{text:issue?text+" "+issue:text,lang:uiLanguage});
 }
 
 function curriculumPanel() {
-  if(studio.i00)return i00CurriculumPanel();
-  if(studio.i03)return i03Panel();
   const activity=studio, stage=activity.stage;
   const lesson=CURRICULUM_LESSONS[activity.curriculum], example=lesson.example;
   const advance=next=>openCurriculumStage(activity.curriculum,next,activity.returnToReview,activity.returnLabel,null,activity.fromPlan);
   let action=null;
   const exampleStep=(delta,focus)=>{
-    if (delta>0) play(example.moves[activity.step][0]);
-    else { g.undo(); AN=null; }
+    const line=example.moves[activity.step-(delta<0?1:0)][0].split(" ");
+    if (delta>0) line.forEach(san=>play(san));
+    else { line.forEach(()=>g.undo()); AN=null; }
     activity.step+=delta;
     const position=example.moves[activity.step-1];
     activity.text=position?.[1]??example.text;
@@ -297,7 +273,7 @@ function curriculumPanel() {
   if ((stage==="transfer"||stage==="recall")&&activity.done) {
     const origin=contextualActivityOrigin;
     const external=(!activity.returnToReview||activity.fromPlan)&&contextualValid(origin)&&origin.section!=="curriculum";
-    const backLabel=!external?"Voltar ao currículo":origin.section==="training"?"Voltar ao meu plano":"Voltar ao percurso de estudo";
+    const backLabel=!external?"Voltar às aulas":origin.section==="training"?"Voltar ao meu plano":"Voltar ao percurso de estudo";
     action=[backLabel,()=>{
       if(external&&contextualBack())return;
       openLearn("curriculum");const heading=$("#learnMenu .curriculum-head h1");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
@@ -318,7 +294,7 @@ function curriculumPanel() {
   const outcome=assessmentDone?uiText(stage==="transfer"?
     (activity.error?"Esta tentativa não resolveu a posição. Reveja o exemplo antes de continuar.":"Você resolveu esta posição. Um acerto não comprova retenção ou domínio."):
     (activity.error?"Esta revisão não resolveu a posição. Reveja o exemplo e retorne quando a revisão estiver disponível.":"Você resolveu esta posição de revisão. Isso não comprova domínio em outras posições.")):"";
-  $("#learnActivity").innerHTML='<article class="curriculum-lesson '+(reading?"unit-reader":"unit-practice")+'"><header class="unit-intro"><div class="eyebrow">'+uiText("Unidade de estudo")+' · '+escapeHTML(phase)+'</div><h2 tabindex="-1">'+
+  $("#learnActivity").innerHTML='<article class="curriculum-lesson '+(reading?"unit-reader":"unit-practice")+'"><header class="unit-intro"><div class="eyebrow">'+uiText("Aula")+' · '+escapeHTML(phase)+'</div><h2 tabindex="-1">'+
     escapeHTML(lessonText(lesson.title))+'</h2><p class="lede">'+escapeHTML(lessonText(lesson.objective))+'</p></header><div class="curriculum-phase" aria-label="'+escapeHTML(uiText("Etapas de aprendizagem"))+'">'+
     [["example","Aprender"],["practice","Praticar"],["transfer","Aplicar"],["recall","Revisar"]].map(([key,name])=>{const current=key===stage||key==="example"&&reading||key==="practice"&&["personal","visualize"].includes(stage);return '<span'+(current?' aria-current="step"':'')+'>'+uiText(name)+'</span>'}).join("")+'</div><h3 class="curriculum-stage-title">'+escapeHTML(label)+'</h3>'+(step?'<p class="small curriculum-step">'+escapeHTML(step)+'</p>':"")+
     (activity.defenseTotal?'<div class="calculation-defense"><span>'+uiText("Defesa {index} de {total}",{index:activity.defenseTotal-activity.defenses.length,total:activity.defenseTotal})+'</span><progress max="'+activity.defenseTotal+'" value="'+(activity.defenseTotal-activity.defenses.length-Number(!activity.done))+'" aria-label="'+escapeHTML(uiText("Defesas examinadas"))+'"></progress></div>':"")+
@@ -400,6 +376,7 @@ function renderMateVisualization(panel,lesson) {
       showStatus("Não foi possível salvar o progresso da aula. Tente novamente.","error");
       return;
     }finally{activity.saving=false;}
+    if(!error)recognitionLesson(MATE_CALCULATION_ID,"visualization",progress,now);
     if(studio===activity&&form.isConnected)showStatus(error||"Cálculo correto contra todas as defesas.",error?"error":"success");
   };
 }
@@ -410,7 +387,15 @@ function curriculumMove(move) {
   const lesson=activity.personal??CURRICULUM_LESSONS[id][stage];
   if (lesson.mateInTwo) return curriculumMateMove(move,lesson);
   const correct=lesson.solutions.includes(move.san);
-  finishCurriculumMove(move,correct,lesson.feedback?.[move.san]??(correct?lesson.correct:lesson.incorrect));
+  let text=lesson.feedback?.[move.san]??(correct?lesson.correct:lesson.incorrect);
+  if(!correct&&lesson.answer){
+    // Practice can be retried: a second miss gets the hint and a third one the answer.
+    // Application and review have a single attempt, so the answer follows the reason.
+    const tries=activity.tries=(activity.tries??0)+1;
+    const more=stage!=="practice"||tries>2?lesson.answer:tries===2?lesson.hint:null;
+    if(more)text=text.map((part,index)=>part+" "+more[index]);
+  }
+  finishCurriculumMove(move,correct,text);
 }
 
 async function finishCurriculumMove(move,correct,text) {
@@ -441,7 +426,7 @@ async function finishCurriculumMove(move,correct,text) {
   }
   const now=Date.now();
   if (stage!=="practice"||correct) {
-    const progress={...curriculumProgress(id)};
+    const previous=curriculumProgress(id), progress={...previous};
     if (stage==="practice") progress.practiceAt??=now;
     if (stage==="transfer"&&progress.transfer===undefined) {
       progress.transfer=correct;
@@ -453,11 +438,13 @@ async function finishCurriculumMove(move,correct,text) {
         delete progress.due;
       } else progress.due=now+DAY;
     }
+    if (!correct) {progress.miss=(progress.miss||0)+1;progress.missAt=now;}
     if(activity.saving)return;activity.saving=true;
     try { await saveCurriculumProgress(id,progress,activity.studyAuthority); }
     catch (_) { if(studio===activity)learningMessage("Não foi possível salvar o progresso da aula. Tente novamente.",true); return; }
     finally {activity.saving=false;}
-    if(studio!==activity||!playerIdentity.current(activity.studyAuthority))return;
+    if (correct) recognitionLesson(id,stage,previous,now);
+    if(studio!==activity||!playerStudy.personalCurrent(activity.studyAuthority))return;
     play(move);
     activity.done=true;
   }

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const DATA_KEYS=["lc","lch","lcr","lcv","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook"];
+const DATA_KEYS=["lc","lch","lcr","lcv","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports"];
 const FILE_LIMIT=4*1024*1024;
 const BACKUP_LIMIT=64*1024*1024;
 const BACKUP_GZIP_TYPE="application/gzip";
@@ -14,7 +14,7 @@ async function withUpdateFileOperation(work) {
 // An explicit Settings-only gate, fail closed if startup/storage/context is uncertain.
 window.lanceUpdateSafe=()=>{
   try {
-    return !document.body.dataset.focusView && !document.body.dataset.entry && !document.documentElement.dataset.startup && !document.querySelector("dialog[open]")
+    return !document.body.dataset.focusView && !appShell.busy() && !document.body.dataset.entry && !document.documentElement.dataset.startup && !document.querySelector("dialog[open]")
       && Boolean(historyStore) && !failedHistoryWrites.size && !updateHistoryPending && !updateFileOperations
       && !arena.session && !onlineRoom.queued && !onlineRoom.pending && !onlineRoom.simultaneous
       && (!onlineRoom.room || onlineRoom.room.status==="over") && !lock
@@ -26,6 +26,24 @@ window.lanceUpdateStatus=message=>{
   const status=document.getElementById("androidUpdateStatus");
   if(status && typeof message==="string") status.textContent=message;
 };
+/* A saved record that cannot be read any more is never written over: it moves to a drawer of its own, that part of
+   the app starts again, and the person is told (notifications.start). */
+const SAVED_JSON=["lc","lcr","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook","lcEnglish"], SAVED_ASIDE="lcGuardado.";
+function setAside(key) {
+  const raw=localStorage.getItem(key);
+  let drawer=SAVED_ASIDE+key;
+  for (let n=2;localStorage.getItem(drawer)!==null&&localStorage.getItem(drawer)!==raw;n++) drawer=SAVED_ASIDE+key+"."+n;
+  localStorage.setItem(drawer,raw); localStorage.removeItem(key);
+}
+const damagedSaved=SAVED_JSON.filter(key=>{
+  try {
+    const raw=localStorage.getItem(key);
+    if (raw===null) return false;
+    try {JSON.parse(raw);return false;} catch (_) {}
+    setAside(key);
+    return true;
+  } catch (_) {return false;}
+});
 function readSaved(key,fallback) {
   try { return JSON.parse(localStorage.getItem(key))??fallback; }
   catch (_) { return fallback; }
@@ -34,13 +52,13 @@ function writeSaved(key,value) {
   localStorage.setItem(key,JSON.stringify(value));
 }
 function exportText(text, format) {
-  const name=format==="json"?BACKUP_JSON_NAME:"Lance_Certo_Partida.pgn";
+  const report=format==="report.txt",name=report?"LanceMate_Relatorio.txt":format==="json"?BACKUP_JSON_NAME:"Lance_Certo_Partida.pgn";
   if (window.LanceFiles) {
-    if (new TextEncoder().encode(text).length>FILE_LIMIT) throw new Error(uiText("O arquivo excede 4 MiB."));
+    if (new TextEncoder().encode(text).length>FILE_LIMIT) throw shownError("O arquivo excede 4 MiB.");
     LanceFiles.save(format,text);
     return;
   }
-  downloadFile(new Blob([text],{type:format==="json"?"application/json":"application/x-chess-pgn"}),name);
+  downloadFile(new Blob([text],{type:report?"text/plain":format==="json"?"application/json":"application/x-chess-pgn"}),name);
 }
 function downloadFile(blob,name) {
   const url=URL.createObjectURL(blob);
@@ -71,13 +89,12 @@ function backupFileHeader(values,created){
 function exportBackup() { return withUpdateFileOperation(exportBackupBody); }
 async function exportBackupBody() {
   const authority=playerStudy.capture();
-  const bundle=await playerStudy.backupBundle(authority),scoped=bundle?.study;
+  const scoped=await playerStudy.backup(authority);
   // Restore discards engine analyses, so they would only push large histories past the file limits.
   const {entries}=await savedHistory({includeAnalysis:false});
-  if(scoped)await playerStudy.authorizeOutput(authority);
+  if(scoped)playerStudy.authorizeOutput(authority);
   const values=Object.fromEntries(DATA_KEYS.filter(key=>key!=="lch").map(key=>[key,readSaved(key,null)]));
   if(scoped)values.lcStudyScope=scoped;
-  if(bundle?.personal)values.lcStudyPersonal=bundle.personal;
   const prefix=JSON.stringify(backupFileHeader(values,new Date().toISOString())).slice(0,-2);
   const parts=[];
   let total=0;
@@ -85,7 +102,7 @@ async function exportBackupBody() {
   const flush=()=>{
     const part=new Blob([batch]);
     total+=part.size;
-    if (total>BACKUP_LIMIT) throw new Error(uiText("O backup excede 64 MiB descompactado."));
+    if (total>BACKUP_LIMIT) throw shownError("O backup excede 64 MiB descompactado.");
     parts.push(part);
     batch="";
   };
@@ -97,17 +114,17 @@ async function exportBackupBody() {
   batch+="]}}";
   flush();
   const blob=new Blob(parts,{type:"application/json"});
-  if (blob.size<=FILE_LIMIT) {const body=await blob.text();if(scoped)await playerStudy.authorizeOutput(authority);return exportText(body,"json");}
+  if (blob.size<=FILE_LIMIT) {const body=await blob.text();if(scoped)playerStudy.authorizeOutput(authority);return exportText(body,"json");}
   if (typeof CompressionStream!=="function"||typeof DecompressionStream!=="function") {
-    if (!window.LanceFiles) {if(scoped)await playerStudy.authorizeOutput(authority);return downloadFile(blob,BACKUP_JSON_NAME);}
-    throw new Error(uiText("Este navegador não consegue abrir ou gerar backups compactados."));
+    if (!window.LanceFiles) {if(scoped)playerStudy.authorizeOutput(authority);return downloadFile(blob,BACKUP_JSON_NAME);}
+    throw shownError("Este navegador não consegue abrir ou gerar backups compactados.");
   }
   const stream=blob.stream().pipeThrough(new CompressionStream("gzip"));
   const gzip=await new Response(stream,{headers:{"Content-Type":BACKUP_GZIP_TYPE}}).blob();
-  if(scoped)await playerStudy.authorizeOutput(authority);
+  if(scoped)playerStudy.authorizeOutput(authority);
   if (gzip.size>FILE_LIMIT) {
-    if (!window.LanceFiles) {if(scoped)await playerStudy.authorizeOutput(authority);return downloadFile(blob,BACKUP_JSON_NAME);}
-    throw new Error(uiText("O backup compactado excede 4 MiB."));
+    if (!window.LanceFiles) {if(scoped)playerStudy.authorizeOutput(authority);return downloadFile(blob,BACKUP_JSON_NAME);}
+    throw shownError("O backup compactado excede 4 MiB.");
   }
   if (window.LanceFiles) {
     const bytes=new Uint8Array(await gzip.arrayBuffer());
@@ -116,19 +133,19 @@ async function exportBackupBody() {
     for (let offset=0;offset<bytes.length;offset+=block) {
       encoded.push(btoa(String.fromCharCode(...bytes.subarray(offset,offset+block))));
     }
-    if(scoped)await playerStudy.authorizeOutput(authority);
+    if(scoped)playerStudy.authorizeOutput(authority);
     LanceFiles.save("json.gz",encoded.join(""));
   } else downloadFile(gzip,BACKUP_GZIP_NAME);
 }
 
 async function readBackupFile(file) {
   const limitMessage="O backup excede 64 MiB descompactado.";
-  if (file.size>BACKUP_LIMIT) throw new Error(uiText(limitMessage));
+  if (file.size>BACKUP_LIMIT) throw shownError(limitMessage);
   const header=new Uint8Array(await file.slice(0,2).arrayBuffer());
   if (header[0]!==0x1f||header[1]!==0x8b) return file.text();
-  if (file.size>FILE_LIMIT) throw new Error(uiText("O backup compactado excede 4 MiB."));
+  if (file.size>FILE_LIMIT) throw shownError("O backup compactado excede 4 MiB.");
   if (typeof DecompressionStream!=="function") {
-    throw new Error(uiText("Este navegador não consegue abrir ou gerar backups compactados."));
+    throw shownError("Este navegador não consegue abrir ou gerar backups compactados.");
   }
   const reader=file.stream().pipeThrough(new DecompressionStream("gzip")).getReader();
   const decoder=new TextDecoder("utf-8",{fatal:true});
@@ -141,14 +158,14 @@ async function readBackupFile(file) {
       size+=value.byteLength;
       if (size>BACKUP_LIMIT) {
         await reader.cancel();
-        throw new Error(uiText(limitMessage));
+        throw shownError(limitMessage);
       }
       parts.push(decoder.decode(value,{stream:true}));
     }
     parts.push(decoder.decode());
     return parts.join("");
   } catch (error) {
-    if (error instanceof TypeError) throw new Error(uiText("O backup compactado está danificado."));
+    if (error instanceof TypeError) throw shownError("O backup compactado está danificado.");
     throw error;
   } finally {
     reader.releaseLock();
@@ -209,13 +226,13 @@ function validatedRecordMoves(moves,fen) {
 function validateBackup(content) {
   const pack=JSON.parse(content);
   if (!record(pack)||pack.app!=="Lance Certo"||pack.format!==1||!record(pack.values)) {
-    throw new Error("Este arquivo não é um backup compatível do Lance Certo.");
+    throw new Error("Este arquivo não é um backup compatível do LanceMate.");
   }
   return validateBackupValues(pack.values);
 }
 function validateBackupValues(data) {
   if (data.lch!==null&&!Array.isArray(data.lch)) throw new Error("Histórico inválido.");
-  for (const key of ["lc","lcr","lcPrefs","lcLibrary","lcPuzzles"]) {
+  for (const key of ["lc","lcr","lcPrefs","lcLibrary","lcPuzzles","lcEnglish"]) {
     if (data[key]!=null&&!record(data[key])) throw new Error("O backup contém dados inválidos.");
   }
   if (data.lcv!=null&&data.lcv!==0&&data.lcv!==1) throw new Error("Preferência de áudio inválida.");
@@ -251,13 +268,16 @@ function validateBackupValues(data) {
     Object.entries(training).some(([date,counts])=>!/^\d{4}-\d{2}-\d{2}$/.test(date)||!record(counts)||
       Object.entries(counts).some(([type,count])=>!Object.hasOwnProperty.call(TRAINING_ACTIVITY,type)||
         !Number.isSafeInteger(count)||count<1||count>999)))) throw new Error("Histórico de treino inválido.");
+  if (data.lcContentReports!=null&&!Array.isArray(data.lcContentReports)) delete data.lcContentReports;
   if (data.lcRepertoire!=null) validateRepertoires(data.lcRepertoire);
   if (data.lcNotebook!=null) validateNotebook(data.lcNotebook);
+  // A damaged picture never blocks the rest of the backup: it is left out and the standard pieces return.
+  if (Object.hasOwn(data,"lcOwnLook")) data.lcOwnLook=ownLook.clean(data.lcOwnLook);
   return data;
 }
 function validateLocalBackupFile(content){
   const pack=JSON.parse(content);
-  if(!record(pack)||pack.app!=="Lance Certo"||!record(pack.values))throw Error("Este arquivo não é um backup compatível do Lance Certo.");
+  if(!record(pack)||pack.app!=="Lance Certo"||!record(pack.values))throw Error("Este arquivo não é um backup compatível do LanceMate.");
   if(pack.format!==1&&pack.format!==2)throw Error("Este formato de backup exige uma versão compatível do LanceMate.");
   if(pack.format===2&&(Object.keys(pack).sort().join(",")!=="app,created,format,requires,values"||
     pack.requires!==BACKUP_ORIGIN_REQUIREMENT||typeof pack.created!=="string"||!Number.isFinite(Date.parse(pack.created))))
@@ -272,19 +292,26 @@ function validateLocalBackupFile(content){
 }
 function restoreData(data, revision, authority=playerStudy.capture()) {
   if(Object.hasOwn(data,"lcStudyPersonal")&&!Object.hasOwn(data,"lcStudyScope"))throw Error("STUDY_SCOPE_UNAVAILABLE");
-  const scoped=Object.hasOwn(data,"lcStudyScope")?playerStudy.prepareBackupRestore(data.lcStudyScope,authority,data.lcStudyPersonal??null):null;
+  if(Object.hasOwn(data,"lcStudyPersonal"))data={...data};
+  const scoped=Object.hasOwn(data,"lcStudyScope")?playerStudy.prepareBackupRestore(data.lcStudyScope,authority,data.lcStudyPersonal??null,data):null;
   return applySavedValues(Object.fromEntries(DATA_KEYS.filter(key=>
-    !["lcRepertoire","lcNotebook"].includes(key)||Object.hasOwnProperty.call(data,key))
+    !["lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports"].includes(key)||Object.hasOwnProperty.call(data,key))
     .map(key=>[key,data[key]])),revision,undefined,scoped);
 }
 function applySavedValues(data,revision,recovery,scoped=null) { return withUpdateFileOperation(()=>applySavedValuesBody(data,revision,recovery,scoped)); }
 async function applySavedValuesBody(data, revision, recovery, scoped) {
+  const english=Object.hasOwn(data,"lcEnglish");
+  if(english)appShell.freeze();
+  try {await writeSavedValues(data,revision,recovery,scoped);}
+  finally {if(english)appShell.reload();}
+}
+async function writeSavedValues(data, revision, recovery, scoped) {
   const store=await requireSavedHistory();
   const keys=DATA_KEYS.filter(key=>key!=="lch"&&Object.hasOwnProperty.call(data,key));
   const games=Object.hasOwnProperty.call(data,"lch")?data.lch??[]:undefined;
   const after=Object.fromEntries(keys.map(key=>[key,data[key]==null?null:JSON.stringify(data[key])]));
   if(scoped){
-    if(!playerIdentity.current(scoped.token))throw new Error("STUDY_SCOPE_UNAVAILABLE");
+    if(!playerStudy.personalCurrent(scoped.token))throw new Error("STUDY_SCOPE_UNAVAILABLE");
     // Scoped state is committed atomically by historyStore.replace, not the legacy journal.
   }
   if (recovery!==undefined) after[SYNC_RECOVERY]=null;
@@ -298,7 +325,7 @@ async function applySavedValuesBody(data, revision, recovery, scoped) {
     await store.prepareRestore(expected,{id,before,after,previousMarker});
     prepared=true;
     await store.replace(games,expected,{id,applyStudy:scoped?state=>playerStudy.applyBackupRestore(scoped,state):null,applySettings:(values, marker, workingMarker)=>{
-      if ((scoped&&!playerIdentity.current(scoped.token)) || restoreMarker()!==previousMarker ||
+      if ((scoped&&!playerStudy.personalCurrent(scoped.token)) || restoreMarker()!==previousMarker ||
           Object.entries(before).some(([key,value])=>localStorage.getItem(key)!==value)) {
         throw new DOMException("Settings changed during restore", "InvalidStateError");
       }
@@ -307,7 +334,7 @@ async function applySavedValuesBody(data, revision, recovery, scoped) {
     if(scoped){playerStudy.notify(scoped.auth.scope.key);await playerStudy.ensure();}
   } catch (error) {
     if (prepared) await store.recoverRestore(restoreMarker,applyRestoreSettings,id);
-    if (error.name==="InvalidStateError") throw new Error(uiText("O histórico mudou em outra sessão. Tente novamente."));
+    if (error.name==="InvalidStateError") throw shownError("O histórico mudou em outra sessão. Tente novamente.");
     throw error;
   }
 }
@@ -339,7 +366,7 @@ function pgnName(value,fallback) {
 function exportPGN(entry) {
   const chess=validatedRecordMoves(entry.mv,entry.initialFen);
   const labels=Array.isArray(entry.players)?entry.players:["Brancas","Pretas"];
-  chess.header("Event","Lance Certo","White",pgnName(labels[0],"Brancas"),"Black",pgnName(labels[1],"Pretas"),"Result",pgnResult(entry));
+  chess.header("Event","LanceMate","White",pgnName(labels[0],"Brancas"),"Black",pgnName(labels[1],"Pretas"),"Result",pgnResult(entry));
   exportText(chess.pgn({max_width:76}),"pgn");
 }
 // Um arquivo com várias partidas, como as exportações do Lichess e do Chess.com, importa as legíveis;
@@ -349,31 +376,39 @@ function importPGN(text,progress) {
   const games=text.split(/(?=^[ \t]*\[Event\s)/m).filter(part=>/^[ \t]*\[Event\s/.test(part));
   return games.length>1?importPGNGames(games,progress):addHistoryGame(pgnEntry(text));
 }
-async function importPGNGames(games,progress) {
+// `color` says which side is the player and `signal` stops before anything is saved (games found by username).
+async function importPGNGames(games,progress,{signal,color}={}) {
   await historyReady;
   await loadBasicHistory();
   const identity=entry=>JSON.stringify([entry.players,entry.playedAt??null,entry.r,entry.initialFen??null,entry.mv]);
-  const known=new Set(H.filter(entry=>entry.variant==="pgn").map(identity)),entries=[];
-  let duplicate=0,invalid=0;
+  const known=new Map(H.filter(entry=>entry.variant==="pgn").map(entry=>[identity(entry),entry])),entries=[],owned=[];
+  let duplicate=0,invalid=0,first="";
   for (let index=0;index<games.length;index++) {
     // Cada partida custa dezenas de milissegundos no interpretador; ceder a vez mantém a tela respondendo.
     if (index%4===0) {
       progress?.(uiText("Lendo partida {done} de {total}…",{done:index+1,total:games.length}));
       await new Promise(resolve=>setTimeout(resolve));
+      signal?.throwIfAborted();
     }
     let entry;
-    try { entry=pgnEntry(games[index].trim()); } catch (_) { invalid++; continue; }
-    const key=identity(entry);
-    if (known.has(key)) { duplicate++; continue; }
-    known.add(key); entries.push(entry);
+    try { entry=pgnEntry(games[index].trim()); } catch (error) {
+      if(!invalid++)first=uiText("Primeira que não deu para ler: partida {game}.",{game:index+1})+" "+errorText(error);
+      continue;
+    }
+    const key=identity(entry),side=color?.(entry),saved=known.get(key);
+    if (side) entry.mine=side;
+    if (saved) { duplicate++; if (side&&!historyColor(saved)) owned.push([saved,side]); continue; }
+    known.set(key,entry); entries.push(entry);
   }
   if (!entries.length&&!duplicate) throw new Error("O PGN não contém uma partida válida.");
+  signal?.throwIfAborted();
+  await Promise.all(owned.map(([saved,mine])=>updateHistoryGame(saved,{mine})));
   // O histórico mostra primeiro o que foi inserido por último: a primeira do arquivo entra por último.
   await Promise.all(entries.reverse().map(entry=>addHistoryGame(entry)));
-  return {added:entries.length,duplicate,invalid};
+  return {added:entries.length,duplicate,invalid,first};
 }
 function pgnImportMessage(summary) {
-  return summary?uiText("Partidas adicionadas: {added} · já salvas: {duplicate} · não lidas: {invalid}.",summary):uiText("Partida adicionada ao histórico.");
+  return summary?uiText("Partidas adicionadas: {added} · já salvas: {duplicate} · não lidas: {invalid}.",summary)+(summary.first?" "+summary.first:""):uiText("Partida adicionada ao histórico.");
 }
 function pgnEntry(text) {
   const fenTags=[...text.matchAll(/^\[FEN\s+"([^"\r\n]*)"\]\s*$/gm)];
@@ -383,7 +418,8 @@ function pgnEntry(text) {
       (setupTags.length&&!/^[01]$/.test(setupTags[0][1]))) throw new Error("As tags SetUp e FEN do PGN são incompatíveis.");
   const initialFen=custom?recordStart(fenTags[0][1]).fen():undefined;
   const chess=new Chess();
-  if (!chess.load_pgn(text)||!chess.history().length) throw new Error("O PGN não contém uma partida válida.");
+  pgnReader.load(chess,text);
+  if (!chess.history().length) throw new Error("O PGN não contém uma partida válida.");
   if (!/^(standard|from position)?$/i.test(chess.header().Variant||"")) throw new Error("Variante de xadrez não suportada.");
   const moves=chess.history();
   if (validatedRecordMoves(moves,initialFen).fen()!==chess.fen()) throw new Error("A posição inicial do PGN é incompatível.");
@@ -400,9 +436,9 @@ function pgnEntry(text) {
 }
 function bindFileTools(panel) {
   panel.insertAdjacentHTML("beforeend",'<section class="settings-card local-data-card" aria-labelledby="localDataTitle"><h2 id="localDataTitle">'+uiText("Dados locais")+'</h2>'+
-    '<div class="local-data-group" role="group" aria-labelledby="localBackupTitle"><h3 id="localBackupTitle">'+uiText("Backup")+'</h3><div id="localBackupGuidance"><p>'+uiText("No Android, o backup automático está desativado. Exporte seu histórico, progresso e preferências antes de trocar de aparelho ou desinstalar o aplicativo. Sem uma cópia, os dados locais podem ficar inacessíveis.")+' <span id="localBackupAnalyses">'+uiText("As análises das partidas não entram no arquivo; analise de novo depois de restaurar.")+'</span></p><p>'+uiText("Guarde o arquivo em um destino confiável, fora deste aparelho. Ele pode conter dados pessoais.")+'</p><p>'+uiText("Dados locais compatíveis podem ser recuperados offline, sem conta. Estudos vinculados ao proprietário exigem a identidade e a instalação originais. Restaurar um backup substitui os dados locais abrangidos por ele.")+'</p><p id="backupVersionGuidance">'+uiText("Backups com origem documental exigem versão compatível com o formato 2. Antes de voltar a uma versão anterior, guarde uma cópia fora do aparelho. Não edite esses estudos em versões antigas: elas podem perder a origem.")+'</p></div>'+
+    '<div class="local-data-group" role="group" aria-labelledby="localBackupTitle"><h3 id="localBackupTitle">'+uiText("Backup")+'</h3><p id="localBackupLead">'+uiText("Um arquivo só, com o xadrez e o inglês. Guarde antes de trocar de aparelho.")+'</p><details id="localBackupGuidance"><summary>'+uiText("O que saber sobre o backup")+'</summary><p>'+uiText("No Android, o backup automático está desativado. Sem uma cópia, os dados locais podem ficar inacessíveis.")+' <span id="localBackupAnalyses">'+uiText("As análises das partidas não entram no arquivo; analise de novo depois de restaurar.")+'</span></p><p>'+uiText("Guarde o arquivo em um destino confiável, fora deste aparelho. Ele pode conter dados pessoais.")+'</p><p>'+uiText("Dados locais compatíveis podem ser recuperados offline, sem conta. Estudos vinculados ao proprietário exigem a identidade e a instalação originais. Restaurar um backup substitui os dados locais abrangidos por ele.")+'</p><p id="backupVersionGuidance">'+uiText("Antes de voltar a uma versão antiga do app, guarde uma cópia fora do aparelho: ela pode não entender todos os seus estudos.")+'</p></details>'+
     '<div class="settings-action-grid"><button type="button" class="settings-action" id="backupExport">'+uiText("Exportar backup")+'</button><button type="button" class="settings-action" id="backupOpen">'+uiText("Restaurar backup")+'</button></div><p id="fileStatus" class="local-data-status" role="status"></p></div>'+
-    '<div class="local-data-group" role="group" aria-labelledby="localPGNTitle"><h3 id="localPGNTitle">'+uiText("Arquivo de partida")+'</h3><p>'+uiText("Importe um arquivo PGN com uma ou várias partidas, sem substituir as existentes.")+'</p>'+
+    '<div class="local-data-group" data-only="chess" role="group" aria-labelledby="localPGNTitle"><h3 id="localPGNTitle">'+uiText("Arquivo de partida")+'</h3><p>'+uiText("Importe um arquivo PGN com uma ou várias partidas, sem substituir as existentes.")+'</p>'+
     '<div class="settings-action-grid"><button type="button" class="settings-action" id="pgnOpen">'+uiText("Importar PGN")+'</button></div><p id="pgnFileStatus" class="local-data-status" role="status"></p></div><input id="localImport" type="file" hidden></section>');
   panel.insertAdjacentHTML("beforeend",'<section class="settings-card" id="syncRecoveryCard" hidden><h2>'+uiText("Recuperação local")+'</h2><p class="local-data-description">'+uiText("Recupere somente as categorias afetadas pelo último recebimento de dados sincronizados.")+'</p>'+
       '<button type="button" class="settings-action" id="syncUndo">'+uiText("Recuperar dados de antes da sincronização")+'</button><p id="syncUndoStatus" role="status"></p></section>');
@@ -419,7 +455,7 @@ function bindFileTools(panel) {
         $("#backupExport").focus();
       } else location.reload();
     }
-    catch (error) { const status=$("#syncUndoStatus"); if (status) status.textContent=error.message; }
+    catch (error) { const status=$("#syncUndoStatus"); if (status) status.textContent=errorText(error); }
   });
   if (window.LanceFiles?.openUpdates) {
     panel.insertAdjacentHTML("beforeend",'<section class="settings-card"><h2>'+uiText("Atualizações")+'</h2><p class="local-data-description">'+uiText("O app procura atualizações sozinho quando você abre.")+'</p><button type="button" class="settings-action" id="androidUpdates">'+uiText("Verificar atualizações")+'</button><p id="androidUpdateStatus" class="local-data-status" role="status"></p></section>');
@@ -447,9 +483,9 @@ function bindFileTools(panel) {
   const controls=["#backupExport","#backupOpen","#pgnOpen"].map(id=>panel.querySelector(id));
   const setBusy=value=>{busy=value;controls.forEach(button=>button.disabled=value);};
   const scope=()=>({authority:playerStudy.capture(),marker:restoreMarker()});
-  const current=s=>panel.isConnected&&tab==="config"&&restoreMarker()===s.marker&&playerIdentity.reportCurrent(s.authority);
+  const current=s=>panel.isConnected&&tab==="config"&&restoreMarker()===s.marker&&playerIdentity.deviceCurrent(s.authority);
   const show=(status,s,text)=>{if(current(s)&&status.isConnected)status.textContent=uiText(text);};
-  const errorText=error=>error instanceof SyntaxError?"O arquivo contém dados inválidos.":error.message==="PORTABLE_STUDY_ORIGIN"?"A origem documental do backup é inválida. Nenhum dado foi restaurado.":error.message==="STUDY_SCOPE_UNAVAILABLE"?"Dados de estudo indisponíveis para esta identidade ou backup incompatível.":error.message;
+  const failure=error=>error.message==="PORTABLE_STUDY_ORIGIN"?"Este backup está danificado. Nenhum dado foi restaurado.":error.message==="STUDY_SCOPE_UNAVAILABLE"?"Dados de estudo indisponíveis para esta identidade ou backup incompatível.":errorKey(error);
   const choose=value=>{if(busy)return;format=value;input.value="";input.accept=value==="json"?".json,.gz,application/json,application/gzip":".pgn,application/x-chess-pgn,text/plain";input.click();};
   $("#backupOpen").onclick=()=>choose("json");
   $("#pgnOpen").onclick=()=>choose("pgn");
@@ -457,7 +493,7 @@ function bindFileTools(panel) {
     if(busy)return;
     const s=scope();setBusy(true);show(backupStatus,s,"Preparando backup…");
     try {await exportBackup();show(backupStatus,s,window.LanceFiles?"Escolha onde salvar o backup.":"Backup gerado.");}
-    catch(error){show(backupStatus,s,errorText(error));}
+    catch(error){show(backupStatus,s,failure(error));}
     finally{setBusy(false);}
   };
   input.onchange=()=>withUpdateFileOperation(async()=>{
@@ -467,7 +503,7 @@ function bindFileTools(panel) {
     setBusy(true);show(status,s,"Lendo arquivo…");
     try{
       if(type==="pgn"){
-        if(file.size>FILE_LIMIT)throw new Error(uiText("Escolha um arquivo de até 4 MiB."));
+        if(file.size>FILE_LIMIT)throw shownError("Escolha um arquivo de até 4 MiB.");
         const text=await file.text();if(!current(s))return;
         show(status,s,pgnImportMessage(await importPGN(text,message=>show(status,s,message))));return;
       }
@@ -477,7 +513,7 @@ function bindFileTools(panel) {
       const dialog=document.createElement("dialog");
       dialog.id="localRestoreDialog";dialog.className="local-restore-dialog";
       dialog.setAttribute("aria-labelledby","localRestoreTitle");dialog.setAttribute("aria-describedby","localRestoreDescription");
-      dialog.innerHTML='<h2 id="localRestoreTitle">'+uiText("Restaurar backup?")+'</h2><p id="localRestoreDescription">'+uiText("Substituir os dados locais por este backup? O histórico, o progresso e as preferências atuais serão substituídos.")+'</p>'+(fileBackup.provenance?'<p id="backupVersionNotice">'+uiText(fileBackup.format===1?"Este backup antigo contém origem documental. Restaure somente em versão compatível e exporte novamente no formato 2.":"Este backup contém origem documental (formato 2). Use somente versões compatíveis.")+'</p>':"")+
+      dialog.innerHTML='<h2 id="localRestoreTitle">'+uiText("Restaurar backup?")+'</h2><p id="localRestoreDescription">'+uiText("Substituir os dados locais por este backup? O histórico, o progresso e as preferências atuais serão substituídos.")+'</p>'+(fileBackup.provenance?'<p id="backupVersionNotice">'+uiText(fileBackup.format===1?"Este backup é de uma versão mais antiga. Depois de restaurar, exporte um novo.":"Este backup só abre nesta versão do app ou em uma mais nova.")+'</p>':"")+
         '<form method="dialog" class="local-restore-actions"><button value="cancel" autofocus>'+uiText("Cancelar")+'</button><button value="restore" class="local-restore-confirm">'+uiText("Restaurar")+'</button></form>';
       document.body.append(dialog);
       const confirmed=await new Promise(resolve=>{dialog.onclose=()=>resolve(dialog.returnValue==="restore");dialog.showModal();});
@@ -486,7 +522,7 @@ function bindFileTools(panel) {
       if(!confirmed){show(status,s,"Operação cancelada.");return;}
       show(status,s,"Restaurando backup…");
       await restoreData(backup,revision,s.authority);location.reload();
-    }catch(error){show(status,s,errorText(error));}
+    }catch(error){show(status,s,failure(error));}
     finally{setBusy(false);if(current(s)&&type==="json")panel.querySelector("#backupOpen")?.focus({preventScroll:true});}
   });
 }
@@ -580,12 +616,11 @@ async function portableStudyEnvelopeV3(kind,body,origin){
   return json;
 }
 function portableStudyContext(kind,token){
-  return tab==="aprender"&&learnSection===kind&&!studio&&playerIdentity.reportCurrent(token)&&playerStudy.personalCurrent(token)&&!playerIdentity.describe(token).competitive&&["device","account"].includes(playerStudy.personalMode(token));
+  return tab==="aprender"&&learnSection===kind&&!studio&&playerStudy.personalCurrent(token)&&playerStudy.available();
 }
-async function portableStudyCheck(kind,token,selected,mode){
-  if(!portableStudyContext(kind,token)||playerStudy.personalMode(token)!==mode)throw Error("STUDY_SCOPE_UNAVAILABLE");
-  const items=mode==="account"?await playerStudy.documentSnapshot(token,kind):readSaved(kind==="notebook"?NOTEBOOK_KEY:REPERTOIRE_KEY,[]);
-  if(!portableStudyContext(kind,token)||playerStudy.personalMode(token)!==mode||!Array.isArray(items))throw Error("STUDY_SCOPE_UNAVAILABLE");
+async function portableStudyCheck(kind,token,selected){
+  const items=readSaved(kind==="notebook"?NOTEBOOK_KEY:REPERTOIRE_KEY,[]);
+  if(!portableStudyContext(kind,token)||!Array.isArray(items))throw Error("STUDY_SCOPE_UNAVAILABLE");
   const matches=items.filter(x=>x?.id===selected.id);
   if(matches.length!==1||portableStudyCanonical(matches[0])!==portableStudyCanonical(selected))throw Error("STUDY_SCOPE_UNAVAILABLE");
   return portableStudyDocumentBody(kind,matches[0]);
@@ -678,9 +713,9 @@ function portableStudyCredit(article,label){
 }
 async function openPortableStudy(kind,item,opener){
   if(!opener?.isConnected||document.querySelector("dialog[open]"))return;
-  const token=playerStudy.capture(),mode=playerStudy.personalMode(token),selected=structuredClone(item);
+  const token=playerStudy.capture(),selected=structuredClone(item);
   let body;
-  try{body=await portableStudyCheck(kind,token,selected,mode);}
+  try{body=await portableStudyCheck(kind,token,selected);}
   catch(_){portableStudyFeedback(opener,"Não foi possível exportar este estudo. Confira o conteúdo e reabra a seleção.");return;}
   if(!opener.isConnected||!portableStudyContext(kind,token)||document.querySelector("dialog[open]"))return;
   const dialog=document.createElement("dialog");dialog.className="notebook-dialog portable-study-dialog";dialog.lang=uiLanguage;dialog.setAttribute("aria-labelledby","portableStudyTitle");
@@ -700,9 +735,9 @@ async function openPortableStudy(kind,item,opener){
     event.preventDefault();if(busy)return;busy=true;form.querySelector('[type="submit"]').disabled=true;
     try{
       await withUpdateFileOperation(async()=>{
-        const verified=await portableStudyCheck(kind,token,selected,mode);
+        const verified=await portableStudyCheck(kind,token,selected);
         const json=origin?await portableStudyEnvelopeV3(kind,verified,origin):await portableStudyEnvelope(kind,verified,dialog.querySelector("#portableStudyAuthor").value.trim());
-        await portableStudyCheck(kind,token,selected,mode);
+        await portableStudyCheck(kind,token,selected);
         if(!dialog.open||!dialog.isConnected||!opener.isConnected||!portableStudyContext(kind,token))throw Error("STUDY_SCOPE_UNAVAILABLE");
         if(window.LanceFiles){
           if(typeof LanceFiles.saveStudyDocument!=="function")throw Error("PORTABLE_NATIVE_UNAVAILABLE");
@@ -767,11 +802,12 @@ async function validatePortableStudyFile(file){
 function bindPortableStudyReader(panel){
   const group=document.createElement("section");group.className="settings-card";
   group.setAttribute("aria-labelledby","portableReaderHeading");
+  group.dataset.only="chess";
   group.innerHTML='<h2 id="portableReaderHeading">'+uiText("Documento de estudo")+'</h2><p>'+uiText("Abra um arquivo de estudo para consultar seu conteúdo offline, sem adicionar nada ao caderno ou repertório.")+'</p><div class="settings-action-grid"><button type="button" class="settings-action" id="portableReaderOpen">'+uiText("Abrir estudo")+'</button></div><input type="file" accept=".json,application/json" hidden id="portableReaderInput"><p role="status" class="local-data-status" id="portableReaderStatus"></p>';
   panel.append(group);
   const opener=group.querySelector("#portableReaderOpen"),input=group.querySelector("input"),status=group.querySelector("[role=status]");
   let selection=null,busy=false;
-  const current=s=>s&&group.isConnected&&tab==="config"&&restoreMarker()===s.marker&&playerIdentity.reportCurrent(s.token)&&!playerIdentity.describe(s.token).competitive&&!matchOpen;
+  const current=s=>s&&group.isConnected&&tab==="config"&&restoreMarker()===s.marker&&playerIdentity.deviceCurrent(s.token)&&!playerIdentity.describe(s.token).competitive&&!matchOpen;
   const focus=s=>{if(current(s))opener.focus({preventScroll:true});};
   opener.onclick=()=>{
     if(busy||document.querySelector("dialog[open]"))return;

@@ -1,0 +1,291 @@
+# Livro 2. Tática do zero. Texto original do LanceMate, CC BY-SA 4.0. Formato: content/README.md.
+
+=== tactics-zero
+level: 1
+title: Tática do zero || Tactics from scratch || Táctica desde cero
+subtitle: Os golpes que decidem quase todas as partidas entre amigos, um por capítulo. || The blows that decide nearly every casual game, one per chapter. || Los golpes que deciden casi todas las partidas entre amigos, uno por capítulo.
+
+--- (loose) Peças soltas caem || Loose pieces fall || Las piezas sueltas caen
+summary: Peça sem defesa é alvo, mesmo quando ninguém a ataca ainda. Antes de cada lance, conte as suas peças soltas e as do adversário. || An undefended piece is a target even before anyone attacks it. Before each move, count your loose pieces and your opponent's. || Una pieza sin defensa es un blanco aunque nadie la ataque todavía. Antes de cada jugada, cuenta tus piezas sueltas y las del rival.
+[read] r4rk1/pp3ppp/8/8/1b4n1/5N2/PPP2PPP/R2Q1RK1 w - - 0 1
+text: O bispo de b4 e o cavalo de g4 estão ativos, mas nenhum tem proteção. Uma peça solta é um problema; duas são um convite. || The bishop on b4 and the knight on g4 are active, but neither is protected. One loose piece is a problem; two are an invitation. || El alfil de b4 y el caballo de g4 están activos, pero ninguno tiene protección. Una pieza suelta es un problema; dos son una invitación.
+> Qd4: Da quarta fileira a dama vê os dois ao mesmo tempo. As pretas só têm um lance. || From the fourth rank the queen sees both at once. Black has only one move. || Desde la cuarta fila la dama ve a los dos a la vez. Las negras solo tienen una jugada.
+> Be7 Qxg4: O bispo se salvou, o cavalo não. O golpe se chama ataque duplo, e quase sempre começa com uma peça que alguém esqueceu de proteger. || The bishop was saved, the knight was not. The blow is called a double attack, and it nearly always starts with a piece someone forgot to protect. || El alfil se salvó, el caballo no. El golpe se llama ataque doble y casi siempre empieza con una pieza que alguien olvidó proteger.
+[ask engine] @e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5
+text: As brancas ganharam um peão em e5, mas deixaram duas coisas sem defesa. Recupere o peão. || White won a pawn on e5 but left two things undefended. Win the pawn back. || Las blancas ganaron un peón en e5, pero dejaron dos cosas sin defensa. Recupera el peón.
+hint: Nem o cavalo de e5 nem o peão de e4 têm proteção. || Neither the e5-knight nor the e4-pawn is protected. || Ni el caballo de e5 ni el peón de e4 tienen protección.
++ Qd4: A dama ataca e5 e e4. O cavalo sai e o peão de e4 cai, com jogo igual e o par de bispos para você. || The queen hits e5 and e4. The knight leaves and the e4-pawn falls, with an even game and the bishop pair for you. || La dama ataca e5 y e4. El caballo sale y cae el peón de e4, con juego igualado y la pareja de alfiles para ti.
++ Qe7: Mais discreta: ataca o cavalo e, quando ele sai, a dama toma em e4 com xeque. || Quieter: it attacks the knight and, once it leaves, the queen takes on e4 with check. || Más discreta: ataca al caballo y, cuando sale, la dama toma en e4 con jaque.
++ Qg5: Outra forma: ataca o cavalo e também o peão de g2. Um dos dois cai. || Another way: it attacks the knight and also the g2-pawn. One of the two falls. || Otra forma: ataca al caballo y también al peón de g2. Uno de los dos cae.
+?: O peão continua perdido. Uma dama no centro atacaria as duas peças soltas. || The pawn is still lost. A queen in the centre would attack both loose units. || El peón sigue perdido. Una dama en el centro atacaría las dos piezas sueltas.
+[ask engine] @e4 c5 d4 cxd4 Nf3 e5 Nxe5
+text: O cavalo branco tomou em e5. Parece bom, até alguém dar um xeque. || The white knight took on e5. It looks fine, until somebody gives a check. || El caballo blanco tomó en e5. Parece bien, hasta que alguien da un jaque.
+hint: A quinta fileira liga a5 a e5. || The fifth rank connects a5 and e5. || La quinta fila conecta a5 con e5.
++ Qa5+: O xeque vem por a5–e1 e, na outra direção, a dama olha o cavalo. As brancas respondem ao xeque e perdem a peça. || The check runs along a5–e1 and, in the other direction, the queen looks at the knight. White answers the check and loses the piece. || El jaque va por a5–e1 y, en la otra dirección, la dama mira al caballo. Las blancas responden al jaque y pierden la pieza.
+?: O cavalo de e5 está solto. Encontre um lance de dama que dê xeque e o ataque. || The e5-knight is loose. Find a queen move that gives check and attacks it. || El caballo de e5 está suelto. Encuentra una jugada de dama que dé jaque y lo ataque.
+[ask engine] @d4 Nf6 Bg5 c6 e3
+text: O bispo de g5 saiu cedo e ninguém o protege. O último lance das pretas abriu uma diagonal para a dama. || The g5-bishop came out early and nobody protects it. Black's last move opened a diagonal for the queen. || El alfil de g5 salió pronto y nadie lo protege. La última jugada negra abrió una diagonal para la dama.
+hint: É o mesmo desenho do exercício anterior, com outra peça no papel de alvo. || It is the same picture as the previous exercise, with another piece as the target. || Es el mismo dibujo del ejercicio anterior, con otra pieza como blanco.
++ Qa5+: Xeque e ataque ao bispo pela quinta fileira. Quando a coluna do rei e uma peça solta se ligam por uma dama, procure esse golpe. || Check and an attack on the bishop along the fifth rank. When a queen can link the king and a loose piece, look for this blow. || Jaque y ataque al alfil por la quinta fila. Cuando una dama puede conectar al rey con una pieza suelta, busca este golpe.
+?: O bispo vai recuar no próximo lance. O golpe precisa vir com xeque. || The bishop will retreat next move. The blow has to come with check. || El alfil retrocederá en la próxima jugada. El golpe tiene que venir con jaque.
+
+--- (fork) O garfo || The fork || La horquilla
+summary: Garfo é uma peça atacando duas ao mesmo tempo. O cavalo é o especialista, o peão é o mais barato. Procure casas a um salto do rei adversário. || A fork is one piece attacking two at once. The knight is the specialist, the pawn is the cheapest. Look for squares one jump away from the enemy king. || La horquilla es una pieza que ataca a dos a la vez. El caballo es el especialista, el peón es el más barato. Busca casillas a un salto del rey rival.
+[read] @e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 h6
+text: As pretas expulsam o cavalo com um peão. Mas o cavalo tem uma casa melhor do que recuar: f7, onde o bispo de c4 o protege. || Black chases the knight with a pawn. But the knight has something better than retreating: f7, where the c4-bishop protects it. || Las negras expulsan al caballo con un peón. Pero el caballo tiene algo mejor que retroceder: f7, donde el alfil de c4 lo protege.
+> Nxf7: Um cavalo em f7 ataca d8 e h8: dama e torre. O rei não pode capturá-lo, porque o bispo olha a casa. || A knight on f7 hits d8 and h8: queen and rook. The king cannot take it, because the bishop watches the square. || Un caballo en f7 ataca d8 y h8: dama y torre. El rey no puede capturarlo, porque el alfil mira la casilla.
+> Qe7 Nxh8: A dama foge, a torre fica. Sete lances e as brancas têm torre e peão a mais. || The queen runs, the rook stays. Seven moves in and White is a rook and a pawn up. || La dama huye, la torre se queda. En siete jugadas las blancas tienen torre y peón de más.
+[read] @e4 e5 Nf3 Nc6 Nc3 Bc5
+text: O peão também dá garfo. Aqui as brancas entregam o cavalo por um instante, sabendo que vão recuperá-lo. || The pawn forks as well. Here White gives up the knight for a moment, knowing it will come back. || El peón también hace horquillas. Aquí las blancas entregan el caballo por un momento, sabiendo que lo recuperarán.
+> Nxe5 Nxe5: As pretas capturam. Agora há um cavalo em e5 e um bispo em c5, com uma casa vazia entre eles e na frente. || Black captures. Now there is a knight on e5 and a bishop on c5, with a square between them just ahead of the pawn. || Las negras capturan. Ahora hay un caballo en e5 y un alfil en c5, con una casilla justa para el peón.
+> d4: O peão ataca as duas peças. Uma delas volta para as brancas, que terminam com um centro melhor. || The pawn attacks both pieces. White gets one of them back and ends up with a better centre. || El peón ataca ambas piezas. Las blancas recuperan una de ellas y terminan con mejor centro.
+[ask engine] r3k2r/1pp2ppp/p7/3N4/8/8/PPP2PPP/R4RK1 w kq - 0 1
+text: Seu cavalo de d5 está a um salto do ideal. || Your d5-knight is one jump away from the ideal square. || Tu caballo de d5 está a un salto de la casilla ideal.
+hint: Uma casa que atinge e8 e a8. || A square that hits e8 and a8. || Una casilla que alcanza e8 y a8.
++ Nxc7+: Peão, xeque e torre no mesmo salto. O rei de e8 tem de sair, e a torre de a8 não se mexe a tempo. || Pawn, check and rook in one jump. The king on e8 has to leave, and the a8-rook cannot move in time. || Peón, jaque y torre en un solo salto. El rey de e8 debe salir y la torre de a8 no llega a moverse.
+?: As pretas vão fazer o roque e resolver tudo. Encontre o salto com xeque. || Black will castle and solve everything. Find the jump with check. || Las negras se enrocarán y lo resolverán todo. Encuentra el salto con jaque.
+[ask engine] @e4 e5 Nc3 Nf6 Bc4 Nxe4 Nxe4
+text: Você entregou um cavalo por um peão de propósito. Cobre agora. || You gave a knight for a pawn on purpose. Collect now. || Entregaste un caballo por un peón a propósito. Cobra ahora.
+hint: O bispo de c4 e o cavalo de e4 têm uma casa vizinha em comum. || The c4-bishop and the e4-knight share a neighbouring square. || El alfil de c4 y el caballo de e4 comparten una casilla vecina.
++ d5: O peão ataca c4 e e4. Você recupera a peça e fica com o centro. É o garfo de peão em forma pura. || The pawn attacks c4 and e4. You win the piece back and own the centre. It is the pawn fork in its purest form. || El peón ataca c4 y e4. Recuperas la pieza y te quedas con el centro. Es la horquilla de peón en estado puro.
+?: Você está uma peça atrás. Há um lance de peão que a traz de volta. || You are a piece down. There is a pawn move that brings it back. || Tienes una pieza de menos. Hay una jugada de peón que la recupera.
+[ask engine] r5k1/5ppp/8/8/7n/7P/4QPPK/8 w - - 0 1
+text: A dama também dá garfos. Torre em a8, cavalo em h4: qual casa vê os dois? || The queen forks too. Rook on a8, knight on h4: which square sees both? || La dama también hace horquillas. Torre en a8, caballo en h4: ¿qué casilla ve a ambos?
+hint: Cruze a grande diagonal de a8 com a quarta fileira. || Cross the long diagonal from a8 with the fourth rank. || Cruza la gran diagonal de a8 con la cuarta fila.
++ Qe4: Diagonal até a8, fileira até h4. Nenhuma peça preta consegue salvar as duas. || Diagonal to a8, rank to h4. No black move saves both. || Diagonal hasta a8, fila hasta h4. Ninguna jugada negra salva a las dos.
+?: Só um alvo de cada vez dá tempo para o outro lado respirar. Procure o cruzamento de duas linhas. || One target at a time lets the other side breathe. Look for the crossing of two lines. || Un solo blanco a la vez deja respirar al rival. Busca el cruce de dos líneas.
+
+--- (pin) A cravada || The pin || La clavada
+summary: Uma peça cravada não pode sair, ou perde o que está atrás. Quando cravar, ataque de novo a mesma peça. E lembre: peça cravada não defende nada. || A pinned piece cannot leave, or it loses what stands behind. Once you pin, attack the same piece again. And remember: a pinned piece defends nothing. || Una pieza clavada no puede salir, o pierde lo que tiene detrás. Cuando claves, ataca otra vez la misma pieza. Y recuerda: una pieza clavada no defiende nada.
+[read] 4k3/1b3ppp/2n5/1B6/3P4/8/5PPP/6K1 w - - 0 1
+text: O cavalo de c6 está entre o bispo e o rei. Pela regra, ele não pode sair do lugar. Está protegido pelo bispo de b7, mas não consegue fugir. || The c6-knight stands between the bishop and the king. By rule it cannot move away. It is protected by the b7-bishop, but it cannot run. || El caballo de c6 está entre el alfil y el rey. Por regla, no puede moverse. Está protegido por el alfil de b7, pero no puede huir.
+> d5: Atacar a peça cravada com um peão: o segundo passo de toda cravada. || Attack the pinned piece with a pawn: the second step of every pin. || Atacar la pieza clavada con un peón: el segundo paso de toda clavada.
+> Ke7 dxc6: O rei sai da linha, tarde demais: o peão já alcançou o cavalo. || The king steps off the line, too late: the pawn has already reached the knight. || El rey sale de la línea, demasiado tarde: el peón ya alcanzó al caballo.
+[read] @e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6
+text: Nem toda cravada é absoluta. O cavalo de f3 está cravado na dama, não no rei. Então ele pode sair, se o que ganha vale mais do que a dama. || Not every pin is absolute. The f3-knight is pinned to the queen, not to the king. So it may leave, if what it gains is worth more than the queen. || No toda clavada es absoluta. El caballo de f3 está clavado contra la dama, no contra el rey. Puede salir si lo que gana vale más que la dama.
+> Nxe5 Bxd1: As pretas pegam a dama e perdem a partida. || Black grabs the queen and loses the game. || Las negras toman la dama y pierden la partida.
+> Bxf7+ Ke7: O rei só tem essa casa. || This is the king's only square. || El rey solo tiene esta casilla.
+> Nd5#: Três peças pequenas dão mate. É o mate de Légal, com quase trezentos anos. Quando você cravar, confira sempre o que acontece se a peça sair mesmo assim. || Three minor pieces give mate. This is Légal's mate, almost three hundred years old. When you pin, always check what happens if the piece leaves anyway. || Tres piezas menores dan mate. Es el mate de Légal, de casi trescientos años. Cuando claves, comprueba siempre qué pasa si la pieza sale de todos modos.
+[ask engine] 4k3/pp3ppp/4n3/8/3P1P2/8/PP4PP/4R1K1 w - - 0 1
+text: O cavalo de e6 está cravado pela torre. Ganhe-o. || The e6-knight is pinned by the rook. Win it. || El caballo de e6 está clavado por la torre. Gánalo.
+hint: Ataque a peça cravada com algo barato. || Attack the pinned piece with something cheap. || Ataca la pieza clavada con algo barato.
++ d5,f5: O peão ataca o cavalo, que não pode sair. O rei pode defendê-lo, mas trocar um peão por um cavalo é ótimo. || The pawn attacks the knight, which cannot leave. The king may defend it, but giving a pawn for a knight is excellent. || El peón ataca al caballo, que no puede salir. El rey puede defenderlo, pero cambiar un peón por un caballo es excelente.
+- Rxe6+: O peão de f7 retoma: cinco por três. A cravada não vai fugir; traga um peão. || The f7-pawn recaptures: five for three. The pin is not going anywhere; bring a pawn. || El peón de f7 recaptura: cinco por tres. La clavada no se irá; trae un peón.
+?: O rei preto sai de e8 e a cravada acaba. Use o lance para atacar e6 já. || The black king leaves e8 and the pin is over. Use the move to attack e6 now. || El rey negro sale de e8 y se acaba la clavada. Usa la jugada para atacar e6 ya.
+[ask engine] r4rk1/pp3pp1/6n1/8/8/1B4QP/5PP1/6K1 w - - 0 1
+text: O cavalo de g6 parece protegido por f7. Está mesmo? || The g6-knight seems protected by f7. Is it really? || El caballo de g6 parece protegido por f7. ¿Lo está de verdad?
+hint: Siga a diagonal do bispo de b3 até o fim. || Follow the b3-bishop's diagonal to its end. || Sigue la diagonal del alfil de b3 hasta el final.
++ Qxg6: O peão de f7 está cravado no rei de g8. Ele não pode capturar em g6: a defesa era só aparência. || The f7-pawn is pinned to the king on g8. It cannot capture on g6: the defence was only apparent. || El peón de f7 está clavado contra el rey de g8. No puede capturar en g6: la defensa era solo aparente.
+?: O peão de f7 não pode sair da diagonal b3–g8. O que isso muda para g6? || The f7-pawn cannot leave the b3–g8 diagonal. What does that change for g6? || El peón de f7 no puede salir de la diagonal b3–g8. ¿Qué cambia eso para g6?
+[ask engine] @d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5
+text: As brancas tomaram em d5 porque o seu cavalo está cravado na dama. Confie nele? || White took on d5 because your knight is pinned to the queen. Should you believe the pin? || Las blancas tomaron en d5 porque tu caballo está clavado contra la dama. ¿Hay que creer en la clavada?
+hint: Depois de {Nxd5} e {Bxd8}, você tem um xeque de bispo. || After {Nxd5} and {Bxd8}, you have a bishop check. || Tras {Nxd5} y {Bxd8}, tienes un jaque de alfil.
++ Nxd5: A dama vai, mas {Bb4+} obriga as brancas a devolver a delas em d2. Você termina com uma peça a mais. || The queen goes, but {Bb4+} forces White to give theirs back on d2. You end up a piece ahead. || La dama se va, pero {Bb4+} obliga a las blancas a devolver la suya en d2. Terminas con una pieza de más.
+?: Você está um peão atrás. Calcule a captura em d5 até o fim, sem parar na perda da dama. || You are a pawn down. Calculate the capture on d5 to the end, without stopping when the queen falls. || Tienes un peón de menos. Calcula la captura en d5 hasta el final, sin pararte cuando cae la dama.
+
+--- (skewer) O espeto || The skewer || La enfilada
+summary: No espeto, a peça mais valiosa está na frente. Ela sai e a de trás cai. Reis ativos no final sofrem muito com isso: confira as linhas atrás do seu. || In a skewer the more valuable piece is in front. It leaves and the one behind falls. Active kings in endings suffer a lot from this: check the lines behind yours. || En la enfilada, la pieza más valiosa está delante. Sale y cae la de atrás. Los reyes activos en los finales lo sufren mucho: mira las líneas detrás del tuyo.
+[read] 7q/7p/5k2/8/8/8/5PPP/2B3K1 w - - 0 1
+text: Um bispo contra uma dama parece perdido. Mas rei e dama pretos estão na mesma diagonal, com o rei na frente. || A bishop against a queen looks lost. But Black's king and queen share a diagonal, with the king in front. || Un alfil contra una dama parece perdido. Pero rey y dama negros comparten diagonal, con el rey delante.
+> Bb2+: O rei precisa sair da linha. || The king has to leave the line. || El rey debe salir de la línea.
+> Ke7 Bxh8: E a dama estava logo atrás. Na cravada, a peça da frente não pode sair; no espeto, ela é obrigada a sair. || And the queen was right behind. In a pin the front piece must not leave; in a skewer it is forced to. || Y la dama estaba justo detrás. En la clavada la pieza de delante no puede salir; en la enfilada está obligada a hacerlo.
+[read] 8/8/8/8/2k4q/8/6K1/R7 w - - 0 1
+text: A torre faz o mesmo em fileiras e colunas. Aqui, o rei de c4 e a dama de h4 estão na quarta fileira. || The rook does the same on ranks and files. Here the king on c4 and the queen on h4 share the fourth rank. || La torre hace lo mismo en filas y columnas. Aquí, el rey de c4 y la dama de h4 comparten la cuarta fila.
+> Ra4+: Xeque de lado. A torre fica longe o bastante para não ser capturada na hora. || A sideways check. The rook is far enough not to be captured at once. || Jaque lateral. La torre está lo bastante lejos para no ser capturada enseguida.
+> Kb3 Rxh4: O rei ataca a torre, mas ela já foi embora com a dama. || The king attacks the rook, but it has already left with the queen. || El rey ataca a la torre, pero ella ya se fue con la dama.
+[ask engine] 1r6/5ppp/8/1k6/8/8/5PPP/3R2K1 w - - 0 1
+text: O rei preto e a torre preta estão na mesma coluna. || The black king and the black rook share a file. || El rey negro y la torre negra comparten columna.
+hint: Dê xeque pela coluna b. || Give check on the b-file. || Da jaque por la columna b.
++ Rb1+: O rei sai da coluna e a torre de b8 fica descoberta. || The king leaves the file and the b8-rook is exposed. || El rey sale de la columna y la torre de b8 queda al descubierto.
+?: Olhe a coluna b de cima a baixo: rei na frente, torre atrás. || Look at the b-file from top to bottom: king in front, rook behind. || Mira la columna b de arriba abajo: rey delante, torre detrás.
+[ask engine] r7/5ppp/8/3k4/8/8/4BPPP/6K1 w - - 0 1
+text: O rei preto avançou até d5. O que ficou atrás dele? || The black king has marched to d5. What is behind him? || El rey negro avanzó hasta d5. ¿Qué quedó detrás de él?
+hint: Siga a diagonal de h1 a a8. || Follow the diagonal from h1 to a8. || Sigue la diagonal de h1 a a8.
++ Bf3+: O bispo entra na grande diagonal. O rei sai e a torre de a8 cai. || The bishop enters the long diagonal. The king leaves and the a8-rook falls. || El alfil entra en la gran diagonal. El rey sale y cae la torre de a8.
+?: Rei e torre estão alinhados numa diagonal clara, a cor do seu bispo. || King and rook are lined up on a light diagonal, your bishop's colour. || Rey y torre están alineados en una diagonal clara, el color de tu alfil.
+[ask engine] 8/1q6/8/8/4k3/8/6PP/3Q2K1 w - - 0 1
+text: Damas no tabuleiro e reis soltos: procure xeques em linha. || Queens on the board and exposed kings: look for checks along lines. || Damas en el tablero y reyes expuestos: busca jaques en línea.
+hint: Seu peão de g2 protege uma casa perto do rei preto. || Your g2-pawn protects a square near the black king. || Tu peón de g2 protege una casilla cerca del rey negro.
++ Qf3+: Protegida por g2, a dama encosta no rei. Ele sai da diagonal e a dama de b7 cai. || Protected by g2, the queen steps next to the king. He leaves the diagonal and the b7-queen falls. || Protegida por g2, la dama se pega al rey. Él sale de la diagonal y cae la dama de b7.
+?: O rei e a dama pretos estão na diagonal b7–f3. Um xeque por ali ganha a dama. || Black's king and queen are on the b7–f3 diagonal. A check along it wins the queen. || Rey y dama negros están en la diagonal b7–f3. Un jaque por ahí gana la dama.
+
+--- (discovered) O ataque descoberto || The discovered attack || El ataque a la descubierta
+summary: Uma peça sai e a de trás ataca. São dois lances em um. Se a que sai também dá xeque, o rei é obrigado a se mover. || One piece leaves and the one behind attacks. It is two moves in one. If the leaving piece also gives check, the king has to move. || Una pieza sale y la de atrás ataca. Son dos jugadas en una. Si la que sale también da jaque, el rey está obligado a moverse.
+[read] @e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6
+text: Na Defesa Russa as pretas copiaram os lances brancos uma vez a mais do que podiam. A dama de e2 e o rei de e8 estão na mesma coluna, com o cavalo branco no meio. || In Petrov's Defence Black copied White's moves once too often. The queen on e2 and the king on e8 share a file, with the white knight in between. || En la Defensa Rusa las negras copiaron las jugadas blancas una vez de más. La dama de e2 y el rey de e8 comparten columna, con el caballo blanco en medio.
+> Nc6+: O cavalo sai e a dama dá xeque. Ele mesmo aproveita para atacar d8. || The knight leaves and the queen gives check. The knight itself uses the moment to attack d8. || El caballo sale y la dama da jaque. Él mismo aprovecha para atacar d8.
+> Be7 Nxd8: O xeque foi tapado e a dama preta caiu. A peça que descobre o ataque tem um lance grátis. || The check was blocked and the black queen fell. The piece that uncovers the attack gets a free move. || El jaque se tapó y cayó la dama negra. La pieza que descubre el ataque tiene una jugada gratis.
+[read] @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8
+text: Quando as duas peças dão xeque ao mesmo tempo, é xeque duplo. Não se tapa nem se captura: o rei tem de andar. Esta é a partida Réti–Tartakower, que você encontra comentada na Biblioteca. || When both pieces give check at once, it is a double check. It cannot be blocked or captured away: the king must move. This is Réti–Tartakower, annotated in the Library. || Cuando las dos piezas dan jaque a la vez, es jaque doble. No se tapa ni se captura: el rey debe moverse. Es la partida Réti–Tartakower, comentada en la Biblioteca.
+> Bg5+: Bispo e torre dão xeque juntos. || Bishop and rook give check together. || Alfil y torre dan jaque juntos.
+> Kc7 Bd8#: O rei foge de um lado e leva mate do outro. || The king runs one way and is mated from the other. || El rey huye por un lado y recibe mate por el otro.
+[ask engine] 3q2k1/5ppp/8/8/8/3B4/5PPP/3R2K1 w - - 0 1
+text: Sua torre olha para a dama preta, mas o bispo está no caminho. Tire-o dali com ganho. || Your rook looks at the black queen, but the bishop is in the way. Move it with profit. || Tu torre mira a la dama negra, pero el alfil está en medio. Quítalo con provecho.
+hint: O bispo precisa sair com xeque. || The bishop has to leave with check. || El alfil debe salir con jaque.
++ Bxh7+: O rei precisa responder ao xeque, e a torre captura em d8. O bispo custa três, a dama vale nove. || The king has to answer the check, and the rook takes on d8. The bishop costs three, the queen is worth nine. || El rey debe responder al jaque y la torre captura en d8. El alfil cuesta tres, la dama vale nueve.
+?: Sem xeque, a dama preta captura sua torre em d1 ou vai embora. || Without check, the black queen takes your rook on d1 or simply leaves. || Sin jaque, la dama negra captura tu torre en d1 o se va.
+[ask engine] 4k3/pq3ppp/8/8/4N3/8/PP3PPP/4R1K1 w - - 0 1
+text: Se o cavalo sair de e4, a torre dá xeque. Para onde ele deve ir? || If the knight leaves e4, the rook gives check. Where should it go? || Si el caballo sale de e4, la torre da jaque. ¿Adónde debe ir?
+hint: Escolha uma casa de onde ele ataque b7. || Choose a square from which it attacks b7. || Elige una casilla desde la que ataque b7.
++ Nd6+: Xeque duplo, e o cavalo ainda ataca a dama de b7. Nada pode salvá-la. || Double check, and the knight also attacks the b7-queen. Nothing can save her. || Jaque doble, y el caballo ataca además a la dama de b7. Nada puede salvarla.
++ Nc5+: A torre dá xeque e o cavalo ataca a dama. Também ganha. || The rook gives check and the knight attacks the queen. That wins too. || La torre da jaque y el caballo ataca a la dama. También gana.
+?: O xeque acontece de qualquer jeito. Gaste o lance do cavalo atacando a dama. || The check happens anyway. Spend the knight's move attacking the queen. || El jaque ocurre igualmente. Gasta la jugada del caballo atacando a la dama.
+[ask engine] r3k2r/ppp2ppp/8/1q6/4B3/8/PPP2PPP/R3R1K1 w kq - 0 1
+text: O mesmo desenho com um bispo. A dama preta está em b5. || The same picture with a bishop. The black queen is on b5. || El mismo dibujo con un alfil. La dama negra está en b5.
+hint: De quais casas o bispo ataca b5? || From which squares does the bishop attack b5? || ¿Desde qué casillas ataca el alfil b5?
++ Bc6+: O bispo ataca a dama e o rei ao mesmo tempo, com a torre dando outro xeque. || The bishop attacks queen and king at once, with the rook giving another check. || El alfil ataca a la dama y al rey a la vez, con la torre dando otro jaque.
++ Bd3+: O xeque vem da torre; o bispo ataca b5 com calma. A dama cai. || The check comes from the rook; the bishop calmly attacks b5. The queen falls. || El jaque viene de la torre; el alfil ataca b5 con calma. La dama cae.
+?: O xeque da torre é de graça. O bispo precisa aproveitar para atacar b5. || The rook's check is free. The bishop should use it to attack b5. || El jaque de la torre es gratis. El alfil debe aprovecharlo para atacar b5.
+
+--- (defender) Tire o defensor || Remove the defender || Elimina al defensor
+summary: Quando uma ameaça falha por causa de uma peça só, ataque essa peça: capture, expulse ou obrigue-a a escolher. || When a threat fails because of a single piece, go after that piece: capture it, chase it or force it to choose. || Cuando una amenaza falla por culpa de una sola pieza, ve por esa pieza: captúrala, expúlsala u oblígala a elegir.
+[read] 5rk1/pp3ppp/5n2/8/8/2BQ4/PPB2PPP/6K1 w - - 0 1
+text: Dama e bispo miram h7. Só o cavalo de f6 impede o mate. Então o alvo não é h7: é f6. || Queen and bishop aim at h7. Only the f6-knight prevents mate. So the target is not h7: it is f6. || Dama y alfil apuntan a h7. Solo el caballo de f6 impide el mate. Entonces el blanco no es h7: es f6.
+> Bxf6 gxf6: O outro bispo elimina o guarda. As pretas retomam porque precisam. || The other bishop removes the guard. Black recaptures out of necessity. || El otro alfil elimina al guardián. Las negras recapturan por necesidad.
+> Qxh7#: Sem cavalo, sem defesa. || No knight, no defence. || Sin caballo, no hay defensa.
+[read] 5rk1/pp3ppp/5n2/8/4P3/2PQ4/PPB2PPP/6K1 w - - 0 1
+text: E se não houver peça para capturar o cavalo? Expulse-o. || And if there is no piece to capture the knight? Chase it away. || ¿Y si no hay pieza para capturar al caballo? Expúlsalo.
+> e5: O peão ataca f6 e abre a diagonal do bispo de c2 no mesmo lance. || The pawn attacks f6 and opens the c2-bishop's diagonal in the same move. || El peón ataca f6 y abre la diagonal del alfil de c2 en la misma jugada.
+> Nd5 Qxh7#: O cavalo salvou a própria pele e deixou h7 sozinha. As pretas precisavam de {g6}. || The knight saved its skin and left h7 alone. Black needed {g6}. || El caballo salvó su pellejo y dejó sola h7. Las negras necesitaban {g6}.
+[ask engine] 6k1/p4ppp/5n2/3b2B1/8/2N5/P4PPP/6K1 w - - 0 1
+text: O bispo de d5 está atacado pelo seu cavalo e defendido pelo cavalo preto. Ganhe uma peça. || The d5-bishop is attacked by your knight and defended by the black knight. Win a piece. || El alfil de d5 está atacado por tu caballo y defendido por el caballo negro. Gana una pieza.
+hint: A ordem das capturas é tudo. || The order of captures is everything. || El orden de las capturas lo es todo.
++ Bxf6: Primeiro o defensor. Depois de {gxf6}, o bispo de d5 ficou sem ninguém e o cavalo o captura. || First the defender. After {gxf6}, the d5-bishop has nobody left and the knight takes it. || Primero el defensor. Tras {gxf6}, el alfil de d5 se quedó sin nadie y el caballo lo captura.
+- Nxd5: Na ordem errada é só uma troca: o cavalo de f6 retoma em d5. || In the wrong order it is just an exchange: the f6-knight recaptures on d5. || En el orden equivocado es solo un cambio: el caballo de f6 recaptura en d5.
+?: Pergunte quem protege d5 e se você consegue eliminá-lo. || Ask who protects d5 and whether you can remove it. || Pregunta quién protege d5 y si puedes eliminarlo.
+[ask engine] 1r4k1/5ppp/8/4B3/1b6/8/1R3PPP/6K1 w - - 0 1
+text: O bispo de b4 é defendido pela torre de b8. O seu bispo de e5 tem algo a dizer sobre isso. || The b4-bishop is defended by the b8-rook. Your e5-bishop has something to say about that. || El alfil de b4 está defendido por la torre de b8. Tu alfil de e5 tiene algo que decir.
+hint: Siga a diagonal e5–b8. || Follow the e5–b8 diagonal. || Sigue la diagonal e5–b8.
++ Bxb8: O defensor era também a peça mais valiosa. Agora o bispo de b4 ainda precisa fugir da sua torre. || The defender was also the most valuable piece. Now the b4-bishop still has to run from your rook. || El defensor era además la pieza más valiosa. Ahora el alfil de b4 todavía tiene que huir de tu torre.
+- Rxb4: A torre de b8 retoma: cinco por três. || The b8-rook recaptures: five for three. || La torre de b8 recaptura: cinco por tres.
+?: Antes de capturar o alvo, veja se o defensor está ao seu alcance. || Before capturing the target, see whether the defender is within reach. || Antes de capturar el blanco, mira si el defensor está a tu alcance.
+[ask mate2] 5rk1/pp3ppp/5n2/3N4/8/3Q4/PPB2PPP/6K1 w - - 0 1
+text: O mesmo guarda em f6, outro jeito de tirá-lo. Mate em dois. || The same guard on f6, another way to remove it. Mate in two. || El mismo guardián en f6, otra forma de quitarlo. Mate en dos.
+hint: O cavalo pode capturar com xeque. || The knight can capture with check. || El caballo puede capturar con jaque.
++ Nxf6+: Com xeque as pretas não têm tempo para {g6}. Se {gxf6}, {Qxh7#}; se {Kh8}, o mesmo. || With check, Black has no time for {g6}. If {gxf6}, {Qxh7#}; if {Kh8}, the same. || Con jaque las negras no tienen tiempo para {g6}. Si {gxf6}, {Qxh7#}; si {Kh8}, lo mismo.
+- Qxh7+: Cedo demais: o cavalo de f6 captura a dama. || Too early: the f6-knight takes the queen. || Demasiado pronto: el caballo de f6 captura a la dama.
+?: Dá tempo para as pretas jogarem {g6}. Procure uma captura com xeque. || It gives Black time for {g6}. Look for a capture with check. || Da tiempo a las negras para {g6}. Busca una captura con jaque.
+
+--- (lure) Desviar e atrair || Deflect and lure || Desviar y atraer
+summary: Desviar é tirar uma peça da casa onde ela serve. Atrair é puxá-la para uma casa onde ela atrapalha. Nos dois casos, o sacrifício vem com xeque ou captura. || To deflect is to pull a piece off the square where it is useful. To lure is to drag it onto a square where it gets in the way. In both cases the sacrifice comes with check or capture. || Desviar es sacar una pieza de la casilla donde sirve. Atraer es llevarla a una casilla donde estorba. En ambos casos el sacrificio llega con jaque o captura.
+[read] 3r2k1/5pp1/7p/3q4/8/7P/3Q1PP1/4R1K1 w - - 0 1
+text: A dama preta de d5 é defendida pela torre de d8. Uma troca de damas seria igual. Mas a torre tem outro trabalho: a oitava fileira. || The black queen on d5 is defended by the d8-rook. A queen exchange would be even. But the rook has another job: the eighth rank. || La dama negra de d5 está defendida por la torre de d8. Un cambio de damas sería igualado. Pero la torre tiene otro trabajo: la octava fila.
+> Re8+: A torre branca se oferece. Só a torre preta pode capturar. Se o rei fugir para h7, {Rxd8} já ganha a torre. || The white rook offers itself. Only the black rook can capture. If the king runs to h7, {Rxd8} already wins the rook. || La torre blanca se ofrece. Solo la torre negra puede capturar. Si el rey huye a h7, {Rxd8} ya gana la torre.
+> Rxe8 Qxd5: Desviada da coluna d, ela deixou de proteger a dama. || Deflected from the d-file, it no longer protects the queen. || Desviada de la columna d, dejó de proteger a la dama.
+[read] 5r1k/6pp/7N/8/2Q5/8/5PPP/6K1 w - - 0 1
+text: Agora a atração. O rei de h8 tem uma casa de fuga em g8. E se uma peça preta fosse obrigada a ocupá-la? || Now the lure. The king on h8 has one escape square, g8. What if a black piece were forced to stand there? || Ahora la atracción. El rey de h8 tiene una casilla de escape, g8. ¿Y si una pieza negra se viera obligada a ocuparla?
+> Qg8+: O rei não pode capturar, porque o cavalo protege a dama. || The king cannot capture, because the knight protects the queen. || El rey no puede capturar, porque el caballo protege a la dama.
+> Rxg8 Nf7#: A torre entrou em g8 e o rei ficou emparedado por peças próprias. É o mate sufocado. || The rook went to g8 and the king is walled in by his own pieces. This is the smothered mate. || La torre entró en g8 y el rey quedó encerrado por sus propias piezas. Es el mate de la coz.
+[ask mate1] 6rk/6pp/8/6N1/8/8/5PPP/6K1 w - - 0 1
+text: O último passo do mate sufocado. || The last step of the smothered mate. || El último paso del mate de la coz.
+hint: O rei não tem nenhuma casa. Qualquer xeque serve, se não puder ser capturado. || The king has no squares at all. Any check will do, if it cannot be captured. || El rey no tiene ninguna casilla. Cualquier jaque sirve, si no puede ser capturado.
++ Nf7#: Torre e peões pretos cercam o próprio rei. O cavalo, que salta, não precisa de linha aberta. || Black's rook and pawns surround their own king. The knight, which jumps, needs no open line. || La torre y los peones negros rodean a su propio rey. El caballo, que salta, no necesita línea abierta.
+?: Conte as casas livres do rei de h8: nenhuma. Falta só o xeque. || Count the free squares of the king on h8: none. Only the check is missing. || Cuenta las casillas libres del rey de h8: ninguna. Solo falta el jaque.
+[ask engine] 6k1/3b1p2/3q2p1/6N1/8/7P/5PP1/Q5K1 w - - 0 1
+text: Seu cavalo pode capturar em f7, mas o rei o tomaria. Leve o rei para outro lugar. || Your knight can capture on f7, but the king would take it. Drag the king elsewhere. || Tu caballo puede capturar en f7, pero el rey lo tomaría. Lleva al rey a otro lugar.
+hint: Um sacrifício em h8 e depois um garfo em f7. || A sacrifice on h8 and then a fork on f7. || Un sacrificio en h8 y después una horquilla en f7.
++ Qh8+: O rei é atraído para h8. Então {Kxh8} {Nxf7+} é garfo, e a dama de d6 cai: a dama volta, com um peão de lucro. || The king is lured to h8. Then {Kxh8} {Nxf7+} is a fork, and the d6-queen falls: you get the queen back with a pawn's profit. || El rey es atraído a h8. Entonces {Kxh8} {Nxf7+} es horquilla y cae la dama de d6: recuperas la dama con un peón de ganancia.
+- Nxf7: O rei captura em f7 e nada mais acontece. O garfo precisa do rei em h8. || The king captures on f7 and nothing else happens. The fork needs the king on h8. || El rey captura en f7 y no pasa nada más. La horquilla necesita al rey en h8.
+?: Imagine o rei preto em h8: o cavalo em f7 atacaria rei e dama. Como levá-lo até lá? || Imagine the black king on h8: a knight on f7 would hit king and queen. How do you get him there? || Imagina al rey negro en h8: el caballo en f7 atacaría rey y dama. ¿Cómo llevarlo allí?
+[ask engine] 3qk3/pp6/8/8/8/8/PP1Q4/2K4R w - - 0 1
+text: O rei preto protege a dama de d8. Tire-o do serviço. || The black king protects the d8-queen. Relieve him of the job. || El rey negro protege a la dama de d8. Quítale ese trabajo.
+hint: A coluna h está aberta até h8. || The h-file is open all the way to h8. || La columna h está abierta hasta h8.
++ Rh8+: O rei sai de e8 e a dama de d8 fica entre a sua torre e a sua dama. Ela cai sem que você entregue a sua. || The king leaves e8 and the d8-queen is caught between your rook and your queen. She falls without your giving up yours. || El rey sale de e8 y la dama de d8 queda entre tu torre y tu dama. Cae sin que entregues la tuya.
+- Qxd8+: O rei retoma e as damas saem. Dava para ganhar a dama inteira. || The king recaptures and the queens are gone. You could have won the whole queen. || El rey recaptura y las damas desaparecen. Se podía ganar la dama entera.
+?: Um xeque de longe obriga o rei a largar d8. Qual peça pode dá-lo? || A check from afar forces the king to let go of d8. Which piece can give it? || Un jaque desde lejos obliga al rey a soltar d8. ¿Qué pieza puede darlo?
+
+--- (back-rank) A última fileira || The back rank || La última fila
+summary: Rei roqueado sem respiro, última fileira sem guarda: procure o mate ali todas as vezes. E confira a sua antes de sair com a dama ou a torre. || A castled king without luft and an unguarded back rank: look for the mate there every time. And check your own before you leave with queen or rook. || Rey enrocado sin aire y última fila sin guardia: busca el mate allí cada vez. Y revisa la tuya antes de salir con la dama o la torre.
+[read] 1r1r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1
+text: Duas torres pretas guardam a oitava fileira. Mas quem ataca d8 são duas brancas, uma atrás da outra. || Two black rooks guard the eighth rank. But two white ones attack d8, one behind the other. || Dos torres negras cuidan la octava fila. Pero dos blancas atacan d8, una detrás de la otra.
+> Rxd8+ Rxd8: A primeira troca gasta o defensor. || The first exchange uses up the defender. || El primer cambio gasta al defensor.
+> Rxd8#: A segunda torre dá mate. Conte atacantes e defensores da última fileira como se fosse um peão qualquer. || The second rook mates. Count attackers and defenders of the back rank as you would for any pawn. || La segunda torre da mate. Cuenta atacantes y defensores de la última fila como si fuera un peón cualquiera.
+[mistake soft] r5k1/1b3ppp/8/8/8/8/1Q3PPP/6K1 w - - 0 1
+text: O bispo de b7 está solto. Você o tomaria sem pensar? || The b7-bishop is loose. Would you take it without thinking? || El alfil de b7 está suelto. ¿Lo tomarías sin pensar?
+> Qxb7: A dama ganha uma peça e abandona a primeira fileira... || The queen wins a piece and abandons the first rank... || La dama gana una pieza y abandona la primera fila...
+> Ra1+: ...e a torre entra. O rei não tem respiro. || ...and the rook comes in. The king has no luft. || ...y la torre entra. El rey no tiene aire.
+> Qb1 Rxb1#: Tapar só adia. Primeiro um respiro com {h3}, depois o bispo: a dama continua atacando b7. || Blocking only delays it. First luft with {h3}, then the bishop: the queen still attacks b7. || Tapar solo lo retrasa. Primero aire con {h3}, después el alfil: la dama sigue atacando b7.
+[ask engine] 2r3k1/5ppp/8/8/1q6/8/2Q2PPP/2R3K1 w - - 0 1
+text: A torre de c8 é a única guarda da fileira, e sua dama a ataca com a torre por trás. || The c8-rook is the only guard of the rank, and your queen attacks it with the rook behind. || La torre de c8 es la única guardia de la fila, y tu dama la ataca con la torre detrás.
+hint: Conte: quantas peças suas alcançam c8? || Count: how many of your pieces reach c8? || Cuenta: ¿cuántas piezas tuyas alcanzan c8?
++ Qxc8+: A dama preta só pode tapar em f8. Você ganhou uma torre e continua com ataque. || The black queen can only block on f8. You have won a rook and still attack. || La dama negra solo puede tapar en f8. Ganaste una torre y sigues atacando.
+?: A coluna c é sua, com duas peças. Use-a já, antes que a torre preta saia. || The c-file is yours, with two pieces. Use it now, before the black rook leaves. || La columna c es tuya, con dos piezas. Úsala ya, antes de que la torre negra salga.
+[ask mate2] 1r1r2k1/5ppp/8/8/8/3Q4/5PPP/3R2K1 w - - 0 1
+text: Mate em dois. Vale entregar a dama? || Mate in two. Is it worth giving the queen? || Mate en dos. ¿Vale la pena entregar la dama?
+hint: Depois da troca em d8, a torre de d1 ainda está na coluna. || After the exchange on d8, the d1-rook is still on the file. || Tras el cambio en d8, la torre de d1 sigue en la columna.
++ Qxd8+: A torre de b8 retoma e a sua dá mate em d8. A dama foi só a primeira da fila. || The b8-rook recaptures and yours mates on d8. The queen was just first in line. || La torre de b8 recaptura y la tuya da mate en d8. La dama era solo la primera de la fila.
+?: Dois atacantes em d8, um defensor extra em b8. Faça a conta até o último lance. || Two attackers on d8, one extra defender on b8. Work the sum out to the last move. || Dos atacantes en d8, un defensor extra en b8. Haz la cuenta hasta la última jugada.
+[ask mate2] 6k1/4rppp/8/8/8/8/5PPP/1R2R1K1 w - - 0 1
+text: A torre preta de e7 cuida de e8. Isso basta? || The black rook on e7 covers e8. Is that enough? || La torre negra de e7 cuida e8. ¿Alcanza?
+hint: Dê xeque onde a torre só pode tapar. || Give check where the rook can only block. || Da jaque donde la torre solo pueda tapar.
++ Rb8+: A torre preta tapa em e8, atacada duas vezes. Então {Rexe8#} ou {Rbxe8#}. || The black rook blocks on e8, attacked twice. Then {Rexe8#} or {Rbxe8#}. || La torre negra tapa en e8, atacada dos veces. Entonces {Rexe8#} o {Rbxe8#}.
+- Rxe7: Ganha uma torre, mas as pretas fazem um respiro e a partida continua. || It wins a rook, but Black makes luft and the game goes on. || Gana una torre, pero las negras hacen aire y la partida sigue.
+?: A torre de b1 tem uma coluna livre até a oitava fileira. || The b1-rook has an open file to the eighth rank. || La torre de b1 tiene una columna libre hasta la octava fila.
+
+--- (calculate) Xeques, capturas, ameaças || Checks, captures, threats || Jaques, capturas, amenazas
+summary: Procure nesta ordem: xeques, capturas, ameaças. E não pare na primeira captura: veja a posição depois da última. || Search in this order: checks, captures, threats. And do not stop at the first capture: look at the position after the last one. || Busca en este orden: jaques, capturas, amenazas. Y no te detengas en la primera captura: mira la posición después de la última.
+[read] r4rk1/ppp2ppp/8/4N3/2B5/8/PPP2PPP/3R2K1 w - - 0 1
+text: Bispo e cavalo atacam f7; torre e rei defendem. A conta das capturas dá empate: seis por seis. Muita gente para aí. || Bishop and knight attack f7; rook and king defend. The capture count comes out even: six for six. Many people stop there. || Alfil y caballo atacan f7; torre y rey defienden. La cuenta de capturas da empate: seis por seis. Mucha gente se detiene ahí.
+> Bxf7+ Rxf7: Primeira captura, com xeque. || First capture, with check. || Primera captura, con jaque.
+> Nxf7 Kxf7: Bispo e cavalo por torre e peão. Agora olhe a posição final em vez de olhar a conta. || Bishop and knight for rook and pawn. Now look at the final position instead of the sum. || Alfil y caballo por torre y peón. Ahora mira la posición final en vez de la cuenta.
+> Rd7+: O rei em f7 foi atraído para a sétima fileira, e a torre entra com xeque. O peão de c7 cai em seguida. || The king on f7 was drawn onto the seventh rank, and the rook enters with check. The c7-pawn falls next. || El rey en f7 fue atraído a la séptima fila, y la torre entra con jaque. Después cae el peón de c7.
+[ask engine] @e4 e5 Nf3 f6 Nxe5 fxe5
+text: Você entregou um cavalo por um peão. Comece pelos xeques. || You gave a knight for a pawn. Start with the checks. || Entregaste un caballo por un peón. Empieza por los jaques.
+hint: O avanço do peão f abriu a diagonal h5–e8. || The advance of the f-pawn opened the h5–e8 diagonal. || El avance del peón f abrió la diagonal h5–e8.
++ Qh5+: Se {g6}, {Qxe5+} ataca rei e torre de h8. Se {Ke7}, {Qxe5+} continua a caça. O lance de peão em f6 abriu tudo. || If {g6}, {Qxe5+} hits the king and the h8-rook. If {Ke7}, {Qxe5+} continues the hunt. The pawn move to f6 opened everything. || Si {g6}, {Qxe5+} ataca al rey y la torre de h8. Si {Ke7}, {Qxe5+} sigue la caza. El peón en f6 lo abrió todo.
+?: Você está uma peça atrás e o rei preto está aberto. Lances calmos não servem aqui. || You are a piece down and the black king is open. Quiet moves are no use here. || Tienes una pieza de menos y el rey negro está abierto. Las jugadas tranquilas no sirven aquí.
+[ask mate1] @d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4
+text: As brancas tomaram o bispo de b4. Era a melhor captura? Procure xeques. || White took the b4-bishop. Was that the best capture? Look for checks. || Las blancas tomaron el alfil de b4. ¿Era la mejor captura? Busca jaques.
+hint: A dama de e7 vê o rei branco através do seu próprio cavalo e do peão de e2. || The e7-queen sees the white king through your own knight and the e2-pawn. || La dama de e7 ve al rey blanco a través de tu propio caballo y del peón de e2.
++ Nd3#: O peão de e2 não pode capturar: está cravado pela dama de e7. O rei branco está cercado pelas próprias peças. || The e2-pawn cannot capture: it is pinned by the e7-queen. The white king is surrounded by his own pieces. || El peón de e2 no puede capturar: está clavado por la dama de e7. El rey blanco está rodeado por sus propias piezas.
+?: Recuperar o bispo pode esperar. O rei branco não tem casa livre. || Winning the bishop back can wait. The white king has no free square. || Recuperar el alfil puede esperar. El rey blanco no tiene casilla libre.
+[ask mate1] @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6
+text: As pretas desenvolveram o cavalo sem olhar a coluna e. || Black developed the knight without looking at the e-file. || Las negras desarrollaron el caballo sin mirar la columna e.
+hint: O peão de e7 está cravado. || The e7-pawn is pinned. || El peón de e7 está clavado.
++ Nd6#: O peão de e7 não pode tomar por causa da dama de e2, e o rei não tem casas. Aconteceu em partidas de mestres. || The e7-pawn cannot take because of the e2-queen, and the king has no squares. It has happened in master games. || El peón de e7 no puede tomar por la dama de e2, y el rey no tiene casillas. Ha pasado en partidas de maestros.
+- Nxf6+: É só uma troca. Procure um xeque de cavalo que ninguém possa capturar. || That is just an exchange. Look for a knight check nobody can capture. || Es solo un cambio. Busca un jaque de caballo que nadie pueda capturar.
+?: Todas as casas do rei preto estão ocupadas por peças dele. Falta um xeque. || Every square around the black king is occupied by his own pieces. A check is missing. || Todas las casillas del rey negro están ocupadas por sus piezas. Falta un jaque.
+
+--- (review) Revisão misturada || Mixed review || Repaso mezclado
+summary: Aqui ninguém disse qual era o golpe, como numa partida. Se travou em algum, leia o capítulo daquele tema e tente outros parecidos nos puzzles. || Here nobody told you which blow it was, just like in a game. If one stopped you, read that chapter and try similar ones in the puzzles. || Aquí nadie te dijo cuál era el golpe, como en una partida. Si te atascaste en alguno, lee ese capítulo y prueba otros parecidos en los puzzles.
+[ask engine] 1r3k2/5ppp/8/4N3/8/8/5PPP/6K1 w - - 0 1
+text: Brancas jogam. Cavalo contra torre. || White to move. Knight against rook. || Juegan blancas. Caballo contra torre.
+hint: f8 e b8 estão a um salto da mesma casa. || f8 and b8 are one jump away from the same square. || f8 y b8 están a un salto de la misma casilla.
++ Nd7+: Garfo em f8 e b8. A torre cai. || A fork on f8 and b8. The rook falls. || Horquilla en f8 y b8. La torre cae.
+?: Procure um salto que dê xeque e alcance b8. || Look for a jump that gives check and reaches b8. || Busca un salto que dé jaque y alcance b8.
+[ask engine] 4k3/ppp1q1pp/8/8/8/8/PPP2PPP/3R1K2 w - - 0 1
+text: A dama preta está na frente do rei. || The black queen stands in front of her king. || La dama negra está delante de su rey.
+hint: Coloque a torre na mesma coluna dos dois. || Put the rook on the file they share. || Pon la torre en la columna que comparten.
++ Re1: Cravada no rei, a dama não pode fugir da coluna. Ela só consegue se trocar pela torre. || Pinned to the king, the queen cannot leave the file. The best she can do is trade herself for the rook. || Clavada contra el rey, la dama no puede salir de la columna. Solo logra cambiarse por la torre.
+?: A dama e o rei pretos dividem uma coluna aberta, e sua torre está livre. || Black's queen and king share an open file, and your rook is free. || Dama y rey negros comparten una columna abierta, y tu torre está libre.
+[ask engine] 8/8/8/3k3q/8/8/1R4PP/6K1 w - - 0 1
+text: Outra vez torre contra dama. || Rook against queen once more. || Otra vez torre contra dama.
+hint: Rei e dama estão na quinta fileira. || King and queen are on the fifth rank. || Rey y dama están en la quinta fila.
++ Rb5+: Espeto na quinta fileira. O rei sai, a dama fica. || A skewer along the fifth rank. The king leaves, the queen stays. || Enfilada en la quinta fila. El rey sale, la dama se queda.
+?: Com xeque de lado, o rei descobre a dama. || With a sideways check the king uncovers the queen. || Con un jaque lateral, el rey descubre a la dama.
+[ask engine] r3r1k1/pp3ppp/8/3q4/8/3B3P/PP3PP1/3R2K1 w - - 0 1
+text: A dama preta parou no centro. O que está escondido atrás do seu bispo? || The black queen has settled in the centre. What is hidden behind your bishop? || La dama negra se detuvo en el centro. ¿Qué se esconde detrás de tu alfil?
+hint: A torre de d1 espera o bispo sair com xeque. || The d1-rook is waiting for the bishop to leave with check. || La torre de d1 espera que el alfil salga con jaque.
++ Bxh7+: Ataque descoberto. O rei toma o bispo, a torre toma a dama. || A discovered attack. The king takes the bishop, the rook takes the queen. || Ataque a la descubierta. El rey toma el alfil, la torre toma la dama.
+?: Tire o bispo da coluna d de um jeito que as pretas não possam ignorar. || Take the bishop off the d-file in a way Black cannot ignore. || Saca el alfil de la columna d de una forma que las negras no puedan ignorar.
+[ask engine] @e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5
+text: Pretas jogam. As brancas cravaram o cavalo na dama. A cravada segura mesmo? || Black to move. White has pinned the knight to the queen. Does the pin really hold? || Juegan negras. Las blancas clavaron el caballo contra la dama. ¿La clavada aguanta de verdad?
+hint: Lembre do mate de Légal, agora do outro lado. || Remember Légal's mate, now from the other side. || Recuerda el mate de Légal, ahora desde el otro lado.
++ Nxe4: Se {Bxd8}, {Bxf2+} {Ke2} {Bg4#}. A dama vale menos do que o mate. Se as brancas não tomarem, você ganhou um peão e ainda ataca f2. || If {Bxd8}, {Bxf2+} {Ke2} {Bg4#}. The queen is worth less than mate. If White does not take, you have won a pawn and still attack f2. || Si {Bxd8}, {Bxf2+} {Ke2} {Bg4#}. La dama vale menos que el mate. Si las blancas no toman, ganaste un peón y sigues atacando f2.
+?: O rei branco ainda está no centro e f2 só tem um defensor. Calcule a saída do cavalo cravado. || The white king is still in the centre and f2 has only one defender. Calculate what happens if the pinned knight leaves. || El rey blanco sigue en el centro y f2 tiene un solo defensor. Calcula la salida del caballo clavado.
+[ask engine] @d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5
+text: Brancas jogam. As pretas seguraram o peão de c4, mas abriram uma diagonal. || White to move. Black held on to the c4-pawn but opened a diagonal. || Juegan blancas. Las negras conservaron el peón de c4, pero abrieron una diagonal.
+hint: A torre de a8 não tem defesa na grande diagonal. || The a8-rook has no defence on the long diagonal. || La torre de a8 no tiene defensa en la gran diagonal.
++ Qf3: A dama ataca a8 pela diagonal. As pretas perdem pelo menos uma peça para salvar a torre. || The queen attacks a8 along the diagonal. Black loses at least a piece to save the rook. || La dama ataca a8 por la diagonal. Las negras pierden al menos una pieza para salvar la torre.
+?: O que ficou solto quando o peão de c6 saiu do lugar? || What became loose when the c6-pawn left its place? || ¿Qué quedó suelto cuando el peón de c6 dejó su sitio?
+[ask engine] @e4 d5 exd5 Qxd5 Nc3 Qc6
+text: Brancas jogam. A dama preta escolheu uma casa ruim. || White to move. The black queen chose a bad square. || Juegan blancas. La dama negra eligió una mala casilla.
+hint: Dama em c6, rei em e8: há uma diagonal entre eles. || Queen on c6, king on e8: there is a diagonal between them. || Dama en c6, rey en e8: hay una diagonal entre ellos.
++ Bb5: O bispo, protegido pelo cavalo de c3, crava a dama no rei. Ela não tem saída. || The bishop, protected by the c3-knight, pins the queen to the king. She has no way out. || El alfil, protegido por el caballo de c3, clava la dama contra el rey. No tiene salida.
+?: Quando a dama adversária estiver na linha do rei, procure quem pode cravá-la. || When the enemy queen is on her king's line, look for something that can pin her. || Cuando la dama rival esté en la línea de su rey, busca quién puede clavarla.
+[ask mate2] r4r1k/6pp/7N/3Q4/8/8/5PPP/6K1 w - - 0 1
+text: Mate em dois. Você já viu este desenho. || Mate in two. You have seen this picture before. || Mate en dos. Ya viste este dibujo.
+hint: Obrigue uma torre a ocupar g8. || Force a rook to occupy g8. || Obliga a una torre a ocupar g8.
++ Qg8+: A torre captura em g8 e tira a última casa do rei. O cavalo termina em f7. || The rook captures on g8 and takes the king's last square. The knight finishes on f7. || La torre captura en g8 y quita la última casilla del rey. El caballo termina en f7.
+- Nf7+: O rei vai para g8 ou a torre toma o cavalo. Antes é preciso tapar g8. || The king goes to g8 or the rook takes the knight. First g8 must be blocked. || El rey va a g8 o la torre toma el caballo. Antes hay que tapar g8.
+?: Atraia uma peça preta para g8 e use o cavalo. || Lure a black piece to g8 and use the knight. || Atrae una pieza negra a g8 y usa el caballo.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -9,6 +9,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const context=await browser.newContext({viewport:{width:390,height:850},hasTouch:true,serviceWorkers:"block"});
     const page=await context.newPage();
     await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");
+    await chooseQuickCorner(page);
     const floating=page.locator("#quickPlay"), normal=page.locator("#quickPlayConventional");
     const state=()=>page.evaluate(()=>[tab,matchOpen]);
     const stored=()=>page.evaluate(()=>readSaved("lcQuickPlayLayout",{}));
@@ -27,7 +28,9 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       const left=bounds.x, right=width-bounds.x-bounds.width;
       assert(width>=1100?bounds.width===220:
         left>=8&&Math.abs(left-right)<=1&&bounds.y>height/2&&height-bounds.y-bounds.height>=8);
-      assert(await nav.evaluate(element=>element.scrollWidth===element.clientWidth));
+      // What is drawn stays inside; the touch area of the buttons goes beyond on purpose.
+      assert(await nav.evaluate(element=>{const box=element.getBoundingClientRect();
+        return [...element.querySelectorAll("button,button svg,button span")].filter(item=>item.getClientRects().length).every(item=>{const r=item.getBoundingClientRect();return r.left>=box.left-1&&r.right<=box.right+1;});}));
       assert(await nav.locator("button[data-t]:visible").evaluateAll(buttons=>buttons.every(button=>{
         const rect=button.getBoundingClientRect();
         return rect.width>=44&&rect.height>=44&&parseFloat(getComputedStyle(button).borderTopLeftRadius)>0;
@@ -126,6 +129,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await landing.locator('[data-pref="quickMode"]').selectOption("online");
       await landing.locator("#quickPlayStyle").selectOption(style);
       await landing.locator('[data-t="jogar"]').click();
+      await chooseQuickCorner(landing);
       await landing.locator("#"+id).press("Enter");
       await landing.getByText("A busca começa após entrar.",{exact:true}).waitFor();
       assert.deepEqual(await landing.evaluate(()=>[tab,matchOpen,onlineRoom.searchIntent]),["online",false,true]);

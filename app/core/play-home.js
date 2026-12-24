@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* playhead, playgrid, playrow and task follow play3 in the approved delivery. */
 const PLAY_HUB_ROWS=[
-  ["bot","target","Maia","Bot adaptativo · acompanha sua força local"],
-  ["fixed","board","Bots fixos","Maia · escolha o nível"],
-  ["mirror","board","Bot de repertório","Experimental · escolhas do histórico"],
+  ["bot","target","Maia","Contra o app · no seu nível"],
+  ["fixed","board","Bots fixos","Contra o app · escolha o nível"],
+  ["coached","learn","Partida com tutor","Avisa antes de um erro grave · não vale rating"],
+  ["mirror","flip","Bot de repertório","Experimental · abre como você costuma abrir"],
   ["online","globe","Online","Partida com outras pessoas"],
   ["2p","users","Multiplayer local","Dois jogadores no mesmo aparelho"],
-  ["lan","users","LAN","Rede local"]
+  ["lan","wifi","Mesma rede","Duas pessoas no mesmo Wi‑Fi"]
 ];
 const PLAY_HUB_TOOLS=[
   ["playOpenArena","board","Arena","Múltiplos tabuleiros"],
@@ -19,7 +20,8 @@ const PLAY_HUB_TOOLS=[
 function renderPlayHub(hub,mode) {
   const current=mode??"bot";
   const rows=PLAY_HUB_ROWS.map(([id,icon,name,detail])=>{
-    const selected=id===current;
+    const selected=id===(setup.coached?"coached":current);
+    if(id==="online"&&roomWaits())detail="Partida em andamento";
     const attribute=id==="online"||id==="lan"?"data-network":"data-m";
     return '<button type="button" class="playrow'+(selected?' selected':'')+'" '+attribute+'="'+id+
       '" aria-pressed="'+selected+'">'+learnIcon(icon)+'<span><strong>'+(id==="bot"?escapeHTML(modeTitle(id,true)):uiText(name))+'</strong><small>'+
@@ -27,7 +29,7 @@ function renderPlayHub(hub,mode) {
   });
   const tools=PLAY_HUB_TOOLS.map(([id,icon,name,detail])=>
     '<button type="button" id="'+id+'" class="task"><span class="taskicon">'+learnIcon(icon)+
-    '</span><span class="tasktext"><strong id="'+id+'Name">'+uiText(name)+'</strong> <span id="'+id+'Detail">'+uiText(detail)+'</span></span>'+
+    '</span><span class="tasktext"><strong id="'+id+'Name">'+uiText(name)+'</strong> <span id="'+id+'Detail">'+uiText(id==="playOpenArena"&&arenaWaits()||detail)+'</span></span>'+
     learnIcon("chevron",true)+'</button>');
   hub.innerHTML='<div class="playhead"><div class="eyebrow">'+uiText("Sala de jogo")+'</div>'+
     '<h1 class="play-title" tabindex="-1">'+uiText("Jogar")+'</h1><p class="lede">'+uiText("Escolha como quer jogar.")+'</p></div>'+
@@ -78,12 +80,12 @@ function bindDefaultPaces(panel) {
 }
 
 function bindNetworkSetup(panel,mode) {
-  const local=mode==="lan";
-  panel.innerHTML='<div class="eyebrow">'+uiText("Nova partida")+'</div><h2 id="setupHeading" tabindex="-1">'+
-    uiText(local?"Rede local":"Jogar online")+'</h2><p>'+
-    uiText(local?"Abra o LanceMate no navegador pelo endereço do servidor LAN.":"Escolha um ritmo e procure um adversário.")+
-    '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":"Buscar adversário online")+'</button>'+
-    (local?'':'<button id="networkSetupRooms" type="button">'+uiText("Convites e salas")+'</button>')+'</div><button id="setupBack" type="button" class="setup-back">'+uiText("‹ Voltar")+'</button>';
+  const local=mode==="lan", waits=!local&&roomWaits();
+  panel.innerHTML='<div class="eyebrow">'+uiText(waits?"Jogar online":"Nova partida")+'</div><h2 id="setupHeading" tabindex="-1">'+
+    uiText(local?"Rede local":waits?"Partida em andamento":"Jogar online")+'</h2><p>'+
+    uiText(waits?"O relógio da partida continua correndo.":local?"Para jogar no mesmo Wi‑Fi, um computador roda o servidor do LanceMate. Abra no navegador o endereço que ele mostrar.":"Escolha um ritmo e procure um adversário.")+
+    '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":waits?"Voltar à partida":"Buscar adversário online")+'</button>'+
+    (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText("Convites e salas")+'</button>')+'</div><button id="setupBack" type="button" class="setup-back">'+uiText("‹ Voltar")+'</button>';
   $("#networkSetupOpen").onclick=()=>{if(local) selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});else {selectTab("online",{network:"online",searchOnline:true,networkTrigger:"networkSetupOpen"});$("#ttl").focus({preventScroll:true});}};
   if($("#networkSetupRooms")) $("#networkSetupRooms").onclick=()=>selectTab("online",{network:"online",networkTrigger:"networkSetupRooms"});
   $("#setupBack").onclick=()=>{if(!playSetupBackAvailable())return;resetSetup();$('#playSetup [data-network="'+mode+'"]').focus({preventScroll:true});};
@@ -96,10 +98,14 @@ function pacePreviewText(choice,minutes,inc) {
     (inc?" · "+uiText("+{seconds} s por lance",{seconds:inc}):"")+
     (choice==="2p"?"":" · "+uiText("Somente seu relógio; o tempo inicial é 50% maior. O incremento permanece igual."));
 }
+// "10 + 0" starting at 15:00 looks like a mistake unless it is said where the time is chosen.
+const EXTRA_TIME_NOTE="Contra o app você ganha metade a mais: em 10 + 0, o seu relógio começa com 15 minutos.";
+Object.assign(UI_MESSAGES,{[EXTRA_TIME_NOTE]:["Against the app you get half as much again: in 10 + 0, your clock starts with 15 minutes.","Contra la app tienes la mitad más: en 10 + 0, tu reloj empieza con 15 minutos."],
+  "Começando agora? Escolha “Sem relógio” e pense com calma.":["Just starting? Choose “Untimed” and take your time.","¿Estás empezando? Elige “Sin reloj” y piensa con calma."]});
 function playPaceGrid() {
   const order=["1+0","2+1","3+2","3+0","5+0","5+3","10+0","10+5","15+10","30+0","30+20","0+0"];
   const options=TIME_CONTROLS.flatMap((entry,gi)=>entry.options.map(([min,inc],i)=>({gi,i,min,inc}))).sort((a,b)=>order.indexOf(a.min+"+"+a.inc)-order.indexOf(b.min+"+"+b.inc));
-  return '<div class="field" id="setupPaceLabel">'+uiText("Ritmo")+'</div><div class="pacegrid setup-pacegrid" role="group" aria-labelledby="setupPaceLabel">'+options.map(o=>'<button type="button" class="pace" data-direct-group="'+o.gi+'" data-direct-option="'+o.i+'">'+(o.min?o.min+" + "+o.inc:uiText("Sem relógio"))+'</button>').join("")+'</div>';
+  return '<div class="field" id="setupPaceLabel">'+uiText("Ritmo")+'</div>'+(RT.n<5&&setup.mode!=="2p"?'<p class="setup-context" id="setupPaceStart">'+uiText("Começando agora? Escolha “Sem relógio” e pense com calma.")+'</p>':"")+(setup.mode==="2p"?"":'<p class="setup-context" id="setupPaceNote">'+uiText(EXTRA_TIME_NOTE)+'</p>')+'<div class="pacegrid setup-pacegrid" role="group" aria-labelledby="setupPaceLabel">'+options.map(o=>'<button type="button" class="pace" data-direct-group="'+o.gi+'" data-direct-option="'+o.i+'">'+(o.min?o.min+" + "+o.inc:uiText("Sem relógio"))+'</button>').join("")+'</div>';
 }
 
 /* One configuration panel, presented inline on desktop or as a native modal on compact screens. */

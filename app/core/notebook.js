@@ -15,7 +15,7 @@ function clearNotebookFeedback(){
 
 function validateNotebook(items) {
   const ids=new Set();
-  if (!Array.isArray(items)) throw new Error(uiText("Caderno de estudos inválido."));
+  if (!Array.isArray(items)) throw shownError("Caderno de estudos inválido.");
   for (const item of items) {
     if (!record(item)||typeof item.id!=="string"||!/^[a-f0-9]{32}$/.test(item.id)||ids.has(item.id)||
         typeof item.fen!=="string"||item.fen.length>120||
@@ -23,7 +23,7 @@ function validateNotebook(items) {
         (item.resolvedAt!==undefined&&(!item.question||!Number.isSafeInteger(item.resolvedAt)||
           item.resolvedAt<1||item.resolvedAt>item.updatedAt))||
         Object.entries(NOTEBOOK_LIMITS).some(([key,limit])=>typeof item[key]!=="string"||item[key].length>limit)||
-        !item.title.trim()) throw new Error(uiText("Caderno de estudos inválido."));
+        !item.title.trim()) throw shownError("Caderno de estudos inválido.");
     fenPosition(item.fen);
     if(Object.hasOwn(item,"documentOrigin"))validateDocumentOrigin(item.documentOrigin,"notebook");
     ids.add(item.id);
@@ -32,14 +32,13 @@ function validateNotebook(items) {
 }
 
 function notebookItems() {
-  const items=playerStudy.personalMode()==="device"?readSaved(NOTEBOOK_KEY,[]):playerStudy.personalValue("notebook",[]);
+  const items=readSaved(NOTEBOOK_KEY,[]);
   return Array.isArray(items)?items:[];
 }
 
 function saveNotebookItems(entries,authority){
   if(!playerStudy.personalCurrent(authority))throw Error("STUDY_SCOPE_UNAVAILABLE");
-  if(playerStudy.personalMode(authority)==="device"){writeSaved(NOTEBOOK_KEY,entries);return;}
-  return playerStudy.mutatePersonal(authority,data=>{data.notebook=validateNotebook(entries);});
+  writeSaved(NOTEBOOK_KEY,entries);
 }
 function editNotebook(item=null,fen=new Chess().fen(),initialNote="") {
   const authority=playerStudy.capture(),opener=document.activeElement;
@@ -102,7 +101,7 @@ function editNotebook(item=null,fen=new Chess().fen(),initialNote="") {
       status.textContent=uiText("Não foi possível salvar no caderno.");delete form.dataset.saving;form.querySelectorAll("button").forEach(b=>b.disabled=false);
       return;
     }
-    if(!playerIdentity.reportCurrent(authority)||!dialog.isConnected)return;
+    if(!playerIdentity.deviceCurrent(authority)||!dialog.isConnected)return;
     dialog.close();
     if (tab==="aprender"&&learnSection==="notebook"&&!studio) {
       if(!item) notebookFilter="all";
@@ -136,7 +135,7 @@ async function removeNotebookItem(item,authority=playerStudy.capture()) {
   if(!current.some(saved=>saved.id===item.id&&saved.updatedAt===item.updatedAt)) {notebookFeedback(uiText("A anotação mudou em outra sessão. Abra o caderno novamente."),document.activeElement);return;}
   try {await saveNotebookItems(current.filter(saved=>saved.id!==item.id),authority);}
   catch(_) {notebookFeedback(uiText("Não foi possível salvar no caderno."),document.activeElement);return;}
-  if(!playerIdentity.reportCurrent(authority))return;
+  if(!playerIdentity.deviceCurrent(authority))return;
   if(studio?.notebook?.id===item.id) openLearn(learnSection);else renderLearnMenu();
   $("#notebookNew, #trainingOpenNotebook")?.focus();
 }
@@ -145,7 +144,7 @@ function renderNotebook(menu) {
   const heading=document.createElement("header");heading.className="learnhead notebook-head";
   heading.innerHTML='<div><div class="eyebrow">'+uiText("Estudo pessoal")+'</div><h1>'+uiText("Caderno de estudos")+'</h1></div><button class="primary" id="notebookNew"><span aria-hidden="true">＋</span> '+uiText("Nova posição")+'</button>';
   const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
-  menu.insertAdjacentHTML("beforeend",'<p class="lede">'+uiText("Guarde uma posição e uma pergunta. O tutor oferece caminhos para estudá-la, sem tentar interpretar automaticamente qualquer texto.")+(playerStudy.personalMode()==="device"?" "+uiText("Estudo local do aparelho; autoria não confirmada."):playerStudy.personalMode()==="unavailable"?" "+uiText("Entre com uma conta verificada para salvar registros próprios."):"")+'</p><div class="tabs notebook-filters" role="group" aria-label="'+uiText("Filtrar anotações")+'">'+[["all","Todas"],["open","Dúvidas abertas"],["resolved","Resolvidas"]].map(([id,label])=>'<button type="button" data-note-filter="'+id+'" aria-pressed="'+(notebookFilter===id)+'" class="'+(notebookFilter===id?"on":"")+'">'+uiText(label)+'</button>').join("")+'</div><div class="notebook-list"></div>');
+  menu.insertAdjacentHTML("beforeend",'<p class="lede">'+uiText("Guarde uma posição e uma pergunta. O tutor oferece caminhos para estudá-la, sem tentar interpretar automaticamente qualquer texto.")+" "+uiText("Fica guardado neste aparelho.")+'</p><div class="tabs notebook-filters" role="group" aria-label="'+uiText("Filtrar anotações")+'">'+[["all","Todas"],["open","Dúvidas abertas"],["resolved","Resolvidas"]].map(([id,label])=>'<button type="button" data-note-filter="'+id+'" aria-pressed="'+(notebookFilter===id)+'" class="'+(notebookFilter===id?"on":"")+'">'+uiText(label)+'</button>').join("")+'</div><div class="notebook-list"></div>');
   $("#notebookNew").onclick=()=>editNotebook();
   menu.querySelectorAll("[data-note-filter]").forEach(button=>button.onclick=()=>{notebookFilter=button.dataset.noteFilter;renderLearnMenu();$('[data-note-filter="'+notebookFilter+'"]')?.focus({preventScroll:true});});
   const entries=notebookItems().filter(item=>notebookFilter==="all"||(notebookFilter==="open"?item.question&&!item.resolvedAt:Boolean(item.resolvedAt)));
@@ -194,7 +193,7 @@ function notebookPanel() {
   tools.open=Boolean(studio.noteTools);
   tools.ontoggle=()=>{if(tools.isConnected&&studio?.notebook?.id===item.id) studio.noteTools=tools.open;};
   $("#studioFen").value=g.fen();
-  $("#studioLoad").onclick=()=>{try{openStudio(null,validateLabFen($("#studioFen").value).fen());}catch(error){learningMessage(error.message,true);}};
+  $("#studioLoad").onclick=()=>{try{openStudio(null,validateLabFen($("#studioFen").value).fen());}catch(error){learningMessage(errorKey(error),true);}};
 }
 
 function renderNotebookQuestions(menu) {
@@ -235,7 +234,7 @@ async function toggleNotebookQuestion() {
   else next.resolvedAt=next.updatedAt;
   try { await saveNotebookItems(entries.map(entry=>entry.id===item.id?next:entry),authority); }
   catch (_) { report("Não foi possível salvar no caderno."); return; }
-  if(studio!==activity||!playerIdentity.reportCurrent(authority))return;
+  if(studio!==activity||!playerIdentity.deviceCurrent(authority))return;
   studio.notebook=next;
   draw();
   $("#notebookQuestionToggle").focus({preventScroll:true});

@@ -18,6 +18,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const linkToken="local.first.signature";
     const loggedOut=[];
     let enabled=true, signupsDisabled=true, linkChallenge, loginChallenge, linkCallback, wrongIdentity=true, linked=false, pkceCount=0;
+    let proving=false, strangerProof=false;
+    const proofToken="local.proof.signature", deletions=[];
     const provider="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({
       redirect_uri:auth+"/auth/v1/callback",response_type:"code"
     });
@@ -80,6 +82,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
         assert.equal(request.headers().authorization,undefined);
         assert.equal(data.auth_code,authCode);
         assert.equal(createHash("sha256").update(data.code_verifier).digest("base64url"),linked?linkChallenge:loginChallenge);
+        if (proving) return send(tokens(strangerProof?another:owner,proofToken));
         pkceCount++;
         return send(tokens(linked&&wrongIdentity?another:owner,"local.oauth.signature"));
       }
@@ -94,11 +97,16 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
         if (action.type==="matchState") return send({queue:"idle"});
         // The notice center looks for invitations when an account is connected.
         if (action.type==="socialState") return send({profile:null,contacts:[],blocked:[],invites:[]});
+        if (action.type==="deleteAccount") {
+          deletions.push(action);
+          return deletions.length===1?send({error:"Não foi possível confirmar com Google. Entre de novo com a mesma conta."},409):send({deleted:true});
+        }
         assert.equal(action.type,"matchmake");
         assert.equal(action.speed,"rapid");
         assert.equal(action.competitive,false);
         return send({queue:"waiting"});
       }
+      if (request.url().endsWith("/rest/v1/rpc/lance_my_measures")) return route.fulfill({status:404,json:{}});
       throw new Error("Rota de teste inesperada");
     });
     await ctx.route("https://accounts.google.com/**",route=>returnToApp(route,linkCallback));
@@ -214,6 +222,32 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await firstAccess.locator("#welcomeGoogle").click();
     await firstAccess.locator("#welcomeRecover").waitFor();
     assert.deepEqual(await firstAccess.evaluate(()=>[tab,onlineRoom.session.userId]),["aprender",owner]);
+    // Someone who never uses a password deletes the account by signing in with Google again.
+    const leaving=await ctx.newPage();
+    await openWorkspace(leaving,app);
+    await openSettings(leaving);
+    await leaving.locator("#settingsOpenAccount").click();
+    if (!await leaving.evaluate(()=>onlineRoom.session?.userId)) await leaving.locator("#roomGoogle").click();
+    await leaving.waitForFunction(()=>onlineRoom.session?.googleLinked);
+    const kept=await leaving.evaluate(()=>onlineRoom.session.token);
+    loggedOut.length=0;proving=true;strangerProof=true;
+    await leaving.evaluate(()=>openAccountPrivacy());
+    const confirmGoogle=leaving.getByRole("button",{name:"Excluir com Google"});
+    await confirmGoogle.click();
+    assert.equal(await leaving.evaluate(()=>googleAttempt==null),true,"sem escrever EXCLUIR, nada começa");
+    await leaving.locator(".account-delete [name=confirmation]").fill("EXCLUIR");
+    await confirmGoogle.click();
+    await leaving.locator(".social-status").getByText("Não foi possível concluir a autenticação com Google.",{exact:true}).waitFor();
+    assert.deepEqual(deletions,[],"outra conta Google não chega ao servidor");
+    strangerProof=false;
+    await confirmGoogle.click();
+    await leaving.locator(".social-status").getByText("Não foi possível confirmar com Google. Entre de novo com a mesma conta.",{exact:true}).waitFor();
+    assert.equal(await leaving.evaluate(()=>onlineRoom.session.token),kept,"a sessão em uso não muda");
+    await confirmGoogle.click();
+    await leaving.waitForFunction(()=>onlineRoom.session===null);
+    assert.deepEqual(deletions,Array(2).fill({type:"deleteAccount",confirmation:"EXCLUIR",googleProof:proofToken}));
+    assert.deepEqual(loggedOut,Array(3).fill("Bearer "+proofToken),"cada entrada de prova é encerrada");
+    console.log("Exclusão com Google: pede EXCLUIR, recusa outra conta, mantém a sessão em uso e encerra a entrada de prova.");
     console.log("Google Web: redirecionamento com PKCE, vínculo autenticado, recusa de outra identidade e configuração desabilitada.");
     console.log("Google Android simulado: navegador externo, retorno correlacionado e troca PKCE pela ponte.");
   } finally {await browser.close();}

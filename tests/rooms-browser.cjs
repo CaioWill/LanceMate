@@ -71,6 +71,8 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
        assert.deepEqual(action,{});
        return route.fulfill({status:204});
      }
+     // The server of today: no warnings or suspensions.
+     if (url.pathname==="/rest/v1/rpc/lance_my_measures") return route.fulfill({status:404,json:{}});
      if (action.type==="ratingSummary") {
        return route.fulfill({json:{ratings:[{pace:"rapid",rating:1420,games:9,deviation:82}]}});
      }

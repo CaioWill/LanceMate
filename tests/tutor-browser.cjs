@@ -40,7 +40,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.match(facts.passed,/cria um peão passado em e6/);
     assert.match(facts.alternative,/cria um peão passado em e6/);
     assert.doesNotMatch(facts.enPassant,/peão passado/);
-    assert.match(facts.openFile,/coluna b, livre de peões/);
+    assert.match(facts.openFile,/coluna “b”, livre de peões/);
     assert.match(facts.opposition,/oposição direta/);
     assert.match(facts.center,/controla d5 e f5/);
     assert.match(facts.defended,/captura a torre em d1/);
@@ -65,9 +65,9 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.locator("#runAnalysis").click();
     await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);
     await page.locator("#ml button").first().click();
-    await page.locator("#msg").getByText(/captura a torre em d1/).waitFor();
-    assert.match(await page.locator("#msg").textContent(),/sem recaptura legal imediata/);
-    assert.match(await page.locator("#msg").textContent(),/Compare com Txd3/);
+    // Two true reasons live here (the rook hangs, the queen could be taken). When the two readings disagree, the tutor names none.
+    await page.locator("#msg").getByText(/A torre em d1 já estava sob ataque, e h3 não resolve isso: permite Dxd1\+|Txd3 era bem melhor do que h3, mas o motivo não cabe em uma frase/).waitFor();
+    assert.match(await page.locator("#msg").textContent(),/Melhor era Txd3|Txd3 era bem melhor/);
     assert.equal(await page.locator("#reviewOpposition").count(),0);
     await page.getByRole("button",{name:"Refazer posição"}).click();
 
@@ -90,13 +90,14 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.equal(await page.evaluate(()=>R.g.drills[0].level),1);
     await page.getByRole("button",{name:"Concluir exercício"}).click();
     for (const [language,engine,annotation,comparison,reply,provisional] of [
-      ["en","Compare with engine","Note saved.",/Compare with Rxd3/,/Qxd1\+ takes the rook on d1/,/Provisional evaluation/],
-      ["es","Comparar con el motor","Nota guardada.",/Compara con Txd3/,/Dxd1\+ captura la torre en d1/,/Evaluación provisional/]
+      ["en","Tutor’s review","Note saved.",/Better was Rxd3|Rxd3 was much better/,/The rook on d1 was already under attack\. You played h3|the reason does not fit in one sentence/,/Provisional evaluation/],
+      ["es","Revisión del tutor","Nota guardada.",/Mejor era Txd3|Txd3 era mucho mejor/,/La torre en d1 ya estaba[^.]*\. Jugaste h3|el motivo no cabe en una frase/,/Evaluación provisional/]
     ]) {
       await openSettings(page);
       await page.locator('[data-pref="language"]').selectOption(language);
       await openHistory(page);
       await page.locator(".history-open").first().click();
+      await page.locator("#selfReview").click();
       await page.locator("#studyNote").fill("Nota original");
       await page.locator("#studyNote").blur();
       await page.getByText(annotation,{exact:true}).waitFor();
@@ -134,14 +135,15 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.locator('[data-pref="textSize"]').selectOption("extra");
     await openHistory(page);
     await page.locator(".history-open").first().click();
-    await page.getByRole("button",{name:"Comparar con el motor",exact:true}).click();
+    await page.getByRole("button",{name:"Revisión del tutor",exact:true}).click();
     await page.locator("#ml button").first().click();
     for (const width of [320,360,800,1180]) {
       await page.setViewportSize({width,height:840});
       await page.evaluate(()=>document.fonts.ready);
       const overflow=await page.evaluate(()=>({
         page:document.documentElement.scrollWidth-innerWidth,
-        menu:document.querySelector("nav").scrollWidth-document.querySelector("nav").clientWidth
+        menu:(nav=>Math.max(0,...[...nav.querySelectorAll("button,button svg,button span")].filter(item=>item.getClientRects().length)
+          .map(item=>Math.ceil(item.getBoundingClientRect().right-nav.getBoundingClientRect().right-1))))(document.querySelector("nav"))
       }));
       assert.deepEqual(overflow,{page:0,menu:0},`Spanish review at ${width}px with extra-large text`);
     }

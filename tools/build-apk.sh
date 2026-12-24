@@ -49,6 +49,14 @@ case "$profile" in
   *) echo 'Uso: bash tools/build-apk.sh [aprender|original]' >&2; exit 2 ;;
 esac
 
+# The app that people download has the call and the Portuguese voices; without their programs both would vanish in silence.
+if [[ -n "$repository" && "${LANCE_UNSIGNED:-0}" != 1 && "${LANCE_WITHOUT_NATIVE:-0}" != 1 ]]; then
+  if [[ ! -f "${LANCE_CALL_PROGRAM:-}/libllama-server.so" || ! -f "${LANCE_VOICE_LIBRARY:-}/libsherpa-onnx-jni.so" ]]; then
+    echo 'Faltam os programas da ligação (LANCE_CALL_PROGRAM) ou das vozes em português (LANCE_VOICE_LIBRARY). Para montar sem eles, use LANCE_WITHOUT_NATIVE=1.' >&2
+    exit 2
+  fi
+fi
+
 temp=$(mktemp -d "${TMPDIR:-/tmp}/lance-apk.XXXXXXXX")
 trap 'rm -r -- "$temp"' EXIT
 delivery=release
@@ -92,7 +100,7 @@ python3 "$profile_validator" check "$distribution" "$profile" "$baseline" "$temp
 "$android/aapt2" link --manifest "$temp/AndroidManifest.xml" -I "$platform" \
   --java "$temp/generated" --custom-package br.com.lancecerto.app \
   -A "$temp/assets" -o "$temp/unsigned.apk" "$temp/res.zip"
-sources=("$source_dir"/java/br/com/lancecerto/app/*.java "$temp/generated/br/com/lancecerto/app/R.java")
+sources=("$source_dir"/java/br/com/lancecerto/app/*.java "$source_dir"/java/com/k2fsa/sherpa/onnx/*.java "$temp/generated/br/com/lancecerto/app/R.java")
 if command -v javac > /dev/null; then
   javac --release 8 -cp "$platform" -d "$temp/classes" "${sources[@]}"
 else
@@ -104,6 +112,16 @@ mapfile -t classes < <(find "$temp/classes" -name '*.class' | sort)
 TZ=UTC touch -t 198001010000.00 "$temp/dex/classes.dex"
 chmod 0644 "$temp/dex/classes.dex"
 TZ=UTC zip -Xqj "$temp/unsigned.apk" "$temp/dex/classes.dex"
+# The call needs llama.cpp as a program of the app; Android only runs programs from its library folder. The Portuguese
+# voices need the sherpa-onnx library. The other processors get an empty mark, so that the app still installs on them.
+if [[ -n "${LANCE_CALL_PROGRAM:-}${LANCE_VOICE_LIBRARY:-}" ]]; then
+  mkdir -p "$temp/apk/lib/arm64-v8a"
+  if [[ -n "${LANCE_CALL_PROGRAM:-}" ]]; then cp "$LANCE_CALL_PROGRAM"/*.so "$temp/apk/lib/arm64-v8a/"; fi
+  if [[ -n "${LANCE_VOICE_LIBRARY:-}" ]]; then cp "$LANCE_VOICE_LIBRARY/libsherpa-onnx-jni.so" "$temp/apk/lib/arm64-v8a/"; fi
+  for abi in armeabi-v7a x86 x86_64; do mkdir -p "$temp/apk/lib/$abi"; printf 'sem ligacao\n' > "$temp/apk/lib/$abi/libsemligacao.so"; done
+  find "$temp/apk" -exec env TZ=UTC touch -t 198001010000.00 {} +
+  (cd "$temp/apk" && TZ=UTC zip -XqrD "$temp/unsigned.apk" lib)
+fi
 python3 "$profile_validator" apk "$distribution" "$profile" "$baseline" "$temp/unsigned.apk"
 if [[ "${LANCE_UNSIGNED:-0}" == 1 ]]; then
   "$android/zipalign" -f 4 "$temp/unsigned.apk" "$delivery/Lance_Certo_unsigned.apk"

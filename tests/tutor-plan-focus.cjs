@@ -2,12 +2,13 @@
 // Selection only. No saved accounts, engine or network. The UI proof opens both real boards.
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
 const env=vm.createContext({
-  readSaved:(_,fallback)=>fallback,THEMES:{material:"Perda de material"},prefs:{trainingConfigured:"no"},
-  playerStudy:{curriculum:()=>({}),legacyDeviceOnly:()=>true},
-  libraryName:x=>x.name,repertoireItems:()=>[],dueLessons:()=>[]
+  readSaved:(_,fallback)=>fallback,prefs:{trainingConfigured:"no"},
+  playerStudy:{curriculum:()=>({}),available:()=>true},
+  DAY:86400000,libraryName:x=>x.name,repertoireItems:()=>[],dueLessons:()=>[]
 });
 const run=code=>vm.runInContext(code,env);
-for(const file of ["raw/curriculum","raw/diagnostic","raw/endgame-translations","core/i18n","core/tutor","core/curriculum","core/diagnostic","core/progress","core/learning-home"]){
+run(fs.readFileSync(path.join(__dirname,"../app/core/puzzle-library.js"),"utf8").match(/const reviewDue=.+/)[0].replace("const ","var "));
+for(const file of ["raw/curriculum","raw/diagnostic","raw/endgame-translations","core/i18n","raw/lessons","core/lessons","core/tutor","core/curriculum","core/diagnostic","core/progress","core/learning-home"]){
   vm.runInContext(fs.readFileSync(path.join(__dirname,"../app",file+".js"),"utf8"),env,{filename:file});
 }
 let reviewed,scheduled,library;
@@ -30,8 +31,8 @@ for(const lang of ["pt-BR","en","es"]){
   const signal={label:"Mate em um lance",count:1,probe:"mate-in-one",initialAnswer:"found"};
   library={name:"Partida A"};
   scheduled=[{id:"king-pawn-opposition",lesson:lessons["king-pawn-opposition"]}];
-  reviewed={priority:{...signal,count:2},answers:["found"],timeEvidence:{repeat:{ply:2}},practice:true,
-    theme:"material",gamesWithTheme:2,puzzleDue:true,diagnosticReview:{stage:"example",title:"Lição A",index:4},
+  reviewed={priority:{...signal,count:2},answers:["found"],timeEvidence:{repeat:{ply:2}},
+    puzzleDue:true,diagnosticReview:{stage:"example",title:"Lição A",index:4},
     recommendations:new Map([[unit.id,{unit,game:{variant:"pgn"}}]]),application:{title:"Lição B"},observation:signal,count:2};
   function check(expected){
     const a=env.journeyNext([]),b=env.trainingFocus(reviewed,scheduled,library,env.trainingOpeningReview());
@@ -41,11 +42,22 @@ for(const lang of ["pt-BR","en","es"]){
     }
     assert.equal(typeof b.start,"function");scenarios++;
   }
-  check("priority");reviewed.priority=null;
+  // The repeated mistake leads; a mate in one missed twice is the same mistake and is retried on its own board.
+  const leads={kind:"path",title:"Peças",action:"Ver a aula",reason:"Lance 3",start(){}};
+  env.tutorPathFocus=()=>leads;reviewed.paths={active:[{id:"loose-piece"}]};check("path");
+  reviewed.paths={active:[{id:"mate-one-missed"}]};check("priority");
+  reviewed.paths={active:[]};check("priority");reviewed.priority=null;
   check("diagnostic");reviewed.answers=Array(run("DIAGNOSTIC_TASKS.length")).fill("found");
   check("clock");reviewed.timeEvidence.repeat=null;
-  check("practice");reviewed.practice=false;
+  // A repeated mistake leads, unless a review is more than two days late.
+  env.tutorPathFocus=paths=>({kind:"path",title:"Peças",action:"Ver a aula",reason:"Lance 3",start(){},paths});
+  env.openTutorRef=()=>{};env.tutorRefTitle=()=>"Garfo";
+  reviewed.paths={active:[{}]};check("path");
+  reviewed.guideDue=[{kind:"book",id:"a/b",due:Date.now()-1000}];check("path");
+  scheduled[0].due=Date.now()-3*86400000;check("recall");
+  reviewed.paths.active=[];
   check("recall");scheduled=[];
+  check("guide-review");reviewed.guideDue=[];
   check("diagnostic-review");reviewed.diagnosticReview.stage="transfer";check("diagnostic-review");reviewed.diagnosticReview=null;
   check("recommendation");reviewed.recommendations.clear();
   check("application");reviewed.application=null;
@@ -61,7 +73,7 @@ for(const lang of ["pt-BR","en","es"]){
   check("opening-review");assert.equal(env.trainingOpeningReview().key,"base:base");
   env.dueLessons=()=>[];
   assert.equal(env.trainingFocus(reviewed,scheduled,library),null);
-  assert.equal(env.journeyNext([]).kind,"plan");
+  assert.equal(env.journeyNext([]).kind,"free");
   reviewed.answers=[];reviewed.count=0;assert.equal(env.journeyNext([]).kind,"initial");
 }
 console.log("OK •",scenarios,"escolhas, 2 estados sem atividade por idioma,",provenance,"justificativas de origem em PT-BR/EN/ES");

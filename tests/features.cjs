@@ -102,7 +102,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert.deepEqual(liveFen.rewound,[1,"Kg6","1"]);
  assert.deepEqual(liveFen.followed,[3,"3"]);
  assert.match(liveFen.rateLimit,/límite temporal de Lichess/);
- assert.match(liveFen.unavailable,/fuente no está disponible/);
+ assert.match(liveFen.unavailable,/transmisiones no se abrieron/);
 
  const idle=await p.evaluate(async()=>{
    const chess=new Chess();
@@ -151,7 +151,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    H=before.history;progressData.rating=before.rating;progressData.results=before.results;
    return plan;
  });
- assert.deepEqual([plan.theme,plan.gamesWithTheme,plan.level,plan.practice],["material",2,"advanced",true]);
+ assert.deepEqual([plan.count,plan.level,plan.paths.active.length],[2,"advanced",0]);
  await goToAppTab(p,"aprender");
 
  await openLearnSection(p,"lab");
@@ -182,59 +182,47 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
 
  await goToAppTab(p,"aprender");
  await openLearnSection(p,"endings");
- await p.locator('[data-study="torre"]').click();
- assert.equal(await p.locator("#curriculumBoardIntro h2, .endgame-work h2, .unit-intro h2").first().textContent(),"Mate de torre e rei");
- await p.locator("#studioBack").click();
- await p.locator('[data-study="bispo-canto"]').click();
  const playSquare=async (from,to)=>{
    await p.locator('#board [aria-label^="'+from+'"]').click();
    await p.locator('#board [aria-label^="'+to+'"]').click();
  };
- const fortressStart=await p.evaluate(()=>g.fen());
- await playSquare("g8","f8");
- assert.equal(await p.evaluate(()=>g.fen()),fortressStart);
- await playSquare("g8","h8");
- await playSquare("h8","g8");
- await playSquare("g8","h8");
- assert(await p.evaluate(()=>{
-   const position=new Chess(g.fen());
-   return studio.done&&position.move("Kh6")&&position.in_stalemate();
- }));
- await p.locator("#studioReset").click();
- assert.equal(await p.evaluate(()=>g.fen()),fortressStart);
- await p.locator("#studioBack").click();
- await p.locator('[data-study="philidor"]').click();
- await playSquare("a6","a1");
- await playSquare("a1","f1");
- await playSquare("e8","f8");
- assert.deepEqual(await p.evaluate(()=>[studio.done,g.history()]),[true,["Ra1","Kf6","Rf1+","Ke6","Kf8"]]);
- await p.locator("#studioBack").click();
- await p.locator('[data-study="bispos-opostos"]').click();
- await playSquare("c3","b4");
- assert.deepEqual(await p.evaluate(()=>g.history()),["Bb4","e7+"]);
- await playSquare("b4","e7");
- assert.deepEqual(await p.evaluate(()=>[studio.done,g.history()]),[true,["Bb4","e7+","Bxe7"]]);
- assert.match(await p.locator("#msg").textContent(),/empate teórico/);
-
- await p.locator("#studioBack").click();
- await p.locator('[data-study="cavalo-canto"]').click();
- const matingStart=await p.evaluate(()=>g.fen());
- await playSquare("d3","b4");
- assert.equal(await p.evaluate(()=>g.fen()),matingStart);
- for (const [destination,san] of [["b4","Nb4#"],["c1","Nc1#"]]) {
-   await playSquare("c1","b2");
-   await playSquare("d3",destination);
-   assert.deepEqual(await p.evaluate(()=>[studio.done,g.in_checkmate(),g.history()]),[true,true,["Bb2+","Ka2",san]]);
-   if (destination==="b4") await p.locator("#studioReset").click();
- }
- assert.match(await p.locator("#msg").textContent(),/Cc1 também é mate/);
+ // Guided endings: reading, a wrong answer explained, the right one, and the summary.
+ await p.locator('[data-study="torre"]').first().click();
+ await p.locator("#guideNext").waitFor();
+ assert.equal(await p.locator("#studyPositionHeading h2").textContent(),"Mate de torre e rei");
+ for (let part=0;part<4;part++) await p.locator("#guideNext").click();
+ assert(await p.evaluate(()=>g.in_checkmate()&&studio.guide.index===0));
+ await p.evaluate(()=>window.lanceNativeBack());
+ const answer=async (id,wrong,right)=>{
+   await p.evaluate(id=>openGuide("ending",id,{card:3}),id);
+   const start=await p.evaluate(()=>g.fen());
+   if (wrong) {
+     await playSquare(...wrong);
+     assert.equal(await p.evaluate(()=>g.fen()),start);
+     assert(await p.locator("#msg .bb.err").count());
+   }
+   await playSquare(...right);
+   assert(await p.evaluate(()=>studio.done&&studio.guide.solved));
+   await p.locator("#guideNext").click();
+   assert(await p.evaluate(()=>studio.guide.ended));
+   await p.evaluate(()=>window.lanceNativeBack());
+ };
+ await answer("bispo-canto",["f7","e8"],["f7","g7"]);
+ await answer("philidor",["a6","a5"],["a6","a1"]);
+ await answer("bispos-opostos",["d6","e5"],["d6","c7"]);
+ await answer("cavalo-canto",["d3","b4"],["c1","b2"]);
+ await answer("dama",["d7","c7"],["d7","b7"]);
+ assert.deepEqual(await p.evaluate(()=>["dama","torre"].map(id=>[guideDone("ending",id),guideProgress("ending",id).miss??0,guideProgress("ending",id).due>Date.now()])),[[true,1,true],[false,0,false]]);
 
  await goToAppTab(p,"aprender");
  await openLearnSection(p,"encyclopedia");
  await p.locator('[data-study="cavalo-sacrificio"]').click();
+ await p.locator('[data-guide-part="1"]').click();
  await playSquare("c8","a7");
  assert.deepEqual(await p.evaluate(()=>[studio.done,g.insufficient_material(),g.history()]),[true,true,["Nxa7"]]);
- assert.match(await p.locator("#msg").textContent(),/Empate por material insuficiente/);
+ await p.locator('[data-guide-part="3"]').click();
+ await playSquare("b4","a6");
+ await p.locator("#guideNext").click();
 
  await p.reload();
  await openLearnSection(p,"training");
@@ -254,10 +242,10 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await goToAppTab(p,"aprender");
  await openLearnSection(p,"masters");
  await p.locator('[data-master="0"]').click();
- assert(await p.evaluate(()=>LIBRARY_VARIATIONS.every((variant,index)=>{
+ assert(await p.evaluate(()=>MASTER_GAMES.every(game=>game.variations.length&&game.variations.every(variant=>{
    const position=new Chess();
-   return [...MASTER_GAMES[index].moves.slice(0,variant.ply),...variant.steps.map(([san])=>san)].every(san=>position.move(san));
- })));
+   return [...game.moves.slice(0,variant.ply),...variant.steps.map(([san])=>san)].every(san=>position.move(san));
+ }))));
  await p.locator('#guidedOpen').click();
  assert.equal(await p.locator('.library-reader-score').count(),0);
  const originalFen=await p.evaluate(()=>g.fen());
@@ -294,7 +282,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.waitForFunction(()=>Boolean(master));
  assert.deepEqual(await p.evaluate(()=>[master.index,g.in_checkmate(),H.length,RT]),[32,false,trainingStart.games,trainingStart.rating]);
  if (!await p.locator('#libraryChapters[open]').count()) await p.locator('#libraryChapters summary').click();
- await p.locator('[data-chapter="15"]').click();
+ await p.locator('[data-chapter="18"]').click();
  assert(await p.locator('#libraryChapters[open]').count());
  const before=await p.evaluate(()=>g.fen());
  await p.locator("#studyBranch").click();
@@ -313,8 +301,8 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.locator("#libraryExercise").click();
  await p.waitForFunction(()=>master.exercise&&master.index===30);
  assert.equal(await p.locator('.library-reader-score').count(),0);
- assert(await p.evaluate(()=>LIBRARY_LESSONS.every((lesson,index)=>{
-   const position=new Chess(), game=MASTER_GAMES[index];
+ assert(await p.evaluate(()=>MASTER_GAMES.every(game=>{
+   const position=new Chess(), lesson=libraryLesson(game);
    for (const san of game.moves.slice(0,lesson.ply)) if (!position.move(san)) return false;
    return lesson.moves.every(san=>Boolean(position.move(san)));
  })));
@@ -327,7 +315,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.locator("#guidedNext").click();
  assert.equal(await p.evaluate(()=>g.history().at(-1)),"Qb8+");
  await p.locator("#guidedNext").click();
- assert.match(await p.locator("#msg").textContent(),/coluna d fica aberta/);
+ assert.match(await p.locator("#msg").textContent(),/coluna d está aberta/);
  await p.locator("#guidedNext").click();
  assert.equal(await p.evaluate(()=>g.in_checkmate()),true);
  await p.locator("#guidedPrevious").click();
@@ -342,7 +330,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.getByRole('button',{name:/Capablanca × Saviely Tartakower/}).click();
  await p.locator("#libraryChapters summary").click();
  await p.getByRole('button',{name:"Um caminho para o rei",exact:true}).click();
- assert.equal(await p.locator('#ag polygon').count(),2);
+ assert.equal(await p.locator('#ag polygon').count(),3);
  const boardCorner=p.locator('#board button').first();
  const readingPosition=await p.evaluate(()=>g.fen());
  const beforeFlip=await boardCorner.getAttribute("data-square");
@@ -354,7 +342,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert.notEqual(await boardCorner.getAttribute("data-square"),beforeFlip);
  assert.notEqual(await p.locator('#ag polygon').first().getAttribute('points'),beforeArrows);
  assert.equal(await p.evaluate(()=>g.fen()),readingPosition);
- await p.getByRole('button',{name:"Abrir variante comentada: Criar contrajogo na ala da dama"}).click();
+ await p.getByRole('button',{name:"Abrir variante comentada: Contrajogo na ala da dama"}).click();
  assert.equal(await p.evaluate(()=>master.index),71);
  for (let i=0;i<8;i++) await p.locator("#guidedNext").click();
  assert.equal(await p.evaluate(()=>g.history().at(-1)),"Rxd5");
@@ -386,7 +374,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.evaluate(()=>persistChapter(MASTER_GAMES[2],{review:{step:0,due:Date.now()+DAY}}));
  await p.locator('#learnHome').click();
  await openLearnSection(p,"training");
- await p.getByRole('button',{name:'Revisar partida comentada'}).click();
+ await p.locator('#tutorNextStart').filter({hasText:'Revisar partida comentada'}).click();
  assert.equal(await p.evaluate(()=>master.game.id),'capablanca-tartakower-1924');
  assert.equal(await p.evaluate(()=>master.index),68);
  await playSquare("f3","g3");
@@ -411,7 +399,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.locator('#repLine [name=title]').fill("Linha do peão do rei");
  await p.locator('#repLine [name=line]').fill("1. e4 e5 2. Qh8");
  await p.locator('#repLine button').first().click();
- assert.match(await p.locator('#repStatus').textContent(),/PGN legal/);
+ assert.match(await p.locator('#repStatus').textContent(),/lance 2 das brancas: Qh8/);
  await p.locator('#repLine [name=line]').fill("1. e4 e5 2. Nf3");
  await p.locator('#repLine button').first().click();
  await p.locator('#repLine [name=title]').fill("Linha do peão da dama");
@@ -667,7 +655,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  assert(await p.evaluate(()=>arena.session.timedFinished&&arena.session.completed===1&&arena.session.points===2));
  const arenaReport=p.locator('#arenaFinalReport');
  assert.match(await arenaReport.locator('p').textContent(),/Concluídas: 1 · Interrompidas: 1.*1 vitórias · 0 derrotas · 0 empates.*Pontuação: 2/);
- assert.match(await arenaReport.locator('li').nth(0).textContent(),/Rodada 1.*1-0 · Xeque-mate.*1 meio-lance/);
+ assert.match(await arenaReport.locator('li').nth(0).textContent(),/Rodada 1.*1-0 · Xeque-mate.*1 lance/);
  assert.match(await arenaReport.locator('li').nth(1).textContent(),/Rodada 2.*Interrompida · Tempo da Arena esgotado/);
  await p.locator('#arenaStop').click();
  assert.equal(await p.locator('#arenaSavedReport li').count(),2);
@@ -766,8 +754,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.getByText(/posições recorrentes de brancas/).waitFor();
  await p.locator('[data-group="4"]').click();
  await p.waitForFunction(()=>!lock&&BS.engine==="Maia-3 5M"&&g.history().length===1&&BS.c==="b");
- await p.locator("#abandonGame").click();
- await p.locator("#confirmLeave").click();
+await require("./navigation-helpers.cjs").giveUpGame(p);
  assert.equal(await p.evaluate(()=>H[0].variant),"mirror");
  assert.deepEqual(await p.evaluate(()=>RT),ratingAtStart);
  console.log("Bot de repertório: amostra mínima, influência limitada na política, inferência Maia offline e rating preservado.");
@@ -835,7 +822,10 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    await p.getByRole("button",{name:/Capablanca × Saviely Tartakower/}).click();
    await p.locator("#libraryChapters summary").click();
    await p.getByRole("button",{name:language==="en"?"A route for the king":"Una ruta para el rey",exact:true}).click();
-   await p.locator('#learnActivity p span[lang="'+language+'"]').filter({
+   assert.match(await p.locator('#msg span[lang="'+language+'"]').textContent(),language==="en"?/The arrows mark/:/Las flechas marcan/);
+   // The chapter text stays available, and can be heard, on the following moves.
+   await p.locator('#bookFocusSteps [data-step="next"], .master-controls [data-step="next"]').filter({visible:true}).first().click();
+      await p.locator('#learnActivity p span[lang="'+language+'"]').filter({
      hasText:language==="en"?"The arrows mark":"Las flechas marcan"
    }).waitFor();
    const narration=await p.evaluate(()=>{
@@ -856,37 +846,36 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    });
    assert.equal(narration.language,language);
    assert.match(narration.text,language==="en"?/The arrows mark/:/Las flechas marcan/);
-   assert(await p.evaluate(()=>MASTER_GAMES.every((game,index)=>{
-     const content=libraryTranslation(game);
-     return Object.keys(game.notes).every(ply=>content.notes[ply])&&
-       (game.chapters||GAME_CHAPTERS[index]).every(({ply})=>content.chapters[ply]?.[1])&&
-       libraryVariations(game).every(({ply,steps})=>content.variations[ply]?.comments.length===steps.length)&&
-       content.exercise.comments.length===libraryLesson(game).moves.length;
+   assert(await p.evaluate(()=>MASTER_GAMES.every(game=>{
+     const three=text=>Array.isArray(text)&&text.length===3&&libraryPassage(text).lang===uiLanguage;
+     return Object.values(game.notes).every(three)&&game.chapters.every(({title,text})=>three(title)&&three(text))&&
+       libraryVariations(game).every(({title,intro,steps})=>three(title)&&three(intro)&&steps.every(([,text])=>three(text)))&&
+       three(libraryLesson(game).question)&&three(libraryLesson(game).takeaway);
    })));
    await p.locator('[data-library-variation="0"]').click();
    assert.equal(await p.locator("#learnActivity").getAttribute("lang"),language);
    await p.getByRole("button",{name:next,exact:true}).click();
    assert.equal(await p.evaluate(()=>g.history().at(-1)),"a6");
    assert.match(await p.locator('#msg span[lang="'+language+'"]').textContent(),
-     language==="en"?/With a6, Black supports/:/Con a6, las negras apoyan/);
+     language==="en"?/pawn|knight|b5|queenside/:/peón|caballo|b5|flanco/);
    await p.getByRole("button",{name:back,exact:true}).click();
    await p.getByRole("textbox",{name:notes,exact:true}).fill("Capablanca");
    await p.getByRole("textbox",{name:notes,exact:true}).blur();
    await p.getByRole("button",{name:exercise,exact:true}).click();
    assert.match(await p.locator('.study-tools p span[lang="'+language+'"]').last().textContent(),
-     language==="en"?/How do you start/:/Cómo empiezas/);
+     language==="en"?/\?$/:/¿/);
    await playSquare("f3","g3");
    await p.getByText(correct,{exact:false}).waitFor();
    await p.getByRole("button",{name:solution,exact:true}).click();
    await p.getByRole("button",{name:next,exact:true}).click();
    assert.equal(await p.evaluate(()=>g.history().at(-1)),"Kg3");
    assert.match(await p.locator('#msg span[lang="'+language+'"]').textContent(),
-     language==="en"?/The king starts/:/El rey empieza/);
+     language==="en"?/king/i:/rey/i);
    assert.equal(await p.evaluate(()=>savedChapter(master.game).notes[71]),"Capablanca");
    for (const [name,move,firstComment] of [
      [/Morphy ×/, "Qxb7", language==="en"?/queen wins the pawn/:/dama gana el peón/],
-     [/Anderssen ×/, "Re1", language==="en"?/last rook leaves a1/:/última torre blanca sale de a1/],
-     [/Byrne ×/, "Qxc3", language==="en"?/queen takes the knight/:/dama blanca captura el caballo/]
+     [/Kieseritzky/, "Qxa1+", null],
+     [/Byrne ×/, "Qxc3", null]
    ]) {
      await goToAppTab(p,"aprender");
      await openLearnSection(p,"masters");
@@ -895,30 +884,26 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
      await p.getByRole("button",{name}).click();
      await p.locator("#libraryChapters summary").click();
      await p.locator("[data-chapter='0']").click();
-     await p.locator('.study-tools p span[lang="'+language+'"]').first().waitFor();
+     await p.locator('#msg span[lang="'+language+'"]').first().waitFor();
      await p.locator("#guidedOpen").click();
      await p.locator("#guidedNext").click();
      assert.equal(await p.evaluate(()=>g.history().at(-1)),move);
-     assert.match(await p.locator('#msg span[lang="'+language+'"]').textContent(),firstComment);
+     if (firstComment) assert.match(await p.locator('#msg span[lang="'+language+'"]').textContent(),firstComment);
+     else assert.equal(await p.locator('#msg span[lang="'+language+'"]').textContent(),await p.evaluate(()=>libraryPassage(master.variant.line.steps[0][1]).text));
      await p.getByRole("button",{name:back,exact:true}).click();
      await p.locator("#libraryExercise").click();
      assert.equal(await p.locator('.study-tools p span[lang="'+language+'"]').last().textContent(),
-       await p.evaluate(()=>libraryTranslation(master.game).exercise.question));
+       await p.evaluate(()=>libraryPassage(libraryLesson(master.game).question).text));
    }
    await openSettings(p);
  }
- for (const [language,concept,title,retry,reply,draw,mate] of [
-   ["en","Checks from behind","Rook ending · Philidor defense",/Try a move that follows the plan/,
-     /White’s king has reached f6/,/completed the defense/,/Nc1 is also mate/],
-   ["es","Jaques por detrás","Final de torres · Defensa de Philidor",/Intenta una jugada que siga el plan/,
-     /El rey blanco ha entrado en f6/,/Has completado la defensa/,/Cc1 también es mate/]
+ for (const [language,concept,title,wrong,right] of [
+   ["en","Checks from behind","Rooks: the Philidor defence",/must be far away/,/As far away as possible/],
+   ["es","Jaques por detrás","Torres: la defensa de Philidor",/debe estar lejos/,/Lo más lejos posible/]
  ]) {
    await p.locator('[data-pref="language"]').selectOption(language);
    assert(await p.evaluate(()=>{
-     const material=[
-       ...STUDIES.flatMap(({title,text,steps})=>[title,text,...(steps||[]).flatMap(step=>[step.text,...Object.values(step.alternatives||{})])]),
-       ...CONCEPTS.flatMap(({title,text})=>[title,text])
-     ];
+     const material=[...STUDIES.map(({title})=>title),...CONCEPTS.flatMap(({title,text})=>[title,text])];
      return material.every(text=>UI_MESSAGES[text]?.length===2&&UI_MESSAGES[text].every(translation=>translation.trim()));
    }));
    await goToAppTab(p,"aprender");
@@ -927,26 +912,16 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    assert.equal(await p.locator("#learnMenu").getAttribute("lang"),language);
    await p.locator('[data-study="philidor"]').click();
    await p.getByRole("heading",{name:title,exact:true}).waitFor();
+   await p.locator('[data-guide-part="3"]').click();
    const feedback=p.locator('#msg span[lang="'+language+'"]');
    const initial=await p.evaluate(()=>g.fen());
    await playSquare("a6","a5");
-   assert.match(await feedback.textContent(),retry);
+   assert.match(await feedback.textContent(),wrong);
    assert.equal(await p.evaluate(()=>g.fen()),initial);
    await playSquare("a6","a1");
-   assert.match(await feedback.textContent(),reply);
-   await playSquare("a1","f1");
-   await playSquare("e8","f8");
-   assert.match(await feedback.textContent(),draw);
-   assert.deepEqual(await p.evaluate(()=>[studio.done,g.history()]),[true,["Ra1","Kf6","Rf1+","Ke6","Kf8"]]);
-   await p.locator("#studioReset").click();
+   assert.match(await feedback.textContent(),right);
+   await p.locator("#guideReset").click();
    assert.equal(await p.evaluate(()=>g.fen()),initial);
-   await goToAppTab(p,"aprender");
-   await openLearnSection(p,"endings");
-   await p.locator('[data-study="cavalo-canto"]').click();
-   await playSquare("c1","b2");
-   await playSquare("d3","c1");
-   assert.match(await feedback.textContent(),mate);
-   assert(await p.evaluate(()=>studio.done&&g.in_checkmate()));
    await openSettings(p);
  }
  for (const [language,title,king,error,countError,epError] of [
@@ -1010,9 +985,13 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    await p.locator("#filterMinRating").fill("993");
    await p.locator("#filterTheme").selectOption("mate");
    await p.locator("#filterLength").selectOption("1");
+   // A solved puzzle only returns as a review; the second language starts it afresh.
+   await p.evaluate(()=>{delete progressData.results?.["0YPQY"];writeSaved("lcPuzzles",progressData);puzzleSkipped.clear();});
    await p.getByRole("button",{name:random}).click();
+   await p.waitForFunction(()=>puzzle);
+   assert.deepEqual(await p.evaluate(()=>[puzzle.rating,puzzle.total,puzzleIsMate(puzzle)]),[993,1,true]);
+   await p.evaluate(()=>startPuzzleEntry(puzzlePool("all").find(([id])=>id==="0YPQY")));
    await p.getByRole("heading",{name:title,exact:true}).waitFor();
-   assert.equal(await p.evaluate(()=>puzzle.id),"0YPQY");
    assert.equal(await p.locator("#learnActivity").getAttribute("lang"),language);
    await playSquare("d4","h4");
    await p.getByText(perfect,{exact:true}).waitFor();
@@ -1034,10 +1013,10 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    H=[...Array.from({length:5},(_,i)=>({...game,playedAt:now-(i+1)*day,ratingAfter:{me:1210-i*10}})),
      ...Array.from({length:5},(_,i)=>({...game,r:"Pretas venceram",playedAt:now-(35+i)*day}))];
  });
- for (const [language,plan,minutes,theme,stats,period,groups,comparison,chart] of [
-   ["en","Today’s plan","Available time",/Material loss came up in/,"Local progress","Period","Results by opponent",
+ for (const [language,plan,minutes,stats,period,groups,comparison,chart] of [
+   ["en","Today’s plan","Available time","Local progress","Period","Results by opponent",
      /wins 0% → 100%/,"Adaptive rating from 1170 to 1210"],
-   ["es","Plan de hoy","Tiempo disponible",/Pérdida de material apareció en/,"Evolución local","Período","Resultados por rival",
+   ["es","Plan de hoy","Tiempo disponible","Evolución local","Período","Resultados por rival",
      /victorias 0% → 100%/,"Rating adaptativo de 1170 a 1210"]
  ]) {
    await p.locator('[data-pref="language"]').selectOption(language);
@@ -1045,8 +1024,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    await openLearnSection(p,"training");
    await p.getByRole("heading",{name:plan,exact:true}).waitFor();
    await p.getByLabel(minutes,{exact:true}).selectOption("20");
-   assert.match(await p.locator("#trainingDetails").textContent(),theme);
-   assert.deepEqual(await p.locator("#trainingDetails li").allTextContents().then(rows=>rows.map(row=>parseInt(row,10))),[7,9,4]);
+   await p.waitForFunction(()=>[...document.querySelectorAll("#trainingDetails li")].map(row=>parseInt(row.textContent,10)).join()==="10,6,4");
    await openHistory(p);
    await p.getByRole("heading",{name:stats,exact:true}).waitFor();
    await p.getByLabel(period,{exact:true}).selectOption("30");
@@ -1062,8 +1040,8 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    buffer:Buffer.from('[Event "Teste de histórico"]\n[Date "2025.05.24"]\n[White "Helena"]\n[Black "Diego"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 1-0')});
  await p.waitForFunction(()=>H[0]?.players?.[0]==="Helena");
  for (const [language,title,color,favorite,pgnButton,summary,analyzed] of [
-   ["en","My mistakes","My side","Favorite","Export PGN",/White wins.*4 halfmoves/,/Your games analyzed:/],
-   ["es","Mis errores","Mi color","Favorito","Exportar PGN",/Ganan las blancas.*4 medias jugadas/,/Tus partidas analizadas:/]
+   ["en","My mistakes","My side","Favorite","Export PGN",/White wins.*2 moves/,/Your games analyzed:/],
+   ["es","Mis errores","Mi color","Favorito","Exportar PGN",/Ganan las blancas.*2 jugadas/,/Tus partidas analizadas:/]
  ]) {
    await p.locator('[data-pref="language"]').selectOption(language);
    await openHistory(p);

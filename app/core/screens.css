@@ -1,0 +1,113 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* One heading for every list screen: "back" on the left, title in the centre, one action on the right,
+   and the explanation below. Board screens keep their own headings (board-flat.css). */
+#appMain:not(.workspace) :is(.learnhead,.opening-detail,.playhead,#competitionHeading:not([hidden])) {
+  display:grid; grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);
+  align-items:center; justify-items:center; gap:4px 8px; margin:0 0 16px; padding:0;
+}
+#appMain:not(.workspace) :is(.learnhead > div,#competitionTitle,#competitionHeading > .actions) { display:contents; }
+#appMain:not(.workspace) :is(.learnhead,.opening-detail,.playhead,#competitionHeading) .eyebrow { display:none; }
+#appMain:not(.workspace) :is(.learnhead h1,.opening-detail h1,.playhead h1,#competitionHeading #ttl) {
+  grid-area:1/2; display:grid; align-content:center; min-height:44px; margin:0; max-width:none;
+}
+#appMain:not(.workspace):not(.workspace) :is(.learnhead h1,.opening-detail h1,.playhead .play-title,#ttl:not(.sr-only)) {
+  /* The vw limit keeps a long word, such as "Configurações", in one piece on a small phone with very large letters. */
+  font-size:min(calc(clamp(24px,3vw,34px)*var(--fontScale,1)),max(24px,8.4vw)); line-height:1.15; font-weight:750; letter-spacing:-.025em;
+  text-align:center; text-wrap:balance; overflow-wrap:anywhere;
+}
+#appMain:not(.workspace) :is(.learnhead,.opening-detail,.playhead,#competitionHeading) :is(.lede,h1 + p) {
+  grid-area:2/1/3/-1; margin:0; max-width:60ch; font-size:calc(15px*var(--fontScale,1)); line-height:1.45;
+  text-align:center; text-align-last:center; text-wrap:balance; color:var(--muted);
+}
+#appMain:not(.workspace) :is(.learnhead,.opening-detail) > :not(#learnHome,#openingsBack,div,h1,p,.eyebrow,.primary) { grid-area:1/3; justify-self:end; max-width:100%; margin:0; }
+#appMain:not(.workspace) .learnhead > .quiet { min-height:44px; padding:4px 8px; border:1px solid var(--line); border-radius:7px; font-size:calc(13px*var(--fontScale,1)); line-height:1.2; white-space:normal; text-align:center; justify-content:center; min-width:min-content; }
+#appMain:not(.workspace) .learnhead > .primary { grid-area:3/1/4/-1; width:100%; margin-top:8px; }
+#appMain :is(.screen-back,#learnHome,#openingsBack,#competitionHeading #competitionBack) {
+  display:grid; place-items:center; width:44px; min-width:44px; height:44px; min-height:44px; margin:0; padding:0;
+  border:1px solid var(--line); border-radius:50%; background:var(--panel); color:var(--text);
+}
+#appMain:not(.workspace) :is(#learnHome,#openingsBack,#competitionBack) { grid-area:1/1; justify-self:start; }
+#appMain :is(.screen-back,#learnHome,#openingsBack,#competitionBack) .icon { position:static; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#competitionBack > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media(max-width:400px) { #appMain:not(.workspace) .learnhead > .quiet .icon { display:none; } }
+/* Beside a loose title: the button takes no room in the line, so the title stays in the true centre. */
+#appMain#appMain#appMain > .screen-back { float:left; margin-right:-44px; position:relative; z-index:1; }
+#appMain:is([data-focus-view] *,.workspace,[data-entry]:not([data-entry=""]) *) > .screen-back { display:none!important; }
+body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:not(.workspace) > #ttl:not(.sr-only) { min-height:44px; box-sizing:border-box; margin:0 auto 16px; padding:max(0px,calc((44px - 1.15em)/2)) 48px; }
+/* Settings in two columns: the title is only read aloud, so it takes no room at all. */
+@media(min-width:850px) { body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:not(.workspace):has(> #settings:not([hidden])) > #ttl:not(.sr-only) { min-height:0; margin:0; padding:0; } }
+#appMain:not(.workspace) > :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#analysisHub,#playerProfile,#achievementsPage,#roomArea,#arenaArea,#liveArea) { clear:both; }
+/* The same distance from the top everywhere. */
+@media(max-width:1099px) { body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain:not(.workspace):not(.workspace) { padding-top:14px; }
+ #appMain:not(.workspace) > #learnMenu { margin-top:0; }
+ }
+@media(min-width:1100px) { #appMain#appMain:has(> #settings:not([hidden])) > .screen-back { display:none!important; } }
+
+/* The one line under a centred title follows the title. */
+#appMain:not(.workspace) #achievementsPage .achievement-heading > p:only-child { grid-column:1/-1; text-align:center; text-align-last:center; text-wrap:balance; }
+/* History: the same line and the two ways to bring games, side by side where they fit. */
+#appMain:not(.workspace) #hl .history-heading { grid-template-columns:minmax(0,1fr); }
+#appMain:not(.workspace) #hl .history-heading > p { text-align:center; text-align-last:center; text-wrap:balance; }
+#hl .history-heading button { width:100%; }
+@media(min-width:561px) { #hl .history-heading .history-bring { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* Short text in a narrow column: straight edge on the left, no holes between words. */
+@media(max-width:600px) {
+  #appMain:not(.workspace) :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#playerProfile,#achievementsPage,#roomArea,#arenaArea,#liveArea) p { text-align:start; text-align-last:start; }
+  #appMain #sidePanel #msg .bb,#appMain #sidePanel #msg .bb :is(p,.reading-prose),#appMain #msg .bb,#appMain #msg .bb :is(p,.reading-prose),#appMain #lesson #sub { text-align:start; text-align-last:start; hyphens:manual; }
+  #appMain :is(.review-engine-status,.insight) :is(p,.small) { text-align:start; text-align-last:start; }
+}
+/* A button inside the tutor's text keeps its own centre, also with two lines, and the headings of the score table stay whole. */
+#msg .bb button { text-align-last:auto; }
+#msg .bb table.sm :is(td,th) { overflow-wrap:normal; }
+/* The two ways to start have the same size and stay on one line each. */
+@media(max-width:600px) { #appMain#appMain.journey-home .journey-actions > button { flex:1 1 100%; } }
+#appMain.journey-home .journey-actions > button { width:100%; max-width:none; margin:0; min-height:48px; font-size:calc(16px*var(--fontScale,1)); font-weight:700; justify-content:center; text-wrap:balance; }
+@media(max-height:550px) and (orientation:landscape) {
+  #appMain #englishNotice { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px; margin-block:0 10px; padding-block:0; }
+  #appMain #englishNotice p { margin:0; } #appMain #englishNotice .row { margin:0; display:flex; }
+  #appMain.journey-home .tabs { margin-bottom:10px; } #appMain .startband { padding-top:12px; }
+}
+.study-catalog .tabs button,.notebook-tabs button { overflow-wrap:normal; }
+.journey-home .startband h2,.tutor-plan .startband h2 { text-wrap:balance; }
+#appMain .playchoice > .playrow:last-child:nth-child(odd) { grid-column:1/-1; }
+#appMain :is(.curriculum-unit,.task,.guide-path) :is(h2,strong,.primary),#appMain .guide-path > .primary { text-wrap:balance; }
+#appMain [data-collection] .row > button { border:1px solid var(--line); border-radius:7px; background:var(--raised); }
+#hl .history-first { display:grid; gap:12px; margin-bottom:16px; text-align:center; }
+#hl .history-first :is(h2,p) { margin:0; text-align:center; text-align-last:center; }
+#hl .history-overview[hidden] { display:none; }
+#roomArea > .settings-card > p { margin:0 0 14px; }
+#appMain :is(#roomOffline,#historyPlay) { width:100%; min-height:48px; border-radius:7px; background:var(--accent); color:var(--onaccent); font-weight:750; }
+#playerProfile button { overflow-wrap:normal; }
+
+/* Voice of the tutor: a speaker beside the text, on or off. */
+#msg .av .icon { position:static; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+#msg .av.mute { opacity:1; filter:none; color:var(--muted); } #msg .av.mute .voice-on,#msg .av:not(.mute) .voice-off { display:none; }
+body[data-focus-view] #appMain #msg .tu { display:block; }
+body[data-focus-view] #appMain #msg .tu::after { content:""; display:block; clear:both; }
+body[data-focus-view] #appMain #msg .av { float:right; width:44px; height:44px; min-height:44px; margin:-8px -10px 0 4px; padding:0; border:0; background:transparent; display:grid; place-items:center; }
+/* The parts of a chapter stay on one line. */
+@media(max-width:600px) { body[data-focus-view="endgame"] .guide-parts { gap:6px; flex-wrap:nowrap; } body[data-focus-view="endgame"] .guide-parts button { min-width:44px; padding-inline:6px; flex:1 0 44px; } body[data-focus-view="endgame"] .guide-parts button[aria-current] { flex:2 1 auto; min-width:0; white-space:normal; line-height:1.15; } }
+/* "!" lines up with the edge of the card's text. */
+#appMain :is(.startband,.tutor-reason,.unit-intro,.fen-heading) .content-report-row > .content-report-action { margin-inline-end:-12px; }
+
+/* The tutor's words right under the board, before the buttons (focus-view.js) */
+body[data-talk-under] #appMain.workspace > #sidePanel { display:flex; flex-direction:column; }
+body[data-talk-under] #appMain #sidePanel > #msg:not([hidden]) { order:-1; margin:8px 0; }
+body[data-talk-under] #appMain #sidePanel > #boardDescription { order:9; }
+
+/* The room of the captured pieces is there from the first move */
+#appMain:is(.local-game,.network-game) .player-captures[data-empty] { min-height:16px; }
+#leaveDialog #pauseLeave:not([hidden]) { grid-column:1 / -1; order:-1; }
+
+.journey-resume { margin-bottom:12px; }
+.journey-resume .task { width:100%; border:1px solid var(--accent); border-radius:8px; }
+
+/* The size of the board chosen in the settings. The players follow it, so the names stay over the board.
+   Lying down, the board already takes the height that is there, and on a computer the width of the panel sets it. */
+@media (min-width:1100px) { #settings label:has([data-pref=boardScale]) { display:none; } }
+@media (max-width:1099px) {
+:root:not([data-board-flat]):is([data-board-scale=medium],[data-board-scale=small]) #appMain > .board-column { box-sizing:border-box; justify-self:center; margin-inline:auto; }
+:root:not([data-board-flat])[data-board-scale=medium] #appMain > .board-column { width:88%; }
+:root:not([data-board-flat])[data-board-scale=small] #appMain > .board-column { width:76%; }
+:root:not([data-board-flat]):is([data-board-scale=medium],[data-board-scale=small]) #board .sq { font-size:min(10.2cqi,58px); }
+}

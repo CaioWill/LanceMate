@@ -1,0 +1,424 @@
++|13.A1|When I arrived, she had already left.
++|13.A1|She had already gone when I got there.
++|13.A2|The play had already started when we entered the theater.
++|13.A2|When we walked into the theatre, the play had already begun.
++|13.A3|I had never seen such a big stage.
++|13.A3|I'd never seen a stage that big before.
++|13.A4|The actors had rehearsed for three months.
++|13.A4|The actors had been rehearsing for three months.
++|13.A5|When the lights went out, the audience had already sat down.
++|13.A5|The audience had already taken their seats when the lights went off.
++|13.A6|She realized that she had lost her ticket.
++|13.A6|She noticed she'd lost the ticket.
++|13.A7|I didn't recognize the actor because he had cut his hair.
++|13.A7|I didn't recognise the actor, because he'd had his hair cut.
++|13.A8|Someone had spilled popcorn on the floor.
++|13.A8|Somebody had dropped popcorn on the floor.
++|13.A9|Had the last scene already ended?
++|13.A9|Had the final scene finished yet?
++|13.A10|We hadn't rehearsed that scene.
++|13.A10|We had not practiced that scene.
++|13.A11|She had already read the book, so she knew the ending.
++|13.A11|She'd read the book already, so she knew how it ended.
++|13.A12|When the director arrived, everyone had already left.
++|13.A12|By the time the director got there, everybody had already gone home.
++|13.A13|The line had disappeared when we came back.
++|13.A13|When we got back, the queue had vanished.
++|13.A14|Had you already bought the tickets before you got there?
++|13.A14|Had you guys already gotten the tickets before arriving there?
++|13.A15|He was asleep because he had worked all night.
++|13.A15|He was sleeping because he'd been working all night long.
++|13.A16|They had put the poster on the wrong wall.
++|13.A16|They'd stuck the poster up on the wrong wall.
++|13.A17|The famous actor hadn't arrived yet.
++|13.A17|The famous actor still hadn't got there.
++|13.A18|I had never seen such an exciting ending.
++|13.A18|I'd never seen an ending that moving before.
++|13.A19|When the play ended, my dad had already fallen asleep.
++|13.A19|My father had already fallen asleep by the time the play finished.
++|13.A20|She had never performed on a stage.
++|13.A20|She'd never performed on stage before.
++|13.B1|Where are our seats?
++|13.B1|Which seats are ours?
++|13.B2|The line is very long.
++|13.B2|The queue is really long.
++|13.B3|What had you eaten before the movie?
++|13.B3|What had you guys had to eat before the film?
++|13.B4|Don't whisper during the movie.
++|13.B4|No whispering during the film.
++|13.B5|Who is your favorite character?
++|13.B5|Which character is your favourite?
++|13.B6|I didn't realize it was so late.
++|13.B6|I didn't notice it was that late.
++|13.B7|She performed in front of two hundred people.
++|13.B7|She performed before an audience of two hundred people.
++|13.B8|Had the baby already fallen asleep when you called?
++|13.B8|Was the baby already asleep when you phoned?
++|13.B9|The audience applauded for five minutes.
++|13.B9|The audience clapped for five minutes.
++|13.B10|The director didn't like the costume.
++|13.B10|The director wasn't happy with the costumes.
++|13.B11|We sat in the front row.
++|13.B11|We sat in the first row.
++|13.B12|Why had they canceled the concert?
++|13.B12|Why had they called off the show?
++|13.B13|Do you recognize me?
++|13.B13|Do you know who I am?
++|13.B14|The last scene is the most exciting.
++|13.B14|The final scene is the most moving one.
++|13.B15|I had forgotten the name of that famous character.
++|13.B15|I'd forgotten that famous character's name.
++|13.B16|How many seats does this theater have?
++|13.B16|How many seats are there in this theatre?
++|13.B17|We rehearse on Tuesdays.
++|13.B17|We have rehearsals every Tuesday.
++|13.B18|The movie isn't as exciting as the book.
++|13.B18|The film is not as thrilling as the book.
++|13.B19|The poster disappeared last night.
++|13.B19|The poster went missing last night.
++|13.B20|Be careful! You're going to spill the popcorn.
++|13.B20|Watch out! You're about to spill the popcorn.
++|13.C1|When we found our seats, the movie had already started.
++|13.C1|By the time we found our seats, the film had already begun.
++|13.C2|I realized that I had already seen the movie.
++|13.C2|I realised I'd seen the film before.
++|13.C3|Why was the audience whispering?
++|13.C3|Why were the audience whispering?
++|13.C4|The actor hadn't rehearsed the last scene.
++|13.C4|The actor had not practised the final scene.
++|13.C5|Had they already performed in this theater?
++|13.C5|Had they performed at this theatre before?
++|13.C6|She whispered something in my ear.
++|13.C6|She whispered something into my ear.
++|13.C7|After the audience applauded, the actors left the stage.
++|13.C7|The actors walked off the stage after the audience had clapped.
++|13.C8|Who spilled juice on my costume?
++|13.C8|Who spilt juice all over my costume?
++|13.C9|This poster is older than the theater.
++|13.C9|This poster is older than the theatre is.
++|13.C10|I recognized her voice because we had already spoken.
++|13.C10|I recognised her voice, because we'd talked before.
++|13.C11|The last row was empty.
++|13.C11|The back row was empty.
++|13.C12|The boy had already eaten all the popcorn when the movie started.
++|13.C12|By the time the film began, the little boy had already eaten all of the popcorn.
++|13.C13|Had you reserved the seats?
++|13.C13|Had you booked the seats?
++|13.C14|The character disappears in the first scene.
++|13.C14|The character vanishes in the opening scene.
++|13.C15|The children were asleep in the last row.
++|13.C15|The kids were sleeping in the back row.
++|13.C16|Don't tell me the ending!
++|13.C16|Don't tell me how it ends!
++|13.C17|She became famous after that movie.
++|13.C17|She got famous after that film.
++|13.C18|The line was so long that we went back home.
++|13.C18|The queue was so long that we went home.
++|13.C19|Did you applaud at the end?
++|13.C19|Did you guys clap at the end?
++|13.C20|The director had already chosen the costumes.
++|13.C20|The director had already picked out the costumes.
++|13.D1|If you arrive early, you'll get a good seat.
++|13.D1|You'll get a good seat if you get there early.
++|13.D2|The man who is in the front row is the director.
++|13.D2|The man in the first row is the director.
++|13.D3|Have you ever performed in a theater?
++|13.D3|Have you ever performed at a theatre?
++|13.D4|We were in line when it started to rain.
++|13.D4|We were standing in the queue when it started raining.
++|13.D5|This theater was built a hundred years ago.
++|13.D5|This theatre was built one hundred years ago.
++|13.D6|They used to rehearse here when they were young.
++|13.D6|When they were young, they used to practice here.
++|13.D7|The actor must be nervous.
++|13.D7|The actor has got to be nervous.
++|13.D8|You should have applauded at the end.
++|13.D8|You should've clapped at the end.
++|13.D9|If I were famous, I would live on an island.
++|13.D9|I'd live on an island if I was famous.
++|13.D10|Eating popcorn is not allowed in the museum.
++|13.D10|You're not allowed to eat popcorn in the museum.
++|13.D11|This is the strangest ending I've ever seen.
++|13.D11|This is the weirdest ending that I have ever seen.
++|13.D12|The poster was printed yesterday.
++|13.D12|The poster got printed yesterday.
++|13.D13|While the audience was waiting, the director was looking for the actor.
++|13.D13|The director was searching for the actor while the audience waited.
++|13.D14|The actor has been on stage since eight o'clock.
++|13.D14|The actor's been on the stage since eight.
++|13.D15|You don't have to whisper. He isn't asleep.
++|13.D15|You don't need to whisper. He's not sleeping.
++|13.D16|The second movie is more exciting than the first one.
++|13.D16|The second film is more thrilling than the first.
++|13.D17|I might not recognize your cousin.
++|13.D17|Maybe I won't recognise your cousin.
++|13.D18|He spilled coffee on the costume and didn't tell anyone.
++|13.D18|He spilt coffee on the costume and told nobody.
++|13.D19|How much are the seats near the stage?
++|13.D19|How much do the seats close to the stage cost?
++|13.D20|The dog disappeared while she was sleeping.
++|13.D20|The dog went missing while she was asleep.
++|13.E1|I was tired because I hadn't slept well.
++|13.E1|I was tired because I hadn't had a good night's sleep.
++|13.E2|I realized that you were right.
++|13.E2|I realised you were right.
++|13.E3|When she opened her wallet, the money had disappeared.
++|13.E3|When she opened her purse, the money was gone.
++|13.E4|We had never traveled by plane.
++|13.E4|We'd never been on a plane before.
++|13.E5|Why didn't you tell me that you had arrived?
++|13.E5|Why didn't you let me know you'd arrived?
++|13.E6|The character in the book is older than the actor.
++|13.E6|The book's character is older than the actor.
++|13.E7|When the police arrived, the thief had already escaped.
++|13.E7|By the time the police got there, the thief had already run away.
++|13.E8|I hadn't locked the door.
++|13.E8|I had not locked the door.
++|13.E9|Who do you recognize in this photo?
++|13.E9|Who do you recognise in this picture?
++|13.E10|Close the door. The baby is asleep.
++|13.E10|Shut the door. The baby's sleeping.
++|13.E11|He was sad because the team had lost.
++|13.E11|He got upset because his team had lost.
++|13.E12|Had you been to Manaus before?
++|13.E12|Had you ever been to Manaus before?
++|13.E13|When I came back, someone had eaten my cake.
++|13.E13|When I got back, somebody had eaten my cake.
++|13.E14|I don't wear costumes to parties.
++|13.E14|I don't wear fancy dress at parties.
++|13.E15|Had the train already left when she arrived at the station?
++|13.E15|Had the train already gone when she got to the station?
++|13.E16|Put the poster next to the door.
++|13.E16|Place the poster beside the door.
++|13.E17|We were wet because it had rained.
++|13.E17|We were wet because it had been raining.
++|13.E18|Everyone applauded except my uncle.
++|13.E18|Everybody clapped, except for my uncle.
++|13.E19|She didn't remember where she had left the car.
++|13.E19|She couldn't remember where she'd parked her car.
++|13.E20|The best scene is the last one.
++|13.E20|The last scene is the best.
++|r-pastperf1|The bus had already left.
++|r-pastperf1|The bus had already gone.
++|r-pastperf2|I had never eaten this dish.
++|r-pastperf2|I'd never had this dish before.
++|r-pastperf3|She hadn't seen the message.
++|r-pastperf3|She had not seen the text.
++|r-pastperf4|Had they already had dinner?
++|r-pastperf4|Had they already eaten dinner?
++|r-pastperf5|We had sold the house.
++|r-pastperf5|We'd sold our house.
++|r-pastperf6|The store had already closed.
++|r-pastperf6|The shop had already shut.
++|r-hadwhen1|When I woke up, the rain had already stopped.
++|r-hadwhen1|It had already stopped raining when I woke up.
++|r-hadwhen2|He cried because he had lost his toy.
++|r-hadwhen2|He cried because he'd lost the toy.
++|r-hadwhen3|I saw that she had left.
++|r-hadwhen3|I saw she'd gone out.
++|r-hadwhen4|The cake burned because he had fallen asleep.
++|r-hadwhen4|The cake got burnt because he'd fallen asleep.
++|r-hadwhen5|We only went in after they had cleaned everything.
++|r-hadwhen5|We didn't go in until they'd cleaned everything up.
++|r-hadwhen6|She told me that she had moved.
++|r-hadwhen6|She told me she'd moved house.
+-|13.A1|When I arrived, she had already leave.
+-|13.A1|When I arrived, had already left.
+-|13.A2|The play had already started when we entered in the theater.
+-|13.A2|The piece of theater has already started when we entered the theater.
+-|13.A3|I had never saw such a big stage.
+-|13.A3|I had never seen a such big stage.
+-|13.A4|The actors had rehearsed during three months.
+-|13.A4|The actors had tested for three months.
+-|13.A5|When the lights went out, the audience had already sit down.
+-|13.A5|When the lights went out, the audience already have sat down.
+-|13.A6|She realized that had lost the ticket.
+-|13.A6|She realized that she had lost the entrance.
+-|13.A7|I didn't recognized the actor because he had cut his hair.
+-|13.A7|I didn't recognize the actor because he had cut the his hair.
+-|13.A8|Someone had spilled popcorn in the floor.
+-|13.A8|Someone had spill popcorn on the floor.
+-|13.A9|Had the last scene already finish?
+-|13.A9|Did the last scene already finished?
+-|13.A10|We hadn't rehearsed that scenery.
+-|13.A10|We didn't had rehearsed that scene.
+-|13.A11|She had already read the book, so she knew the final.
+-|13.A11|She had already read the book, so knew she the ending.
+-|13.A12|When the director arrived, everybody had already went home.
+-|13.A12|When the director arrived, all the world had already left.
+-|13.A13|The line had disappeared when we come back.
+-|13.A13|The line was disappeared when we came back.
+-|13.A14|Had you already bought the tickets before to get there?
+-|13.A14|Had already you bought the tickets before you got there?
+-|13.A15|He was asleep because had worked all night.
+-|13.A15|He was asleep because he has worked all night.
+-|13.A16|They had put the poster on the wall wrong.
+-|13.A16|They had putted the poster on the wrong wall.
+-|13.A17|The famous author hadn't arrived yet.
+-|13.A17|The actor famous hadn't arrived yet.
+-|13.A18|I had never seen a so exciting ending.
+-|13.A18|I had never seen such an excited ending.
+-|13.A19|When the play ended, my father had already fell asleep.
+-|13.A19|When the play ended, the my father had already fallen asleep.
+-|13.A20|She had never performed in a stage.
+-|13.A20|She had never presented herself on a stage.
+-|13.B1|Where are ours seats?
+-|13.B1|Where our seats are?
+-|13.B2|The row is very long.
+-|13.B2|The line are very long.
+-|13.B3|What you had eaten before the movie?
+-|13.B3|What had you ate before the movie?
+-|13.B4|No whisper during the movie.
+-|13.B4|Don't whisper while the movie.
+-|13.B5|Who is your favorite personage?
+-|13.B5|Who your favorite character is?
+-|13.B6|I didn't realize that was so late.
+-|13.B6|I didn't realize it was so later.
+-|13.B7|She performed in front two hundred people.
+-|13.B7|She performed in front of two hundreds people.
+-|13.B8|Had the baby already fallen asleep when you call?
+-|13.B8|Had the baby already fallen sleep when you called?
+-|13.B9|The audience applauded by five minutes.
+-|13.B9|The assistance applauded for five minutes.
+-|13.B10|The director didn't like of the costume.
+-|13.B10|The director not liked the costume.
+-|13.B11|We sat in the row first.
+-|13.B11|We did sat in the first row.
+-|13.B12|Why had they cancel the concert?
+-|13.B12|Why they had canceled the concert?
+-|13.B13|Do you recognize I?
+-|13.B13|You are recognize me?
+-|13.B14|The last scene is the more exciting.
+-|13.B14|The last scene it is the most exciting.
+-|13.B15|I had forgotten the name that famous character.
+-|13.B15|I had forgotten the name of those famous character.
+-|13.B16|How much seats does this theater have?
+-|13.B16|How many seats this theater has?
+-|13.B17|We rehearse in Tuesdays.
+-|13.B17|We rehearse on Thursdays.
+-|13.B18|The movie isn't as exciting than the book.
+-|13.B18|The movie don't is as exciting as the book.
+-|13.B19|The poster disappeared in last night.
+-|13.B19|The poster has disappeared last night.
+-|13.B20|Be careful! You are going spill the popcorn.
+-|13.B20|Be careful! You going to spill the popcorn.
+-|13.C1|When we found our seats, the movie had already began.
+-|13.C1|When we found our seats, the movie has already started.
+-|13.C2|I realized that I have already seen the movie.
+-|13.C2|I realized that I had already saw the movie.
+-|13.C3|Why the audience was whispering?
+-|13.C3|Why was the audience whisper?
+-|13.C4|The actor didn't had rehearsed the last scene.
+-|13.C4|The actor hadn't rehearse the last scene.
+-|13.C5|Had they already performed in these theater?
+-|13.C5|Had they already perform in this theater?
+-|13.C6|She whispered something in the ear mine.
+-|13.C6|She whispered something in my hearing.
+-|13.C7|After the audience applauded, the actors left of the stage.
+-|13.C7|After that the audience applauded, the actors left the stage.
+-|13.C8|Who did spilled juice on my costume?
+-|13.C8|Who spilled juice in my custom?
+-|13.C9|This poster is more old than the theater.
+-|13.C9|This poster is older that the theater.
+-|13.C10|I recognized the voice of she because we had already talked.
+-|13.C10|I recognized her voice because we had already told.
+-|13.C11|The last row was vacation.
+-|13.C11|The last row were empty.
+-|13.C12|The boy had already eaten all popcorn when the movie started.
+-|13.C12|The boy had already eaten all the popcorns when the movie started.
+-|13.C13|Did you had reserved the seats?
+-|13.C13|Had you reserved the sits?
+-|13.C14|The character disappear in the first scene.
+-|13.C14|The character is disappears in the first scene.
+-|13.C15|The childrens were asleep in the last row.
+-|13.C15|The children was asleep in the last row.
+-|13.C16|Don't tell to me the ending!
+-|13.C16|Not tell me the ending!
+-|13.C17|She became famous after of that movie.
+-|13.C17|She stayed famous after that movie.
+-|13.C18|The line was so long that we went to home.
+-|13.C18|The line was too long that we went home.
+-|13.C19|Did you applauded at the end?
+-|13.C19|Did you applaud in the final?
+-|13.C20|The director had already chose the costumes.
+-|13.C20|The director had already chosen the fantasies.
+-|13.D1|If you will arrive early, you will get a good seat.
+-|13.D1|If you arrive early, you will to get a good seat.
+-|13.D2|The man which is in the first row is the director.
+-|13.D2|The man who is in the first row he is the director.
+-|13.D3|Have you ever perform in a theater?
+-|13.D3|Do you ever have performed in a theater?
+-|13.D4|We were in line when started to rain.
+-|13.D4|We were in the file when it started to rain.
+-|13.D5|This theater was built since a hundred years.
+-|13.D5|This theater built a hundred years ago.
+-|13.D6|They used to rehearsed here when they were young.
+-|13.D6|They used to rehearse here when they were youngs.
+-|13.D7|The actor must to be nervous.
+-|13.D7|The actor must is nervous.
+-|13.D8|You should have applaud at the end.
+-|13.D8|You should had applauded at the end.
+-|13.D9|If I were famous, I will live on an island.
+-|13.D9|If I were famous, I would live on a island.
+-|13.D10|It's not allowed eat popcorn in the museum.
+-|13.D10|Is not allowed to eat popcorn in the museum.
+-|13.D11|This is the most strange ending that I ever see.
+-|13.D11|This is the stranger ending I've ever seen.
+-|13.D12|The poster was pressed yesterday.
+-|13.D12|The poster has been printed yesterday.
+-|13.D13|While the audience was waiting, the director was looking the actor.
+-|13.D13|While the audience waiting, the director was looking for the actor.
+-|13.D14|The actor is on the stage since eight o'clock.
+-|13.D14|The actor has been on the stage for eight o'clock.
+-|13.D15|You don't need whisper. He isn't asleep.
+-|13.D15|You mustn't whisper. He isn't asleep.
+-|13.D16|The second movie is more exciting than first.
+-|13.D16|The second movie is more excited than the first one.
+-|13.D17|Maybe I no recognize your cousin.
+-|13.D17|I might not recognize your uncle.
+-|13.D18|He spilled coffee on the costume and didn't tell nobody.
+-|13.D18|He spilled coffee on the costume and didn't say anyone.
+-|13.D19|How much cost the seats near the stage?
+-|13.D19|How much are the seats near of the stage?
+-|13.D20|The dog disappeared while she was sleep.
+-|13.D20|The dog disappeared during she was sleeping.
+-|13.E1|I was tired because I hadn't slept good.
+-|13.E1|I had tired because I hadn't slept well.
+-|13.E2|I realized that you had reason.
+-|13.E2|I realized that you was right.
+-|13.E3|When she opened her wallet, the money had disappear.
+-|13.E3|When she opened her wallet, the moneys had disappeared.
+-|13.E4|We had never traveled of plane.
+-|13.E4|We hadn't never traveled by plane.
+-|13.E5|Why didn't you tell me that you had arrive?
+-|13.E5|Why you didn't tell me that you had arrived?
+-|13.E6|The character in the book is older than actor.
+-|13.E6|The character in the book has more years than the actor.
+-|13.E7|When the police arrived, the thief had already ran away.
+-|13.E7|When the police arrived, the thief has already escaped.
+-|13.E8|I hadn't locked door.
+-|13.E8|I hadn't blocked the door.
+-|13.E9|Who you recognize in this photo?
+-|13.E9|Who do you recognize in these photo?
+-|13.E10|Close the door. The baby is sleep.
+-|13.E10|Close the door. The baby has asleep.
+-|13.E11|He was sad because the team had losed.
+-|13.E11|He was sad because the time had lost.
+-|13.E12|Had you been in Manaus before of that?
+-|13.E12|Had you ever was in Manaus before?
+-|13.E13|When I came back, someone had ate my cake.
+-|13.E13|When I came back, anyone had eaten my cake.
+-|13.E14|I don't wear fantasy at parties.
+-|13.E14|I doesn't wear costumes at parties.
+-|13.E15|Had the train already left when she arrived in the station?
+-|13.E15|Had the train already left when she did arrived at the station?
+-|13.E16|Put the poster next the door.
+-|13.E16|Put the poster in the side of the door.
+-|13.E17|We were wet because had rained.
+-|13.E17|We were wet because it had raining.
+-|13.E18|Everyone applauded, less my uncle.
+-|13.E18|Everyone were applauded, except my uncle.
+-|13.E19|She didn't remember where had she left the car.
+-|13.E19|She didn't remind where she had left the car.
+-|13.E20|The better scene is the last one.
+-|13.E20|The best scene is last one.

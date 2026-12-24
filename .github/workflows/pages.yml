@@ -1,9 +1,13 @@
-name: Preparar site do Lance Certo
+name: Preparar site do LanceMate
 on:
   workflow_dispatch:
     inputs:
       publicar:
         description: Publicar no GitHub Pages após aprovação
+        type: boolean
+        default: false
+      sem_fala:
+        description: Montar sem o pacote de voz do inglês
         type: boolean
         default: false
 permissions:
@@ -17,7 +21,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 tools/build-website.py _site --repository "$GITHUB_REPOSITORY"
+      # Each optional pack lives in its own release, with the name it has in app/core/packs-list.js. The builder checks size and SHA-256.
+      - if: ${{ !inputs.sem_fala }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for pack in fala-en-1 vozes-en-1; do gh release download "$pack" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/pacotes/$pack"; done
+      - env:
+          SEM_FALA: ${{ inputs.sem_fala }}
+        run: |
+          if [[ "$SEM_FALA" == true ]]; then options=(--without-speech); else options=(--speech "$RUNNER_TEMP/pacotes"); fi
+          python3 tools/build-website.py _site --repository "$GITHUB_REPOSITORY" "${options[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lance-certo-site

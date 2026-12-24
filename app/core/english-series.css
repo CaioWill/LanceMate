@@ -1,0 +1,11 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Série em áudio: quem está falando, a fala acesa e os dois ajustes. O resto vem do curso. */
+.serie-ajustes{display:grid;gap:10px;width:100%}
+.serie-quem{margin:0;text-align:center;font-size:1.25rem;font-weight:800;color:var(--accent)}
+.serie-vez{display:grid;gap:2px}
+.serie-vez p{margin:0}
+.serie-vez>.en-sm{font-weight:700}
+.serie-fala{border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.serie-fala.on{background:var(--raised);box-shadow:0 0 0 3px var(--raised)}
+@media(forced-colors:active){.serie-fala.on{outline:2px solid Highlight}}
+@media(min-width:560px){.serie-ajustes{grid-template-columns:repeat(2,minmax(0,1fr))}}

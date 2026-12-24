@@ -13,7 +13,7 @@ async function lichessFetch(path, format) {
   } catch (_) {
     // Network and parsing errors share the same user-facing message.
   }
-  throw new Error(response?.status===429?"Limite temporário do Lichess. Aguarde um minuto.":"Fonte indisponível agora.");
+  throw new Error(response?.status===429?"Limite temporário do Lichess. Aguarde um minuto.":"As transmissões não abriram. Confira a internet e tente de novo.");
 }
 function cancelBroadcastAnalysis() {
   broadcast.analysis?.abort();
@@ -50,7 +50,7 @@ async function fetchBroadcastTourList() {
     broadcast.tours=[...unique.values()];
     broadcast.last=broadcast.catalogLast=new Date();
   } catch (error) {
-    if (run===broadcast.epoch) broadcast.error=error.message;
+    if (run===broadcast.epoch) broadcast.error=errorKey(error,"As transmissões não abriram. Confira a internet e tente de novo.");
   } finally {
     if (run===broadcast.epoch) { broadcast.loading=false; broadcastUpdate(); }
   }
@@ -65,7 +65,7 @@ async function openBroadcastTour(id) {
     const data=await lichessFetch("/api/broadcast/"+id);
     if (run===broadcast.epoch) { broadcast.tour=data; broadcast.last=new Date(); }
   } catch (error) {
-    if (run===broadcast.epoch) broadcast.error=error.message;
+    if (run===broadcast.epoch) broadcast.error=errorKey(error,"As transmissões não abriram. Confira a internet e tente de novo.");
   } finally {
     if (run===broadcast.epoch) { broadcast.loading=false; broadcastUpdate(); }
   }
@@ -121,7 +121,7 @@ async function fetchBroadcastRound(round, refresh=false) {
       }
     }
   } catch (error) {
-    if (run===broadcast.epoch) broadcast.error=error.message;
+    if (run===broadcast.epoch) broadcast.error=errorKey(error,"As transmissões não abriram. Confira a internet e tente de novo.");
   } finally {
     if (run===broadcast.epoch) {
       broadcast.loading=false;
@@ -177,7 +177,7 @@ async function streamBroadcastRound() {
   try {
     resetIdle();
     const response=await fetch(window.LanceFiles?"./live"+path:BROADCAST_ORIGIN+path,{signal:controller.signal,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
-    if(!response.ok||!response.body?.getReader) throw new Error(response.status===429?"Limite temporário do Lichess. Aguarde um minuto.":"Fonte indisponível agora.");
+    if(!response.ok||!response.body?.getReader) throw new Error(response.status===429?"Limite temporário do Lichess. Aguarde um minuto.":"As transmissões não abriram. Confira a internet e tente de novo.");
     if(!valid()) return;
     reader=response.body.getReader();
     const decoder=new TextDecoder();
@@ -194,10 +194,10 @@ async function streamBroadcastRound() {
       const packets=buffer.split(/\r?\n[ \t]*\r?\n[ \t]*\r?\n/);
       buffer=packets.pop();
       if(done&&buffer.trim()) {packets.push(buffer);buffer="";}
-      if(buffer.length>8*1024*1024) throw new Error("Fonte indisponível agora.");
+      if(buffer.length>8*1024*1024) throw new Error("As transmissões não abriram. Confira a internet e tente de novo.");
       let changed=false;
       for(const packet of packets) {
-        if(packet.length>8*1024*1024) throw new Error("Fonte indisponível agora.");
+        if(packet.length>8*1024*1024) throw new Error("As transmissões não abriram. Confira a internet e tente de novo.");
         if(packet.trim()) changed=mergeBroadcastPacket(packet.trim())||changed;
       }
       if(changed) {
@@ -208,7 +208,7 @@ async function streamBroadcastRound() {
       if(done) break;
     }
   } catch(error) {
-    if(valid()) broadcast.error=error.message==="Limite temporário do Lichess. Aguarde um minuto."?error.message:"Fonte indisponível agora.";
+    if(valid()) broadcast.error=error.message==="Limite temporário do Lichess. Aguarde um minuto."?error.message:"As transmissões não abriram. Confira a internet e tente de novo.";
   } finally {
     clearTimeout(idle);
     if(reader) {try {await reader.cancel();} catch(_){}}
@@ -396,8 +396,8 @@ function broadcastCatalogStatus({loading,error,last},hasRows) {
     (loading?'<p role="status">'+uiText("Consultando o Lichess…")+'</p>':"")+
     (error?'<p class="err" role="status">'+escapeHTML(uiText(error))+'</p>'+
       (hasRows?'<p>'+uiText("Exibindo os últimos dados recebidos.")+'</p>':""):"")+
-    '<p class="learn-credit">'+uiText("Dados de transmissões do Lichess. A fonte pode publicar lances com atraso.")+
-    (last?' '+escapeHTML(uiText("Última atualização às {time}.",{time:last.toLocaleTimeString(uiLanguage)})):"")+'</p></div>';
+    (error&&!hasRows?"":'<p class="learn-credit">'+uiText("Dados de transmissões do Lichess. A fonte pode publicar lances com atraso.")+
+    (last?' '+escapeHTML(uiText("Última atualização às {time}.",{time:last.toLocaleTimeString(uiLanguage)})):"")+'</p>')+'</div>';
 }
 function catalogTask(id,kind,icon,title,description="") {
   return '<button type="button" class="task" data-live-'+kind+'="'+escapeHTML(id)+'"><span class="taskicon">'+learnIcon(icon)+
@@ -444,8 +444,9 @@ function renderBroadcastCatalog(panel) {
     $("#liveBackList").onclick=()=>{const id=broadcast.tourId;stopBroadcast();broadcast.tour=null;broadcast.tourId=null;broadcast.error="";broadcast.last=broadcast.catalogLast;broadcastUpdate();if(id8(id))panel.querySelector('[data-live-tour="'+id+'"]')?.focus();};
     panel.querySelectorAll("[data-live-round]").forEach(button=>button.onclick=()=>fetchBroadcastRound(rounds.find(item=>item.id===button.dataset.liveRound)));
   } else {
-    panel.innerHTML=status+'<div class="action-grid live-catalog-actions">'+button("liveReload","Buscar campeonatos",true)+'</div>'+
-      '<div class="broadcast-events">'+["Em andamento","Próximos","Encerrados"].map((kind,i)=>{
+    const failed=Boolean(error)&&!events.length;
+    panel.innerHTML=status+'<div class="action-grid live-catalog-actions">'+button("liveReload",failed?"Tentar novamente":"Buscar campeonatos",true)+'</div>'+
+      '<div class="broadcast-events"'+(failed||loading&&!events.length?' hidden':'')+'>'+["Em andamento","Próximos","Encerrados"].map((kind,i)=>{
         const items=events.filter(item=>item.kind===kind);
         return '<section class="panel live-catalog-section" aria-labelledby="liveCategory'+i+'"><div class="live-category-heading"><h2 id="liveCategory'+i+'">'+uiText(kind)+'</h2>'+
           (items.length||!loading&&!error?'<span class="live-count">'+items.length+'</span>':"")+'</div><div class="live-catalog-rows">'+

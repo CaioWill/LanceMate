@@ -15,9 +15,11 @@ const SYNC_PREF_KEYS=["appearance","palette","board","pieces","language","textSi
   "premove","botDelay","botName","quickMode","quickBot","quickTime"];
 const backupEnvelope=values=>JSON.stringify({app:"Lance Certo",format:1,values});
 
+// The player's own images stay on the device, so the choice of using them does not travel either.
+const syncOwnLook=(key,value)=>key==="pieces"&&value==="proprias"||key==="board"&&value==="proprio";
 function syncSharedPreferences(value) {
   if (!record(value)) return value;
-  const shared=Object.fromEntries(SYNC_PREF_KEYS.filter(key=>Object.hasOwn(value,key)).map(key=>[key,value[key]]));
+  const shared=Object.fromEntries(SYNC_PREF_KEYS.filter(key=>Object.hasOwn(value,key)&&!syncOwnLook(key,value[key])).map(key=>[key,value[key]]));
   return Object.keys(shared).length?shared:null;
 }
 
@@ -130,7 +132,7 @@ async function applySyncImport(ids,payload,snapshot) {
   if (values.lch) retainLocalSyncAnalyses(values.lch,before.lch);
   if (Object.hasOwn(values,"lcPrefs")) {
     const local=record(before.lcPrefs)?before.lcPrefs:{};
-    const device=Object.fromEntries(Object.entries(local).filter(([key])=>!SYNC_PREF_KEYS.includes(key)));
+    const device=Object.fromEntries(Object.entries(local).filter(([key,value])=>!SYNC_PREF_KEYS.includes(key)||syncOwnLook(key,value)));
     const shared=syncSharedPreferences(values.lcPrefs);
     const merged={...device,...shared};
     values.lcPrefs=Object.keys(merged).length?merged:null;
@@ -206,7 +208,9 @@ function syncHistoryParts(games) {
 async function syncSegmentRequest(modal,action) {
   const response=await socialSend(action,modal,SYNC_ENDPOINT);
   if (!response) {
-    throw new Error(modal.querySelector(".social-status").textContent||"A consulta demorou demais.");
+    // The status already shows the translated reason: keep it.
+    const said=modal.querySelector(".social-status").textContent;
+    throw said?Object.assign(new Error(said),{shown:true}):new Error("A consulta demorou demais.");
   }
   return response;
 }
@@ -300,13 +304,97 @@ async function syncReadSegmented(modal,cloud,manifest) {
   return {...cloud.payload,history:{lch:history}};
 }
 
+/* Two lines of the same window are joined instead of replaced: the account copy and this device become one, and the
+ * result stays in both, so sending and receiving do the same for them. A device that was offline joins later.
+ * own: what is here, as it travels, or null. same: is the account copy equal to it? keep: joins, saves here and answers what the account must have. */
+const syncEnglishOwn=()=>{const saved=readSaved("lcEnglish",null);return record(saved)&&saved.v===2?saved:null;};
+const SYNC_JOINED={
+  english:{
+    name:"Inglês",done:"Pronto. O inglês deste aparelho e o da conta estão iguais.",full:"Sem espaço neste aparelho para juntar o inglês.",
+    begin() {appShell.freeze();}, // the open course writes what it has, and reads everything again at the end
+    end() {appShell.reload();},
+    available:()=>true,
+    own() {const saved=syncEnglishOwn();return saved&&EnglishMerge.pack(saved);},
+    empty:()=>!syncEnglishOwn(),
+    account:copy=>record(copy)&&copy.v===2?copy:null,
+    same:(progress,account)=>Boolean(progress&&account)&&sameSync({...progress,unit:null},{...EnglishMerge.pack(account),unit:null}), // the open unit is of each device
+    keep(account) {
+      const before=syncEnglishOwn(), joined=EnglishMerge.merge(before??{v:2},account), progress=EnglishMerge.pack(joined);
+      if (!progress) throw new Error("O progresso do inglês passou do limite da conta. Ele continua inteiro neste aparelho.");
+      if (!sameSync(joined,before)) writeSaved("lcEnglish",joined);
+      return progress;
+    }
+  },
+  awards:{
+    name:"Conquistas",done:"Pronto. As conquistas deste aparelho e as da conta estão iguais.",full:"Sem espaço neste aparelho para juntar as conquistas.",
+    available() {return this.own().then(()=>true,()=>false);}, // a ledger that cannot be read hides the line, never the window
+    async own() {const data=await recognitionTransaction(recognitionScope());return data.events.length?recognitionCopy(data):null;},
+    async empty() {return !await this.own();},
+    account:copy=>record(copy)&&copy.schema===1?copy:null,
+    same:(progress,account)=>Boolean(progress&&account)&&sameSync(progress,account),
+    keep:account=>recognitionTransaction(recognitionScope(),data=>{
+      if (account) recognitionJoin(data,account);
+      return {changed:Boolean(account),result:recognitionCopy(data)};
+    })
+      .catch(error=>{throw error.name==="QuotaExceededError"?error:new Error("Não deu certo agora. O que está neste aparelho continua aqui.");})
+  }
+};
+function syncJoinedState(data) {
+  if (!data||data.missing) return null; // a server without it: the line does not appear
+  if (!Number.isSafeInteger(data.revision)||data.revision<0) throw new Error("O serviço retornou uma cópia inválida.");
+  return data;
+}
+async function syncJoinedRead(modal,id) {
+  if (!await SYNC_JOINED[id].available()) return null;
+  let failed=false;
+  const data=await socialSend({type:id+"Read"},modal,SYNC_ENDPOINT,()=>{failed=true;});
+  if (failed) modal.querySelector(".social-status").textContent="";
+  return syncJoinedState(data);
+}
+async function syncJoinedReadAll(modal) {
+  for (const id of Object.keys(SYNC_JOINED)) modal.joined[id]=await syncJoinedRead(modal,id)??modal.joined[id];
+}
+async function syncJoinedGroup(modal,id) {
+  const source=SYNC_JOINED[id], account=source.account(modal.joined[id].progress), empty=await source.empty();
+  return {id,remote:Boolean(account),empty,identical:empty?!account:source.same(await source.own(),account)};
+}
+async function syncJoin(modal,id) {
+  const source=SYNC_JOINED[id];
+  source.begin?.();
+  try {
+    for (let attempt=0;attempt<4;attempt++) {
+      let again=false;
+      const send=action=>socialSend(action,modal,SYNC_ENDPOINT,error=>{again=/outro dispositivo/.test(error.message);});
+      const read=await send({type:id+"Read"});
+      if (!read) return false;
+      const copy=syncJoinedState(read);
+      if (!copy) throw new Error("Não deu certo agora. O que está neste aparelho continua aqui.");
+      const account=source.account(copy.progress);
+      if (!account&&await source.empty()) return true;
+      // The device first: if the connection falls now, nothing is lost and the next time finishes the job.
+      const progress=await source.keep(account);
+      modal.joined[id]=copy;
+      if (source.same(progress,account)) return true;
+      const result=await send({type:id+"Write",revision:copy.revision,progress});
+      if (result) {
+        if (result.revision!==copy.revision+1) throw new Error("O serviço retornou uma cópia inválida.");
+        modal.joined[id]={revision:result.revision,progress};return true;
+      }
+      if (!again) return false; // the reason is already on the screen
+    }
+    throw new Error("Não deu certo agora. O que está neste aparelho continua aqui.");
+  } catch (error) {throw error.name==="QuotaExceededError"?new Error(source.full):error;}
+  finally {source.end?.();}
+}
+
 async function openSync() {
   const modal=openSocialDialog("Sincronização");
   modal.classList.add("social-b32","account-sync-dialog");
   const response=await socialSend({type:"syncRead"},modal,SYNC_ENDPOINT);
   if (!response) return;
-  try { await renderSync(modal,syncCloudState(response)); }
-  catch (error) { modal.querySelector(".social-status").textContent=uiText(error.message); }
+  modal.joined={};
+  try { await syncJoinedReadAll(modal); await renderSync(modal,syncCloudState(response)); }
+  catch (error) { modal.querySelector(".social-status").textContent=errorText(error); }
 }
 
 async function renderSync(modal,cloud) {
@@ -325,6 +413,9 @@ async function renderSync(modal,cloud) {
     const identical=remote&&sameSync(local[id],comparable);
     return {id,remote,empty,identical};
   });
+  const joined=Object.keys(SYNC_JOINED).filter(id=>modal.joined[id]);
+  for (const id of joined) groups.push(await syncJoinedGroup(modal,id));
+  const onAccount=()=>joined.filter(id=>SYNC_JOINED[id].account(modal.joined[id].progress));
   const canMergeNotebook=groups.some(({id,remote,empty,identical})=>id==="notebook"&&remote&&!empty&&!identical)&&
     cloud.payload.notebook?.lcNotebook?.length>0;
   body.innerHTML='<div class="sync-intro"><p>'+uiText(cloud.historySegments===1?
@@ -333,13 +424,25 @@ async function renderSync(modal,cloud) {
     (modified&&!Number.isNaN(modified.valueOf())?'<p>'+uiText("Última alteração na conta")+" · "+escapeHTML(modified.toLocaleString(uiLanguage))+'</p>':"")+'</div>'+
     '<fieldset class="sync-categories"><legend>'+uiText("Categorias")+'</legend>'+groups.map(({id,remote,empty,identical})=>
       '<label><input type="checkbox" data-sync-group="'+id+'"'+(identical?' disabled':'')+'><span>'+
-      escapeHTML(uiText(SYNC_GROUPS[id].name))+' <small>'+uiText(id==="history"&&manifest?"cópia segmentada na conta":identical?"iguais":
-        remote?(empty?"disponível na conta":"cópias diferentes"):(empty?"sem dados":"só neste aparelho"))+'</small></span></label>').join("")+
+      escapeHTML(uiText((SYNC_GROUPS[id]??SYNC_JOINED[id]).name))+' <small>'+uiText(id==="history"&&manifest?"cópia segmentada na conta":joined.includes(id)&&identical&&!remote?"sem dados":identical?"iguais":
+        joined.includes(id)&&remote&&!empty?"os dois se juntam, nada se apaga":remote?(empty?"disponível na conta":"cópias diferentes"):(empty?"sem dados":"só neste aparelho"))+'</small></span></label>').join("")+
     '</fieldset><div class="action-grid sync-actions"><button id="syncUpload">'+uiText("Enviar seleção")+'</button><button id="syncDownload">'+uiText("Receber seleção")+'</button>'+
     '<button id="syncRefresh" class="sync-wide">'+uiText("Comparar novamente")+'</button>'+
     (canMergeNotebook?'<button id="syncMergeNotebook" class="sync-wide">'+uiText("Reunir cópias do Caderno")+'</button>':"")+'</div>'+
-    (Object.keys(cloud.payload).length?'<button id="syncDelete" class="account-danger">'+uiText("Apagar cópia na conta")+'</button>':"");
-  const selected=()=>[...body.querySelectorAll("[data-sync-group]:checked")].map(box=>box.dataset.syncGroup);
+    (Object.keys(cloud.payload).length||onAccount().length?'<button id="syncDelete" class="account-danger">'+uiText("Apagar cópia na conta")+'</button>':"");
+  const marked=()=>[...body.querySelectorAll("[data-sync-group]:checked")].map(box=>box.dataset.syncGroup);
+  const selected=()=>marked().filter(id=>!joined.includes(id));
+  /* What is joined goes first; false: it did not work, and the screen already says why. The rest of the choice stays as it was. */
+  async function join() {
+    const ids=marked(), chosen=ids.filter(id=>joined.includes(id));
+    if (!chosen.length) return true;
+    try {for (const id of chosen) if (!await syncJoin(modal,id)) return false;}
+    catch (error) {status.textContent=errorText(error);return false;}
+    await renderSync(modal,cloud);
+    for (const id of ids) {const box=body.querySelector('[data-sync-group="'+id+'"]');if (box&&!box.disabled&&!chosen.includes(id)) box.checked=true;}
+    status.textContent=uiText(chosen.length>1?"Pronto. O inglês e as conquistas deste aparelho e da conta estão iguais.":SYNC_JOINED[chosen[0]].done);
+    return ids.length>chosen.length;
+  }
   const current=(ids,snapshot)=>{
     const games=snapshot.entries.map(({game})=>game);
     return ids.every(id=>sameSync(local[id],syncLocalGroup(id,games)));
@@ -359,11 +462,12 @@ async function renderSync(modal,cloud) {
       }
       await renderSync(modal,syncCloudState(result));
       status.textContent=uiText(success);
-    } catch (error) { status.textContent=uiText(error.message); }
+    } catch (error) { status.textContent=errorText(error); }
   }
-  $("#syncRefresh").onclick=()=>call(syncReadAction(cloud),"Cópias comparadas.");
+  $("#syncRefresh").onclick=async()=>{await syncJoinedReadAll(modal);await call(syncReadAction(cloud),"Cópias comparadas.");};
   $("#syncUpload").onclick=()=>withUpdateFileOperation(async()=>{
     const ids=selected();
+    if (!await join()) return;
     if (!ids.length) { status.textContent=uiText("Escolha ao menos uma categoria."); return; }
     try {
       if (!current(ids,await savedHistory({includeAnalysis:false}))) throw new Error("Os dados locais mudaram. Compare novamente.");
@@ -384,7 +488,7 @@ async function renderSync(modal,cloud) {
           status.textContent=uiText("Cópia enviada.");
         } finally {body.inert=false;}
       } else await call(syncUploadAction(cloud,changes),"Cópia enviada.",changes);
-    } catch (error) { status.textContent=uiText(error.message); }
+    } catch (error) { status.textContent=errorText(error); }
   });
   function receive(ids,mergeNotebook=false) { return withUpdateFileOperation(()=>receiveBody(ids,mergeNotebook)); }
   async function receiveBody(ids,mergeNotebook=false) {
@@ -418,14 +522,22 @@ async function renderSync(modal,cloud) {
         }
       } else location.reload();
     } catch (error) {
-      status.textContent=uiText(error.name==="QuotaExceededError"?"Sem espaço para guardar a cópia de recuperação.":error.message);
+      status.textContent=uiText(error.name==="QuotaExceededError"?"Sem espaço para guardar a cópia de recuperação.":errorKey(error));
     } finally {body.inert=false;}
   }
-  $("#syncDownload").onclick=()=>receive(selected());
+  $("#syncDownload").onclick=async()=>{const ids=selected();if (await join()) await receive(ids);};
   if (canMergeNotebook) $("#syncMergeNotebook").onclick=()=>receive(["notebook"],true);
   if ($("#syncDelete")) $("#syncDelete").onclick=()=>{
     if (confirm(uiText("Apagar todos os dados sincronizados desta conta? Os dados locais de cada aparelho serão mantidos."))) {
-      call({type:"syncDelete",revision:cloud.revision},"Cópia apagada da conta.");
+      void (async()=>{
+        for (const id of onAccount()) {
+          const result=await socialSend({type:id+"Delete",revision:modal.joined[id].revision},modal,SYNC_ENDPOINT);
+          if (!result) return;
+          modal.joined[id]={revision:result.revision,progress:null};
+        }
+        if (Object.keys(cloud.payload).length) await call({type:"syncDelete",revision:cloud.revision},"Cópia apagada da conta.");
+        else {await renderSync(modal,cloud);status.textContent=uiText("Cópia apagada da conta.");}
+      })();
     }
   };
 }

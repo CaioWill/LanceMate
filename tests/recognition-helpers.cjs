@@ -21,6 +21,7 @@ async function recognitionRoutes(context,base){
     state.calls.push({type:action.type,id:token.endsWith(A)?"a":"b"});
     if(state.denied)return route.fulfill({status:401,json:{}});
     if(state.unavailable)return route.fulfill({status:503,json:{}});
+    if(action.type==="recognition"&&state.recognition)return route.fulfill({json:state.recognition});
     if(action.type==="ratingSummary")return route.fulfill({json:{ratings:[]}});
     if(action.type==="socialState")return route.fulfill({json:{profile:null,contacts:[],blocked:[],invites:[]}});
     if(action.type==="matchState")return route.fulfill({json:{queue:"idle"}});

@@ -1,0 +1,424 @@
++|22.A1|I wish I were taller.
++|22.A1|I wish I was taller.
++|22.A2|I wish I had wings.
++|22.A2|If only I had wings.
++|22.A3|I had the brakes fixed.
++|22.A3|I got the brakes repaired.
++|22.A4|I need to have my hair cut.
++|22.A4|I need to get my hair cut.
++|22.A5|I wish I knew the answer.
++|22.A5|If only I knew the answer.
++|22.A6|She wishes she could fly.
++|22.A6|She wishes she were able to fly.
++|22.A7|We had the letter translated.
++|22.A7|We got the letter translated.
++|22.A8|I wish I had studied more.
++|22.A8|I wish I'd studied harder.
++|22.A9|He had the house inspected.
++|22.A9|He got the house inspected.
++|22.A10|I wish you were here.
++|22.A10|If only you were here.
++|22.A11|Where did you have that suit made?
++|22.A11|Where did you get this suit made?
++|22.A12|I wish I didn't need glasses.
++|22.A12|I wish I didn't have to wear glasses.
++|22.A13|She had the dress dyed.
++|22.A13|She got her dress dyed.
++|22.A14|I wish I had curly hair.
++|22.A14|I wish my hair were curly.
++|22.A15|We need to have the grass trimmed.
++|22.A15|We need to get the lawn trimmed.
++|22.A16|I wish there were peace.
++|22.A16|I wish there was peace.
++|22.A17|He had the knives sharpened.
++|22.A17|He got the knives sharpened.
++|22.A18|I wish I had more memories of her.
++|22.A18|If only I had more memories of her.
++|22.A19|Can you have the present wrapped?
++|22.A19|Could you get the gift wrapped?
++|22.A20|I wish I had a better memory.
++|22.A20|I wish my memory were better.
++|22.B1|The brakes don't work.
++|22.B1|The brakes aren't working.
++|22.B2|Is the mechanic busy?
++|22.B2|Is the mechanic busy right now?
++|22.B3|My father has a beard.
++|22.B3|My dad's got a beard.
++|22.B4|He shaves every day.
++|22.B4|He has a shave every day.
++|22.B5|Is the barber good?
++|22.B5|Is the barber any good?
++|22.B6|The electrician didn't come.
++|22.B6|The electrician didn't show up.
++|22.B7|There's a broken pipe in the kitchen.
++|22.B7|There is a burst pipe in the kitchen.
++|22.B8|The frame is made of wood.
++|22.B8|The frame is wooden.
++|22.B9|Don't walk on the grass.
++|22.B9|Keep off the grass.
++|22.B10|I'm very grateful.
++|22.B10|I'm so thankful.
++|22.B11|Do you regret it?
++|22.B11|Do you regret that?
++|22.B12|What a nice haircut!
++|22.B12|What a lovely haircut!
++|22.B13|This bird has a broken wing.
++|22.B13|This bird's wing is broken.
++|22.B14|Where are my glasses?
++|22.B14|Where are my spectacles?
++|22.B15|Polish the shoes.
++|22.B15|Shine the shoes.
++|22.B16|Can you translate this?
++|22.B16|Could you translate this?
++|22.B17|They inspected the pipes.
++|22.B17|They checked the pipes.
++|22.B18|I sharpened the knife.
++|22.B18|I've sharpened the knife.
++|22.B19|I just want peace.
++|22.B19|All I want is peace.
++|22.B20|Is the suit too expensive?
++|22.B20|Does the suit cost too much?
++|22.C1|The barber trimmed my beard.
++|22.C1|The barber gave my beard a trim.
++|22.C2|I regret this haircut.
++|22.C2|I regret getting this haircut.
++|22.C3|The mechanic inspected the brakes.
++|22.C3|The mechanic checked the brakes.
++|22.C4|She had her curly hair dyed.
++|22.C4|She got her curly hair dyed.
++|22.C5|We had the frame polished.
++|22.C5|We got the frame polished.
++|22.C6|I wish the mechanic were here.
++|22.C6|I wish the mechanic was here.
++|22.C7|He shaved and put on a suit.
++|22.C7|He had a shave and put a suit on.
++|22.C8|I'm grateful for these memories.
++|22.C8|I'm thankful for these memories.
++|22.C9|She wrapped the glasses in paper.
++|22.C9|She wrapped her glasses up in paper.
++|22.C10|I shouldn't have shaved. I regret it.
++|22.C10|I shouldn't have had a shave. I regret that.
++|22.C11|The electrician broke a pipe.
++|22.C11|The electrician has broken a pipe.
++|22.C12|I wish I hadn't dyed my curly hair.
++|22.C12|If only I hadn't dyed my curly hair.
++|22.C13|He trimmed the grass in peace.
++|22.C13|He cut the grass in peace.
++|22.C14|This barber gives a good haircut.
++|22.C14|This barber does a good haircut.
++|22.C15|I wish I had called an electrician.
++|22.C15|I wish I'd phoned an electrician.
++|22.C16|We had the frame wrapped.
++|22.C16|We got the frame wrapped.
++|22.C17|The bird hurt its wing.
++|22.C17|The bird injured its wing.
++|22.C18|I polished the table and sharpened the knives.
++|22.C18|I've polished the table and sharpened the knives.
++|22.C19|I dyed my beard.
++|22.C19|I've dyed my beard.
++|22.C20|We are grateful because you translated the letter.
++|22.C20|We're thankful that you translated the letter.
++|22.D1|Although the suit was expensive, he bought it.
++|22.D1|He bought the suit even though it was expensive.
++|22.D2|Do you know where I can have my glasses fixed?
++|22.D2|Do you know where I can get my glasses repaired?
++|22.D3|She said that the mechanic was honest.
++|22.D3|She said the mechanic was honest.
++|22.D4|If I had wings, I would fly to you.
++|22.D4|I'd fly to you if I had wings.
++|22.D5|The man whose beard was white smiled.
++|22.D5|The man with the white beard smiled.
++|22.D6|The pipes had already been inspected.
++|22.D6|The pipes had already been checked.
++|22.D7|Do you regret dyeing your hair?
++|22.D7|Do you regret having dyed your hair?
++|22.D8|The barber has been working since eight.
++|22.D8|The barber's been at work since eight o'clock.
++|22.D9|There isn't enough grass for the horses.
++|22.D9|There's not enough grass for the horses.
++|22.D10|I had to translate the whole letter.
++|22.D10|I had to translate the entire letter.
++|22.D11|Would you mind wrapping this?
++|22.D11|Would you mind wrapping this up?
++|22.D12|The brakes suddenly stopped working.
++|22.D12|All of a sudden, the brakes stopped working.
++|22.D13|He doesn't know how to sharpen a knife.
++|22.D13|He has no idea how to sharpen a knife.
++|22.D14|Is the electrician going to show up at ten?
++|22.D14|Will the electrician turn up at ten o'clock?
++|22.D15|The frame was made by hand.
++|22.D15|The frame was handmade.
++|22.D16|Her hair is curlier than mine.
++|22.D16|She has curlier hair than I do.
++|22.D17|He hasn't shaved in two weeks.
++|22.D17|He hasn't had a shave for two weeks.
++|22.D18|Calm down. I need peace.
++|22.D18|Calm down. I need some peace and quiet.
++|22.D19|She asked me to polish the table.
++|22.D19|She asked me if I could polish the table.
++|22.D20|This is the worst haircut of my life.
++|22.D20|This is the worst haircut I've ever had.
++|22.E1|I wish I could sleep more.
++|22.E1|I wish I could get more sleep.
++|22.E2|You need to have the battery replaced.
++|22.E2|You need to get the battery changed.
++|22.E3|I wish today were Friday.
++|22.E3|I wish it was Friday today.
++|22.E4|I'm grateful for your help.
++|22.E4|I'm thankful for your help.
++|22.E5|Where do you get your hair cut?
++|22.E5|Where do you have your hair cut?
++|22.E6|I wish I hadn't eaten so much.
++|22.E6|If only I hadn't eaten so much.
++|22.E7|She has a good memory.
++|22.E7|She's got a good memory.
++|22.E8|How much does it cost to have a beard trimmed?
++|22.E8|How much is it to get a beard trimmed?
++|22.E9|We're going to have the house painted in May.
++|22.E9|We're getting the house painted in May.
++|22.E10|I wish I spoke English better.
++|22.E10|I wish I could speak English better.
++|22.E11|I had my cell phone fixed yesterday.
++|22.E11|I got my mobile repaired yesterday.
++|22.E12|Would you like a coffee?
++|22.E12|Would you like some coffee?
++|22.E13|I wish you didn't smoke.
++|22.E13|I wish you weren't a smoker.
++|22.E14|Don't worry about it.
++|22.E14|Don't worry about that.
++|22.E15|What time does the store close?
++|22.E15|When does the shop shut?
++|22.E16|I wish we had more time.
++|22.E16|If only we had more time.
++|22.E17|They had the sofa delivered.
++|22.E17|They got the couch delivered.
++|22.E18|What a pity! I wish I could stay.
++|22.E18|What a shame! I wish I could stay.
++|22.E19|I haven't had my hair cut this month.
++|22.E19|I haven't gotten a haircut this month.
++|22.E20|Thank you for everything. Good luck!
++|22.E20|Thanks for everything. Best of luck!
++|r-wish1|I wish I had a dog.
++|r-wish1|If only I had a dog.
++|r-wish2|I wish I could help you.
++|r-wish2|I wish I were able to help you.
++|r-wish3|I wish it were summer.
++|r-wish3|I wish it was summer.
++|r-wish4|I wish she lived nearby.
++|r-wish4|I wish she lived close by.
++|r-wishhad1|I wish I had gone with you.
++|r-wishhad1|If only I'd gone with you.
++|r-wishhad2|I wish I had seen the game.
++|r-wishhad2|I wish I'd watched the match.
++|r-wishhad3|I wish I hadn't said that.
++|r-wishhad3|If only I hadn't said that.
++|r-wishhad4|She wishes she had bought the house.
++|r-wishhad4|She wishes that she'd bought the house.
++|r-havedone1|I had the car washed.
++|r-havedone1|I got my car washed.
++|r-havedone2|She had the roof fixed.
++|r-havedone2|She got the roof repaired.
++|r-havedone3|We need to have the carpets cleaned.
++|r-havedone3|We need to get the rugs cleaned.
++|r-havedone4|He's going to have the bedroom painted.
++|r-havedone4|He's going to get the room painted.
+-|22.A1|I wish I am taller.
+-|22.A1|I wish I were more tall.
+-|22.A2|I wish I have wings.
+-|22.A2|I wish I had wing.
+-|22.A3|I had the brakes fix.
+-|22.A3|I ordered to fix the brakes.
+-|22.A4|I need have my hair cut.
+-|22.A4|I need to have my hairs cut.
+-|22.A5|I wish I know the answer.
+-|22.A5|I wish I knew answer.
+-|22.A6|She wishes she can fly.
+-|22.A6|She wish she could fly.
+-|22.A7|We had the letter translate.
+-|22.A7|We had the card translated.
+-|22.A8|I wish I have studied more.
+-|22.A8|I wish I had study more.
+-|22.A9|He had house inspected.
+-|22.A9|He ordered inspect the house.
+-|22.A10|I wish you are here.
+-|22.A10|I want you were here.
+-|22.A11|Where you had this suit made?
+-|22.A11|Where did you have made this suit?
+-|22.A12|I wish I don't need glasses.
+-|22.A12|I wish I didn't need of glasses.
+-|22.A13|She had the dress dye.
+-|22.A13|She had the skirt dyed.
+-|22.A14|I wish I had hair curly.
+-|22.A14|I wish I had curly hairs.
+-|22.A15|We need to have the grass trim.
+-|22.A15|We needs to have the grass trimmed.
+-|22.A16|I wish there is peace.
+-|22.A16|I wish had peace.
+-|22.A17|He had the forks sharpened.
+-|22.A17|He sent sharpen the knives.
+-|22.A18|I wish I had more memories of she.
+-|22.A18|I wish I had more souvenirs of her.
+-|22.A19|Can you to have the present wrapped?
+-|22.A19|Can you have the present wrap?
+-|22.A20|I wish I had a memory better.
+-|22.A20|I wish I have a better memory.
+-|22.B1|The brakes doesn't work.
+-|22.B1|The brakes not work.
+-|22.B2|Does the mechanic busy?
+-|22.B2|Is busy the mechanic?
+-|22.B3|My father have a beard.
+-|22.B3|My father has beard.
+-|22.B4|He shave every day.
+-|22.B4|He shaves all day.
+-|22.B5|Is barber good?
+-|22.B5|Is the butcher good?
+-|22.B6|The electrician didn't came.
+-|22.B6|The electrician no came.
+-|22.B7|Have a broken pipe in the kitchen.
+-|22.B7|There is broken pipe in the kitchen.
+-|22.B8|The frame is of wood.
+-|22.B8|The frame are made of wood.
+-|22.B9|No walk on the grass.
+-|22.B9|Don't walking on the grass.
+-|22.B10|I very grateful.
+-|22.B10|I am much grateful.
+-|22.B11|Do you regret of this?
+-|22.B11|Are you regret this?
+-|22.B12|What nice haircut!
+-|22.B12|How a nice haircut!
+-|22.B13|This bird have a broken wing.
+-|22.B13|This bird has a wing broke.
+-|22.B14|Where is my glasses?
+-|22.B14|Where my glasses are?
+-|22.B15|Polish the socks.
+-|22.B15|To polish the shoes.
+-|22.B16|Do you can translate this?
+-|22.B16|Can you translating this?
+-|22.B17|Them inspected the pipes.
+-|22.B17|They did inspected the pipes.
+-|22.B18|I sharpen the knife.
+-|22.B18|I was sharpened the knife.
+-|22.B19|I just want a peace.
+-|22.B19|I just wants peace.
+-|22.B20|Does the suit too expensive?
+-|22.B20|Is the suit expensive too much?
+-|22.C1|The barber trimmed the my beard.
+-|22.C1|The barber was trimmed my beard.
+-|22.C2|I regret of this haircut.
+-|22.C2|I regret these haircut.
+-|22.C3|The mechanical inspected the brakes.
+-|22.C3|The mechanic did inspected the brakes.
+-|22.C4|She had her curly hair dye.
+-|22.C4|She had her hair curly dyed.
+-|22.C5|We had the mirror polished.
+-|22.C5|We ordered polish the frame.
+-|22.C6|I wish the mechanic is here.
+-|22.C6|I wish mechanic were here.
+-|22.C7|He shaved and dressed a suit.
+-|22.C7|He shaved and puts on a suit.
+-|22.C8|I am grateful by these memories.
+-|22.C8|I am grateful for this memories.
+-|22.C9|She wrapped the glasses on paper.
+-|22.C9|She wrap the glasses in paper.
+-|22.C10|I didn't should have shaved. I regret it.
+-|22.C10|I shouldn't have shaved. I regret of it.
+-|22.C11|The electrician breaked a pipe.
+-|22.C11|The electricity broke a pipe.
+-|22.C12|I wish I hadn't dye my curly hair.
+-|22.C12|I wish I hadn't dyed my hair curly.
+-|22.C13|He trimmed the grass with peace.
+-|22.C13|He trimmed the glass in peace.
+-|22.C14|This barber give a good haircut.
+-|22.C14|This barber gives a well haircut.
+-|22.C15|I wish I had call an electrician.
+-|22.C15|I wish I had called to an electrician.
+-|22.C16|We had the frame wrap.
+-|22.C16|We had the farm wrapped.
+-|22.C17|The bird hurted its wing.
+-|22.C17|The bird hurt your wing.
+-|22.C18|I polished the table and sharpen the knives.
+-|22.C18|I polished the table and sharpened the knife.
+-|22.C19|I dyed mine beard.
+-|22.C19|I dye my beard.
+-|22.C20|We are grateful why you translated the letter.
+-|22.C20|We grateful because you translated the letter.
+-|22.D1|Although the suit was expensive, he bought.
+-|22.D1|Although the suit were expensive, he bought it.
+-|22.D2|Do you know where I can to have my glasses fixed?
+-|22.D2|Do you know where I can have my glass fixed?
+-|22.D3|She said me that the mechanic was honest.
+-|22.D3|She said that the mechanic was an honest.
+-|22.D4|If I would have wings, I would fly to you.
+-|22.D4|If I had wings, I would fly until you.
+-|22.D5|The man who beard was white smiled.
+-|22.D5|The man whose the beard was white smiled.
+-|22.D6|The pipes had already inspected.
+-|22.D6|The pipes had already been inspect.
+-|22.D7|Do you regret to dye your hair?
+-|22.D7|Are you regret dyeing your hair?
+-|22.D8|The barber is working since eight.
+-|22.D8|The barber has been working since the eight.
+-|22.D9|Don't have enough grass for the horses.
+-|22.D9|There aren't enough grass for the horses.
+-|22.D10|I had translate the whole letter.
+-|22.D10|I had to translate the letter whole.
+-|22.D11|Would you mind to wrap this?
+-|22.D11|Do you would mind wrapping this?
+-|22.D12|The brakes stopped to work suddenly.
+-|22.D12|The brakes stopped working of sudden.
+-|22.D13|He doesn't know sharpen a knife.
+-|22.D13|He don't know how to sharpen a knife.
+-|22.D14|Will the electrician to show up at ten?
+-|22.D14|Will the electrician show up in ten o'clock?
+-|22.D15|The frame was made by the hand.
+-|22.D15|The frame was make by hand.
+-|22.D16|Her hair is curlier than my.
+-|22.D16|Her hair is more curlier than mine.
+-|22.D17|He doesn't shave for two weeks.
+-|22.D17|He hasn't shaved since two weeks.
+-|22.D18|Calm down. I need of peace.
+-|22.D18|Calm down. I am need peace.
+-|22.D19|She asked to me to polish the table.
+-|22.D19|She asked me polish the table.
+-|22.D20|This is the worse haircut of my life.
+-|22.D20|This is worst haircut of my life.
+-|22.E1|I wish I can sleep more.
+-|22.E1|I wish I could to sleep more.
+-|22.E2|You need to have the battery replace.
+-|22.E2|You need to have the drums replaced.
+-|22.E3|I wish today is Friday.
+-|22.E3|I wish today were Thursday.
+-|22.E4|I am grateful for yours help.
+-|22.E4|I have grateful for your help.
+-|22.E5|Where you have your hair cut?
+-|22.E5|Where do you have your hair cutted?
+-|22.E6|I wish I hadn't ate so much.
+-|22.E6|I wish I hadn't eaten so many.
+-|22.E7|She has good memory.
+-|22.E7|She have a good memory.
+-|22.E8|How many does it cost to trim a beard?
+-|22.E8|How much cost to trim a beard?
+-|22.E9|We are going to have the house painted on May.
+-|22.E9|We going to have the house painted in May.
+-|22.E10|I wish I spoke English more good.
+-|22.E10|I wish I speak English better.
+-|22.E11|I have had my cell phone fixed yesterday.
+-|22.E11|I had my cell phone fix yesterday.
+-|22.E12|Do you would like a coffee?
+-|22.E12|Would you like of a coffee?
+-|22.E13|I wish you don't smoke.
+-|22.E13|I wish you not smoked.
+-|22.E14|Don't worry with that.
+-|22.E14|Not worry about that.
+-|22.E15|What time the store closes?
+-|22.E15|What time does close the store?
+-|22.E16|I wish we have more time.
+-|22.E16|I wish us had more time.
+-|22.E17|They had the sofa deliver.
+-|22.E17|They had sofa delivered.
+-|22.E18|What pity! I wish I could stay.
+-|22.E18|What a pity! I wish I could stayed.
+-|22.E19|I haven't have my hair cut this month.
+-|22.E19|I haven't had my hair cut these month.
+-|22.E20|Thank you by everything. Good luck!
+-|22.E20|Thank you for everything. Good lucky!

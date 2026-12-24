@@ -1,7 +1,7 @@
 ; SPDX-License-Identifier: AGPL-3.0-only
 Unicode true
 RequestExecutionLevel user
-Name "Lance Certo"
+Name "LanceMate"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\br.com.lancecerto.desktop"
 SetCompressor /SOLID lzma
@@ -20,9 +20,9 @@ SetCompressorDictSize 24
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
 
-LangString closeApp ${LANG_PORTUGUESEBR} "Feche o Lance Certo e tente novamente."
-LangString closeApp ${LANG_ENGLISH} "Close Lance Certo and try again."
-LangString closeApp ${LANG_SPANISH} "Cierra Lance Certo e inténtalo de nuevo."
+LangString closeApp ${LANG_PORTUGUESEBR} "Feche o LanceMate e tente novamente."
+LangString closeApp ${LANG_ENGLISH} "Close LanceMate and try again."
+LangString closeApp ${LANG_SPANISH} "Cierra LanceMate e inténtalo de nuevo."
 LangString wrongArch ${LANG_PORTUGUESEBR} "Este instalador requer Windows de 64 bits."
 LangString wrongArch ${LANG_ENGLISH} "This installer requires 64-bit Windows."
 LangString wrongArch ${LANG_SPANISH} "Este instalador requiere Windows de 64 bits."
@@ -42,14 +42,16 @@ Function un.onInit
   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\br.com.lancecerto.desktop"
 FunctionEnd
 
-Section "Lance Certo"
+Section "LanceMate"
   SetOutPath "$INSTDIR"
   ClearErrors
   File /r "${PAYLOAD}/*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortCut "$SMPROGRAMS\Lance Certo.lnk" "$INSTDIR\lance-certo.exe"
+  ; The shortcut of the old name goes away on update.
+  Delete "$SMPROGRAMS\Lance Certo.lnk"
+  CreateShortCut "$SMPROGRAMS\LanceMate.lnk" "$INSTDIR\lance-certo.exe"
   IfErrors install_failed
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Lance Certo"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "LanceMate"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\lance-certo.exe"
@@ -66,6 +68,7 @@ SectionEnd
 Section "Uninstall"
   ClearErrors
   !include "${REMOVE_FILES}"
+  Delete "$SMPROGRAMS\LanceMate.lnk"
   Delete "$SMPROGRAMS\Lance Certo.lnk"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   Delete "$INSTDIR\Uninstall.exe"

@@ -3,6 +3,7 @@ import { handleStudy, studyActions } from "./study.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { applyAction, GameConflict, clockAt } from "./game.mjs";
 import { handleContributions } from "./contributions.mjs";
+import { handleDeleteAccount } from "./delete-account.mjs";
 
 const origins = (Deno.env.get("LANCE_WEB_ORIGINS") || "").split(",").map(s => s.trim()).filter(Boolean);
 const url=Deno.env.get("SUPABASE_URL")!;
@@ -17,6 +18,14 @@ const rematchCommands:Record<string,string>={rematchOffer:"offer",rematchAccept:
 const socialActions=new Set(["socialState","profileSave","friendRequest","friendAccept","friendRemove","friendInvite",
   "playerBlock","playerUnblock","opponentBlock","opponentReport","inviteDecline"]);
 
+// The badge of who is in the team, beside the names already shown. Without proposal 035 there is none.
+async function badged<T extends {username?:string}|null>(players:T[]) {
+  const names=players.flatMap(player=>player?.username?[player.username]:[]);
+  if (!names.length) return players;
+  const {data}=await admin.rpc("lance_badges",{names});
+  return players.map(player=>player?.username&&data?.[player.username]?{...player,badge:data[player.username]}:player);
+}
+
 async function roomNames(room:Record<string,unknown>) {
   const ids=[room.white_id,room.black_id].filter((id):id is string=>typeof id==="string");
   if (!ids.length) return {};
@@ -25,7 +34,8 @@ async function roomNames(room:Record<string,unknown>) {
     const player=data?.find(row=>row.player_id===id);
     return player?{username:player.username,avatar:player.avatar}:null;
   };
-  return {w:profile(room.white_id),b:profile(room.black_id)};
+  const [w,b]=await badged([profile(room.white_id),profile(room.black_id)]);
+  return {w,b};
 }
 
 async function readBody(request:Request,limit:number) {
@@ -124,6 +134,19 @@ Deno.serve(async request=>{
       if (data?.error) return json({error:data.error},409);
       return json(segment==="syncHistoryCommit"?{...data,...syncVersions}:data);
     }
+    // English (032) and the achievements the device checks (037) have a row of their own. Without the proposal the server only says it is not there yet.
+    const own=/^(english|awards)(Read|Write|Delete)$/.exec(action.type);
+    if (own) {
+      const reading=own[2]==="Read";
+      if (!reading&&(!Number.isSafeInteger(action.revision)||action.revision<0||action.revision>=2147483647))
+        return json({error:"Revisão inválida."},400);
+      const {data,error}=await admin.rpc("lance_"+own[1]+"_sync",{actor:user.id,command:action.type,
+        expected:reading?null:action.revision,progress:own[2]==="Write"?action.progress??null:null});
+      if (error?.code==="PGRST202"||error?.code==="42883") return json({missing:true});
+      if (error) return json({error:"Cópia na conta indisponível."},503);
+      if (data?.error) return json({error:data.error},409);
+      return json(data);
+    }
     if (!["syncRead","syncReadSince","syncWrite","syncDelete","syncWriteHistoryDelta"].includes(action.type))
       return json({error:"Ação de sincronização inválida."},400);
     const read=action.type==="syncRead";
@@ -146,22 +169,9 @@ Deno.serve(async request=>{
     return json({...data,...syncVersions});
   }
   if (action.type==="deleteAccount") {
-    if (!publicKey||!user.email) return json({error:"Exclusão indisponível para esta conta."},503);
-    if (action.confirmation!=="EXCLUIR"||typeof action.password!=="string"||
-        action.password.length<1||action.password.length>256) {
-      return json({error:"Confirmação e senha são necessárias."},409);
-    }
-    const reauth=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false}});
-    const {data,error}=await reauth.auth.signInWithPassword({email:user.email,password:action.password});
-    if (error||data.user?.id!==user.id) {
-      return json({error:"Não foi possível confirmar sua senha."},409);
-    }
-    const {error:deleteError}=await admin.auth.admin.deleteUser(user.id);
-    if (deleteError) {
-      await reauth.auth.signOut({scope:"local"});
-      return json({error:"Não foi possível excluir a conta. Tente novamente mais tarde."},503);
-    }
-    return json({deleted:true});
+    const result=await handleDeleteAccount({user,action,admin,passwordClient:publicKey?()=>
+      createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false}}):null});
+    return json(result.data,result.status);
   }
   if (studyActions.has(action.type)) {
     const result=await handleStudy(admin,user.id,action);
@@ -212,6 +222,18 @@ Deno.serve(async request=>{
     if (error) return json({error:"Ratings indisponíveis."},503);
     return json({ratings:data});
   }
+  if (action.type==="recognition") {
+    const {data,error}=await admin.rpc("lance_recognition",{actor:user.id});
+    if (error?.code==="PGRST202"||error?.code==="42883") return json({missing:true});
+    if (error) return json({error:"Não foi possível conferir as conquistas."},503);
+    return json(data);
+  }
+  if (action.type==="playerFind") {
+    if (typeof action.name!=="string"||action.name.length>24) return json({error:"Nome inválido."},400);
+    const {data,error}=await admin.rpc("lance_find_players",{actor:user.id,typed:action.name});
+    if (error) return json({error:"A procura está indisponível."},503);
+    return json({players:await badged(data)});
+  }
   if (socialActions.has(action.type)) {
     const {data,error}=await admin.rpc("lance_social",{actor:user.id,command:action.type,args:action});
     if (error) return json({error:"Não foi possível concluir a ação social."},503);
@@ -221,6 +243,10 @@ Deno.serve(async request=>{
         .eq("code",data.code).maybeSingle();
       if (inviteError||!invited) return json({error:"Convite indisponível."},503);
       return json(await presentation(invited),201);
+    }
+    if (action.type==="socialState") {
+      const [profile,...contacts]=await badged([data.profile,...data.contacts]);
+      return json({...data,profile,contacts});
     }
     return json(data);
   }

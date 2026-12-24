@@ -22,7 +22,7 @@ await emit(await p.evaluate(()=>fixture.make("Game0001","1. e4 e5 2. Nf3 Nc6 3. 
 await p.locator("#liveReturn").click();assert.equal(await p.evaluate(()=>broadcast.index),6);await p.locator("#liveControls [data-live-game]").click();assert.equal(await p.evaluate(()=>broadcast.index),3);assert.equal(await p.evaluate(()=>fixture.requests.length),1);
 await p.evaluate(()=>fixture.controller.close());await p.waitForFunction(()=>!broadcast.streaming&&broadcast.timer);assert.equal(await p.evaluate(()=>broadcast.stream),null);
 await p.evaluate(()=>{fixture.fail=true;clearTimeout(broadcast.timer);streamBroadcastRound()});await p.waitForFunction(()=>broadcast.error.includes("Limite"));assert.equal(await p.evaluate(()=>broadcast.stream),null);assert(await p.evaluate(()=>broadcast.timer>0));
-await p.evaluate(()=>{fixture.fail=false;clearTimeout(broadcast.timer);streamBroadcastRound()});await p.waitForFunction(()=>broadcast.streaming);await p.locator("#liveBack").click();assert.equal(await p.evaluate(()=>broadcast.stream),null);assert.equal(await p.evaluate(()=>fixture.aborted),1);
+await p.evaluate(()=>{fixture.fail=false;clearTimeout(broadcast.timer);streamBroadcastRound()});await p.waitForFunction(()=>broadcast.streaming);await p.locator(await p.evaluate(()=>boardFlat.on)?"#reviewFocusBack":"#liveBack").click();assert.equal(await p.evaluate(()=>broadcast.stream),null);assert.equal(await p.evaluate(()=>fixture.aborted),1);
 assert.deepEqual(errors,[]);await c.close();console.log("PASS",width,height,native?"Android bridge route":"Web", "chunk, clock, follow, branch, switch, fallback, abort");
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

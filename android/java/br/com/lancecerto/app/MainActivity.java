@@ -2,6 +2,7 @@
 package br.com.lancecerto.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
@@ -10,6 +11,10 @@ import android.content.res.AssetManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.content.pm.PackageInfo;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.PermissionRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +28,7 @@ import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
+import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceError;
@@ -40,6 +46,7 @@ import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -56,9 +63,12 @@ public final class MainActivity extends Activity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String APP_PATH = "/assets/index.html";
     private static final String APP_URL = "https://" + APP_HOST + APP_PATH;
+    private static final String ENGLISH_PATH = "/assets/raw/english.html";
+    private static final String ENGLISH_URL = "https://" + APP_HOST + ENGLISH_PATH;
 
     private static final int PICK_FILE = 41;
     private static final int SAVE_FILE = 42;
+    private static final int MICROPHONE = 43;
     private static final int FILE_LIMIT = 4 * 1024 * 1024;
     private static final int BASE64_FILE_LIMIT = 4 * ((FILE_LIMIT + 2) / 3);
     private static final long ENGINE_IDLE_DELAY = 30000L;
@@ -66,6 +76,7 @@ public final class MainActivity extends Activity {
     private static final Map<String,String> ASSET_HEADERS = assetHeaders(null);
     private ValueCallback<Uri[]> filePicker;
     private byte[] pendingSave;
+    private PermissionRequest pendingMicrophone;
     private boolean savingDocument;
     private SharedPreferences languagePrefs;
     private String languageTag;
@@ -73,6 +84,11 @@ public final class MainActivity extends Activity {
     private WebView web;
     private AndroidUpdates updates;
     private NativeOnline online;
+    private EnglishVoice voice;
+    private AppPacks packs;
+    private CallBrain brain;
+    private TutorVoice tutorVoice;
+    private boolean englishOpen;   // the English course is on the screen
     private String googleFlow;
     private long googleExpiresAt;
     private OnBackInvokedCallback backCallback;
@@ -109,7 +125,50 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
         }
-        loadAppDocument(web);
+        PackageInfo engine=WebView.getCurrentWebViewPackage();
+        if (engine!=null && WebViewVersion.outdated(engine.versionName)) showOldWebView(root,engine.packageName);
+        else loadAppDocument(web);
+    }
+
+    /** An old Android System WebView shows broken screens. Say it plainly and offer the update; opening anyway stays possible. */
+    private void showOldWebView(FrameLayout root,String engine) {
+        LinearLayout notice=new LinearLayout(this);
+        notice.setClickable(true);
+        notice.setOrientation(LinearLayout.VERTICAL);
+        notice.setGravity(Gravity.CENTER);
+        notice.setBackgroundColor(getColor(R.color.lancemate_window_background));
+        int padding=Math.round(24*getResources().getDisplayMetrics().density);
+        notice.setPadding(padding,padding,padding,padding);
+        TextView message=new TextView(this);
+        message.setText(nativeText(R.string.webview_old));
+        message.setTextSize(18);
+        message.setTextColor(Color.parseColor(isDarkMode()?"#EDF0E7":"#1D302B"));
+        message.setGravity(Gravity.CENTER);
+        message.setPadding(0,0,0,padding);
+        notice.addView(message);
+        Button update=new Button(this);
+        update.setText(nativeText(R.string.webview_update));
+        update.setOnClickListener(button->{
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id="+engine)));
+            } catch (ActivityNotFoundException noStore) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id="+engine)));
+                } catch (ActivityNotFoundException noBrowser) {
+                    notifyUser(nativeText(R.string.webview_store_missing));
+                }
+            }
+        });
+        notice.addView(update);
+        Button open=new Button(this);
+        open.setText(nativeText(R.string.webview_open));
+        open.setOnClickListener(button->{
+            root.removeView(notice);
+            loadAppDocument(web);
+        });
+        notice.addView(open);
+        root.addView(notice,new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT));
     }
 
     private void cancelStartupWatchdog() {
@@ -139,10 +198,14 @@ public final class MainActivity extends Activity {
         super.onStart();
         stopped=false;
         lifecycleHandler.removeCallbacks(releaseIdleEngines);
+        if (tutorVoice!=null) tutorVoice.away(false);
     }
 
     @Override
     protected void onStop() {
+        // A call never goes on behind another app: the program closes and the memory comes back.
+        if (brain!=null) brain.close();
+        if (tutorVoice!=null) tutorVoice.away(true);
         stopped=true;
         lifecycleHandler.postDelayed(releaseIdleEngines,ENGINE_IDLE_DELAY);
         super.onStop();
@@ -161,8 +224,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        resumed=true;
-        Notifier.onScreen=true;
+        resumed=NoticeCheckJob.onScreen=true;
         getWindow().getDecorView().postDelayed(checkForUpdates,2000);
         if (updates!=null) updates.resume();
     }
@@ -170,8 +232,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         getWindow().getDecorView().removeCallbacks(checkForUpdates);
-        resumed=false;
-        Notifier.onScreen=false;
+        resumed=NoticeCheckJob.onScreen=false;
         if (updates!=null) updates.pause();
         super.onPause();
     }
@@ -196,6 +257,10 @@ public final class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode==MICROPHONE) {
+            answerMicrophone(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED);
+            return;
+        }
         WebView view=web;
         if (requestCode!=Notifier.PERMISSION_REQUEST || view==null || !APP_URL.equals(view.getUrl())) return;
         boolean granted=results.length==1 && results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -219,12 +284,44 @@ public final class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout());
-            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            // No inglês, o botão Conferir sobe com o teclado. O xadrez continua igual.
+            int keyboard = englishOpen
+                    ? insets.getInsets(WindowInsets.Type.ime()).bottom : 0;
+            view.setPadding(safe.left, safe.top, safe.right, Math.max(safe.bottom, keyboard));
             applySystemBarAppearance(view, isDarkMode());
             return WindowInsets.CONSUMED;
         });
         // The listener also applies the appearance if the controller is not ready yet.
         root.requestApplyInsets();
+    }
+
+    /** With the device lying down and a board on the screen, the status bar gives its height to the board.
+     *  A swipe from the edge still shows it. The camera and the gesture bar stay respected by the insets. */
+    private void showStatusBar(boolean show) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return; // The call below only exists from Android 11 on.
+        WindowInsetsController bars=getWindow().getInsetsController();
+        if (bars==null) return;
+        if (show) {
+            bars.show(WindowInsets.Type.statusBars());
+        } else {
+            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsets.Type.statusBars());
+        }
+    }
+
+    /** English opens inside the same page, so the page says when it is on the screen. */
+    private void setEnglishOpen(boolean open) {
+        if (englishOpen==open) return;
+        englishOpen=open;
+        if (web!=null && web.getParent() instanceof FrameLayout) ((FrameLayout)web.getParent()).requestApplyInsets();
+    }
+
+    private void resetBoardWindow() {
+        showStatusBar(true);
+        setEnglishOpen(false);
+        web.setKeepScreenOn(false);
+        if (web.getParent() instanceof FrameLayout)
+            ((FrameLayout)web.getParent()).setBackgroundColor(getColor(R.color.lancemate_window_background));
     }
 
     private boolean isDarkMode() {
@@ -236,7 +333,11 @@ public final class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
         getTheme().applyStyle(R.style.LanceMateBase,true);
-        // Preserve the same WebView and game on rotation/system theme change.
+        // Preserve the same WebView and game on rotation, theme, text size, screen density, language
+        // and keyboard changes. The WebView reads the system text size only once, when it is created.
+        if (web!=null) web.getSettings().setTextZoom(Math.round(configuration.fontScale*100));
+        // A system language change replaces the resources behind the interface language chosen in the app.
+        if (languagePrefs!=null) setNativeLanguage(languagePrefs.getString("language","pt-BR"));
         if (web!=null && web.getParent() instanceof FrameLayout) {
             FrameLayout root=(FrameLayout)web.getParent();
             root.setBackgroundColor(getColor(R.color.lancemate_window_background));
@@ -253,7 +354,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (Notifier.tapped(intent) && web!=null && APP_URL.equals(web.getUrl()))
+        if (Notifier.tapped(intent) && web!=null && (APP_URL.equals(web.getUrl()) || ENGLISH_URL.equals(web.getUrl())))
             web.evaluateJavascript("window.lanceNoticeOpen?.()",null);
         if (!Intent.ACTION_VIEW.equals(intent.getAction()) || web==null || googleFlow==null
                 || SystemClock.elapsedRealtime()>googleExpiresAt || !APP_URL.equals(web.getUrl())) return;
@@ -320,6 +421,25 @@ public final class MainActivity extends Activity {
 
         view.addJavascriptInterface(new LocalFiles(), "LanceFiles");
         view.addJavascriptInterface(new Notifier(this), "LanceNotify");
+        if (voice!=null) voice.close();
+        voice=new EnglishVoice(this,script->{
+            if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
+        });
+        view.addJavascriptInterface(voice,"LanceVoice");
+        if (packs!=null) packs.close();
+        packs=new AppPacks(this,script->{
+            if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
+        });
+        view.addJavascriptInterface(packs,"LancePacks");
+        brain=new CallBrain(this,()->packs.file(CallBrain.PACK,CallBrain.MODEL),script->{
+            if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
+        });
+        view.addJavascriptInterface(brain,"LanceCall");
+        if (tutorVoice!=null) tutorVoice.close();
+        tutorVoice=new TutorVoice(this,()->packs.whole(TutorVoice.PACK,"voice.bin"),script->{
+            if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
+        });
+        view.addJavascriptInterface(tutorVoice,"LanceTutorVoice");
         OnlinePolicy policy=NativeOnline.loadPolicy(getAssets());
         Map<String,String> documentHeaders=assetHeaders(policy);
         if (policy!=null) {
@@ -341,7 +461,9 @@ public final class MainActivity extends Activity {
                 if (filePicker != null || pendingSave != null) return false;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
+                String[] accepted = params.getAcceptTypes();
+                boolean picture = accepted != null && accepted.length == 1 && "image/png".equals(accepted[0]);
+                intent.setType(picture ? "image/png" : "*/*");
                 filePicker = callback;
                 try {
                     startActivityForResult(intent, PICK_FILE);
@@ -350,6 +472,38 @@ public final class MainActivity extends Activity {
                     callback.onReceiveValue(null);
                     notifyUser(nativeText(R.string.file_picker_missing));
                 }
+                return true;
+            }
+
+            /** Speaking practice: audio only, for this app's own page, after the person touches the microphone. */
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                String[] wanted = request.getResources();
+                boolean audio = wanted.length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(wanted[0]);
+                Uri from = request.getOrigin();
+                if (!audio || from == null || !isAppOrigin(from) || web == null || !englishOpen) {
+                    request.deny();
+                    return;
+                }
+                answerMicrophone(false);
+                pendingMicrophone = request;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) answerMicrophone(true);
+                else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MICROPHONE);
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingMicrophone == request) pendingMicrophone = null;
+            }
+
+            /** The system window shows the address of the page, in the phone's language. This one shows only the question. */
+            @Override
+            public boolean onJsConfirm(WebView webView, String url, String question, JsResult answer) {
+                if (isFinishing() || isDestroyed()) return false;
+                new AlertDialog.Builder(MainActivity.this).setMessage(question)
+                        .setPositiveButton(nativeText(R.string.update_continue), (box, which) -> answer.confirm())
+                        .setNegativeButton(nativeText(R.string.cancel), (box, which) -> answer.cancel())
+                        .setOnCancelListener(box -> answer.cancel()).show();
                 return true;
             }
         });
@@ -365,12 +519,27 @@ public final class MainActivity extends Activity {
                 if (path != null && path.startsWith("/assets/live/")) {
                     return readBroadcast(path.substring("/assets/live".length()));
                 }
+                if (path != null && path.startsWith("/assets/pacotes/")) {
+                    return readPack(path.substring("/assets/pacotes/".length()));
+                }
+                if (path != null && path.startsWith("/assets/voz-tutor/")) {
+                    return readTutorVoice(path.substring("/assets/voz-tutor/".length()));
+                }
+                if (path != null && path.startsWith("/assets/partidas/")) {
+                    return readPublicGames(path.substring("/assets/partidas".length()));
+                }
                 return readAppAsset(path,APP_PATH.equals(path)?documentHeaders:ASSET_HEADERS);
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                // Changing course: the new page starts without what the last one asked for (lying board, screen always on).
+                if (view==web) resetBoardWindow();
+            }
+
+            @Override
             public void onPageCommitVisible(WebView view, String url) {
-                if (view==web && APP_URL.equals(url)) {
+                if (view==web && (APP_URL.equals(url) || ENGLISH_URL.equals(url))) {
                     cancelStartupWatchdog();
                     // A delayed document may still commit successfully. Remove
                     // the timeout overlay without restarting that document.
@@ -491,7 +660,7 @@ public final class MainActivity extends Activity {
     }
 
     private static boolean isAppUrl(Uri uri) {
-        return isAppOrigin(uri) && APP_PATH.equals(uri.getEncodedPath());
+        return isAppOrigin(uri) && (APP_PATH.equals(uri.getEncodedPath()) || ENGLISH_PATH.equals(uri.getEncodedPath()));
     }
 
     private static boolean isAppOrigin(Uri uri) {
@@ -507,14 +676,14 @@ public final class MainActivity extends Activity {
 
     private WebResourceResponse readAppAsset(String path,Map<String,String> headers) {
         if (path == null || !path.matches("/assets/(index\\.html|(?:core|runtime|raw|collections)/[A-Za-z0-9][A-Za-z0-9._-]*"
-                + "|raw/achievement-art/[a-z]+\\.svg|raw/seasonal-brand/(?:christmas|halloween|newyear|chess|junina)-(?:light|dark)\\.svg|raw/recognition-rewards/(?:avatars/(?:cavalo|dama|torre)|frames/(?:aurora|bronze|folha))\\.svg)")) {
+                + "|raw/voices/[a-z]+\\.(?:mp3|ogg)|raw/achievement-art/[a-z][a-z-]*\\.svg|raw/seasonal-brand/(?:christmas|halloween|newyear|chess|junina)-(?:light|dark)\\.svg|raw/recognition-rewards/(?:avatars/(?:cavalo|dama|torre)|frames/(?:aurora|bronze|folha))\\.svg)")) {
             return emptyResponse(404,"Not Found");
         }
         String mime = typeForPath(path);
         if (mime == null) return emptyResponse(404,"Not Found");
         try {
             String charset = mime.equals("application/wasm") || mime.equals("application/octet-stream")
-                    || mime.equals("font/woff2") ? null : "UTF-8";
+                    || mime.equals("font/woff2") || mime.equals("audio/mpeg") ? null : "UTF-8";
             return new WebResourceResponse(mime,charset,200,"OK",headers,
                     getAssets().open(path.substring("/assets/".length()), AssetManager.ACCESS_STREAMING));
         } catch (IOException missingAsset) {
@@ -572,6 +741,64 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private static WebResourceResponse readPublicGames(String path) {
+        String address = OnlinePolicy.publicGames(path);
+        if (address == null) return broadcastError(403);
+        HttpsURLConnection connection = null;
+        try {
+            connection = (HttpsURLConnection) new URL(address).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("User-Agent","LanceMate-Android");
+            if (path.startsWith("/lichess/")) connection.setRequestProperty("Accept","application/x-chess-pgn");
+            int status = connection.getResponseCode();
+            if (status != 200) return broadcastError(status == 404 || status == 429 ? status : 502);
+            try (InputStream input = connection.getInputStream();
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[16384];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    if (bytes.size() + count > 16 * 1024 * 1024) return broadcastError(502);
+                    bytes.write(buffer,0,count);
+                }
+                return new WebResourceResponse("text/plain","UTF-8",200,"OK",
+                        NO_STORE,new ByteArrayInputStream(bytes.toByteArray()));
+            }
+        } catch (IOException error) {
+            return broadcastError(503);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    /** Hands the package to the page while it arrives. The page checks size and SHA-256 before keeping it. */
+    /** A pack already on the device, checked when it arrived. */
+    private WebResourceResponse readPack(String path) {
+        String[] parts=path.split("/");
+        File file=parts.length==2 && packs!=null ? packs.file(parts[0],parts[1]) : null;
+        if (file==null) return emptyResponse(404,"Not Found");
+        try {
+            return new WebResourceResponse("application/octet-stream",null,200,"OK",NO_STORE,new java.io.FileInputStream(file));
+        } catch (IOException gone) { return emptyResponse(404,"Not Found"); }
+    }
+
+    private WebResourceResponse readTutorVoice(String number) {
+        byte[] sound=null;
+        try { if (tutorVoice!=null) sound=tutorVoice.take(Integer.parseInt(number)); } catch (NumberFormatException unknown) { /* 404 */ }
+        if (sound==null) return emptyResponse(404,"Not Found");
+        return new WebResourceResponse("application/octet-stream",null,200,"OK",NO_STORE,new java.io.ByteArrayInputStream(sound));
+    }
+
+    private void answerMicrophone(boolean granted) {
+        PermissionRequest request = pendingMicrophone;
+        pendingMicrophone = null;
+        if (request == null) return;
+        if (granted) request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        else request.deny();
+    }
+
     private static WebResourceResponse broadcastError(int status) {
         return emptyResponse(status,"Unavailable");
     }
@@ -584,16 +811,41 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".json")) return "application/json";
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".woff2")) return "font/woff2";
+        if (path.matches("/assets/raw/voices/[a-z]+\\.mp3")) return "audio/mpeg";
+        if (path.matches("/assets/raw/voices/[a-z]+\\.ogg")) return "audio/ogg";
         if (path.equals("/assets/raw/google-signin-mark.png")) return "image/png";
         if (path.equals("/assets/raw/lancemate-monogram.svg")
                 || path.matches("/assets/raw/(?:atelier|geometrico)-[wb][kqrbnp]\\.svg")
-                || path.matches("/assets/raw/achievement-art/[a-z]+\\.svg")
+                || path.matches("/assets/raw/achievement-art/[a-z][a-z-]*\\.svg")
                 || path.matches("/assets/raw/seasonal-brand/(?:christmas|halloween|newyear|chess|junina)-(?:light|dark)\\.svg")
                 || path.matches("/assets/raw/recognition-rewards/(?:avatars/(?:cavalo|dama|torre)|frames/(?:aurora|bronze|folha))\\.svg")) return "image/svg+xml";
         return null;
     }
 
     private final class LocalFiles {
+        /** The page asks for the screen to stay on during a clock or a game, and gives it back. */
+        @JavascriptInterface
+        public void boardFlat(boolean on,String background) {
+            runOnUiThread(() -> {
+                showStatusBar(!on);
+                if (web==null||!(web.getParent() instanceof FrameLayout)) return;
+                // The strips beside the camera and the gesture bar follow the colour chosen in the app.
+                java.util.regex.Matcher rgb=java.util.regex.Pattern.compile("rgb\\((\\d{1,3}), (\\d{1,3}), (\\d{1,3})\\)").matcher(background==null?"":background);
+                int color=on&&rgb.matches()?Color.rgb(Integer.parseInt(rgb.group(1)),Integer.parseInt(rgb.group(2)),Integer.parseInt(rgb.group(3))):getColor(R.color.lancemate_window_background);
+                ((FrameLayout)web.getParent()).setBackgroundColor(color);
+            });
+        }
+
+        @JavascriptInterface
+        public void englishOpen(boolean on) {
+            runOnUiThread(() -> { if (web != null && !isFinishing()) setEnglishOpen(on); });
+        }
+
+        @JavascriptInterface
+        public void keepScreenOn(boolean on) {
+            runOnUiThread(() -> { if (web != null && !isFinishing()) web.setKeepScreenOn(on); });
+        }
+
         @JavascriptInterface
         public boolean initialInstallation() {
             try {
@@ -629,6 +881,57 @@ public final class MainActivity extends Activity {
             });
         }
 
+        /** Read-only facts for the test report: never the serial, the account or an address. */
+        @JavascriptInterface
+        public String deviceState() {
+            org.json.JSONObject state = new org.json.JSONObject();
+            try {
+                android.content.pm.PackageInfo app = getPackageManager().getPackageInfo(getPackageName(), 0);
+                state.put("version", app.versionName);
+                state.put("build", app.versionCode);
+                state.put("model", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+                state.put("android", android.os.Build.VERSION.RELEASE);
+                android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+                ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
+                state.put("lowMemory", memory.lowMemory);
+                android.os.BatteryManager battery = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+                state.put("battery", battery.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY));
+                state.put("charging", battery.isCharging());
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                    state.put("hot", ((android.os.PowerManager) getSystemService(POWER_SERVICE)).getCurrentThermalStatus()
+                            >= android.os.PowerManager.THERMAL_STATUS_SEVERE);
+                }
+            } catch (android.content.pm.PackageManager.NameNotFoundException | org.json.JSONException unavailable) {
+                return "{}";
+            }
+            return state.toString();
+        }
+
+        /** Opens the system sheet to send the app address. Only the official address, with a short sentence before it. */
+        @JavascriptInterface
+        public boolean share(String text) {
+            return ShareText.allowed(text) && send(text);
+        }
+
+        /** Opens the system sheet with the problem reports, only when the student taps to share them. */
+        @JavascriptInterface
+        public boolean shareReports(String text) {
+            return ShareText.reports(text) && send(text);
+        }
+
+        private boolean send(String text) {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    startActivity(Intent.createChooser(send, null));
+                } catch (android.content.ActivityNotFoundException missing) {
+                    // The code and the copy button stay on the screen.
+                }
+            });
+            return true;
+        }
+
         @JavascriptInterface
         public void saveStudyDocument(String content) {
             save("study.json", content);
@@ -661,6 +964,7 @@ public final class MainActivity extends Activity {
         languageContext=createConfigurationContext(local);
         if (!language.equals(languagePrefs.getString("language","pt-BR")))
             languagePrefs.edit().putString("language",language).apply();
+        Notifier.renamed(this);
     }
 
     Locale nativeLocale() {
@@ -672,7 +976,8 @@ public final class MainActivity extends Activity {
     }
 
     private static boolean isExportFormat(String format) {
-        return "json".equals(format) || "json.gz".equals(format) || "pgn".equals(format) || "study.json".equals(format);
+        return "json".equals(format) || "json.gz".equals(format) || "pgn".equals(format) || "study.json".equals(format)
+                || "report.txt".equals(format);
     }
 
     private void pickSaveTarget(String format, byte[] data) {
@@ -684,10 +989,11 @@ public final class MainActivity extends Activity {
         boolean backup = "json".equals(format);
         boolean study = "study.json".equals(format);
         boolean compressed = "json.gz".equals(format);
+        boolean report = "report.txt".equals(format);
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType(compressed ? "application/gzip" : (backup || study) ? "application/json" : "application/x-chess-pgn");
-        intent.putExtra(Intent.EXTRA_TITLE, compressed ? "Lance_Certo_Backup.json.gz" :
+        intent.setType(report ? "text/plain" : compressed ? "application/gzip" : (backup || study) ? "application/json" : "application/x-chess-pgn");
+        intent.putExtra(Intent.EXTRA_TITLE, report ? "LanceMate_Relatorio.txt" : compressed ? "Lance_Certo_Backup.json.gz" :
                 backup ? "Lance_Certo_Backup.json" : study ? "LanceMate_Estudo.json" : "Lance_Certo_Partida.pgn");
         pendingSave = data;
         try {
@@ -768,6 +1074,9 @@ public final class MainActivity extends Activity {
         lifecycleHandler.removeCallbacks(releaseIdleEngines);
         if (updates != null) updates.close();
         if (online != null) { online.close(); online = null; }
+        if (voice != null) { voice.close(); voice = null; }
+        if (tutorVoice != null) { tutorVoice.close(); tutorVoice = null; }
+        if (packs != null) { packs.close(); packs = null; }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
             backCallback = null;

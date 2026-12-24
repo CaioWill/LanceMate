@@ -10,11 +10,13 @@ const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
 try{
  await openWorkspace(p,url);await p.evaluate(({theme,language})=>{prefs.appearance=theme;prefs.language=language;applyPrefs()},{theme,language});
  if(process.env.LANCE_AXE_SOURCE)await p.addScriptTag({path:process.env.LANCE_AXE_SOURCE});
- const justified=async selector=>{const e=p.locator(selector+":visible").first();await e.waitFor();const m=await e.evaluate(e=>{const s=getComputedStyle(e);return {align:s.textAlign,last:s.textAlignLast,overflow:e.scrollWidth-e.clientWidth}});assert(m.align==="justify"&&m.last==="start"&&m.overflow<=1,selector+JSON.stringify(m));};
+ // Running text: every visible paragraph with more than a line. A subtitle under a centered title is not running text.
+ const justified=async selector=>{const e=p.locator(selector+":visible");await e.first().waitFor();const list=(await e.evaluateAll(nodes=>nodes.filter(e=>e.textContent.trim().length>60&&!e.id&&!e.closest("[role=status],[role=alert],[aria-live]")&&!(getComputedStyle(e).textAlign==="center"&&(e.previousElementSibling?.matches("h1")||e.closest(".learnhead,header")||e.matches(".lede:first-of-type")))).map(e=>{const s=getComputedStyle(e);return {flat:Boolean(document.documentElement.dataset.boardFlat),align:s.textAlign,last:s.textAlignLast,overflow:e.scrollWidth-e.clientWidth,text:e.textContent.trim().slice(0,40)}})));
+  const bad=list.find(m=>!((m.flat||width<=600?m.align==="start":m.align==="justify"&&m.last==="start")&&m.overflow<=1));assert(!bad,selector+JSON.stringify(bad));};
  const check=async()=>{const v=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,wrong:[...document.querySelectorAll("#appMain button,#appNav button,#appMain h1,#appMain h2,#appMain [role=status],#appMain td,#appMain th")].filter(e=>e.getClientRects().length&&getComputedStyle(e).textAlign==="justify"&&!e.closest(".reading-prose")).map(e=>e.id||e.className)}));assert(v.overflow<=1&&!v.wrong.length,JSON.stringify(v));};
  const open=async(section)=>p.evaluate(section=>{selectTab("aprender");openLearn(section)},section);
  await open("home");await justified(".startband p");await check();
- await open("curriculum");await justified(".curriculum-unit > p");await check();
+ await open("curriculum");await p.evaluate(()=>document.querySelectorAll("details.curriculum-unit").forEach(unit=>{unit.open=true;}));await justified(".curriculum-unit > p");await check();
  await open("training");await justified("#learnMenu p");await check();
  await open("notebook");await justified("#learnMenu .lede");await check();
  await open("encyclopedia");await justified("#learnMenu p");await check();
@@ -35,7 +37,7 @@ try{
  await p.evaluate(()=>{prefs.textSize="normal";applyPrefs();draw()});
 
  await p.evaluate(()=>selectTab("config"));await justified("#appMain .settings-card p");await check();
- await p.evaluate(()=>selectTab("hist"));await p.locator("#historyFilterStatus").waitFor();const layout=await p.locator("#hl .history-overview").evaluate(e=>{const [a,b]=[...e.children].map(n=>n.getBoundingClientRect());return {stack:b.top>=a.bottom&&Math.abs(a.width-b.width)<=1,full:Math.abs(a.width-e.clientWidth)<=1}});assert(layout.stack&&layout.full,JSON.stringify(layout));await check();
+ await p.evaluate(async()=>{await addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"]});selectTab("hist");});await p.locator("#historyFilterStatus").waitFor();const layout=await p.locator("#hl .history-overview").evaluate(e=>{const [a,b]=[...e.children].map(n=>n.getBoundingClientRect());return {stack:b.top>=a.bottom&&Math.abs(a.width-b.width)<=1,full:Math.abs(a.width-e.clientWidth)<=1}});assert(layout.stack&&layout.full,JSON.stringify(layout));await check();
  if(process.env.LANCE_AXE_SOURCE){const v=await p.evaluate(async()=>(await axe.run({include:[["#hl"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>v.id));assert.deepEqual(v,[]);console.log("PASS axe",width,height,theme,language);}
  await p.evaluate(()=>selectTab("jogar"));await p.locator("#openPhysicalClock").click();await p.locator("#physicalClockSetup button[type=submit]").click();assert.notEqual(await p.locator("#physicalClockStatus").evaluate(e=>getComputedStyle(e).textAlign),"justify");await p.locator("#physicalClockClose").click();
  assert.deepEqual(errors,[]);console.log("PASS reading",width,height,theme,language);

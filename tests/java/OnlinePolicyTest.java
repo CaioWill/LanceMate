@@ -27,7 +27,7 @@ final class OnlinePolicyTest {
         require(OnlinePolicy.contentSecurityPolicy(config).equals(OnlinePolicy.contentSecurityPolicy(null)));
         require(OnlinePolicy.contentSecurityPolicy(new OnlinePolicy(config.origin,key,false,true))
                 .equals("connect-src https://appassets.androidplatform.net wss://testlance.supabase.co/realtime/v1/websocket"
-                        + "; frame-src 'none'; object-src 'none'; base-uri 'none'"));
+                        + "; frame-src https://appassets.androidplatform.net; object-src 'none'; base-uri 'none'; script-src-attr 'none'"));
         require(config.permits(OnlinePolicy.SYNC,jwt));
         require(config.permits(OnlinePolicy.COMMUNITY,jwt));
         String admin="/rest/v1/rpc/lance_admin_";
@@ -38,7 +38,21 @@ final class OnlinePolicyTest {
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?extra=1",jwt));
             require(OnlinePolicy.method(path).equals("POST"));
         }
-        require(!config.permits(admin+"set_member",jwt));
+        for (String path : new String[]{"staff","set_member","pending","names","find","report_queue"})
+            require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
+        for (String path : new String[]{"content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting","measures","measure","lift"})
+            require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
+        require(config.permits(OnlinePolicy.REPORT,"") && config.permits(OnlinePolicy.REPORT,jwt));
+        require(!config.permits(OnlinePolicy.REPORT,null) && !config.permits(OnlinePolicy.REPORT+"?x=1","")
+                && !config.permits(OnlinePolicy.REPORT,"a.\r\nb.c") && !config.permits("/rest/v1/content_reports",""));
+        require(OnlinePolicy.method(OnlinePolicy.REPORT).equals("POST") && OnlinePolicy.requestLimit(OnlinePolicy.REPORT)==14*1024);
+        for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE})
+            require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?x=1",jwt) && OnlinePolicy.method(path).equals("POST"));
+        require(OnlinePolicy.requestLimit(OnlinePolicy.REPLY_MEASURE)==14*1024 && OnlinePolicy.requestLimit(admin+"measure")==14*1024);
+        require(config.permits(OnlinePolicy.NOTICE_CODE,jwt) && !config.permits(OnlinePolicy.NOTICE_CODE,"")
+                && config.permits(OnlinePolicy.NOTICE_FORGET,"") && !config.permits(OnlinePolicy.NOTICE_FORGET,jwt)
+                && !config.permits(OnlinePolicy.NOTICE_COUNTS,"") && !config.permits(OnlinePolicy.NOTICE_COUNTS,jwt));
+        require(!config.permits(admin+"recover_owner",jwt) && !config.permits(admin+"bootstrap_owner",jwt));
         require(!config.permits(factor+"/../../admin/users",jwt));
         require(!config.permits(OnlinePolicy.COMMUNITY,""));
         require(!config.permits(OnlinePolicy.COMMUNITY+"&sync=1",jwt));
@@ -52,6 +66,8 @@ final class OnlinePolicyTest {
         require(OnlinePolicy.responseLimit(OnlinePolicy.COMMUNITY)==512*1024);
         require(OnlinePolicy.requestLimit(OnlinePolicy.SYNC)>512*1024);
         require(OnlinePolicy.responseLimit(OnlinePolicy.SYNC)>512*1024);
+        for (String path : new String[]{null,"","/","/en-1/","/en-2/tokens.txt","/en-1/tokens.txt/","/en-1/../tokens.txt",
+            "/en-1/tokens.txt?x=1","/en-1/tokens%2etxt","//evil.example/tokens.txt","/en-1/modelXint8.onnx"})
         checkGoogle(config.origin,key,jwt);
         OnlinePolicy recovery=new OnlinePolicy(config.origin,key,false,false,false,true);
         require(!config.permits(OnlinePolicy.RECOVER,""));
@@ -64,6 +80,21 @@ final class OnlinePolicyTest {
         require(!recovery.permits(OnlinePolicy.CHANGE_PASSWORD,""));
         require(OnlinePolicy.method(OnlinePolicy.CHANGE_PASSWORD).equals("PUT"));
         require(OnlinePolicy.method(OnlinePolicy.VERIFY_RECOVERY).equals("POST"));
+        for (String area : new String[]{"capacity","capacity_read"}) {
+            require(config.permits("/rest/v1/rpc/lance_admin_"+area,jwt));
+            require(!config.permits("/rest/v1/rpc/lance_admin_"+area,""));
+        }
+        for (String area : new String[]{"capacity_config","capacity_measure","capacity_plan","capacity_","capacity?x=1"}) {
+            require(!config.permits("/rest/v1/rpc/lance_admin_"+area,jwt));
+        }
+        require(OnlinePolicy.publicGames("/lichess/Ana_1/30/0").startsWith("https://lichess.org/api/games/user/Ana_1?max=30&perfType="));
+        require(OnlinePolicy.publicGames("/lichess/Ana_1/100/1790000000000").contains("&since=1790000000000&"));
+        require("https://api.chess.com/pub/player/ana-1/games/archives".equals(OnlinePolicy.publicGames("/chesscom/Ana-1/archives")));
+        require("https://api.chess.com/pub/player/ana-1/games/2026/12".equals(OnlinePolicy.publicGames("/chesscom/Ana-1/2026/12")));
+        for (String bad : new String[]{null,"","/lichess/Ana/31/0","/lichess/../10/0","/lichess/a%2Fb/10/0","/lichess/Ana/10/0/x","/lichess/Ana/10/0?x=1",
+                "/chesscom/Ana/2026/13","/chesscom/Ana/archives/","/chesscom/Ana/stats","/outro/Ana/10/0","/lichess/Ana\n/10/0"}) {
+            require(OnlinePolicy.publicGames(bad)==null);
+        }
         System.out.println("Transporte Android: origem fixa, rotas, credenciais e limites verificados.");
     }
     private static void checkGoogle(String origin,String key,String jwt) {

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Recognition data is read only from the scoped, verified local ledger.
 const ACHIEVEMENT_FILTERS={all:"Todas",earned:"Concluídas",progress:"Em progresso",open:"Em aberto",future:"Futuras"};
-const ACHIEVEMENT_GROUPS=[["participation","Participação"],["learning","Aprendizagem"],["competition","Competição"],["community","Comunidade"]];
+const ACHIEVEMENT_GROUPS=[["participation","Participação"],["learning","Aprendizagem"],["competition","Competição"],["community","Comunidade"],["english","Inglês"]];
+// The course that is open comes first.
+const achievementGroups=()=>appShell.course()==="english"?[...ACHIEVEMENT_GROUPS].sort((a,b)=>(b[0]==="english")-(a[0]==="english")):ACHIEVEMENT_GROUPS;
 let achievementFilter="all",achievementCategory="all",achievementSection="catalog";
 function recognitionResetPresentation(){achievementFilter="all";achievementCategory="all";achievementSection="catalog"}
 function recognitionLabel(labels){return labels[uiLanguage==="en"?1:uiLanguage==="es"?2:0]}
@@ -15,23 +17,25 @@ function recognitionReward(reward){
 }
 const RECOGNITION_FREE_REWARDS=new Set(["board:azul","board:madeira","board:verde","board:ardosia","board:marfim","palette:ameixa","palette:estudio"]);
 function recognitionUnlocked(data,reward){
-  return RECOGNITION_CATALOG.some(item=>item.reward===reward&&data.awards.some(a=>a.id===item.id));
+  return RECOGNITION_CATALOG.some(item=>item.reward===reward&&recognitionAwards(data).some(a=>a.id===item.id));
 }
 function recognitionRewardStatus(data,reward){
   if(RECOGNITION_FREE_REWARDS.has(reward))return "Livre para todos";
   if(recognitionUnlocked(data,reward))return "Desbloqueada";
-  const sources=RECOGNITION_CATALOG.filter(a=>a.reward===reward).map(a=>a.authority);
-  return sources.includes("local")?"Bloqueada":sources.includes("server")?"Depende do servidor":"Recompensa planejada";
+  const sources=RECOGNITION_CATALOG.filter(a=>a.reward===reward),server=recognitionServer();
+  return sources.some(a=>recognitionKnown(a,server))?"Bloqueada":sources.length?recognitionWaits():"Recompensa planejada";
 }
+const recognitionWaits=()=>recognitionPlace()?.device?"Pede uma conta":"Depende do servidor";
 function recognitionHeader(){
-  return '<div class="achievement-heading"><div><div class="achievement-overline">'+uiText("Evolução e reconhecimento")+'</div><p>'+uiText("Celebre seu progresso. Nenhuma ferramenta essencial fica bloqueada.")+'</p></div><button type="button" id="achievementsBack">'+uiText("Voltar")+'</button></div>';
+  return '<div class="achievement-heading"><p>'+uiText("Celebre seu progresso.")+'</p><button type="button" id="achievementsBack">'+uiText("Voltar")+'</button></div>';
 }
 function recognitionBindBack(){
-  document.getElementById("achievementsBack").onclick=()=>{if(!contextualBack())contextualRun(openPlayerProfile);};
+  const back=document.querySelector("#achievementsPage #achievementsBack");
+  back.onclick=()=>{if(!contextualBack())contextualRun(openPlayerProfile);};screenBack(back);
 }
 function recognitionUnavailable(message,canRetry=false){
   const panel=$("#achievementsPage");
-  panel.innerHTML=recognitionHeader()+'<section class="auth-surface achievement-hero"><h2 class="achievement-overview">'+uiText("Sua coleção")+'</h2><p role="status">'+uiText(message)+'</p><p>'+uiText("Você pode jogar e estudar sem conta. Seus dados locais não serão atribuídos automaticamente a uma conta.")+'</p><div class="achievement-segments">'+
+  panel.innerHTML=recognitionHeader()+'<section class="auth-surface achievement-hero"><h2 class="achievement-overview">'+uiText("Sua coleção")+'</h2><p role="status">'+uiText(message)+'</p><p>'+uiText("Você pode jogar e estudar sem conta. O que está neste aparelho não vai para a conta sem você pedir.")+'</p><div class="achievement-segments">'+
     (canRetry?'<button type="button" id="recognitionRetry">'+uiText("Tentar novamente")+'</button>':"")+
     '<button type="button" class="primary" id="recognitionSignIn">'+uiText("Abrir conta")+'</button></div></section>';
   recognitionBindBack();
@@ -39,7 +43,7 @@ function recognitionUnavailable(message,canRetry=false){
   if($("#recognitionRetry"))$("#recognitionRetry").onclick=renderAchievements;
 }
 async function renderAchievements(){
-  const panel=$("#achievementsPage"),scope=recognitionScope();
+  const panel=$("#achievementsPage"),scope=recognitionPlace();
   recognitionView=null;
   panel.lang=uiLanguage;
   if(!scope){recognitionUnavailable("Entre na sua conta para ver suas conquistas.");return}
@@ -49,22 +53,31 @@ async function renderAchievements(){
   recognitionBindBack();
   try{
     if(!await recognitionVerify(scope)){if(current())recognitionUnavailable("Não foi possível verificar a conta. Seu reconhecimento permanece salvo neste aparelho.",true);return}
+    if(scope.device)await recognitionCourse();
     const data=await recognitionTransaction(scope);
     if(!current())return;
     view.data=data;
+    if(!scope.device)view.device=await recognitionDeviceCopy().catch(()=>null);
+    if(!current())return;
     recognitionWatchExpiry(scope);
     recognitionPaint(view);
+    if(!scope.device)void recognitionAsk(scope).then(fresh=>{
+      if(!fresh||!current())return;
+      recognitionRemember(data,scope.key);recognitionPaint(view);
+      if(fresh.length&&view.data.celebrate)renderRecognitionNotice(fresh,scope);
+    }).catch(()=>{});
     if(data.awards.some(a=>!a.seen)){recognitionPending=true;void recognitionMaybeCelebrate()}
   }catch(_){if(current())recognitionUnavailable("Não foi possível ler o reconhecimento salvo.",true)}
 }
 function recognitionPaint(view){
   if(recognitionView!==view||!recognitionCurrent(view.scope)||tab!=="achievements"||!view.data)return;
   const panel=$("#achievementsPage"),data=view.data;
-  const available=RECOGNITION_CATALOG.filter(a=>a.authority==="local"),earned=available.filter(a=>data.awards.some(x=>x.id===a.id));
+  const server=recognitionServer(),awards=recognitionAwards(data),available=RECOGNITION_CATALOG.filter(a=>recognitionKnown(a,server)),earned=available.filter(a=>awards.some(x=>x.id===a.id));
   panel.innerHTML=recognitionHeader()+
-    '<section class="auth-surface achievement-hero"><div class="achievement-hero-copy"><div class="achievement-overline">'+uiText("Sua coleção")+'</div><h2 class="achievement-overview">'+uiText("{count} de {total} conquistas locais disponíveis",{count:earned.length,total:available.length})+'</h2><progress max="'+available.length+'" value="'+earned.length+'" aria-label="'+uiText("Conquistas")+'"></progress><p>'+uiText("Reconhecimento local desta conta neste aparelho. Não comprova rating, identidade pessoal ou domínio pedagógico.")+'</p><p>'+uiText("{count} itens no catálogo. Os demais critérios dependem de validação futura.",{count:RECOGNITION_CATALOG.length})+'</p></div>'+
+    '<section class="auth-surface achievement-hero"><div class="achievement-hero-copy"><div class="achievement-overline">'+uiText("Sua coleção")+'</div><h2 class="achievement-overview">'+uiText("{count} de {total} conquistas",{count:earned.length,total:available.length})+'</h2><progress max="'+available.length+'" value="'+earned.length+'" aria-label="'+uiText("Conquistas")+'"></progress><p>'+uiText(view.scope.device?"Sem conta, suas conquistas ficam só neste aparelho. As de partidas online e da comunidade pedem uma conta.":"As conquistas de estudo e de partidas no aparelho ficam aqui. As de partidas online e da comunidade ficam na sua conta.")+'</p></div>'+
     (earned.length?'<div class="achievement-hero-badges" aria-hidden="true">'+earned.map(a=>'<span class="achievement-hero-medal">'+recognitionArt(a.id,56)+'</span>').join("")+'</div>':"")+'</section>'+
     '<div class="achievement-segments" role="group" aria-label="'+uiText("Conquistas")+'"><button type="button" id="recognitionCatalog" aria-pressed="'+(achievementSection==="catalog")+'">'+uiText("Catálogo")+'</button><button type="button" id="recognitionCollection" aria-pressed="'+(achievementSection==="collection")+'">'+uiText("Coleção e vitrine")+'</button></div>'+
+    (view.device&&recognitionAdds(data,view.device)?'<section class="auth-surface recognition-preference"><p>'+uiText("Este aparelho tem conquistas feitas sem conta.")+'</p><button type="button" id="recognitionJoin">'+uiText("Juntar à minha conta")+'</button></section>':"")+
     '<section class="auth-surface recognition-preference"><label><input type="checkbox" id="recognitionCelebrate"'+(data.celebrate?" checked":"")+'>'+uiText("Celebrar novas conquistas")+'</label><p role="status" id="recognitionStatus"></p></section>'+
     (achievementSection==="collection"?recognitionCollectionMarkup(data):recognitionCatalogMarkup(data));
   recognitionBindBack();
@@ -79,13 +92,14 @@ function recognitionPaint(view){
       panel.querySelector(category?'[data-achievement-category="'+category+'"]':'[data-achievement-filter="'+filter+'"]')?.focus({preventScroll:true});
     };
   }
+  if($("#recognitionJoin"))$("#recognitionJoin").onclick=()=>void recognitionPreference(view,"recognitionCatalog",state=>recognitionJoin(state,view.device));
   $("#recognitionCelebrate").onchange=e=>{const checked=e.target.checked;void recognitionPreference(view,"recognitionCelebrate",state=>{
     state.celebrate=checked;if(!checked)state.awards.forEach(a=>a.seen=true);
   })};
   for(const button of panel.querySelectorAll("[data-recognition-showcase]")){
     button.onclick=()=>void recognitionPreference(view,"showcase-"+button.dataset.recognitionShowcase,state=>{
       const id=button.dataset.recognitionShowcase;
-      if(!state.awards.some(a=>a.id===id))throw Error("Not earned");
+      if(!recognitionAwards(state).some(a=>a.id===id))throw Error("Not earned");
       if(state.showcase.includes(id))state.showcase=state.showcase.filter(x=>x!==id);
       else {if(state.showcase.length>=3)throw Error("Showcase full");state.showcase.push(id)}
     });
@@ -117,49 +131,51 @@ async function recognitionPreference(view,focusId,change){
   }}
 }
 function recognitionCatalogMarkup(data){
-  const items=RECOGNITION_CATALOG.map(item=>({...item,
-    count:item.authority==="local"?data.events.filter(e=>e.criteria.includes(item.id)).length:null,
-    grant:data.awards.find(a=>a.id===item.id)}));
+  const server=recognitionServer(),awards=recognitionAwards(data),course=englishFacts();
+  const items=RECOGNITION_CATALOG.map(item=>({...item,known:recognitionKnown(item,server),
+    count:item.course?course?.[item.id]??0:item.authority==="local"?data.events.filter(e=>e.criteria.includes(item.id)).length:server?.counts[item.id]??null,
+    grant:awards.find(a=>a.id===item.id)}));
+  const future=items.some(a=>!a.known);if(!future&&achievementFilter==="future")achievementFilter="all";
   const visible=items.filter(a=>(achievementCategory==="all"||a.group===achievementCategory)&&
     (achievementFilter==="all"||achievementFilter==="earned"&&a.grant||
-      achievementFilter==="progress"&&a.authority==="local"&&a.count>0&&!a.grant||
-      achievementFilter==="open"&&a.authority==="local"&&!a.grant||
-      achievementFilter==="future"&&a.authority!=="local"));
+      achievementFilter==="progress"&&a.known&&a.count>0&&!a.grant||
+      achievementFilter==="open"&&a.known&&!a.grant||
+      achievementFilter==="future"&&!a.known));
   return '<section class="achievement-filter-panel"><div class="achievement-filter-group" role="group" aria-labelledby="achievementCategoryLabel"><h3 id="achievementCategoryLabel">'+uiText("Categorias")+'</h3><div class="achievement-segments achievement-categories">'+
-    [...ACHIEVEMENT_GROUPS,["all","Todas as categorias"]].map(([id,label])=>'<button type="button" data-achievement-category="'+id+'" aria-pressed="'+(id===achievementCategory)+'">'+uiText(label)+'</button>').join("")+'</div></div>'+
-    '<div class="achievement-filter-group" role="group" aria-labelledby="achievementStateLabel"><h3 id="achievementStateLabel">'+uiText("Estado das conquistas")+'</h3><div class="achievement-segments achievement-filters">'+Object.entries(ACHIEVEMENT_FILTERS).map(([id,label])=>'<button type="button" data-achievement-filter="'+id+'" aria-pressed="'+(id===achievementFilter)+'">'+uiText(label)+'</button>').join("")+'</div></div></section>'+
-    (visible.length?ACHIEVEMENT_GROUPS.map(([id,title])=>{
+    [...achievementGroups(),["all","Todas as categorias"]].map(([id,label])=>'<button type="button" data-achievement-category="'+id+'" aria-pressed="'+(id===achievementCategory)+'">'+uiText(label)+'</button>').join("")+'</div></div>'+
+    '<div class="achievement-filter-group" role="group" aria-labelledby="achievementStateLabel"><h3 id="achievementStateLabel">'+uiText("Estado das conquistas")+'</h3><div class="achievement-segments achievement-filters">'+Object.entries(ACHIEVEMENT_FILTERS).filter(([id])=>id!=="future"||future).map(([id,label])=>'<button type="button" data-achievement-filter="'+id+'" aria-pressed="'+(id===achievementFilter)+'">'+uiText(label)+'</button>').join("")+'</div></div></section>'+
+    (visible.length?achievementGroups().map(([id,title])=>{
       const cards=visible.filter(item=>item.group===id);
       return cards.length?'<section aria-labelledby="achievementGroup-'+id+'"><h2 id="achievementGroup-'+id+'">'+uiText(title)+'</h2><div class="achievement-grid">'+cards.map(a=>achievementCard(a,data)).join("")+'</div></section>':"";
     }).join(""):'<p role="status">'+uiText("Nenhuma conquista nesta seleção.")+'</p>');
 }
 function achievementCard(item,data){
-  const {id,authority,goal,count,grant}=item,title=recognitionEscape(recognitionLabel(item.title)),local=authority==="local";
-  const status=grant?"Concluída":local?(count?"Em progresso":"Disponível"):authority==="server"?"Depende do servidor":"Implementação futura";
-  return '<article class="auth-surface achievement-card'+(grant?' earned':local&&count?' in-progress':'')+'" data-achievement="'+id+'"><div class="achievement-card-head">'+recognitionArt(id)+'<div><div class="achievement-overline">'+recognitionEscape(recognitionLabel(item.category))+'</div><h3>'+title+'</h3><span class="achievement-state">'+uiText(status)+'</span></div></div>'+
+  const {id,authority,goal,count,grant,known}=item,title=recognitionEscape(recognitionLabel(item.title));
+  const status=grant?"Concluída":known?(count?"Em progresso":"Disponível"):recognitionWaits();
+  return '<article class="auth-surface achievement-card'+(grant?' earned':known&&count?' in-progress':'')+'" data-achievement="'+id+'"><div class="achievement-card-head">'+recognitionArt(id)+'<div><div class="achievement-overline">'+recognitionEscape(recognitionLabel(item.category))+'</div><h3>'+title+'</h3><span class="achievement-state">'+uiText(status)+'</span></div></div>'+
     '<p class="achievement-criterion">'+recognitionEscape(recognitionLabel(item.description))+'</p>'+
     '<p class="recognition-reward"><strong>'+uiText("Recompensa")+'</strong> '+recognitionEscape(recognitionReward(item.reward))+' · '+uiText(recognitionRewardStatus(data,item.reward))+'</p>'+
-    (local?'<div class="achievement-card-progress"><div class="achievement-progresslabel"><span>'+uiText("Progresso")+'</span></div><progress max="'+goal+'" value="'+Math.min(count,goal)+'" aria-label="'+title+'"></progress><small>'+ (grant?uiText("Concluída · data local {date}",{date:new Date(grant.date).toLocaleDateString(uiLanguage)}):uiText("{count} de {total}",{count,total:goal}))+'</small></div>':
-      '<p class="recognition-future">'+uiText(id==="pioneiro"?"Proposta experimental, sem concessão.":"Critério ainda não verificável nesta versão. Nenhum progresso calculado.")+'</p>')+'</article>';
+    (known?'<div class="achievement-card-progress"><div class="achievement-progresslabel"><span>'+uiText("Progresso")+'</span></div><progress max="'+goal+'" value="'+(grant?goal:Math.min(count,goal))+'" aria-label="'+title+'"></progress><small>'+ (grant?uiText(authority==="local"?"Concluída · data local {date}":"Concluída · {date}",{date:new Date(grant.date).toLocaleDateString(uiLanguage)}):uiText("{count} de {total}",{count:Math.min(count,goal),total:goal}))+'</small></div>':
+      '<p class="recognition-future">'+uiText(recognitionPlace()?.device?"Partidas online e sugestões só contam com uma conta.":"Quem confere é o servidor. O progresso aparece quando houver internet.")+'</p>')+'</article>';
 }
 function recognitionCollectionMarkup(data){
-  const earned=RECOGNITION_CATALOG.filter(a=>data.awards.some(x=>x.id===a.id));
+  const server=recognitionServer(),awards=recognitionAwards(data),earned=RECOGNITION_CATALOG.filter(a=>awards.some(x=>x.id===a.id));
   const rewards=[...new Set(RECOGNITION_CATALOG.map(a=>a.reward))];
   const choices=(field,ids)=>'<div class="achievement-segments">'+["",...ids].map(id=>{
     const available=!id||recognitionUnlocked(data,field+":"+id);
     return '<button type="button" id="recognition-'+field+'-'+(id||"none")+'" data-recognition-'+field+'="'+id+'" aria-pressed="'+(data[field]===id)+'"'+(available?'':' disabled')+'>'+recognitionEscape(id?recognitionReward(field+":"+id):uiText("Padrão"))+'</button>';
   }).join("")+'</div>';
-  return '<section class="auth-surface recognition-showcase"><h2>'+uiText("Vitrine local")+'</h2><p>'+uiText("Somente neste aparelho e para esta conta. Não altera seu perfil público.")+'</p>'+
+  return '<section class="auth-surface recognition-showcase"><h2>'+uiText("Vitrine local")+'</h2><p>'+uiText(recognitionPlace()?.device?"Somente neste aparelho.":"Somente neste aparelho e para esta conta. Não altera seu perfil público.")+'</p>'+
     '<div class="recognition-showcase-preview"><div class="recognition-avatar">'+(data.frame?'<img class="recognition-frame" src="./raw/recognition-rewards/frames/'+data.frame+'.svg" alt="">':"")+
     '<img src="'+(data.avatar?'./raw/recognition-rewards/avatars/'+data.avatar+'.svg':'./raw/lancemate-monogram.svg')+'" alt="" width="64" height="64"></div>'+
     (data.title?'<strong class="recognition-showcase-title">'+recognitionEscape(recognitionReward("title:"+data.title))+'</strong>':"")+
     '<div class="recognition-showcase-medals">'+(data.showcase.map(id=>recognitionArt(id,48)).join("")||'<p>'+uiText("Escolha até três medalhas conquistadas.")+'</p>')+'</div></div>'+
     '<h3>'+uiText("Avatares")+'</h3>'+choices("avatar",["dama","cavalo","torre"])+'<h3>'+uiText("Molduras")+'</h3>'+choices("frame",["bronze","folha","aurora"])+
-    '<h3>'+uiText("Títulos")+'</h3>'+choices("title",["estudioso"])+
+    '<h3>'+uiText("Títulos")+'</h3>'+choices("title",["estudioso","explorador"])+
     '<h3>'+uiText("Medalhas")+'</h3>'+(earned.length?'<div class="achievement-segments">'+earned.map(a=>'<button type="button" id="showcase-'+a.id+'" data-recognition-showcase="'+a.id+'" aria-pressed="'+data.showcase.includes(a.id)+'">'+recognitionArt(a.id,40)+'<span>'+recognitionEscape(recognitionLabel(a.title))+'</span></button>').join("")+'</div>':'<p>'+uiText("Nenhuma conquista nesta seleção.")+'</p>')+'</section>'+
     '<section class="auth-surface recognition-reward-list"><h2>'+uiText("Recompensas cosméticas")+'</h2><p>'+uiText("Itens convencionais continuam livres. Recompensas não concedem vantagens competitivas ou permissões.")+'</p><div class="recognition-reward-grid">'+rewards.map(reward=>{
       const status=recognitionRewardStatus(data,reward);
-      const how=status==="Bloqueada"?RECOGNITION_CATALOG.filter(a=>a.reward===reward&&a.authority==="local").map(a=>recognitionLabel(a.title)).join(" · "):"";
+      const how=status==="Bloqueada"?RECOGNITION_CATALOG.filter(a=>a.reward===reward&&recognitionKnown(a,server)).map(a=>recognitionLabel(a.title)).join(" · "):"";
       return '<div><strong>'+recognitionEscape(recognitionReward(reward))+'</strong><small>'+uiText(status)+(how?": "+recognitionEscape(how):"")+'</small></div>';
     }).join("")+'</div><button type="button" id="recognitionAppearance">'+uiText("Abrir aparência")+'</button></section>';
 }

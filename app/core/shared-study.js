@@ -122,7 +122,7 @@ async function studyRequest(action,poll=false) {
     if (!response.conflict) state.error="";
   } catch (error) {
     if (state.task!==task||!state.active) return;
-    state.error=error.name==="AbortError"?"A consulta demorou demais. Tente novamente.":error.message;
+    state.error=error.name==="AbortError"?"A consulta demorou demais. Tente novamente.":errorKey(error);
     if (error.status===401) {
       onlineRoom.error=state.error;
       resetSharedStudy();onlineRoom.session=null;roomRender();return;
@@ -235,11 +235,11 @@ function renderStudyRoom(target,room) {
   $("#studyExport").onclick=()=>{
     try {
       const game=new Chess(room.initialFen);
-      game.header("Event",pgnName(room.title,"Estudo Lance Certo"),"Result","*");
+      game.header("Event",pgnName(room.title,"Estudo LanceMate"),"Result","*");
       for (const uci of room.moves) game.move(U(uci));
       exportText(game.pgn({max_width:76}),"pgn");
     } catch (error) {
-      $("#studyOnlineStatus").textContent=uiText(error.message);
+      $("#studyOnlineStatus").textContent=errorText(error);
     }
   };
   $("#studyPrev").disabled=room.ply===0;

@@ -1,0 +1,198 @@
++|23.A8|If the ambulance had arrived earlier, he would have survived.
++|23.A8|He would've survived if the ambulance had come sooner.
++|23.C19|The reckless driver was rescued alive.
++|23.C19|The careless driver was saved alive.
++|23.D2|The victim was taken to hospital.
++|23.D2|They took the victim to the hospital.
++|23.E15|I should've listened to my mom.
+-|23.E15|I should have listened my mother.
++|24.C15|The pilot speaks three languages fluently.
++|24.C15|The pilot is fluent in 3 languages.
++|24.C14|Take a coat, or you'll be cold.
++|24.C14|Bring a coat, otherwise you'll get cold.
++|24.A14|If only I'd had that opportunity!
+-|24.A14|If only I had that opportunity!
++|24.E9|If I were you, I'd have done the same thing.
+-|24.E9|If I were you, I would did the same.
++|25.D10|Would you mind carrying this parcel?
++|25.D10|Do you mind carrying this package?
+-|25.D10|Would you mind to carry this package?
++|25.E1|It's strange that he hasn't called.
++|25.E1|It's weird that he didn't call.
++|25.D20|They used to sneak out in the night.
+-|25.D20|They use to sneak out at night.
++|25.E16|Why's the light on?
++|25.E16|Why are the lights on?
++|26.C2|The local government raised taxes.
++|26.C2|The local government has raised the taxes.
++|26.D15|Quit wasting my time.
+-|26.D15|Stop to waste my time.
++|26.D2|Although the construction site is loud, no one complains.
++|26.D2|Nobody complains, even though the construction is noisy.
++|26.C19|The street is closed because of the construction.
++|26.C19|The road is closed due to construction work.
++|27.A4|She apologized for being late.
++|27.A4|She apologised for arriving late.
++|27.A14|I suggested that he resign.
++|27.A14|I suggested he should resign.
+-|27.A14|I suggested him to resign.
++|27.C4|A compromise isn't a perfect solution.
++|27.C4|The compromise is not the perfect solution.
++|27.A8|She encouraged me to apply.
+-|27.A8|She encouraged me apply.
++|28.A11|Doctors predict he'll be walking within a month.
++|28.A11|The doctors predict that he will be walking within one month.
++|28.D2|The device I bought is already broken.
++|28.D2|The device that I bought has already broken.
++|28.B2|The house mortgage is expensive.
++|28.B2|The mortgage on the house is expensive.
++|28.B14|Eventually, he accepted.
++|28.B14|He eventually agreed.
++|29.C12|He knelt down to look for the earring.
++|29.C12|He got down on his knees to look for the earring.
++|29.D14|She asked where I had bought the earrings.
++|29.D14|She asked me where I'd bought the earrings.
+-|29.D14|She asked where had I bought the earrings.
++|29.D15|They helped us with the wheelchair.
+-|29.D15|They helped to us with the wheelchair.
++|29.B14|Why's the dog barking?
+-|29.B14|Why the dog is barking?
++|30.A19|The only thing I want is to sleep.
++|30.A19|All I want is to sleep.
++|30.D20|Nobody knows exactly when he's coming back.
++|30.D20|No one knows exactly when he'll be back.
++|30.D11|Actually, the store was being sold.
++|30.D11|In fact, the shop was being sold.
++|30.A2|It was Ana who broke the glass.
+-|30.A2|Was Ana who broke the glass.
++|31.E13|Have you had breakfast yet?
++|31.E13|Did you have breakfast already?
++|31.A1|I can't put up with this noise anymore.
++|31.A1|I can't put up with this noise any longer.
++|31.C10|A good salary doesn't make up for this workload.
++|31.C10|Good pay does not make up for this workload.
++|31.E2|Slow down, I can't keep up with you.
++|31.E2|Go slower, I can't keep up with you.
++|32.A2|I'm writing to ask about my order.
++|32.A2|I am writing to inquire about my order.
++|32.D5|The payment is still being approved.
+-|32.D5|The payment still is being approve.
++|32.D12|What I want is an apology.
+-|32.D12|What I want is a apology.
++|32.E10|Could you say that again, please?
++|32.E10|Could you please repeat that?
++|33.A16|Despite the pain, she went to work.
++|33.A16|She went to work in spite of the pain.
+-|33.A16|Despite of the pain, she went to work.
++|33.D17|Living with chronic pain isn't easy.
++|33.D17|It's not easy to live with chronic pain.
++|33.B7|The baby needs two vaccines.
++|33.B7|The baby needs two shots.
++|33.A5|I won't have surgery unless it's necessary.
++|33.A5|Unless it is necessary, I'm not having surgery.
+-|33.A5|I won't have surgery unless it isn't necessary.
++|34.D9|It cost fifty bucks to fix the couch.
++|34.D9|It cost 50 bucks to repair the sofa.
++|34.D15|What I want is a cool place to chat.
++|34.D15|What I want is a cool place for chatting.
++|34.D12|It was him who took the selfie.
++|34.D12|He's the one who took the selfie.
++|34.D8|She denied having a crush on him.
+-|34.D8|She denied to have a crush on him.
++|35.A6|Had the jury seen the evidence, he would have gone to prison.
++|35.A6|Had the jury seen the evidence, he would've gone to jail.
++|35.D3|The mayor, whose sister is a judge, didn't comment on the scandal.
++|35.D3|The mayor, whose sister is a judge, has not commented on the scandal.
++|35.D14|Does the man who accepted the bribe still work here?
++|35.D14|Does the man who took the bribe still work here?
++|35.C7|The scandal ended her career.
++|35.C7|The scandal put an end to her career.
++|36.D17|He's used to being teased by his siblings.
++|36.D17|He is used to being teased by his brothers.
+-|36.D17|He used to being teased by his brothers.
++|36.C18|The doorman is grumpy, but he's thoughtful.
++|36.C18|The doorman is grumpy but considerate.
++|36.A5|He talks as if he knew everything.
++|36.A5|He speaks as though he knew it all.
++|36.C6|Don't hold a grudge; it only brings trouble.
++|36.C6|Don't hold grudges, that only causes trouble.
++|37.A4|The majority is likely to agree.
++|37.A4|The majority are likely to agree.
++|37.B12|The company claims that the tests are accurate.
++|37.B12|The company claims the tests to be accurate.
++|37.A20|No one seems to have read the survey.
++|37.A20|Nobody appears to have read the survey.
++|37.C8|Is age an important factor?
+-|37.C8|The age is an important factor?
++|38.A19|Grabbing the rope, he went down the cliff.
++|38.A19|Grabbing the rope, he climbed down the cliff.
++|38.C11|Why's the dog shivering?
+-|38.C11|Why the dog is shivering?
++|38.D7|He may have stumbled in the dark.
++|38.D7|He could have stumbled in the dark.
++|38.A20|Having finished the trek, everyone slept.
++|38.A20|Having finished the trek, they all fell asleep.
++|39.A7|The failure of the project was due to poor planning.
++|39.A7|The project's failure was due to poor planning.
++|39.A14|The agreement to merge the two companies was announced today.
++|39.A14|The agreement to merge both companies was announced today.
++|39.C9|There was a shortage of paper during the war.
+-|39.C9|Had a shortage of paper during the war.
++|39.D1|If expenses hadn't risen, we would have made a profit.
++|39.D1|If the expenses had not risen, we'd have had a profit.
++|40.B15|The mayor won't step down.
++|40.B15|The mayor is not going to step down.
++|40.C13|The outcome wasn't what I expected.
++|40.C13|The outcome was not what I was expecting.
++|40.C19|After the setback, she followed up with a phone call.
++|40.C19|After the setback, she followed up with a call.
++|40.E20|I can't remember any of my passwords.
+-|40.E20|I can't remember none of my passwords.
++|41.B14|Is it inconvenient to call at this hour?
++|41.B14|Is it inconvenient to phone at this hour?
++|41.A6|To be fair, the algorithm was right this time.
++|41.A6|To be fair, the algorithm got it right this time.
++|41.B13|This song fills me with nostalgia.
+-|41.B13|This song fills me of nostalgia.
++|41.B16|An influencer is not a doctor.
+-|41.B16|An influencer is not doctor.
++|42.E1|I really appreciate your help.
++|42.E1|I sincerely appreciate your help.
++|42.D14|Despite her grief, she gave a remarkable speech.
++|42.D14|In spite of her grief, she gave a remarkable speech.
++|42.D2|Never have I been so bitterly disappointed.
+-|42.D2|Never I have been so bitterly disappointed.
++|42.B18|Is her book widely known?
+-|42.B18|Her book is widely known?
++|43.D16|It was that precaution that saved the building.
++|43.D16|It was this precaution which saved the building.
++|43.A9|They were supposed to return the deposit.
++|43.A9|They were supposed to give back the deposit.
++|43.D18|Not only is it unnecessary, but it's also dangerous.
++|43.D18|Not only is it unnecessary, it is dangerous too.
++|43.C4|The venue is too small for the reception.
+-|43.C4|The venue is too much small for the reception.
++|44.A10|I had no choice, and neither did she.
++|44.A10|I didn't have an alternative, and neither did she.
++|44.A8|He can't swim, and neither can his siblings.
++|44.A8|He doesn't know how to swim, and neither do his siblings.
++|44.D4|I wish I had inherited her patience.
++|44.D4|I wish I'd inherited her patience.
++|44.C2|They aren't identical, but they resemble each other.
++|44.C2|They're not identical, but they do resemble each other.
++|45.B10|In the long run, it's worth it.
++|45.B10|It pays off in the long run.
++|45.C11|We see eye to eye once in a blue moon.
++|45.C11|Once in a blue moon, we see eye to eye.
++|45.D19|In the long run, she will have saved a fortune.
+-|45.D19|In the long run, she will has saved a fortune.
++|45.A19|That's all I need! The boss showed up out of the blue.
++|45.A19|That's all I needed! My boss showed up out of nowhere.
++|46.A8|While it's true that there is no easy remedy, we have to try.
++|46.A8|While it is true there's no easy remedy, we must try.
++|46.C10|Consensus doesn't justify a lie.
++|46.C10|The consensus does not justify a lie.
++|46.A12|There's no denying that resources are running out.
++|46.A12|There is no denying the resources are running out.
++|46.A4|The greater the poverty, the greater the inequality.
+-|46.A4|The greater poverty, the greater inequality.

@@ -8,7 +8,7 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  await c.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(8000);
  try{
  await openWorkspace(p,url);await p.evaluate(({theme,language})=>{prefs.appearance=theme;prefs.language=language;applyPrefs();selectTab("hist")},{theme,language});
- await p.locator("#historyFilterStatus").waitFor();
+ await p.locator("#historyPlay").waitFor();
  if(process.env.LANCE_AXE_SOURCE)await p.addScriptTag({path:process.env.LANCE_AXE_SOURCE});
  const axe=async (state,scope="#hl")=>{if(!process.env.LANCE_AXE_SOURCE)return;const v=await p.evaluate(async scope=>(await axe.run({include:[[scope]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),scope);assert.deepEqual(v,[],state+" "+width+" "+theme+" "+language+JSON.stringify(v));console.log("PASS axe",width,height,theme,language,state);};
  const geometry=async()=>{const m=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect(),panel=document.querySelector("#hl");return {icons:[...panel.querySelectorAll(".history-open svg")].every(n=>getComputedStyle(n).position==="static"&&r(n).width<=20&&r(n).height<=20),overflow:Math.max(document.documentElement.scrollWidth-innerWidth,panel.scrollWidth-panel.clientWidth),short:[...panel.querySelectorAll("button,input:not([type=file]),select,summary")].filter(e=>e.getClientRects().length&&r(e).height<43).map(e=>e.id||e.textContent),pairs:[...panel.querySelectorAll(".history-actions")].filter(e=>e.getClientRects().length).every(g=>{const [a,b]=[...g.children].map(r);return Math.abs(a.width-b.width)<=1&&Math.abs(a.height-b.height)<=1&&a.right<=b.left+1;})};});assert(m.icons&&m.overflow<=1&&!m.short.length&&m.pairs,JSON.stringify(m));};
@@ -40,7 +40,7 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  };
  if(await p.locator("#historyLoadProfile").count())await p.locator("#historyLoadProfile").click();
  await p.locator("#hl .history-explanation").waitFor();
- assert.equal(await p.locator("#hl .history-explanation").evaluate(e=>getComputedStyle(e).textAlign),"justify");
+ assert.equal(await p.locator("#hl .history-explanation").evaluate(e=>getComputedStyle(e).textAlign),width<=600?"start":"justify");
  await expanded("#hl");await axe("expanded");
  await p.evaluate(()=>selectTab("profile"));await p.locator("#profileStats .stats-breakdown").first().waitFor();
  await expanded("#profileStats");await axe("profile-expanded","#playerProfile");

@@ -78,6 +78,30 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     assert.equal(await page.locator("#noticeBanner").count(),0);
     assert.equal(await page.locator("#moreNotices [data-notice-count]").textContent(),"1");
 
+    // Its own strip: whatever the screen, nothing that can be touched or read stays under it.
+    for (const [width,height,size] of [[320,640,"extra"],[384,800,"normal"],[844,390,"normal"],[800,1280,"normal"],[1280,800,"normal"]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(size=>{prefs.textSize=size;applyPrefs();selectTab("aprender");openLearn("home");notifications.clear();notifications.notify("review",{key:"strip"+innerWidth});},size);
+      await page.locator("#noticeBanner").waitFor();
+      const under=await page.evaluate(()=>{const strip=document.querySelector("#noticeBanner").getBoundingClientRect();
+        return [...document.querySelectorAll("#appHeader,#appMain,#appNav,#quickPlay")].filter(node=>node.checkVisibility()).filter(node=>{const box=node.getBoundingClientRect();return box.left<strip.right-1&&box.right>strip.left+1&&box.top<strip.bottom-1&&box.bottom>strip.top+1;}).map(node=>node.id);});
+      assert.deepEqual(under,[],"the notice covers something at "+width);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.locator("#noticeBanner button").last().click();
+    }
+    await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{prefs.textSize="normal";applyPrefs();});
+
+    // It waits for the end of a lesson of either course, and leaves when one starts.
+    const tell=key=>page.evaluate(key=>notifications.notify("review",{key}),key), tick=()=>page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+    await page.evaluate(()=>notifications.clear());await tell("before");await page.locator("#noticeBanner").waitFor();
+    await page.evaluate(()=>openGuide("book",BOOKS[0].id+"/"+BOOKS[0].chapters[0].id,{card:0}).then(()=>{}));
+    await page.locator("#noticeBanner").waitFor({state:"detached",timeout:2000});
+    await tell("during");await tick();assert.equal(await page.locator("#noticeBanner").count(),0,"over a lesson");
+    await page.evaluate(()=>{window.lanceNativeBack();selectTab("aprender");openLearn("home");});
+    await page.locator("#noticeBanner").waitFor({timeout:8000});await page.locator("#noticeBanner button").last().click();
+    // The rest of the file counts one notice.
+    await page.evaluate(()=>{notifications.clear();notifications.notify("review",{key:"r1b"});});await page.locator("#noticeBanner button").last().click();
+
     // Preferences persist and a disabled category records nothing.
     await openSettings(page);
     await page.locator('[data-notify="review"]').uncheck();
@@ -141,32 +165,126 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     assert.equal(await page.evaluate(()=>{notifications.configure({studyAt:"07:00",quietFrom:"06:00",quietTo:"09:00"});
       return new Date(notifications.nextReminder()).getHours();}),9);
 
-    // Android gets one reminder at a time, never worth showing more than an hour late or inside quiet hours.
-    const grace=await page.evaluate(()=>{const calls=[];
-      window.LanceNotify={permission:()=>"granted",schedule:(id,at,minutes)=>calls.push(minutes),cancel(){},post(){}};
-      notifications.configure({system:true,studyAt:"12:00",quietFrom:"22:00",quietTo:"08:00"});
-      notifications.configure({studyAt:"21:00",quietFrom:"21:30"});
-      delete window.LanceNotify;notifications.configure({system:false});return calls;});
-    assert.deepEqual(grace,[60,30]);
+    // Inside the quiet hours a notice waits and appears once when they end; read before that, it stays quiet.
+    const held=await page.evaluate(async()=>{
+      const banners=()=>[...document.querySelectorAll("#noticeBanner strong")].map(node=>node.textContent);
+      const wait=()=>new Promise(resolve=>setTimeout(resolve,30)),tick=()=>document.dispatchEvent(new Event("visibilitychange"));
+      notifications.clear();document.querySelector("#noticeBanner")?.remove();
+      notifications.configure({studyAt:"",quiet:true,quietFrom:"00:00",quietTo:"23:59"});
+      notifications.notify("champion",{key:"held-1"});tick();await wait();const inside=banners();
+      notifications.configure({quietFrom:"22:00",quietTo:"08:00"});tick();await wait();const after=banners();
+      document.querySelector("#noticeBanner")?.remove();tick();await wait();const again=banners();
+      notifications.configure({quietFrom:"00:00",quietTo:"23:59"});notifications.notify("round",{key:"held-2"});notifications.read();
+      notifications.configure({quietFrom:"22:00",quietTo:"08:00"});tick();await wait();
+      return {inside,after,again,read:banners()};});
+    assert.deepEqual(held,{inside:[],after:["Torneio concluído"],again:[],read:[]});
 
-    // Android: the reminder alarm owns the study notice, sign-out removes account notices from the
-    // status bar and a tapped notice opens its screen.
-    const native=await page.evaluate(async()=>{const posted=[],dismissed=[];let tapped="study";
-      window.LanceNotify={permission:()=>"granted",schedule(){},cancel(){},post:id=>posted.push(id),
-        dismiss:id=>dismissed.push(id),takeOpen(){const value=tapped;tapped="";return value;}};
-      Object.defineProperty(document,"hidden",{configurable:true,get:()=>true});
-      notifications.configure({system:true,quiet:false,categories:{study:true,tournament:true,invite:true,match:true,review:true,update:true}});
-      notifications.notify("study",{key:"native-study"});notifications.notify("round",{key:"native-round"});
-      await new Promise(resolve=>setTimeout(resolve,50));
-      delete document.hidden;
+    // Android: the page sends one plan. The alarm owns the reminder, so the page does not repeat it on screen.
+    const native=await page.evaluate(async()=>{
+      const plans=[],posted=[],dismissed=[],tests=[],opened=[];let tapped="study",state={blocked:[],dnd:false,restricted:false},permission="granted",shown=0;
+      window.nativeState=(next,right="granted")=>{state=next;permission=right;document.dispatchEvent(new Event("visibilitychange"));};
+      window.LanceNotify={permission:()=>permission,state:()=>JSON.stringify(state),plan:text=>plans.push(JSON.parse(text)),
+        post:(id,category,title)=>posted.push([id,category,title]),dismiss:id=>dismissed.push(id),shown:id=>id==="review"?shown:0,
+        test:(title,body)=>tests.push([title,body]),openSettings:what=>opened.push(what),request:()=>{permission="granted";window.lanceNotifyPermission("granted");},
+        takeOpen(){const value=tapped;tapped="";return value;}};
+      window.nativeCalls={plans,posted,dismissed,tests,opened};
+      const on={invite:true,match:true,tournament:true,study:true,review:true,update:true};
+      notifications.clear();document.querySelector("#noticeBanner")?.remove();dismissed.length=0;
+      notifications.configure({system:true,quiet:true,quietFrom:"22:00",quietTo:"08:00",studyAt:"19:00",categories:on});
+      const first=plans.at(-1);
+      notifications.configure({studyAt:"19:00"});const repeated=plans.length;
+      // Reviews due tomorrow at 10:00 are told tomorrow at the study time, with the same alarm.
+      const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);tomorrow.setHours(10,0,0,0);
+      await saveCurriculumProgress(Object.keys(CURRICULUM_LESSONS)[0],{due:tomorrow.getTime()});
+      notifications.configure({details:true});const reviews=plans.at(-1);
+      // Another course adds its own reminder without touching this file.
+      notifications.addReminder("other",{title:"Outro curso",body:"Hora do outro curso.",open:"training",next:now=>({at:now.getTime()+3600000,daily:true})});
+      const added=plans.at(-1).reminders.map(item=>item.id);
+      notifications.configure({details:false,categories:{...on,study:false,update:false}});const off=plans.at(-1);
+      notifications.configure({system:false});const none=plans.at(-1);
+      // 12:30 with the reminder at 12:00: with Android in charge the page only records it.
+      localStorage.setItem("lcNotices","{}");
+      notifications.configure({system:true,studyAt:"12:00",categories:on});document.dispatchEvent(new Event("visibilitychange"));
+      const quietly={list:notifications.list().map(item=>item.type).filter(type=>type==="study"),banner:document.querySelectorAll("#noticeBanner").length,posted:posted.length};
+      // The category is off in Android: the page says it itself.
+      localStorage.setItem("lcNotices","{}");nativeState({blocked:["study"]});
+      const instead=document.querySelector("#noticeBanner strong")?.textContent;document.querySelector("#noticeBanner")?.remove();
+      nativeState({blocked:[]});
+      // Android already told about the reviews today.
+      localStorage.setItem("lcNotices","{}");shown=Date.now()-3600000;
+      await saveCurriculumProgress(Object.keys(CURRICULUM_LESSONS)[0],{due:Date.now()-1000});document.dispatchEvent(new Event("visibilitychange"));
+      const reviewed={listed:notifications.list().some(item=>item.type==="review"),banner:document.querySelector("#noticeBanner strong")?.textContent??null};
+      // Quiet hours: Android keeps it and shows it at the end.
+      notifications.configure({quietFrom:"00:00",quietTo:"23:59"});posted.length=0;notifications.notify("round",{key:"native-quiet"});
+      const waiting={posted:[...posted],banner:document.querySelectorAll("#noticeBanner").length};
+      notifications.configure({quiet:false});dismissed.length=0;
       notifications.forgetAccount();
       selectTab("config");window.lanceNoticeOpen();
       const screen={tab,section:learnSection};
-      delete window.LanceNotify;notifications.configure({system:false,quiet:true});
-      return {posted,dismissed,screen};});
-    assert.deepEqual(native.posted,["round"]);
+      return {first,repeated,reviews,added,off,none,quietly,instead,reviewed,waiting,dismissed:[...dismissed],screen};});
+    assert.deepEqual(native.first.quiet,[1320,480]);assert.equal(native.first.update,true);
+    assert.deepEqual(native.first.reminders.map(item=>[item.id,item.category,item.daily,new Date(item.at).getHours(),item.grace]),[["study","study",true,19,180]]);
+    assert.equal(native.repeated,1,"the same plan is sent once");
+    const review=native.reviews.reminders.find(item=>item.id==="review"), study=native.reviews.reminders.find(item=>item.id==="study");
+    assert.deepEqual([review.daily,review.body,new Date(review.at).getHours(),review.at-study.at],[false,"Revisões prontas: 1.",19,86400000]);
+    assert.deepEqual(native.added,["study","review","other"]);
+    assert.deepEqual([native.off.update,native.off.reminders.map(item=>item.id)],[false,["review"]]);
+    assert.deepEqual([native.none.update,native.none.reminders],[false,[]]);
+    assert.deepEqual(native.quietly,{list:["study"],banner:0,posted:0},"one notice, on the Android bar");
+    assert.equal(native.instead,"Horário de estudo");
+    assert.deepEqual(native.reviewed,{listed:true,banner:null});
+    assert.deepEqual(native.waiting,{posted:[["round","tournament","Rodada encerrada"]],banner:0});
     assert.deepEqual(native.dismissed,["invite","contact","turn","matched"]);
     assert.deepEqual(native.screen,{tab:"aprender",section:"training"});
+
+    // Settings say what is in the way, with the screen that solves it, and send a real test.
+    await openSettings(page);
+    const status=page.locator("#notifyStatus"),fix=page.locator("#notifyFix");
+    for (const [state,permission,text,action] of [
+      [{blocked:[]},"denied","O Android está bloqueando os avisos do LanceMate.","app"],
+      [{blocked:["match"]},"granted","A categoria Partidas está desligada no Android.","match"],
+      [{blocked:[],restricted:true},"granted","O Android está impedindo o LanceMate de funcionar em segundo plano. O lembrete pode não chegar.","restricted"],
+      [{blocked:[],dnd:true},"granted","O Não perturbe está ligado. O aviso chega à barra, mas pode ficar sem som e sem aparecer na tela.","dnd"]]) {
+      await page.evaluate(([state,permission])=>nativeState(state,permission),[state,permission]);
+      assert.equal(await status.textContent(),text);
+      await fix.click();
+      assert.equal(await page.evaluate(()=>nativeCalls.opened.at(-1)),action);
+    }
+    await page.evaluate(()=>nativeState({blocked:[]},"default"));
+    assert.equal(await status.textContent(),"Falta permitir os avisos neste aparelho.");
+    await fix.click();
+    assert.equal(await status.textContent(),"Tudo certo: os avisos chegam à barra do aparelho.");
+    assert.equal(await fix.isHidden(),true);
+    assert.match(await page.locator(".notify-settings").textContent(),/Com o aplicativo fechado chegam o lembrete de estudo/);
+    await page.locator("#notifyTest").click();
+    assert.deepEqual(await page.evaluate(()=>nativeCalls.tests),[["Aviso de teste","Os avisos do LanceMate estão chegando neste aparelho."]]);
+    assert.match(await page.locator("#notifyTestStatus").textContent(),/5 segundos/);
+    await page.locator("#notifySystem").selectOption("off");
+    assert.match(await status.textContent(),/está desativado/);
+    // Invitations with the app closed: one code for the account, never its own access.
+    const closed=await page.evaluate(async()=>{
+      const log=[],bridge=window.LanceNotify,wait=()=>new Promise(done=>setTimeout(done,30)),keep={session:onlineRoom.session,ask:window.roomAuthorized,send:window.roomFetch},person=n=>({token:"a.b.c",userId:"00000000-0000-4000-8000-00000000000"+n});
+      let code="",user="",on=false,server="ready";const fresh="ab".repeat(32);
+      Object.assign(bridge,{accountNotices(text){if(!text){on=false;log.push("pause");return "off";}const wanted=JSON.parse(text);if(wanted.user!==user){user=wanted.user;code="";}on=true;log.push(wanted.invite[0]+"|"+wanted.contact[0]);return code?"on":"code";},
+        accountCode(who,value){if(who===user)code=value;},accountForget(){const last=code;code=user="";on=false;return last;},accountKnown:(kind,count)=>log.push(kind+count),accountWatching:()=>on&&Boolean(code)});
+      const asked=[];window.roomAuthorized=async path=>{asked.push(path);if(path.startsWith("/functions"))return {invites:[],contacts:[]};if(server==="old")throw Object.assign(new Error("x"),{status:404});return fresh;};window.roomFetch=async(path,data,signal,token)=>{asked.push([path,data,token??null]);};
+      const tick=async()=>{document.dispatchEvent(new Event("visibilitychange"));await wait();},codes=()=>asked.filter(item=>item==="/rest/v1/rpc/lance_notice_code").length,result={};
+      notifications.configure({system:true,quiet:false,details:false,categories:{invite:true,match:true,tournament:true,study:true,review:true,update:true}});
+      const clock=Date.now;Date.now=()=>clock()+240000;onlineRoom.session=person(1);await tick();await tick();Date.now=clock;result.first=[codes(),code===fresh,on,log.includes("Convite de partida|Solicitação de contato")];
+      result.text=notifications.settingsMarkup().includes("os convites e os pedidos de contato");
+      notifications.configure({categories:{...notifications.settings().categories,invite:false}});await wait();result.off=[on,code===fresh];
+      notifications.configure({categories:{...notifications.settings().categories,invite:true}});await wait();result.again=[on,codes()];
+      onlineRoom.session=null;await wait();result.out=[code,on,asked.at(-1)];
+      server="old";onlineRoom.session=person(2);await tick();await tick();result.old=[codes(),on,code];
+      onlineRoom.session=keep.session;window.roomAuthorized=keep.ask;window.roomFetch=keep.send;return {...result,known:log.some(item=>item==="invite0")};});
+    assert.deepEqual(closed.first,[1,true,true,true],"one code is enough");assert.equal(closed.text,true);assert.deepEqual(closed.off,[false,true],"switched off, it only pauses");assert.deepEqual(closed.again,[true,1]);
+    assert.deepEqual(closed.out,["",false,["/rest/v1/rpc/lance_notice_forget",{code:"ab".repeat(32)},null]],"signing out cancels the code");assert.deepEqual(closed.old,[2,false,""],"a server without the proposal is asked once");assert.equal(closed.known,true);
+    await openSettings(page);
+    // In the browser the test is also a real notice.
+    await page.evaluate(()=>{delete window.LanceNotify;window.systemNotices.length=0;});
+    await page.locator("#notifyTest").click();
+    await page.waitForFunction(()=>window.systemNotices.length===1,null,{timeout:8000});
+    assert.equal(await page.evaluate(()=>window.systemNotices[0].title),"Aviso de teste");
 
     await page.evaluate(()=>notifications.openCenter());
     await page.locator("#noticeClear").click();

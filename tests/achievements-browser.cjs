@@ -15,13 +15,30 @@ try{
  const count=async()=>p.evaluate(async()=>{const d=await recognitionTransaction(recognitionScope());return d.awards.map(a=>a.id).sort()});
  const poll=async(fn,wanted)=>{for(let i=0;i<100;i++){const value=await fn();if(JSON.stringify(value)===JSON.stringify(wanted))return;await p.waitForTimeout(50)}assert.deepEqual(await fn(),wanted)};
  const checkEarned=ids=>poll(count,ids);
- await p.evaluate(()=>selectTab("achievements"));await panel.locator("#recognitionSignIn").waitFor();assert.equal(await panel.locator(".achievement-card").count(),0);pass("visitor catalogue gate");
+ await p.evaluate(()=>selectTab("achievements"));await panel.locator("#recognitionCatalog").waitFor();assert.equal(await panel.locator(".achievement-card").count(),41);pass("visitor catalogue on this device");
  await realLocalMatch(p);assert.equal(await p.evaluate(()=>recognitionScope()),null);pass("visitor legal game");
  await p.evaluate(async()=>{await addHistoryGame({variant:"pgn",mv:["e4","e5"],r:"Empate"});registerPuzzle({id:"legacy-fork",theme:"fork",marks:["correct"],rating:1200});});
  await signRecognition(p,"a",true);await openRecognition(p);
- assert.equal(await panel.locator(".achievement-card").count(),31);assert.equal(await panel.locator(".achievement-card progress").count(),11);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");assert.equal(await card("pioneiro").locator("progress").count(),0);pass("real login fixture and no legacy retrocredit");
+ assert.equal(await panel.locator(".achievement-card").count(),41);assert.equal(await panel.locator(".achievement-card progress").count(),35);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");assert.equal(await card("pioneiro").locator("progress").count(),0);pass("real login fixture and no legacy retrocredit");
  await panel.locator('[data-achievement-filter="earned"]').click();assert.equal(await panel.locator(".achievement-card").count(),0);assert(await panel.locator('[data-achievement-filter="earned"]').evaluate(e=>e===document.activeElement));
- await panel.locator('[data-achievement-filter="future"]').click();assert.equal(await panel.locator(".achievement-card").count(),20);assert.equal(await panel.locator(".achievement-card progress").count(),0);pass("future filters no fake progress");
+ await panel.locator('[data-achievement-filter="future"]').click();assert.equal(await panel.locator(".achievement-card").count(),6);assert.equal(await panel.locator(".achievement-card progress").count(),0);pass("future filters no fake progress");
+ // What the server checks: progress and rewards come from its answer, are kept for this account only and are celebrated once.
+ state.recognition={badge:"team",counts:{online:2,competitivo:3,comunidade:0,qualidade:0,legado:0,pioneiro:0},awards:{competitivo:"2026-12-24T03:00:00Z",pioneiro:"2026-12-20T12:00:00Z"}};
+ await p.evaluate(()=>selectTab("profile"));await openRecognition(p);await p.locator("#recognitionNotice").waitFor();
+ assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),2);
+ assert.equal(await panel.locator('[data-achievement-filter="future"]').count(),0);assert.equal(await panel.locator(".achievement-card progress").count(),41);
+ assert.match(await card("competitivo").textContent(),/Concluída/);assert.match(await card("online").textContent(),/2 de 5/);assert.match(await card("pioneiro").textContent(),/Concluída/);
+ await panel.locator("#recognitionCollection").click();assert.equal(await panel.locator("#recognition-title-explorador").isDisabled(),false);
+ await panel.locator("#recognition-title-explorador").click();await panel.locator("#recognition-title-explorador[aria-pressed=true]").waitFor();
+ await panel.locator("#showcase-pioneiro").click();await panel.locator("#showcase-pioneiro[aria-pressed=true]").waitFor();
+ state.recognition=null;await p.evaluate(()=>selectTab("profile"));await openRecognition(p);assert.equal(await p.locator("#recognitionNotice").count(),0);
+ await panel.locator("#recognitionCollection").click();assert.equal(await panel.locator("#recognition-title-explorador").getAttribute("aria-pressed"),"true");
+ // Without the kept answer, what depended on it goes back to the default instead of breaking the page.
+ await p.evaluate(()=>{localStorage.removeItem("lcServerAwards");selectTab("profile")});await openRecognition(p);await panel.locator("#recognitionCollection").click();
+ assert.equal(await panel.locator("#recognition-title-none").getAttribute("aria-pressed"),"true");assert.equal(await panel.locator("#showcase-pioneiro").count(),0);await panel.locator("#recognitionCatalog").click();pass("server awards and safe fallback");
+ // A tournament counts when the person played it to the end, and only once.
+ assert.equal(await p.evaluate(()=>recognitionTournament(1790000000000)),true);assert.deepEqual(await count(),["torneio"]);assert.equal(await p.evaluate(()=>recognitionTournament(1790000000001)),false);
+ await p.evaluate(async()=>{await recognitionTransaction(recognitionScope(),data=>{data.events=[];data.awards=[];return {changed:true,result:null}})});pass("tournament");
  await realLocalMatch(p);await checkEarned(["primeiro"]);assert.equal(await p.locator("#recognitionNotice").count(),0);pass("actual match and protected result");
  await openRecognition(p);await p.locator("#recognitionNotice").waitFor();
  assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),1);await p.locator("#recognitionNoticeOpen").click();await panel.locator(".recognition-showcase").waitFor();
@@ -31,12 +48,12 @@ try{
  await p.reload();await p.evaluate(()=>historyReady);await p.waitForFunction(()=>Boolean(recognitionScope()));assert.equal(await p.locator("#recognitionNotice").count(),0);
  await openRecognition(p);await panel.locator("#recognitionCollection").click();assert.equal(await panel.locator("#recognition-avatar-dama").getAttribute("aria-pressed"),"true");assert.equal(await panel.locator("#showcase-primeiro").getAttribute("aria-pressed"),"true");assert.equal(await p.locator("#recognitionNotice").count(),0);pass("reload no repeated celebration and showcase preserved");
  await panel.locator("#recognitionCelebrate").uncheck();await poll(()=>p.evaluate(async()=>(await recognitionTransaction(recognitionScope())).celebrate),false);
- await p.evaluate(()=>{selectTab("aprender");openLearn("masters");openMaster(MASTER_GAMES[0],true);submitMove(g.moves({verbose:true}).find(m=>m.san==="Qb8+"))});await checkEarned(["biblioteca","primeiro"]);
+ await p.evaluate(async()=>{selectTab("aprender");openLearn("masters");await loadGames();openMaster(MASTER_GAMES[0],true);submitMove(g.moves({verbose:true}).find(m=>m.san==="Qb8+"))});await checkEarned(["biblioteca","primeiro"]);
  await openRecognition(p);assert.equal(await p.locator("#recognitionNotice").count(),0);pass("disabled celebrations do not queue old awards");
  // Actual restore mechanism only accepts ordinary saved data. Ledger isn't a backup source.
  await p.evaluate(async()=>{await applySavedValues({lch:[{m:"2p",variant:"2p",mv:["e4","e5"],r:"Empate"}],lcLibrary:{"0":{answered:true}},recognition:{awards:[{id:"pioneiro"}]}})});
  assert.deepEqual(await count(),["biblioteca","primeiro"]);pass("actual restore excludes recognition");
- await p.evaluate(()=>{onlineRoom.session=null});await panel.locator("#recognitionSignIn").waitFor();assert.equal(await panel.locator(".recognition-showcase").count(),0);pass("logout clears private UI");
+ await p.evaluate(()=>{onlineRoom.session=null});await panel.getByText("Sem conta, suas conquistas ficam só neste aparelho.",{exact:false}).waitFor();assert.equal(await panel.locator(".recognition-showcase").count(),0);assert.equal(await panel.locator('[data-achievement="biblioteca"].earned').count(),0);pass("logout clears private UI");
  await signRecognition(p,"b",true);await openRecognition(p);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");
  await panel.locator("#recognitionCollection").click();assert(await panel.locator("#recognition-avatar-dama").isDisabled());assert.equal(await panel.locator("[data-recognition-showcase]").count(),0);pass("B cannot use A rewards");
  // Source-level exercise of Maia provenance using deterministic legal engine fixtures.
@@ -87,6 +104,6 @@ try{
  // Preserve previous offline app coverage using actual SW with visitor policy.
  const offline=await b.newContext({viewport:{width:360,height:740}}),q=await offline.newPage();
  await openWorkspace(q,base);await q.waitForFunction(()=>navigator.serviceWorker.controller);
- await offline.setOffline(true);await q.reload();await q.evaluate(()=>selectTab("achievements"));await q.locator("#recognitionSignIn").waitFor();
+ await offline.setOffline(true);await q.reload();await q.evaluate(()=>selectTab("achievements"));await q.locator("#recognitionCatalog").waitFor();
  await realLocalMatch(q,false);assert(await q.evaluate(()=>g.in_checkmate()));console.log("PASS visitor service-worker offline reload");await offline.close();
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

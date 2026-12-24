@@ -7,9 +7,14 @@ trap 'rm -r -- "$temp"' EXIT
 sources=(android/java/br/com/lancecerto/app/UpdateManifest.java tests/java/UpdateManifestTest.java
   android/java/br/com/lancecerto/app/UpdateTransfer.java tests/java/UpdatePolicyTest.java
   android/java/br/com/lancecerto/app/OnlinePolicy.java android/java/br/com/lancecerto/app/GoogleOAuthPolicy.java
-  tests/java/OnlinePolicyTest.java)
+  tests/java/OnlinePolicyTest.java
+  android/java/br/com/lancecerto/app/NoticePlan.java tests/java/NoticePlanTest.java
+  android/java/br/com/lancecerto/app/AccountNotice.java tests/java/AccountNoticeTest.java
+  android/java/br/com/lancecerto/app/ShareText.java tests/java/ShareTextTest.java
+  android/java/br/com/lancecerto/app/PackStore.java tests/java/PackStoreTest.java
+  android/java/br/com/lancecerto/app/WebViewVersion.java tests/java/WebViewVersionTest.java)
 if command -v javac > /dev/null; then
-  javac --release 8 -d "$temp" "${sources[@]}"
+  javac -encoding UTF-8 --release 8 -d "$temp" "${sources[@]}"
 else
   java -jar "${LANCE_ECJ_JAR:-../stability/ecj.jar}" -8 -d "$temp" "${sources[@]}"
 fi
@@ -17,3 +22,8 @@ java -cp "$temp" br.com.lancecerto.app.UpdateManifestTest "$@"
 java -cp "$temp" br.com.lancecerto.app.UpdatePolicyTest
 
 java -cp "$temp" br.com.lancecerto.app.OnlinePolicyTest
+java -cp "$temp" br.com.lancecerto.app.NoticePlanTest
+java -cp "$temp" br.com.lancecerto.app.AccountNoticeTest
+java -cp "$temp" br.com.lancecerto.app.ShareTextTest
+java -cp "$temp" br.com.lancecerto.app.PackStoreTest
+java -cp "$temp" br.com.lancecerto.app.WebViewVersionTest

@@ -1,0 +1,420 @@
++|15.A1|She said she was tired.
++|15.A1|She said that she was tired.
++|15.A2|He told me the rumor wasn't true.
++|15.A2|He told me that the rumour was not true.
++|15.A3|The reporter asked if I had seen the accident.
++|15.A3|The reporter asked whether I'd seen the accident.
++|15.A4|She asked me when they would announce the award.
++|15.A4|She asked me when they were going to announce the prize.
++|15.A5|He said he would explain everything.
++|15.A5|He said that he was going to explain everything.
++|15.A6|My boss told me to warn the customers.
++|15.A6|My boss told me to warn the clients.
++|15.A7|Nina said she didn't like gossip.
++|15.A7|Nina said that she did not like gossip.
++|15.A8|They said they had read the comments.
++|15.A8|They said that they'd read the comments.
++|15.A9|He asked if the news was true.
++|15.A9|He asked whether the news was true.
++|15.A10|She asked why I hadn't replied.
++|15.A10|She asked why I hadn't answered.
++|15.A11|The doctor advised me to drink more water.
++|15.A11|My doctor advised me to drink more water.
++|15.A12|They told me they couldn't confirm the date.
++|15.A12|They told me that they weren't able to confirm the date.
++|15.A13|I said her opinion was important.
++|15.A13|I said that her opinion mattered.
++|15.A14|He admitted he didn't trust me.
++|15.A14|He admitted that he did not trust me.
++|15.A15|She denied that she had broken the mirror.
++|15.A15|She denied breaking the mirror.
++|15.A16|The reporter asked what the topic of the meeting was.
++|15.A16|The reporter asked what the meeting was about.
++|15.A17|The teacher told us not to interrupt.
++|15.A17|Our teacher told us not to interrupt.
++|15.A18|I asked why she was laughing at the joke.
++|15.A18|I asked her why she was laughing at the joke.
++|15.A19|He warned me that the road was closed.
++|15.A19|He warned me the road was closed.
++|15.A20|She told me she had convinced the boss.
++|15.A20|She told me that she'd persuaded her boss.
++|15.B1|I read the headline, but I didn't read the article.
++|15.B1|I read the headline but not the article.
++|15.B2|Do you trust your neighbor?
++|15.B2|Do you trust your neighbour?
++|15.B3|In my opinion, this is just gossip.
++|15.B3|In my opinion, that's only gossip.
++|15.B4|Don't interrupt me!
++|15.B4|Do not interrupt me!
++|15.B5|Nobody admits that they started the rumor.
++|15.B5|Nobody admits they started the rumour.
++|15.B6|He told a joke during the meeting.
++|15.B6|During the meeting, he told a joke.
++|15.B7|They always argue about money.
++|15.B7|They're always arguing about money.
++|15.B8|Why did you deny everything?
++|15.B8|Why did you deny it all?
++|15.B9|Can you explain the rule to me?
++|15.B9|Could you explain the rule to me?
++|15.B10|She didn't reply to my message.
++|15.B10|She didn't answer my message.
++|15.B11|The reporter confirmed the news yesterday.
++|15.B11|Yesterday, the reporter confirmed the news.
++|15.B12|I need more details.
++|15.B12|I need some more details.
++|15.B13|They're going to announce the new director's name tomorrow.
++|15.B13|They are announcing the name of the new director tomorrow.
++|15.B14|Let's change the topic.
++|15.B14|Let's change the subject.
++|15.B15|She convinced me to buy the magazine.
++|15.B15|She persuaded me to buy the magazine.
++|15.B16|A lot of people commented on the article.
++|15.B16|Many people commented on the article.
++|15.B17|Today's news is good.
++|15.B17|The news today is good.
++|15.B18|Who mentioned my name?
++|15.B18|Who was it that mentioned my name?
++|15.B19|I don't like arguing with you.
++|15.B19|I don't like to argue with you.
++|15.B20|What do you advise me to do?
++|15.B20|What would you advise me to do?
++|15.C1|She admitted that she liked gossip.
++|15.C1|She admitted she liked gossip.
++|15.C2|He advised me not to sign the contract.
++|15.C2|He advised me against signing the contract.
++|15.C3|The company denied that it was going to close.
++|15.C3|The company denied it was going to close down.
++|15.C4|The headline said the bank had closed.
++|15.C4|The headline said that the bank had closed down.
++|15.C5|Do you believe everything you read in magazines?
++|15.C5|Do you believe everything that you read in magazines?
++|15.C6|I replied that I didn't have an opinion.
++|15.C6|I replied that I had no opinion.
++|15.C7|She asked if I had read the headline.
++|15.C7|She asked whether I'd read the headline.
++|15.C8|She explained why she had been late.
++|15.C8|She explained why she was late.
++|15.C9|He never mentions his brother.
++|15.C9|He never talks about his brother.
++|15.C10|My uncle warned me not to trust that man.
++|15.C10|My uncle warned me against trusting that man.
++|15.C11|The company announced that it would hire ten people.
++|15.C11|The company announced it was going to hire ten people.
++|15.C12|Nobody laughed at my joke.
++|15.C12|No one laughed at my joke.
++|15.C13|What's the topic of the article?
++|15.C13|What is the article about?
++|15.C14|I can't convince anyone if you interrupt me.
++|15.C14|I can't persuade anybody if you interrupt me.
++|15.C15|The director said he couldn't confirm the details yet.
++|15.C15|The director said that he could not yet confirm the details.
++|15.C16|Her comment made me sad.
++|15.C16|Her comment made me feel sad.
++|15.C18|Did this rumor start in a magazine?
++|15.C18|Did this rumour begin in a magazine?
++|15.C19|He said nobody had mentioned the details.
++|15.C19|He said that no one had mentioned the details.
++|15.C20|They argued about politics all night.
++|15.C20|They spent the whole night arguing about politics.
++|15.D1|When I turned on the TV, the news had already ended.
++|15.D1|The news had already finished when I turned the television on.
++|15.D2|How long have you been arguing?
++|15.D2|How long have you two been arguing?
++|15.D3|I've been reading this magazine since 2015.
++|15.D3|I have read this magazine since 2015.
++|15.D4|If I were you, I wouldn't mention the salary.
++|15.D4|I wouldn't mention the salary if I were you.
++|15.D5|The article was written by a very young reporter.
++|15.D5|The article was written by a very young journalist.
++|15.D6|You don't have to explain all the details to me.
++|15.D6|You don't need to explain every detail to me.
++|15.D7|The news might be false.
++|15.D7|The news may be false.
++|15.D8|This is the best magazine I've ever read.
++|15.D8|This is the best magazine that I have ever read.
++|15.D9|The man who denied everything was the thief.
++|15.D9|The man that denied everything was the thief.
++|15.D10|If you tell the joke again, nobody will laugh.
++|15.D10|No one will laugh if you tell that joke again.
++|15.D11|Is she as funny as her mother?
++|15.D11|Is she as funny as her mum?
++|15.D12|I used to read all the comments.
++|15.D12|I used to read every comment.
++|15.D13|You should have warned me!
++|15.D13|You should've warned me!
++|15.D14|Has the boss confirmed the meeting yet?
++|15.D14|Did the boss already confirm the meeting?
++|15.D15|Are the headlines printed at night?
++|15.D15|Do the headlines get printed at night?
++|15.D16|I was explaining the problem when he interrupted me.
++|15.D16|He interrupted me while I was explaining the problem.
++|15.D17|I'll announce it right now.
++|15.D17|I'm going to announce this right now.
++|15.D18|They must be arguing. I hear loud voices.
++|15.D18|They must be arguing. I can hear loud voices.
++|15.D19|Who are you trying to convince?
++|15.D19|Who are you trying to persuade?
++|15.D20|My opinion is different from yours.
++|15.D20|I have a different opinion from yours.
++|15.E1|She said she loved me.
++|15.E1|She said that she loved me.
++|15.E2|My father always used to say that money can't buy love.
++|15.E2|My dad always said money doesn't buy love.
++|15.E3|The waitress asked if we were ready.
++|15.E3|The waitress asked whether we were ready.
++|15.E4|The note said not to trust anyone.
++|15.E4|The note said to trust no one.
++|15.E5|He asked me to close the window.
++|15.E5|He asked me to shut the window.
++|15.E6|I never said that!
++|15.E6|I've never said that!
++|15.E7|She told me she had sold the car.
++|15.E7|She told me that she'd sold her car.
++|15.E8|Did you tell your mom that you lost your job?
++|15.E8|Have you told your mum you've lost your job?
++|15.E9|They asked where the bathroom was.
++|15.E9|They asked where the toilet was.
++|15.E10|The police officer asked me what had happened.
++|15.E10|The policeman asked me what had happened.
++|15.E11|My coworker hasn't replied to my email yet.
++|15.E11|My colleague still hasn't answered my email.
++|15.E12|Tell him I've already left.
++|15.E12|Tell him that I already left.
++|15.E13|The weather is an easy topic.
++|15.E13|The weather is an easy subject.
++|15.E14|Don't believe every rumor you hear.
++|15.E14|Don't believe every rumour that you hear.
++|15.E15|He asked me how old I was.
++|15.E15|He asked how old I was.
++|15.E16|My grandmother always advised me to save money.
++|15.E16|My grandma has always advised me to save money.
++|15.E17|The thief admitted everything to the police.
++|15.E17|The thief confessed everything to the police.
++|15.E18|I told you it was going to rain!
++|15.E18|I told you that it was going to rain!
++|15.E19|I don't have time for gossip.
++|15.E19|I haven't got time for gossip.
++|15.E20|What did he tell you yesterday?
++|15.E20|What did he say to you yesterday?
++|r-reported1|He said he was hungry.
++|r-reported1|He said that he was hungry.
++|r-reported2|She told me she had a dog.
++|r-reported2|She told me that she had a dog.
++|r-reported3|They said they would help.
++|r-reported3|They said that they were going to help.
++|r-reported4|Rosa said she could cook.
++|r-reported4|Rosa said that she knew how to cook.
++|r-reported5|My father told me to go to bed early.
++|r-reported5|My dad told me to go to bed early.
++|r-reported6|She told us not to run.
++|r-reported6|She told us to not run.
++|r-askedif1|He asked if I was okay.
++|r-askedif1|He asked whether I was all right.
++|r-askedif2|She asked me where I lived.
++|r-askedif2|She asked where I lived.
++|r-askedif3|They asked if we had children.
++|r-askedif3|They asked whether we had any kids.
++|r-askedif4|I asked why he was sad.
++|r-askedif4|I asked him why he was sad.
++|r-askedif5|She asked who I was.
++|r-askedif5|She asked me who I was.
++|r-askedif6|The man asked when the train left.
++|r-askedif6|The man asked what time the train left.
+-|15.A1|She said me that she was tired.
+-|15.A1|She said that was tired.
+-|15.A2|He told to me that the rumor wasn't true.
+-|15.A2|He told me that the rumor didn't was true.
+-|15.A3|The reporter asked if had I seen the accident.
+-|15.A3|The reporter asked if I had saw the accident.
+-|15.A4|She asked me when they will announced the prize.
+-|15.A4|She asked me when they would announce the price.
+-|15.A5|He said that he would to explain everything.
+-|15.A5|He said that he would explain all.
+-|15.A6|My boss told me for warn the clients.
+-|15.A6|My boss said me to warn the clients.
+-|15.A7|Nina said that she didn't liked gossip.
+-|15.A7|Nina said that she didn't like of gossip.
+-|15.A8|They said that they had readed the comments.
+-|15.A8|They said that had read the comments.
+-|15.A9|He asked if the news were true.
+-|15.A9|He asked if was the news true.
+-|15.A10|She asked why I hadn't reply.
+-|15.A10|She asked why hadn't replied.
+-|15.A11|The doctor advised me drink more water.
+-|15.A11|The doctor advised to me to drink more water.
+-|15.A12|They told me that they couldn't to confirm the date.
+-|15.A12|They told me that they couldn't confirm the data.
+-|15.A13|I said that the opinion of she was important.
+-|15.A13|I said that her opinion were important.
+-|15.A14|He admitted that he didn't trust in me.
+-|15.A14|He admitted that he not trusted me.
+-|15.A15|She denied that she had broke the mirror.
+-|15.A15|She denied that she had broken the window.
+-|15.A16|The reporter asked what was the topic of the reunion.
+-|15.A16|The reporter asked what the topic of meeting was.
+-|15.A17|The teacher told us to don't interrupt.
+-|15.A17|The teacher said us not to interrupt.
+-|15.A18|I asked why she was laughing of the joke.
+-|15.A18|I asked why she was laugh at the joke.
+-|15.A19|He warned me that the road was close.
+-|15.A19|He warned me that the street it was closed.
+-|15.A20|She told me that she had convince the boss.
+-|15.A20|She told me that she had convinced the chef.
+-|15.B1|I read the headline, but I didn't read article.
+-|15.B1|I read the headline, but I no read the article.
+-|15.B2|Do you trust in your neighborhood?
+-|15.B2|Do you trusts your neighbor?
+-|15.B3|In my opinion, is just gossip.
+-|15.B3|In my opinion, this is just a gossip.
+-|15.B4|Not interrupt me!
+-|15.B4|Don't interrupt to me!
+-|15.B5|Nobody admits that they start the rumor.
+-|15.B5|Nobody doesn't admit that they started the rumor.
+-|15.B6|He told a joke during the reunion.
+-|15.B6|He telled a joke during the meeting.
+-|15.B7|They always argues about money.
+-|15.B7|They always argue for money.
+-|15.B8|Why you denied everything?
+-|15.B8|Why did you denied everything?
+-|15.B9|Can you explain me the rule?
+-|15.B9|Can you to explain the rule to me?
+-|15.B10|She didn't reply my message.
+-|15.B10|She don't replied to my message.
+-|15.B11|The reporter confirmed the news in yesterday.
+-|15.B11|The reporter has confirmed the news yesterday.
+-|15.B12|I need of more details.
+-|15.B12|I need more detail informations.
+-|15.B13|They are going to announce the name of the new director morning.
+-|15.B13|They going to announce the name of the new director tomorrow.
+-|15.B14|Let's to change the topic.
+-|15.B14|Let's change of topic.
+-|15.B15|She convinced to me to buy the magazine.
+-|15.B15|She convinced me buying the magazine.
+-|15.B16|Many people commented the article.
+-|15.B16|Much people commented on the article.
+-|15.B17|Today's news are good.
+-|15.B17|The news of today is well.
+-|15.B18|Who did mentioned my name?
+-|15.B18|Who mentioned my surname?
+-|15.B19|I don't like to discuss with you.
+-|15.B19|I don't like argue with you.
+-|15.B20|What do you advise me do?
+-|15.B20|What you advise me to do?
+-|15.C1|She admitted that liked gossip.
+-|15.C1|She admitted that she liked of gossip.
+-|15.C2|He advised me to not sign the contact.
+-|15.C2|He advised me don't sign the contract.
+-|15.C3|The company denied that it was going close.
+-|15.C3|The company denied that he was going to close.
+-|15.C4|The headline said that the bank had close.
+-|15.C4|The headline told that the bank had closed.
+-|15.C5|Do you believe in everything what you read in magazines?
+-|15.C5|You believe everything you reads in magazines?
+-|15.C6|I replied that I hadn't no opinion.
+-|15.C6|I replied that I not had an opinion.
+-|15.C7|She asked if I had read the newspaper.
+-|15.C7|She asked if I did had read the headline.
+-|15.C8|She explained why she had late.
+-|15.C8|She explained why had she been late.
+-|15.C9|He never mention his brother.
+-|15.C9|He never mentions your brother.
+-|15.C10|My uncle warned me to don't trust that man.
+-|15.C10|My uncle warned me not to trust in this men.
+-|15.C11|The company announced that it would hire ten peoples.
+-|15.C11|The company announced that it would to hire ten people.
+-|15.C12|Nobody laughed of my joke.
+-|15.C12|Nobody didn't laugh at my joke.
+-|15.C13|What the topic of the article is?
+-|15.C13|What is the topic of the article about?
+-|15.C14|I can't convince nobody if you interrupt me.
+-|15.C14|I can't convince anybody if you will interrupt me.
+-|15.C15|The director said that he couldn't confirm the details already.
+-|15.C15|The director said that he still can't confirmed the details.
+-|15.C16|Her comment made me sadness.
+-|15.C16|Her comment let me sad.
+-|15.C18|Did this rumor started in a magazine?
+-|15.C18|This rumor did start in a magazine?
+-|15.C19|He said that nobody had mention the details.
+-|15.C19|He said that nobody hadn't mentioned the details.
+-|15.C20|They argued about politicians all night.
+-|15.C20|They were argue about politics all night.
+-|15.D1|When I turned on the TV, the news had already finish.
+-|15.D1|When I turned on the TV, the news have already finished.
+-|15.D2|How long time are you arguing?
+-|15.D2|How long have you been argue?
+-|15.D3|I have been reading this magazine for 2015.
+-|15.D3|I am reading this magazine since 2015.
+-|15.D4|If I were you, I didn't mention the salary.
+-|15.D4|If I would be you, I wouldn't mention the salary.
+-|15.D5|The article was wrote by a very young reporter.
+-|15.D5|The article was written for a very young reporter.
+-|15.D6|You don't need explain me all the details.
+-|15.D6|You mustn't explain all the details to me.
+-|15.D7|The news can to be false.
+-|15.D7|The news may is false.
+-|15.D8|This is the best magazine that I already read.
+-|15.D8|This is the most good magazine I've ever read.
+-|15.D9|The man which denied everything was the thief.
+-|15.D9|The man who denied everything he was the thief.
+-|15.D10|If you will tell the joke again, nobody will laugh.
+-|15.D10|If you tell the joke again, nobody will to laugh.
+-|15.D11|Is she as funny than her mother?
+-|15.D11|Is she as funny as his mother?
+-|15.D12|I used to reading all the comments.
+-|15.D12|I use read all the comments.
+-|15.D13|You should have warn me!
+-|15.D13|You should had warned me!
+-|15.D14|Did the boss already confirmed the meeting?
+-|15.D14|Has the boss confirmed the reunion yet?
+-|15.D15|Are the headlines print at night?
+-|15.D15|Do the headlines are printed at night?
+-|15.D16|I was explaining the problem when he was interrupt me.
+-|15.D16|I explaining the problem when he interrupted me.
+-|15.D17|I will to announce this right now.
+-|15.D17|I'll announce this now same.
+-|15.D18|They must be arguing. I hear tall voices.
+-|15.D18|They must arguing. I hear loud voices.
+-|15.D19|Who you are trying to convince?
+-|15.D19|Who are you trying convince?
+-|15.D20|My opinion is different of yours.
+-|15.D20|My opinion is different from your.
+-|15.E1|She told that she loved me.
+-|15.E1|She said that loved me.
+-|15.E2|My father always said that money don't buy love.
+-|15.E2|My parents always said that money doesn't buy love.
+-|15.E3|The waitress asked if we were already.
+-|15.E3|The waitress asked if we was ready.
+-|15.E4|The note said to not trust in nobody.
+-|15.E4|The ticket said not to trust anyone.
+-|15.E5|He asked me for close the window.
+-|15.E5|He asked me to close the door.
+-|15.E6|I never sayed that!
+-|15.E6|I didn't never say that!
+-|15.E7|She told me that she had sell the car.
+-|15.E7|She told me that had sold the car.
+-|15.E8|Did you tell to your mother that you lost your job?
+-|15.E8|Did you tell your mother that you lost your work?
+-|15.E9|They asked where the bedroom was.
+-|15.E9|They asked where the bathroom stayed.
+-|15.E10|The police officer asked me what did happen.
+-|15.E10|The police officer asked to me what had happened.
+-|15.E11|My coworker didn't replied to my e-mail yet.
+-|15.E11|My coworker hasn't replied my e-mail yet.
+-|15.E12|Say him that I already left.
+-|15.E12|Tell her that I've already left.
+-|15.E13|The time is an easy topic.
+-|15.E13|The weather is a easy topic.
+-|15.E14|Don't believe every rumors you hear.
+-|15.E14|Don't believe in every rumor that you listen.
+-|15.E15|He asked me how many years I had.
+-|15.E15|He asked me how old I were.
+-|15.E16|The my grandmother always advised me to save money.
+-|15.E16|My grandmother always advised me save money.
+-|15.E17|The thief admitted everything for the police.
+-|15.E17|The thief admit everything to the police.
+-|15.E18|I told you it was going to raining!
+-|15.E18|I told you that was going to rain!
+-|15.E19|I don't have weather for gossip.
+-|15.E19|I haven't no time for gossip.
+-|15.E20|What he told you yesterday?
+-|15.E20|What did he say you yesterday?

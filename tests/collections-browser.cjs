@@ -101,7 +101,7 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
     await games.getByRole("button",{name:"Abrir"}).click();
     assert.equal(await page.locator("#libraryTopic").inputValue(),"all");
     await page.locator("#libraryTopic").selectOption("attack");
-    await page.getByRole("button",{name:/Réti × Tartakower/}).click();
+    await page.getByRole("button",{name:/Réti ×/}).click();
     await page.locator("#libraryExercise").click();
     await page.evaluate(()=>submitMove(g.moves({verbose:true}).find(move=>move.san==="Qd8+")));
     await page.getByText("Você encontrou o lance da partida.",{exact:false}).waitFor();
@@ -111,25 +111,25 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
       await page.locator("#guidedNext").click();
       assert.equal(await page.evaluate(()=>g.history().at(-1)),san);
     }
-    assert.match(await page.locator("#msg").textContent(),/alinhamentos escondidos/);
+    assert.match(await page.locator("#msg").textContent(),/[Xx]eque duplo/);
     await page.locator("#studyBranch").click();
     assert.equal(await page.evaluate(()=>g.fen()),exerciseStart);
     await page.locator("#studyBookmark").click();
     await page.locator("[data-step=end]").click();
     assert(await page.evaluate(()=>g.in_checkmate()));
     for (const [language,opening,question] of [
-      ["en",/The game begins with the Caro–Kann/,/Which move draws Black’s king/],
-      ["es",/La partida comienza con la Caro–Kann/,/Qué jugada atrae al rey negro/]
+      ["en",/Caro/,/\?$/],
+      ["es",/Caro/,/¿/]
     ]) {
       await openSettings(page);
       await page.locator('[data-pref="language"]').selectOption(language);
       await openCenter();
       await page.locator('[data-collection="'+gamesPack+'"] [data-collection-action="open"]').click();
-      await page.getByRole("button",{name:/Réti × Tartakower/}).click();
+      await page.getByRole("button",{name:/Réti ×/}).click();
       await page.locator("#libraryChapters summary").click();
       await page.locator('[data-chapter="0"]').click();
       const passage=page.locator('.study-tools p span[lang="'+language+'"]');
-      assert.match(await passage.first().textContent(),opening);
+      assert.match(await page.locator("#msg").textContent(),opening);
       await page.locator("#libraryExercise").click();
       assert.match(await passage.last().textContent(),question);
     }

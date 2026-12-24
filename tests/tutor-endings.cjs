@@ -18,7 +18,8 @@ vm.runInContext([
   fragment("function fmt(cp)","function summary()"),
   read("core/engines.js").split("\n").find(line=>line.startsWith("const STOCKFISH_SOURCE =")),
   read("raw/endgame-translations.js"),read("core/i18n.js"),read("core/tutor.js"),
-  fragment("const THEMES =","function validAnalysis(")
+  fragment("const CHANCE=","\nfunction "),
+  fragment("const TIPS =","function validAnalysis(")
 ].join("\n"),context);
 const {Chess,explainMove,tutorEvidence,tutorPlan,tutorDirectOpposition,tutorOppositionOpportunity}=context;
 const source=vm.runInContext("STOCKFISH_SOURCE",context);
@@ -72,7 +73,7 @@ assert.match(plan("4k3/5r2/8/5N2/8/8/8/4K3 w - - 0 1","Nd6+"),/xeque de d6 e tam
 assert.equal(plan("4k3/5q2/8/8/4N3/8/8/4R1K1 w - - 0 1","Ng5+"),"");
 assert.match(plan("4k3/8/4p3/3P4/8/8/8/4K3 w - - 0 1","dxe6"),/cria um peão passado em e6/);
 assert.doesNotMatch(plan("4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1","e4"),/peão passado/);
-assert.match(plan("4k3/7p/8/8/P7/8/8/R3K3 w - - 0 1","Rb1"),/coluna b, livre de peões/);
+assert.match(plan("4k3/7p/8/8/P7/8/8/R3K3 w - - 0 1","Rb1"),/coluna “b”, livre de peões/);
 assert.match(plan(new Chess().fen(),"e4"),/controla d5 e f5/);
 console.log("fork, discovered check, passed pawn, en passant, open file and centre OK");
 // Pure geometry over all directed pairs of distinct squares. This is not

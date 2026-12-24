@@ -10,4 +10,4 @@ awk -v heading="## $1" '
   selected && /^## / { exit }
   selected && (NF || started) { print; started = 1 }
   END { if (!started) exit 1 }
-' "$(dirname "$0")/../CHANGELOG.md" | if [[ "${2:-}" == --simples ]]; then sed -e 's/^### *//' -e 's/^- /• /' -e 's/`//g'; else cat; fi
+' "$(dirname "$0")/../CHANGELOG.md" | if [[ "${2:-}" == --simples ]]; then sed -e 's/^### *//' -e 's/^- /• /' -e 's/[`*]//g'; else cat; fi

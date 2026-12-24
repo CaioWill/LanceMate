@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
-const {openWorkspace}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,openWorkspace}=require("./navigation-helpers.cjs");
 const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(url).origin;
 (async()=>{const b=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});try{
 for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],[800,1280,true],[1280,800,true],[1440,900,false]])for(const theme of ["dark","light"]){
 const c=await b.newContext({viewport:{width,height},hasTouch:touch,serviceWorkers:"block"});await c.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(8000);
 try{
-await openWorkspace(p,url);
+await openWorkspace(p,url);await chooseQuickCorner(p);
 await p.evaluate(theme=>{prefs.appearance=theme;applyPrefs();selectTab("aprender")},theme);
 const settle=()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
 const active=async expected=>{const x=await p.locator("#appNav [aria-current=page]:visible").evaluateAll(es=>es.map(e=>e.dataset.t));assert.deepEqual(x,[expected]);};
@@ -15,7 +15,7 @@ const safe=async()=>{await settle();const m=await p.evaluate(()=>{
  const r=e=>e.getBoundingClientRect(),q=id=>document.querySelector(id),fab=r(q("#quickPlay")),nav=r(q("#appNav")),header=r(q("#appHeader")),bounds=quickPlayBounds();
  const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
  return {visible:!q("#quickPlay").hidden&&getComputedStyle(q("#quickPlay")).visibility!=="hidden",size:[fab.width,fab.height],radius:getComputedStyle(q("#quickPlay")).borderRadius,
- shellCollision:overlap(fab,header)||overlap(fab,nav),edge:Math.min(Math.abs(fab.left-bounds.left),Math.abs(fab.left-bounds.left-bounds.width)),inside:fab.top>=bounds.top-1&&fab.top<=bounds.top+bounds.height+1,noDock:!q("#quickDock")&&!document.body.classList.contains("quick-docked"),overflow:document.documentElement.scrollWidth-innerWidth,navOverflow:q("#appNav").scrollWidth-q("#appNav").clientWidth};
+ shellCollision:overlap(fab,header)||overlap(fab,nav),edge:Math.min(Math.abs(fab.left-bounds.left),Math.abs(fab.left-bounds.left-bounds.width)),inside:fab.top>=bounds.top-1&&fab.top<=bounds.top+bounds.height+1,noDock:!q("#quickDock")&&!document.body.classList.contains("quick-docked"),overflow:document.documentElement.scrollWidth-innerWidth,navOverflow:Math.max(0,...[...q("#appNav").querySelectorAll("button,button svg,button span")].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()).flatMap(b=>[b.right-nav.right,nav.left-b.left]))};
 });assert(m.visible&&m.size.every(v=>v===56)&&m.radius==="50%"&&!m.shellCollision&&m.edge<=1&&m.inside&&m.noDock&&m.overflow<=1&&m.navOverflow<=1,JSON.stringify(m));return m;};
 
 await active("aprender");await safe();
@@ -37,7 +37,7 @@ await p.evaluate(()=>selectTab("config"));await active(width>=1100?"config":"mor
 await p.locator("#quickPlayStyle").selectOption("normal");await settle();assert(await p.locator("#quickPlay").isHidden());assert(await p.locator("#quickConventional").isVisible());
 await p.locator("#quickPlayStyle").selectOption("floating");await safe();
 await p.locator("#quickPlayPosition").selectOption("0,0");await safe();assert.deepEqual(await p.evaluate(()=>quickPlayPositions[quickPlayCorner()]),[0,0]);
-await p.locator("#quickPlayReset").click();await safe();
+await p.locator("#quickPlayReset").click();assert.equal(await p.evaluate(()=>JSON.stringify(quickPlayPositions)),"{}");await chooseQuickCorner(p);await safe();
 await p.evaluate(()=>selectTab("aprender"));await settle();
 // A dense page must not introduce a dock or reflow.
 const measure=()=>p.evaluate(()=>{const m=document.querySelector("#appMain"),r=m.getBoundingClientRect();return [r.x,r.y,r.width,r.height,m.clientWidth,m.clientHeight]});
@@ -46,6 +46,8 @@ await settle();const denseBefore=await measure();await safe();assert.deepEqual(a
 await p.evaluate(()=>document.querySelector("#fixtureDenseContent").remove());
 // Real mouse drag to each half: edge snap preserves vertical release coordinate.
 for(const side of [0,1]){
+ // The button may be stepping aside from a "!" button: hold it only after it stops.
+ await p.waitForFunction(()=>{const top=document.querySelector("#quickPlay").getBoundingClientRect().top,now=performance.now();if(window.stillTop!==top){window.stillTop=top;window.stillAt=now;}return now-window.stillAt>300;});
  const start=await p.locator("#quickPlay").boundingBox(),bounds=await p.evaluate(()=>quickPlayBounds());
  const x=bounds.left+bounds.width*(side?.65:.35)+28,y=bounds.top+bounds.height*.42+28;
  await p.mouse.move(start.x+28,start.y+28);await p.mouse.down();await p.mouse.move(x,y,{steps:5});await p.mouse.up();

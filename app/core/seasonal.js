@@ -41,6 +41,7 @@ function refreshSeasonalAppearance(date=new Date()) {
  const board=BOARD_PALETTES.find(x=>x.id===current.board)||BOARD_PALETTES[0];
  if(root.style.getPropertyValue("--lt")!==board.light)root.style.setProperty("--lt",board.light);
  if(root.style.getPropertyValue("--dk")!==board.dark)root.style.setProperty("--dk",board.dark);
+ ownLook.paint(board.id);
  const src=current.season?"./raw/seasonal-brand/"+current.season+"-"+current.theme+".svg":"./raw/lancemate-monogram.svg";
  for(const img of document.querySelectorAll("#appHeaderBrand img,#appNavBrand img,.auth-heading img[src*='lancemate-monogram'],.welcome-brand img[src*='lancemate-monogram'],img[data-season-brand]")){
    img.dataset.seasonBrand="";

@@ -14,7 +14,7 @@ function between(begin,end,source=html) {
   assert(start>=0 && finish>start, "missing source region "+begin);
   return source.slice(start,finish);
 }
-function oneLine(begin) { return between(begin,"\n"); }
+function oneLine(begin,source) { return between(begin,"\n",source); }
 class LocalWorker {
   constructor(file) {
     assert.equal(file,"runtime/stockfish-19-lite-single.js");
@@ -34,7 +34,7 @@ function $(selector) {
   return elements.get(selector);
 }
 const ctx=vm.createContext({console,Worker:LocalWorker,DOMException,setTimeout,clearTimeout,
-  window:{LanceFiles:{},addEventListener(){}},document:{querySelector:s=>s===".tutorpage"?$(s):null},
+  window:{LanceFiles:{},addEventListener(){}},addEventListener(){},document:{addEventListener(){},querySelector:s=>s===".tutorpage"?$(s):null,createElement:()=>$("made")},
   history:{state:{lanceContextReturn:true}},$,requestAnimationFrame:fn=>fn(),assert,
   openingData:JSON.parse(read("raw/openings.json"))});
 function run(code,filename) { return vm.runInContext(code,ctx,{filename}); }
@@ -42,33 +42,37 @@ run(`
   const state={saved:{},answers:["found","found","missed","found","found","found"],probe:null};
   const readSaved=(k,v)=>state.saved[k]??v,writeSaved=(k,v)=>{state.saved[k]=v};
   const localStorage={getItem:k=>JSON.stringify(state.saved[k])??null};
-  const playerStudy={legacyDeviceOnly:()=>true,personalMode:()=>"device",capture:()=>1,
+  const playerStudy={available:()=>true,capture:()=>1,
     personalCurrent:a=>a===1,bindPlan(){},curriculum:id=>id==="training-diagnostic-v1"?
       {answers:state.answers}:id==="training-diagnostic-probe-mate-in-one-v1"?{answer:state.probe}:{}};
   const playerIdentity={capture:()=>1,sameReturnOwner:(a,b)=>a===b};
   const prefs={performance:"balanced",trainingMinutes:20,trainingConfigured:"yes"};
   const getOpenings=async()=>openingData,inBook=()=>false;
-  const RT={n:0,me:500}, P={},quickConventional={},i00Source=null,i03Source=null,i00ReadingSource=null;
+  ${oneLine("const reviewDue=",read("core/puzzle-library.js"))}
+  const RT={n:0,me:500}, P={},quickConventional={};
   let TK=0,tab="aprender",R=null,flip=false,lock=false,g,sel,pen,pf,arrows,hint,AN,SP;
   let studio=null,master=null,puzzle=null,learnSection="home";
   const restoreMarker=()=>0,gameInProgress=()=>false,openingLessonActive=()=>false;
   const selectTab=t=>tab=t, openLearn=s=>learnSection=s;
-  const noop=()=>{},list=()=>[],dueLibraryGames=list,repertoireItems=list,dueLessons=list;
+  const noop=()=>{},list=()=>[],dueLibraryGames=list,repertoireItems=list,dueLessons=list,
+    guideDueList=list,recognitionAnalysed=noop,tutorTaught=()=>true,autoAnalysis={start:noop,line:()=>"",state:()=>({enabled:false})},reviewConfirm={rest:noop},lanceRules=true,
+    appShell={course:()=>"chess",part:()=>null,full:()=>false,busy:()=>false};
   const draw=noop,snd=noop,recognitionGameMove=noop,leaveGame=noop,cancelHistoryScan=noop,
     cancelReviewAnalysis=noop,renderNotebookQuestions=noop,contentReportAction=noop;
   function show(){g=validatedRecordMoves(R.g.mv.slice(0,R.idx),R.g.initialFen)}
   function msg(value){state.html=value;$("#exerciseReviewStatus").textContent=""}
 `,"shell-double");
-for (const file of ["raw/diagnostic","raw/curriculum","raw/endgame-translations","core/i18n","core/engines","core/tutor",
+for (const file of ["raw/content-index","raw/diagnostic","raw/curriculum","raw/endgame-translations","core/i18n","raw/lessons","core/lessons","core/engines","core/tutor",
   "core/diagnostic","core/curriculum","core/history","core/progress","core/learning-home",
   "core/context-navigation"]) run(read(file+".js"),file);
 run(between("const record =","function validateBackup(",read("core/data.js")),"core/data");
+run(between("const PUZZLE_RESULTS_KEPT","function forgetPackedPuzzle(",read("core/puzzle-library.js")),"core/puzzle-library");
 run([
   between("var Chess = function(","/* export Chess object"),
   oneLine("const G={k:"),between("function save(trainingDays","function sqName("),
   between("const PT={K:","function snd("),between("function mat(c,col)","function fmt(cp)"),
   oneLine("function moveCode(m)"),between("const escapeHTML =","function botMode("),
-  between("const THEMES =","function explainMove("),
+  between("const TIPS =","function explainMove("),
   between("function validAnalysis(","function profileHTML("),
   between("function openHistoryGame(","function switchReview("),
   between("function positionKey(","function cancelReviewAnalysis("),
@@ -77,6 +81,8 @@ run([
   between("const MASTER_GAMES =","const LEARN_SECTIONS ="),
   between("const PUZZLE_LEVELS =","let learnSection=")
 ].join("\n"),"index.html");
+for (const file of ["raw/tutor-paths","core/puzzle-tutor","core/tutor-cause","core/tutor-voice","core/tutor-board","core/tutor-path","core/tutor-student"]) run(read(file+".js"),file);
+run("var historyTitle=()=>\"Partida\";tutorStudyMistakes=()=>new Map();tutorRating=()=>null;tutorRefState=()=>({first:0,last:0,missed:0});","study-double");
 run(`
   // Only replace unrelated renderers, retaining renderTraining and its own actions.
   renderDiagnostic=renderDiagnosticTime=renderTutorEvidence=renderTutorCompetences=noop;
@@ -143,7 +149,7 @@ async function main() {
       if(origin==="home"){
         const next=journeyNext([long]);assert.equal(next.kind,"priority");next.start();
       }else{
-        renderTraining($("#learnMenu"),[long]);await $("#trainingHistory").onclick({});
+        renderTraining($("#learnMenu"),[long]);await $("#tutorNextStart").onclick({});
       }
       assert.equal(tab,"rev");assert.equal(g.turn(),"b");assert.equal(flip,true);
       assert.equal(R.exercise.k,k);assert.equal(R.exercise.fromTutor,true);

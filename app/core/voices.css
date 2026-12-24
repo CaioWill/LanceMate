@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Vozes: o cartão das Configurações e a janela com uma voz por linha. A janela é a mesma do tema do app. */
+#settings .voice-card { display:grid; gap:8px; }
+#settings .voice-card:focus { outline:0; }
+#settings :is(.voice-card,#settingsEnglishBody .settings-card) > h3 { margin:0 0 4px; }
+#settings .voice-card p { margin:0; }
+.voice-more:empty { display:none; }
+#settings .voice-lines { display:grid; gap:0; }
+#settings .voice-lines .voice-line { border-radius:0; }
+#settings .voice-lines .voice-line:first-child { border-radius:7px 7px 0 0; border-bottom-width:0; }
+#settings .voice-lines .voice-line:last-child { border-radius:0 0 7px 7px; }
+.voice-chip { display:grid; place-items:center; width:44px; height:28px; border-radius:6px; background:var(--muted); color:var(--panel); }
+.voice-chip.own { background:var(--accent); }
+#settings .voice-chip svg { position:static; width:26px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+#appearanceChoiceDialog.voice-window #appearanceChoiceOptions { min-width:0; }
+.voice-list { display:grid; gap:8px; }
+#settings .voice-list h3 { margin:8px 0 0 !important; }
+.voice-row { --c:#24433a; position:relative; display:grid; grid-template-columns:52px minmax(0,1fr) 32px; align-items:center; min-height:66px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+.voice-row[data-current] { background:var(--raised); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.voice-row:is([data-voice=Marlowe],[data-voice=Micah]) { --c:#3f7a5f; }
+.voice-row:is([data-voice=Brooklyn],[data-voice=Miles]) { --c:#18688a; }
+.voice-row:is([data-voice=Juniper],[data-voice=Russell]) { --c:#a04a2b; }
+.voice-row:is([data-voice=Harper],[data-voice=Trevor]) { --c:#56716a; }
+.voice-row:is([data-voice=Delia],[data-voice=Alfie]) { --c:#354a63; }
+.voice-row:is([data-voice=Freya],[data-voice=Teddy]) { --c:#795c2c; }
+.voice-row:is([data-voice=Lottie],[data-voice=Spencer]) { --c:#6a4878; }
+.voice-row:is([data-voice=Lívia],[data-voice=Otávio]) { --c:#3f7a5f; }
+.voice-row:is([data-voice=Marina],[data-voice=Henrique]) { --c:#18688a; }
+.voice-row:is([data-voice=Renata],[data-voice=Tiago]) { --c:#a04a2b; }
+.voice-row:is([data-voice=Clara],[data-voice=Vicente]) { --c:#6a4878; }
+.voice-play { position:relative; z-index:1; justify-self:end; width:44px; height:44px; min-height:44px; padding:0; border:0; border-radius:50%; background:var(--c); color:#fffdf7; display:grid; place-items:center; }
+#settings .voice-play svg { position:static; width:22px; height:22px; fill:currentColor; }
+.voice-play .voice-halt,.voice-row[data-playing] .voice-go { display:none; }
+.voice-row[data-playing] .voice-halt { display:block; }
+/* a linha inteira escolhe a voz; o círculo fica por cima e só toca */
+.voice-pick { display:grid; gap:2px; justify-items:center; align-content:center; min-width:0; min-height:64px; padding:8px 4px; border:0; background:none; color:var(--text); text-align:center; font:inherit; }
+.voice-pick::after { content:""; position:absolute; inset:0; border-radius:12px; }
+.voice-pick strong { font-weight:650; }
+.voice-pick small { margin-inline-start:4px; font-size:max(12px,.75rem); font-weight:650; color:var(--muted); white-space:nowrap; }
+.voice-manner { font-size:.875rem; color:var(--muted); overflow-wrap:anywhere; }
+#settings .voice-check { position:static; width:24px; height:24px; fill:none; stroke:var(--accent); stroke-width:2.500; stroke-linecap:round; stroke-linejoin:round; visibility:hidden; }
+#settings [data-current] .voice-check { visibility:visible; }
+.voice-play:focus-visible,.voice-pick:focus-visible::after { outline:3px solid var(--focus,var(--accent)); outline-offset:2px; }
+.voice-pick:focus-visible { outline:0; }
+.voice-pack { display:grid; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--raised); }
+#appMain #settings #appearanceChoiceDialog .voice-pack p { margin:0; text-align:center; text-align-last:center; text-wrap:balance; }
+#settings .voice-main { background:var(--accent); border-color:var(--accent); color:var(--onaccent); }
+.voice-rules p + p { margin-top:8px !important; }
+.voice-bar { height:8px; border-radius:4px; overflow:hidden; background:var(--line); }
+.voice-bar i { display:block; height:100%; background:var(--accent); }
+@media (hover:hover) and (pointer:fine) { .voice-row:hover { background:var(--raised); } }

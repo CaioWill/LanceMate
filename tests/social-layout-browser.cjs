@@ -115,6 +115,9 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
   await eye.click();assert.equal(await password.getAttribute("type"),"password");
   assert.equal(await password.inputValue(),"fixture only");await password.fill("");
   await check("privacy");
+  await p.evaluate(()=>{const available=googleAccountAvailable;googleAccountAvailable=()=>true;onlineRoom.session.googleLinked=true;
+    openAccountPrivacy();googleAccountAvailable=available;delete onlineRoom.session.googleLinked;});
+  assert.equal(await modal.locator(".account-google-delete").count(),1);await check("privacy-google");
   console.log("PASS social layout",width,height,theme,locale);
  }
  assert.deepEqual(errors,[]);

@@ -20,7 +20,7 @@ async function verifySettingsLayout(p,{url,width,height,theme,language,errors=[]
  icons:[...panel.querySelectorAll(".settings-label-copy")].filter(visible).every(e=>{const i=e.querySelector("svg"),t=e.lastElementChild,label=e.closest("label"),c=label.querySelector("input,select"),a=r(i),b=r(t),d=r(c),l=r(label);return a.width===18&&a.height===18&&getComputedStyle(i).position==="static"&&i.getAttribute("aria-hidden")==="true"&&i.getAttribute("focusable")==="false"&&i.children.length>0&&b.left-a.right>=7&&b.right<=l.right+1&&t.scrollWidth<=t.clientWidth+1&&((d.left>=b.right-1)||(d.top>=b.bottom-1));}),
  iconCount:[...panel.querySelectorAll(".settings-label-copy")].filter(visible).length,
  appearance:[...panel.querySelectorAll(".appearance-section")].every(e=>parseFloat(getComputedStyle(e).borderTopWidth)===0)&&[...panel.querySelectorAll(".appearance-picker")].every(e=>{const s=getComputedStyle(e,"::before");return (s.content==="none"||s.content==="normal")&&parseFloat(getComputedStyle(e).borderTopWidth)>0;})&&[...panel.querySelectorAll(".appearance-pickers > .appearance-picker + .appearance-picker,.appearance-section > label + .appearance-picker")].every(e=>r(e).top-r(e.previousElementSibling).bottom>=7), count:dividers.length,hidden:[...panel.querySelectorAll(".settings-preferences > div[hidden]")].every(e=>!visible(e)),controls:[...panel.querySelectorAll(".settings-action")].filter(visible).every(e=>r(e).height>=44&&parseFloat(getComputedStyle(e).borderTopWidth)>0&&e.scrollWidth<=e.clientWidth+1)};
- });assert(m.overflow<=1&&m.groups&&m.dividers&&m.icons&&m.iconCount===(mode==="fixed"?14:mode==="bot"?13:12)&&m.appearance&&m.count===(mode==="fixed"?7:mode==="bot"?6:5)&&m.hidden&&m.controls,JSON.stringify(m));
+ });assert(m.overflow<=1&&m.groups&&m.dividers&&m.icons&&m.iconCount===(mode==="fixed"?17:mode==="bot"?16:15)+(width<1100?4:3)&&m.appearance&&m.count===(mode==="fixed"?7:mode==="bot"?6:5)+(width<1100?3:2)&&m.hidden&&m.controls,JSON.stringify(m));
  assert.equal(await p.locator("#quickBotRow").isVisible(),mode==="fixed");assert.equal(await p.locator("#quickTimeRow").isVisible(),mode!=="online");
  if(axeSource){const v=await p.evaluate(async()=>(await axe.run({include:[["#settings"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));assert.deepEqual(v,[],JSON.stringify(v));console.log("PASS axe",width,height,theme,language,mode);}
  await p.locator("#settingsTechClose").click();
@@ -28,7 +28,7 @@ async function verifySettingsLayout(p,{url,width,height,theme,language,errors=[]
  assert.equal(await p.locator("#settingsTechText").inputValue(),"");
  assert(await p.locator("#settingsTechPreview").evaluate(n=>document.activeElement===n));
  }
- for(const id of ["quickPlayReset","settingsProfile","settingsOpenAccount","backupExport","backupOpen","pgnOpen","settingsTechPreview","settingsLab","settingsClock","settingsCommunity"]){
+ for(const id of ["quickPlayReset","settingsProfile","settingsOpenAccount","backupExport","backupOpen","pgnOpen","settingsTechPreview","settingsHelpOpen"]){
  const btn=p.locator("#"+id);await btn.scrollIntoViewIfNeeded();await p.mouse.move(0,0);
  const before=await btn.evaluate(e=>getComputedStyle(e).backgroundColor);
  await btn.hover();const after=await btn.evaluate(e=>({background:getComputedStyle(e).backgroundColor,cursor:getComputedStyle(e).cursor}));
@@ -37,7 +37,7 @@ async function verifySettingsLayout(p,{url,width,height,theme,language,errors=[]
  assert(await btn.evaluate(e=>e.matches(":focus-visible")&&getComputedStyle(e).outlineStyle!=="none"),id);
  }
  // Revisão 30.1: only the external headings receive the same inset.
- const headings=await p.locator("#settings .settings-group > h2").evaluateAll(nodes=>nodes.map(e=>{const card=e.parentElement.querySelector(".settings-card"),r=e.getBoundingClientRect(),c=card.getBoundingClientRect(),s=getComputedStyle(e),range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();return {id:e.id,inset:text.left-c.left,padding:parseFloat(s.paddingInlineStart),right:text.right<=r.right-13,overflow:e.scrollWidth<=e.clientWidth+1};}));
+ const headings=await p.locator("#settings .settings-group > h2").evaluateAll(nodes=>nodes.filter(e=>e.checkVisibility()).map(e=>{const card=e.parentElement.querySelector(".settings-card"),r=e.getBoundingClientRect(),c=card.getBoundingClientRect(),s=getComputedStyle(e),range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();return {id:e.id,inset:text.left-c.left,padding:parseFloat(s.paddingInlineStart),right:text.right<=r.right-13,overflow:e.scrollWidth<=e.clientWidth+1};}));
  assert.deepEqual(headings.map(h=>h.id),sections);
  assert(headings.every(h=>Math.abs(h.inset-14)<=1&&h.padding===14&&h.right&&h.overflow),JSON.stringify(headings));
  console.log("PASS headings",width,height,theme,language);

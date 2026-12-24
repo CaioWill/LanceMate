@@ -1,0 +1,424 @@
++|18.A1|Don't give up!
++|18.A1|Never give up!
++|18.A2|Plug in the cable.
++|18.A2|Plug the cable in.
++|18.A3|The music is loud. Turn it down!
++|18.A3|The music's too loud. Turn it down!
++|18.A4|Get off the bus here.
++|18.A4|Get off of the bus here.
++|18.A5|Take off your shoes.
++|18.A5|Take your shoes off.
++|18.A6|This box is empty. Throw it away.
++|18.A6|This box is empty. Throw it out.
++|18.A7|I need to fill out this form.
++|18.A7|I have to fill in this form.
++|18.A8|Where is my jacket? I want to put it on.
++|18.A8|Where's my jacket? I'd like to put it on.
++|18.A9|She looks after her nieces and nephews.
++|18.A9|She takes care of her nephews.
++|18.A10|They are little, and she looks after them.
++|18.A10|They're small, and she takes care of them.
++|18.A11|We found out the truth.
++|18.A11|We discovered the truth.
++|18.A12|I'll pick you up at eight.
++|18.A12|I'm going to pick you up at eight o'clock.
++|18.A13|Put away the toys.
++|18.A13|Put the toys away.
++|18.A14|We ran out of milk.
++|18.A14|We've run out of milk.
++|18.A15|They set up the speaker.
++|18.A15|They installed the speaker.
++|18.A16|Turn up the volume, please.
++|18.A16|Please turn the volume up.
++|18.A17|We got off the train.
++|18.A17|We got off of the train.
++|18.A18|The car broke down.
++|18.A18|The car has broken down.
++|18.A19|When are you coming back?
++|18.A19|When will you be back?
++|18.A20|Calm down!
++|18.A20|Take it easy!
++|18.B1|Where is the switch?
++|18.B1|Where's the light switch?
++|18.B2|Put away the flashlight, please.
++|18.B2|Please put the torch away.
++|18.B3|She calmed down.
++|18.B3|She's calmed down.
++|18.B4|Turn down the speaker!
++|18.B4|Turn the speaker down!
++|18.B5|The volume is low. Turn it up!
++|18.B5|The volume's too low. Turn it up!
++|18.B6|She hung up the phone.
++|18.B6|She put the phone down.
++|18.B7|Don't hang up!
++|18.B7|Don't hang up the phone!
++|18.B8|He never shows up on time.
++|18.B8|He never turns up on time.
++|18.B9|Who threw away my pen?
++|18.B9|Who threw my pen out?
++|18.B10|The elevator broke down again.
++|18.B10|The lift has broken down again.
++|18.B11|He picked up the flashlight from the floor.
++|18.B11|He picked the torch up off the floor.
++|18.B12|Can you fill this out?
++|18.B12|Could you fill this in?
++|18.B13|Don't plug in this cable!
++|18.B13|Don't plug this cable in!
++|18.B14|Who set this up?
++|18.B14|Who put this together?
++|18.B15|Time ran out.
++|18.B15|Time's up.
++|18.B16|She put on her coat.
++|18.B16|She put her coat on.
++|18.B17|The plane took off at six.
++|18.B17|The plane took off at six o'clock.
++|18.B18|Nobody showed up.
++|18.B18|No one turned up.
++|18.B19|He came back yesterday.
++|18.B19|He got back yesterday.
++|18.B20|I give up!
++|18.B20|I'm giving up!
++|18.C1|I couldn't find the switch in the dark, so I used the flashlight.
++|18.C1|I didn't find the light switch in the dark, so I used the torch.
++|18.C2|She gave up looking for the key.
++|18.C2|She stopped looking for the key.
++|18.C3|Plug in the speaker and turn up the volume.
++|18.C3|Plug the speaker in and turn the volume up.
++|18.C4|The cables are on the floor. Put them away!
++|18.C4|The cords are on the floor. Put them away!
++|18.C5|Calm down and tell me everything.
++|18.C5|Calm down and tell me all about it.
++|18.C6|Did you find out who broke the switch?
++|18.C6|Have you found out who broke the light switch?
++|18.C7|We found out that the train was late.
++|18.C7|We found out the train was delayed.
++|18.C8|Can you pick me up at the airport?
++|18.C8|Could you pick me up from the airport?
++|18.C9|Get off the bus after the bridge.
++|18.C9|Get off the bus just after the bridge.
++|18.C10|We ran out of coffee yesterday.
++|18.C10|Yesterday we ran out of coffee.
++|18.C11|She threw away the old cable.
++|18.C11|She threw the old cable out.
++|18.C12|Don't take off your helmet!
++|18.C12|Don't take your helmet off!
++|18.C13|They set up the tent in the dark.
++|18.C13|They put the tent up in the dark.
++|18.C14|My grandmother looked after me when I was sick.
++|18.C14|My grandma took care of me when I was ill.
++|18.C15|Why did you hang up?
++|18.C15|Why did you hang up the phone?
++|18.C16|My boss showed up without telling anyone.
++|18.C16|My boss turned up without letting anybody know.
++|18.C17|It's cold. Put on your gloves.
++|18.C17|It's cold. Put your gloves on.
++|18.C18|I filled out the form, but I forgot to sign it.
++|18.C18|I filled in the form but forgot to sign it.
++|18.C19|The bus broke down, and we came back on foot.
++|18.C19|The bus broke down, so we walked back.
++|18.C20|Turn down the volume. The baby is sleeping.
++|18.C20|Turn the volume down. The baby's asleep.
++|18.D1|When we arrived, the plane had already taken off.
++|18.D1|The plane had already taken off when we got there.
++|18.D2|She has been looking for the flashlight for an hour.
++|18.D2|She's been searching for the torch for an hour.
++|18.D3|He said he would come back.
++|18.D3|He said that he'd be back.
++|18.D4|The woman who looks after my son is very kind.
++|18.D4|The woman who takes care of my son is very nice.
++|18.D5|I hate filling out forms.
++|18.D5|I hate filling in forms.
++|18.D6|If the car breaks down, call me.
++|18.D6|Give me a ring if the car breaks down.
++|18.D7|The cable was cut.
++|18.D7|The cable has been cut.
++|18.D8|You should take off that wet coat.
++|18.D8|You ought to take that wet coat off.
++|18.D9|We never found out who called.
++|18.D9|We never found out who rang.
++|18.D10|This switch doesn't work anymore.
++|18.D10|This switch no longer works.
++|18.D11|She asked us to turn down the volume.
++|18.D11|She asked us to turn the volume down.
++|18.D12|I was getting off the bus when you called.
++|18.D12|I was just getting off the bus when you rang.
++|18.D13|The speakers are more expensive than the TV.
++|18.D13|The speakers cost more than the television.
++|18.D14|He didn't show up, which made me sad.
++|18.D14|He didn't turn up, which made me sad.
++|18.D15|If I were you, I wouldn't give up.
++|18.D15|I wouldn't give up if I were you.
++|18.D16|We can't run out of water.
++|18.D16|We can't be left without water.
++|18.D17|Who is going to pick you up at the station?
++|18.D17|Who's picking you up from the station?
++|18.D18|Don't forget to put away the plates.
++|18.D18|Remember to put the plates away.
++|18.D19|She hung up without saying goodbye.
++|18.D19|She put the phone down without saying bye.
++|18.D20|Do I have to plug in the cable first?
++|18.D20|Do I need to plug the cable in first?
++|18.E1|She might come back tomorrow.
++|18.E1|She may be back tomorrow.
++|18.E2|Wake up! We're late.
++|18.E2|Wake up! We're running late.
++|18.E3|I need to calm down before the interview.
++|18.E3|I have to calm myself down before the interview.
++|18.E4|Can you turn up the volume a little?
++|18.E4|Could you turn the volume up a bit?
++|18.E5|Throw everything away except the photos.
++|18.E5|Throw out everything except for the pictures.
++|18.E6|She grew up in a small town.
++|18.E6|She was raised in a small town.
++|18.E7|Can I try on this shirt?
++|18.E7|May I try this shirt on?
++|18.E8|I put on the wrong shirt today.
++|18.E8|I put the wrong shirt on today.
++|18.E9|How long did it take you to set up the tent?
++|18.E9|How long did you take to put the tent up?
++|18.E10|Turn off the light when you leave.
++|18.E10|Switch the light off when you go out.
++|18.E11|Did you get off at the wrong station?
++|18.E11|Did you get off at the wrong stop?
++|18.E12|Do you want to go out tonight?
++|18.E12|Would you like to go out tonight?
++|18.E13|Sit down and tell me the truth.
++|18.E13|Have a seat and tell me the truth.
++|18.E14|She looked up and smiled.
++|18.E14|She looked up and gave a smile.
++|18.E15|Hurry up, or we'll miss the train!
++|18.E15|Hurry up or we're going to miss the train!
++|18.E16|I can't stand this noise anymore!
++|18.E16|I can't take this noise any longer!
++|18.E17|Call me back later.
++|18.E17|Ring me back later.
++|18.E18|She doesn't mind looking after the dog.
++|18.E18|She doesn't mind taking care of the dog.
++|18.E19|I get along well with my sister.
++|18.E19|I get on well with my sister.
++|18.E20|Come back anytime!
++|18.E20|Come back whenever you like!
++|r-phrasal1|I'm looking for my glasses.
++|r-phrasal1|I'm trying to find my glasses.
++|r-phrasal2|Our car broke down yesterday.
++|r-phrasal2|Yesterday our car broke down.
++|r-phrasal3|Did you find out her name?
++|r-phrasal3|Have you found out what her name is?
++|r-phrasal4|Put on your jacket!
++|r-phrasal4|Put your jacket on!
++|r-phrorder1|The radio is loud. Turn it down!
++|r-phrorder1|The radio's too loud. Turn it down!
++|r-phrorder2|Can you pick me up?
++|r-phrorder2|Could you come and get me?
++|r-phrorder3|These shoes are old. Throw them away.
++|r-phrorder3|These shoes are old. Throw them out.
++|r-phrorder4|The light is on. Turn it off!
++|r-phrorder4|The light's on. Switch it off!
++|r-phrkeep1|Who is going to look after us?
++|r-phrkeep1|Who will take care of us?
++|r-phrkeep2|I lost my key, and I'm looking for it.
++|r-phrkeep2|I've lost the key and I'm looking for it.
++|r-phrkeep3|We ran out of rice.
++|r-phrkeep3|We've run out of rice.
++|r-phrkeep4|Get off the bus!
++|r-phrkeep4|Get off of the bus!
+-|18.A1|No give up!
+-|18.A1|Don't desist!
+-|18.A2|Plug in cable.
+-|18.A2|Turn on the cable.
+-|18.A3|The music is loud. Turn down it!
+-|18.A3|The music is high. Turn it down!
+-|18.A4|Get down of the bus here.
+-|18.A4|Get off bus here.
+-|18.A5|Take off yours shoes.
+-|18.A5|Take out your shoes.
+-|18.A6|This box empty. Throw it away.
+-|18.A6|This box is empty. Throw away it.
+-|18.A7|I need fill out this form.
+-|18.A7|I need to fill out this formulary.
+-|18.A8|Where is my jacket? I want to put on it.
+-|18.A8|Where my jacket is? I want to put it on.
+-|18.A9|She look after her nephews.
+-|18.A9|She looks after your nephews.
+-|18.A10|They are small, and she looks after they.
+-|18.A10|Are small, and she looks after them.
+-|18.A11|We finded out the truth.
+-|18.A11|We found out the true.
+-|18.A12|I will pick up you at eight.
+-|18.A12|I will pick you up at the eight.
+-|18.A13|Put away the toy.
+-|18.A13|Guard the toys.
+-|18.A14|We stayed without milk.
+-|18.A14|We ran out milk.
+-|18.A15|They set up the sound box.
+-|18.A15|They setted up the speaker.
+-|18.A16|Turn up volume, please.
+-|18.A16|Turn on the volume, please.
+-|18.A17|We get off the train.
+-|18.A17|We descended of the train.
+-|18.A18|The car breaked down.
+-|18.A18|The car did broke down.
+-|18.A19|When you will come back?
+-|18.A19|When will you turn back?
+-|18.A20|Calm you!
+-|18.A20|Be calm down!
+-|18.B1|Where the switch is?
+-|18.B1|Where is the interruptor?
+-|18.B2|Put away the lantern, please.
+-|18.B2|Put away flashlight, please.
+-|18.B3|She calm down.
+-|18.B3|He calmed down.
+-|18.B4|Turn down speaker!
+-|18.B4|Turn off the speaker!
+-|18.B5|The volume is low. Turn up it!
+-|18.B5|The volume is short. Turn it up!
+-|18.B6|She hanged up the phone.
+-|18.B6|She turned off the phone.
+-|18.B7|Not hang up!
+-|18.B7|Don't hang off!
+-|18.B8|He never show up on time.
+-|18.B8|He never shows up in the hour.
+-|18.B9|Who threw away the my pen?
+-|18.B9|Who did threw away my pen?
+-|18.B10|The elevator broke down of new.
+-|18.B10|The elevator break down again.
+-|18.B11|He picked up the flashlight of the floor.
+-|18.B11|He caught the flashlight from the floor.
+-|18.B12|Can you to fill this out?
+-|18.B12|Can you fulfill this?
+-|18.B13|Don't plug in these cable!
+-|18.B13|Don't turn on this cable in the socket!
+-|18.B14|Who was set this up?
+-|18.B14|Who sets this up?
+-|18.B15|The weather ran out.
+-|18.B15|The time runned out.
+-|18.B16|She putted on the coat.
+-|18.B16|She dressed the coat.
+-|18.B17|The plane took off at six hours.
+-|18.B17|The plane take off at six.
+-|18.B18|Nobody didn't show up.
+-|18.B18|Anybody showed up.
+-|18.B19|He has come back yesterday.
+-|18.B19|He backed yesterday.
+-|18.B20|I'm give up!
+-|18.B20|I gives up!
+-|18.C1|I didn't found the switch in the dark, so I used the flashlight.
+-|18.C1|I didn't find the switch on the dark, so I used the flashlight.
+-|18.C2|She gave up to look for the key.
+-|18.C2|She gave up looking the key.
+-|18.C3|Plug in the speaker and to turn up the volume.
+-|18.C3|Plug in the speaker and turn down the volume.
+-|18.C4|The cables are in the floor. Put them away!
+-|18.C4|The cables are on the floor. Put it away!
+-|18.C5|Calm down and tell to me everything.
+-|18.C5|Calm down and count me everything.
+-|18.C6|Did you found out who broke the switch?
+-|18.C6|Did you find out what broke the switch?
+-|18.C7|We found out that the train were late.
+-|18.C7|We found out what the train was late.
+-|18.C8|Can you pick up me at the airport?
+-|18.C8|Can you search me at the airport?
+-|18.C9|Get off the bus after of the bridge.
+-|18.C9|Get off the bus before the bridge.
+-|18.C10|We run out of coffee yesterday.
+-|18.C10|We stayed without coffee yesterday.
+-|18.C11|She threw away the cable old.
+-|18.C11|She throws away the old cable.
+-|18.C12|Doesn't take off the helmet!
+-|18.C12|Don't take out the helmet!
+-|18.C13|They set up the barrack in the dark.
+-|18.C13|They set up the tent in dark.
+-|18.C14|My grandmother looked after of me when I was sick.
+-|18.C14|My grandfather looked after me when I was sick.
+-|18.C15|Why you hung up?
+-|18.C15|Because did you hang up?
+-|18.C16|My boss showed up without tell anyone.
+-|18.C16|My chef showed up without telling anyone.
+-|18.C17|Is cold. Put on your gloves.
+-|18.C17|It's cold. Put off your gloves.
+-|18.C18|I filled out the form, but I forgot of sign it.
+-|18.C18|I filled out the form, but I forgot to assign it.
+-|18.C19|The bus broke down, and came back on foot.
+-|18.C19|The bus broke down, and we come back on foot.
+-|18.C20|Turn down the volume. The baby sleeping.
+-|18.C20|Turn it down the volume. The baby is sleeping.
+-|18.D1|When we arrived, the plane has already taken off.
+-|18.D1|When we arrived, the plane had taken off yet.
+-|18.D2|She is looking for the flashlight for an hour.
+-|18.D2|She has been looking for the flashlight an hour ago.
+-|18.D3|He told that he would come back.
+-|18.D3|He said that would come back.
+-|18.D4|The woman which looks after my son is very kind.
+-|18.D4|The woman who look after my son is very kind.
+-|18.D5|I hate fill out forms.
+-|18.D5|I hate filling out form.
+-|18.D6|If the car will break down, call me.
+-|18.D6|If the car breaks down, call to me.
+-|18.D7|The cable was cutted.
+-|18.D7|The cable cut.
+-|18.D8|You should to take off that wet coat.
+-|18.D8|You should take off that coat wet.
+-|18.D9|We didn't never find out who called.
+-|18.D9|We never found out who turned on.
+-|18.D10|This switch don't work anymore.
+-|18.D10|This switch doesn't work more.
+-|18.D11|She asked we to turn down the volume.
+-|18.D11|She asked us for turn down the volume.
+-|18.D12|I was get off the bus when you called.
+-|18.D12|I was getting off the bus when you call.
+-|18.D13|The speakers are more expensive that the television.
+-|18.D13|The speakers are more expensives than the television.
+-|18.D14|He didn't show up, what made me sad.
+-|18.D14|He didn't showed up, which made me sad.
+-|18.D15|If I would be you, I wouldn't give up.
+-|18.D15|If I were you, I not would give up.
+-|18.D16|We can't to run out of water.
+-|18.D16|We can't run out of the water.
+-|18.D17|Who going to pick you up at the station?
+-|18.D17|Who is going to look for you at the station?
+-|18.D18|Don't forget put away the plates.
+-|18.D18|Don't forget to put away the plate.
+-|18.D19|She hung up without to say goodbye.
+-|18.D19|She hung up without telling goodbye.
+-|18.D20|Do I have plug in the cable first?
+-|18.D20|Does I have to plug in the cable first?
+-|18.E1|She might comes back tomorrow.
+-|18.E1|She must come back tomorrow.
+-|18.E2|Wake up! We late.
+-|18.E2|Wake up! We are lately.
+-|18.E3|I need to calm me down before the interview.
+-|18.E3|I need to calm down before interview.
+-|18.E4|Can you turn up the volume a few?
+-|18.E4|Can you turns up the volume a little?
+-|18.E5|Throw everything away, less the photos.
+-|18.E5|Throw away everythings, except the photos.
+-|18.E6|She was grew up in a small town.
+-|18.E6|She grew up in small town.
+-|18.E7|Can I experiment this shirt?
+-|18.E7|Can I trying on this shirt?
+-|18.E8|I put on the shirt wrong today.
+-|18.E8|I put the wrong shirt today.
+-|18.E9|How long did you take for set up the tent?
+-|18.E9|How much time you took to set up the tent?
+-|18.E10|Turn off the light when you will leave.
+-|18.E10|Turn off the light when leave.
+-|18.E11|Did you get off at the wrong season?
+-|18.E11|Did you get off at wrong station?
+-|18.E12|Do you want go out tonight?
+-|18.E12|Do you want to go out today night?
+-|18.E13|Sit down and say me the truth.
+-|18.E13|Sit down and telling me the truth.
+-|18.E14|She looked up and smile.
+-|18.E14|She looked for up and smiled.
+-|18.E15|Hurry up, or we will lose the train!
+-|18.E15|Hurry up, or we going to miss the train!
+-|18.E16|I no can stand this noise anymore!
+-|18.E16|I can't support this noise anymore!
+-|18.E17|Call me back more late.
+-|18.E17|Call back me later.
+-|18.E18|She doesn't mind to look after the dog.
+-|18.E18|She doesn't matter looking after the dog.
+-|18.E19|I get along well my sister.
+-|18.E19|I give me well with my sister.
+-|18.E20|Come back when want!
+-|18.E20|Go back anytime!

@@ -1,0 +1,202 @@
++|23.D19|You'd have a better chance if you practiced.
++|23.D19|If you practiced, you would have a better chance.
++|23.E19|If I'd brought money, I would have bought both.
++|23.E19|If I had brought some money, I would've bought them both.
+-|23.E19|If I had bring money, I would have bought both.
++|23.B16|The rain damaged the roof.
++|23.B16|The rain has damaged the roof.
++|23.D13|The cat was rescued by the neighbors.
++|23.D13|The neighbors rescued the cat.
++|24.D15|My parents got divorced in 2010.
++|24.D15|My parents divorced in 2010.
++|24.A1|If I had studied medicine, I would be a doctor today.
++|24.A1|If I'd studied medicine, today I'd be a doctor.
+-|24.A1|If I had studied medicine, I would have be a doctor today.
++|24.B11|Run, otherwise you'll be late.
++|24.B11|Hurry, otherwise you are going to be late.
++|24.A19|What would you be if you weren't an engineer?
++|24.A19|If you weren't an engineer, what would you be?
++|25.D9|I'd rather take the stairs.
++|25.D9|I prefer to take the stairs.
++|25.E18|Don't worry. He might have missed the bus.
++|25.E18|Don't worry. He may have missed his bus.
+-|25.E18|Don't worry. He may have lost the bus.
++|25.D1|If we had locked the garage, the burglar wouldn't have gotten in.
++|25.D1|If we'd locked the garage, the thief wouldn't have got in.
++|25.E4|It's possibly the best restaurant in town.
++|25.E4|It is possibly the best restaurant in the city.
+-|25.E4|It's possibly the best restaurant of the city.
++|26.C8|The government demolished a public building.
++|26.C8|The government has torn down a public building.
++|26.E15|He is said to be rich.
++|26.E15|They say he's rich.
++|26.D12|The population of this island is small.
++|26.D12|This island has a small population.
++|26.D1|If the tax were lower, more people would pay.
++|26.D1|If taxes were lower, more people would pay.
+-|26.D1|If the tax would be lower, more people would pay.
++|27.A1|She suggested going by train.
++|27.A1|She suggested taking the train.
+-|27.A1|She suggested to go by train.
++|27.E14|She thanked me for listening.
++|27.E14|She thanked me for having listened.
++|27.C15|She apologized, but it was just an excuse.
++|27.C15|She said sorry, but it was only an excuse.
++|27.D10|I wish you didn't criticize me so much.
++|27.D10|I wish you wouldn't criticize me so much.
+-|27.D10|I wish you don't criticize me so much.
++|28.B13|I don't have any energy today.
++|28.B13|I have no energy today.
++|28.D3|She didn't give up until she achieved her goal.
++|28.D3|She didn't give up until she reached her goal.
++|28.D16|Eventually, she forgave him.
++|28.D16|She eventually forgave him.
++|28.E13|I only believe what I see.
++|28.E13|I only believe in what I see.
++|29.D11|The fountain was built a century ago.
++|29.D11|The fountain was built a hundred years ago.
++|29.C2|The stroller is lighter than the wheelchair.
+-|29.C2|The stroller is more light than the wheelchair.
++|29.C19|How much is that leather jacket?
++|29.C19|How much does that leather jacket cost?
++|29.D18|The mother whose stroller broke asked for help.
++|29.D18|The mom whose stroller broke down asked for help.
++|30.A15|It was her kindness that inspired me.
++|30.A15|It was her kindness which inspired me.
++|30.D15|Your work should have been more appreciated.
++|30.D15|Your work should have been appreciated more.
++|30.B15|What is the meaning of this word?
++|30.B15|What does this word mean?
++|30.E5|What do you mean by that?
++|30.E5|What do you mean?
++|31.D10|It isn't the workload that bothers me.
++|31.D10|It's not the workload that's bothering me.
++|31.C12|We spend more on groceries than on gas.
++|31.C12|We spent more on groceries than on gas.
+-|31.C12|We spend more with groceries than with gas.
++|31.C11|She came up with a way to use less gas.
++|31.C11|She came up with a way of spending less gas.
++|31.A15|I'm looking forward to traveling.
++|31.A15|I look forward to traveling.
+-|31.A15|I'm looking forward to travel.
++|32.A5|We apologize for the inconvenience.
++|32.A5|We apologise for any inconvenience.
++|32.D7|If you had read the draft, you would have seen the mistake.
++|32.D7|If you'd read the draft, you'd have seen the error.
++|32.D18|I wish the dinner weren't so formal.
++|32.D18|I wish dinner wasn't so formal.
++|32.D10|They never apologized for the inconvenience.
++|32.D10|They have never apologized for the inconvenience.
++|33.D4|The woman whose symptoms disappeared went home.
+-|33.D4|The woman who symptoms disappeared went home.
++|33.A7|As long as you follow the diet, you'll be fine.
++|33.A7|You will be OK as long as you stick to the diet.
++|33.D18|I'm used to eating a lot of protein.
++|33.D18|I am used to eating lots of protein.
+-|33.D18|I'm used to eat a lot of protein.
++|33.D14|My finger won't stop bleeding.
+-|33.D14|My finger won't stop to bleed.
++|34.A4|What are you gonna post?
++|34.A4|What're you gonna post?
++|34.C11|That guy sells some awesome stuff.
++|34.C11|This guy sells awesome stuff.
++|34.C1|Dude, this selfie is awesome.
++|34.C1|Dude, that selfie is awesome.
++|34.C15|I hang out with them on Saturdays.
++|34.C15|On Saturdays, I hang out with them.
++|35.E14|I told you so!
++|35.E14|I did warn you!
++|35.A19|Not only did I watch the debate, but I also asked questions.
++|35.A19|Not only did I see the debate, I also asked questions.
+-|35.A19|Not only I watched the debate, but I also asked questions.
++|35.C15|She'd rather lose the debate than lie.
+-|35.C15|She would rather to lose the debate than lie.
++|35.C20|The city never forgot the crime.
++|35.C20|The town has never forgotten the crime.
++|36.D15|My neighbor has held a grudge against me for ten years.
++|36.D15|My neighbor's been holding a grudge against me for 10 years.
+-|36.D15|My neighbor holds a grudge against me for ten years.
++|36.A12|Isn't it time you set boundaries?
++|36.A12|Is it not time you set some boundaries?
++|36.B15|My grandfather snores like a bear.
++|36.B15|My grandpa snores like a bear.
++|36.E11|Do you want a hand with the bags?
++|36.E11|Do you need a hand with your bags?
++|37.D13|The effect didn't last as long as they expected.
++|37.D13|The effect did not last as long as they had expected.
++|37.C7|He quoted a survey, but without proof.
++|37.C7|He quoted a survey, but with no proof.
++|37.C18|Without a doubt, she is the best.
++|37.C18|She's the best, without a doubt.
++|37.D16|They concluded that no one was to blame.
++|37.D16|They concluded nobody was to blame.
++|38.E17|I'd do it all over again.
++|38.E17|I would do everything again.
++|38.E12|How long until it gets dark?
++|38.E12|How long before it gets dark?
++|38.C3|The sun appeared on the horizon at dawn.
++|38.C3|At dawn, the sun appeared on the horizon.
++|38.A16|Wandering around the city, I found a café.
++|38.A16|Wandering through the city, I found a coffee shop.
++|39.C3|The government promised a tax cut.
++|39.C3|The government promised a reduction in taxes.
++|39.A6|The water shortage is due to a lack of rain.
++|39.A6|The shortage of water is due to the lack of rain.
++|39.D7|The proposal you wrote needs approval.
++|39.D7|The proposal that you wrote needs to be approved.
++|39.D11|They should have foreseen the consequences.
+-|39.D11|They should have foresee the consequences.
++|40.A6|The lawyer drew up the contract.
++|40.A6|The lawyer drew the contract up.
++|40.D2|The contract is being drawn up by a lawyer.
++|40.D2|A lawyer is drawing up the contract.
++|40.D3|We should have looked into this before.
++|40.D3|We should've looked into it earlier.
++|40.A8|The director stepped down.
++|40.A8|The director has stepped down.
++|41.E2|Between you and me, I don't like him.
++|41.E2|Just between us, I don't like him.
++|41.B3|Is your phone a distraction for you?
++|41.B3|Is the phone a distraction to you?
++|41.A16|I don't like compliments. Mind you, this one was kind.
++|41.A16|I don't like compliments. Mind you, that one was nice.
++|41.E14|Have you ever heard of her?
++|41.E14|Have you heard of her?
++|42.C10|The mayor is concerned: the bridge was severely damaged.
++|42.C10|The mayor is concerned: the bridge has been badly damaged.
++|42.A15|He fell into a deep sleep.
+-|42.A15|He fell in a profound sleep.
++|42.E7|Give her a hug for me.
++|42.E7|Give her a hug from me.
+-|42.E7|Give a hug in her for me.
++|42.B2|I'm disappointed in you.
++|42.B2|I am disappointed with you.
++|43.A13|The permit is bound to expire before the party.
++|43.D5|The venue where we got married turned into a bank.
++|43.D5|The venue where we got married has turned into a bank.
++|43.B16|Is the rehearsal at eight?
++|43.B16|Is the rehearsal at 8 o'clock?
++|43.C14|Is the venue obligated to offer a refund?
++|43.C14|Does the venue have an obligation to offer a refund?
++|44.A19|He has talent and ambition, and the latter is dangerous.
++|44.C8|My rival is outgoing, and that annoys me.
++|44.C8|My rival is outgoing, which annoys me.
++|44.A12|Was it a coincidence? If not, tell me the truth.
++|44.A12|Was that a coincidence? If not, tell me the truth.
++|44.A7|She doesn't feel envy, and neither do I.
++|44.A7|She does not get jealous, and neither do I.
++|45.E19|As if I cared!
++|45.D2|I wish I hadn't spilled the beans.
+-|45.D2|I wish I didn't spilled the beans.
++|45.C15|Is it worth going the extra mile in the long run?
++|45.C15|In the long run, is it worth going the extra mile?
++|45.C20|That address doesn't ring a bell.
++|45.C20|This address doesn't ring any bells.
++|46.E1|We disagree on one fundamental point.
++|46.E1|We disagree on a fundamental point.
++|46.C8|Ultimately, the environment is not a luxury.
++|46.C8|Ultimately, the environment isn't a luxury.
++|46.E7|I had never thought of it that way.
++|46.E7|I'd never thought about it that way.
++|46.A16|To sum up, her stance is clear.
++|46.A16|To sum up, his position is clear.

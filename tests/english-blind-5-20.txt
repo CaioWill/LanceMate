@@ -1,0 +1,424 @@
++|20.A1|How much money is in the budget?
++|20.A1|How much money is there in the budget?
++|20.A2|How many donations did we receive?
++|20.A2|How many donations did we get?
++|20.A3|There aren't enough chairs.
++|20.A3|There are not enough seats.
++|20.A4|The soup is too thick.
++|20.A4|The soup's too thick.
++|20.A5|We don't have much space.
++|20.A5|We don't have a lot of room.
++|20.A6|I have few friends here.
++|20.A6|I don't have many friends here.
++|20.A7|There is little milk in the fridge.
++|20.A7|There's not much milk in the refrigerator.
++|20.A8|This hole isn't deep enough.
++|20.A8|This hole is not deep enough.
++|20.A9|We have too much food.
++|20.A9|We've got too much food.
++|20.A10|The speakers are too loud.
++|20.A10|The loudspeakers are too loud.
++|20.A11|She bought too many pairs of shoes.
++|20.A11|She's bought too many pairs of shoes.
++|20.A12|I have a few ideas.
++|20.A12|I've got some ideas.
++|20.A13|Add a little butter.
++|20.A13|Put in a bit of butter.
++|20.A14|The budget isn't big enough.
++|20.A14|The budget is not large enough.
++|20.A15|How many people are in the crowd?
++|20.A15|How many people are there in the crowd?
++|20.A16|These pants are too tight.
++|20.A16|These trousers are too tight.
++|20.A17|There isn't enough space in the car.
++|20.A17|There's not enough room in the car.
++|20.A18|How much flour did you use?
++|20.A18|How much flour have you used?
++|20.A19|Several neighbors helped.
++|20.A19|Several neighbours helped out.
++|20.A20|We have plenty of food.
++|20.A20|We've got lots of food.
++|20.B1|The music is too loud!
++|20.B1|That music's too loud!
++|20.B2|Count the money, please.
++|20.B2|Please count the money.
++|20.B3|Is the lake deep?
++|20.B3|Is it a deep lake?
++|20.B4|This book is thick, but that one is thin.
++|20.B4|This is a thick book, but that one's thin.
++|20.B5|Thin slices, please.
++|20.B5|Thinly sliced, please.
++|20.B6|Count the coins in the jar.
++|20.B6|Count the coins that are in the jar.
++|20.B7|I bought a dozen eggs.
++|20.B7|I got a dozen eggs.
++|20.B8|I need a pair of gloves.
++|20.B8|I'm in need of a pair of gloves.
++|20.B9|What was the amount of the donation?
++|20.B9|How much was the donation?
++|20.B10|Add the flour slowly.
++|20.B10|Slowly add the flour.
++|20.B11|Mix the eggs and the sugar.
++|20.B11|Mix the eggs and sugar together.
++|20.B12|She poured the water into the glass.
++|20.B12|She poured the water in the cup.
++|20.B13|Is the movie theater full?
++|20.B13|Is the cinema full?
++|20.B14|My tooth is loose.
++|20.B14|I have a loose tooth.
++|20.B15|There's a crowd outside.
++|20.B15|There is a crowd of people outside.
++|20.B16|Is a dozen enough?
++|20.B16|Will a dozen be enough?
++|20.B17|That's enough!
++|20.B17|Enough already!
++|20.B18|Don't pour oil down the sink.
++|20.B18|Do not pour oil in the sink.
++|20.B19|The amount is wrong.
++|20.B19|The amount is incorrect.
++|20.B20|How much is this jar of honey?
++|20.B20|How much does this jar of honey cost?
++|20.C1|Few people know that.
++|20.C1|Not many people know about this.
++|20.C2|The budget is small, but it's enough.
++|20.C2|It's a small budget, but it is sufficient.
++|20.C3|You put too much butter in the cake.
++|20.C3|You've put too much butter in the cake.
++|20.C4|The first pair was tight, and the second one was too loose.
++|20.C4|The first pair was tight, and the second was too loose.
++|20.C5|The crowd was too big for the square.
++|20.C5|The crowd was too large for the plaza.
++|20.C6|This rope isn't thick enough.
++|20.C6|This rope is not thick enough.
++|20.C7|I read several books this year.
++|20.C7|I've read several books this year.
++|20.C8|Several donations arrived today.
++|20.C8|Several donations came in today.
++|20.C9|Count to ten and pour the water.
++|20.C9|Count to ten, then pour the water.
++|20.C10|Don't run! We have plenty of time.
++|20.C10|Don't run! We've got lots of time.
++|20.C11|The ice is too thin to walk on.
++|20.C11|The ice is too thin for walking on.
++|20.C12|The river isn't deep enough to swim in.
++|20.C12|The river is not deep enough for swimming.
++|20.C13|There's plenty of space for everyone.
++|20.C13|There is plenty of room for everybody.
++|20.C14|Mix a little butter with the flour.
++|20.C14|Mix a bit of butter into the flour.
++|20.C15|Add a dozen eggs and mix everything.
++|20.C15|Add a dozen eggs and mix it all together.
++|20.C16|The jars are full of coins.
++|20.C16|The jars are filled with coins.
++|20.C17|The TV is too loud. I can't sleep.
++|20.C17|The television is too loud. I can't get to sleep.
++|20.C18|We spent a large amount of money.
++|20.C18|We spent a large sum of money.
++|20.C19|This shirt is tight, but that one is loose.
++|20.C19|This shirt's tight, but that one's loose.
++|20.C20|The bus is full. There aren't enough seats.
++|20.C20|The bus is full. There are not enough places to sit.
++|20.D1|The owner hadn't counted the money.
++|20.D1|The owner had not counted the money.
++|20.D2|They have been mixing the paint for an hour.
++|20.D2|They've been stirring the paint for an hour.
++|20.D3|She said the budget was too small.
++|20.D3|She said that the budget was too small.
++|20.D4|The man whose donation helped us is very rich.
++|20.D4|The man whose donation helped us is very wealthy.
++|20.D5|She hates being in a crowd.
++|20.D5|She hates to be in a crowd.
++|20.D6|Turn down the music! It's too loud.
++|20.D6|Turn the music down! It's too loud.
++|20.D7|Do you know how much space we have?
++|20.D7|Do you know how much room we've got?
++|20.D8|If we had enough flour, we would make two cakes.
++|20.D8|We'd make two cakes if we had enough flour.
++|20.D9|Several tickets were sold today.
++|20.D9|Several tickets have been sold today.
++|20.D10|This coat is thicker than mine.
++|20.D10|This jacket is thicker than mine.
++|20.D11|This is the deepest lake in the country.
++|20.D11|This lake is the deepest in the country.
++|20.D12|You should add more butter.
++|20.D12|You ought to add some more butter.
++|20.D13|My shoes used to be tight.
++|20.D13|My shoes used to be too tight.
++|20.D14|How many pairs of sneakers have you bought?
++|20.D14|How many pairs of trainers have you bought so far?
++|20.D15|She was pouring the milk when the jar broke.
++|20.D15|She was pouring the milk when the jug broke.
++|20.D16|We ran out of flour.
++|20.D16|We've run out of flour.
++|20.D17|Thin slices are better than thick slices.
++|20.D17|Thin slices are better than thick ones.
++|20.D18|Could you count again?
++|20.D18|Could you count it again?
++|20.D19|The restaurant was already full when we arrived.
++|20.D19|When we got there, the restaurant was already full.
++|20.D20|A dozen eggs costs less here.
++|20.D20|A dozen eggs is cheaper here.
++|20.E1|I'm too tired to cook.
++|20.E1|I am too tired to do any cooking.
++|20.E2|He isn't old enough to drive.
++|20.E2|He's not old enough to drive.
++|20.E3|There's plenty of food in the fridge.
++|20.E3|There is a lot of food in the refrigerator.
++|20.E4|How much time is left?
++|20.E4|How much time is there left?
++|20.E5|There's only a little milk.
++|20.E5|There is only a little bit of milk.
++|20.E6|I've done this too many times.
++|20.E6|I have done that too many times already.
++|20.E7|Do you drink enough water?
++|20.E7|Are you drinking enough water?
++|20.E8|There's a lot of noise here.
++|20.E8|It's very noisy in here.
++|20.E9|Almost nobody came.
++|20.E9|Hardly anyone came.
++|20.E10|I'll call you in a few minutes.
++|20.E10|I'll ring you in a few minutes.
++|20.E11|Speak louder, please.
++|20.E11|Please speak up.
++|20.E12|How many times have you seen this movie?
++|20.E12|How many times have you watched this film?
++|20.E13|This suitcase is too heavy for me.
++|20.E13|This bag is too heavy for me.
++|20.E14|The amount isn't right.
++|20.E14|The amount is not correct.
++|20.E15|My belt is loose.
++|20.E15|My belt's loose.
++|20.E16|We don't have enough bread for everyone.
++|20.E16|We haven't got enough bread for everybody.
++|20.E17|A lot of people don't know that.
++|20.E17|Many people don't know about this.
++|20.E18|She speaks too fast.
++|20.E18|She talks too quickly.
++|20.E19|How much sugar do you want in your coffee?
++|20.E19|How much sugar would you like in your coffee?
++|20.E20|Less is more.
++|20.E20|Less really is more.
++|r-muchmany1|How many books do you have?
++|r-muchmany1|How many books have you got?
++|r-muchmany2|How much milk do you want?
++|r-muchmany2|How much milk would you like?
++|r-muchmany3|I don't have many friends.
++|r-muchmany3|I don't have a lot of friends.
++|r-muchmany4|We don't have much money.
++|r-muchmany4|We don't have a lot of money.
++|r-fewlittle1|There are few chairs here.
++|r-fewlittle1|There aren't many chairs here.
++|r-fewlittle2|I have little time.
++|r-fewlittle2|I don't have much time.
++|r-fewlittle3|Wait a few minutes.
++|r-fewlittle3|Wait for a few minutes.
++|r-fewlittle4|I speak a little English.
++|r-fewlittle4|I can speak a bit of English.
++|r-tooenough1|This coffee is too hot.
++|r-tooenough1|This coffee's too hot.
++|r-tooenough2|There are too many cars on this street.
++|r-tooenough2|There are too many cars in this street.
++|r-tooenough3|The room isn't big enough.
++|r-tooenough3|The bedroom is not large enough.
++|r-tooenough4|We have enough water.
++|r-tooenough4|We've got enough water.
+-|20.A1|How many money is there in the budget?
+-|20.A1|How much money have in the budget?
+-|20.A2|How many donations we received?
+-|20.A2|How much donations did we receive?
+-|20.A3|Not have enough chairs.
+-|20.A3|There aren't enough chair.
+-|20.A4|The soup is too much thick.
+-|20.A4|The soup are too thick.
+-|20.A5|We not have much space.
+-|20.A5|We don't have many space.
+-|20.A6|I have few friend here.
+-|20.A6|I have little friends here.
+-|20.A7|There is few milk in the fridge.
+-|20.A7|Have little milk in the fridge.
+-|20.A8|This hole isn't enough deep.
+-|20.A8|This hole not is deep enough.
+-|20.A9|We have too many food.
+-|20.A9|We have food too much.
+-|20.A10|The speakers is too loud.
+-|20.A10|The sound boxes are too loud.
+-|20.A11|She bought too many pairs shoes.
+-|20.A11|She buy too many pairs of shoes.
+-|20.A12|I have a few idea.
+-|20.A12|I have a little ideas.
+-|20.A13|Add a few butter.
+-|20.A13|Add a little of butter.
+-|20.A14|The budget isn't enough big.
+-|20.A14|The budget don't is big enough.
+-|20.A15|How many people are in crowd?
+-|20.A15|How many people there are in the crowd?
+-|20.A16|This pants are too tight.
+-|20.A16|These pants are tight too.
+-|20.A17|There isn't enough space at the car.
+-|20.A17|Don't has enough space in the car.
+-|20.A18|How many flour did you use?
+-|20.A18|How much flour did you used?
+-|20.A19|Several neighborhoods helped.
+-|20.A19|Several of neighbors helped.
+-|20.A20|We has plenty of food.
+-|20.A20|We have a plenty of food.
+-|20.B1|The music is too high!
+-|20.B1|The music are too loud!
+-|20.B2|Count the moneys, please.
+-|20.B2|Tell the money, please.
+-|20.B3|Does the lake is deep?
+-|20.B3|Is deep the lake?
+-|20.B4|This book is thick, but those is thin.
+-|20.B4|This book is thick, but that one is fine.
+-|20.B5|Thins slices, please.
+-|20.B5|Slices thin, please.
+-|20.B6|Count the coins on the jar.
+-|20.B6|Count the coins in jar.
+-|20.B7|I bought a dozen of eggs.
+-|20.B7|I did bought a dozen eggs.
+-|20.B8|I need a pair gloves.
+-|20.B8|I need of a pair of gloves.
+-|20.B9|How was the amount of the donation?
+-|20.B9|What were the amount of the donation?
+-|20.B10|To add the flour slowly.
+-|20.B10|Add the flours slowly.
+-|20.B11|Mix the eggs and the salt.
+-|20.B11|Mix the eggs and a sugar.
+-|20.B12|She poured the water on the glass.
+-|20.B12|She pour the water into the glass.
+-|20.B13|Is full the movie theater?
+-|20.B13|Are the movie theater full?
+-|20.B14|My teeth is loose.
+-|20.B14|The my tooth is loose.
+-|20.B15|Has a crowd outside.
+-|20.B15|There is crowd outside.
+-|20.B16|Does a dozen is enough?
+-|20.B16|Is a dozens enough?
+-|20.B17|Already arrives!
+-|20.B17|That enough!
+-|20.B18|Don't pour oil on the sink.
+-|20.B18|Not pour oil in the sink.
+-|20.B19|The account is wrong.
+-|20.B19|The amount are wrong.
+-|20.B20|How much costs this jar of honey?
+-|20.B20|How much does this jar of honey costs?
+-|20.C1|Few people knows this.
+-|20.C1|Little people know this.
+-|20.C2|The budget is small, but it enough.
+-|20.C2|The budget it's small, but it's enough.
+-|20.C3|You put too many butter in the cake.
+-|20.C3|You putted too much butter in the cake.
+-|20.C4|The first pair was tight, and the second was loose too.
+-|20.C4|The first pair was tight, and the two was too loose.
+-|20.C5|The crowd was too big for square.
+-|20.C5|The crowd was big too much for the square.
+-|20.C6|This rope isn't fat enough.
+-|20.C6|This rope no is thick enough.
+-|20.C7|I have read several book this year.
+-|20.C7|I has read several books this year.
+-|20.C8|Arrived several donations today.
+-|20.C8|Several donations has arrived today.
+-|20.C9|Count until the ten and pour the water.
+-|20.C9|Count to ten and to pour the water.
+-|20.C10|Not run! We have plenty of time.
+-|20.C10|Don't run! We have plenty of times.
+-|20.C11|The ice is too thin for walk on.
+-|20.C11|The ice is too thick to walk on.
+-|20.C12|The river isn't deep enough for to swim in.
+-|20.C12|The river don't is deep enough to swim in.
+-|20.C13|Has plenty of space for everyone.
+-|20.C13|There is plenty of space for all the world.
+-|20.C14|Mix a few butter with the flour.
+-|20.C14|Mix a little butter the flour.
+-|20.C15|Add a dozen of eggs and mix everything.
+-|20.C15|Add a dozen eggs and mixes everything.
+-|20.C16|The jars are full with coins.
+-|20.C16|The jars is full of coins.
+-|20.C17|The television is too loud. I don't can sleep.
+-|20.C17|The television is too tall. I can't sleep.
+-|20.C18|We spended a large amount of money.
+-|20.C18|We spent an amount large of money.
+-|20.C19|This shirt tight, but that one is loose.
+-|20.C19|This shirt is tight, but that one is lost.
+-|20.C20|The bus is full. There aren't enough seat.
+-|20.C20|The bus is full. Not have enough seats.
+-|20.D1|The donor hadn't counted the money.
+-|20.D1|The owner hadn't count the money.
+-|20.D2|They are mixing the paint for an hour.
+-|20.D2|They have been mixing the paint since an hour.
+-|20.D3|She said me that the budget was too small.
+-|20.D3|She said that the budget too small.
+-|20.D4|The man who donation helped us is very rich.
+-|20.D4|The man whose donation helped we is very rich.
+-|20.D5|She hates be in a crowd.
+-|20.D5|She hate being in a crowd.
+-|20.D6|Low the music! It's too loud.
+-|20.D6|Turn down the music! Is too loud.
+-|20.D7|Do you know how much space do we have?
+-|20.D7|Do you know how many space we have?
+-|20.D8|If we had enough flour, we will make two cakes.
+-|20.D8|If we had enough flour, we would make two cake.
+-|20.D9|Several tickets were sell today.
+-|20.D9|Several tickets was sold today.
+-|20.D10|This coat is more thicker than mine.
+-|20.D10|This coat is thicker than my.
+-|20.D11|This is the deeper lake in the country.
+-|20.D11|This is deepest lake in the country.
+-|20.D12|You should to add more butter.
+-|20.D12|You should add most butter.
+-|20.D13|My shoes were used to be tight.
+-|20.D13|Mine shoes used to be tight.
+-|20.D14|How many pairs of sneakers you have bought?
+-|20.D14|How many pairs of tennis have you bought?
+-|20.D15|She was pouring the milk when the jar breaked.
+-|20.D15|She pouring the milk when the jar broke.
+-|20.D16|We stayed without flour.
+-|20.D16|We ran out flour.
+-|20.D17|Thin slices are better that thick slices.
+-|20.D17|Thin slices are more better than thick slices.
+-|20.D18|Could you to count again?
+-|20.D18|Could you count of new?
+-|20.D19|The restaurant is already full when we arrived.
+-|20.D19|The restaurant was already full when arrived.
+-|20.D20|A dozen eggs cost fewer here.
+-|20.D20|A dozen egg cost less here.
+-|20.E1|I'm too tired for cook.
+-|20.E1|I'm very tired to cook.
+-|20.E2|He doesn't have enough age to drive.
+-|20.E2|He isn't enough old to drive.
+-|20.E3|There is plenty of food in fridge.
+-|20.E3|There are plenty of food in the fridge.
+-|20.E4|How much time lacks?
+-|20.E4|How many time is left?
+-|20.E5|There is only a few milk.
+-|20.E5|Only has a little milk.
+-|20.E6|I have already done this too much times.
+-|20.E6|I have already do this too many times.
+-|20.E7|Does you drink enough water?
+-|20.E7|Do you drink enough of water?
+-|20.E8|There is many noise here.
+-|20.E8|There is a lot of noisy here.
+-|20.E9|Almost nobody didn't come.
+-|20.E9|Almost anybody came.
+-|20.E10|I'll call you in a little minutes.
+-|20.E10|I'll call to you in a few minutes.
+-|20.E11|Speak more loud, please.
+-|20.E11|Speak higher, please.
+-|20.E12|How many times you have seen this movie?
+-|20.E12|How many times have you saw this movie?
+-|20.E13|This suitcase is too heavy for I.
+-|20.E13|This suitcase too heavy for me.
+-|20.E14|The amount doesn't is right.
+-|20.E14|Amount isn't right.
+-|20.E15|My belt is free.
+-|20.E15|My belt it's loose.
+-|20.E16|We don't have enough breads for everyone.
+-|20.E16|We doesn't have enough bread for everyone.
+-|20.E17|Many people doesn't know this.
+-|20.E17|Much people don't know this.
+-|20.E18|She speaks too fastly.
+-|20.E18|She speak too fast.
+-|20.E19|How much sugar do you want on your coffee?
+-|20.E19|How many sugar do you want in your coffee?
+-|20.E20|Less are more.
+-|20.E20|Minus is more.

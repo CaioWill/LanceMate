@@ -122,7 +122,7 @@ function align(logp,T,words,V){
 }
 /* Leitura livre: o que o modelo escreveria sozinho, com o quadro de cada palavra. */
 function greedy(logp,T,V){
-  const C=BLANK+1,out=[];let last=BLANK,text="",free=0;
+  const C=BLANK+1,out=[];let last=BLANK,free=0;
   for(let t=0;t<T;t++){
     let id=0;for(let c=1;c<C;c++)if(logp[t*C+c]>logp[t*C+id])id=c;free+=logp[t*C+id];
     if(id!==BLANK&&id!==last){const p=V.list[id];if(p[0]==="▁"||!out.length)out.push({word:p.replace("▁",""),from:t,to:t});else{out.at(-1).word+=p;out.at(-1).to=t;}}

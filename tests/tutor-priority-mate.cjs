@@ -33,7 +33,9 @@ function $(selector) {
   });
   return elements.get(selector);
 }
+let counted=0; // the days in a row hear of the review
 const ctx=vm.createContext({console,Worker:LocalWorker,DOMException,setTimeout,clearTimeout,
+  studyDays:{done:course=>{assert.equal(course,"chess");counted++;}},
   window:{LanceFiles:{},addEventListener(){}},addEventListener(){},document:{addEventListener(){},querySelector:s=>s===".tutorpage"?$(s):null,createElement:()=>$("made")},
   history:{state:{lanceContextReturn:true}},$,requestAnimationFrame:fn=>fn(),assert,
   openingData:JSON.parse(read("raw/openings.json"))});
@@ -245,4 +247,4 @@ async function main() {
     assert.equal(JSON.stringify([RT,progressData.rating,diagnosticAnswers(),long.mv]),baseline);
   })()`,"priority-scenarios");
 }
-main().catch(error=>{console.error(error);process.exitCode=1});
+main().then(()=>assert(counted>0,"a saved review counts for the days in a row")).catch(error=>{console.error(error);process.exitCode=1});

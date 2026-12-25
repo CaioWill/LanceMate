@@ -46,7 +46,7 @@ const assert=require("node:assert/strict"),{syncDevices}=require("./sync-devices
     // As duas linhas juntas, com uma frase só no fim
     await propose("032_english_progress.sql");await phone.evaluate(()=>writeSaved("lcEnglish",{v:2,began:true,unit:"1",M:{done:{"1.A1":{ok:true,ts:10,times:1}}}}));
     await db.query("select public.lance_awards_sync($1,'awardsDelete',(select revision from public.local_awards),null)",[ana]);await reopen(phone);await row(phone).waitFor();
-    await phone.locator("[data-sync-group=english]").check();await join(phone,"Pronto. O inglês e as conquistas");
+    await phone.locator("[data-sync-group=english]").check();await join(phone,"Pronto. O que se junta");
     await names(phone,{en:"Achievements",es:"Logros"});
     // As telas mostram o mesmo número
     for(const page of [phone,tablet])assert.deepEqual((await own(page)).ids,["blitz","garfo","primeiro"]);

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_back" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="10dp" android:paddingBottom="10dp">
+    <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/widget_muted" android:maxLines="1" />
+    <LinearLayout android:id="@+id/row0" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:visibility="gone">
+        <TextView android:id="@+id/label0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/widget_text" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/value0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/widget_accent" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:visibility="gone">
+        <TextView android:id="@+id/label1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/widget_text" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/value1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/widget_accent" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:visibility="gone">
+        <TextView android:id="@+id/label2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/widget_text" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/value2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/widget_accent" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="3dp" android:visibility="gone">
+        <TextView android:id="@+id/label3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/widget_text" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/value3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/widget_accent" android:maxLines="1" />
+    </LinearLayout>
+    <TextView android:id="@+id/foot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/widget_muted" android:maxLines="2" />
+</LinearLayout>

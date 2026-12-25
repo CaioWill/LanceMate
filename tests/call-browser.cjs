@@ -11,11 +11,11 @@ const EAR=`self.onmessage=({data})=>postMessage({id:data.id,ok:1,texto:"",conf:0
 const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":72265148};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[];
-  const open=async({width=384,height=781,able=true,has=1,facts={},letter="normal",look="light",sound=null,motion="reduce"}={})=>{
+  const open=async({width=384,height=781,able=true,has=1,facts={},letter="normal",look="light",sound=null,motion="reduce",course="english",notice=""}={})=>{
     const c=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:"block",reducedMotion:motion});
-    await c.addInitScript(({able,has,facts,TOTAL,letter,look,sound})=>{
-      if(!localStorage.semente){localStorage.semente=1;localStorage.lcFirstAccess='"done"';localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({textSize:letter,appearance:look});}
-      if(window.top!==window)return;
+    await c.addInitScript(({able,has,facts,TOTAL,letter,look,sound,course,notice})=>{
+      if(!localStorage.semente){localStorage.semente=1;localStorage.lcFirstAccess='"done"';localStorage.lcCourse=JSON.stringify(course);localStorage.lcPrefs=JSON.stringify({textSize:letter,appearance:look});}
+      if(window.top!==window)return;if(notice)window.LanceNotify={takeOpen(){const n=notice;notice="";return n;}};
       const P=window.pacotes=Object.fromEntries(Object.entries(TOTAL).map(([id,t])=>[id,{got:has?t:0,total:t,running:false}]));
       window.LancePacks={state:id=>JSON.stringify(P[id]?{ready:P[id].got>=P[id].total,got:P[id].got,running:P[id].running}:{ready:false,got:0,running:false}),
         start(id){P[id].running=true;setTimeout(()=>{if(!P[id].running)return;P[id].got=Math.max(P[id].got,Math.round(P[id].total/2));window.lancePack(id,"progress",P[id].got);},20);},
@@ -33,13 +33,13 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
       window.LanceCall={able:()=>able,facts:()=>JSON.stringify({android:35,arm64:true,dotprod:true,memTotal:7400,memLivre:3800,espaco:90000,bateria:80,carregando:false,economia:false,quente:false,...facts}),
         open(){ia.abriu++;setTimeout(()=>ia.modo==="nao abre"?window.lanceCall("error",0,"start"):window.lanceCall("ready",0,0),10);},
         ask(id){ia.pedidos++;ia.pensando=(ia.pensando||0)+1;setTimeout(()=>{ia.pensando--;},15);if(ia.modo==="cai")return setTimeout(()=>window.lanceCall("error",0,"gone"),10);setTimeout(()=>{window.lanceCall("part",id,F[ia.pedidos%F.length]);window.lanceCall("done",id,0);},15);},stop(){},close(){ia.fechou++;}};
-    },{able,has,facts,TOTAL,letter,look,sound});
+    },{able,has,facts,TOTAL,letter,look,sound,course,notice});
     await c.route("**/core/voices-worker.js",r=>r.fulfill({contentType:"text/javascript",body:VOICE}));
     await c.route("**/core/call-ear-worker.js",r=>r.fulfill({contentType:"text/javascript",body:EAR}));
     await c.route("**/pacotes/**",r=>r.fulfill({body:Buffer.alloc(2000,1)}));
     const p=await c.newPage();p.setDefaultTimeout(15000);p.on("pageerror",e=>errors.push(e.message));
     await p.goto(base);await p.waitForFunction(()=>!document.documentElement.dataset.startup);p.f=await frameOf(p);
-    const first=p.f.getByText("Nunca estudei");if(await first.count()){await first.click();await p.waitForTimeout(250);}
+    const first=p.f.getByText("Nunca estudei");if(!notice&&await first.count()){await first.click();await p.waitForTimeout(250);}
     return p;
   };
   const row=p=>p.f.locator("button[data-a=ligar]").first(), stage=(p,s)=>p.locator("#callStage "+s), title=(p,t)=>p.locator("#callStage h1").filter({hasText:t}).waitFor();
@@ -102,7 +102,7 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
     await p.context().close();ok("ligação inteira: ajuda, repetir, fim, o que rever no Tutor, e a conversa não fica guardada");
   }
   { // a IA some no meio, não abre, e a tela apaga
-    const p=await open();await enter(p);await dial(p,"noor");await p.evaluate(()=>{ia.modo="cai";});await stage(p,".lig-esc input").fill("I like the stars");await stage(p,".lig-esc button").click();
+    const p=await open();await enter(p);await dial(p,"clari");await p.evaluate(()=>{ia.modo="cai";});await stage(p,".lig-esc input").fill("I like the stars");await stage(p,".lig-esc button").click();
     await title(p,"A ligação não abriu");await p.evaluate(()=>{ia.modo="nao abre";});await stage(p,"[data-a=liga]").click();await title(p,"A ligação não abriu");
     await p.evaluate(()=>{ia.modo="boa";});await stage(p,"[data-a=liga]").click();await stage(p,".lig-esc input").waitFor();const was=await p.evaluate(()=>ia.fechou);
     await p.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});
@@ -130,19 +130,52 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
     for(const [width,height] of [[320,640],[781,384]]){const q=await open({width,height,letter:"extra",look:"dark",sound:{nasce:"speaker"}});await enter(q);await stage(q,"[data-q=diego]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-fala[data-k=vez]").waitFor();await stage(q,".lig-alto").click();await inside(q,"viva-voz "+width);
       const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),a=b(".lig-alto"),p=b(".lig-placa"),n=b(".lig-nota"),x=b(".lig-aviso");const longe=(i,j)=>i.right<=j.left||j.right<=i.left||i.bottom<=j.top+2||j.bottom<=i.top+2;return {nome:longe(a,p)&&longe(p,x)&&longe(a,x),nota:longe(n,p)&&n.left>=0&&n.right<=innerWidth};});assert.deepEqual(c,{nome:true,nota:true},"nada se encosta em "+width);await shot(q,"viva-voz-"+width);await q.context().close();}
     for(const [width,height] of [[1300,812],[781,384]]){const q=await open({width,height});await enter(q);await stage(q,"[data-q=kai]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-cham").waitFor();
-      const corte=s=>q.locator("#callStage "+s+">svg").getAttribute("viewBox"),chamando=await corte(".lig-anel"),largo=(await stage(q,".lig-anel").boundingBox()).width;await stage(q,".lig-folha").waitFor();
+      const corte=s=>q.locator("#callStage "+s+">svg").first().getAttribute("viewBox"),chamando=await corte(".lig-anel"),largo=(await stage(q,".lig-anel").boundingBox()).width;await stage(q,".lig-folha").waitFor();
       assert.equal(chamando,await corte(".lig-palco"),"deitado, chamando tem o mesmo corte da conversa");assert.equal(largo,(await stage(q,".lig-palco").boundingBox()).width);
       const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),f=b(".lig-palco"),p=b(".lig-placa"),x=b(".lig-aviso");return {aviso:x.left>=f.right&&innerWidth-x.right<20,nome:p.top>f.height*.7&&p.bottom<=innerHeight&&p.right<=f.right};});assert.deepEqual(c,{aviso:true,nome:true},"deitado, nada em cima do rosto em "+width);await q.context().close();}
     ok("viva-voz: botão, fone, próxima ligação, e o som volta ao normal nos três fins");
   }
-  { // a cabeça parada enquanto a IA abre, escuta e pensa: balançando, a tela tirava processador dela
-    const p=await open({motion:"no-preference"}),head=()=>p.evaluate(()=>[...new Set([...document.querySelectorAll("#callStage .lig-vivo .cab")].map(e=>getComputedStyle(e).animationPlayState))].join());
-    await enter(p);await stage(p,"[data-q=kai]").click();await stage(p,"h1").filter({hasText:"Kai"}).waitFor();assert.equal(await head(),"paused","na página da pessoa");
-    await p.evaluate(()=>{window.cenas=new Set();new MutationObserver(()=>{const f=document.querySelector("#callStage .lig-fala"),h=document.querySelector("#callStage .lig-vivo .cab");if(h)cenas.add((f?f.dataset.k||"fala":"chamando")+(ia.pensando?" pensando":"")+" "+getComputedStyle(h).animationPlayState);}).observe(document.querySelector("#callStage"),{subtree:true,childList:true,attributes:true});});
-    await stage(p,"[data-a=liga]").click();await stage(p,".lig-fala[data-k=vez]").waitFor();assert.equal(await head(),"paused","na vez da pessoa");
-    await p.waitForTimeout(100);const seen=await p.evaluate(()=>[...cenas]);assert(seen.includes("chamando paused")&&!seen.includes("chamando running"),seen.join());assert(seen.some(x=>/running$/.test(x)),"ela balança quando fala: "+seen.join());
-    await write(p,"I like music and I like soccer.");await p.waitForTimeout(100);const all=await p.evaluate(()=>[...cenas]);assert(all.some(x=>/pensando paused/.test(x))&&!all.some(x=>/pensando running/.test(x)),"parada enquanto a IA pensa: "+all.join());
-    await p.context().close();ok("a cabeça só balança enquanto a pessoa fala");
+  { // o rosto: a boca só abre com som, a cara acompanha a conversa, a cabeça não se mexe, e a folha de trás nunca é redesenhada
+    const p=await open({motion:"no-preference"}),face=()=>p.evaluate(()=>LanceCalls.face);await enter(p);await stage(p,"[data-q=kai]").click();await stage(p,".lig-cara .cara").waitFor();
+    await p.evaluate(()=>{window.cenas=[];window.outras=0;const see=()=>{const f=document.querySelector("#callStage .lig-fala"),e=LanceCalls.face;if(e&&f)cenas.push({k:f.dataset.k||"",pensando:Boolean(ia.pensando),...e});requestAnimationFrame(see);};see();
+      new MutationObserver(l=>{for(const m of l)if(m.target.closest?.(".cam:not(.cara)"))outras++;}).observe(document.querySelector("#callStage"),{subtree:true,childList:true,attributes:true});});
+    await stage(p,"[data-a=liga]").click();await stage(p,".lig-fala[data-k=vez]").waitFor();await p.waitForTimeout(350);assert.equal((await face()).aberta,false,"na vez da pessoa a boca fica fechada");
+    await write(p,"I like music and I like soccer.");await p.waitForTimeout(350);await stage(p,".lig-esc input").fill("My dog died yesterday");await stage(p,".lig-esc button").click();await stage(p,".lig-fala[data-k=dela]").waitFor();await stage(p,".lig-esc input").waitFor();await p.waitForTimeout(350);const seen=await p.evaluate(()=>cenas);
+    assert(seen.some(x=>x.k==="dela"&&x.a>.3),"a boca abre com a voz");assert(!seen.some(x=>x.pensando&&x.aberta&&x.a>.3),"boca fechada enquanto a IA pensa");assert(seen.some(x=>x.cara==="pensando"),"cara de quem pensa");assert(seen.some(x=>x.cara==="preocupada"),"notícia triste muda a cara");const sad=seen.findIndex(x=>x.cara==="preocupada");assert(seen.slice(sad+25).every(x=>x.s===0),"sem sorriso na conversa triste");
+    assert.equal(await p.evaluate(()=>outras),0,"só a folha do rosto muda");assert.equal(await p.evaluate(()=>document.querySelector("#callStage .lig-palco").getAnimations({subtree:true}).filter(a=>a instanceof CSSAnimation).length),0,"nenhuma animação contínua no retrato");
+    // as seis vozes de verdade, quadro a quadro: o centro da boca não pula, a largura muda devagar, e nenhuma parte dela fica transparente
+    const steps=await p.evaluate(async()=>{const E=ExpressaoChamada,out={},c=new OfflineAudioContext(1,48000,48000);
+      const box=n=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<60;i+=6)for(let k=0;k<7;k++){const t=k/6,u=1-t,q=j=>u*u*u*n[i+j]+3*u*u*t*n[i+2+j]+3*u*t*t*n[i+4+j]+t*t*t*n[i+6+j];x0=Math.min(x0,q(0));x1=Math.max(x1,q(0));y0=Math.min(y0,q(1));y1=Math.max(y1,q(1));}return [(x0+x1)/20,(y0+y1)/20,(x1-x0)/10];};
+      for(const who in Gente.JEITO){const s=(await c.decodeAudioData(await(await fetch("raw/voices/"+who+".ogg")).arrayBuffer())).getChannelData(0),m=[0,0,0];let open=0;
+        for(const smile of [0,Gente.JEITO[who].feliz,1]){const hear=E.ouvido(48000),L=E.labios();L.A.s=L.B.s=1;L.A.f=smile;let was=null;for(let t=0;t<s.length/48+1500;t+=1000/30){const at=Math.floor(t*48);if(at+512<s.length){const o=hear.le(s.subarray(at,at+512),t);L.som(o.a,o.r,t);}else L.cala();L.passo(1000/30,t);if(L.B.a>.3)open++;const b=box(Gente.forma(who,L.B));if(was)b.forEach((v,i)=>{m[i]=Math.max(m[i],Math.abs(v-was[i]));});was=b;}if(L.B.s!==1||L.B.a)m[0]=99;}
+        out[who]=[...m,open];}return out;});
+    for(const [who,[x,y,wide,open]] of Object.entries(steps))assert(x<=1.2&&y<=2.5&&wide<=6.5&&open>60,`${who}: pulo de ${x.toFixed(1)}, ${y.toFixed(1)}, largura ${wide.toFixed(1)}, aberta em ${open}`);
+    assert.equal(await p.evaluate(()=>document.querySelectorAll("#callStage .ba").length===1&&!document.querySelector("#callStage .ba[style*=opacity]")&&getComputedStyle(document.querySelector("#callStage .ba")).opacity==="1"),true,"uma boca só, sempre inteira");
+    // "Ouvir a voz": a boca segue a gravação e para com ela
+    await stage(p,"[data-a=desliga]").click();await stage(p,"[data-a=sai]").click();await enter(p);await stage(p,"[data-q=clari]").click();await stage(p,"[data-a=amostra]").click();await p.waitForFunction(()=>LanceCalls.face.a>.3);await stage(p,"[data-a=amostra]").click();await p.waitForFunction(()=>!LanceCalls.face.aberta);
+    await p.context().close();
+    // quem desliga as animações: nada pisca, e a boca só alterna entre fechada e uma abertura fixa
+    const q=await open();await enter(q);await q.evaluate(()=>{window.cenas=[];const see=()=>{const e=LanceCalls.face;if(e)cenas.push(e);requestAnimationFrame(see);};see();});await dial(q);const still=await q.evaluate(()=>cenas);assert(still.every(x=>x.olho!=="fechados"&&x.olho!=="meio"&&!x.quadro),"sem movimento");assert(still.every(x=>!x.aberta||x.a===.4));await q.context().close();
+    ok("o rosto: boca pelo som, cara pela conversa, uma folha só é redesenhada, e respeita quem desliga as animações");
+  }
+  { // Clari no lugar da Noor: o que contaram passa uma vez só; e a roupa nunca repete a da última ligação
+    const p=await open();await p.evaluate(()=>{localStorage.lcCall=JSON.stringify({noor:["Likes the moon.","Told Noor about a dog.","Has two sisters."],clari:["Drinks tea."],kai:["Likes rice."],vezes:3});});
+    await enter(p);assert.equal(await stage(p,"[data-q=noor]").count(),0);assert.equal(await stage(p,"[data-q=clari]").count(),1);await stage(p,"[data-q=clari]").click();await stage(p,".lig-cara .cara").waitFor();
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.lcCall)),{clari:["Likes the moon.","Has two sisters.","Drinks tea."],kai:["Likes rice."],vezes:3});
+    const looks=[];for(let k=0;k<4;k++){await stage(p,"[data-a=liga]").click();await stage(p,".lig-esc input").waitFor();looks.push(await p.evaluate(()=>JSON.parse(localStorage.lcCall).visual.clari));await stage(p,"[data-a=desliga]").click();await stage(p,".lig-num").waitFor();}
+    assert(looks.every((x,i)=>x>=0&&x<3&&x!==looks[i-1]),"visuais: "+looks);assert.equal(await p.evaluate(()=>{localStorage.lcCall=JSON.stringify({visual:{kai:1},vezes:1});return LanceCalls.remembers();}),false,"a roupa não é lembrança");
+    await p.context().close();ok("Clari no lugar da Noor, com o que já contaram; a roupa muda a cada ligação");
+  }
+  { // enquanto a IA lê a frase, o rosto quase não redesenha: no A35, cada desenho atrasava a primeira palavra dela (449 ms parado, 543 ms com vinte desenhos)
+    const p=await open({motion:"no-preference"});await enter(p);
+    const seen=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={};
+      for(const who of Object.keys(Gente.JEITO)){const box=document.createElement("div");box.className="lig-vivo";box.style.cssText="position:fixed;inset:0;z-index:99";document.body.append(box);
+        const face=Gente.vivo(box,who,{}),eyes=[...box.querySelectorAll(".ir")];face.cara("feliz");await wait(700);let changed=false,n=0,last="";const watch=new MutationObserver(()=>{changed=true;});watch.observe(box,{subtree:true,attributes:true});
+        face.cala();face.ritmo(true);face.pensa();const from=performance.now();while(performance.now()-from<1000){await new Promise(requestAnimationFrame);const now=eyes.map(e=>getComputedStyle(e).transform).join();if(changed||last&&now!==last)n++;changed=false;last=now;}
+        const {cara,quadro}=face.estado;watch.disconnect();face.ritmo(false);face.cara("feliz");await wait(900);out[who]={n,cara,quadro,volta:face.estado.cara,sorri:face.estado.s>.9};face.para();box.remove();}
+      return out;});
+    for(const [who,x] of Object.entries(seen)){assert(x.n<=6,`${who} redesenha ${x.n} vezes enquanto a IA lê`);assert.deepEqual({...x,n:0},{n:0,cara:"pensando",quadro:false,volta:"feliz",sorri:true},who);}
+    await p.context().close();ok("pensando, o rosto muda em poucos desenhos e deixa o processador para a IA");
   }
   { // configurações: esquecer e apagar o pacote
     const p=await open();await p.evaluate(()=>{localStorage.lcCall=JSON.stringify({kai:["He likes rice."],vezes:2});settingsPages.open("settingsEnglish");});await p.locator("#englishCall").scrollIntoViewIfNeeded();
@@ -150,9 +183,24 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
     const erase=()=>p.locator("#englishCallErase");await erase().click();assert.ok(await p.evaluate(()=>pacotes["ligacao-en-1"].got>0));await erase().click();
     await p.waitForFunction(()=>!pacotes["ligacao-en-1"].got&&!pacotes["ouvido-en-1"].got);assert.ok(await p.evaluate(()=>pacotes["vozes-en-1"].got>0));await p.context().close();ok("configurações: esquece o que lembram, apaga o pacote em dois toques e deixa as vozes");
   }
-  for(const [width,height,letter,look] of [[384,781,"normal","light"],[320,640,"extra","dark"],[800,1280,"normal","light"],[781,384,"normal","dark"],[740,360,"extra","light"],[844,390,"extra","dark"]]){
+  { // o widget do celular: abre a pessoa escolhida, e a ligação só começa com outro toque
+    const p=await open(),go=who=>p.evaluate(who=>homeWidgets.go("widgetcall"+who),who),quiet=async()=>{await p.waitForTimeout(300);assert.deepEqual(await p.evaluate(()=>[mic,document.querySelectorAll("#callStage .lig-cham,#callStage .lig-esc").length]),[0,0],"não liga sozinho nem abre o microfone"); /* the AI may already be getting ready, as in every opening of this screen */};
+    await p.evaluate(()=>{window.mic=0;const real=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=(...a)=>{mic++;return real(...a);};});
+    await p.evaluate(()=>selectTab("jogar"));await go("clari");await title(p,"Clari");await quiet();
+    await go("kai");await title(p,"Kai");await quiet();assert.equal(await p.locator("#callStage").count(),1);
+    await stage(p,"[data-a=liga]").click();await stage(p,".lig-esc input").waitFor();assert.equal(await p.evaluate(()=>mic),1,"o microfone é pedido em Ligar");await go("zoe");await p.waitForTimeout(300);assert.match(await stage(p,".lig-placa").innerText(),/Kai/,"quem está conversando não é trocado");
+    await stage(p,"[data-a=desliga]").click();await stage(p,".lig-num").waitFor();await go("zoe");await title(p,"Zoe");await stage(p,"[data-a=escolher]").click();await title(p,"Com quem");await stage(p,"[data-a=sai]").click();assert.equal(await gone(p),",0,0");
+    await p.f.locator("[data-m=explore][aria-pressed=true]").waitFor();
+    // com partida aberta, pergunta antes
+    await p.evaluate(()=>{selectTab("jogar");});await p.evaluate(()=>{window.pediu=0;const real=confirmExit;confirmExit=f=>{pediu++;window.seguir=()=>real(f);};});await go("diego");await p.waitForTimeout(300);assert.deepEqual(await p.evaluate(()=>[pediu,Boolean(document.querySelector("#callStage"))]),[1,false]);await p.context().close();
+    const q=await open({has:0});await q.evaluate(()=>homeWidgets.go("widgetcallclari"));await stage(q,"[data-a=baixa]").waitFor();await q.context().close();
+    const no=await open({able:false});await no.evaluate(()=>homeWidgets.go("widgetcallclari"));await no.f.locator("[data-m=explore][aria-pressed=true]").waitFor();await no.waitForTimeout(300);assert.equal(await no.locator("#callStage").count(),0);await no.context().close();
+    for(const course of ["chess","english"]){const cold=await open({course,notice:"widgetcallclari"});await title(cold,"Clari");await cold.context().close();} // o toque é que abre o app
+    ok("widget de ligação: a pessoa escolhida, sem ligar sozinho, com pergunta antes de sair da partida, sem pacote e sem aparelho para ligar");
+  }
+  for(const [width,height,letter,look,who="diego"] of [[384,781,"normal","light"],[320,640,"extra","dark","clari"],[800,1280,"normal","light","zoe"],[781,384,"normal","dark","clari"],[740,360,"extra","light","maya"],[844,390,"extra","dark"]]){
     const p=await open({width,height,letter,look,has:0}),n=width+"-"+look;await enter(p);await inside(p,n+" porta");await stage(p,"[data-a=baixa]").click();await stage(p,"#ligPct").waitFor();await p.waitForTimeout(80);await inside(p,n+" baixando");
-    await p.evaluate(()=>{for(const id in pacotes)chega(id);});await title(p,"Com quem");await inside(p,n+" escolher");await shot(p,n+"-escolher");await stage(p,"[data-q=diego]").click();await inside(p,n+" pessoa");await seen(p,"h1",n+" nome da pessoa");await shot(p,n+"-pessoa");
+    await p.evaluate(()=>{for(const id in pacotes)chega(id);});await title(p,"Com quem");await inside(p,n+" escolher");await shot(p,n+"-escolher");await stage(p,`[data-q=${who}]`).click();await inside(p,n+" pessoa");await seen(p,"h1",n+" nome da pessoa");assert(await p.evaluate(who=>{const m=document.querySelector("#callStage .cara").getScreenCTM(),low=Math.max(...["bem","o","riso"].flatMap(k=>ArteGente[who].b[k].slice(0,62).filter((_,i)=>i%2)))/10+2;return m.d*low+m.f<=document.querySelector("#callStage .ouvir").getBoundingClientRect().top;},who),n+": o botão não cobre a boca aberta");await shot(p,n+"-pessoa");
     await stage(p,"[data-a=liga]").click();await stage(p,".lig-cham").waitFor();await inside(p,n+" chamando");await stage(p,".lig-esc input").waitFor();await inside(p,n+" conversa");await apart(p,n+" conversa");await shot(p,n+"-conversa");
     await stage(p,"[data-a=ajuda]").click();await inside(p,n+" ajuda");await shot(p,n+"-ajuda");await write(p,"i eated fish yesterday");await stage(p,"[data-a=desliga]").click();await stage(p,".lig-num").waitFor();await inside(p,n+" fim");await seen(p,"h1",n+" título do fim");await seen(p,".lig-num",n+" resultado do fim");await shot(p,n+"-fim");
     await p.context().close();ok("telas em "+width+"×"+height+", letra "+letter+", "+look);

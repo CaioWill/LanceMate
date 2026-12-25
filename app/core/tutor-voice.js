@@ -16,7 +16,7 @@ const tutorJoin=text=>tutorArticles(text.replace(/,,/g,",").replace(/,([.:])/g,"
 const tutorArticles=text=>uiLanguage==="es"?text.replace(/\b(a|de) el /g,(whole,word)=>word==="a"?"al ":"del "):uiLanguage==="en"?text:text.replace(/\bde ([oa]) (?=[a-zç]{3})/g,"d$1 ");
 const tutorFactText=entry=>JSON.stringify(TUTOR_PATHS[entry.point].facts?.[entry.fact]??TUTOR_PATHS[entry.point].fact??"");
 function tutorHappened(entry) {
-  if (entry.point==="unclear") return uiText(entry.cost>=MOVE_CUTS[2]?"{best} era bem melhor do que {move}, mas o motivo não cabe em uma frase: compare as duas linhas nos detalhes. Não conta como ponto fraco.":"{best} era melhor do que {move}, mas a diferença é pequena e difícil de ver. Não conta como ponto fraco.",{best:localizedNotation(entry.best),move:localizedNotation(entry.move)});
+  if (entry.point==="unclear") return uiText(entry.cost>=MOVE_CUTS[2]?"{best} era bem melhor do que {move}, mas o motivo não cabe em uma frase: compare as duas linhas nos detalhes. Não conta como ponto fraco.":"{best} era melhor do que {move}, mas a diferença parece pequena e é difícil de ver. Não conta como ponto fraco.",{best:localizedNotation(entry.best),move:localizedNotation(entry.move)});
   const path=TUTOR_PATHS[entry.point], said=san=>san&&localizedNotation(san), at=pair=>pair&&pzAt(...pair);
   const start=said(entry.reply), key=said(entry.key);
   const fact=path.facts?.[entry.one?"check":entry.fact]??path.fact??Object.values(path.facts)[0], placed=/\{piece\} em \{square\}/.test(fact[0]);
@@ -53,8 +53,8 @@ function tutorBetter(position,row,entry) {
   const targets=tutorForkTargets(after,best);
   if (targets&&!tutorCanRetake(after,best)) return say("ataca {targets} ao mesmo tempo.",{targets:pzList(targets.map(([type,square])=>pzAt(type,square)))});
   if (/[kq]/.test(best.flags)) return say("o rei fica protegido e a torre entra no jogo.");
-  // "Loses nothing" is checked on the line, not only on the square.
-  const kept=()=>{const base=tutorBalance(position,best.color);return tutorSteps(position,row.bestLine??[],best.color).slice(0,7).every(step=>step.value-base>=PZ_VALUE[best.captured]);};
+  // "Loses nothing" is checked on the whole line, not only on the square: what comes back later was not free.
+  const kept=()=>{const base=tutorBalance(position,best.color);return tutorSteps(position,row.bestLine??[],best.color).every(step=>step.value-base>=PZ_VALUE[best.captured]);};
   if (best.captured&&!tutorCanRetake(after,best)&&kept()&&!tutorHanging(after,tutorOther(after.turn()))) return say("captura {piece} em {square} sem perder nada.",{piece:pzPiece(best.captured),square:tutorTakenAt(best)});
   const own=entry?.square&&position.get(entry.square);
   if (own&&own.color===best.color) {
@@ -90,7 +90,7 @@ function tutorDetails(row) {
 const tutorProse=(told,row)=>'<p>'+told.text.map(escapeHTML).join(" ")+'</p>'+(told.better?'<p><b>'+escapeHTML(told.better)+'</b></p>':"")+
   '<details class="tutor-details"><summary>'+uiText("Ver detalhes")+'</summary>'+tutorDetails(row).map(text=>'<p>'+escapeHTML(text)+'</p>').join("")+'</details>';
 Object.assign(UI_MESSAGES,{
-  "{best} era melhor do que {move}, mas a diferença é pequena e difícil de ver. Não conta como ponto fraco.":["{best} was better than {move}, but the difference is small and hard to see. It does not count as a weak point.","{best} era mejor que {move}, pero la diferencia es pequeña y difícil de ver. No cuenta como punto débil."],
+  "{best} era melhor do que {move}, mas a diferença parece pequena e é difícil de ver. Não conta como ponto fraco.":["{best} was better than {move}, but the difference looks small and is hard to see. It does not count as a weak point.","{best} era mejor que {move}, pero la diferencia parece pequeña y es difícil de ver. No cuenta como punto débil."],
   "{then}, depois de {first},":["{then}, after {first},","{then}, después de {first},"],
   "Na partida, foi isso que aconteceu.":["That is what happened in the game.","En la partida, eso fue lo que pasó."],"Na partida, a peça foi capturada do mesmo jeito: veio {move}.":["In the game the piece was captured all the same: {move} was played.","En la partida, la pieza fue capturada igualmente: se jugó {move}."],"Na partida isso não aconteceu: veio {move}.":["In the game this did not happen: {move} was played.","En la partida esto no pasó: se jugó {move}."],"Lance do adversário.":["The opponent’s move.","Jugada del rival."],"{piece} de {from}, já":["{piece} from {from}, by then","{piece} de {from}, ya"],
   "ataca {piece} em {square}.":["it attacks {piece} on {square}.","ataca {piece} en {square}."],

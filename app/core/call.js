@@ -5,14 +5,22 @@
    stay in memory and are gone when it ends. The other files are only read when somebody opens the call. */
 const appCall=(()=>{
   const PACKS=["ouvido-en-1","vozes-en-1","ligacao-en-1"], KEY="lcCall", SPACE=350;
-  const FILES=["english-speech-core","call-core","call-themes","call-people","call-faces","call-ideas","call-better","call-fits","call-engine","call-screen"];
+  const FILES=["english-speech-core","call-core","call-themes","call-people","call-art","call-faces","call-expression","call-ideas","call-better","call-fits","call-engine","call-screen"];
   let stage=null, opening=false, screen=null, engine=null, reading=null, brain=null, answers=0, asked=new Map(), score=null, wanted=false, unit=1, done=null, returnTo=null;
 
   const able=()=>{try {return Boolean(window.LanceCall?.able());} catch(_) {return false;}};
   const list=()=>PACKS.map(id=>appPacks.state(id));
   const ready=()=>list().every(pack=>pack.ready);
-  const memory=()=>{try {const saved=JSON.parse(localStorage.getItem(KEY));return saved&&typeof saved==="object"?saved:{};} catch(_) {return {};}};
+  const memory=()=>{try {const saved=JSON.parse(localStorage.getItem(KEY));return saved&&typeof saved==="object"?moved(saved):{};} catch(_) {return {};}};
   const keep=change=>{try {localStorage.setItem(KEY,JSON.stringify({...memory(),...change}));} catch(_) {}};
+  // Clari took the place of Noor in 1.3.0: what the person told one goes to the other, once, without the lines that say the old name.
+  function moved(saved) {
+    if (!("noor" in saved)) return saved;
+    const {noor,...rest}=saved,lines=(Array.isArray(noor)?noor:[]).filter(line=>typeof line==="string"&&!/\bnoor\b/i.test(line));
+    if (lines.length) rest.clari=[...lines,...(rest.clari??[])].slice(-6);
+    try {localStorage.setItem(KEY,JSON.stringify(rest));} catch(_) {}
+    return rest;
+  }
 
   /* ---------- the packs, one after the other, as if they were one ---------- */
   function next() {
@@ -58,10 +66,10 @@ const appCall=(()=>{
   const load=()=>reading||=(async()=>{
     const sheet=document.createElement("link");sheet.rel="stylesheet";sheet.href="./core/call.css";document.head.append(sheet);
     await new Promise((done,fail)=>{sheet.onload=done;sheet.onerror=fail;});
-    for (const name of FILES) {
-      if (name==="english-speech-core"&&window.SpeechCore) continue;
-      await new Promise((done,fail)=>{const script=document.createElement("script");script.src="./core/"+name+".js";script.onload=done;script.onerror=fail;document.head.append(script);});
-    }
+    // All at once, but run in this order.
+    await Promise.all(FILES.filter(name=>name!=="english-speech-core"||!window.SpeechCore).map(name=>new Promise((done,fail)=>{
+      const script=document.createElement("script");script.async=false;script.src="./core/"+name+".js";script.onload=done;script.onerror=fail;document.head.append(script);
+    })));
   })().catch(error=>{reading=null;throw error;});
   function build() {
     engine=LigacaoMotor.cria({ia:ask,abreIA:think,fechaIA() {brain=null;asked.clear();LanceCall.close();},
@@ -76,7 +84,9 @@ const appCall=(()=>{
     troca(on) {const state=JSON.parse(LanceSpeaker.set(on));if (state.out!=="headset") keep({alto:on});return state;},
     acaba() {LanceSpeaker.end();}}:null;
   window.lanceSpeaker=state=>screen?.saida(state);
-  async function open({unidade=1,pessoa="",aoRever=null,aoFim=null}={}) {
+  async function open({unidade=1,livre=false,pessoa="",aoRever=null,aoFim=null}={}) {
+    // The widget was touched with this screen open: the other call takes its place, unless somebody is talking.
+    if (stage&&pessoa&&!engine?.viva&&ready()) close();
     if (!able()||stage||opening) return false;
     returnTo=document.activeElement;opening=true; // a second tap while the files arrive must not build a second screen
     try {await load();} finally {opening=false;}
@@ -88,8 +98,8 @@ const appCall=(()=>{
     for (const id of PACKS) appPacks.state(id);
     if (score===null&&!ready()) {try {score=Aguenta.nota(await Aguenta.mede());} catch(_) {score=null;}}
     if (!stage) return false;
-    screen=LigacaoTela.cria({raiz:stage,motor:engine,unidade:unit,amostra:id=>"raw/voices/"+id+".ogg",pacote:pack,
-      memoria:id=>memory()[id]??[],guarda:(id,lines)=>keep({[id]:[...(memory()[id]??[]),...lines].slice(-6)}),
+    screen=LigacaoTela.cria({raiz:stage,motor:engine,unidade:unit,livre,amostra:id=>"raw/voices/"+id+".ogg",pacote:pack,
+      memoria:id=>memory()[id]??[],visto:id=>memory().visual?.[id],viu:(id,look)=>keep({visual:{...memory().visual,[id]:look}}),guarda:(id,lines)=>keep({[id]:[...(memory()[id]??[]),...lines].slice(-6)}),
       aoRever:phrase=>aoRever?.(phrase),aoFim:result=>{keep({vezes:(memory().vezes??0)+1});done?.(result);},
       aoRelatar:({pessoa,trecho})=>{const subject=Object.freeze({course:"ingles",area:"ligacao",key:"ligacao:"+pessoa,title:uiText("Ligação"),shown:trecho});contentReportOpen(subject,null,()=>subject);},
       aoSair:close,alto:loudspeaker});
@@ -119,13 +129,12 @@ const appCall=(()=>{
   const erase=()=>{wanted=false;return Promise.all(OWN.map(id=>appPacks.erase(id)));};
   const size=()=>Math.round(OWN.reduce((sum,id)=>sum+appPacks.state(id).total,0)/1e8)/10;
   const holds=()=>OWN.some(id=>appPacks.state(id).got>0);
-  return Object.freeze({able,ready,open,close,back,forget,erase,size,holds,packs:PACKS,remembers:()=>Object.keys(memory()).some(key=>key!=="vezes"&&key!=="alto"),get visible() {return Boolean(stage);}});
+  return Object.freeze({able,ready,open,close,back,forget,erase,size,holds,packs:PACKS,remembers:()=>Object.keys(memory()).some(key=>!["vezes","alto","visual"].includes(key)),get visible() {return Boolean(stage);},get face() {return screen?.cara??null;}});
 })();
 window.LanceCalls=appCall;
 Object.assign(UI_MESSAGES,{
   "Ligação":["Call","Llamada"],
-  "Converse em inglês, por voz, com seis pessoas. Tudo acontece neste aparelho.":["Talk in English, by voice, with six people. Everything happens on this device.","Conversa en inglés, por voz, con seis personas. Todo ocurre en este dispositivo."],
-  "Abrir a ligação":["Open the call","Abrir la llamada"],
+  "Para ligar, abra Aprender e depois Explorar, no inglês. Tudo acontece neste aparelho.":["To call, open Learn and then Explorar, in English. Everything happens on this device.","Para llamar, abre Aprender y después Explorar, en inglés. Todo ocurre en este dispositivo."],
   "Apagar o pacote da ligação ({size} GB)":["Delete the call pack ({size} GB)","Borrar el paquete de la llamada ({size} GB)"],
   "Apagar mesmo? Toque de novo":["Really delete? Tap again","¿Borrar de verdad? Toca otra vez"],
   "Esquecer o que lembram de mim":["Forget what they remember about me","Olvidar lo que recuerdan de mí"],

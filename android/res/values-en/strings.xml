@@ -28,6 +28,7 @@
     <string name="file_busy">Wait for the current file operation.</string>
     <string name="file_cancelled">Export canceled.</string>
     <string name="file_save_failure">The file could not be saved.</string>
+    <string name="file_save_lost">The file is empty. Save it again.</string>
     <string name="file_saved">File saved.</string>
     <string name="renderer_interrupted">The game screen was interrupted. Tap below to reload.</string>
     <string name="renderer_reload">Reload LanceMate</string>
@@ -61,4 +62,33 @@
     <string name="webview_update">Update now</string>
     <string name="webview_open">Open anyway</string>
     <string name="webview_store_missing">Open your app store and search for Android System WebView.</string>
+    <string name="widget_days_name">Days in a row</string>
+    <string name="widget_days_about">Your study days in a row and the next step</string>
+    <plurals name="widget_days_row"><item quantity="one">day in a row</item><item quantity="other">days in a row</item></plurals>
+    <plurals name="widget_days_best"><item quantity="one">Record: %1$d day</item><item quantity="other">Record: %1$d days</item></plurals>
+    <string name="widget_days_done">Today is already in</string>
+    <string name="widget_days_open">Today is still open</string>
+    <string name="widget_days_again">Come back anytime</string>
+    <string name="widget_days_start">Start today</string>
+    <string name="widget_go">Continue</string>
+    <string name="widget_call_name">English call</string>
+    <string name="widget_call_about">A character of the course, ready to talk in English</string>
+    <string name="widget_call_go">Call</string>
+    <string name="widget_call_line">Talk in English</string>
+    <string name="widget_call_say">Call %1$s, in English</string>
+    <string name="widget_call_ask">Who will be in the widget?</string>
+    <string name="widget_call_ai">They are characters with artificial intelligence, not people.</string>
+    <string name="widget_admin_name">Administration</string>
+    <string name="widget_admin_about">Only numbers: what waits for the team</string>
+    <string name="widget_admin_content">New reports</string>
+    <string name="widget_admin_ideas">Suggestions</string>
+    <string name="widget_admin_seals">Badge requests</string>
+    <string name="widget_admin_money">Support</string>
+    <string name="widget_admin_empty">Open the Administration to see the numbers</string>
+    <string name="widget_admin_read">Read: %1$s</string>
+    <string name="widget_puzzle_name">Puzzle of the day</string>
+    <string name="widget_puzzle_about">A new chess puzzle every day</string>
+    <string name="widget_puzzle_white">Puzzle of the day · White to move</string>
+    <string name="widget_puzzle_black">Puzzle of the day · Black to move</string>
+    <string name="widget_puzzle_empty">Tap to prepare today\'s puzzle</string>
 </resources>

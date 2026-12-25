@@ -5,7 +5,8 @@ const RECOGNITION_RULES=Object.freeze({torneio:{version:1,goal:1,source:"tournam
   bullet:{version:1,goal:5,source:"local-game"},blitz:{version:1,goal:5,source:"local-game"},rapida:{version:1,goal:5,source:"local-game"},classica:{version:1,goal:3,source:"local-game"},
   siciliana:{version:1,goal:5,source:"local-game"},italiana:{version:1,goal:5,source:"local-game"},francesa:{version:1,goal:5,source:"local-game"},najdorf:{version:1,goal:3,source:"local-game"},
   fundamentos:{version:1,goal:3,source:"study-task"},calculo:{version:1,goal:3,source:"study-task"},garfo:{version:1,goal:3,source:"study-task"},finais:{version:1,goal:4,source:"study-task"},aplicacao:{version:1,goal:2,source:"study-task"},defesa:{version:1,goal:3,source:"study-task"},revisao:{version:1,goal:3,source:"study-task"},evolucao:{version:1,goal:2,source:"study-task"},cavalos:{version:1,goal:3,source:"study-task"},estrategia:{version:1,goal:3,source:"study-task"},mate:{version:1,goal:3,source:"study-task"},impossivel:{version:1,goal:3,source:"study-task"},
-  "en-unidade":{version:1,goal:1,source:"course"},"en-meio":{version:1,goal:1,source:"course"},"en-completo":{version:1,goal:1,source:"course"},"en-frases":{version:1,goal:1,source:"course"},"en-palavras":{version:1,goal:1,source:"course"},"en-livro":{version:1,goal:1,source:"course"},"en-serie":{version:1,goal:1,source:"course"},"en-fala":{version:1,goal:1,source:"course"},"en-ligacao":{version:1,goal:1,source:"course"},"en-dias":{version:1,goal:1,source:"course"}});
+  "en-unidade":{version:1,goal:1,source:"course"},"en-meio":{version:1,goal:1,source:"course"},"en-completo":{version:1,goal:1,source:"course"},"en-frases":{version:1,goal:1,source:"course"},"en-palavras":{version:1,goal:1,source:"course"},"en-livro":{version:1,goal:1,source:"course"},"en-serie":{version:1,goal:1,source:"course"},"en-fala":{version:1,goal:1,source:"course"},"en-ligacao":{version:1,goal:1,source:"course"},"en-dias":{version:1,goal:1,source:"course"},
+  "dias-semana":{version:1,goal:1,source:"course"},"dias-mes":{version:1,goal:1,source:"course"},"dias-cem":{version:1,goal:1,source:"course"},"dias-ano":{version:1,goal:1,source:"course"}});
 const RECOGNITION_DEPENDENCIES=Object.freeze({"local-game":"rules-engine,history-write","library-exercise":"library-exercise,library-write","study-task":"study-exercise,study-write",tournament:"tournament-engine,arena-session",course:"course-tutor,course-store"});
 const RECOGNITION_PROOFS=["issued-grant+authenticated-read+source-v1","device+source-v1"];
 // Reached inside another opening, so it is counted beside it.
@@ -328,7 +329,7 @@ function recognitionSavedGame(x){
 function recognitionSafeForNotice(){
   if(typeof tab==="undefined"||document.hidden||document.querySelector("dialog[open]")||seasonalProtected())return false;
   return ["achievements","profile","config","more","community","analysis","hist"].includes(tab)||
-    tab==="jogar"&&!matchOpen||tab==="aprender"&&learnSection==="home"&&!puzzle&&!master&&!studio;
+    tab==="english"&&!appShell.full()&&!appShell.busy()||tab==="jogar"&&!matchOpen||tab==="aprender"&&learnSection==="home"&&!puzzle&&!master&&!studio;
 }
 function recognitionClearNotice(){
   if(recognitionNotice){recognitionNotice.remove();recognitionNotice=null}

@@ -16,13 +16,21 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")));
     const text=()=>p.locator(".en-main").innerText();
     await p.locator("[data-a=tab][data-t=cartoes]").click();await p.locator("[data-a=mais]").waitFor();const {unit}=await saved();
-    assert.match(await p.locator("[data-a=mais]").innerText(),/As mil palavras mais comuns que ainda não apareceram no curso\./);
+    assert.match(await p.locator("[data-a=mais]").innerText(),/1\.100 palavras que ainda não apareceram no curso, como banana e escova de dentes\./);
     await p.locator("[data-a=mais]").click();await p.locator(".en-path").waitFor();
-    assert.equal(await p.locator("[data-a=maisum]").count(),41,"quarenta conjuntos e o botão de começar");
+    assert.equal(await p.locator("[data-a=maisum]").count(),45,"quarenta e quatro conjuntos e o botão de começar");
+    // os temas do dia a dia vêm primeiro, com nome em português; os numerados continuam com o mesmo número
+    assert.deepEqual(await p.locator(".en-path b").evaluateAll(l=>l.slice(0,5).map(x=>x.textContent)),["Comida","Casa e escola","Corpo e bichos","Gente e jeitos","include, example…"]);
+    assert.deepEqual(await p.locator(".en-path b").evaluateAll(l=>l.slice(0,4).filter(x=>x.getClientRects().length>1||x.offsetHeight>30).map(x=>x.textContent)),[],"o nome do tema cabe em uma linha");
     assert.deepEqual(asked,[],"a lista não baixa nenhum conjunto");
     await p.locator(".en-path [data-u=m3]").click();await p.locator(".en-names").waitFor();
     assert.deepEqual(asked,["english-more-3.js"],"só o conjunto aberto é baixado");
-    assert.equal(await p.locator(".en-names .en-mini").count(),25);assert.match(await text(),/Palavras 51 a 75/);
+    assert.equal(await p.locator(".en-names .en-mini").count(),25);assert.equal(await p.locator(".en-names svg.art").count(),0);assert.match(await text(),/Palavras 51 a 75/);
+    await p.locator("[data-a=exit]").click();await p.locator(".en-path [data-u=m41]").click();await p.locator(".en-names").waitFor();assert.match(await text(),/Palavras do dia a dia/);assert.match(await text(),/Comida/);
+    assert.deepEqual(asked.splice(1),["english-more-41.js"]);
+    // o tema tem desenho próprio, na lista e no cartão, com o pedaço em que a palavra costuma vir; o conjunto numerado continua sem
+    assert.equal(await p.locator(".en-names .en-mini svg.art").count(),25,"os 25 desenhos do tema");
+    await p.locator("[data-a=open]").first().click();assert.equal(await p.locator(".en-cardwrap svg.art").count(),1);assert.match(await text(),/Combina com: a ripe banana/);await p.locator("[data-a=close]").click();await p.locator("[data-a=exit]").click();await p.locator(".en-path [data-u=m3]").click();await p.locator(".en-names").waitFor();
 
     // o cartão aberto da lista volta para ela; o X sobe um andar de cada vez
     await p.locator("[data-a=open]").nth(8).click();await p.locator("[data-a=close]").click();await p.locator(".en-names").waitFor();

@@ -448,6 +448,7 @@ window.lanceDeviceCases=(()=>{
     },
     async "english.book"() {
       await english(async page=>{
+        await page.press("learn",'[data-m="explore"]');page.layout("explore");
         await page.press("livro");await until(()=>page.one("[data-a=livrocap]"),"list of chapters");page.layout("book");
         const {BookCore,EnglishBooks,EnglishArt}=page.win,book=EnglishBooks.b1;
         book.chapters.forEach((chapter,index)=>{
@@ -460,12 +461,16 @@ window.lanceDeviceCases=(()=>{
     },
     async "english.series"() {
       await english(async page=>{
-        await page.press("serieabre");await until(()=>page.one("[data-a=serieepi]"),"list of episodes");page.layout("series");
-        const {BookCore,EnglishSeriesData,EnglishArt}=page.win,series=EnglishSeriesData.s1;
-        series.chapters.forEach((episode,index)=>{
-          need(EnglishArt.has(episode.art),"drawing of episode "+(index+1));
-          for(const turn of BookCore.script(series,index).turns){need(series.cast[turn.who],"voice of "+turn.who);for(const line of turn.lines)need(line.pt&&line.w.every(piece=>piece.x!==undefined||piece.pt),"meaning in: "+line.en);}
-        });
+        await page.press("learn",'[data-m="explore"]');
+        for(const {id} of [...page.win.EnglishSeries.LIST].reverse()){ // the first one stays open for the player below
+          await page.press("serieabre",'[data-i="'+page.win.EnglishSeries.LIST.findIndex(item=>item.id===id)+'"]');await until(()=>page.one("[data-a=serieepi]"),"list of episodes");page.layout("series");
+          const {BookCore,EnglishSeriesData,EnglishArt}=page.win,series=EnglishSeriesData[id];
+          series.chapters.forEach((episode,index)=>{
+            need(EnglishArt.has(episode.art),"drawing of "+id+", episode "+(index+1));
+            for(const turn of BookCore.script(series,index).turns){need(series.cast[turn.who],"voice of "+turn.who);for(const line of turn.lines)need(line.pt&&line.w.every(piece=>piece.x!==undefined||piece.pt),"meaning in: "+line.en);}
+          });
+          if(id!==page.win.EnglishSeries.LIST[0].id){page.win.lanceNativeBack();await until(()=>page.one("[data-a=serieabre]"),"list of series");}
+        }
         await page.press("serieepi");await until(()=>page.one("[data-a=serieperg]"),"episode");page.layout("episode");
         page.one('[data-a=serietexto][data-m="1"]')?.click();await until(()=>page.one(".serie-fala"),"text of the episode");
         await page.press("seriepal");await until(()=>page.one("[data-a=seriefecha]"),"meaning of the word");

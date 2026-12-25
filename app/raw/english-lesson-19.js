@@ -187,7 +187,7 @@ L|Vire à direita e siga reto.|siga, aqui = go|Turn right and go straight.#*Stra
 H|w:exit|Onde fica a saída?|Where is the exit?|Where is the entrance?|Where is the elevator?|*Exit* é curtinho: “ÉGzit”. As outras duas são mais longas.
 L|Fica a três quarteirões daqui.|comece com It; daqui, aqui = away|It is three blocks away.#Em *blocks away*, o *s* gruda no *a*: “blóksauêi”.
 H|w:subway|Pegue o metrô.|Take the subway.|Take the sidewalk.|Take this away.|A força de *subway* está em *sub*: “SÂBuei”.
-L|Eu me pergunto se ele vem.||I wonder if he is coming.#*Wonder if* se junta: “uândârif”.
+L|Eu me pergunto se ele vem.||I wonder {if|whether} he {is coming|will come|is going to come}.#*Wonder if* se junta: “uândârif”.
 `;
 
 /* ---------- ler: cada frase vem com a tradução; news = palavras novas; G = sentido desta história ---------- */

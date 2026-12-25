@@ -19,7 +19,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
       if(!localStorage.getItem("t")){localStorage.setItem("t","1");localStorage.setItem("lcEnglish",JSON.stringify({v:2,began:true,unit:"c8",...seed}));localStorage.setItem("lcPrefs",JSON.stringify(prefs));localStorage.setItem("lcCourse","english");}
     },[seed,prefs]);
     const p=inCourse(await c.newPage());p.setDefaultTimeout(12000);p.on("pageerror",e=>errors.push(e.message));
-    await p.goto(EN);await p.locator(".en-hero").waitFor();
+    await p.goto(EN);await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();
     return {c,p,D:()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish"))),tap:async(a,x="")=>{await p.locator(`[data-a=${a}]${x}`).first().click();if(a==="livro")await p.locator(".en-path [data-a=livrocap]").first().waitFor();},foot:()=>said(p)};
   }
   const right=p=>choose(p,'[data-a=livroresp][data-i="0"]');
@@ -45,7 +45,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     ok("ouvir o parágrafo");
     /* 4. guarda onde parou, mesmo fechando o app */
     await p.locator(".livro-par").nth(3).evaluate(e=>e.scrollIntoView({block:"start"}));await p.waitForTimeout(400);d=await D();assert(d.book.b1.p>=2,"guardou o parágrafo: "+d.book.b1.p);const at=d.book.b1.p;
-    await p.reload();await p.locator(".en-hero").waitFor();assert.match(await p.locator('[data-a=livro][data-i="0"]').innerText(),/capítulo 1 de 8/);
+    await p.reload();await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();assert.match(await p.locator('[data-a=livro][data-i="0"]').innerText(),/capítulo 1 de 8/);
     await tap("livro");assert.match(await foot(),/Continuar no capítulo 1/);await p.locator(".en-foot [data-a=livrocap]").click();await p.locator(".en-story").waitFor();
     const top=await p.locator(".livro-par").nth(at).evaluate(e=>e.getBoundingClientRect().top-document.querySelector(".en-main").getBoundingClientRect().top);assert(Math.abs(top)<60,"voltou ao mesmo parágrafo: "+top);
     ok("volta aonde parou");
@@ -53,7 +53,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     await tap("livroperg");await choose(p,'[data-a=livroresp][data-i="1"]');assert.match(await foot(),/Quase lá![\s\S]*he rides to the airport/);
     await tap("livroreler");await p.locator(".en-story").waitFor();await word("airport");assert.equal(await p.evaluate(()=>lanceNativeBack()),true);assert.equal(await p.locator(".en-w.on").count(),0,"voltar fecha o significado");
     assert.equal(await p.evaluate(()=>lanceNativeBack()),true);assert.match(await foot(),/Quase lá!/);await tap("livroprox");
-    await p.reload();await p.locator(".en-hero").waitFor();await tap("livro");await p.locator(".en-foot [data-a=livrocap]").click();await tap("livroperg");assert.match(await p.locator(".en-main").innerText(),/Pergunta 2 de 3/,"perguntas continuam de onde pararam");
+    await p.reload();await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();await tap("livro");await p.locator(".en-foot [data-a=livrocap]").click();await tap("livroperg");assert.match(await p.locator(".en-main").innerText(),/Pergunta 2 de 3/,"perguntas continuam de onde pararam");
     for(let i=0;i<2;i++){await right(p);assert.match(await foot(),CERTA);await tap("livroprox");}
     assert.match(await p.locator(".en-main").innerText(),/Capítulo 1 lido[\s\S]*2 de 3 perguntas certas/);d=await D();
     assert.deepEqual(d.M.pts,before.M?.pts||{},"o tutor não muda");assert.deepEqual(d.M.done,before.M?.done||{});
@@ -70,17 +70,17 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     ok("livro inteiro, palavra por palavra");
     /* 7. quem está antes do Começo 8 é avisado; dado estragado não trava */
     await c.close();
-    for(const book of ["x",{b1:{c:99,p:-4,done:[],q:{c:0}}},{b1:null},[]]){const t=await open({width:360,height:740},{unit:"c2",book});assert.match(await t.p.locator('[data-a=livro][data-i="0"]').innerText(),/depois da unidade 8/);await t.tap("livro");await t.p.locator(".en-foot [data-a=livrocap]").click();await t.p.locator(".en-story").waitFor();await t.c.close();}
+    for(const book of ["x",{b1:{c:99,p:-4,done:[],q:{c:0}}},{b1:null},[]]){const t=await open({width:360,height:740},{unit:"c2",book});assert.match(await t.p.locator('[data-a=livro][data-i="0"]').innerText(),/Depois da unidade 8/);await t.tap("livro");await t.p.locator(".en-foot [data-a=livrocap]").click();await t.p.locator(".en-story").waitFor();await t.c.close();}
     ok("aviso de nível e dado estragado");
     /* sem internet: o app guardado abre o livro, lê e pergunta */
     {const t=await open({width:390,height:844},{},{},{serviceWorkers:"allow"});
       await t.p.evaluate(()=>navigator.serviceWorker.register("../sw.js").then(r=>new Promise(ok=>{const w=r.active||r.waiting||r.installing;if(w.state==="activated")ok();else w.addEventListener("statechange",()=>w.state==="activated"&&ok());})));
-      await t.p.reload();await t.p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await t.c.setOffline(true);await t.p.reload();await t.p.locator(".en-hero").waitFor();
+      await t.p.reload();await t.p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await t.c.setOffline(true);await t.p.reload();await t.p.locator(".en-hero").waitFor();await t.p.locator("[data-a=learn][data-m=explore]").click();
       await t.tap("livro");await t.p.locator(".en-foot [data-a=livrocap]").click();await t.p.locator(".en-story").waitFor();assert.equal(await t.p.locator(".en-page>.en-card svg").count(),1);await t.tap("livroperg");await right(t.p);assert.match(await t.foot(),CERTA);await t.c.close();}
     ok("sem internet");
     /* os outros livros: cada um com o seu lugar guardado, do começo ao fim, sem mexer no primeiro */
     for(const [id,idx,title,N,last,after,num] of [["b2",1,"Who Took the Egg\\?",10,"12","c3",24],["b3",2,"The Empty Seat",12,"22","12",34]]){const pick=`[data-i="${idx}"]`,t=await open({width:390,height:844},{unit:last,book:{b1:{c:4,p:2,seen:1,done:{0:{ok:3}}}}}),two=t.p.locator("[data-a=livro]"+pick);
-      assert.match(await two.innerText(),new RegExp(title+"[\\s\\S]*Uma história em "+N+" capítulos"));await t.tap("livro",pick);assert.equal(await t.p.locator(".en-path [data-a=livrocap]").count(),N);
+      assert.match(await two.innerText(),new RegExp(title+"[\\s\\S]*"+N+" capítulos"));await t.tap("livro",pick);assert.equal(await t.p.locator(".en-path [data-a=livrocap]").count(),N);
       for(let ch=1;ch<=N;ch++){
         await t.p.locator(".en-foot [data-a=livrocap]").click();await t.p.locator(".en-story").waitFor();assert.match(await t.p.locator(".en-main").innerText(),new RegExp("Capítulo "+ch+" de "+N));assert.equal(await t.p.locator(".en-page>.en-card svg").count(),1);
         const bad=await t.p.evaluate(()=>{const n=document.querySelectorAll(".en-w").length,bad=[];for(let i=0;i<n;i++){const e=document.querySelectorAll(".en-w")[i],w=e.textContent;e.click();const g=document.querySelector(".en-gloss");if(!g||g.textContent.trim().length<=w.length+1)bad.push(w);}return bad;});assert.deepEqual(bad,[],id+", capítulo "+ch);
@@ -90,7 +90,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
       assert.match(await t.p.locator(".en-main").innerText(),/Fim do livro/);await t.tap("livrolista");assert.equal(await t.p.evaluate(()=>lanceNativeBack()),true);
       assert.match(await two.innerText(),/Você leu o livro todo/);assert.match(await t.p.locator('[data-a=livro][data-i="0"]').innerText(),/capítulo 5 de 8/,"o primeiro livro continua onde estava");
       const d=await t.D();assert.equal(d.book.b1.c,4);assert.equal(Object.keys(d.book[id].done).length,N);await t.c.close();
-      const u=await open({width:360,height:740},{unit:after});assert.match(await u.p.locator("[data-a=livro]"+pick).innerText(),new RegExp(N+" capítulos\\. Melhor\\sdepois da unidade "+num+"\\."));await u.c.close();}
+      const u=await open({width:360,height:740},{unit:after});assert.match(await u.p.locator("[data-a=livro]"+pick).innerText(),new RegExp(N+" capítulos\\s+Depois da unidade "+num));await u.c.close();}
     ok("segundo e terceiro livros inteiros, e o primeiro no lugar");
     /* 8. telas: nada cortado, nada para fora, contraste e nomes */
     const sizes=[["em-pe",390,844],["estreito",320,640],["deitado",844,390],["tablet",820,1180],["tablet-deitado",1280,800]],looks=[["claro",{appearance:"light"}],["escuro",{appearance:"dark"}],["grande",{appearance:"light",textSize:"extra"}]];

@@ -34,7 +34,7 @@ B|Você tem alguma objeção?||Do you have any {objections|objection}?
 B|No geral, eu gostei.|no geral = overall|{Overall|In general|On the whole}, I liked it.
 B|Além disso, é caro demais.|formal: além disso = furthermore|{Furthermore|Moreover|In addition|Besides|Also}, it is too expensive.
 B|Mesmo assim, eles continuaram.|formal: mesmo assim = nevertheless|{Nevertheless|Nonetheless|Even so|Still}, they {continued|went on|carried on|kept going}.
-B|No fim das contas, a escolha é sua.|no fim das contas = ultimately|{Ultimately|In the end|At the end of the day}, {the choice is yours|it is your choice}.
+B|No fim das contas, a escolha é sua.|no fim das contas = ultimately|{Ultimately|In the end|At the end of the day}, {the choice is yours|it is your choice|the choice is up to you|it is up to you}.
 B|Isto é um dilema?||Is {this|it} a dilemma?
 B|Nós chegamos a um consenso.|chegar a = reach|We {reached|have reached|came to} a consensus.
 B|A água é um recurso precioso.|precioso = precious|Water is a precious resource.

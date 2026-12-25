@@ -17,10 +17,9 @@ const WH=set("what where who when why how which whose many much old long time of
 const JOB=set("student teacher doctor nurse driver singer plumber mechanic waiter detective dentist inventor pilot cook engineer customer guest passenger neighbor");
 const ADJ=set("happy sad angry sick ill married tired hungry thirsty busy wrong alone beautiful expensive difficult easy boring funny delicious empty dirty clean tall short old young strong new small big large long brown black blue white red green yellow good bad early late heavy sunny fast ready brave great different important useful comfortable cheap narrow wide soft dark light sweet salty spicy hot cold warm quiet shy crowded generous rich poor favorite nice beautiful wet available kind famous safe dangerous strange healthy careful");
 const UNC=set("water coffee milk tea juice bread meat rice cheese sugar fruit hair help work music money homework furniture advice noise traffic luggage baggage soccer cash food breakfast lunch dinner english gas snow rain blood salt");
-const PEOPLE="mother|father|brother|sister|son|daughter|grandmother|grandfather|uncle|aunt|cousin|wife|husband|friend|boss|neighbor|parents|friends|brothers|sisters|cat|dog|car|house";
 const DIRECT=set("watch call help marry join remember touch leave visit obey avoid attend enter forget ask clean open close fix paint ride meet answer cross miss catch use study read write eat drink buy sell"),MOVE=set("go walk drive run come fly travel ride move return get bring take"),GIVE=set("give tell bring show send lend teach offer");
 const PAIR=/ ((complain|complains|complained|talk|talking|talked|think|thinks|thinking|thought|ask|asked|worry|worried|worrying|dream|dreams|story|know) about|(agree|agrees|agreed|help|helped) (\w+ )?with|(depend|depends) on|on vacation|(proud|afraid|full|tired|made|kind|instead) of|good at|(arrive|arrived|arrives) (at|in)|(spend|spent|spends) (\w+ ){1,3}on|(borrow|borrowed) (\w+ ){1,4}from|from (home|the|my|your|recife|salvador|brazil|another)|with (my|your|his|her|their|us|me|them|long|blue|brown)|in (english|the rain|love)) /;
-const kinds=w=>T.kinds(w),is=(w,t)=>kinds(w).some(k=>k.t===t),base=w=>is(w,"base"),irr=w=>is(w,"past")&&!/ed$/.test(w)&&!BE.has(w)&&!/^(read|cost|fit|put|cut|hit|let|set|shut|hurt|left|found|felt|saw)$/.test(w);
+const kinds=w=>T.kinds(w),is=(w,t)=>kinds(w).some(k=>k.t===t),base=w=>is(w,"base");
 const past=(t,i)=>is(t[i],"past")&&!BE.has(t[i])&&!/^(did|had|used)$/.test(t[i])&&!/^(have|has|had|not|been|be|is|are|am|was|were|did|to|a|the|my|get|got)$/.test(t[i-1]||"")&&!(is(t[i],"base")&&!/^(yesterday|ago|last)$/.test(t.find(w=>/^(yesterday|ago|last)$/.test(w))||""));
 const subjAt=(t,i)=>{const w=t[i]||"";return SUBJ.has(w)||/^(the|a|an|this|that|these|those|there|everyone|someone|anyone|nina|theo|rosa|biscuit|here|today)$/.test(w)||POSS.has(w)||/'s$/.test(w)||/^(people|children|dogs|cats|birds|babies)$/.test(w);};
 /* a palavra que abre a pergunta (is, do, can, did…) e quem vem depois dela */
@@ -224,7 +223,7 @@ prep(U,R,E){
   return !BE.has(pv)&&/^(at|to|on|in)$/.test(b)&&(v.length||pv==="attention")?"prep.pair":"prep.gen";
 },
 poss(U,R,E){
-  const x=E[0]||{},f=E.map(y=>y.b||"");
+  const f=E.map(y=>y.b||"");
   if(f.some(w=>/'s$/.test(w)))return "poss.s";
   if(f.some(w=>/^(mine|yours|hers|ours|theirs)$/.test(w)))return "poss.mine";
   if(E.some(y=>/^(mine|yours|you)$/.test(y.a||"")&&POSS.has(y.b||"")))return "poss.my";       // "yours cat": a forma, e não o dono
@@ -329,7 +328,8 @@ function onPoint(sk,msg,lv){
   if(lv<13)msg=msg.replace(/use \*to be\* \+ (\*\w+\*), sem \*have\* nem \*with\*/,"use *am, is* ou *are* + $1, sem *have*").replace(/o verbo é \*to be\*/,"use *am, is* ou *are*").replace(/com \*be\*/g,"com *am, is* ou *are*").replace("precisa do verbo *to be* antes","precisa de *am, is* ou *are* antes").replace("o verbo *to be*","*am, is* e *are*").replace(/: \*be\* \+/,": *am, is* ou *are* +").replace(/a preposição/g,"a palavrinha").replace("Aqui não vai artigo. Tire o ","Aqui não vai nada antes: tire o ").replace("Faltou o artigo","Faltou uma palavrinha").replace("Confira o artigo","Confira a palavrinha").replace(/[Oo] auxiliar já marca/,"*Did* já marca").replace(/Aqui o auxiliar é (\*\w+\*)/,"Aqui vai $1").replace(/([.!?…] )O auxiliar é/,"$1Aqui vai").replace(/[Oo] auxiliar é/,"vai");
   return msg;
 }
-function causes(s,res){const lv=levelOf(s),R=res.t||T.tokens(res.right||""),U=res.u||[];return res.causes.filter(c=>c.p!=="extra").map(c=>{const sk=skillOf(c.p,U,R,res.e,lv);return {...c,sk,msg:c.own?c.msg:onPoint(sk,c.msg,lv)};}).filter((c,i,l)=>!c.sk||l.findIndex(y=>y.sk===c.sk)===i);}
+function causes(s,res){const lv=levelOf(s),R=res.t||T.tokens(res.right||""),U=res.u||[];const p=new Set(res.causes.map(c=>c.p)),twice=c=>c.p==="comp"&&p.has("w:than")||c.p==="perf"&&p.has("pastperf")||c.p==="prep"&&p.has("poss")&&/^Sobrou \*of\*/.test(c.msg);
+  return res.causes.filter(c=>c.p!=="extra"&&!twice(c)).map(c=>{const sk=skillOf(c.p,U,R,res.e,lv);return {...c,sk,msg:c.own?c.msg:onPoint(sk,c.msg,lv)};}).filter((c,i,l)=>!c.sk||l.findIndex(y=>y.sk===c.sk)===i);}
 /* a parte da frase que mudou, com uma palavra de cada lado: "in Monday" virou "on Monday" */
 const LINK=/^(the|a|an|my|your|his|her|our|their|this|that|to|not|is|are)$/;
 function change(resp,right){

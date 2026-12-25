@@ -44,12 +44,14 @@ const canon=(k,ev)=>{let s=(" "+k+" ").replace(/ to not /g," not to ").replace(/
   s=s.replace(/ on (?=(mon|tues|wednes|thurs|fri|satur|sun)days? )/g," ").replace(/ put (it |them )?away (?=in |there |this money )/g," put $1");
   if(ev)s=s.replace(/ before $/," ").replace(/ in my (whole |entire )?life $/," ");
   return s.trim().split(" ").map(w=>SAME[w]||(/'s$/.test(w)&&SAME[w.slice(0,-2)]?SAME[w.slice(0,-2)]+"'s":w)).join(" ");};
+/* "Is cloudy today" não é "Today is cloudy": sem dizer quem, a palavra de tempo não muda de lugar */
+const noOne=(u,i)=>BE.has(u[i])&&!PRON.has(u[i+1])&&!DET.has(u[i+1])&&/(y|ed|ing|ful|ous|hot|cold|late|open|free|bad|good)$/.test(u[i+1]||"");
 function variants(u){                          // "Yesterday I…" = "I… yesterday"; "X if Y" = "If Y, X"
   const out=[u],h=u.indexOf("though");
   if(h>=0&&h<u.length-1&&u[h-1]!=="as")out.push(u=[...u.slice(0,u[h-1]==="even"?h-1:h),"although",...u.slice(h+1)]);
   for(const n of [1,2,3]){
-    if(u.length>n+1&&TIME.test(u.slice(0,n).join(" ")))out.push([...u.slice(n),...u.slice(0,n)]);
-    if(u.length>n+1&&TIME.test(u.slice(-n).join(" ")))out.push([...u.slice(-n),...u.slice(0,-n)]);
+    if(u.length>n+1&&TIME.test(u.slice(0,n).join(" "))&&!noOne(u,n))out.push([...u.slice(n),...u.slice(0,n)]);
+    if(u.length>n+1&&!noOne(u,0)&&TIME.test(u.slice(-n).join(" ")))out.push([...u.slice(-n),...u.slice(0,-n)]);
   }
   if(u[u.length-1]==="however")for(let i=2;i<u.length-2&&i<12;i++)out.push([...u.slice(0,i),"however",...u.slice(i,-1)]);
   for(const k of ["if","when","because","although","while","before","after","as","since","once","during"]){
@@ -81,11 +83,11 @@ function verb(b,past,pp,ing){
 }
 ("live work rent repair fix complain deliver borrow belong sign paint arrive move agree look call need want help like open start clean ask use stay learn park own happen love enjoy phone request return expect discover believe hate watch talk walk wait finish visit answer change close travel try carry study separate remember hang_up").split(" ").forEach(b=>verb(b));
 "turn cross miss announce happen last check notice pay_attention rain cry pass continue change use walk cook enter occur depart approach reach listen climb share pretend jump play remind raise escape fetch board intend create fill search smoke cycle brush thank rest avoid breathe recover worry stretch injure ignore lift cancel cough guess relax sound seem exercise obey solve follow destroy discover produce design recycle print invent replace weigh snow scare climb plant wash smell sound seem sail bark sweep cheer replace order deliver doubt promote resign type print reach raise reply refuse reduce increase sort throw fold polish smile shout laugh save invite order taste boil bake fry mix peel pour serve add slice burn melt hire retire earn manage train apply manage interview improve prefer compare measure decorate promise book pack join relax camp hike wonder suppose dream spend lock allow park paint invent produce design discover record print deserve borrow guess prove steal knock whisper nod kiss hug marry please welcome owe donate afford imagine celebrate disappear appear land seem notice point touch pull push warn trust lie float freeze shine protect recycle collect press charge connect repair".split(" ").forEach(b=>verb(b));
-verb("stop","stopped","stopped","stopping");if(!VERB.plug)verb("plug","plugged","plugged","plugging");if(!VERB.tie)verb("tie","tied","tied","tying");verb("clap","clapped","clapped","clapping");verb("admit","admitted","admitted","admitting");verb("knit","knitted/knit","knitted/knit","knitting");verb("sweat","sweated","sweated","sweating");verb("spill","spilled/spilt","spilled/spilt","spilling");"rehearse applaud practice notice purchase reserve argue deny reply mention explain advise convince warn comment confirm interrupt trust announce persuade admire behave respect mind offer refuse sweep measure hope decide volunteer hammer glue nail".split(" ").forEach(b=>verb(b));verb("drop","dropped","dropped","dropping");verb("grab","grabbed","grabbed","grabbing");verb("plan","planned","planned","planning");
+verb("stop","stopped","stopped","stopping");if(!VERB.plug)verb("plug","plugged","plugged","plugging");if(!VERB.sting)verb("sting","stung","stung","stinging");if(!VERB.tie)verb("tie","tied","tied","tying");verb("clap","clapped","clapped","clapping");verb("admit","admitted","admitted","admitting");verb("knit","knitted/knit","knitted/knit","knitting");verb("sweat","sweated","sweated","sweating");verb("spill","spilled/spilt","spilled/spilt","spilling");"rehearse applaud practice notice purchase reserve argue deny reply mention explain advise convince warn comment confirm interrupt trust announce persuade admire behave respect mind offer refuse sweep measure hope decide volunteer hammer glue nail".split(" ").forEach(b=>verb(b));verb("drop","dropped","dropped","dropping");verb("grab","grabbed","grabbed","grabbing");verb("plan","planned","planned","planning");
 [["break","broke","broken"],["have","had","had","having"],["do","did","done"],["go","went","gone"],["come","came","come","coming"],["buy","bought"],["send","sent"],["speak","spoke","spoken"],["hear","heard"],["pay","paid"],["see","saw","seen"],["meet","met","met","meeting"],["read","read","read"],["say","said"],["tell","told"],["think","thought"],["find","found"],["cost","cost"],["fit","fit/fitted","fit/fitted","fitting"],["wake","woke","woken","waking"],["hang","hung"],["give","gave","given","giving"],["take","took","taken","taking"],["teach","taught"],["know","knew","known"],["drive","drove","driven","driving"],["get","got","gotten/got","getting"],["make","made","made","making"],["show","showed","shown/showed"],["sleep","slept"],["lose","lost","lost","losing"],["leak"],["sell","sold"],["lend","lent"],["bring","brought"],["leave","left"],["begin","began","begun","beginning"],["write","wrote","written","writing"],["eat","ate","eaten"],["rain"],["let","let","let","letting"],["put","put","put","putting"],["want"],["keep","kept"],["feel","felt"],["catch","caught"],["wear","wore","worn"],["run","ran","run","running"],["ring","rang","rung"],["sing","sang","sung"],["fall","fell","fallen"],["forget","forgot","forgotten","forgetting"],["stand","stood"],["sit","sat","sat","sitting"],["blow","blew","blown"],["become","became","become","becoming"],["hide","hid","hidden","hiding"],["grow","grew","grown"],["quit","quit","quit","quitting"],["fly","flew","flown"],["ride","rode","ridden","riding"],["light","lit","lit"],["drink","drank","drunk"],["win","won","won","winning"],["hurt","hurt","hurt","hurting"],["throw","threw","thrown"],["skip","skipped","skipped","skipping"],["choose","chose","chosen","choosing"],["swim","swam","swum","swimming"],["build","built"],["steal","stole","stolen"],["spend","spent"],["burn","burned/burnt","burned/burnt"],["freeze","froze","frozen","freezing"],["shine","shone","shone","shining"],["bake","baked","baked","baking"],["hit","hit","hit","hitting"],["cut","cut","cut","cutting"],["hug","hugged","hugged","hugging"],["nod","nodded","nodded","nodding"],["chat","chatted","chatted","chatting"],["jog","jogged","jogged","jogging"],["grab","grabbed","grabbed","grabbing"],["admit","admitted","admitted","admitting"],["shut","shut","shut","shutting"],["draw","drew","drawn"],["hold","held"],["feed","fed"],["bite","bit","bitten","biting"],["shake","shook","shaken","shaking"],["understand","understood"],["mean","meant"],["set","set","set","setting"],["lie","lay/lied","lain/lied","lying"],["rise","rose","risen","rising"]].forEach(a=>verb(...a));
 "roast devolve receive explain describe suggest mention repeat prefer accept apologize behave deny encourage examine fail include introduce obtain perform prepare prevent provide realize recognize recommend rely rescue suffer surprise waste unlock experiment hurry exist mark impress economize pick select opt leap commence conceal mend employ sack moan reckon purchase handle resolve sort figure switch construct manufacture chase post loan nick complete revise relocate chill gamble vanish attend assist collect hire run draw head fold stretch".split(" ").filter(b=>!VERB[b]).forEach(b=>verb(b));
 [["deal","dealt"],["rob","robbed","robbed","robbing"],["sow","sowed","sown"],["spot","spotted","spotted","spotting"],["draw","drew","drawn"]].filter(a=>!VERB[a[0]]).forEach(a=>verb(...a));
-for(const b of "shave dye sharpen translate inspect polish wish postpone count".split(" "))if(!VERB[b])verb(b,"","",b==="dye"?"dyeing":"");
+for(const b of "roll shave dye sharpen translate inspect polish wish postpone count".split(" "))if(!VERB[b])verb(b,"","",b==="dye"?"dyeing":"");
 for(const [b,p] of [["trim","trimmed"],["wrap","wrapped"],["regret","regretted"]])if(!VERB[b])verb(b,p,p,p.replace(/ed$/,"ing"));
 for(const l of Object.keys(VERB))for(const f of [...VERB[l]])if(/ed$/.test(l)&&VERB[l].length&&["steal","throw","fly","rise","freeze"].includes(f.b)){VERB[l]=VERB[l].filter(x=>x!==f);IRREG[l]={b:f.b,past:{steal:"stole",throw:"threw",fly:"flew",rise:"rose",freeze:"froze"}[f.b]};if(!VERB[l].length)delete VERB[l];}
 const NOUNV=set("rest cough rent repair leak call need look work move walk talk plan visit answer");
@@ -279,6 +281,10 @@ wish (you|he|she|it|they|people|(?:the|my|your|his|her) \w+) would not(?= \w) =>
 (enough|much|plenty of|more|any) room(?! (service|number)) => $1 space
 (had|have|has|was|were|is|are) shut => $1 closed
 couch(es)? => sofa
+works nights => works at night
+work nights => work at night
+put away the shopping => put away the groceries
+put the shopping away => put the groceries away
 sofas => sofa
 flat(?! tires?) => apartment
 flats => apartments
@@ -871,6 +877,7 @@ comes from(?= (brazil|peru|\w+land|the|another|a)) => is from
 running late => late
 (am|are) hoping => hope
 is hoping => hopes
+volunteered to => offered to
 a pair of scissors => scissors
 the pair of scissors => the scissors
 (i|you|we|they) can not stand => $1 hate
@@ -1022,10 +1029,16 @@ an => a
 already(?! (?:i|you|he|she|it|we|they) ) ([^|]*)(?= \$) => $1 already
 `;
 /* verbo que anda com uma palavrinha: "turn the light off" = "turn off the light" */
-const PAIR={};for(const l of "turn:on off up down;switch:on off;try:on;put:on away;take:off back out away;pick:up;throw:away out;give:back away up;bring:back up;call:up off;pay:back off;fill:up in;hang:up;write:down;wake:up;clean:up;sort:out;fold:up;send:back;print:out;find:out;figure:out;blow:out;eat:up;shut:down;close:down;lock:up;set:up;stretch:out;work:out;let:out;keep:on;point:out;carry:out;look:up;drop:off;let:down;let:in;cut:off;cut:down;put:up;pull:down;knock:down;burn:down;tear:up;use:up;put:out".split(";")){const [v,p]=l.split(":");PAIR[v]=(PAIR[v]||[]).concat(p.split(" "));}
+const PAIR={};for(const l of "turn:on off up down;switch:on off;try:on;put:on away;take:off back out away;pick:up;throw:away out;give:back away up;bring:back up;call:up off;pay:back off;fill:up in out;tidy:up;roll:up;iron:out;hang:up;write:down;wake:up;clean:up;sort:out;fold:up;send:back;print:out;find:out;figure:out;blow:out;eat:up;shut:down;close:down;lock:up;set:up;stretch:out;work:out;let:out;keep:on;point:out;carry:out;look:up;drop:off;let:down;let:in;cut:off;cut:down;put:up;pull:down;knock:down;burn:down;tear:up;use:up;put:out".split(";")){const [v,p]=l.split(":");PAIR[v]=(PAIR[v]||[]).concat(p.split(" "));}
 const particle=u=>{                            // leva a palavrinha para perto do verbo
   for(let i=0;i<u.length-2;i++){const P=PAIR[baseOf(u[i])];if(!P||!VERB[u[i]]||P.includes(u[i+1]))continue;
-    for(let j=i+2;j<Math.min(u.length,i+7);j++){if(VERB[u[j]]&&!DET.has(u[j-1])&&j>i+2||/^(and|but|because|when|while|if|that|who|to|or|straight)$/.test(u[j]))break;if(P.includes(u[j])&&!/^(the|a|my|your|his|her|this|that)$/.test(u[j+1]||"")){return [...u.slice(0,i+1),u[j],...u.slice(i+1,j),...u.slice(j+1)];}}}
+    for(let j=i+2;j<Math.min(u.length,i+7);j++){if(VERB[u[j]]&&!DET.has(u[j-1])&&j>i+2||/^(and|but|because|when|while|if|that|who|to|or|straight)$/.test(u[j]))break;if(P.includes(u[j])&&!/^(the|a|my|your|his|her|this|that)$/.test(u[j+1]||"")){if(j===i+2&&/^(this|that|these|those)$/.test(u[i+1]))break;return [...u.slice(0,i+1),u[j],...u.slice(i+1,j),...u.slice(j+1)];}}}
+  return u;};
+/* “hates to wake” e “hates waking” são o mesmo: vale para estes verbos. Com would, só o to: “would like to go” */
+let ING;const bothWays=u=>{
+  for(let i=0;i<u.length-2;i++)if(u[i+1]==="to"&&/^(love|hate|prefer|like|start|begin|continue)$/.test(baseOf(u[i]))&&VERB[u[i+2]]?.some(f=>f.t==="base")&&!u.slice(Math.max(0,i-3),i).includes("would")){
+    if(!ING){ING={};for(const w in VERB)for(const f of VERB[w])if(f.t==="ing"&&!ING[f.b])ING[f.b]=w;}
+    if(ING[u[i+2]])return [...u.slice(0,i+1),ING[u[i+2]],...u.slice(i+3)];}
   return u;};
 /* Da unidade 23 em diante, cada unidade traz as próprias regras (campo TUTOR do arquivo dela):
    verbs: verbos novos, "swallow sneak/snuck/snuck" (passado, terceira forma e -ing só quando fogem da regra); friend: "certa|trocada|explicação"; same: "um jeito => outro jeito";
@@ -1072,7 +1085,7 @@ function eqSetup(){
 }
 function common(list){                         // forma comum de várias respostas de uma vez
   if(!eqRules)eqSetup();
-  let s=" | "+list.map(k=>particle(k.split(" ")).join(" ")).join(" | ")+" | ";
+  let s=" | "+list.map(k=>bothWays(particle(k.split(" "))).join(" ")).join(" | ")+" | ";
   for(const [re,to] of eqRules)s=s.replace(re,to).replace(/ {2,}/g," ");
   return s.slice(3,-3).split(" | ").map(k=>k.trim().split(" ").map(w=>eqVerb[w]||w).join(" "));
 }
@@ -1116,7 +1129,7 @@ const POSSN={mine:"my",yours:"your",his:"his",hers:"her",ours:"our",theirs:"thei
 function rebuilt(all,u,opts){
   const out=[],us=" "+u.join(" ")+" ",ks=opts.map(o=>` ${o.k} `),put=l=>{if(l.length>2)out.push(l);};
   // "turn the TV on" no começo da frase: a palavrinha volta para o verbo antes de trocar as partes de lugar
-  const p=particle(u);if(p!==u)variants(p).forEach(put);
+  const p=bothWays(particle(u));if(p!==u)variants(p).forEach(put);
   for(let i=0;i<u.length-2;i++){const P=PAIR[baseOf(u[i])];if(P&&VERB[u[i]])for(let j=i+2;j<Math.min(u.length,i+6);j++)if(P.includes(u[j])){const v=[...u.slice(0,i+1),u[j],...u.slice(i+1,j),...u.slice(j+1)];put(v);variants(v).forEach(put);}}
   // "the chair that is between the windows" = "the chair between the windows"
   {const m=us.match(/ (\w+) (that|who) (?:is|are|was|were) (?=(\w+) )/);if(m&&(m[2]==="that"||HUMAN.test(m[1]))&&(PREP.has(m[3])||/ing$/.test(m[3])))put(us.replace(m[0],` ${m[1]} `).trim().split(" "));}
@@ -1141,7 +1154,7 @@ function rebuilt(all,u,opts){
     else if(b!=="be"&&(inv||no))put([...v.slice(0,i),"did",...mid,b,...v.slice(j+1)]);
     else if(b!=="be"&&PAST(b))put([...v.slice(0,i),...mid.filter(w=>w!=="just"),PAST(b),...v.slice(j+1)]);
   }
-  const say=(re,f)=>{const m=us.trim().match(re);if(m)[].concat(f(m)).forEach(x=>x&&put(x.trim().split(/ +/)));},BE1="(is|are|was|were)",A1="((?:very )?\\w+)",cut=(x,f)=>{const w=x.split(" ");for(let i=1;i<=w.length;i++)f(w.slice(0,i).join(" "),w.slice(i).join(" "));};
+  const say=(re,f)=>{const m=us.trim().match(re);if(m)[].concat(f(m)).forEach(x=>x&&put(x.trim().split(/ +/)));},A1="((?:very )?\\w+)",cut=(x,f)=>{const w=x.split(" ");for(let i=1;i<=w.length;i++)f(w.slice(0,i).join(" "),w.slice(i).join(" "));};
   // "this is a short month" = "this month is short" = "this month is a short one"
   say(new RegExp(`^(this|that|it) (is|was) an? ${A1} (\\w+)$`),m=>[`${m[1]} ${m[4]} ${m[2]} ${m[3]}`,`the ${m[4]} ${m[2]} ${m[3]}`,`this ${m[2]} a ${m[3]} ${m[4]}`]);
   say(new RegExp(`^(these|those|they) (are|were) ${A1} (\\w+)$`),m=>[`${m[1]} ${m[4]} ${m[2]} ${m[3]}`,`the ${m[4]} ${m[2]} ${m[3]}`]);
@@ -1576,7 +1589,7 @@ const bagOf=t=>[...t].sort().join(" ");
 const PAIRS=new Set("wait for|look for|look at|listen to|talk to|talk about|speak to|think about|laugh at|smile at|belong to|agree with|agree about|pay for|ask for|complain about|worry about|depend on|recover from|believe in|invite to|spend on|forget about|make of|write to|read to|lie to|go to|come to|come from|walk to|drive to|run to|fly to|move to|try on|live in|arrive at|arrive in|save for|want to|need to|have to|like to|try to".split("|"));
 const ODD_PLURAL={mans:"men|“Homens”",mens:"men|“Homens”",womans:"women|“Mulheres”",womens:"women|“Mulheres”",childs:"children|“Crianças”",childrens:"children|“Crianças”",foots:"feet|“Pés”",feets:"feet|“Pés”",tooths:"teeth|“Dentes”",teeths:"teeth|“Dentes”",mouses:"mice|“Ratos”",persons:"people|“Pessoas”"};
 const oddPlural=(u,i)=>{const w=u.slice(Math.max(0,i-1),i+2).find(w=>ODD_PLURAL[w]);if(!w)return "";const [en,pt]=ODD_PLURAL[w].split("|");return `${pt} é *${en}*, sem *-s*. *${cap(w)}* não existe.`;};
-const FLAWS={"w:tonight":()=>"“Hoje à noite” é uma palavra só: *tonight*.","w:hour":()=>"*Hours* conta quanto tempo passou. A hora do relógio é só *at six* ou *at six o’clock*.","w:already":()=>"“Já” numa afirmação é *already*. *Yet* fica para perguntas e negativas.",goingto:()=>"“Vou fazer” são três partes: *am, is* ou *are*, *going to* e a ação.",phrorder:()=>"*It*, *them*, *me* e *you* ficam entre as duas peças: *turn it off*.","w:which":()=>"“Qual lugar” é *which place*. *Where* já é “em que lugar”.","w:dangerous":()=>"*Danger* é “perigo”. “Perigoso” é *dangerous*.","w:again":()=>"“De novo” é *again*.","w:when":()=>"“O dia em que” é *the day when* ou *the day that*, não *which*.","w:tell":()=>"*Tell* precisa da pessoa: *she told me*. Sem a pessoa, use *say*: *she said*.","w:hope":()=>"“Espero que sim” é *I hope so*. *Wait* é ficar parado esperando.","w:so":(o)=>/hope|think/.test(JSON.stringify(o||""))?"“Que sim” vira *so*: *I hope so*, *I think so*.":"Antes de uma qualidade sozinha, “tão” é *so*: *so rude*. *Such* pede um nome: *such a rude man*.","w:anymore":()=>"“Não … mais” é *not … anymore*, no fim.","w:make":()=>"“Me deixou feliz” é *made me happy*. *Let* é permitir.","w:why":()=>"“O motivo pelo qual” é *the reason why*, não *because*.","w:age":()=>"Idade em inglês é com *be* e *old*: *how old I was*, não *how many years I had*.","w:rightnow":()=>"“Agora mesmo” é *right now*.","w:explain":()=>"*Explain* não leva a pessoa logo depois: *explain it to me*, *explain the rule to me*.","w:much":()=>"Isso não se conta um por um, então é *much*, não *many*.","w:know":()=>"“Saber fazer” é *know how to*: *I know how to swim*.","w:play":()=>"Instrumento se toca com *play*. *Touch* é encostar a mão.","w:still":()=>"“Ainda” que continua é *still*. *Yet* fica para o que ainda não aconteceu.",perfcont:()=>"O *not* fica dentro do *have*: *I have not been sleeping*.",perfcount:(u,i)=>`*${cap(baseOf(u[i]))}* não leva *-ing* aqui: *have ${VERB[baseOf(u[i])]?(Object.keys(VERB).find(w=>VERB[w].some(f=>f.t==="pp"&&f.b===baseOf(u[i])))||"known"):"known"}*.`,"w:right":()=>"“Ter razão” é *be right*, com *was*, *is* ou *are*.","w:during":()=>"*While* pede uma frase com ação. Antes de uma coisa, use *during*: *during the movie*.","w:ever":()=>"“O mais… que eu já vi” é com *ever*. *Never* é “nunca”.","w:time":()=>"“Que horas” é *what time*.","w:asleep":()=>"“Dormindo” é *asleep*, com *was*: *he was asleep*. *With sleep* não se diz.","w:sleep":()=>"“Pegar no sono” é *fall asleep*, com *a* no começo.","w:stress":()=>"*Stressed* é como a pessoa fica. A coisa é *stress*.","w:every":()=>"“Todas as noites” é *every night*, no singular.","w:tonight":()=>"“Hoje à noite” é *tonight*, uma palavra só.","w:pack":()=>"“Fazer as malas” é *pack*.",relwho:()=>"Para pessoas, use *who* ou *that*.",cond2:()=>"Com *would* no resultado, a parte do *if* vai no passado: *if I could*.",passive:(u,i)=>`Depois de *be* vem a terceira forma. *${cap(u[i])}* é o passado comum.`,haveto:()=>"*Have to* é verbo comum, então a pergunta usa *do*: *do I have to…?*",ache:()=>"“Estar com” dor, febre ou tosse é *have*: *I have a headache*.",superl:(u,i)=>`Palavra curta ganha *-est*, sem *most*. Olhe *${u.slice(i,i+2).join(" ")}*.`,quest:(u,i,t)=>`Na pergunta, a ordem muda: primeiro *${t.find(w=>AUX.has(w)||MODAL.has(w)||BE.has(w)||HAVE.has(w))||"do"}*, depois quem faz a ação. Começa com *${nice(t.slice(0,3).join(" "))}*…`,pron:(u,i)=>NOM.has(u[i])?`Depois de *${u[i-1]}*, use *${{i:"me",we:"us",they:"them",he:"him",she:"her"}[u[i]]}*, não *${u[i]}*.`:/^(me|us|you|\w+sel(f|ves))$/.test(u[i])?`O “se” do português não aparece aqui em inglês. Tire o *${u[i]}*.`:"Falta dizer quem ou o quê. O inglês precisa de *it*, *he*, *she*…",tense:(u,i)=>`*${cap(u[i])}* não existe: o passado é *${IRREG[u[i]]?.past}*.`,plur:(u,i)=>oddPlural(u,i)||`Confira singular e plural em *${u.slice(Math.max(0,i-1),i+2).join(" ")}*.`,
+const FLAWS={"w:hour":()=>"*Hours* conta quanto tempo passou. A hora do relógio é só *at six* ou *at six o’clock*.","w:already":()=>"“Já” numa afirmação é *already*. *Yet* fica para perguntas e negativas.",goingto:()=>"“Vou fazer” são três partes: *am, is* ou *are*, *going to* e a ação.",phrorder:()=>"*It*, *them*, *me* e *you* ficam entre as duas peças: *turn it off*.","w:which":()=>"“Qual lugar” é *which place*. *Where* já é “em que lugar”.","w:dangerous":()=>"*Danger* é “perigo”. “Perigoso” é *dangerous*.","w:again":()=>"“De novo” é *again*.","w:when":()=>"“O dia em que” é *the day when* ou *the day that*, não *which*.","w:tell":()=>"*Tell* precisa da pessoa: *she told me*. Sem a pessoa, use *say*: *she said*.","w:hope":()=>"“Espero que sim” é *I hope so*. *Wait* é ficar parado esperando.","w:so":(o)=>/hope|think/.test(JSON.stringify(o||""))?"“Que sim” vira *so*: *I hope so*, *I think so*.":"Antes de uma qualidade sozinha, “tão” é *so*: *so rude*. *Such* pede um nome: *such a rude man*.","w:anymore":()=>"“Não … mais” é *not … anymore*, no fim.","w:make":()=>"“Me deixou feliz” é *made me happy*. *Let* é permitir.","w:why":()=>"“O motivo pelo qual” é *the reason why*, não *because*.","w:age":()=>"Idade em inglês é com *be* e *old*: *how old I was*, não *how many years I had*.","w:rightnow":()=>"“Agora mesmo” é *right now*.","w:explain":()=>"*Explain* não leva a pessoa logo depois: *explain it to me*, *explain the rule to me*.","w:much":()=>"Isso não se conta um por um, então é *much*, não *many*.","w:know":()=>"“Saber fazer” é *know how to*: *I know how to swim*.","w:play":()=>"Instrumento se toca com *play*. *Touch* é encostar a mão.","w:still":()=>"“Ainda” que continua é *still*. *Yet* fica para o que ainda não aconteceu.",perfcont:()=>"O *not* fica dentro do *have*: *I have not been sleeping*.",perfcount:(u,i)=>`*${cap(baseOf(u[i]))}* não leva *-ing* aqui: *have ${VERB[baseOf(u[i])]?(Object.keys(VERB).find(w=>VERB[w].some(f=>f.t==="pp"&&f.b===baseOf(u[i])))||"known"):"known"}*.`,"w:right":()=>"“Ter razão” é *be right*, com *was*, *is* ou *are*.","w:during":()=>"*While* pede uma frase com ação. Antes de uma coisa, use *during*: *during the movie*.","w:ever":()=>"“O mais… que eu já vi” é com *ever*. *Never* é “nunca”.","w:time":()=>"“Que horas” é *what time*.","w:asleep":()=>"“Dormindo” é *asleep*, com *was*: *he was asleep*. *With sleep* não se diz.","w:sleep":()=>"“Pegar no sono” é *fall asleep*, com *a* no começo.","w:stress":()=>"*Stressed* é como a pessoa fica. A coisa é *stress*.","w:every":()=>"“Todas as noites” é *every night*, no singular.","w:tonight":()=>"“Hoje à noite” é *tonight*, uma palavra só.","w:pack":()=>"“Fazer as malas” é *pack*.",relwho:()=>"Para pessoas, use *who* ou *that*.",cond2:()=>"Com *would* no resultado, a parte do *if* vai no passado: *if I could*.",passive:(u,i)=>`Depois de *be* vem a terceira forma. *${cap(u[i])}* é o passado comum.`,haveto:()=>"*Have to* é verbo comum, então a pergunta usa *do*: *do I have to…?*",ache:()=>"“Estar com” dor, febre ou tosse é *have*: *I have a headache*.",superl:(u,i)=>`Palavra curta ganha *-est*, sem *most*. Olhe *${u.slice(i,i+2).join(" ")}*.`,quest:(u,i,t)=>`Na pergunta, a ordem muda: primeiro *${t.find(w=>AUX.has(w)||MODAL.has(w)||BE.has(w)||HAVE.has(w))||"do"}*, depois quem faz a ação. Começa com *${nice(t.slice(0,3).join(" "))}*…`,pron:(u,i)=>NOM.has(u[i])?`Depois de *${u[i-1]}*, use *${{i:"me",we:"us",they:"them",he:"him",she:"her"}[u[i]]}*, não *${u[i]}*.`:/^(me|us|you|\w+sel(f|ves))$/.test(u[i])?`O “se” do português não aparece aqui em inglês. Tire o *${u[i]}*.`:"Falta dizer quem ou o quê. O inglês precisa de *it*, *he*, *she*…",tense:(u,i)=>`*${cap(u[i])}* não existe: o passado é *${IRREG[u[i]]?.past}*.`,plur:(u,i)=>oddPlural(u,i)||`Confira singular e plural em *${u.slice(Math.max(0,i-1),i+2).join(" ")}*.`,
   modal:(u,i)=>`Depois de *can*, *should*, *will* e parecidos, o verbo vem puro e sem *to*. Olhe *${u.slice(Math.max(0,i-1),i+1).join(" ")}*.`,shouldhave:()=>"*Should of* não existe. O certo é *should have*.",did:(u,i)=>`O tempo já está marcado antes, então o verbo volta a ser puro. Olhe *${u[i]}*.`,perf:(u,i)=>`Confira a parte com *have*: olhe *${u.slice(Math.max(0,i-1),i+2).join(" ")}*.`,be:(u,i)=>`Confira o verbo *to be*: olhe *${u.slice(Math.max(0,i-1),i+2).join(" ")}*.`,
   s3:(u,i)=>`O verbo não combina com quem faz a ação: *${u.slice(Math.max(0,i-1),i+1).join(" ")}*. *He*, *she* e *it* pedem *-s*; os outros, não.`,neg:(u,i)=>u.some((w,k)=>w==="no"&&VERB[u[k+1]])?"Antes de uma ação, *no* não funciona. Use *do not*, *does not* ou *did not*.":!u.some(w=>AUX.has(w)||BE.has(w)||MODAL.has(w)||HAVE.has(w))&&u.includes("not")?"O *not* precisa de ajuda para negar uma ação: *do not*, *does not* ou *did not*.":`Confira a negação em *${u.slice(Math.max(0,i-1),i+2).join(" ")}*. O inglês nega uma vez só, com *not* ou com *never*.`,to:(u,i)=>`Confira o *to* em *${u.slice(Math.max(0,i-1),i+1).join(" ")}*. Depois de *to*, o verbo fica puro.`,ing:(u,i)=>`Aqui o verbo vai com *-ing*. Olhe *${u.slice(Math.max(0,i-1),i+1).join(" ")}*.`,
   usedto:()=>"O que era e não é mais é *used to* + verbo puro.",art:(u,i)=>`Confira o artigo em *${u.slice(i,i+2).join(" ")}*.`,comp:(u,i)=>`Palavra curta ganha *-er* ou *-est*, sem *more* nem *most*, e “do que” é *than*. Olhe *${u.slice(i,i+2).join(" ")}*.`,asas:()=>"“Tão… quanto” é *as … as*. Com *than*, use *-er* ou *more*.",iff:()=>"Na parte do *if* não vai *will* nem *would*.",prep:(u,i)=>`Confira a preposição em *${u.slice(Math.max(0,i-1),i+2).join(" ")}*.`,
@@ -1729,6 +1742,7 @@ function analyze(resp,s){                      // "the car of my father" → my 
     }
   }
   let r=compare(resp,s);
+  if(r.state==="nao-reconhecida"){const x=/\bexplain(?:s|ed|ing)? (me|us|him|them)\b/i.exec(resp);if(x&&accepted(s).some(o=>/\bexplain/.test(o.k)))r={...r,state:"errada",causes:[{p:"w:explain",own:true,msg:`*Explain* não leva a pessoa logo depois. A pessoa vem no fim, com *to*: *explain it to ${x[1].toLowerCase()}*.`}]};}
   if(!/^(vazia|certa|detalhe)$/.test(r.state)){const o=turnedAround(resp,s);if(o)r={state:"certa",right:o.p,causes:[],spell:[],u:tokens(resp),t:o.t,e:[]};}
   if(/^(certa|detalhe|talvez)$/.test(r.state)||r.state==="errada"&&r.causes?.every(c=>SOFT_MSG.test(c.msg))){const c=alwaysWrong(resp,s);if(c)return {...r,state:"errada",tip:undefined,alt:"",causes:[c]};}
   if(r.state==="errada")r=clearer(r,s);
@@ -1781,7 +1795,8 @@ function compare(resp,s){
   if(!best&&!bad&&/^c/.test(s.id))bad=easyFlaw(u0,ask,raw,s,opts);
   // opostos e palavras parecidas nas frases do Seguinte
   if(!best&&!bad&&!/^c/.test(s.id))for(const [a,b,z] of MIXUP)if(NEARLY.has(a+">"+b)&&u0.includes(a)&&!u0.includes(b)&&opts.some(o=>o.t.includes(b))&&!opts.some(o=>o.t.includes(a))){bad={i:u0.indexOf(a),p:"w:"+wordKey(b,s),msg:`*${cap(a)}* é “${z}”. Aqui é *${dayCap(b)}*.`};break;}
-  if(!best)for(const u of [...all.slice(0,4),...(/\w's (?:\w+ing|been|gone|\w+(?:ed|en))\b/.test(raw)?[tokens(raw.replace(/(\w)'s\b/g,"$1 is"))]:[])])for(const {p,t} of opts){
+  // “it's ready”: sem particípio depois, *'s* é *is*, e não *has*
+  if(!best)for(const u of [...(/\w's (?!\w+(?:ed|en)\b|been\b|gone\b|got\b)/.test(raw)&&has.test(raw)?variants(tokens(raw.replace(/\b(he|she|it|who|what|that|there|where)'s\b/gi,"$1 is"))).slice(0,4):[]),...all.slice(0,4),...(/\w's (?:\w+ing|been|gone|\w+(?:ed|en))\b/.test(raw)?[tokens(raw.replace(/(\w)'s\b/g,"$1 is"))]:[])])for(const {p,t} of opts){
     const r=align(u,t),n=r.d-(r.d&&bagOf(u)===bagOf(t)?.6:0);      // as mesmas palavras fora de ordem: é desta frase que o aluno está perto
     if(!best||n<best.n-1e-9)best={...r,u,t,p,n};
   }
@@ -1822,7 +1837,7 @@ function compare(resp,s){
   // "not" antes do auxiliar
   if(/ not (am|is|are|was|were|can|will|would|should|could|do|does|did|have|has) /.test(us)&&!/ not (am|is|are|was|were|can|will|would|should|could|do|does|did|have|has) /.test(ts)){
     const z=t.indexOf("not"),n=left().filter(x=>x.a==="not"||x.b==="not"||x.a===t[z-1]||x.b===t[z-1]);
-    if(n.length&&z>0){const aux=BE.has(t[z-1])&&u.find(w=>/^(do|does|did)$/.test(w));add("neg",aux?`Com *${t[z-1]}* não entra *${aux}*, só *not*: ${phrase(z,1,1)}.`:`O *not* vem depois de *${t[z-1]}*: ${phrase(z,1,1)}.`,...n);}
+    if(n.length&&z>0){const aux=(BE.has(t[z-1])||HAVE.has(t[z-1]))&&u.find(w=>/^(do|does|did)$/.test(w));add("neg",aux?`Com *${t[z-1]}* não entra *${aux}*, só *not*: ${phrase(z,1,1)}.`:`O *not* vem depois de *${t[z-1]}*: ${phrase(z,1,1)}.`,...n);}
   }
   // pergunta com as mesmas palavras, mas sem trocar a ordem
   if(q&&!rel)for(const x of left("miss"))if(MODAL.has(x.b)||BE.has(x.b)||AUX.has(x.b)||HAVE.has(x.b)){
@@ -1894,7 +1909,7 @@ function compare(resp,s){
     if(g.length)add("perfever",`“Já” de experiência na vida é *have* + *${t[evj]}* + terceira forma: ${phrase(evj,q?2:1,1)}.${/ already /.test(us)?" *Already* é “já, antes do esperado”.":""}`,...g);
   }
   if(evj<0&&q&&/^did$/.test(u[0])&&u.includes("already")&&HAVE.has(t[0])&&/\bever\b/.test(s.en)){const g=left().filter(x=>HAVE.has(x.b)||x.a==="already"||x.k==="sub"&&shared(x.a,x.b));if(g.length)add("perfever","“Já” de experiência na vida é *have you ever* + terceira forma. *Did* pede uma data, e *already* é “já, antes do esperado”.",...g);}
-  if(evj>0&&/ (never|ever) (have|has) \w/.test(us)&&HAVE.has(t[evj-1])){const g=left().filter(x=>HAVE.has(x.a)||HAVE.has(x.b)||x.a===t[evj]||x.b===t[evj]);if(g.length)add("order",`*${cap(t[evj])}* fica no meio, depois de *${t[evj-1]}*: ${phrase(evj,1,1)}.`,...g);}
+  if(evj>0&&/(?<! (?:have|has|had)) (never|ever) (have|has) \w/.test(us)&&HAVE.has(t[evj-1])){const g=left().filter(x=>HAVE.has(x.a)||HAVE.has(x.b)||x.a===t[evj]||x.b===t[evj]);if(g.length)add("order",`*${cap(t[evj])}* fica no meio, depois de *${t[evj-1]}*: ${phrase(evj,1,1)}.`,...g);}
   if(evj>=0&&u.includes(t[evj]))for(const x of left("miss"))if(HAVE.has(x.b)&&Math.abs(evj-x.j)<3&&t.slice(evj+1,evj+3).some(w=>VERB[w]?.some(f=>f.t==="pp"))&&!left("extra").some(y=>HAVE.has(y.a)||AUX.has(y.a)))
     add("perfever",`A vida toda, até hoje, é *${x.b}* + *${t[evj]}* + terceira forma: ${phrase(evj,1,1)}.`,x,...left("sub").filter(y=>y.j>evj&&y.j<evj+3&&shared(y.a,y.b)));
   for(const x of left("sub"))if(HAVE.has(before(x.j,HAVE,4))&&/^(been|gone)$/.test(x.b)&&/^(been|gone)$/.test(x.a))add("beengone",x.b==="gone"?"Foi e ainda não voltou, então é *gone*. *Been* é foi e voltou.":"Foi e voltou, então é *been*. *Gone* diz que ainda está lá.",x);
@@ -1948,7 +1963,7 @@ function compare(resp,s){
       add("cond2",`O “-ria” do português é *${t[wd]}* + verbo: ${phrase(wd,1,1)}.`,x,...left().filter(y=>y!==x&&(y.k==="extra"&&/^(will|do|does|did|to)$/.test(y.a)&&Math.abs(y.j-wd)<3||y.k==="sub"&&y.j>wd&&y.j<wd+4&&shared(y.a,y.b))));
   }else if(wd>=0)for(const x of left("sub"))if(x.j===wd&&x.b==="would"&&x.a==="will")add("cond2",`O “-ria” do português é *would*, não *will*: ${phrase(wd,1,1)}.`,x);
   if(fi>=0)for(const x of left()){
-    const inIf=x.j>=fi&&x.j<=ifEnd+1&&/^(will|would)$/.test(x.a);
+    const inIf=x.j>=fi&&x.j<=ifEnd+1&&/^(will|would)$/.test(x.a)&&!/ (wonder|know|knows|ask|asks|asked|sure|doubt) (\w+ )?if /.test(ts);   // “I wonder if” é pergunta, e aí o will cabe
     if(inIf){const near=left().filter(y=>y!==x&&Math.abs(y.j-x.j)<=1&&y.k!=="miss");add("iff",x.a==="would"||before(x.j+3,set("were was"),4)?"Na parte do *if*, a hipótese usa o passado: "+ifPart+".":"Na parte do *if*, o verbo fica no presente, sem *will*: "+ifPart+".",x,...near);}
     else if(x.k==="sub"&&/^(is|are|be)$/.test(x.a)&&/^(were|was)$/.test(x.b)&&x.j>t.indexOf("if"))add("iff",`Para imaginar uma situação, a parte do *if* usa o passado: ${ifPart}.`,x);
   }
@@ -1963,7 +1978,7 @@ function compare(resp,s){
   if(ij2>0&&(/plano|combinado|dá para ver/.test(s.nota||"")||/ (am|is|are) (\w+ ){0,2}going to \w/.test(ts)&&VERB[t[ij2+2]])){
     const bj=[1,2,3].map(k=>ij2-k).find(j=>/^(am|is|are)$/.test(t[j]||"")),long=t[ij2]==="going"&&t[ij2+1]==="to"&&VERB[t[ij2+2]],end=long?ij2+2:ij2;
     const g=left().filter(x=>x.b&&!stay(x)&&(x.j===bj||x.j===ij2||long&&(x.j===ij2+1||x.j===end&&shared(x.a,x.b)))||x.k==="extra"&&/^(will|do|does|go|goes|to)$/.test(x.a)&&x.j>=bj-1&&x.j<=end+1);
-    if(g.some(x=>x.b&&!(BE.has(x.a)&&BE.has(x.b))&&!(g.length===1&&x.b==="to")))add("goingto",u.includes("will")?`Já é plano, ou dá para ver que vai acontecer, então é *${t[bj]} ${t[ij2]}${long?" to "+t[end]:""}*. *Will* é para o que se decide na hora.`:`O “vou” do plano tem as peças *${[t[bj],...t.slice(ij2,end+1)].join(" ")}*: ${long?"*be* + *going to* + verbo":"*be* + verbo com *-ing*"}.`,...g);
+    if(g.some(x=>x.b&&!(BE.has(x.a)&&BE.has(x.b))&&!(g.length===1&&x.b==="to")))add("goingto",u.includes("will")?`Já é plano, ou dá para ver que vai acontecer, então é *${t[bj]} ${t[ij2]}${long?" to "+t[end]:""}*. *Will* é para o que se decide na hora.`:!/\b(vou|vai|vamos|vão)\b/i.test(s.pt||"")&&!long?`Já está combinado, então vai *be* + verbo com *-ing*: *${[t[bj],...t.slice(ij2,end+1)].join(" ")}*.`:`O “vou” do plano tem as peças *${[t[bj],...t.slice(ij2,end+1)].join(" ")}*: ${long?"*be* + *going to* + verbo":"*be* + verbo com *-ing*"}.`,...g);
   }
 
   // tão … quanto: as … as
@@ -2074,6 +2089,7 @@ function compare(resp,s){
     if(BE.has(x.a)&&BE.has(x.b)){
       const past=w=>/^(was|were)$/.test(w);
       if(past(x.a)!==past(x.b)&&!/^be/.test(x.b))add("tense",`O tempo aqui pede *${x.b}*, não *${x.a}*.`,x);
+      else if(x.b==="be"&&x.j===0)add("be","Ordem e pedido usam a forma simples: *be*.",x);
       else add("be",t[x.j-1]==="furniture"||ts.includes(" furniture ")&&x.b==="is"&&x.a==="are"?"*Furniture* conta como uma coisa só, então o verbo é *is*.":q&&!PRON.has(t[x.j-1])&&(PRON.has(t[x.j+1])||/^(it|you)$/.test(t[x.j+1]||""))?`Com *${t[x.j+1]==="i"?"I":t[x.j+1]}*, o verbo é *${x.b}*.`:PRON.has(t[x.j-1])||/^(this|these|that|those)$/.test(t[x.j-1])&&!rel?`Com ${phrase(x.j,1,-1)}, o verbo é *${x.b}*.`:/^(are|were)$/.test(x.b)?`Aqui se fala de mais de um, então o verbo é *${x.b}*.`:`Aqui se fala de um só, então o verbo é *${x.b}*.`,x);
       continue;
     }
@@ -2095,9 +2111,10 @@ function compare(resp,s){
     if(B.has("ing")&&/^(go|goes|going|went)$/.test(t[x.j-1]||""))add("ing",`Depois de *go*, o passeio vai com *-ing*: *${t[x.j-1]} ${x.b}*.`,x);
     else if(B.has("ing"))add("ing",be?`Ação acontecendo pede *${be}* + verbo com *-ing*: *${be} ${x.b}*.`:`Aqui o verbo vai com *-ing*: *${x.b}*.`,x);
     else if(B.has("pp")&&hv&&left("miss").some(y=>HAVE.has(y.b))&&x.j-t.lastIndexOf(hv,x.j-1)<=3)add("perf",`Começou no passado e tem ligação com hoje, então use *${hv}* + terceira forma: *${hv} ${x.b}*.`,x,...left("miss").filter(y=>HAVE.has(y.b)));
-    else if(B.has("pp")&&hv&&x.j-t.lastIndexOf(hv,x.j-1)<=3&&!HAVE.has(x.b))add("perf",`Depois de *${hv}*, use a terceira forma: *${hv} ${x.b}*.`,x);
+    else if(B.has("pp")&&hv&&x.j-t.lastIndexOf(hv,x.j-1)<=3&&!HAVE.has(x.b)){const by=t[x.j-1]==="been"?"been":hv;add("perf",`Depois de *${by}*, use a terceira forma: *${by} ${x.b}*.`,x);}
     else if(HAVE.has(x.b)&&x.b==="had"&&hv)add("perf",`Depois de *${hv}*, use a terceira forma: *${hv} had*.`,x);
     else if(B.has("base")&&md)add("modal",`Depois de *${md}*, o verbo fica puro: *${md} ${x.b}*.`,x);
+    else if(x.a==="exercises"&&x.b==="exercise"&&/^(more|enough|some|any|much)$/.test(t[x.j-1]||""))add("plur","*Exercise*, quando é atividade física em geral, fica sem *-s*. *Exercises* são os da lição.",x);
     else if(B.has("base")&&dd&&!A.has("ing"))add("did",dd==="did"?`O *did* já mostra o passado, então o verbo volta a ser puro: *${x.b}*.`:`O *${dd}* já fez o trabalho, então o verbo fica puro: *${x.b}*.`,x);
     else if(B.has("base")&&t[x.j-1]==="to")add("to",`Depois de *to*, o verbo fica puro: *to ${x.b}*.`,x);
     else if((/^(the|a|an|my|your|his|our|their)$/.test(t[x.j-1]||"")||/^(the|a|an|my|your|his|our|their)$/.test(t[x.j-2]||"")&&ISADJ.test(t[x.j-1]))&&(x.b===x.a+"s"||x.b===x.a+"es"||x.a===x.b+"s"||x.a===x.b+"es"))continue;   // "the book are": é a coisa, não a ação
@@ -2116,7 +2133,7 @@ function compare(resp,s){
 
   // to be a mais ou a menos
   for(const x of left()){
-    if(x.k==="miss"&&BE.has(x.b))add(ISING(t[x.j+1])?"ing":"be",ISING(t[x.j+1])?`O *-ing* precisa do verbo *to be* antes: *${x.b} ${t[x.j+1]}*.`:`Faltou o verbo *${x.b}*: ${phrase(x.j,1,1)}.`,x);
+    if(x.k==="miss"&&BE.has(x.b))add(ISING(t[x.j+1])?"ing":"be",ISING(t[x.j+1])?`O *-ing* precisa do verbo *to be* antes: *${x.b} ${t[x.j+1]}*.`:u.filter(w=>BE.has(w)).length>=t.filter(w=>BE.has(w)).length?`Aqui o verbo é *${x.b}*, não *${u.find(w=>BE.has(w))}*: ${phrase(x.j,1,1)}.`:`Faltou o verbo *${x.b}*: ${phrase(x.j,1,1)}.`,x);
     else if(x.k==="extra"&&BE.has(x.a)&&/^(do|does|did)$/.test(u[0])&&BE.has(t[0]))add("quest",`Com *${t[0]}* a pergunta não leva *${u[0]}*: *${cap(t.slice(0,3).join(" "))}*…`,x,...left().filter(y=>y.a===u[0]||BE.has(y.b||"")));
     else if(x.k==="extra"&&BE.has(x.a))add("be",`Sobrou *${x.a}*. ${VERB[t[x.j]]?`*${cap(baseOf(t[x.j]))}* já é o verbo da frase.`:"A frase já tem verbo."}`,x);
     else if(x.k==="sub"&&/^(have|has|had|exist|exists)$/.test(x.a)&&(BE.has(x.b)||x.b==="there"))add("be",t.includes("there")?"Para dizer que algo existe, use *there is* ou *there was*. *Have* é ter.":`${/(^| )(tem|têm|tenho|temos|tinham?|est\S+ com|com|faz|há|existem?) /i.test(s.pt||"")?"O português diz “tem” ou “está com”, mas aqui o verbo é *to be*":`*${cap(x.a)}* é “ter”. Aqui o verbo é *to be*`}: ${phrase(x.j,1,1)}.`,x,...left("miss").filter(y=>y.b==="there"||BE.has(y.b)),...left("sub").filter(y=>y.a==="it"),...left("extra").filter(y=>y.a==="it"));
@@ -2126,7 +2143,7 @@ function compare(resp,s){
   // to + verbo
   for(const x of left("miss"))if(x.b==="to"&&(VERB[t[x.j+1]]?.some(f=>f.t==="base")||t[x.j+1]==="be")&&!/^(belongs?|listen)$/.test(t[x.j-1])&&!GOTO.test((t[x.j-1]||"")+" "+t[x.j+1]))add("to",`Faltou *to* entre os verbos: ${phrase(x.j,1,1)}.`,x);
   for(const x of left("sub"))if(x.b==="to"&&x.a==="for"&&t[x.j-1]==="used")add("usedto",`A peça inteira é *used to*: ${phrase(x.j,1,1)}.`,x);
-  for(const x of left("sub"))if(x.b==="to"&&/^(for|of|that)$/.test(x.a)&&!GOTO.test((t[x.j-1]||"")+" "+t[x.j+1])&&VERB[t[x.j+1]]?.some(f=>f.t==="base"))add("to",`Entre os verbos vai *to*: ${phrase(x.j,1,1)}.`,x);
+  for(const x of left("sub"))if(x.b==="to"&&/^(for|of|that)$/.test(x.a)&&!GOTO.test((t[x.j-1]||"")+" "+t[x.j+1])&&VERB[t[x.j+1]]?.some(f=>f.t==="base"))add("to",`${VERB[t[x.j-1]]?"Entre os verbos":"Antes do verbo"} vai *to*: ${phrase(x.j,1,1)}.`,x);
 
   // posse e pronomes
   for(const x of left()){
@@ -2150,9 +2167,12 @@ function compare(resp,s){
     if(x.a==="lot"&&x.b==="lots")add("art","“Muito” é *a lot of* ou *lots of*. Faltou o *a*.",x);
     else if(UNCOUNT[x.a]===x.b)add("plur",`*${cap(x.b)}* não tem plural em inglês.`,x);
     else if(irregularNoun[x.a]===x.b)add("plur",`O plural aqui é *${x.b}*.`,x);
+    else if(x.b===x.a+"s"&&/^(end|start|close|cost|taste|land|fit|hurt|matter)s$/.test(x.b)&&DET.has(t[x.j-2]||"")&&!/s$/.test(t[x.j-1]))add("s3",`Uma pessoa ou coisa só (*he*, *she*, *it*) pede *-s* no verbo: *${x.b}*.`,x);
     else if(x.b===x.a+"s"||x.b===x.a+"es")add("plur",`Aqui é mais de um, então vai no plural: *${x.b}*.`,x);
     else if((x.a===x.b+"s"||x.a===x.b+"es")&&VERB[x.b]&&(AUX.has(t[x.j-1]||"")||t[x.j-1]==="not"&&AUX.has(t[x.j-2]||"")))add("did",`O *${AUX.has(t[x.j-1])?t[x.j-1]:t[x.j-2]}* já fez o trabalho, então o verbo fica puro: *${x.b}*.`,x);
     else if((x.a===x.b+"s"||x.a===x.b+"es")&&MODAL.has(u[x.i-1]||""))add("modal",`Depois de *${u[x.i-1]}*, o verbo fica puro: *${x.b}*.`,x);
+    else if((x.a===x.b+"s"||x.a===x.b+"es")&&/^(plenty of|lot of|lots of)$/.test(t.slice(Math.max(0,x.j-2),x.j).join(" ")))add("plur",`Aqui *${x.b}* não se conta, então vai sem *-s*.`,x);
+    else if(/^(sheep|fish|deer)$/.test(x.b)&&(x.a===x.b+"s"||x.a===x.b+"es"))add("plur",`*${cap(x.b)}* não muda no plural: um ou vinte, é sempre *${x.b}*.`,x);
     else if(x.a===x.b+"s"||x.a===x.b+"es")add("plur",`Aqui é um só, sem *-s*: *${x.b}*.`,x);
     else if(/^(this|these|that|those)$/.test(x.a)&&/^(this|these|that|those)$/.test(x.b))add("plur",/^(these|those)$/.test(x.b)?`Com plural, use *${x.b}*.`:`Com singular, use *${x.b}*.`,x);
     else if(/^(much|many)$/.test(x.a)&&/^(much|many)$/.test(x.b))add("plur",x.b==="many"?"Para o que dá para contar, use *many*.":"Para o que não se conta, use *much*.",x);
@@ -2205,7 +2225,7 @@ function compare(resp,s){
   const pp=w=>VERB[w]?.some(f=>f.t==="pp"),perf=(HAVE.has(u.find(w=>HAVE.has(w))||"")||/'s\b/.test(raw)&&u.some((w,i)=>w==="is"&&(pp(u[i+1])||u[i+1]==="been")))&&!t.some(w=>HAVE.has(w)),prog=u.some((w,i)=>/ing$/.test(w)&&VERB[w]&&(BE.has(u[i-1]||"")||u[i-1]==="not"||BE.has(u[i-2]||"")))&&!t.some((w,i)=>/ing$/.test(w)&&VERB[w]&&!u.includes(w))&&u.some(w=>/ing$/.test(w)&&VERB[w]&&!t.includes(w))||/ (will|should) (not )?be \w+ing /.test(us)&&!/ (will|should) (not )?be \w+ing /.test(ts);
   const aux1=w=>AUX.has(w)||BE.has(w)||HAVE.has(w)||MODAL.has(w);
   const firm=c=>{
-    const ed=c.ed||[],p=c.p,x=ed[0]||{},one=e.every(y=>ed.includes(y));
+    const ed=c.ed||[],p=c.p,x=ed[0]||{};
     if(!c.ed)return u.length<Math.min(...opts.map(o=>o.t.length))*.62;
     if(/^extra/.test(p))return false;
     if(/^w:/.test(p))return ed.some(y=>y.sure)&&(e.length===ed.length||ed.some(y=>y.conf)&&e.length<=ed.length+1)&&!turned;
@@ -2311,11 +2331,12 @@ function compare(resp,s){
   for(const [a,b,m] of [["he","she","*He* é “ele”. “Ela” é *she*."],["she","he","*She* é “ela”. “Ele” é *he*."]])if(u.includes(a)&&!u.includes(b)&&opts.every(o=>o.t.includes(b)&&!o.t.includes(a))&&!got("pron"))sure.push({p:"pron",msg:m,sure:true});
   if(!sure.length&&!s.exact&&!offTopic()){const m=otherSense({s,raw,u,us,t,e,opts});if(m)sure.push({...m,sure:true});}
   // “nós terminamos” pode ser hoje ou ontem: sem data nem aviso na frase, o outro tempo não é erro
-  const nos=!s.exact&&e.length===1&&e[0].k==="sub"&&!bad&&VERB[e[0].a]?.some(v=>v.t==="base"||v.t==="past")&&!/quando|enquanto|porque|estava| e |(?<! do) que /i.test(s.pt)&&baseOf(e[0].a)===baseOf(e[0].b)&&/^we$/.test(t[e[0].j-1]||"")&&/\bnós (\w+[aei]mos)\b/i.exec(s.pt||"");
+  const nos=!s.exact&&e.length===1&&e[0].k==="sub"&&!bad&&VERB[e[0].a]?.some(v=>v.t==="base"||v.t==="past")&&!/quando|enquanto|porque|estava| e |(?<! do) que /i.test(s.pt)&&baseOf(e[0].a)===baseOf(e[0].b)&&/^we$/.test(t[e[0].j-1]||"")&&/\bnós (?:não )?(\w+[aei]mos)\b/i.exec(s.pt||"");
   if(nos&&!/^(estamos|somos|vamos|temos|fazemos|fizemos|tivemos|vimos|fomos|queremos|podemos|sabemos|sejamos)$|(aremos|eremos|iremos|[áêí]\w+mos|íamos)$/i.test(nos[1])&&!/ontem|sempre|nunca|tod[ao]|já|passad|costume|aconteceu|agora|hoje/i.test(s.pt+" "+(s.nota||"")))
     return {state:"talvez",right:best.p,causes:[],tip:`Em português, “${nos[1]}” pode ser costume ou coisa que já passou. Aqui o curso ${VERB[e[0].b]?.some(v=>v.t==="base")?"fala do costume":"fala do que já passou"}.`,spell:[],u,t,e};
   // duas mensagens para o mesmo erro: fica uma
   if(sure.length>1){sure.sort((a,b)=>rank(a,bad)-rank(b,bad));const say=sure.some(c=>/^w:(say|explain|tell)$/.test(c.p));if(say)for(let i=sure.length-1;i>=0;i--)if(sure[i].p==="pron"&&/^Sobrou/.test(sure[i].msg)||sure[i].p===(/^c/.test(s.unit)?"w:tell":"w:say")&&sure.some(c=>c.p===(/^c/.test(s.unit)?"w:say":"w:tell")))sure.splice(i,1);}
+  if(sure.length>1&&sure.some(c=>/^w:/.test(c.p))){const i=sure.findIndex(c=>/^Confira o verbo \*to be\*/.test(c.msg));if(i>=0)sure.splice(i,1);}   // a palavra trocada já explica: “confira” só confunde
   if(sure.length>1)for(const c of sure)c.msg=c.msg.replace(/^As palavras estão certas, mas a ordem é/,"A ordem certa é");   // com outro erro ao lado, as palavras não estão todas certas
   // "renovado o passaporte": o português não diz de quem é, então *the passport* também serve. Corpo, roupa e família pedem o dono em inglês
   if(!s.exact&&unitNo(s)>22&&!bad&&e.length===1&&e[0].k==="sub"&&sure.length&&sure.every(c=>c.p==="poss")&&(e[0].a==="the"&&/^(my|your|his|her|our|their)$/.test(e[0].b)||e[0].b==="the"&&/^(his|her|their)$/.test(e[0].a))&&!OWN_PT.test(s.pt)&&!t.slice(e[0].j+1,e[0].j+3).some(w=>OWN_EN.test(w)))return {state:"talvez",right:best.p,causes:[],spell:[],u,t,e};
@@ -2465,7 +2486,7 @@ function politeAsk({raw,t,us,ts,opts,causes}){
   if(m=us.match(/ (could|can|would) you (please )?to (\w+) /))return say("couldyou",`Depois de *${m[1]} you*, o verbo vem puro, sem *to*: *${m[1]} you ${m[3]}*.`);
   if((m=us.match(/ (could|can) you (please )?(\w+ing) /))&&VERB[m[3]])return say("couldyou",`Depois de *${m[1]} you*, o verbo vem puro: *${m[1]} you ${baseOf(m[3])}*.`);
   if((m=us.match(/ would you mind (?:to )?(\w+) /))&&VERB[m[1]]&&!/ing$/.test(m[1]))return say("couldyou",`*Would you mind* pede *-ing*: *would you mind ${VERB_ING(baseOf(m[1]))}*.`);
-  if((m=us.match(/ would like (of |for )?(\w+) /))&&/ would like to /.test(ts)&&m[2]!=="to"&&VERB[m[2]])return say("couldyou",`“Gostaria de” é *would like to* e o verbo puro: *would like to ${baseOf(m[2])}*.`);
+  if((m=us.match(/ would like (of |for )?(\w+) /))&&/ would like to /.test(ts)&&m[2]!=="to"&&VERB[m[2]])return say("couldyou",`“Gostaria de” é *would like to* e o verbo puro: *would like to ${ts.match(/ would like to (\w+) /)[1]}*.`);
   return false;
 }
 /* verbos de duas peças: turn it off, look after him. Olha o texto como o aluno escreveu. Devolve se achou erro. */
@@ -2484,7 +2505,7 @@ function twoPieces({raw,s,us,causes}){
     if(!VERB[X[i]])continue;const v=baseOf(X[i]);let k=-1;for(let j=i+1;j<Math.min(X.length,i+7);j++)if(PHR[v+" "+X[j]]){k=j;break;}
     if(k<0)continue;const p=X[k],id=v+" "+p,obj=X.slice(i+1,k).join(" "),key=id+"|"+obj+"|"+X[k+1];if(seen.has(key))continue;seen.add(key);
     const a=R.findIndex(w=>VERB[w]&&baseOf(w)===v);if(a<0)continue;
-    const span=R.slice(a+1,a+7),b=span.indexOf(p),stop=span.findIndex((w,z)=>VERB[w]&&!VERB[w].some(f=>f.t==="ing")&&z>b);
+    const span=R.slice(a+1,a+7),b=span.indexOf(p);
     if(b>=0){
       const mid=span.slice(0,b),next=span[b+1]||"";
       if(mid.length===1&&mid[0]==="it"&&obj==="them")return say("pron","São várias coisas, então é *them*, não *it*.",true);
@@ -2498,7 +2519,7 @@ function twoPieces({raw,s,us,causes}){
     const q=span.slice(0,5).find(w=>PIECE.has(w)&&PHR[v+" "+w]&&!X.includes(w));
     if(fine.has(v)||miss&&miss[2]!==v)continue;
     if(q&&!miss)miss=[id,`*${cap(v+" "+q)}* é “${PHR[v+" "+q]}”. “${cap(PHR[id].split(",")[0])}” é *${id}*.`,v];
-    else if(!q&&!WEAK.test(id)&&!miss)miss=[id,`Faltou a segunda peça: “${PHR[id].split(",")[0]}” é *${id}*.`,v];
+    else if(!q&&!WEAK.test(id)&&!miss)miss=[id,p==="off"&&span.includes("of")?`Aqui o verbo tem duas peças, e a segunda é *off*, com dois *f*: *${X[i]} off*. *Of* é “de”.`:`Faltou a segunda peça do verbo: aqui é *${X[i]} ${p}*.`,v];
   }
   return miss&&!fine.has(miss[2])?say("phrasal",miss[1]):false;
 }
@@ -2614,7 +2635,7 @@ function pastPerfect({t,u,us,q,opts,causes}){
     if(w2>0&&u.filter(w=>w==="had").length===1&&after.test(u[0]+"")&&after.test(t[0])&&hj>4&&w2<5&&u[w2+1]===t.slice(0,hj).find(w=>VERB[w])&&!causes.some(c=>c.p==="pastperf"))causes.push({p:"hadwhen",msg:`O *had* vai no que aconteceu primeiro: ${had}. O outro fica no passado comum.`,sure:true,ed:[]});
   }
 }
-const nice=x=>x.replace(/\bi\b/g,"I").replace(/\b(english|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|brazil|january|february|march|april|june|july|august|september|october|november|december|christmas|japan)\b/g,w=>cap(w));
+const nice=x=>x.replace(/\bi\b/g,"I").replace(/\b(english|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|brazil|january|february|march|april|june|july|august|september|october|november|december|christmas|japan|alba|nina|theo|rosa)\b/g,w=>cap(w));
 const OWNER={my:"meu, minha",your:"seu, de você",his:"dele",her:"dela",our:"nosso, nossa",their:"deles, delas"},GOTO=/^(go|goes|going|went|gone|walk|walks|walked|walking|drive|drives|drove|driving|ride|rides|rode|run|come|comes|came|get|gets|got|return|returned|travel|been|went) (work|lunch|dinner|bed|school|camp|walk)$/,ISING=w=>/ing$/.test(w||"")&&!ISADJ.test(w)&&!/thing$|^(boring|interesting|exciting|tiring|charming|surprising|morning|evening|king|ring|spring|during|building|wedding|ceiling|string|wing)$/.test(w);
 const dayCap=w=>/^(mon|tues|wednes|thurs|fri|satur|sun)day$|^english$/.test(w||"")?cap(w):w;
 const cap=w=>w?w[0].toUpperCase()+w.slice(1):w;
@@ -2928,13 +2949,38 @@ const LITERAL=[
 ];
 /* errado em qualquer frase do curso, mesmo quando o resto da resposta é outro caminho possível */
 const ALWAYS=[
+  [/ (have|has|had) had (\w+) /,"pastperf",m=>VERB[m[2]]?.some(f=>f.t==="pp")&&!VERB[m[2]].some(f=>f.t==="base")&&!/^(lost|broken|left|fun|given|made|done)$/.test(m[2])&&`Sobrou um *have*: “tinha feito” é só *had* e a terceira forma, *had ${m[2]}*.`],
+  [/ (?:i|you|he|she|it|we|they) (have|has) (\w+ing) (?:for|since|here|there|all|too|a lot) /,"perfnow",m=>VERB[m[2]]?.some(f=>f.t==="ing")&&!/^(meeting|training|building|painting|drawing|parking|feeling|recording|warning)$/.test(m[2])&&`Faltou o *been*: *${m[1]} been ${m[2]}*.`],
+  [/ (book|movie|film|song|car|house|phone|story|letter|picture|photo|ticket|place|city|job|word|thing|dress|shirt|bag|key|keys|cake|train|bus|game|gift|present) who (?:i|you|he|she|it|we|they) /,"relwho",()=>"*Who* é só para pessoas. Para coisas, use *that* ou *which*."],
+  [/ going (be|do|have|make|take|see|get|eat|buy|work|study|travel|stay|meet|call|sleep|help|need) /,"goingto",m=>`Faltou o *to*: *going to ${m[1]}*.`],
+  [/ let (me|him|her|us|them) waiting /,"w:keep",m=>`Deixar alguém esperando é com *keep*: *keep ${m[1]} waiting*.`],
 [/ alarms? (?:\w+ )?(go|goes|went|gone|going) out /,"w:go off",()=>"Alarme que toca é *go off*. *Go out* é apagar ou sair."],
 [/ mak(e|es|ing) fun (with|from|about|to) | made fun (with|from|about|to) /,"prep",()=>"“Zombar de” é *make fun of*."],
 [/ get (straight )?(in|on|at) the point /,"prep",()=>"“Ir ao ponto” é *get to the point*."],
+[/ (claims?|wants?|needs?|likes?|loves?|hopes?|seems?|tries|try|going|has|have) to (has|does|goes|makes|gets) /,"to",m=>`Depois de *to*, o verbo fica puro: *to ${{has:"have",does:"do",goes:"go",makes:"make",gets:"get"}[m[2]]}*.`],
+[/ (guy|man|woman|person|people|boy|girl|friend|teacher|doctor|neighbor|men|women) which (\w+) /,"relwho",m=>!/ (ask|tell|told|show|know|knew)\w* /.test(m.input.slice(0,m.index+1))&&(/^(i|you|he|she|we|they)$/.test(m[2])||VERB[m[2]]?.some(f=>f.t!=="base"&&f.t!=="ing"))&&`Para pessoas, use *who* ou *that*: *the ${m[1]} who*…`],
+[/ please you $/,"pron",()=>"O pedido termina em *please*. O “você” não entra."],
 [/ grab(?:s|bed)? (in|on|at|of) (my|your|his|her|the) /,"prep",m=>`*Grab* vai direto, sem *${m[1]}*: *grab ${m[2]}*…`],
 [/ if (?:\w+ ){1,3}(?:had|were) .*(?<! if) (i|you|he|she|we|they) will /,"cond2",m=>`Com *if* e o passado, a outra parte é imaginada: *${m[1]} would*, não *${m[1]} will*.`],
 [/^ is not (time|necessary|possible|important|easy|late|early) (for|to|that) /,"pron",()=>"Faltou o *it*: *it is not*, e na pergunta *is it not*. O inglês sempre põe um sujeito."],
-[/ (time for|caus(?:e|es|ed)|encourag(?:e|es|ed)|expect(?:s|ed)?|want(?:s|ed)?|allow(?:s|ed)?) (me|you|him|her|us|them) (\w+) /,"to",m=>VERB[m[3]]?.every(f=>f.t==="base")&&!NOUNISH.has(m[3])||/^(change|visit|play|work|study|help|set|put)$/.test(m[3])?`Antes da outra ação falta o *to*: *${m[1]} ${m[2]} to ${m[3]}*.`:""]
+[/ (time for|caus(?:e|es|ed)|encourag(?:e|es|ed)|expect(?:s|ed)?|want(?:s|ed)?|allow(?:s|ed)?) (me|you|him|her|us|them) (\w+) /,"to",m=>VERB[m[3]]?.every(f=>f.t==="base")&&!NOUNISH.has(m[3])||/^(change|visit|play|work|study|help|set|put)$/.test(m[3])?`Antes da outra ação falta o *to*: *${m[1]} ${m[2]} to ${m[3]}*.`:""],
+/* do que o brasileiro traduz palavra por palavra (prova 16) */
+[/ today (morning|afternoon|evening) /,"w:this",m=>`“Hoje de ${{morning:"manhã",afternoon:"tarde",evening:"noite"}[m[1]]}” é *this ${m[1]}*.`],
+[/ (so|too) much (\w+) (?=$|for |to |and |but )/,"order",m=>(ISADJ.test(m[2])||/^(cute|bitter|sour|gentle|modern|ugly|pretty|smart|clever|kind|rude|polite|loud|quiet|narrow|wide|heavy|thick|thin|cheap|unhappy|lovely|nervous|jealous|proud|shy)$/.test(m[2]))&&!NOUNISH.has(m[2])&&!/^(cold|good|light|open|fun|noise|salt|sweet)$/.test(m[2])&&`Antes de como a coisa é, vai só *${m[1]}*: *${m[1]} ${m[2]}*. *Much* é para quantidade.`],
+[/^ there (had|have|has) (a|an|some|no|many|two|three|lots) /,"therebe",m=>m[1]==="had"?"“Havia” é *there was* para um e *there were* para vários.":"“Há” é *there is* para um e *there are* para vários."],
+[/ (soup|pie|cake|juice|jam|salad|sandwich|milkshake) of (\w+) /,"order",m=>!DET.has(m[2])&&!/^(it|them|mine|yours|day)$/.test(m[2])&&`O sabor vem antes: *${m[2]} ${m[1]}*.`],
+[/ look (the|this|that|these|those|a) words? (?!up )/,"prep",m=>`Procurar no dicionário é *look up*: *look up ${m[1]} word*.`],
+[/ (has|have|had) (allergic|sour|hungry|thirsty|sleepy|afraid|tired|angry) (?=$|to |of |and |but |because |today |now )/,"be",m=>`*${cap(m[2])}* diz como alguém ou algo está, então vai com *be*: *${{has:"is",have:"am, are",had:"was, were"}[m[1]]} ${m[2]}*.`],
+[/^ everything it (is|was) /,"pron",m=>`*Everything* já é o assunto da frase. Tire o *it*: *everything ${m[1]}*.`],
+[/^ the (monday|tuesday|wednesday|thursday|friday|saturday|sunday) (is|was) /,"art",m=>`Dia da semana vai sem *the*: *${cap(m[1])} ${m[2]}*.`],
+[/^ the (math|science|biology|chemistry|geography|soccer) is (my|very|so|hard|easy|difficult|boring|fun) /,"art",m=>`Falando da matéria ou do esporte em geral, vai sem *the*: *${m[1]} is*.`],
+[/ (make|do|makes|does|made|did) (a |the )?download /,"w:download",()=>"“Baixar” é uma palavra só: *download*."],
+[/ favorite (school )?matter /,"w:subject",()=>"Matéria da escola é *subject*. *Matter* é assunto ou problema."],
+[/^ (came|went|arrived|happened) (anything|anyone|something|someone|you|he|she|they|we|it) /,"quest",m=>`No passado, a pergunta abre com *did*: *did ${m[2]} ${baseOf(m[1])}*…`],
+[/ (my|your|his|her|the|our|their) (body|day|family|house|world|week|night|book|cake|class|city) whole /,"order",m=>`*Whole* vem antes: *${m[1]} whole ${m[2]}*.`],
+[/ (me|him|her|you|us|them) (on|in) (arm|leg|head|hand|back|face|nose|shoulder|knee|foot) /,"art",m=>`Aqui a parte do corpo leva *the*: *${m[1]} on the ${m[3]}*.`],
+[/ (air|bread|fish|fruit|milk|water|food) fresh $/,"order",m=>`Como a coisa é vem antes dela: *fresh ${m[1]}*.`],
+[/^ why (is|are|was|were) (so|very|too|always|still) (?!much |many |few |little )/,"pron",m=>`Faltou dizer quem, logo depois de *${m[1]}*: *why ${m[1]} he*, *she*, *it*…`]
 ];
 function alwaysWrong(resp,s){
   if(s.exact)return null;
@@ -3110,7 +3156,10 @@ function clearest(r,s){
   let m;
   const no=broken(u);if(no&&!opts.some(o=>o.k===u.join(" "))&&r.causes.every(c=>/^(A frase existe|Aqui a frase não usa|Na pergunta, a ordem muda)/.test(c.msg)||no.p==="passive"&&/^Faltou o verbo|^O tempo do verbo/.test(c.msg)))return only(no.p,no.msg);
   if((m=us.match(/ (i|he|she|we|they|you) (not )?going to /))&&!new RegExp(` (am|is|are|was|were) ${m[1]} `).test(us))return only("goingto",`Falta o *${{i:"am",he:"is",she:"is"}[m[1]]||"are"}* antes de *going*: *${m[1]} ${{i:"am",he:"is",she:"is"}[m[1]]||"are"} ${m[2]||""}going to*.`);
-  const msg0=r.causes[0].msg,WAS=t.find(w=>BE.has(w));
+  const msg0=r.causes[0].msg;
+  // faltou o verbo da frase (we dinner → we have dinner): a frase nem usa "to be"
+  if(/^Confira o verbo \*to be\*/.test(msg0)&&!t.some(w=>BE.has(w))&&!u.some(w=>BE.has(w))){const j=t.findIndex((w,k)=>k>0&&k<t.length-1&&VERB[w]&&!u.includes(w)&&u.some((x,i)=>x===t[k-1]&&u[i+1]===t[k+1]));
+    if(j>0)return only("order",`Faltou o verbo *${t[j]}*: *${t.slice(j-1,j+2).join(" ")}*.`);}
   if((m=us.match(/ your (a|an|not|the|\w+ing) /))&&/ you are /.test(" "+t.join(" ")+" ")&&!u.some((w,i)=>w==="you"&&BE.has(u[i+1])))return only("be",`*Your* é “seu”. “Você é” ou “você está” é *you’re*, a forma curta de *you are*.`);
   if((m=us.match(/^ (how much|what|how many) (costs?) (the|a|an|my|your|this|that|these|those|his|her) (\w+) /))&&ask)return only("quest",`A pergunta precisa de *does* ou *do*, e *cost* vai para o fim: *how much ${/^(these|those)$/.test(m[3])||/[^s]s$/.test(m[4])?"do":"does"} ${m[3]} ${m[4]} cost?*`);
   if(/ how many (?:\w+ ){1,4}costs? /.test(us)&&t.includes("much"))return only("w:much","Preço se pergunta com *how much*, mesmo de várias coisas. *How many* conta quantas são.");

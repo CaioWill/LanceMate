@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/* What the page tells the widgets of Android: node tests/home-widgets.cjs. The Administration one gets numbers and nothing else. */
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const code=fs.readFileSync(path.join(__dirname,"../app/core/home-widgets.js"),"utf8"),plain=x=>JSON.parse(JSON.stringify(x));
+function open(bridge){
+  const box=new Map(),timers=[],seen={days:[],admin:[],team:[],shown:[]},listen={};
+  const app={bridge:bridge&&{widgetDays:t=>{seen.days.push(JSON.parse(t));return true;},widgetAdmin:t=>{seen.admin.push(JSON.parse(t));return true;},widgetAdminFor:u=>seen.team.push(u)},course:"chess",factors:[],
+    state:{last:20812,lastRun:12,best:15,lastWeek:127}};
+  const context={window:{LanceNotify:app.bridge||undefined,addEventListener:(n,f)=>listen[n]=f},document:{hidden:false,addEventListener:(n,f)=>listen[n]=f},setTimeout:f=>timers.push(f),clearTimeout:()=>{},
+    studyDays:{state:()=>app.state},appShell:{course:()=>app.course},readSaved:(k,f)=>JSON.parse(box.get(k)??"null")??f,writeSaved:(k,v)=>box.set(k,JSON.stringify(v)),record:x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x),
+    adminFindEntry:async()=>{},get adminAccess(){return {factors:app.factors};},openShellDestination:d=>seen.shown.push(d)};
+  const widgets=vm.runInNewContext(code+";homeWidgets",context);
+  return {app,seen,widgets,context,listen,run(){for(const f of timers.splice(0))f();}};
+}
+(async()=>{
+  { // the days, in the course that is open, and nothing twice
+    const w=open(true);w.run();assert.deepEqual(w.seen.days,[{last:20812,run:12,best:15,week:127,next:""}]);
+    w.widgets.next("english","  Lição 3\n Present  ");w.widgets.next("chess","Garfo".repeat(40));w.run();assert.equal(w.seen.days.at(-1).next.length,90);
+    w.app.course="english";w.listen.visibilitychange();w.run();assert.equal(w.seen.days.at(-1).next,"Lição 3 Present");
+    const before=w.seen.days.length;w.listen["study-days"]();w.run();assert.equal(w.seen.days.length,before,"the same words are not sent again");
+  }
+  { // only numbers: a name, a text, a fraction or an area that is not theirs never leaves
+    const w=open(true);w.widgets.admin("a1",{content:3,ideas:0,seals:undefined,money:12050,name:"Ana",message:"oi",email:"x"});
+    assert.deepEqual(w.seen.admin,[{user:"a1",content:3,ideas:0,money:12050}]);
+    w.widgets.admin("a1",{content:"3",ideas:-1,seals:1.5,money:null});assert.deepEqual(w.seen.admin[1],{user:"a1"});
+    w.widgets.admin("",{content:3});assert.equal(w.seen.admin.length,2);w.widgets.team("");w.widgets.team("a1");assert.deepEqual(plain(w.seen.team),["","a1"]);
+  }
+  { // the tap: the course that was open; the Administration only for who the server says
+    const w=open(true);w.widgets.go("widgetgo");w.app.course="english";w.widgets.go("widgetgo");w.widgets.go("widgetadmin");await new Promise(setImmediate);
+    w.app.factors=["f"];w.widgets.go("widgetadmin");await new Promise(setImmediate);w.widgets.go("outro");assert.deepEqual(w.seen.shown,["aprender","english","more","admin"]);
+  }
+  { // the puzzle that opens is the one drawn on the widget, however many days the app stayed closed
+    for(const away of [0,5,11,12,13]){
+      const w=open(true),opened=[],entries=new Map(Array.from({length:60},(_,i)=>["p"+i,["p"+i,"fen"+i+" w - - 0 1",900,1,{}]]));let day=20000,wanted="0 ",drawn=null,band="b";const harder=new Map(Array.from({length:60},(_,i)=>["h"+i,["h"+i,"hard"+i+" w - - 0 1",1500,1,{}]]));
+      class Day extends Date{constructor(...a){super(...(a.length?a:[day*864e5+432e5]));}}
+      Object.assign(w.context,{Date:Day,prefs:{pieces:"x",board:"y"},ownLook:{key:()=>""},puzzleProgress:()=>({}),puzzleRatingBand:()=>band,loadPuzzleBand:async name=>name==="b"?entries:harder,puzzleResult:()=>null,BOARD_PALETTES:[],
+        renderPiece(){},contextualDirectActivity:f=>f(),openLearn(){},startPuzzleEntry:e=>opened.push(e[1]),confirmExit:f=>f()});
+      w.context.document.createElement=()=>({querySelector:()=>({decode:async()=>{}}),getContext:()=>({drawImage(){}}),toDataURL:()=>"data:image/png;base64,AAAA"});
+      Object.assign(w.app.bridge,{widgetPuzzleWanted:()=>wanted,widgetPuzzle:t=>{drawn=JSON.parse(t);wanted=drawn.from+drawn.boards.length+" "+drawn.look;return true;}});
+      const settle=async()=>{for(let i=0;i<40;i++)await new Promise(setImmediate);};
+      w.context.document.hidden=true;w.listen.visibilitychange();await settle();const shown=drawn.boards;assert.equal(shown.length,14);
+      day+=away;w.widgets.go("widgetpuzzle");await settle();assert.deepEqual(opened.map(f=>f.split(" ").slice(0,2).join(" ")),[shown[away]],away+" days away");
+      // a new level and another board on the same day: the list is made again, and today is still the same one, every time it is touched
+      band="harder";w.context.prefs.board="z";for(let i=0;i<2;i++){w.widgets.go("widgetpuzzle");await settle();assert.equal(opened.at(-1)?.split(" ").slice(0,2).join(" "),drawn.boards[day-drawn.from],"new level, touch "+(i+1));}
+      assert.equal(opened.length,3);assert.equal(drawn.from,day);assert.match(drawn.boards[1],/^hard/);
+      if(away>11){assert.equal(drawn.from,day,"and the next two weeks are ready");assert.equal(drawn.boards[0],shown[away],"today keeps the same puzzle");assert.equal(new Set(drawn.boards).size,14);}
+    }
+  }
+  { // the call: that person, chosen; leaving a game is asked first; and the widget knows the same people and the same faces of the call
+    const w=open(true),called=[];let leave=false;Object.assign(w.context,{confirmExit:f=>{if(leave)f();}});w.context.appShell.whenReady=f=>f({call:id=>called.push(id)});
+    w.widgets.go("widgetcallclari");assert.deepEqual([called,w.seen.shown],[[],[]],"who stays in the game goes nowhere");
+    leave=true;for(const what of ["widgetcallclari","widgetcall","widgetcallX","widgetcall:kai"])w.widgets.go(what);assert.deepEqual([called,w.seen.shown],[["clari"],["english"]]);
+    const people=Object.keys(require("../app/core/call-people.js").P),java=n=>fs.readFileSync(path.join(__dirname,"../android/java/br/com/lancecerto/app/"+n),"utf8");
+    assert.deepEqual(JSON.parse("["+java("CallPlan.java").match(/PEOPLE = Arrays\.asList\(([^)]*)\)/)[1]+"]"),people);
+    for(const id of people){assert.match(java("CallWidget.java"),new RegExp("R\\.drawable\\.call_"+id+"\\b"));assert.match("widgetcall"+id,/^[a-z]{1,16}$/,"it has to pass in Notifier.tapped");}
+    assert.match(java("Notifier.java"),/notice\.matches\("\[a-z\]\{1,16\}"\)/);
+    require("node:child_process").execFileSync(process.execPath,[path.join(__dirname,"../tools/call-art/widget.cjs"),"--conferir"],{stdio:["ignore","ignore","inherit"]});
+  }
+  { // outside Android, or in an app from before, nothing happens
+    const w=open(false);w.run();w.widgets.next("chess","x");w.run();w.widgets.admin("a1",{content:1});w.widgets.team("");assert.deepEqual(w.seen.days,[]);
+  }
+  console.log("Widgets: o que a página manda ao Android, só números na Administração, e para onde o toque leva.");
+})().catch(error=>{console.error(error);process.exitCode=1;});

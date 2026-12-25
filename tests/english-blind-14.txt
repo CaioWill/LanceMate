@@ -1,0 +1,85 @@
++|c1.E7|Where're the drivers?
++|c3.D6|Are you 15 or 20 years old?
++|c4.C3|The sister of Nina is tall.
++|c5.B3|The coffee isn't on the table.
++|c7.D10|My grandma has a pretty garden.
++|c7.D10|My grandmother has a beautiful yard.
++|c8.B10|Could you carry my bag?
++|c9.D14|I wash my shirts on Sundays.
++|c10.B5|Did you enjoy the song?
++|c11.E7|We cooked fish with rice.
++|c11.E7|We made fish and rice.
++|c12.B12|Why do you want this job?
++|1.C13|The delivery man that delivered the furniture was very nice.
++|1.C13|The delivery man who brought the furniture was really kind.
++|2.D4|Rent is cheaper on the other side of the bridge.
++|2.D4|The rent's cheaper across the bridge.
++|3.E14|This toy costs more than my bike.
++|4.E9|How long did it take you to recover?
++|4.E9|How long did it take you to get better?
++|5.B12|Are you thirsty? There's water in the refrigerator.
++|5.B12|Are you thirsty? There is some water in the fridge.
++|6.D17|My boss hasn't fired anybody in ten years.
++|6.D17|My boss has not fired anyone for ten years.
++|7.L6|The pillow's as old as the bed.
++|8.E9|I'm going to buy a soft pillow for the trip.
++|8.E9|I'm buying a soft pillow for the trip.
++|9.D5|The gloves you gave me are very warm.
++|9.D5|The gloves which you gave me are really warm.
++|10.D16|If I find the coin, I'll give it to you.
++|10.D16|I'll give you the coin if I find it.
++|11.C9|The wheels were replaced last week.
++|12.B19|No one solved the mystery.
++|12.B19|Nobody figured out the mystery.
++|14.L3|They've been training for a year.
++|14.L3|They have been training for one year.
++|15.L5|She didn't bring up your name.
++|17.L2|She volunteered to help.
++|18.L1|Please switch off the light.
++|18.L1|Please turn the lights off.
++|19.L6|I wonder whether he's coming.
++|19.L6|I wonder if he will come.
++|20.L1|How many eggs would you like?
++|22.L1|I wish I had a brother.
++|22.L1|I wish that I had a brother.
++|23.C15|Do not ignore the witnesses.
++|24.B15|When did you graduate?
++|25.B5|The glass is cracked.
++|25.B5|There's a crack in the glass.
++|26.C20|Nothing's been built in this century.
++|26.C20|Nothing has been built this century.
++|27.C2|The argument started because of his attitude.
++|27.C2|His attitude started the argument.
++|28.C6|They finished the project within a year.
++|28.C6|They completed the project within one year.
++|29.B8|My backpack's heavy.
++|30.Q1|What they don't have is time.
++|30.Q1|What they lack is time.
++|31.D8|The gas I bought was not enough.
++|31.D8|The gasoline that I bought wasn't enough.
++|32.E5|How did the interview go?
++|33.C20|I don't need a diet; I need sleep.
++|34.L4|Anyway, I'll talk to you later.
++|35.B14|The mayor was arrested by the police yesterday.
++|35.B14|Yesterday the police arrested the mayor.
++|36.B12|Why are you so grumpy in the mornings?
++|37.B17|They surveyed a thousand people.
++|37.B17|They did a survey with one thousand people.
++|38.C12|Winter's coming.
++|38.C12|Winter is getting closer.
++|39.C5|Which department handles vacations?
++|40.Q1|He handed over the keys, a plant, and a notebook.
++|40.Q1|He handed in the keys, a floor plan and a notebook.
++|41.D1|If the episode had been shorter, I would've listened to the end.
++|41.D1|I would have listened to the end if the episode were shorter.
++|42.D15|It's crucial for you to follow the treatment.
++|42.D15|It is crucial that you follow the treatment.
++|43.D19|If there were no obligation, would you go?
++|43.D19|Would you go if there weren't any obligation?
++|44.D10|They said the keys were identical.
++|45.C6|Your name rings a bell, but your face does not.
++|46.D9|What society needs is the courage to change.
+-|19.L6|I wonder if will he come.
+-|10.D16|If I will find the coin, I'll give it to you.
+-|20.L1|How many eggs you want?
+-|22.L1|I wish I have a brother.

@@ -38,7 +38,18 @@ bash tools/test-browser.sh jogo      # também: dados, aprender, online, admin, 
 
 Para rodar um só: `LANCE_TEST_URL=http://127.0.0.1:3780/ node tests/tutor-browser.cjs`.
 
-Cada teste abre um Chromium inteiro. Rode um grupo por vez. A bateria completa passa de uma hora num computador comum.
+Cada teste abre um Chromium inteiro, e a bateria completa, uma por vez, passa de uma hora num computador comum. Em Linux dá para rodar três por vez:
+
+```sh
+bash tools/test-browser-tres.sh ~/.cache/telas tudo      # ou grupos e nomes: admin tutor-browser
+```
+
+- **O que falha roda de novo sozinho no fim.** O resumo separa as que só passaram na segunda vez das que falharam duas vezes. Só estas fazem a rodada falhar; as outras oscilam, e vale achar a causa.
+- **Memória:** com menos de 4 GB livres, passa a uma por vez até o fim.
+- **Nada grande no `/tmp`:** em muitos Linux ele ocupa a memória. O que os navegadores guardam vai para `~/.cache` e some no fim.
+- **Uma rodada só no computador.** A segunda espera 10 minutos e desiste.
+- **Para medir ou gravar sem ninguém atrapalhar:** `touch ~/.cache/lancemate-testes.lock.pausa`, espere as que já começaram e apague o arquivo no fim. Depois de uma hora a pausa deixa de valer.
+- **Parou no meio?** O mesmo comando, com o mesmo código, continua de onde estava.
 
 ## Android e computador
 

@@ -77,6 +77,7 @@ O curso fala com o app por `LanceShell`, e o app fala com o curso por `EnglishCo
 
 - **Preferências, rating e progresso dos estudos:** `localStorage`.
 - **Partidas, partida em andamento e conquistas:** IndexedDB.
+- **Dias seguidos:** `lcDays` (`study-days.js`), um registro só para os dois cursos. Junta por união de dias; a hora e o fuso servem para quem viaja. `lcClock`, `lcNextStep` e `lcDailyPuzzles` são só do aparelho e não entram no backup.
 - **Sessão da conta, se houver:** guardada cifrada; no Android, com chave do sistema.
 
 Nada disso sai do aparelho sem uma ação da pessoa. O detalhe está em [Privacidade](../PRIVACY.md).

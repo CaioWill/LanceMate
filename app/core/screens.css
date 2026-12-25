@@ -67,7 +67,7 @@ body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:n
   #appMain #englishNotice p { margin:0; } #appMain #englishNotice .row { margin:0; display:flex; }
   #appMain.journey-home .tabs { margin-bottom:10px; } #appMain .startband { padding-top:12px; }
 }
-.study-catalog .tabs button,.notebook-tabs button { overflow-wrap:normal; }
+.study-catalog .tabs button{ overflow-wrap:normal; }
 .journey-home .startband h2,.tutor-plan .startband h2 { text-wrap:balance; }
 #appMain :is(.curriculum-unit,.task,.guide-path) :is(h2,strong,.primary),#appMain .guide-path > .primary { text-wrap:balance; }
 #appMain [data-collection] .row > button { border:1px solid var(--line); border-radius:7px; background:var(--raised); }

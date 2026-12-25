@@ -372,7 +372,7 @@ const accountEntry=(()=>{
       };
     }
   };
-  const hasProgress=()=>H.length>0||DATA_KEYS.some(key=>!["lcPrefs","lcCourse","lcContentReports"].includes(key)&&![null,"[]","{}"].includes(localStorage.getItem(key)));
+  const hasProgress=()=>H.length>0||Boolean(studyDays.own())||DATA_KEYS.some(key=>!["lcPrefs","lcCourse","lcContentReports","lcDays"].includes(key)&&![null,"[]","{}"].includes(localStorage.getItem(key)));
   /* Came in through "Entrar" with Google, is new and is not 18: the account goes away at once. The sign-in itself is the proof the
      server asks for; when it is no longer recent, Google is asked again. */
   async function refuse(root) {

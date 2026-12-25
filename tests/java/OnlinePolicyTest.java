@@ -38,7 +38,7 @@ final class OnlinePolicyTest {
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?extra=1",jwt));
             require(OnlinePolicy.method(path).equals("POST"));
         }
-        for (String path : new String[]{"staff","set_member","signups","signups_set","support","support_save","support_gift","support_dollar","support_month","sponsors","sponsor_give","sponsor_refuse","sponsor_renew","sponsor_end","sponsor_open","support_undo","pending","names","find","report_queue"})
+        for (String path : new String[]{"staff","set_member","signups","signups_set","support","support_save","support_gift","support_dollar","support_rate","support_month","sponsors","sponsor_give","sponsor_refuse","sponsor_renew","sponsor_end","sponsor_open","support_undo","pending","names","find","report_queue"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
         for (String path : new String[]{"content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting","measures","measure","lift","measure_replies","reply_seen","faults","faults_waiting","test_runs","decide_faults"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));

@@ -110,6 +110,18 @@ const LINES=["e4 e5 Qh5 Nc6 Qxe5+ Nxe5 d4 Ng6 Nf3 d5 exd5 Qxd5","e4 e5 Nf3 Nc6 B
     const row=JSON.parse(JSON.stringify(confirmedRow({},await confirmMistake(fen,one.san,false)))); evalFen=real;
     return [asked,row.doubt??null,tutorTitle(tutorCause(new Chess(fen),row).point),explainMove(fen,row).replace(/<[^>]*>/g," "),tutorDemoLine(row,false).includes(pt(row.shared.key))];
   },JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"fixtures/tutor-shared.json"),"utf8")));
+  // Two stories about a real loss: it is read once more, one move wider, and only a second pair that agrees may speak.
+  const retold=await page.evaluate(async({fen,rows:[one,two]})=>{
+    const real=evalFen, coded=(start,line)=>{const board=new Chess(start);return line.map(san=>{const move=tutorStoredMove(board,san);board.move(move);return moveCode(move);});}, after=new Chess(fen);
+    after.move(one.san); const answer=coded(after.fen(),two.actual), best=coded(fen,two.bestLine), reply=(cp,pv)=>({cp,best:pv[0],pv,candidates:[],source:STOCKFISH_SOURCE,depth:18});
+    const firstLine=coded(fen,one.bestLine), firstAnswer=coded(after.fen(),one.actual);
+    const apart=[reply(one.before,firstLine),reply(-one.after,firstAnswer),reply(-two.before,best.slice(1)),reply(two.after,answer.slice(1))];
+    const alike=[apart[0],apart[1],reply(-one.before,firstLine.slice(1)),reply(one.after,firstAnswer.slice(1))];
+    const ask=async second=>{const width=[];evalFen=async(board,level,signal,count)=>{width.push(count);return [...apart,...second][width.length-1];};
+      const seen=await confirmMistake(fen,one.san,false);evalFen=real;return [width.join(""),seen.row.doubt??0,tutorCause(new Chess(fen),seen.row).point];};
+    return {alone:tutorMistake(new Chess(fen),one).point,agree:await ask(alike),differ:await ask(apart)};
+  },JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname,"fixtures/tutor-shared.json"),"utf8"))[2]);
+  assert.notEqual(retold.alone,"unclear");assert.deepEqual(retold.agree,["22223333",0,retold.alone],JSON.stringify(retold));assert.deepEqual(retold.differ,["22223333",1,"unclear"],JSON.stringify(retold));
   assert.deepEqual([counted[0],counted[1],counted[2],counted[4]],[4,null,"A resposta que você não viu",true]); assert.match(counted[3],/Dxe4 permite a sequência que começa com Cxe4 e ganha material\./);
   assert.equal(cleared.kept,true); assert(cleared.before>=4&&cleared.after<4,JSON.stringify(cleared)); assert.equal(cleared.taught,0);
   // Reading never freezes the screen, even on a phone six times slower.

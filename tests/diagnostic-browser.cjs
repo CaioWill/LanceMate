@@ -103,6 +103,8 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.equal(await page.locator("#studyPositionHeading h2").textContent(),"Posição 6 de 6");
     assert.deepEqual(await page.evaluate(()=>diagnosticAnswers()),answers);
     await page.locator("#reviewFocusBack").click();
+    // The focus goes back to where the review started one frame after the page is drawn: a key pressed before that lands on the other button.
+    await page.waitForFunction(()=>document.activeElement?.id==="diagnosticStart");
     const last=page.locator('[data-diagnostic-review="5"]');
     await last.press("Enter");
     await page.locator("#reviewFocusBack").click();

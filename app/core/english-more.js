@@ -17,10 +17,10 @@ function add(id,text){
   return ready[id]={id,words,S};
 }
 const setOf=wid=>/^m\d+(?=:)/.exec(wid||"")?.[0]||"",has=id=>/^m\d+$/.test(id||"")&&num(id)>=1&&num(id)<=SETS.length;
-const from=id=>SETS.slice(0,num(id)-1).reduce((n,[x])=>n+x,1),range=id=>`${from(id)} a ${from(id)+SETS[num(id)-1][0]-1}`,name=id=>has(id)?"Palavras "+range(id):"";
+const from=id=>SETS.slice(0,num(id)-1).reduce((n,[x])=>n+x,1),range=id=>`${from(id)} a ${from(id)+SETS[num(id)-1][0]-1}`,tema=id=>SETS[num(id)-1]?.[2]||"",name=id=>has(id)?tema(id)||"Palavras "+range(id):"";
 const list=()=>Object.values(ready),TITLE="Palavras mais usadas",total=SETS.reduce((n,[x])=>n+x,0);
-root.EnglishMore={add,setOf,has,name,loaded:id=>Boolean(ready[id]),file:id=>`english-more-${num(id)}.js`,words:()=>list().flatMap(m=>m.words),sentences:()=>list().flatMap(m=>m.S),attach(h){
-  const {ic,go,wide,top}=h,ids=SETS.map((_,i)=>"m"+(i+1)),V=()=>h.view()?.k==="mais"?h.view():null;
+root.EnglishMore={add,setOf,has,name,loaded:id=>Boolean(ready[id]),file:id=>`english-more-${num(id)}.js`,art:id=>tema(id)?`english-more-art-${num(id)}.js`:"",words:()=>list().flatMap(m=>m.words),sentences:()=>list().flatMap(m=>m.S),attach(h){
+  const {ic,go,wide,top}=h,ids=SETS.map((_,i)=>"m"+(i+1)).sort((a,b)=>!tema(a)-!tema(b)),V=()=>h.view()?.k==="mais"?h.view():null;
   /* quanto já fez, contando também o conjunto que não está aberto */
   function count(){
     const c={};for(const [id,o] of Object.entries(h.D().cards)){const m=setOf(id);if(m&&o.lv>0)(c[m]=c[m]||{w:0,s:0}).w++;}
@@ -28,16 +28,16 @@ root.EnglishMore={add,setOf,has,name,loaded:id=>Boolean(ready[id]),file:id=>`eng
     return id=>{const o=c[id]||{w:0,s:0},n=SETS[num(id)-1][0];return {...o,n,v:Math.min(1,(o.w+o.s)/(2*n))};};
   }
   const card=()=>{if(!SETS.length)return "";const at=count(),seen=ids.reduce((n,id)=>n+at(id).w,0);
-    return `<section class="en-list-sec"><button class="en-pick" data-a="mais"><span class="en-startic">${ic("page")}</span><span><b>${TITLE}</b><span class="en-sm">${seen?`Você já viu ${seen} de ${total}.`:"As mil palavras mais comuns que ainda não apareceram no curso."}</span></span>${ic("go")}</button></section>`;};
+    return `<section class="en-list-sec"><button class="en-pick" data-a="mais"><span class="en-startic">${ic("page")}</span><span><b>${TITLE}</b><span class="en-sm">${seen?`Você já viu ${seen} de ${total}.`:`${total.toLocaleString("pt-BR")} palavras que ainda não apareceram no curso, como banana e escova de dentes.`}</span></span>${ic("go")}</button></section>`;};
   function all(){
-    const at=count(),now=ids.find(id=>at(id).v<1)||ids[0];
-    return [`${top("Das que ainda não apareceram no curso",TITLE)}<ol class="en-path">${ids.map(id=>{const o=at(id);return `<li><button class="en-step ${o.v>=1?"en-done":id===now?"en-now":""}" data-a="maisum" data-u="${id}">${h.ring(o.v,o.v>=1?ic("check"):num(id))}<b lang="en">${h.esc(SETS[num(id)-1][1])}…</b><span class="en-sm">${o.v>=1?"pronto":o.w?`${o.w} de ${o.n}`:""}</span>${ic("go")}</button></li>`;}).join("")}</ol>`,
-      go("maisum",ids.some(id=>at(id).v)?`Continuar no conjunto ${num(now)}`:"Começar",`data-u="${now}"`),"",ids.reduce((n,id)=>n+at(id).v,0)/ids.length];
+    const at=count(),now=ids.find(id=>at(id).v>0&&at(id).v<1)||ids.find(id=>at(id).v<1)||ids[0];
+    return [`${top("Das que ainda não apareceram no curso",TITLE)}<ol class="en-path">${ids.map(id=>{const o=at(id);return `<li><button class="en-step ${o.v>=1?"en-done":id===now?"en-now":""}" data-a="maisum" data-u="${id}">${h.ring(o.v,o.v>=1?ic("check"):tema(id)?ic("cards"):num(id))}${tema(id)?`<b>${tema(id)}</b>`:`<b lang="en">${h.esc(SETS[num(id)-1][1])}…</b>`}<span class="en-sm">${o.v>=1?"pronto":o.w?`${o.w} de ${o.n}`:tema(id)?`${o.n} palavras`:""}</span>${ic("go")}</button></li>`;}).join("")}</ol>`,
+      go("maisum",ids.some(id=>at(id).v)?tema(now)?`Continuar em ${tema(now)}`:`Continuar no conjunto ${num(now)}`:"Começar",`data-u="${now}"`),"",ids.reduce((n,id)=>n+at(id).v,0)/ids.length];
   }
   function one(){
     const m=ready[V().n],o=count()(m.id),due=h.due(m.words.map(w=>w.id)).length;
     const say=!o.w?"":o.w<o.n?`Você já viu ${o.w} de ${o.n}. `:`As ${o.n} já foram vistas. `,write=(main)=>main?go("maisfrases",o.s<o.n?"Escrever as frases":"Escrever de novo"):wide("maisfrases",`Escrever as frases: ${o.s}&nbsp;de&nbsp;${o.n}`,"pen");
-    return [`${top("Conjunto "+num(m.id),name(m.id))}<p class="en-mut">${say}Toque em uma palavra para ver o cartão.</p>${o.w<o.n||due?write():""}<div class="en-grid en-names">${m.words.map(w=>h.tile(w.id)).join("")}</div>`,
+    return [`${top(tema(m.id)?"Palavras do dia a dia":"Conjunto "+num(m.id),name(m.id))}<p class="en-mut">${say}Toque em uma palavra para ver o cartão.</p>${o.w<o.n||due?write():""}<div class="en-grid en-names">${m.words.map(w=>h.tile(w.id)).join("")}</div>`,
       o.w<o.n?go("maisnovas","Aprender palavras novas"):due?go("maisrever","Rever os cartões deste conjunto"):write(1),"",o.v];
   }
   const open=n=>{h.setView({k:"mais",n});},mine=()=>ready[V().n],begin=(title,items,set)=>h.begin(title,items,set);

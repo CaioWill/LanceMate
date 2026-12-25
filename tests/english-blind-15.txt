@@ -1,0 +1,94 @@
++|c1.C18|Today I'm not at work.
++|c1.C18|I am not at my job today.
++|c2.B20|The couch is new but small.
++|c2.B20|The sofa's new, but it's small.
++|c3.C7|My friend turns twelve today!
++|c3.C7|Today my friend is 12!
++|c4.D12|I have got a black pen.
++|c4.D12|I've got a black pen.
++|c5.L1|My brother works nights.
++|c5.L1|My brother works in the evening.
++|c6.E14|Rice and cheese is very good.
++|c6.E14|Rice with cheese is really good.
++|c7.L4|The bench is free.
++|c8.D8|My cousin has a blue boat.
++|c8.D8|My cousin's boat's blue.
++|c9.B17|Why're you standing?
++|c9.B17|Why are you standing up?
++|c10.C16|These shoes were really expensive.
++|c10.C16|These shoes cost a lot.
++|c11.E2|Have you forgotten something?
++|c11.E2|Did you forget something?
++|c12.C11|The dentist has to see your teeth.
++|c12.C11|The dentist needs to look at your teeth.
++|1.C12|If you break something, you must pay for it.
++|1.C12|You have to pay if you break anything.
++|2.C12|We didn't hear the noise because we were listening to some music.
++|2.C12|Because we were listening to music, we didn't hear the noise.
++|3.E13|My parents wouldn't let me play on the road.
++|3.E13|My parents never let me play in the road.
++|4.B11|Why have you canceled the appointment?
++|4.B11|How come you canceled the appointment?
++|5.D13|She borrowed my bowl and never gave it back.
++|5.D13|She borrowed my bowl and hasn't given it back.
++|6.D1|The boss that hired me has already retired.
++|6.D1|The boss who hired me is already retired.
++|7.D3|She was trying a jacket on when the lights went out.
++|7.D3|When the lights went out, she was trying on a jacket.
++|8.C9|I'll call you when I'm ready.
++|8.C9|When it's ready, I'll call you.
++|9.C16|I'll give you a call if the forecast changes.
++|9.C16|If the forecast changes, I'll phone you.
++|10.D5|The man that stole the wallet was arrested.
++|10.D5|The man who stole the wallet got arrested.
++|11.D7|When the power went out, he was printing the tickets.
++|12.C5|I'm not certain.
++|13.L2|The movie had already begun.
++|13.L2|The film had started already.
++|14.L1|She's been asleep since nine.
++|14.L1|She has been sleeping since nine o'clock.
++|15.C17|I asked Rosa whether she trusted me.
++|19.L1|Can you help me?
++|19.L1|Could you give me a hand?
++|22.L3|I wish you'd call me more.
++|23.D9|They ought to have called an ambulance.
++|24.D4|Do you know whether she's single?
++|24.D4|Do you know if she is single or not?
++|25.E9|Where could I have put my glasses?
++|26.C3|The last century was hard.
++|26.C3|The past century was difficult.
++|27.B12|Do not copy my answer.
++|28.E1|I'll be thinking about you.
++|29.C20|Did you see my new bracelet?
++|30.E18|What is it that makes you happy?
++|31.C13|Who's going to put the groceries away?
++|31.C13|Who will put away the shopping?
++|32.B9|Is this a formal party?
++|33.C12|Anxiety may cause physical symptoms.
++|34.D13|No one is going unless you go, dude.
++|34.D13|Unless you go, nobody's going, dude.
++|35.E7|I don't want to discuss politics at dinner.
++|35.E7|I don't wanna talk about politics over dinner.
++|36.C15|The dog snores more than me.
++|37.D4|I shouldn't have made that assumption.
++|38.D8|They gave up after three attempts.
++|38.D8|After three tries, they gave up.
++|39.D3|Not being aware of the shortage, they sold everything.
++|40.L4|Get this sorted out by Friday.
++|40.L4|Sort it out by Friday.
++|41.E17|You're joking, right?
++|41.E17|You're kidding me, right?
++|42.C11|The plan was utterly useless and nobody clapped.
++|42.C11|The plan was utterly useless, and no one applauded.
++|43.E2|Have you got a minute to spare?
++|44.B10|Is there an alternative?
++|45.B3|The test was a piece of cake.
++|45.B3|The exam was a breeze.
++|46.B11|Ultimately, it's your choice.
++|46.B11|Ultimately, the choice is up to you.
+-|c5.L1|My brother work nights.
+-|8.C9|I will call you when it will be ready.
+-|10.D5|The man which stole the wallet got arrested.
+-|22.L3|I wish you call me more.
+-|31.C13|Who will put away the shoppings?
+-|c3.C7|My friend turn twelve today!

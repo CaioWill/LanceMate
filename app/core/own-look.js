@@ -172,7 +172,13 @@ const ownLook=(()=>{
     dialog.onclose=()=>{dialog.remove();opener?.focus?.({preventScroll:true});};
     windowBack(dialog.querySelector("[data-own=back]"));document.body.append(dialog);show();dialog.showModal();
   }
-  return {load,clean,paint,open,has:kind=>Boolean(look?.[kind]),
+  /* A short mark of what is on the board now: another picture gives another mark, even with the same choice. */
+  function key(pieces,board) {
+    const text=(pieces===PIECES.id&&look?.pieces?SLOTS.map(slot=>look.pieces[slot]??"").join("|"):"")+(board===BOARD.id&&look?.board?look.board.light+look.board.dark:"");
+    let sum=0;for (let i=0;i<text.length;i++) sum=Math.imul(sum,31)+text.charCodeAt(i)|0;
+    return text&&(sum>>>0).toString(36);
+  }
+  return {load,clean,paint,open,key,has:kind=>Boolean(look?.[kind]),
     // A set is the saved one ("proprias") or the draft of the preview. Whatever is missing comes from the standard pieces.
     source:(set,slot)=>(typeof set==="object"?set:look?.pieces)?.[slot]||null};
 })();

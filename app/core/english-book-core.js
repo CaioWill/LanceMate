@@ -19,7 +19,7 @@ function pieces(book,en,gloss){
   for(const m of en.matchAll(WORD)){
     if(m[2]!==undefined){out.push({x:m[2]});continue;}
     const l=low(m[1]),bare=l.replace(/'s$/,""),name=book.names.includes(bare);
-    if(name)out.push({w:m[1],en:l,name:1,pt:bare===l?"nome de pessoa":"de "+bare[0].toUpperCase()+bare.slice(1)});
+    if(name)out.push({w:plain(m[1]),en:l,name:1,pt:bare===l?"nome de pessoa":"de "+bare[0].toUpperCase()+bare.slice(1)});
     else out.push({w:plain(m[1]),en:from[l]||from[bare]||(/'s$/.test(l)&&/^d[aoe]s? /.test(g[n]||"")?bare:l),pt:(g[n++]||"").trim()});
   }
   out.left=g.length-n;return out;

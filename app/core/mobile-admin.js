@@ -72,12 +72,13 @@ async function adminLookEntry() {
     const called=factors.length?[]:await adminRPC(view,"invited").catch(error=>{if (error.status===404) return [];throw error;}), invited=called?.[0]?.member_role; // 404: before the server has it
     if (session!==adminSession()) return;
     adminAccess={user:session.userId,invited:["administrator","moderator","contributor"].includes(invited)?invited:"",factors:factors.map(factor=>factor?.factor_id).filter(id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))};
+    homeWidgets.team(adminAccess.factors.length?session.userId:"");
     if(adminAccess.invited)notifications.notify("team",{key:"team:"+session.userId+":"+adminAccess.invited});
     if(adminAccess.factors.length)void adminCheckWaiting();
     else if(session.userId&&readSaved("lcAdminEntry","")===session.userId)localStorage.removeItem("lcAdminEntry");
   } catch (error) {
     // Offline or unavailable: what was known in this session stays. A refusal takes the entry away.
-    if ([401,403].includes(error.status)) {if (adminAccess.user===session.userId) {adminAccess.factors=[];adminAccess.invited="";}}
+    if ([401,403].includes(error.status)) {if (adminAccess.user===session.userId) {adminAccess.factors=[];adminAccess.invited="";homeWidgets.team("");}}
     else if (adminAsked.user===session.userId) adminAsked.again=Date.now()+60000;
   }
   adminEntries();
@@ -157,6 +158,7 @@ function adminShowPanel(view) {
     leave:adminExit,
     lost(message) {if(view===adminView)adminLeave(message);},
     pending(count) {adminWaiting={user:view.session.userId,count,at:Date.now()};adminBadge();},
+    numbers(found) {homeWidgets.admin(view.session.userId,found);},widget:Boolean(window.LanceNotify?.widgetAdmin), // only the Android app has it
     // The function answers in one word what is missing; it may ask LivePix up to five things.
     connectSupport:()=>roomAuthorized("/functions/v1/support",{},AbortSignal.timeout(30000),view.session,true),
     tests:{open:(body,status)=>adminOpenTests(view,body,status),hint:adminTestHint}

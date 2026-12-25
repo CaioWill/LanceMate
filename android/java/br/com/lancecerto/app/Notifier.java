@@ -22,6 +22,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.accessibility.AccessibilityManager;
 import android.webkit.JavascriptInterface;
@@ -360,6 +361,40 @@ final class Notifier {
         send(context, "update", "update", words.getString(R.string.update_new), words.getString(R.string.notice_update_body, version));
     }
 
+    /** What the clock alone cannot tell: whether the network sets the hour, how long the phone has been on, and which start this is. */
+    @JavascriptInterface
+    public String studyClock() {
+        android.content.ContentResolver system = activity.getContentResolver();
+        return "{\"auto\":" + (Settings.Global.getInt(system, Settings.Global.AUTO_TIME, 0) == 1)
+                + ",\"on\":" + SystemClock.elapsedRealtime()
+                + ",\"boot\":" + Settings.Global.getInt(system, Settings.Global.BOOT_COUNT, 0) + "}";
+    }
+
+    @JavascriptInterface
+    public boolean widgetDays(String json) {
+        return json != null && json.length() < 1000 && DaysWidget.write(activity, json);
+    }
+
+    @JavascriptInterface
+    public String widgetPuzzleWanted() {
+        return PuzzleWidget.wanted(activity);
+    }
+
+    @JavascriptInterface
+    public boolean widgetPuzzle(String json) {
+        return json != null && json.length() < 600000 && PuzzleWidget.write(activity, json);
+    }
+
+    @JavascriptInterface
+    public boolean widgetAdmin(String json) {
+        return json != null && json.length() < 1000 && AdminWidget.write(activity, json);
+    }
+
+    @JavascriptInterface
+    public void widgetAdminFor(String user) {
+        AdminWidget.keepFor(activity, user);
+    }
+
     /** Removes a posted or waiting notice, for example when its account signs out. */
     @JavascriptInterface
     public void dismiss(String id) {
@@ -441,6 +476,10 @@ final class Notifier {
     /** The language changed: the channel names follow. */
     static void renamed(Context context) {
         channels(context);
+        DaysWidget.refresh(context);
+        AdminWidget.refresh(context);
+        PuzzleWidget.refresh(context);
+        CallWidget.refresh(context);
     }
 
     /** The new version is installed: its notice has nothing left to say. */

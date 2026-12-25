@@ -41,7 +41,12 @@ const counted=JSON.parse(run(`JSON.stringify(shared.map(({fen,rows})=>{
 }))`));
 assert.deepEqual(counted.map(item=>item.point),context.shared.map(item=>item.expect));
 assert.deepEqual(counted.slice(0,2).map(item=>item.told),["Dxe4 permite a sequência que começa com Cxe4 e ganha material.","A sequência que começa com Dxc3 ganhava material, mas o lance foi Tb1."]);
+assert.match(counted[4].told,/e5.*Dxe5\+/,"a captura de graça é dita, e não só \"a sequência\"");
 assert(counted.every(item=>item.causes[0]!==item.causes[1]&&item.turned===null),"sem queda na avaliação, a conta não explica nada");
+// "Loses nothing" only when nothing comes back in the whole line: here the pawn is returned on the eighth move.
+assert.deepEqual(JSON.parse(run(`JSON.stringify([["gxh4","Tg7+","Re6","b4","Tcc8","a4","Tg8","Txb7"],["gxh4","Tg7+","Re6","b4","Tcc8","a4"]].map(bestLine=>/sem perder nada/.test(tutorBetter(new Chess("r7/pp2k2p/3p1p1B/2r1pbp1/7P/3P1PR1/PPP2P2/1K1R4 b - - 0 21"),{b:{from:"g5",to:"h4",san:"gxh4"},bestLine}))))`)),[false,true]);
+// What only shows on the thirteenth move is not "a sequence that won material": the pawn that falls at once is the reason.
+assert.equal(run(`tutorCause(new Chess(${JSON.stringify("r4rk1/p1p2ppp/2b2q2/2P1p3/3p1P2/6P1/PP2NP1P/R2Q1RK1 b - - 1 17")}),${JSON.stringify({"san":"e4","before":403,"after":-44,"b":{"from":"f6","to":"f5","san":"Df5"},"bestLine":["Df5","Dd2","d3","Cc1","Tad8","Cb3","Tfe8","Tae1","Bf3","De3","Be2","Cd2","Bxf1"],"actual":["Dxd4","Df5","Tad1","e3","fxe3","Tab8","b3","h6","Cc3","Tbd8","Dc4","Txd1","Txd1","Dc2"],"cls":6,"theme":"material"})})?.point`),"loose-piece");
 // The ruler: the same loss of pawns weighs less when the game is already decided.
 const grade=(before,after,book)=>run(`moveGrade(moveCost(${before},${after}),${Boolean(book)})`);
 assert.deepEqual([grade(0,-40),grade(0,-60),grade(0,-120),grade(0,-300),grade(900,600),grade(30,-40,true)],[2,4,5,6,4,3]);

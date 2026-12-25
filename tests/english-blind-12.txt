@@ -1,0 +1,117 @@
+-|c1.C16|The boys isn't at home today.
+-|c1.C16|The boys are not in home today.
+-|c2.L5|The phone don't is here.
+-|c2.L5|The telephone not is here.
+-|c3.D12|This house has twenty years.
+-|c3.D12|This house is twenty years.
+-|c4.C5|My cousins has long hair.
+-|c4.C5|My cousins have hair long.
+-|c5.D8|She reads for her son.
+-|c5.D8|She read to her son.
+-|c6.B7|Where she buys fruit?
+-|c6.B7|Where does she buys fruit?
+-|c7.C14|Have a bus to the airport?
+-|c7.C14|There is a bus to the airport?
+-|c8.E19|We didn't heard the phone.
+-|c8.E19|We didn't listen the phone.
+-|c9.B19|Where the newspaper is?
+-|c10.E20|No, I didn't.
+-|c10.E20|No, I weren't.
+-|c11.C13|This soup is very delicious.
+-|c11.C13|This soup are delicious.
+-|c12.C1|We are going to travel in the next year.
+-|c12.C1|We going to travel next year.
+-|1.B15|The leak was worst than we thought.
+-|1.B15|The leak was more bad than we thought.
+-|2.C9|He dropped the tickets when he got off the car.
+-|2.C9|He dropped the tickets when he get out of the car.
+-|3.B20|She made a photo of the bridge.
+-|4.E8|Stretch in the morning helps me to wake up.
+-|4.E8|Stretching in the morning help me wake up.
+-|5.C1|I have never tried my uncle's food, and I don't want try.
+-|5.C1|I never have tried my uncle's food, and I don't want to.
+-|6.C13|The file that you sent don't open.
+-|6.C13|The file who you sent doesn't open.
+-|7.B9|The sale ends in Sunday.
+-|7.B9|The sale end on Sunday.
+-|8.E17|They moved because they wanted live near the beach.
+-|8.E17|They moved because wanted to live near the beach.
+-|9.B10|I lost a glove in the bus.
+-|9.B10|I losed a glove on the bus.
+-|10.C18|The treasure wasn't our.
+-|10.C18|The treasure wasn't of us.
+-|11.C2|Where these keys were found?
+-|11.C2|Where were found these keys?
+-|12.D1|If I would be the detective, I would follow the footprints.
+-|12.D1|If I were the detective, I will follow the footprints.
+-|13.L4|She realized that was late.
+-|13.L4|She realize that it was late.
+-|14.L2|How long you have been waiting here?
+-|14.L2|How long are you waiting here?
+-|15.L3|The news weren't true.
+-|15.L3|The news wasn't truth.
+-|16.L4|My niece is a very honest.
+-|16.L4|My nephew is very honest.
+-|17.Q1|She offered for cook.
+-|17.Q1|She offered cooking.
+-|18.L3|We ran out time.
+-|18.L3|We run out of time.
+-|19.L2|Do you know what time do they leave?
+-|19.L2|Do you know what time they leaves?
+-|20.Q1|The jar was full with coins.
+-|20.Q1|The jar was full of coin.
+-|21.L1|It was cold. However, we swimmed.
+-|21.L1|Was cold. However, we swam.
+-|22.L6|She regrets of it.
+-|22.L6|She regret it.
+-|23.E7|If I knew, I would have brought an umbrella.
+-|23.E7|If I had known, I would had brought an umbrella.
+-|24.D13|The lawyer said that we can accept.
+-|24.D13|The lawyer told that we could accept.
+-|25.B4|Who did scratch the car?
+-|25.B4|Who scratch the car?
+-|26.E10|I have never been invited for their house.
+-|26.E10|I have never invited to their house.
+-|27.C6|He claims have an agreement.
+-|27.C6|He claims to has an agreement.
+-|28.B11|The climate is change.
+-|28.B11|The weather is changing.
+-|29.D6|I wish I am not bald.
+-|29.D6|I wish I don't be bald.
+-|30.B17|Are exactly ten o'clock.
+-|30.B17|They are exactly ten o'clock.
+-|31.E8|I need make more exercise.
+-|31.E8|I need to do more exercises.
+-|32.D4|She suggested to reschedule the appointment.
+-|32.D4|She suggested reschedule the appointment.
+-|33.C8|The doctor heard my lungs and my heartbeat.
+-|33.C8|The doctor listened my lungs and my heartbeat.
+-|34.C17|I didn't chat with nobody at the party.
+-|34.C17|I didn't chatted with anybody at the party.
+-|35.B7|The campaign costed millions.
+-|35.B7|The campaign cost million.
+-|36.C3|Tidy up this mess, please you.
+-|37.C19|The research concluded that chocolate don't is bad for you.
+-|37.C19|The research concluded that chocolate isn't bad to you.
+-|38.B3|Don't hesitate in call me.
+-|38.B3|Don't hesitate to calling me.
+-|39.L3|There were an improvement in the service.
+-|39.L3|There was a improvement in the service.
+-|40.B2|The strike ended in yesterday.
+-|40.B2|The strike has ended yesterday.
+-|41.E13|Which show are you watch?
+-|41.E13|What show you are watching?
+-|42.E11|He is already out of the hospital.
+-|42.E11|He already is out the hospital?
+-|43.C6|The bureaucracy are inevitable.
+-|44.L3|The siblings don't resemble with each other.
+-|44.L3|The siblings doesn't resemble each other.
+-|45.D20|The guy who showed up from nowhere it was my brother.
+-|45.D20|The guy which showed up out of nowhere was my brother.
+-|46.C2|Nothing justify poverty in a rich country.
+-|46.C2|Nothing justifies the poverty in a rich country.
++|36.C3|Tidy this mess up, please.
++|29.E3|Roll your sleeves up.
++|43.E5|Please fill this form out.
++|40.D6|Having ironed the details out, they signed.
+-|18.B12|Can you fill out this?

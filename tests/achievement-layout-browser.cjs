@@ -25,9 +25,9 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,850]
   assert(m.overflow<=1&&!m.short.length&&m.equal&&m.art&&m.bars&&m.prose,JSON.stringify({state,m}));
   if(process.env.LANCE_AXE_SOURCE){const v=await p.evaluate(async()=>(await axe.run({include:[["#achievementsPage"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));assert.deepEqual(v,[],state+JSON.stringify(v));console.log("PASS axe",width,height,theme,language,state);}
  };
- await panel.locator("#recognitionCatalog").waitFor();assert.equal(await panel.locator(".achievement-card").count(),41);await check("visitor");
+ await panel.locator("#recognitionCatalog").waitFor();assert.equal(await panel.locator(".achievement-card").count(),45);await check("visitor");
  await signRecognition(p,"a");await openRecognition(p);
- assert.equal(await panel.locator(".achievement-card").count(),41);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");assert.equal(await panel.locator(".achievement-card progress").count(),35);await check("empty");
+ assert.equal(await panel.locator(".achievement-card").count(),45);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");assert.equal(await panel.locator(".achievement-card progress").count(),39);await check("empty");
  // Presentation fixtures only: actual source/identity verified by achievements-browser and gate A.
  await seedRecognitionPresentation(p,2);await openRecognition(p);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"2");await check("mixed");
  const categories=await panel.evaluate(e=>{const g=e.querySelector(".achievement-categories"),b=[...g.children].map(n=>n.getBoundingClientRect()),groups=[...e.querySelectorAll(".achievement-filter-group")];return {order:[...g.children].map(n=>n.dataset.achievementCategory),first:Math.abs(b[0].width-b[1].width)<=1&&Math.abs(b[0].top-b[1].top)<=1,last:Math.abs(b.at(-1).width-b[0].width)<=1&&Math.abs(b.at(-1).top-b.at(-2).top)<=1,divider:parseFloat(getComputedStyle(groups[1]).borderTopWidth)>0,labels:groups.every(g=>!!document.getElementById(g.getAttribute("aria-labelledby")))}});
@@ -37,7 +37,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,850]
  await panel.locator('[data-achievement-filter="future"]').click();assert.equal(await panel.locator(".achievement-card").count(),6);assert.equal(await panel.locator(".achievement-card progress").count(),0);await check("future");
  // No-results state retained in the new policy.
  await panel.locator('[data-achievement-filter="earned"]').click();await panel.locator('[data-achievement-category="community"]').click();assert.equal(await panel.locator(".achievement-card").count(),0);
- await panel.locator('[data-achievement-category="all"]').click();await panel.locator('[data-achievement-filter="open"]').click();assert.equal(await panel.locator(".achievement-card").count(),33);
+ await panel.locator('[data-achievement-category="all"]').click();await panel.locator('[data-achievement-filter="open"]').click();assert.equal(await panel.locator(".achievement-card").count(),37);
  await panel.locator('[data-achievement-filter="all"]').click();
  // Every possible legitimate award-count presentation, including the maximum 4.
  for(let n=0;n<=4;n++){

@@ -12,7 +12,7 @@ const mime={".html":"text/html",".js":"application/javascript",".css":"text/css"
   async function device({width=390,height=844,language="pt-BR",config={}}={}) {
     const context=await browser.newContext({serviceWorkers:"block",viewport:{width,height},permissions:["clipboard-read","clipboard-write"]}),page=await context.newPage(),calls=[],answers={};
     let cloud={revision:0,payload:{},updated_at:null,notebook:1};
-    const network={config:"",reads:0},joined={english:{revision:0,progress:null},awards:{revision:0,progress:null}};
+    const network={config:"",reads:0},joined={english:{revision:0,progress:null},awards:{revision:0,progress:null},days:{revision:0,progress:null}};
     page.setDefaultTimeout(8000);page.on("pageerror",error=>errors.push(error.message));
     await context.route("**/*",async route=>{
       const request=route.request(),url=new URL(request.url());
@@ -30,7 +30,7 @@ const mime={".html":"text/html",".js":"application/javascript",".css":"text/css"
         if (name==="deleteAccount") return route.fulfill({headers,json:{deleted:true}});
         if (name==="syncRead") return route.fulfill({headers,json:cloud});
         if (name==="syncWrite") {cloud={revision:cloud.revision+1,payload:{...cloud.payload,...body.changes},updated_at:now,notebook:1};return route.fulfill({headers,json:cloud});}
-        const [,kind,act]=/^(english|awards)(Read|Write)$/.exec(name)??[];
+        const [,kind,act]=/^(english|awards|days)(Read|Write)$/.exec(name)??[];
         if (act==="Write") joined[kind]={revision:body.revision+1,progress:body.progress};
         if (kind) return route.fulfill({headers,json:joined[kind]});
         return route.fulfill({headers,json:name==="lance_admin_entry"?[]:{id}});

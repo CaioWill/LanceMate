@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld("LanceDesktopPacks",{
   listen:work=>{ipcRenderer.on("packs:event",(_event,...news)=>work(...news));}
 });
 contextBridge.exposeInMainWorld("LanceDesktopSupport",{open:()=>ipcRenderer.invoke("support:open"),card:()=>ipcRenderer.invoke("support:card")});
+contextBridge.exposeInMainWorld("LanceDesktopSearch",{open:(place,text)=>ipcRenderer.invoke("search:open",place,text)});
 contextBridge.exposeInMainWorld("LanceDesktopUpdates",{
   version:()=>ipcRenderer.invoke("updates:version"),
   check:language=>ipcRenderer.invoke("updates:check",language)

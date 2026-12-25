@@ -457,6 +457,7 @@ public final class MainActivity extends Activity {
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
         });
         view.addJavascriptInterface(brain,"LanceCall");
+        CallWidget.offer(this,brain.able());
         if (speaker!=null) speaker.end();
         speaker=new CallSpeaker(this,script->{
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
@@ -802,7 +803,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** Hands the package to the page while it arrives. The page checks size and SHA-256 before keeping it. */
     /** A pack already on the device, checked when it arrived. */
     private WebResourceResponse readPack(String path) {
         String[] parts=path.split("/");
@@ -964,6 +964,13 @@ public final class MainActivity extends Activity {
             return openOutside(SPONSORS_URL);
         }
 
+        /** A search on YouTube or Spotify, for the study with series and songs. The address is written in OutsideSearch. */
+        @JavascriptInterface
+        public boolean openSearch(String place, String text) {
+            String address = OutsideSearch.address(place, text);
+            return address != null && openOutside(address);
+        }
+
         private boolean openOutside(String address) {
             Intent page = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE);
             try {
@@ -1074,7 +1081,12 @@ public final class MainActivity extends Activity {
             Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
             callback.onReceiveValue(uri == null ? null : new Uri[]{uri});
         }
-        if (request != SAVE_FILE || pendingSave == null) return;
+        if (request != SAVE_FILE) return;
+        if (pendingSave == null) {
+            // Android closed the app while the person chose the place: the file was created there, empty. Never leave it looking saved.
+            if (result == RESULT_OK && data != null) Toast.makeText(this,nativeText(R.string.file_save_lost),Toast.LENGTH_LONG).show();
+            return;
+        }
         byte[] content = pendingSave;
         pendingSave = null;
         Uri destination = result == RESULT_OK && data != null ? data.getData() : null;

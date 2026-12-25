@@ -17,7 +17,7 @@ const appNotice=(()=>{
   const reader=()=>{try {return JSON.parse(window.LanceNotify?.state?.()||"{}").reader===true;} catch(_) {return false;}};
   const shown=()=>{if (current&&!current.node.isConnected) current=null;return current;};
   /* {id, title, body, icon, picture, stay, act(), gone(), waited()}: gone when it left for good, waited when something started
-     and it has to come back later. picture is an element in place of the icon; body can be an element too. */
+     and it has to come back later. picture is an element in place of the icon, and wide puts it under the words; body can be an element too. */
   function show(notice) {
     if (busy()) {queueMicrotask(()=>notice.waited?.());return notice;}
     if (shown()) {queue.push(notice);if (queue.length>ROOM) queue.shift();return notice;}
@@ -25,7 +25,7 @@ const appNotice=(()=>{
   }
   function draw(notice) {
     const node=document.createElement("section"), open=document.createElement("button"), mark=document.createElement("span"), words=document.createElement("span"), title=document.createElement("strong"), body=document.createElement("span"), shut=document.createElement("button"), line=document.createElement("span");
-    node.className="app-notice";if (notice.id) node.id=notice.id;node.setAttribute("role","status");
+    node.className="app-notice"+(notice.wide?" wide":"");if (notice.id) node.id=notice.id;node.setAttribute("role","status");
     mark.className="app-notice-mark";if (notice.picture) {mark.classList.add("picture");mark.append(notice.picture);} else mark.innerHTML=drawn(PATHS[notice.icon]||PATHS.bell);
     title.textContent=notice.title;body.className="app-notice-body";body.append(notice.body||"");words.className="app-notice-words";words.append(title,body);
     open.type=shut.type="button";open.className="app-notice-open";open.append(mark,words);

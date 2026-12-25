@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="br.com.lancecerto.aprender"
-    android:versionCode="87" android:versionName="1.2.4">
+    android:versionCode="89" android:versionName="1.3.0">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 14 recusa, com erro, uma tarefa que espera pela rede sem esta permissão. Ela não pede nada à pessoa. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -31,6 +31,37 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
+        </receiver>
+        <receiver android:name="br.com.lancecerto.app.DaysWidget" android:exported="false" android:label="@string/widget_days_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_days" />
+        </receiver>
+        <receiver android:name="br.com.lancecerto.app.PuzzleWidget" android:exported="false" android:label="@string/widget_puzzle_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_puzzle" />
+        </receiver>
+        <receiver android:name="br.com.lancecerto.app.CallWidget" android:exported="false" android:label="@string/widget_call_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_call" />
+        </receiver>
+        <activity android:name="br.com.lancecerto.app.CallWidgetPick" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="" android:theme="@style/LanceMatePick">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- Off for everybody: the app turns it on for who belongs to the team, and off again on the way out. -->
+        <receiver android:name="br.com.lancecerto.app.AdminWidget" android:exported="false" android:enabled="false" android:label="@string/widget_admin_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_admin" />
         </receiver>
         <service android:name="br.com.lancecerto.app.UpdateCheckJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_back" android:orientation="vertical" android:gravity="center" android:padding="12dp">
+    <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/widget_text" android:maxLines="1" />
+    <ImageView android:id="@+id/board" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="20dp" android:layout_marginTop="5dp" android:gravity="center" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9dp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1dp" android:textColor="@color/widget_text" android:maxLines="1" />
+    <TextView android:id="@+id/state" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textSize="13sp" android:textColor="@color/widget_muted" android:maxLines="2" />
+</LinearLayout>

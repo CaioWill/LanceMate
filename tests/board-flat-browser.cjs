@@ -80,6 +80,8 @@ const measure=()=>{
         for (const theme of textSize==="normal"?["dark","light"]:["dark"]) {
         await page.setViewportSize({width:786,height:360});
         await page.evaluate("(async()=>{await leave();prefs.appearance='"+theme+"';applyPrefs();"+code+";await pause(150)})()").catch(error=>{throw Error(name+": "+error.message);});
+        // Some screens read a file before they open; on a busy computer that takes longer than the pause. One that never opens still fails below.
+        await page.waitForFunction(()=>document.body.dataset.focusView&&document.querySelector("#board").getClientRects().length&&!document.querySelector("#appHeader").getClientRects().length,null,{timeout:8000}).catch(()=>{});
         for (const [width,height] of sizes) {
           await page.setViewportSize({width,height});
           await page.waitForTimeout(40);

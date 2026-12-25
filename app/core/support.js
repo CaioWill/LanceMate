@@ -119,7 +119,7 @@ const supportScreen=(()=>{
     const goals=answer.goals.map(goal=>{
       const known=Object.hasOwn(KNOWN,goal?.key),name=known?uiText(KNOWN[goal.key][0]):goal?.name;
       return typeof name==="string"&&name.trim()&&name.length<=60&&["month","once"].includes(goal.kind)&&cents(goal.target)&&goal.target>0&&cents(goal.raised)?
-        {name:name.trim(),kind:goal.kind,target:goal.target,raised:goal.raised}:null;
+        {name:name.trim(),why:known?uiText(KNOWN[goal.key][1]):"",kind:goal.kind,target:goal.target,raised:goal.raised}:null;
     });
     return goals.includes(null)?null:{shown:answer.shown,started:answer.started,goals};
   }
@@ -147,21 +147,20 @@ const supportScreen=(()=>{
     if (SUPPORT_OUTSIDE&&!document.hidden&&!(Date.now()-last<DAY&&Date.now()>=last)) void ask();
   }
   const bar=goal=>{
+    // From the first real a small piece shows, even when it is still 0%. The number stays the true one.
     const part=Math.min(100,Math.floor(goal.raised/goal.target*100)),done=goal.raised>=goal.target;
     const said=uiText("{raised} de {target}",{raised:money(Math.min(goal.raised,goal.target)),target:money(goal.target)});
     const left=uiText(done?"Meta batida!":"Faltam {left}",{left:money(goal.target-goal.raised)});
-    return '<li'+(done?' data-done':'')+'><p><strong>'+escapeHTML(goal.name)+' <small>'+uiText(goal.kind==="month"?"por mês":"uma vez só")+'</small></strong><b>'+part+'%</b></p>'+
-      '<div class="support-bar" role="progressbar" aria-label="'+escapeHTML(goal.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+part+'" aria-valuetext="'+escapeHTML(part+"%. "+said+". "+left)+'"><i style="width:'+part+'%"></i></div>'+
+    return '<li'+(done?' data-done':'')+'><p><strong>'+escapeHTML(goal.name)+' <small>'+uiText(goal.kind==="month"?"por mês":"uma vez só")+'</small></strong><b>'+part+'%</b></p>'+(goal.why?'<p class="support-reason">'+escapeHTML(goal.why)+'</p>':'')+
+      '<div class="support-bar" role="progressbar" aria-label="'+escapeHTML(goal.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+part+'" aria-valuetext="'+escapeHTML(part+"%. "+said+". "+left)+'"><i style="width:'+(goal.raised>0?"max(8px,"+part+"%)":"0")+'"></i></div>'+
       '<p class="support-left"><span>'+said+'</span><span>'+left+'</span></p></li>';
   };
-  const plain=(name,line)=>'<li><strong>'+escapeHTML(name)+'</strong>'+(line?'<span>'+line+'</span>':'')+'</li>';
   function paint(root,answer) {
-    const goals=answer?.goals??[],given=Boolean(answer?.started&&goals.length);
-    root.innerHTML='<h3>'+uiText(given?"Metas":"Para onde vai")+'</h3>'+(given?'<ul class="support-goals">'+goals.map(bar).join("")+'</ul>'+
+    const goals=answer?.goals??[],known=goals.length>0;
+    root.innerHTML='<h3>'+uiText(known?"Metas":"Para onde vai")+'</h3>'+(known?'<ul class="support-goals">'+goals.map(bar).join("")+'</ul>'+
         '<p class="support-note">'+uiText(goals.every(goal=>goal.raised>=goal.target)?"Todas batidas. O que passar fica para o mês que vem.":"O dinheiro enche uma meta de cada vez, nesta ordem.")+'</p>':
-      // Before the first gift of the month there is no bar at 0%: only what the money is for.
-      '<ul class="support-why">'+(goals.length?goals.map(goal=>{const known=Object.values(KNOWN).find(([name])=>uiText(name)===goal.name);return plain(goal.name,known?uiText(known[1]):uiText(goal.kind==="month"?"por mês":"uma vez só"));}):
-        Object.values(KNOWN).map(([name,line])=>plain(uiText(name),uiText(line)))).join("")+'</ul>');
+      // Without an answer the amounts are not known: no bar with an invented zero, only what the money is for.
+      '<ul class="support-why">'+Object.values(KNOWN).map(([name,line])=>'<li><strong>'+uiText(name)+'</strong><span>'+uiText(line)+'</span></li>').join("")+'</ul>');
   }
   // The address never comes from the page: each shell opens the one it has written inside.
   async function leave(status,way) {

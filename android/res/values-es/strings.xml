@@ -28,6 +28,7 @@
     <string name="file_busy">Espera a que termine la operación de archivo.</string>
     <string name="file_cancelled">Exportación cancelada.</string>
     <string name="file_save_failure">No se pudo guardar el archivo.</string>
+    <string name="file_save_lost">El archivo quedó vacío. Guárdalo de nuevo.</string>
     <string name="file_saved">Archivo guardado.</string>
     <string name="renderer_interrupted">La pantalla de juego se interrumpió. Pulsa abajo para recargar.</string>
     <string name="renderer_reload">Recargar LanceMate</string>
@@ -61,4 +62,33 @@
     <string name="webview_update">Actualizar ahora</string>
     <string name="webview_open">Abrir de todos modos</string>
     <string name="webview_store_missing">Abre la tienda de aplicaciones y busca Android System WebView.</string>
+    <string name="widget_days_name">Días seguidos</string>
+    <string name="widget_days_about">Tus días de estudio seguidos y el próximo paso</string>
+    <plurals name="widget_days_row"><item quantity="one">día seguido</item><item quantity="other">días seguidos</item></plurals>
+    <plurals name="widget_days_best"><item quantity="one">Récord: %1$d día</item><item quantity="other">Récord: %1$d días</item></plurals>
+    <string name="widget_days_done">Hoy ya cuenta</string>
+    <string name="widget_days_open">Falta la lección</string>
+    <string name="widget_days_again">Vuelve cuando quieras</string>
+    <string name="widget_days_start">Empieza hoy</string>
+    <string name="widget_go">Continuar</string>
+    <string name="widget_call_name">Llamada en inglés</string>
+    <string name="widget_call_about">Un personaje del curso, listo para conversar en inglés</string>
+    <string name="widget_call_go">Llamar</string>
+    <string name="widget_call_line">Conversar en inglés</string>
+    <string name="widget_call_say">Llamar a %1$s, en inglés</string>
+    <string name="widget_call_ask">¿Quién aparecerá en el widget?</string>
+    <string name="widget_call_ai">Son personajes con inteligencia artificial, no personas.</string>
+    <string name="widget_admin_name">Administración</string>
+    <string name="widget_admin_about">Solo números: lo que espera al equipo</string>
+    <string name="widget_admin_content">Avisos nuevos</string>
+    <string name="widget_admin_ideas">Sugerencias</string>
+    <string name="widget_admin_seals">Insignias</string>
+    <string name="widget_admin_money">Apoyo</string>
+    <string name="widget_admin_empty">Abre la Administración para ver los números</string>
+    <string name="widget_admin_read">Leído: %1$s</string>
+    <string name="widget_puzzle_name">Problema del día</string>
+    <string name="widget_puzzle_about">Un problema de ajedrez nuevo cada día</string>
+    <string name="widget_puzzle_white">Problema del día · juegan blancas</string>
+    <string name="widget_puzzle_black">Problema del día · juegan negras</string>
+    <string name="widget_puzzle_empty">Toca para preparar el problema de hoy</string>
 </resources>

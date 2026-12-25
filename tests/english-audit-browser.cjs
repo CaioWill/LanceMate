@@ -32,7 +32,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",ok=t=>console.lo
     await seed(p,card("doctor",2));await tap(p,"focus");await p.waitForFunction(()=>window.EnglishGloss);await p.fill("#ans","banana");await tap(p,"checkcard");assert.equal(await h(p),"Quase lá!");ok("35: outra palavra certa no cartão não é erro");
     for(const s of [".en-pt2",".en-player"])assert(await seen(p,s),"51: à vista depois do erro: "+s);ok("51: tradução e som à vista no cartão errado");
 
-    await seed(p,{steps:{c1:6}});assert(parseFloat(await p.locator(".en-whole i").evaluate(e=>e.style.width))>=10,"a barra é da unidade");ok("36: a barra anda com a unidade");
+    await seed(p,{steps:{c1:6}});assert.match(await p.locator("[data-a=teoria]").innerText(),/pronta/);assert.match(await p.locator("[data-a=palavras]").innerText(),/novas| de /);ok("36: cada parte da unidade diz quanto falta");
     await seed(p,ses([{k:"ask",id:"c1.T1"}]));await tap(p,"focus");await tap(p,"ask",":not([data-i='0'])");await tap(p,"confirm");assert.deepEqual(Object.keys((await D(p)).M.pts).filter(k=>!k.startsWith("w:")),[],"erro de leitura não é erro de gramática");ok("38: errar a história não vira ponto de gramática");
     await seed(p,ses([{k:"new",id:"c1.A2"},{k:"new",id:"c1.A1"}]));await tap(p,"focus");await tap(p,"mode","[data-m=montar]");await p.locator("[data-a=tile]").first().waitFor();await tap(p,"mode","[data-m=escolher]");await p.locator("[data-a=chosen]").first().waitFor();ok("42: dá para voltar a escolher");
     await seed(p,ses([{k:"new",id:"c1.C1"}]));await tap(p,"focus");assert.match(await p.locator(".en-tools .en-seg").innerText(),/Ditado/);ok("41: o modo se chama Ditado");
@@ -85,7 +85,8 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",ok=t=>console.lo
     await p.context().close();
 
     p=await open(844,390);await seed(p,card("student",2));await tap(p,"focus");await p.fill("#ans","dog");await tap(p,"checkcard");assert(await seen(p,".en-res h1"),"47: o resultado aparece sem rolar");await p.context().close();ok("47: deitado, o resultado do cartão aparece");
-    p=await open(320,640,"extra");await seed(p,{});assert(await seen(p,".en-hero [data-a=focus]"),"48: Começar atrás do menu");await p.context().close();ok("48: Começar à vista no celular pequeno com letra maior");
+    p=await open(320,640,"extra");await seed(p,{});assert(await seen(p,".en-hero [data-a=focus]"),"48: Começar atrás do menu");await p.context().close();for(const size of ["normal","large","extra"]){for(const unit of ["c1","12"]){p=await open(384,781,size);await seed(p,{unit});for(const [w,h] of [[320,568],[360,640],[360,800],[384,781],[384,832],[412,892],[412,915],[640,360],[781,352],[800,339],[844,390],[932,430],[960,540]]){await p.app.setViewportSize({width:w,height:h});await p.waitForTimeout(80);assert(await seen(p,".en-hero [data-a=focus]"),`48: Começar atrás do menu em ${w}x${h}, letra ${size}, unidade ${unit}`);}await p.context().close();}}
+    ok("48: Começar à vista no celular pequeno com letra maior, em pé e deitado");
     p=await open(1280,800);await seed(p,{began:false});const mid=await p.locator(".en-starts").evaluate(e=>{const r=e.getBoundingClientRect();return Math.abs(r.left+r.width/2-innerWidth/2);});assert(mid<2,"49: fora do centro por "+mid);ok("49: a primeira tela fica no centro do tablet deitado");
     await seed(p,card("doctor",0,{cards:{}}));await tap(p,"focus");await p.locator(".en-cardwrap").waitFor();assert(await seen(p,".en-player"),"50: som fora da tela");await p.context().close();ok("50: som à vista no tablet deitado");
     assert.deepEqual(errors,[]);console.log("Achados da auditoria do inglês: aprovado.");

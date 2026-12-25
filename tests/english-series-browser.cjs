@@ -20,7 +20,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
       if(!localStorage.getItem("t")){localStorage.setItem("t","1");localStorage.setItem("lcEnglish",JSON.stringify({v:2,began:true,unit:"12",...seed}));localStorage.setItem("lcPrefs",JSON.stringify(prefs));localStorage.setItem("lcCourse","english");}
     },[seed,prefs,voice,android]);
     const p=inCourse(await c.newPage());p.setDefaultTimeout(12000);p.on("pageerror",e=>errors.push(e.message));
-    await p.goto(EN);await p.locator(".en-hero").waitFor();
+    await p.goto(EN);await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();
     const tap=async(a,x="")=>{await p.locator(`[data-a=${a}]${x}`).first().click();if(a==="serieabre")await p.locator(".en-path [data-a=serieepi]").first().waitFor();};
     return {c,p,tap,D:()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish"))),foot:()=>said(p),
       enter:async()=>{await tap("serieabre");await p.locator(".en-foot [data-a=serieepi]").click();await p.locator("[data-a=serietexto]").first().waitFor();},
@@ -31,7 +31,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
   try{
     /* 1. convite; nada toca sozinho; o texto só carrega quando abre */
     const t=await open({width:390,height:844}),{p,tap,D,foot,last,n,end}=t,before=await D();
-    assert.equal(await p.evaluate(()=>typeof EnglishSeriesData),"undefined");assert.match(await p.locator("[data-a=serieabre]").innerText(),/Lost and Found[\s\S]*6 episódios/);
+    assert.equal(await p.evaluate(()=>typeof EnglishSeriesData),"undefined");assert.match(await p.locator("[data-a=serieabre][data-i='0']").innerText(),/Lost and Found[\s\S]*6 episódios/);
     await t.enter();assert.equal(await n(),0,"nada toca sem pedir");assert.equal(await p.locator(".serie-texto").count(),0,"começa só com o som");assert.equal(await p.locator(".serie-quem").innerText(),"Narração");
     ok("convite e primeiro episódio");
     /* 2. falas em ordem, cada um com a sua voz; a voz do telefone é a do Max */
@@ -55,7 +55,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     assert.equal(await p.evaluate(()=>lanceNativeBack()),true);assert.equal(await p.locator(".en-w.on").count(),0,"voltar fecha o significado");
     ok("velocidade, texto e significado");
     /* 5. fecha e volta na mesma fala; sair para outro app pausa */
-    await p.reload();await p.locator(".en-hero").waitFor();assert.match(await p.locator("[data-a=serieabre]").innerText(),/episódio 1 de 6/);await t.enter();await tap("serietoca");assert.equal((await last()).t,"The train to Green Lake is late.");
+    await p.reload();await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();assert.match(await p.locator("[data-a=serieabre][data-i='0']").innerText(),/episódio 1 de 6/);await t.enter();await tap("serietoca");assert.equal((await last()).t,"The train to Green Lake is late.");
     await p.evaluate(()=>{Object.defineProperty(document,"hidden",{value:true,configurable:true});document.dispatchEvent(new Event("visibilitychange"));});assert.match(await foot(),/Continuar/);await p.evaluate(()=>{Object.defineProperty(document,"hidden",{value:false,configurable:true});});
     ok("volta na mesma fala e pausa ao sair");
     /* 6. até o fim: todas as falas de todos os episódios, perguntas, errar mostra a prova, ouvir de novo no meio da pergunta */
@@ -76,8 +76,15 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
       assert.match(await p.locator(".en-main").innerText(),e<6?new RegExp("Fim do episódio "+e):/Fim da temporada/);
     }
     d=await D();assert.equal(Object.keys(d.serie.s1.done).length,6);assert.equal(d.serie.s1.done[0].ok,3);assert.deepEqual(d.M.pts,before.M?.pts||{},"o tutor não muda");
-    await tap("serielista");assert.equal(await p.locator(".en-path .en-done").count(),6);assert.equal(await p.evaluate(()=>lanceNativeBack()),true);assert.match(await p.locator("[data-a=serieabre]").innerText(),/Você ouviu a série toda/);await t.c.close();
+    await tap("serielista");assert.equal(await p.locator(".en-path .en-done").count(),6);assert.equal(await p.evaluate(()=>lanceNativeBack()),true);assert.match(await p.locator("[data-a=serieabre][data-i='0']").innerText(),/Você ouviu a série toda/);await t.c.close();
     ok("série inteira, fala por fala e palavra por palavra");
+    /* a segunda série abre inteira: a capa, o desenho e o texto dos seis episódios, sem mexer no que foi ouvido da primeira */
+    {const a=await open({width:384,height:781});
+      await a.c.route("**/english-series-art-1.js",async route=>{await new Promise(ok=>setTimeout(ok,400));await route.continue();}); // the drawings of the second use pieces of the first, even when the first arrives late
+      await a.tap("serieabre","[data-i='1']");assert.match(await a.p.locator(".en-main").innerText(),/Thirty Years Late/);
+      for(let i=0;i<6;i++){await a.p.locator(`.en-path [data-a=serieepi][data-i="${i}"]`).click();await a.p.locator("[data-a=serietexto]").first().waitFor();assert(await a.p.locator(".en-main svg[viewBox] path").count()>5,"desenho do episódio "+(i+1));
+        await a.p.evaluate(()=>lanceNativeBack());await a.p.locator(".en-path [data-a=serieepi]").first().waitFor();}
+      const D=await a.D();assert(D.serie.s2);assert(!D.serie.s1?.seen,"a primeira série fica como estava");await a.c.close();ok("segunda série: seis episódios abrem com desenho e texto");}
     /* 7. Android novo avisa pela ponte; Android sem a ponte nova anda pelo relógio; sem voz, dá para ler */
     {const a=await open({width:390,height:844},{},{},{android:"novo"});await a.enter();await a.tap("serietoca");let x=await a.last();assert.deepEqual([x.t,x.v],["Nobody starts a new job on a Friday.","en-us-x-iob-local"]);await a.end();assert.equal((await a.last()).t,"But Leo did.");await a.c.close();
       const b=await open({width:390,height:844},{},{},{android:"velho"});await b.enter();await b.tap("serietoca");await b.p.waitForFunction(()=>spoken.length>1,null,{timeout:20000});assert.equal((await b.last()).t,"But Leo did.");await b.c.close();
@@ -96,11 +103,11 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
       await a.p.app.evaluate(()=>falhou());await a.p.waitForFunction(()=>spoken.length>0);assert.equal((await a.last()).t,"Good morning.","a mesma fala, pela voz do aparelho");await a.end();assert.equal((await a.last()).t,"This is Max.");await a.c.close();}
     ok("uma voz do app para cada personagem");
     /* 8. nível e dado estragado */
-    for(const serie of ["x",{s1:{e:99,l:-4,done:[],q:{e:0}}},{s1:{e:0,l:9999,seen:1}},{s1:null},[]]){const a=await open({width:360,height:740},{unit:"c2",serie});if(!serie.s1?.seen)assert.match(await a.p.locator("[data-a=serieabre]").innerText(),/depois da unidade 24/);await a.enter();await a.tap("serietoca");assert.equal(await a.n(),1);await a.c.close();}
+    for(const serie of ["x",{s1:{e:99,l:-4,done:[],q:{e:0}}},{s1:{e:0,l:9999,seen:1}},{s1:null},[]]){const a=await open({width:360,height:740},{unit:"c2",serie});if(!serie.s1?.seen)assert.match(await a.p.locator("[data-a=serieabre][data-i='0']").innerText(),/Depois da unidade 24/);await a.enter();await a.tap("serietoca");assert.equal(await a.n(),1);await a.c.close();}
     ok("aviso de nível e dado estragado");
     {const a=await open({width:390,height:844},{},{},{serviceWorkers:"allow"});
       await a.p.evaluate(()=>navigator.serviceWorker.register("../sw.js").then(r=>new Promise(ok=>{const w=r.active||r.waiting||r.installing;if(w.state==="activated")ok();else w.addEventListener("statechange",()=>w.state==="activated"&&ok());})));
-      await a.p.reload();await a.p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await a.c.setOffline(true);await a.p.reload();await a.p.locator(".en-hero").waitFor();await a.enter();await a.tap("serietoca");assert.equal(await a.n(),1);assert.equal(await a.p.locator(".en-page>.en-card svg").count(),1);await a.c.close();}
+      await a.p.reload();await a.p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:60000});await a.c.setOffline(true);await a.p.reload();await a.p.locator(".en-hero").waitFor();await a.p.locator("[data-a=learn][data-m=explore]").click();await a.enter();await a.tap("serietoca");assert.equal(await a.n(),1);assert.equal(await a.p.locator(".en-page>.en-card svg").count(),1);await a.c.close();}
     ok("sem internet");
     /* 9. telas */
     const sizes=[["em-pe",390,844],["estreito",320,640],["deitado",844,390],["tablet",820,1180],["tablet-deitado",1280,800]],looks=[["claro",{appearance:"light"}],["escuro",{appearance:"dark"}],["grande",{appearance:"light",textSize:"extra"}]];
@@ -114,7 +121,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
         if(axe){await a.p.addScriptTag({path:axe});const v=await a.p.evaluate(()=>axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa"]}).then(r=>r.violations.map(v=>v.id+": "+v.nodes[0].html.slice(0,120))));assert.deepEqual(v,[],[name,look,s].join(" "));}
         if(photos){fs.mkdirSync(photos,{recursive:true});await a.p.screenshot({path:path.join(photos,[name,look,s].join("-")+".png")});}
       };
-      await a.p.locator("[data-a=serieabre]").scrollIntoViewIfNeeded();await shot("1-convite");await a.tap("serieabre");await shot("2-capa");await a.p.locator(".en-foot [data-a=serieepi]").click();await a.p.locator("[data-a=serietexto]").first().waitFor();await shot("3-ouvir");
+      await a.p.locator("[data-a=serieabre][data-i='0']").scrollIntoViewIfNeeded();await shot("1-convite");await a.tap("serieabre");await shot("2-capa");await a.p.locator(".en-foot [data-a=serieepi]").click();await a.p.locator("[data-a=serietexto]").first().waitFor();await shot("3-ouvir");
       await a.tap("serietoca");await a.end();await a.end();await shot("4-tocando");await a.tap("serietexto",'[data-m="1"]');for(let i=0;i<6;i++)await a.end();await a.p.waitForTimeout(500);await shot("5-com-texto");
       await a.p.locator(".serie-fala.on .en-w").first().click();await shot("6-palavra");await a.tap("seriefecha");await a.p.evaluate(()=>{auto=1;});await a.tap("serietoca");for(let i=0;i<70&&!await a.p.locator(".en-foot [data-a=serieperg]").count();i++)await a.tap("seriepula").catch(()=>{});await shot("7-fim-do-som");
       await a.tap("serieperg");await shot("8-pergunta");await a.tap("serierever");await shot("9-rever");

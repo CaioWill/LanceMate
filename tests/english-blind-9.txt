@@ -1,0 +1,122 @@
++|c1.E10|The singer's sick today.
+-|c1.E10|The singer is with sick today.
+-|c1.E10|The singer sick is today.
+-|c2.B16|Who are in my chair?
+-|c2.B16|Who is in the my chair?
++|c2.B16|Who's in my chair?
+-|c3.C20|The new movie is in this month.
+-|c3.C20|The movie new is this month.
+-|c4.B14|Who is the father of baby?
+-|c4.B14|Who is the baby father?
++|c4.B14|Who is the father of the baby?
+-|c5.D2|The doctor work at night.
+-|c5.D2|The doctor works in the night.
+-|c6.D15|We always eats at home.
+-|c6.D15|We eat always in home.
+-|c7.E9|The station is old, but beautifull.
+-|c7.E9|The station are old but beautiful.
+-|c8.D4|You can drive a bus?
+-|c8.D4|Can you to drive a bus?
++|c8.D4|Do you know how to drive a bus?
+-|c9.D13|Why they are laughing?
+-|c9.D13|Why are they laugh?
+-|c10.C19|This number is wrongs.
+-|c10.C19|This number it's wrong.
+-|c11.B4|Who did bring the ice cream?
+-|c11.B4|Who brought the ice?
+-|c12.E10|I don't want go alone.
+-|c12.E10|I no want to go alone.
+-|1.E11|Do you remember of the hotel where we stayed?
+-|1.E11|Do you remember the hotel where we stay?
++|1.E11|Do you remember the hotel we stayed at?
+-|2.L1|I was sleeping when the plane was landing.
+-|2.L1|I slept when the plane landed.
+-|3.B15|Did you received the letter that I sent you?
+-|3.B15|Did you get the letter who I sent you?
+-|4.C12|The children looks healthy and happy.
+-|4.C12|The kids look healthily and happy.
+-|5.C15|Nobody likes to go to bed with hungry.
+-|5.C15|Nobody like going to bed hungry.
+-|6.D6|The waiter works in this restaurant for twenty years.
+-|6.D6|The waiter has worked in this restaurant since twenty years.
+-|7.E1|Today is more cold than yesterday.
+-|7.E1|Today is colder then yesterday.
++|7.E1|It's colder today than yesterday.
+-|8.D14|Our tent is so old as this backpack.
+-|8.D14|Our tent is as old than this backpack.
+-|9.E9|The sun doesn't shine here since Monday.
+-|9.E9|The sun hasn't shined here for Monday.
+-|10.B3|How many money is there in your wallet?
+-|10.B3|How much money there is in your wallet?
+-|11.C1|The button was press by a child.
+-|11.C1|The button was pressed for a child.
+-|12.C14|Can you guess my password's?
+-|12.C14|Do you can guess my password?
+-|13.L3|I had never saw this actor.
+-|13.L3|I never had seen this actor.
+-|14.L6|Where my needle is?
+-|14.L6|Where are my needle?
+-|15.L6|He explained all details.
+-|15.L6|He explained me all the details.
+-|16.L1|I have a friend who father is a doctor.
+-|16.L1|I have a friend whose father is doctor.
+-|17.L4|He keeps to ask the same question.
+-|17.L4|He keep asking the same question.
+-|18.Q1|She took of her hat.
+-|18.Q1|She took off the hat of her.
+-|19.Q1|He asked if did Alba still work there.
+-|19.Q1|He asked if Alba still working there.
+-|20.L6|We have plenty space.
+-|20.L6|We have plenty of spaces.
+-|21.Q1|So that Alba can see.
+-|21.Q1|For that Alba could see.
+-|22.Q1|She wishes her grandmother can see the theater.
+-|22.Q1|She wish her grandmother could see the theater.
+-|23.D1|I wish I didn't ignored the warning.
+-|23.D1|I wish I hadn't ignore the warning.
+-|24.E11|It's never too late for study.
+-|24.E11|Never is too late to study.
+-|25.C16|The evidences against the thief are obvious.
+-|25.C16|The evidence against the thief is obviously.
+-|26.L2|This needs to be do tonight.
+-|26.L2|This needs be done tonight.
+-|27.D1|If he had apologized, I would have forgive him.
+-|27.D1|If he would have apologized, I would have forgiven him.
+-|28.Q1|Half of the street will have fell.
+-|28.Q1|Half of the street will has fallen.
+-|29.B6|This necklace was of my grandmother.
+-|29.B6|This necklace were my grandmother's.
+-|30.B10|I love music, especially in the night.
+-|30.B10|I love the music, specially at night.
+-|31.E14|I woke up later today.
+-|31.E14|I waked up late today.
+-|32.B1|Our supplier closes.
+-|32.B1|Our supplier has close.
+-|33.B10|The surgery was success.
+-|33.B10|The surgery was a successful.
+-|34.C18|Eat whatever do you want.
+-|34.C18|Eats whatever you want.
+-|35.B6|The judge sent the thief to the jail prison.
+-|35.B6|The judge sended the thief to prison.
+-|36.E17|Be careful with that you say.
+-|36.E17|Take care what you say.
+-|37.C1|The scientists repeated the experiment three time.
+-|37.C1|The scientists have repeat the experiment three times.
+-|38.C6|The explorer keeped a diary.
+-|38.C6|The explorer kept an diary.
+-|39.E7|I am writing about of your advertisement.
+-|39.E7|I am write about your ad.
+-|40.E11|Who is taking care this?
+-|40.E11|Who are taking care of this?
+-|41.E1|To be honest, I didn't read.
+-|41.E1|To be honest, I didn't read he.
+-|42.D9|I would rather you don't applaud.
+-|42.D9|I would rather that you to not applaud.
+-|43.D7|They asked my signature on three documents.
+-|43.D7|They asked for my signature on three document.
+-|44.C20|She has an optimistic and impulsive personality's.
+-|44.C20|She has a optimistic and impulsive personality.
+-|45.D17|It is time for we to call it a day.
+-|45.D17|It's time to us call it a day.
+-|46.D3|The conclusion should have been wrote by someone else.
+-|46.D3|The conclusion should has been written by someone else.

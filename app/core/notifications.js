@@ -179,7 +179,7 @@ const notifications=(()=>{
     const data=store(),kept=data.items.filter(item=>!TYPES[item.type].account);
     if(kept.length!==data.items.length){data.items=kept;save(data);}
     appNotice.drop(notice=>notice.item&&TYPES[notice.item.type].account);
-    void dismissAccountNotices();
+    void dismissAccountNotices();homeWidgets.team("");
     forgetCode(window.LanceNotify?.accountForget?.());
   }
   // The phone already forgot it; without a network the server drops it later by itself.
@@ -213,6 +213,7 @@ const notifications=(()=>{
   function openTapped() {
     const type=window.LanceNotify?.takeOpen?.();
     if(type&&Object.hasOwn(TYPES,type))openDestination(TYPES[type].open);
+    else if(type)homeWidgets.go(type);
   }
   const DESTINATIONS=["social","online","arena","training","config","settingsAccount","settingsNotify","study","review"];
 
@@ -462,7 +463,7 @@ const notifications=(()=>{
     if(started)return;
     started=true;appNotice.waitWhile(busy);
     // The account that was here ended while the app was closed.
-    if(!onlineRoom.session)forgetCode(window.LanceNotify?.accountForget?.());
+    if(!onlineRoom.session){forgetCode(window.LanceNotify?.accountForget?.());homeWidgets.team("");}
     badge();check();schedule();
     if(damagedSaved.length){
       const data=store(),item={id:"damaged:"+Date.now(),type:"damaged",at:Date.now(),read:false,params:{}};

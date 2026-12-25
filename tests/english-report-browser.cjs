@@ -29,7 +29,7 @@ const VERSION=fs.readFileSync(path.join(__dirname,"../android/AndroidManifest.xm
   try{
     /* 1. em toda tela cheia: um botão só, no mesmo canto direito, com o X no esquerdo, e o relato diz de onde veio */
     let p=await open({voz:true});const parts={},kindsSeen=new Set();
-    const LIVRO=[["livro-capa",["livro"]],["livro-capitulo",["livro","livrocap"]],["livro-pergunta",["livro","livrocap","livroperg"]]].map(([n,l])=>[n,()=>{},async p=>{for(const a of l){await tap(p,a);await p.waitForTimeout(60);}},1]);
+    const LIVRO=[["livro-capa",["livro"]],["livro-capitulo",["livro","livrocap"]],["livro-pergunta",["livro","livrocap","livroperg"]]].map(([n,l])=>[n,()=>{},async p=>{await tap(p,"learn","[data-m=explore]");for(const a of l){await tap(p,a);await p.waitForTimeout(60);}},1]);
     for(const [n,data,act,fresh] of [...STATES,...LIVRO]){
       const d=fresh?X.blank():studied();d.began=true;data?.(d);await seed(p,d);await act?.(p);if(!/^(aprender|cartoes|tutor|unidades|primeira-vez|encurtar|aula-hoje|volta-depois)/.test(n))await p.locator("body.en-focus").waitFor().catch(async()=>{throw Error(n+" não abriu: "+(await p.locator("body").innerText()).slice(0,300));});
       if(/^livro/.test(n))await p.locator("body.en-focus").waitFor().catch(async()=>{throw Error(n+" não abriu: "+(await p.locator("body").innerText()).slice(0,300));});

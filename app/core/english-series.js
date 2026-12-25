@@ -4,7 +4,8 @@
 (function(root){
 "use strict";
 const C=root.BookCore,RATE={1:.92,2:.7},SAME=180,OTHER=420;
-const LIST=[{id:"s1",title:"Lost and Found",n:6,after:"12",files:["english-series-1.js","english-series-art-1.js"]}];
+const LIST=[{id:"s1",art:"serie1",title:"Lost and Found",n:6,after:"12",files:["english-series-1.js","english-series-art-1.js"]},
+  {id:"s2",art:"serie2_1",title:"Thirty Years Late",n:6,after:"24",files:["english-series-art-1.js","english-series-2.js","english-series-art-2.js"]}];
 
 /* ---------- vozes ----------
    O aparelho não diz se a voz é de homem ou de mulher. Estes são os nomes das vozes do Google; nas outras, vale o que o nome contar. */
@@ -78,9 +79,9 @@ root.EnglishSeries={LIST,casting,acting,attach(h){
 
   /* ---------- telas ---------- */
   function card(){
-    return `<section class="en-list-sec serie-entrada"><h2>Série para ouvir</h2>${LIST.map((m,i)=>{
+    return `<section class="en-list-sec serie-entrada"><h2>Séries para ouvir</h2><div class="en-covers">${LIST.map((m,i)=>{
       const o=mine(m),soon=!begun(o)&&h.before(m.after);
-      return `<button class="en-pick" data-a="serieabre" data-i="${i}"><span class="en-startic">${ic("ear")}</span><span><b lang="en">${esc(m.title)}</b><span class="en-sm">${finished(o)>=m.n?"Você ouviu a série toda.":begun(o)?`Você está no episódio ${o.e+1} de ${m.n}.`:soon?`${m.n} episódios. Melhor&nbsp;depois da unidade ${unit(m.after)}.`:`Um mistério em ${m.n} episódios curtos.`}</span></span>${ic("go")}</button>`;}).join("")}</section>`;
+      return `<button data-a="serieabre" data-i="${i}">${h.cover(m.art)}<b lang="en">${esc(m.title)}</b><span class="en-sm">${finished(o)>=m.n?"Você ouviu a série toda":begun(o)?`No episódio ${o.e+1} de ${m.n}`:`${m.n} episódios${soon?`<br>Depois da unidade ${unit(m.after)}`:""}`}</span></button>`;}).join("")}</div></section>`;
   }
   function list(){
     const b=data(),o=mine(),all=finished(o)>=meta.n;
@@ -153,7 +154,7 @@ const rep=`<button class="en-btn" data-a="serierep">${ic("loop")}Repetir a fala<
       serierever:()=>{ended=false;mine().l=0;set("ouvir",{back:1,fb:V().fb});},
       serievolta:()=>set("perg",{fb:V().fb}),
       serieresp:b=>{const v=V();if(v.fb)return;v.sel=null;v.fb={pick:+b.dataset.i};const q=mine().q;q.ok[q.i]=v.fb.pick===0?1:0;},
-      serieprox:()=>{const o=mine(),q=o.q,n=epi(o.e).ask.length;if(q.i<n-1){q.i++;return set("perg");}o.done[o.e]={ok:q.ok.filter(Boolean).length};o.q=null;o.l=0;set("fim");}
+      serieprox:()=>{const o=mine(),q=o.q,n=epi(o.e).ask.length;if(q.i<n-1){q.i++;return set("perg");}o.done[o.e]={ok:q.ok.filter(Boolean).length};h.studied();o.q=null;o.l=0;set("fim");}
     }
   };
   return api;

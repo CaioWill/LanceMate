@@ -21,8 +21,6 @@ function avalia(f,nota){
  }
  return {resposta:nao.length?"não":agora.length?"ainda não":"sim",motivos:nao.length?nao:agora};
 }
-/* depois de baixar, a primeira resposta de verdade é medida; lento demais = o app avisa e apaga tudo */
-function confereDepois({lePorSeg,falaPorSeg,vozVezes}){const ruim=[];if(lePorSeg<70)ruim.push("lê devagar");if(falaPorSeg<11)ruim.push("pensa devagar");if(vozVezes<1.25)ruim.push("a voz engasga");return {serve:!ruim.length,ruim};}
 const PASSO=`onmessage=({data:{ms}})=>{const n=1<<16,a=new Int8Array(n),b=new Int8Array(n);for(let i=0;i<n;i++){a[i]=(i*7)%15-7;b[i]=(i*13)%255-127;}
 let s=0,k=0,t0=performance.now();while(performance.now()-t0<ms){for(let r=0;r<8;r++){let q=0;for(let i=0;i<n;i+=4)q=(q+a[i]*b[i]+a[i+1]*b[i+1]+a[i+2]*b[i+2]+a[i+3]*b[i+3])|0;s^=q;}k+=8*n;}
 const conta=k/(performance.now()-t0)/1e6;const m=new Float64Array(3<<20);m.fill(1);let w=0,by=0;t0=performance.now();while(performance.now()-t0<ms){let q=0;for(let i=0;i<m.length;i+=8)q+=m[i];w+=q;by+=m.length*8;}
@@ -32,5 +30,5 @@ async function mede(fios=4,ms=900){const u=URL.createObjectURL(new Blob([PASSO],
  const soma=k=>r.reduce((a,x)=>a+x[k],0);return {conta:soma("conta"),mem:soma("mem")};}
 const A35={conta:1.5,mem:15};/* medido no A35 em 23/12/2026: 1,47 a 1,88 e 14,9 a 15,7 */
 const nota=m=>Math.min(m.conta/A35.conta,m.mem/A35.mem);
-root.Aguenta={avalia,confereDepois,mede,nota,A35,PRECISA};if(typeof module!=="undefined")module.exports=root.Aguenta;
+root.Aguenta={avalia,mede,nota,A35,PRECISA};if(typeof module!=="undefined")module.exports=root.Aguenta;
 })(typeof window!=="undefined"?window:globalThis);

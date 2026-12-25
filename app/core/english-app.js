@@ -2,7 +2,7 @@
 /* Telas do curso de inglês. Sem nomes globais, fora window.lanceNativeBack, lanceUpdateSafe e lanceVoiceReady, que o Android chama. */
 (function(){
 "use strict";
-const T=window.EnglishTutor,X=window.EnglishStore,C=window.LanceCourse,ART=window.EnglishArt,B=window.EnglishPoints,IDX=window.EnglishIndex,P=B.P,K=window.EnglishSkills.K,MW=window.EnglishMore;
+const T=window.EnglishTutor,X=window.EnglishStore,ART=window.EnglishArt,B=window.EnglishPoints,IDX=window.EnglishIndex,P=B.P,K=window.EnglishSkills.K,MW=window.EnglishMore;
 let D=X.load(),ALL=[],BY={};
 let voice=null,draft="",sheet="",busy=false,failed="",unsaved=false;
 let view=null;                               // tela cheia que não é sessão: teoria, cartão aberto; "menu" = sessão pausada
@@ -15,7 +15,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const FULL='<p class="en-alert" role="alert">O aparelho está sem espaço, e o progresso novo não foi guardado. Libere espaço e tente de novo.</p>';
 const md=s=>esc(s).replace(/(\p{L})(?:'|&#39;)(?=\p{L})/gu,"$1’").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,(m,t)=>`<i lang="en"${t[0]==="-"&&t.length<6?' style="white-space:nowrap"':""}>${t}</i>`);
 const pl=(n,a,b)=>n+" "+(n===1?a:b);
-const IC={sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',phone:'<path d="M6.500 3.500h3l1.600 4.300-2 1.600a12 12 0 0 0 5.500 5.500l1.600-2 4.300 1.600v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>',loop:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>',play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',learn:'<path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.600 9 2.600 12 0v-5.500M22 9v6"/>',cards:'<rect x="3" y="7" width="13" height="14" rx="2.500"/><path d="M8 3.500h10.500A2.500 2.500 0 0 1 21 6v11"/>',tutor:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',more:'<path d="M4 9h16M4 15h10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M6 9l6 6 6-6"/>',go:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 13l4 4L19 7"/>',book:'<path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1zM12 6v14"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',tiles:'<rect x="3" y="4" width="8" height="6" rx="1.500"/><rect x="14" y="4" width="7" height="6" rx="1.500"/><rect x="3" y="14" width="6" height="6" rx="1.500"/><rect x="12" y="14" width="9" height="6" rx="1.500"/>',page:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',slow:'<path d="M3 17h15a3 3 0 0 0 3-3v-2h-3a6 6 0 0 0-12 0v5M8 17v3M15 17v3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',ear:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/>',redo:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>',eyes:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',bulb:'<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.400-1 .9-1 1.700M12 17v.1"/>',flag:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.500v.1"/>',moon:'<path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13z"/>'};
+const IC={note:'<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.200a8.200 8.200 0 0 1 0 11.600"/>',mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',phone:'<path d="M6.500 3.500h3l1.600 4.300-2 1.600a12 12 0 0 0 5.500 5.500l1.600-2 4.300 1.600v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>',loop:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>',play:'<path d="M8 5l11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',learn:'<path d="M2 9l10-5 10 5-10 5zM6 11.500V17c3 2.600 9 2.600 12 0v-5.500M22 9v6"/>',cards:'<rect x="3" y="7" width="13" height="14" rx="2.500"/><path d="M8 3.500h10.500A2.500 2.500 0 0 1 21 6v11"/>',tutor:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',more:'<path d="M4 9h16M4 15h10"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M6 9l6 6 6-6"/>',go:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 13l4 4L19 7"/>',book:'<path d="M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1zM12 6v14"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',tiles:'<rect x="3" y="4" width="8" height="6" rx="1.500"/><rect x="14" y="4" width="7" height="6" rx="1.500"/><rect x="3" y="14" width="6" height="6" rx="1.500"/><rect x="12" y="14" width="9" height="6" rx="1.500"/>',page:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>',slow:'<path d="M3 17h15a3 3 0 0 0 3-3v-2h-3a6 6 0 0 0-12 0v5M8 17v3M15 17v3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',ear:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/>',redo:'<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>',eyes:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',bulb:'<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.400-1 .9-1 1.700M12 17v.1"/>',flag:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.500v.1"/>',moon:'<path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13z"/>'};
 const ic=n=>`<svg class="en-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 /* ---------- unidades: o arquivo de cada uma só entra quando ela abre ---------- */
@@ -25,12 +25,13 @@ const easyU=id=>String(id)[0]==="c",uNum=u=>IDX.indexOf(IDX.find(x=>x.id===u.id)
 const loaded=id=>B.units.some(u=>u.id===id)||MW.loaded(id),exists=id=>IDX.some(u=>u.id===id)||MW.has(id),jobs={};
 if(!IDX.some(u=>u.id===D.unit))D.unit="1";
 function wire(){ALL=[...B.units.flatMap(B.sentences),...B.R,...MW.sentences()];BY=Object.fromEntries(ALL.map(s=>[s.id,s]));T.setup([...B.words,...MW.words()],ALL,window.EnglishGloss);}
-const script=src=>jobs[src]=jobs[src]||new Promise((ok,no)=>{
-  const s=document.createElement("script");s.src=src;
+/* inOrder: roda na ordem pedida, mesmo que o segundo arquivo chegue antes (os desenhos de uma série usam peças da outra) */
+const script=(src,inOrder)=>jobs[src]=jobs[src]||new Promise((ok,no)=>{
+  const s=document.createElement("script");s.src=src;if(inOrder)s.async=false;
   s.onload=()=>ok();s.onerror=()=>{delete jobs[src];s.remove();no(new Error(src));};document.head.append(s);
 });
 /* frases e desenhos da unidade, só quando ela abre; "x" são as palavras que o aluno tirou das histórias */
-const load=id=>MW.has(id)?MW.loaded(id)?Promise.resolve():script(MW.file(id)).then(wire):!id||id==="x"||loaded(id)&&ART.has(IDX.find(u=>u.id===id).words[0])&&ART.has(IDX.find(u=>u.id===id).words[24])?Promise.resolve():Promise.all([script(`english-lesson-${id}.js`),script(`english-art-${id}.js`)]).then(wire);
+const load=id=>MW.has(id)?MW.loaded(id)?Promise.resolve():Promise.all([script(MW.file(id)),MW.art(id)&&script(MW.art(id)).catch(()=>{})]).then(wire):!id||id==="x"||loaded(id)&&ART.has(IDX.find(u=>u.id===id).words[0])&&ART.has(IDX.find(u=>u.id===id).words[24])?Promise.resolve():Promise.all([script(`english-lesson-${id}.js`),script(`english-art-${id}.js`)]).then(wire);
 const loadAll=ids=>Promise.all([...new Set(ids.filter(Boolean))].map(load));
 const itemUnit=x=>x.k==="card"?unitOf(x.id):x.k==="story"?x.u:ofPhrase(x.id);
 /* o que os erros e os cartões de hoje precisam ter carregado */
@@ -42,9 +43,10 @@ const own=id=>{const x=D.extra[id];return x&&{id,x:1,en:x.en,pt:x.pt,col:"",care
 /* nome curto para as listas: corta na vírgula de fora dos parênteses; se outra palavra tem o mesmo nome, mostra o sentido inteiro */
 const nameOf=w=>{const cut=x=>x.pt.split(/[,;](?![^(]*\))/)[0],s=cut(w);return B.words.some(x=>x.id!==w.id&&cut(x)===s)?w.pt:s;};
 const word=id=>B.words.find(w=>w.id===id)||MW.words().find(w=>w.id===id)||own(id),isW=p=>p.startsWith("w:"),named=t=>/^(mon|sun)day$/.test(t)?T.cap(t):t,enOf=id=>named(word(id)?.en||id.replace(/^m\d+:/,"").replace(/-/g," "));   // dia da semana aparece com maiúscula; ao digitar, a minúscula vale
-/* sem desenho: na pergunta, a frase com a lacuna; no cartão aberto, o pedaço em que ela costuma vir; nas listas, só o nome */
+/* palavra mais usada só tem desenho nos temas do dia a dia. Sem desenho: na pergunta, a frase com a lacuna; no cartão aberto, o pedaço em que ela costuma vir; nas listas, só o nome */
 const chunk=w=>`<div class="art en-noart"><span lang="en">${esc(w.col)}</span></div>`;
-const art=(id,small)=>{const w=word(id);return small&&w?.alt?"":w?.s?`<div class="art en-noart">${small?ic("page"):`<span lang="en">${marked(w,1)}</span>`}</div>`:ART.svg(id,"Ilustração de "+esc(w?.pt||enOf(id)));};
+const noArt=w=>w?.alt&&!ART.has(w.id);
+const art=(id,small)=>{const w=word(id);return small&&noArt(w)?"":w?.s&&!ART.has(id)?`<div class="art en-noart">${small?ic("page"):`<span lang="en">${marked(w,1)}</span>`}</div>`:ART.svg(id,"Ilustração de "+esc(w?.pt||enOf(id)));};
 
 /* ---------- textos ---------- */
 const PT=p=>easyU(D.unit)&&P[p]?.c?{...P[p],...P[p].c}:P[p];
@@ -207,7 +209,7 @@ function choose(i,resp,right){
 }
 /* não entendeu a pergunta da história: mostra a resposta, sem contar como regra errada */
 function skipAsk(){
-  const Z=D.ses,it=Z.items[Z.i],x=part(it.id);if(Z.st==="fb")return;
+  const Z=D.ses,it=Z.items[Z.i];if(Z.st==="fb")return;
   day().n++;D.M.done[it.id]={ok:false,ts:now(),times:(D.M.done[it.id]?.times||0)+1};
   Z.res.push({id:it.id,ok:false,p:[]});Z.fb={ok:false,dunno:1,pick:-1};Z.st="fb";
 }
@@ -287,13 +289,13 @@ function cardAnswer(ok,resp,near,want){
   }
   if(was>0){Z.res.push({id:it.id,ok:ok&&!near,card:1,p:[],...(near==="outra"?{maybe:1}:{})});Z.fb={ok,near,resp,want,lv:was};Z.st="fb";}else next();
 }
-function next(){const Z=D.ses;Z.i++;Object.assign(Z,{pick:null,sel:null,st:Z.i>=Z.items.length?"end":"ask",try:0,fb:null,undo:null,tiles:null,put:null,hint:0,flip:0,at:now()});draft="";}
+function next(){const Z=D.ses;Z.i++;Object.assign(Z,{pick:null,sel:null,st:Z.i>=Z.items.length?"end":"ask",try:0,fb:null,undo:null,tiles:null,put:null,hint:0,flip:0,at:now()});draft="";if(Z.st==="end")studied();}
 function contest(){const Z=D.ses,o=JSON.parse(Z.undo),id=Z.items[Z.i].id,f=Z.fb;(D.contest=D.contest||[]).push({id,resp:f.resp});D.M=o.M;D.cards=o.cards;D.short=o.short;Object.assign(Z,{items:o.items,hit:o.hit,add:o.add,tal:o.tal,res:[...o.res,{id,ok:true,maybe:1,p:[]}],try:0,st:"fb",fb:{state:"talvez",said:1,resp:f.resp,right:f.right,causes:[],plan:[],end:true}});D.M.done[id]={ok:true,ts:now(),times:(D.M.done[id]?.times||0)+1};}
 
 /* ---------- telas com menu ---------- */
 /* o que ainda cabe hoje: o número das abas e o primeiro dia do gráfico são a mesma conta */
 const todo=()=>({tutor:Math.min(left(),T.due(D.M,now()).length+T.owed(D.M,now()).length),cartoes:Math.min(X.dueCards(IDS()).length,Math.max(0,CARDS-day().ct))});
-const hero=()=>{const f=focus(),n=away();if(n){f.tag="";f.why=`Faz ${n} dias, e nada do que você aprendeu se perdeu. Comece por aqui.`;}return `<section class="en-hero">${ART.svg(f.art,"")}<div><div><span class="en-tag">${n?"Que bom ver você de novo":`Próximo passo${f.tag?" · "+f.tag:""}`}</span><h2>${esc(f.h)}</h2><p class="en-mut">${md(f.why)}</p></div><button class="en-btn en-go en-wide" data-a="focus">${esc(f.b)}</button>${f.alt?`<button class="en-link" data-a="${f.alt[1]}">${f.alt[0]}</button>`:""}</div></section>`;};
+const hero=()=>{const f=focus(),n=away();if(n){f.tag="";f.why=`Faz ${n} dias, e nada do que você aprendeu se perdeu. Comece por aqui.`;}SHELL?.nextStep?.(`${uName(L())}: ${f.h}`);return `<section class="en-hero">${ART.svg(f.art,"")}<div><div><span class="en-tag">${n?"Que bom ver você de novo":`Próximo passo${f.tag?" · "+f.tag:""}`}</span><h2>${esc(f.h)}</h2><p class="en-mut">${md(f.why)}</p></div><button class="en-btn en-go en-wide" data-a="focus">${esc(f.b)}</button>${f.alt?`<button class="en-link" data-a="${f.alt[1]}">${f.alt[0]}</button>`:""}</div></section>`;};
 const seg=(a,list,on,name)=>`<div class="en-seg" role="group" aria-label="${name}">${list.map(([k,t])=>`<button data-a="${a}" data-m="${k}" aria-pressed="${on===k}">${t}</button>`).join("")}</div>`;
 const share=u=>{const s=seenIn(u)/u.words.length,mine=Object.keys(D.M.done).filter(id=>ofPhrase(id)===u.id),z=D.short[u.id],n1=mine.filter(id=>/\.[A-E]/.test(id)).length,n=z?.on?Math.min(1,n1/z.tot):n1/100,o=mine.filter(id=>/\.[LH]/.test(id)).length/10,l=mine.filter(id=>/\.[TQ]/.test(id)).length/4,t=(D.steps[u.id]||0)/6;return (s+t+n*5+Math.min(1,o)+Math.min(1,l))/9;};
 /* as nove partes de uma unidade: palavras, regra, cinco séries, ouvir e ler */
@@ -303,17 +305,29 @@ function partsDone(){
   return u=>{const o=c[u.id]||{},n=k=>o[k]||0,z=D.short[u.id],all=n("A")+n("B")+n("C")+n("D")+n("E");return [seenIn(u)>=u.words.length,(D.steps[u.id]||0)>=6,...["A","B","C","D","E"].map(k=>n(k)>=20||z?.on&&all>=z.tot),n("L")+n("H")>=10,n("T")+n("Q")>=4].filter(Boolean).length;};
 }
 const ring=(v,inner)=>`<span class="en-ring" style="--v:${v<=0?0:Math.max(4,Math.round(v*100))}%"><span>${inner}</span></span>`;
-const courseBar=()=>{const v=share(IDX.find(u=>u.id===D.unit)),n=Math.round(v*100);return `<div class="en-whole"><div class="en-meter" role="progressbar" aria-label="Quanto desta unidade está pronto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}"><i style="width:${v>0?Math.max(2,n):0}%"></i></div><button class="en-btn en-wide" data-a="units" aria-haspopup="dialog">${ic("learn")}Ver as ${IDX.length} unidades</button></div>`;};
+const unitBar=u=>`<div class="en-head"><button class="en-un" data-a="units" aria-haspopup="dialog" aria-label="${uName(u)} de ${IDX.length}. Ver todas as unidades">${uName(u)} de ${IDX.length}${ic("go")}</button><h1>${esc(u.title)}</h1></div>`;
 const wordTile=id=>{const o=X.card(id),w=word(id);return `<button class="en-mini" data-a="open" data-w="${id}">${art(id,1)}<span><span ${o.lv?'lang="en"':""}>${esc(o.lv||!w?enOf(id):nameOf(w))}</span><span class="en-dots" role="img" aria-label="nível ${Math.min(4,o.lv)} de 4">${[1,2,3,4].map(i=>`<i class="${o.lv>=i?"on":""}"></i>`).join("")}</span></span></button>`;};
 /* a ligação: opcional, só onde o aparelho aguenta. O curso guarda em que unidades a pessoa já conversou e a frase que ela pode melhorar */
+/* Aprender tem dois lados, como no xadrez: o percurso das unidades e o que se faz fora de ordem */
+let learn="path",phrases=false;/* phrases: as cinco séries de frases abertas na lista da unidade */
+const LEARN=()=>seg("learn",[["path","Percurso"],["explore","Explorar"]],learn,"Seções").replace("en-seg","en-seg en-tabs");
+/* uma linha das telas de menu: desenho, nome, uma frase curta. Sem ação, é só leitura */
+const line=(i,t,s,a="",x="")=>a?`<button class="en-step" data-a="${a}" ${x}><span class="en-ring"><span>${ic(i)}</span></span><b>${t}</b><span class="en-sm">${s}</span>${ic("go")}</button>`:`<div class="en-step"><span class="en-ring"><span>${ic(i)}</span></span><b>${t}</b><span class="en-sm">${s}</span></div>`;
+const covers=()=>{const l=[...window.EnglishSeries.LIST,...window.EnglishBook.LIST].filter(m=>!ART.has(m.art));if(l.length&&!covers.on){covers.on=1;const files=[...new Set(l.flatMap(m=>m.files.filter(f=>/-art-/.test(f))))];shelf.load(files).then(()=>{for(const e of document.querySelectorAll(".en-cover:empty"))if(ART.has(e.dataset.c))e.innerHTML=ART.svg(e.dataset.c,"");},()=>{}).finally(()=>{covers.on=0;});}};
+const explore=()=>{covers();return `<div class="en-page en-home"><div class="en-head"><h1>Explorar</h1><p class="en-mut">Sem ordem e sem nota.</p></div>${LEARN()}${canCall()?line("phone","Conversar por ligação","Seis pessoas, qualquer assunto","ligarlivre"):""}${ST.card()}${SR.card()}${BK.card()}</div>`;};
+/* terminou uma lição: o app conta o dia nos dias seguidos */
+const studied=()=>SHELL?.studied?.();
 const canCall=()=>Boolean(SHELL?.calls?.able()),called=id=>Boolean(D.calls?.u?.includes(id));
 const invite=u=>canCall()&&!called(u.id)&&partsDone()(IDX.find(x=>x.id===u.id))>=PARTS?`<section class="en-ev en-call"><b>Tem alguém querendo falar com você</b><span class="en-sm">Uma conversa curta, em inglês, sobre o que você aprendeu nesta unidade.</span><button class="en-btn en-wide" data-a="ligar">${ic("phone")}Ligar</button></section>`:"";
 const callNotes=()=>{const l=(D.calls?.rever||[]).filter(f=>now()-f.ts<14*864e5);return l.length?`<section class="en-list-sec"><div><h2>Das suas ligações</h2><p class="en-sm">Um jeito melhor de dizer o que você disse.</p></div>${l.slice(0,3).map(f=>`<div class="en-ev"><s lang="en">${esc(f.antes)}</s><b lang="en">${esc(f.depois)}</b><span class="en-sm">${esc(f.porque)}</span></div>`).join("")}</section>`:"";};
 const V={
 aprender(){
-  const u=L(),all=words().length,ser=k=>{const m=short()?newOnes(k).length:20-doneIn(k);return ["pen",serName(k),short()?m?pl(m,"frase","frases"):doneIn(k)<20?"livre":"pronta":doneIn(k)>=20?"pronta":`${doneIn(k)} de 20`,short()?m?doneIn(k)/(doneIn(k)+m):1:doneIn(k)/20,"serie",k];},e=ears(u),q=reads(u),of=(a,b)=>a>=b?"pronto":`${a} de ${b}`,st=[["cards","Palavras",seen()>=all?"prontas":`${seen()} de ${all}`,seen()/all,"palavras"],["book","A regra",stepOf()>=6?"pronta":`${stepOf()} de 6`,stepOf()/6,"teoria"],ser("A"),ser("B"),["ear","Ouvir",deaf()?"precisa de voz":of(doneOf(e),e.length),doneOf(e)/e.length,"ouvir"],ser("C"),ser("D"),["page","Ler",of(doneOf(q),q.length),doneOf(q)/q.length,"ler"],ser("E"),...F.step(u).map(x=>[x[0],x[1],/^Opcional/.test(x[2])?"opcional":of(Math.round(x[3]*20),20),x[3],x[4]]),...(canCall()?[["phone","Ligação",called(u.id)?"feita":"opcional",called(u.id)?1:0,"ligar"]]:[])];
+  if(learn==="explore")return explore();
+  const u=L(),all=words().length,ser=k=>{const m=short()?newOnes(k).length:20-doneIn(k);return ["pen",serName(k),short()?m?pl(m,"frase","frases"):doneIn(k)<20?"livre":"pronta":doneIn(k)>=20?"pronta":`${doneIn(k)} de 20`,short()?m?doneIn(k)/(doneIn(k)+m):1:doneIn(k)/20,"serie",k];},e=ears(u),q=reads(u),of=(a,b,all)=>a>=b?"pronto":a||!all?`${a} de ${b}`:`${b} ${all}`,st=[["cards","Palavras",seen()>=all?"prontas":seen()?`${seen()} de ${all}`:`${all} novas`,seen()/all,"palavras"],["book","A regra",stepOf()>=6?"pronta":stepOf()?`${stepOf()} de 6`:"6 passos curtos",stepOf()/6,"teoria"],ser("A"),ser("B"),["ear","Ouvir",deaf()?"precisa de voz":of(doneOf(e),e.length,"áudios"),doneOf(e)/e.length,"ouvir"],ser("C"),ser("D"),["page","Ler",of(doneOf(q),q.length,"textos"),doneOf(q)/q.length,"ler"],ser("E"),...F.step(u).map(x=>[x[0],x[1],/^Opcional/.test(x[2])?"opcional":of(Math.round(x[3]*20),20),x[3],x[4]]),...(canCall()?[["phone","Ligação",called(u.id)?"feita":"opcional",called(u.id)?1:0,"ligar"]]:[])];
   const cur=st.findIndex(s=>s[3]<1&&s[4]!=="falar"&&s[4]!=="ligar"&&!(s[4]==="ouvir"&&deaf())),nx=IDX[IDX.findIndex(x=>x.id===D.unit)+1];
-  return `<div class="en-page"><div class="en-head"><p class="en-sm">${uName(u)} de ${IDX.length}</p><h1>${esc(u.title)}</h1></div>${courseBar()}${hero()}${invite(u)}<ol class="en-path">${st.map(([i,n,s,v,a,k],x)=>`<li><button class="en-step ${v>=1?"en-done":x===cur?"en-now":""}" data-a="${a}" ${k?`data-s="${k}"`:""}>${ring(v,ic(v>=1?"check":i))}<b>${n}</b><span class="en-sm">${esc(s)}</span>${ic("go")}</button></li>`).join("")}</ol>${nx?`<section class="en-list-sec"><h2>Depois desta</h2>${unitRow(nx)}</section>`:""}${BK.card()}${SR.card()}</div>`;
+  const now=st[cur],sers=st.filter(x=>x[4]==="serie"),full=sers.filter(x=>x[3]>=1).length,phr=["pen","Frases",full>=5?"prontas":full||sers.some(x=>x[3])?`${full} de 5 séries prontas`:short()?"5 séries curtas":"5 séries de 20",full/5,"frases"],rows=[...st.slice(0,2),phr,...st.slice(2).filter(x=>x[4]!=="serie")];
+  const step=([i,n,s,v,a,k],on,more="")=>`<button class="en-step ${v>=1?"en-done":on?"en-now":""}" data-a="${a}" ${k?`data-s="${k}"`:""} ${a==="frases"?`aria-expanded="${phrases}"`:""}><span class="en-ring"><span>${ic(v>=1?"check":i)}</span></span><b>${n}</b><span class="en-sm">${esc(s)}</span>${more}${ic(a==="frases"?"down":"go")}</button>`;
+  return `<div class="en-page en-home">${unitBar(u)}${LEARN()}${hero()}${invite(u)}<section class="en-list-sec"><h2>Nesta unidade</h2><ol class="en-path">${rows.map(x=>x===phr?`<li>${step(x,now?.[4]==="serie",`<span class="en-five" aria-hidden="true">${sers.map(o=>`<i style="--v:${Math.round(100*Math.min(1,o[3]))}%"></i>`).join("")}</span>`)}${phrases?`<ol class="en-path en-sub">${sers.map(o=>`<li>${step(o,o===now)}</li>`).join("")}</ol>`:""}</li>`:`<li>${step(x,x===now)}</li>`).join("")}</ol></section>${nx?`<section class="en-list-sec"><h2>Depois desta</h2>${unitRow(nx)}</section>`:""}</div>`;
 },
 cartoes(){
   const due=X.dueCards(IDS()),list=cardItems(),f=D.filter,known=IDS().filter(id=>X.card(id).lv>1).length;
@@ -321,7 +335,7 @@ cartoes(){
   const groups=[...IDX,...(extras().length?[{id:"x",title:"Das histórias",words:extras()}]:[]),...(f==="hoje"&&mores().length?[{id:"m",title:"Palavras mais usadas",words:mores()}]:[])].map(u=>[u,show(u)]).filter(([,l])=>l.length);
   const open=u=>f==="hoje"||(D.open||D.unit)===u.id;
   const none={hoje:["Nada vence hoje","Os cartões voltam sozinhos, no dia certo."],novas:["Você já viu todas","Agora elas voltam na revisão."]}[f];
-  return `<div class="en-page"><div><h1>Cartões</h1><p class="en-mut">${known} de ${IDS().length} palavras conhecidas.</p></div><section class="en-hero">${ART.svg(ART.has(list[0]?.id)?list[0].id:"building","")}<div><div><h2>${due.length?pl(due.length,"cartão para hoje","cartões para hoje"):list.length?"Palavras novas":"Tudo em dia"}</h2><p class="en-mut">${list.length?"Conhecer, reconhecer, lembrar e usar na frase.":"Volte quando o próximo cartão vencer, ou abra um abaixo."}</p></div>${list.length?`${seg("cardmode",[["digitar","Digitar"],["virar","Virar"]],D.cardMode,"Como responder")}<button class="en-btn en-go en-wide" data-a="cards">Começar</button>`:""}</div></section>${MR.card()}
+  return `<div class="en-page en-home"><div class="en-head"><h1>Cartões</h1><p class="en-mut">${known} de ${IDS().length} palavras conhecidas.</p></div><section class="en-hero en-plain"><div><div><h2>${due.length?pl(due.length,"cartão para hoje","cartões para hoje"):list.length?pl(list.length,"palavra nova","palavras novas"):"Tudo em dia"}</h2><p class="en-mut">${list.length?"Conhecer, lembrar e usar na frase.":"Volte quando o próximo cartão vencer, ou abra um abaixo."}</p></div>${list.length?`${seg("cardmode",[["digitar","Digitar"],["virar","Virar"]],D.cardMode,"Como responder")}<button class="en-btn en-go en-wide" data-a="cards">Começar</button>`:""}</div></section>${DK.card()}${MR.card()}
   ${FD.box()}<section class="en-list-sec">${seg("filter",[["hoje","Para hoje"],["novas","Novas"],["todas","Todas"]],f,"Quais cartões mostrar")}
   ${groups.length?`<p class="en-sm en-legend"><span class="en-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Quanto mais bolinhas, melhor você sabe a palavra.</p>`:""}
   ${groups.map(([u,l])=>`<div class="en-group"><button class="en-grouphead" data-a="group" data-u="${u.id}" aria-expanded="${open(u)}"><span><b>${/^[xm]$/.test(u.id)?u.title:`${uNum(u)}. ${esc(u.title)}`}</b></span><span class="en-sm">${pl(l.length,"cartão","cartões")}</span>${ic("down")}</button>${open(u)?`<div class="en-grid">${l.map(wordTile).join("")}</div>`:""}</div>`).join("")||`<div class="en-empty"><h2>${none[0]}</h2><p class="en-mut">${none[1]}</p><button class="en-btn en-wide" data-a="filter" data-m="todas">Ver todas</button></div>`}</section></div>`;
@@ -330,7 +344,7 @@ tutor(){
   const M=D.M,t=now(),r=T.ranking(M,ahead()),open=r.filter(([,o])=>T.status(o)==="foco"),rev=r.filter(([,o])=>T.status(o)==="revendo"),up=Object.entries(M.pts).map(([p,o])=>[p,K[p]&&T.growth(o)]).filter(([,g])=>g).sort((a,b)=>b[1].was[0]-a[1].was[0]).slice(0,4);
   const firm=Object.entries(M.pts).filter(([p,o])=>K[p]&&!T.LOOSE.has(p)&&T.status(o)==="firme"&&(o.tr?.length||o.opp)>=5).sort((a,b)=>T.rank(K[b[0]].u)-T.rank(K[a[0]].u));
   const today=todo(),cards=Object.values(D.cards).filter(o=>o.lv>1),days=[...Array(7)].map((_,i)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const a=+d;d.setDate(d.getDate()+1);const b=+d,on=o=>o.due<b&&(!i||o.due>=a);return {n:!i?today.tutor+today.cartoes:Math.min(REV+CARDS,r.filter(([,o])=>on(o)).length+Object.values(M.back||{}).filter(on).length+cards.filter(on).length),l:i?["dom","seg","ter","qua","qui","sex","sáb"][new Date(a).getDay()]:"hoje"};}),mx=Math.max(1,...days.map(d=>d.n));
-  return `<div class="en-page"><div><h1>Seu tutor</h1><p class="en-mut">${r.length||firm.length?"O próximo passo, e por quê.":"Cada resposta sua escolhe o que vem depois."}</p></div>${hero()}
+  return `<div class="en-page en-home"><div class="en-head"><h1>Seu tutor</h1><p class="en-mut">O que você já domina e o que volta hoje.</p></div>${r.length||firm.length||cards.length||D.ses||F.back()||Object.values(M.days||{}).some(x=>x.n||x.ct||x.rv||x.nv)?hero():`<section class="en-hero en-plain"><div><div><h2>Ainda não há erro para rever</h2><p class="en-mut">Faça os primeiros exercícios. Quando você errar, a explicação e o treino aparecem aqui.</p></div><button class="en-btn en-go en-wide" data-a="tounit">Ir para a unidade</button></div></section><section class="en-list-sec"><h2>Como ele ajuda</h2><div>${line("ask","Explica o erro","Na hora, em uma ou duas frases")}${line("redo","Traz de volta","No dia certo, até ficar firme")}${line("check","Mostra o que firmou","Você vê cada regra que aprendeu")}</div></section>`}
   ${up.length?`<section class="en-list-sec"><h2>O que melhorou</h2>${up.map(([p,g])=>`<div class="en-ev"><b>${esc(ptName(p))}</b><span class="en-sm">${grew(g)}</span></div>`).join("")}</section>`:""}
   ${open.length?`<section class="en-list-sec"><div><h2>Em treino</h2><p class="en-sm">Toque para ver o que você escreveu e a regra.</p></div><div class="en-pts">${open.slice(0,6).map(ptRow).join("")}</div>${open.length>6?`<p class="en-sm">Mais ${open.length-6} esperam a vez. Um pouco de cada por dia.</p>`:""}</section>`:""}
   ${rev.length?`<section class="en-list-sec"><h2>Em revisão</h2><div class="en-pts">${rev.slice(0,8).map(ptRow).join("")}</div></section>`:""}
@@ -360,7 +374,7 @@ const two=(...b)=>{b=b.filter(Boolean);return b.length>1?`<div class="en-two">${
 const top=(small,big,c="",en=0)=>`<div class="en-cx">${small?`<p class="en-sm">${small}</p>`:""}<h1 class="${c}" ${en?'lang="en"':""}>${big}</h1></div>`;
 const hear2=t=>voice?player(t):"";
 const face=w=>{const s=example(w);return `<p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p><p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>${w.care?`<p class="en-care">${md(w.care)}</p>`:""}`;};
-const whole=(w,more="")=>`<div class="en-card en-cardwrap">${w.alt?chunk(w):art(w.id)}<div>${face(w)}${more}</div></div>${hear2(w.en)}`;
+const whole=(w,more="")=>`<div class="en-card en-cardwrap">${noArt(w)?chunk(w):art(w.id)}<div>${face(w)}${more}</div></div>${hear2(w.en)}`;
 /* Resultado, igual no curso inteiro: símbolo, título, motivo em uma linha, as frases e ouvir. k: good, bad, maybe (pode estar certa), see (vamos ver juntos) */
 const GOOD=["Correto!","Correto!","Isso mesmo!","Correto!","Muito bem!"],praise=n=>GOOD[n%GOOD.length];
 const MARK={good:"check",bad:"redo",maybe:"eyes",see:"eyes"};
@@ -392,7 +406,7 @@ function cardScreen(Z,it){
   if(f){
     const due=X.card(it.id).due,want=f.want||w.en,ok=f.ok&&!f.near,s=example(w);
     const why=f.near==="letra"?`Olhe a letra: <b class="en-letters" lang="en">${letters(f.resp,named(f.want))}</b>`:f.near==="outra"?`Também é “${esc(w.pt.split(/[,;(]/)[0].trim())}”, e não conta como erro. Este cartão treina <b lang="en">${esc(named(w.en))}</b>.`:f.near==="forma"?`É a palavra certa, em outra forma. Aqui ela é <b lang="en">${esc(named(f.want))}</b>.`:ok?due>now()?`Esta palavra volta ${when(due)}.`:"Esta palavra volta daqui a pouco, um pouco mais difícil.":f.resp?"":w.s?"Diga a palavra em voz alta.":"Olhe o desenho e diga a palavra em voz alta.";
-    return result({k:ok?"good":f.near==="outra"?"maybe":"bad",h:ok?praise(Z.i):f.near==="outra"?"Também serve!":!f.resp?"Olhe de novo":"Quase lá!",why,show:`${!ok&&f.resp?pairs([["Você respondeu",f.near==="outra"?esc(f.resp):mark(f.resp,want,"u")]]):""}<div class="en-card en-cardwrap en-small ${w.alt?"en-solo":""}">${w.alt?"":art(w.id)}<div><p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p>${ok?"":`<p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>`}</div></div>`,say:w.en,more:ok?"":`<p class="en-sm">${f.near?"Esta palavra volta daqui a pouco.":"Esta palavra volta daqui a pouco, e amanhã dentro de uma frase."}</p>`});
+    return result({k:ok?"good":f.near==="outra"?"maybe":"bad",h:ok?praise(Z.i):f.near==="outra"?"Também serve!":!f.resp?"Olhe de novo":"Quase lá!",why,show:`${!ok&&f.resp?pairs([["Você respondeu",f.near==="outra"?esc(f.resp):mark(f.resp,want,"u")]]):""}<div class="en-card en-cardwrap en-small ${noArt(w)?"en-solo":""}">${noArt(w)?"":art(w.id)}<div><p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p>${ok?"":`<p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>`}</div></div>`,say:w.en,more:ok?"":`<p class="en-sm">${f.near?"Esta palavra volta daqui a pouco.":"Esta palavra volta daqui a pouco, e amanhã dentro de uma frase."}</p>`});
   }
   if(L0===1)return [`${top("Escolha em inglês",w.alt?esc(w.pt):"Qual é a palavra?")}<div class="en-ask"><div class="en-card">${art(w.id)}</div><div class="en-opts" lang="en">${options(w).map(x=>opt("opt","w",x.id,esc(named(x.en)))).join("")}</div></div>`,check1()];
   if(D.cardMode==="virar"&&L0<3)return [`${top(Z.flip?"Arraste para a direita se lembrou":"Diga em voz alta e depois vire",Z.flip?"Você lembrou?":"Como se diz em inglês?")}<button class="en-flip" data-a="flip"><span class="en-inner ${Z.flip?"on":""}"><span class="en-face" ${Z.flip?'aria-hidden="true"':""}>${art(w.id)}<span class="en-under"><b class="en-pt2">${esc(w.pt)}</b><span class="en-mut">Toque para virar</span></span></span><span class="en-face back" ${Z.flip?"":'aria-hidden="true"'}>${art(w.id)}<span class="en-under"><span class="en-word" lang="en">${esc(named(w.en))}</span><span>${esc(w.pt)}</span></span></span></span></button>${Z.flip?hear2(w.en):""}`,Z.flip?`<div class="en-two en-choice"><button class="en-btn" data-a="self" data-ok="">Não lembrei</button><button class="en-btn en-go" data-a="self" data-ok="1">Lembrei</button></div>`:go("flip","Virar")];
@@ -582,7 +596,7 @@ function unitWords(){
   const l=words(),due=X.dueCards(l).length;
   return [`${top(esc(L().title),"Palavras desta unidade")}<p class="en-mut">${seen()>=l.length?`As ${l.length} já foram vistas.`:`Você já viu ${seen()} de ${l.length}.`} Toque em uma para ver o cartão.</p><div class="en-grid">${l.map(wordTile).join("")}</div>`,seen()<l.length?go("newwords","Aprender palavras novas"):due?go("cards","Rever os cartões de hoje"):go("exit","Voltar à unidade"),"",seen()/l.length];
 }
-const openCard=()=>{const w=word(view.w),o=X.card(w.id);return [whole(w,`${w.care&&w.alt?`<p class="en-sm">${md(w.care)}</p>`:""}${w.col&&!w.alt?`<p class="en-sm">Combina com: <i lang="en">${esc(w.col)}</i></p>`:""}${o.lv?`<p class="en-sm">Nível ${Math.min(4,o.lv)} de 4. Volta ${when(o.due)}.</p>`:""}`),go("close","Fechar")];};
+const openCard=()=>{const w=word(view.w),o=X.card(w.id);return [whole(w,`${w.care&&w.alt?`<p class="en-sm">${md(w.care)}</p>`:""}${w.col&&!noArt(w)?`<p class="en-sm">Combina com: <i lang="en">${esc(w.col)}</i></p>`:""}${o.lv?`<p class="en-sm">Nível ${Math.min(4,o.lv)} de 4. Volta ${when(o.due)}.</p>`:""}`),go("close","Fechar")];};
 
 /* ---------- primeira vez e teste de nível ---------- */
 const firstTime=()=>`<div class="en-page en-first"><div class="en-card">${ART.svg("fourfriends","")}</div><div class="en-cx"><h1>Por onde começar?</h1><p class="en-mut">Nada fica trancado. Você troca de unidade quando quiser.</p></div><div class="en-starts">${[["zero","learn","Nunca estudei","Do zero, com desenhos."],["pouco","book","Sei um pouco","Frases do dia a dia."],["teste","tutor","Descobrir meu nível","Até 8 perguntas."]].map(([m,i,t,d])=>`<button class="en-pick" data-a="start" data-m="${m}"><span class="en-startic">${ic(i)}</span><span><b>${t}</b><span class="en-sm">${d}</span></span>${ic("go")}</button>`).join("")}</div></div>`;
@@ -606,7 +620,7 @@ function levelScreen(){
 /* ---------- desenhar ---------- */
 let lastKey="",sheetWas="",badges={};
 const SHEETS={
-  unidades:()=>{const done=partsDone();return [`As ${IDX.length} unidades`,`<button class="en-btn en-wide" data-a="level">Descobrir meu nível</button>${[[0,"Para começar do zero"],[1,"Para seguir em frente"],[2,"Para conversar sobre tudo"],[3,"Para ir mais longe"]].filter(([e])=>level(e).length).map(([e,t])=>`<section class="en-list-sec"><div class="en-cx"><h3>${t}</h3><p class="en-sm">Unidades ${uNum(level(e)[0])} a ${uNum(level(e).at(-1))}</p></div><div class="en-units">${level(e).map(u=>unitRow(u,done)).join("")}</div></section>`).join("")}${L()?BK.card():""}`];}
+  unidades:()=>{const done=partsDone();return [`As ${IDX.length} unidades`,`<button class="en-btn en-wide" data-a="level">Descobrir meu nível</button>${[[0,"Para começar do zero"],[1,"Para seguir em frente"],[2,"Para conversar sobre tudo"],[3,"Para ir mais longe"]].filter(([e])=>level(e).length).map(([e,t])=>`<section class="en-list-sec"><div class="en-cx"><h3>${t}</h3><p class="en-sm">Unidades ${uNum(level(e)[0])} a ${uNum(level(e).at(-1))}</p></div><div class="en-units">${level(e).map(u=>unitRow(u,done)).join("")}</div></section>`).join("")}`];}
 };
 const sheetHTML=()=>{if(!sheet)return "";const [t,h]=SHEETS[sheet]();const full=sheet==="unidades",title=`<h2 id="enSheetT" tabindex="-1">${t}</h2>`;return `<dialog class="en-sheet ${full?"en-full":""} ${sheetWas===sheet?"":"new"}" aria-labelledby="enSheetT"><div>${full?`<div class="en-sheethead"><button class="en-round" data-a="unsheet" aria-label="Fechar">${ic("x")}</button>${title}</div>`:title}${h}</div></dialog>`;};
 /* o mesmo botão, depois de redesenhar */
@@ -626,6 +640,7 @@ function render(){
   if(full){}
   else if(view?.k==="livro"){full=BK.screen();key="b"+BK.key();}
   else if(view?.k==="serie"){full=SR.screen();key="a"+SR.key();}
+  else if(view?.k==="estudo"){full=ST.screen();key="e"+ST.key();}
   else if(view?.k==="mudo"){full=noVoice();key="m";}
   else if(view?.k==="teoria"){full=theory();key="t"+stepOf();}
   else if(view?.k==="historia"&&Z){full=story(B.units.find(u=>u.id===ofPhrase(Z.items[Z.i].id)),Z);full[3]=Z.bar;key="h"+Z.i;}
@@ -633,18 +648,19 @@ function render(){
   else if(view?.k==="cartao"){full=openCard();key="o"+view.w;}
   else if(view?.k==="palavras"){full=unitWords();key="p"+D.unit;}
   else if(view?.k==="mais"){full=MR.screen();key="q"+MR.key();}
+  else if(view?.k==="assunto"){full=DK.screen();key="d"+DK.key();}
   else if(Z&&view?.k!=="menu"){const it=Z.items[Z.i];full=Z.st==="end"?(Z.items[0].k==="say"?F.report(Z):report(Z)):it.k==="say"?F.screen(Z,it):it.k==="card"?cardScreen(Z,it):it.k==="mini"?mini(it):it.k==="cmp"?compare(Z,it):it.k==="hear"?hear(Z,it):it.k==="dit"?dictation(Z,it):it.k==="story"?story(B.units.find(u=>u.id===it.u),Z):it.k==="ask"?ask(Z,it):it.k==="free"?freeText(Z,it):phrase(Z,it);if(Z.st!=="end")full[3]=Z.bar=Math.max(Z.bar||0,Z.i/Z.items.length);key="s"+Z.i+Z.st+Z.try;}
   if(full){
     const v=Math.round((full[3]||0)*100);
     b.className="en en-focus "+(full[4]||"")+(full[2]==="en-pickfoot"?" en-told":"");
     b.innerHTML=`<div class="en-bar"><button class="en-round" data-a="exit" aria-label="Sair">${ic("x")}</button><div class="en-prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" ${view?.k==="cartao"?"hidden":""}><i style="width:${v}%"></i></div>${SD.button()}<button class="en-round" data-a="relatar" aria-haspopup="dialog" aria-label="Reportar um problema">${ic("flag")}</button></div><main class="en-main"><div class="en-page">${unsaved?FULL:""}${full[0]}</div></main>${full[1]?`<footer class="en-foot ${full[2]||""}"><div>${full[1]}</div></footer>`:""}`;
   }else{
-    key=D.tab+D.unit;const {tutor:n,cartoes:c}=todo();
+    key=D.tab+D.unit+(D.tab==="aprender"?learn:"");const {tutor:n,cartoes:c}=todo();
     b.className="en";
     b.innerHTML=`<main class="en-main">${unsaved?FULL:""}${V[D.tab]()}</main>${sheetHTML()}`;badges={tutor:n,cartoes:c};
   }
   if(full&&!view&&Z?.st==="ask"&&!Z.try&&key!==lastKey&&voice&&navigator.userActivation?.hasBeenActive){const t=said(Z.items[Z.i]);if(t)setTimeout(()=>say(t),300);}
-  const same=key===lastKey;if(same)$(".en-main").scrollTop=keep;else if(/^(palavras|mais)$/.test(view?.k)&&view.at)$(".en-main").scrollTop=view.at;lastKey=key;if(view?.k==="livro")BK.after(!same);if(view?.k==="serie")SR.after();
+  const same=key===lastKey;if(same)$(".en-main").scrollTop=keep;else if(/^(palavras|mais|assunto)$/.test(view?.k)&&view.at)$(".en-main").scrollTop=view.at;lastKey=key;if(view?.k==="livro")BK.after(!same);if(view?.k==="serie")SR.after();
   $(".en-w.on")?.scrollIntoView({block:"nearest"});       // a palavra tocada nunca fica atrás do significado
   after(same?back:"",Boolean(full));
 }
@@ -688,14 +704,17 @@ const pause=()=>{view=D.ses?{k:"menu"}:null;};
 /* o cartão aberto em uma lista de palavras volta para ela, na mesma altura */
 const toList=()=>{if(view?.k!=="cartao"||!view.list)return false;view=view.list;return true;};
 /* Livro e série: carregar o texto, desenhos e guardar palavra nos cartões */
-const shelf={load:l=>Promise.all(l.map(script)),art:(id,label)=>ART.svg(id,label),
+const shelf={load:l=>Promise.all(l.map(src=>script(src,true))),art:(id,label)=>ART.svg(id,label),cover:id=>`<span class="en-cover" data-c="${id}">${ART.has(id)?ART.svg(id,""):""}</span>`,
   before:u=>IDX.findIndex(x=>x.id===D.unit)<IDX.findIndex(x=>x.id===u),cardId:en=>{const id=en.replace(/ /g,"-");return unitOf(id)?id:"x:"+en;},known:id=>id.startsWith("x:")?Boolean(D.extra[id]):X.card(id).lv>0,
   keep:(w,s,pt)=>{const c=w.en.replace(/ /g,"-"),id=unitOf(c)?c:"x:"+w.en;if(id.startsWith("x:"))D.extra[id]={en:w.en,pt,form:w.w.replace(/[’']s$/,""),s:[s.en,s.pt]};if(!X.card(id).lv)X.grade(id,true);}};
 /* Livro (english-book.js): recebe daqui só o que usa */
-const BK=window.EnglishBook.attach({D:()=>D,ic,esc,md,go,picks,check:check1,chose,wide,top,gloss,newWords,opt,voice:()=>voice,save:()=>save(),view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
+const BK=window.EnglishBook.attach({D:()=>D,studied:()=>studied(),ic,esc,md,go,picks,check:check1,chose,wide,top,gloss,newWords,opt,voice:()=>voice,save:()=>save(),view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
 /* Série em áudio (english-series.js): recebe daqui só o que usa */
-const SR=window.EnglishSeries.attach({D:()=>D,ic,esc,md,go,picks,check:check1,chose,wide,two,top,gloss,newWords,seg,voice:()=>voice,names:voiceNames,app:()=>Boolean(OWN()),speak:speakAs,hush:()=>hush(),render:()=>{keepDraft();render();},save:()=>save(),view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
+const SR=window.EnglishSeries.attach({D:()=>D,studied:()=>studied(),ic,esc,md,go,picks,check:check1,chose,wide,two,top,gloss,newWords,seg,voice:()=>voice,names:voiceNames,app:()=>Boolean(OWN()),speak:speakAs,hush:()=>hush(),render:()=>{keepDraft();render();},save:()=>save(),view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
+/* Séries e músicas de verdade (english-study.js): recebe daqui só o que usa */
+const ST=window.EnglishStudy.attach({line,D:()=>D,studied:()=>studied(),ic,esc,md,go,wide,two,top,opt,order,result,praise,check:check1,voice:()=>voice,outside:(place,text)=>SHELL?.search?.(place,text)??false,view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
 /* Palavras mais usadas (english-more.js): recebe daqui só o que usa */
+const DK=window.EnglishDecks.attach({D:()=>D,ic,esc,go,top,ring,tile:wordTile,load:l=>loadAll(l.map(unitOf)),sort:l=>IDX.flatMap(u=>u.words.filter(w=>l.includes(w))),due:l=>X.dueCards(l),lv:id=>X.card(id).lv,view:()=>view,setView:v=>{view=v;},begin:(title,items,set)=>{begin(title,items);if(D.ses)D.ses.set=set;}});
 const MR=MW.attach({D:()=>D,ic,esc,go,wide,top,ring,tile:wordTile,load,due:l=>X.dueCards(l),lv:id=>X.card(id).lv,view:()=>view,setView:v=>{view=v;},begin:(title,items,set)=>{begin(title,items);D.ses.set=set;}});
 /* Procurar palavra (english-find.js): recebe daqui só o que usa */
 const FD=window.EnglishFind.attach({D:()=>D,esc,script,name:named});
@@ -745,10 +764,12 @@ const about=()=>{
   const v=view&&view.k!=="menu"?view:null,Z=D.ses,o=(item,part,text,want="",mine="")=>({unit:ofPhrase(item)||D.unit,item,part,text,want,mine,ask:!Z?.fb});   // ask: ainda sem resposta, e o relato não pode entregar a do curso
   if(v?.k==="livro")return {unit:"",...BK.about()};
   if(v?.k==="serie")return {unit:"",...SR.about()};
+  if(v?.k==="estudo")return {unit:"",...ST.about()};
   if(v?.k==="nivel"){if(v.end)return {...o("nivel."+v.end,"nivel",uName(IDX.find(u=>u.id===v.end))),unit:v.end};const id=v.steps[v.at].at(-v.q),x=window.EnglishLevel[id];return {...o("nivel."+id,"nivel",x.q,x.o[0]),unit:id,ask:true};}
   if(v?.k==="teoria"){const n=Math.min(5,stepOf());return o(`${D.unit}.regra.${n+1}`,"regra",`${L().title}: ${TITLES[n]}`);}
   if(v?.k==="cartao"){const w=word(v.w);return {...o("cartao."+w.id,"cartao",w.pt,w.en),unit:unitOf(w.id)||"",ask:false};}
   if(v?.k==="palavras")return o(D.unit+".","curso",L().title);
+  if(v?.k==="assunto")return {...o("assunto."+(v.n||"lista"),"curso",DK.name(v.n)||"Por assunto"),unit:""};
   if(v?.k==="mais")return {...o("mais."+(v.n||"lista"),"curso","Palavras mais usadas"),unit:v.n||""};
   if(v?.k==="fala")return o("fala.pacote","fala","Pacote de voz");
   if(!Z)return o(D.unit+".","curso",L()?.title||"");
@@ -765,26 +786,26 @@ const about=()=>{
 const tellProblem=()=>SHELL?.report(window.EnglishReport.subject(about(),id=>{const u=IDX.find(u=>u.id===id);return u?uName(u):MW.name(id);},q=>Boolean(document.querySelector(q))));
 const act={
   confirm:()=>{const h=holder(),x=h?.sel;if(!x)return;h.sel=null;return act[x.a]({dataset:x});},
-  tab:b=>{D.tab=b.dataset.t;pause();lastKey="";},
+  tab:b=>{D.tab=b.dataset.t;pause();lastKey="";},learn:b=>{learn=b.dataset.m;},tounit:()=>{learn="path";D.tab="aprender";lastKey="";},frases:()=>{phrases=!phrases;},
   focus:()=>{const f=focus();if(D.ses?.st==="end")D.ses=null;return f.go();},
   palavras:()=>{view={k:"palavras"};},newwords:()=>startCards(moreCards()),teoria:()=>{if(stepOf()>=6){D.steps[D.unit]=0;for(const k in D.quiz)if(new RegExp("^"+D.unit+"[a-bd-z]").test(k))delete D.quiz[k];}view={k:"teoria"};},
   serie:b=>series(b.dataset.s),lesson:b=>{const p=b.dataset.p;return loadAll([...unitsOf(p),K[K[p]?.base]?.u,...(D.M.pts[p]?.ev||[]).map(e=>ofPhrase(e.id))]).then(()=>{if(D.ses?.st==="end")D.ses=null;lesson(p);});},
   shorten:()=>{const ids=proof(),n=L().S.filter(s=>D.M.done[s.id]).length;D.short[D.unit]={on:1,ids,tot:n+ids.length};return act.prove();},prove:()=>begin("Provar a regra",mixed(newOnes().slice(0,D.size).map(s=>({k:"new",id:s.id})))),full:()=>{D.short[D.unit]={off:1};},skipref:()=>{D.ref[D.unit]=1;},
   vozes:()=>{SHELL.openVoices();},
-  ligar:()=>{const id=D.unit,mine=()=>D.calls=D.calls||{u:[],rever:[]};hush();SHELL.calls.open({unidade:IDX.findIndex(x=>x.id===id)+1,
+  ligarlivre:()=>act.ligar(null,true),ligar:(_,livre=false,pessoa="")=>{const id=D.unit,mine=()=>D.calls=D.calls||{u:[],rever:[]};hush();SHELL.calls.open({livre:livre===true,pessoa,unidade:IDX.findIndex(x=>x.id===id)+1,
     aoRever:f=>{mine().rever=[{antes:f.antes,depois:f.depois,porque:f.porque,ts:now()},...mine().rever].slice(0,6);save();render();},
-    aoFim:r=>{if(r.falas>=3&&!mine().u.includes(id))mine().u.push(id);const t=day();t.lg=(t.lg||0)+1;save();render();}});},
+    aoFim:r=>{if(r.falas>=3)studied();if(livre!==true&&r.falas>=3&&!mine().u.includes(id))mine().u.push(id);const t=day();t.lg=(t.lg||0)+1;save();render();}});},
   ouvir:()=>{if(voice){delete D.steps["mudo"+D.unit];return listen();}view={k:"mudo"};},mute:()=>{D.steps["mudo"+D.unit]=1;D.ses=null;view=null;D.tab="aprender";},
   ler:()=>script("english-gloss.js").then(read),hear:b=>{const x=part(D.ses.items[D.ses.i].id);choose(+b.dataset.i,x.o[+b.dataset.i],x.o[x.a]);},ask:b=>{const x=part(D.ses.items[D.ses.i].id);choose(+b.dataset.i,`${x.q} ${x.o[+b.dataset.i]}`,x.o[x.a]);},
   word:b=>{(view?.k==="historia"?view:D.ses).pick=[+b.dataset.s,+b.dataset.k];},unword:()=>{(view?.k==="historia"?view:D.ses).pick=null;},reread:()=>script("english-gloss.js").then(()=>{view={k:"historia"};}),unread:()=>{view=null;},
   keep:b=>{const id=b.dataset.w;if(id.startsWith("x:")){const u=storyUnit(),[s,k]=(view?.k==="historia"?view:D.ses).pick,[en,pt]=u.T.text.flat()[s],raw=chunks(en).filter(c=>c.w)[k].w,m=meaning(raw,u);D.extra[id]={en:m.en,pt:m.pt,form:raw,s:[plain(en),pt]};}if(!X.card(id).lv)X.grade(id,true);},
   cards:()=>startCards(),cardmode:b=>{D.cardMode=b.dataset.m;},filter:b=>{D.filter=b.dataset.m;return loadAll(dueUnits());},group:b=>{const u=b.dataset.u;D.open=(D.open||D.unit)===u?"-":u;return D.open==="-"?null:load(u);},
-  open:b=>{const w=b.dataset.w;return load(unitOf(w)).then(()=>{view={k:"cartao",w,list:/^(palavras|mais)$/.test(view?.k)?{...view,at:$(".en-main").scrollTop}:null};});},close:()=>{if(!toList())pause();},
+  open:b=>{const w=b.dataset.w;return load(unitOf(w)).then(()=>{view={k:"cartao",w,list:/^(palavras|mais|assunto)$/.test(view?.k)?{...view,at:$(".en-main").scrollTop}:null};});},close:()=>{if(!toList())pause();},
   units:()=>{sheet="unidades";},unit:b=>{if(b.dataset.u===D.unit){sheet="";D.tab="aprender";return;}return openUnit(b.dataset.u);},
   start:b=>{const m=b.dataset.m;if(m==="teste")return act.level();return openUnit(m==="zero"?IDX[0].id:(IDX.find(u=>u.id==="c5")||IDX[0]).id).then(()=>{D.began=true;view=null;});},
   level:()=>script("english-level.js").then(()=>{sheet="";view=levelStart();}),lvl:b=>levelAnswer(b.dataset.i),lvlgo:b=>openUnit(b.dataset.u).then(()=>{D.began=true;view=null;D.ses=null;}),lvlpick:()=>openUnit(IDX[0].id).then(()=>{D.began=true;view=null;sheet="unidades";}),
-  exit:()=>{if(BK.exit()||SR.exit()||MR.exit()||toList())return;if(view?.k==="nivel"){view=null;if(D.began)pause();return;}if(view?.k==="historia"){view=null;return;}if(view&&view.k!=="menu"){pause();return;}if(D.ses?.st==="end")D.ses=null;pause();},
-  finish:()=>{const n=D.ses?.set;D.ses=null;view=n?{k:"mais",n}:null;D.tab=n?"cartoes":"aprender";},
+  exit:()=>{if(BK.exit()||SR.exit()||ST.exit()||MR.exit()||DK.exit()||toList())return;if(view?.k==="nivel"){view=null;if(D.began)pause();return;}if(view?.k==="historia"){view=null;return;}if(view&&view.k!=="menu"){pause();return;}if(D.ses?.st==="end")D.ses=null;pause();},
+  finish:()=>{const n=D.ses?.set;D.ses=null;view=n?DK.has(n.slice(2))?{k:"assunto",n:n.slice(2)}:{k:"mais",n}:null;D.tab=n?"cartoes":"aprender";},
   cardnew:()=>cardAnswer(true),opt:b=>{const w=D.ses.items[D.ses.i].id;cardAnswer(b.dataset.w===w,word(b.dataset.w).en);},flip:()=>{if(!D.ses.flip){D.ses.flip=1;$(".en-inner")?.classList.add("on");}},self:b=>{const Z=D.ses,w=word(Z.items[Z.i].id);cardAnswer(Boolean(b.dataset.ok),"",false,X.card(w.id).lv>=3?gapAnswer(w):w.en);},
   checkcard:()=>{const v=($("#ans")?.value||"").trim().toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ");if(!v)return;const Z=D.ses,w=word(Z.items[Z.i].id),r=cardCheck(w,v,X.card(w.id).lv);draft="";cardAnswer(Boolean(r.ok),v,r.near,r.want);},
   chosen:b=>{
@@ -806,7 +827,7 @@ const act={
     const c=L().CHECK[+q.slice(1)],fill=k=>c.f?(c.o[0]==="Sim"?`${c.f} ${c.o[k]}`:c.f.replace(/___ ?/,c.o[k]==="(nada)"?"":m=>c.o[k]+m.slice(3))):c.o[k],p=isW(c.p)?c.p:T.skillFrom(c.p,fill(+i===+r?+!c.a:+i),fill(c.a),{unit:D.unit})||c.p,t=day();t.n++;if(+i===+r){t.ok++;T.praise(D.M,p,now());return;}
     T.lapse(D.M,p,{resp:fill(+i),right:fill(c.a),msg:c.why,pick:1},now());
   },
-  ...BK.act,livro:b=>{sheet="";return BK.act.livro(b);},...SR.act,...MR.act,
+  ...BK.act,livro:b=>{sheet="";return BK.act.livro(b);},...SR.act,...ST.act,...MR.act,...DK.act,
   unsheet:()=>{sheet="";},
   
   ...F.act,
@@ -900,7 +921,7 @@ document.addEventListener("keydown",e=>{
   }
   if(e.key==="Enter"&&!e.target.matches(".en-solto")&&(e.target.id==="ans"||!e.target.closest("button,summary,a"))){if(n&&!n.disabled){e.preventDefault();n.click();}}
   else if(e.key==="Escape"){if(window.lanceNativeBack())e.preventDefault();}
-  else if(/^[1-4]$/.test(e.key)&&e.target.id!=="ans"&&(D.ses||view?.k==="livro")&&view?.k!=="menu")document.querySelectorAll(".en-opt[data-sel]")[+e.key-1]?.click();
+  else if(/^[1-4]$/.test(e.key)&&e.target.id!=="ans"&&(D.ses||/^(livro|estudo)$/.test(view?.k))&&view?.k!=="menu")document.querySelectorAll(".en-opt[data-sel]")[+e.key-1]?.click();
 });
 /* Botões fixos (menu, topo, X e rodapé): quando o dedo toca com a página ainda deslizando, o navegador só para a página e o clique não vem.
    Aqui a ação sai ao soltar o dedo no mesmo botão. Mouse, teclado e leitor de tela seguem pelo clique comum. */
@@ -936,6 +957,7 @@ window.lanceNativeBack=()=>{
   if(!D.began||!L())return false;
   if((view&&view.k!=="menu")||(D.ses&&view?.k!=="menu")){run("exit");return true;}
   if(D.tab!=="aprender"){run("tab",{dataset:{t:"aprender"}});return true;}
+  if(learn==="explore"){run("learn",{dataset:{m:"path"}});return true;}
   return false;
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden){keepDraft();hush();save();}else if(!frozen&&X.mend(),L()&&D.began&&!sheet&&(!D.ses||view?.k==="menu")&&!view?.w&&!/teoria|nivel/.test(view?.k||""))render();});
@@ -951,13 +973,15 @@ function start(){
   wire();render();means();
   return loadAll([D.unit,...(D.ses?.items||[]).map(itemUnit)]).then(()=>D.ses?.items.some(x=>x.k==="story"||x.q)?script("english-gloss.js"):0).then(()=>{gone();if(L())render();voices();const more=[...new Set(dueUnits())].filter(id=>exists(id)&&!loaded(id));return more.length?loadAll(more).then(()=>{if(!D.ses||view?.k==="menu")render();}).catch(()=>{}):0;},()=>{failed="start";render();});
 }
-const SET=window.EnglishSettings.attach({D:()=>D,addVoice:draw=>SHELL.voices.add(draw),save:()=>{save();render();},voice:()=>voice,canSpeak:()=>F.can(),spoken:()=>F.ready(),calls:()=>canCall()?SHELL.calls:null,call:()=>run("ligar"),text:(...t)=>SHELL.text(...t),reset:()=>run("reset"),speech:()=>{D.ses&&pause();run("falapacote");SHELL.open("english");}});
+const SET=window.EnglishSettings.attach({D:()=>D,addVoice:draw=>SHELL.voices.add(draw),save:()=>{save();render();},voice:()=>voice,canSpeak:()=>F.can(),spoken:()=>F.ready(),calls:()=>canCall()?SHELL.calls:null,text:(...t)=>SHELL.text(...t),reset:()=>run("reset"),speech:()=>{D.ses&&pause();run("falapacote");SHELL.open("english");}});
 /* o que o app pede ao curso */
 window.EnglishCourse={
-  tab:k=>{if(k!==D.tab||view&&view.k!=="menu"||sheet){sheet="";keepDraft();D.tab=k;pause();lastKey="";save();render();}},
+  /* From the widget of the phone: a free call, with the person already chosen. Without a phone that can call, the course just opens. */
+  call:pessoa=>{if(canCall())act.ligar(null,true,pessoa);},
+  tab:k=>{const side=k==="explorar"?"explore":"";if(side)k="aprender";if(side&&side!==learn){learn=side;lastKey="";if(D.tab===k&&(!view||view.k==="menu")&&!sheet&&L()&&D.began)render();}if(k!==D.tab||view&&view.k!=="menu"||sheet){sheet="";keepDraft();D.tab=k;pause();lastKey="";save();render();}},
   back:()=>window.lanceNativeBack(),
   visible:on=>{if(!on){keepDraft();hush();F.at(false);if(D.ses&&view?.k!=="menu"){if(D.ses.st==="end")D.ses=null;pause();render();}else if(view?.k==="serie")render();save();}else if(L()&&!sheet&&(!D.ses||view?.k==="menu"))render();},
-  busy:()=>Boolean(D.ses&&view?.k!=="menu"||view?.k==="livro"||view?.k==="serie"||F.busy()),
+  busy:()=>Boolean(D.ses&&view?.k!=="menu"||view?.k==="livro"||view?.k==="serie"||view?.k==="estudo"||F.busy()),
   freeze:()=>{keepDraft();save();frozen=true;},
   settings:box=>SET.draw(box)
 };

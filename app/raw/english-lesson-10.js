@@ -68,7 +68,7 @@ D|Se chover, nós vamos ao museu.|museu = museum|If it rains, we will go to the 
 D|Eu deveria ter economizado mais.|arrependimento; economizar = save|I should have saved more {|money}.
 D|Ele trabalha neste banco há seis anos.|e continua|He has {worked|been working} {at|in|for} this bank for six years.
 D|O anel que ele me deu não era de ouro.|dar = give|The ring {that|which|} he gave me was not {|made of} gold.
-D|O homem que roubou a carteira foi preso.|roubar = steal; preso = arrested|The man {who|that} stole the wallet was arrested.
+D|O homem que roubou a carteira foi preso.|roubar = steal; preso = arrested|The man {who|that} stole the wallet {was|got} arrested.
 D|Você já ganhou na loteria?|alguma vez|Have you ever won the lottery?
 D|Este é o negócio mais antigo da cidade.||This is the oldest business in {the city|town}.
 D|Minha família era pobre, mas feliz.||My family {was|used to be} poor{,|} but happy.

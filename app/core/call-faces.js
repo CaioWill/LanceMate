@@ -1,60 +1,99 @@
-/* SPDX-License-Identifier: CC-BY-SA-4.0 */
-/* Elenco original da ligação. Cada pessoa: pele, cabelo, roupa e expressão. viewBox 0 0 400 480 */
-(typeof window!=="undefined"?window:globalThis).Gente=(()=>{
-const P={
- maya:{n:"Maya",i:22,job:"trabalha numa livraria",line:"Toca violão mal e não liga.",sk:"#f6cda9",sd:"#e7a981",ln:"#a8603c",hair:"#b4502a",hd:"#8f3a1c",hl:"#d0733f",eye:"#4d7a4b",brow:"#8a3c1e",lip:"#c4513f",bg:["#a9dccb","#7cc2ae"],top:"#e3a92f",td:"#c48a1c"},
- kai:{n:"Kai",i:20,job:"cozinha e joga online",line:"Queima arroz, mas zera qualquer jogo.",sk:"#f2c79c",sd:"#dea476",ln:"#9a5f3a",hair:"#23272f",hd:"#14171c",hl:"#3e4653",eye:"#3a2a20",brow:"#1c1f25",lip:"#b9604c",bg:["#fbd977","#f0bd45"],top:"#e8694a",td:"#c64f33"},
- zoe:{n:"Zoe",i:21,job:"é DJ nas horas vagas",line:"Tem uma música para cada assunto.",sk:"#9a5d3c",sd:"#7d472b",ln:"#4e2614",hair:"#2a1916",hd:"#170c0a",hl:"#4a2f28",eye:"#2d1710",brow:"#1e100c",lip:"#8d3030",bg:["#ffb59a","#f38e6c"],top:"#1f9c93",td:"#157a73"},
- finn:{n:"Finn",i:23,job:"dá aula de surfe",line:"Acorda às cinco e acha normal.",sk:"#f8d3b4",sd:"#e9ae87",ln:"#b06d47",hair:"#dfa94a",hd:"#bb8429",hl:"#f2cd7d",eye:"#3f7fae",brow:"#a87423",lip:"#c96552",bg:["#abd8f3","#78b7e0"],top:"#f7f4ea",td:"#d9d4c2"},
- noor:{n:"Noor",i:24,job:"estuda astronomia",line:"Faz pergunta boa e espera a resposta.",sk:"#dfae83",sd:"#c58c60",ln:"#85502d",hair:"#1d6b5c",hd:"#134d42",hl:"#2f8a78",eye:"#4a2e1b",brow:"#3b2417",lip:"#a94a43",bg:["#33456f","#222f52"],top:"#e9d9b6",td:"#cdb98d"},
- diego:{n:"Diego",i:26,job:"conserta bicicletas",line:"Conta piada ruim e ri primeiro.",sk:"#d9a274",sd:"#bd8152",ln:"#7c4726",hair:"#3a241a",hd:"#25150e",hl:"#5b3b2b",eye:"#3d2415",brow:"#2b1a12",lip:"#a5503f",bg:["#d3e7a6","#aecf74"],top:"#35537f",td:"#263f63"}};
-const cena={
- maya:c=>`<g opacity=".95"><rect x="18" y="86" width="112" height="9" rx="4" fill="#5b8f80"/><rect x="28" y="34" width="15" height="52" rx="3" fill="#e8694a"/><rect x="46" y="26" width="19" height="60" rx="3" fill="#fff6e0"/><rect x="69" y="40" width="13" height="46" rx="3" fill="#2f6f5e"/><g transform="rotate(14 96 62)"><rect x="88" y="34" width="16" height="52" rx="3" fill="#e3a92f"/></g><rect x="300" y="150" width="92" height="9" rx="4" fill="#5b8f80"/><rect x="312" y="104" width="17" height="46" rx="3" fill="#fff6e0"/><rect x="333" y="96" width="13" height="54" rx="3" fill="#b4502a"/><rect x="350" y="108" width="20" height="42" rx="3" fill="#2f6f5e"/></g>`,
- kai:c=>`<g opacity=".9"><path d="M0 0h400v36c-16 14-34 14-50 0-16 14-34 14-50 0-16 14-34 14-50 0-16 14-34 14-50 0-16 14-34 14-50 0-16 14-34 14-50 0-16 14-34 14-50 0-16 14-34 14-50 0z" fill="#e8694a"/><circle cx="62" cy="118" r="26" fill="#fff6e0"/><path d="M40 118a22 22 0 0 0 44 0z" fill="#d95b3b"/><path d="M52 92q-6-9 0-17m14 16q-6-9 0-17" stroke="#fff6e0" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="translate(330 112)"><rect x="-32" y="-18" width="64" height="38" rx="18" fill="#fff6e0"/><path d="M-18-6v14M-25 1h14" stroke="#23272f" stroke-width="5" stroke-linecap="round"/><circle cx="13" cy="-3" r="4.500" fill="#e8694a"/><circle cx="21" cy="6" r="4.500" fill="#1f9c93"/></g></g>`,
- zoe:c=>`<g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="9"><circle cx="200" cy="205" r="176"/><circle cx="200" cy="205" r="222"/></g><g fill="#fff3e6"><g transform="translate(52 96)"><ellipse cx="0" cy="24" rx="13" ry="10" transform="rotate(-18 0 24)"/><path d="M10 22V-16l24-8v12L16-6z"/></g><g transform="translate(338 128) scale(.8)"><ellipse cx="0" cy="24" rx="13" ry="10" transform="rotate(-18 0 24)"/><path d="M10 22V-16l24-8v12L16-6z"/></g></g>`,
- finn:c=>`<circle cx="322" cy="92" r="42" fill="#fff0bd"/><path d="M0 250q50-26 100 0t100 0 100 0 100 0v240H0z" fill="#4f9ac9"/><path d="M0 286q50-24 100 0t100 0 100 0 100 0v200H0z" fill="#3b83b4"/><g transform="rotate(-9 52 230)"><path d="M52 66c30 52 30 180 0 250-30-70-30-198 0-250z" fill="#e8694a"/><path d="M52 66v250" stroke="#fff6e0" stroke-width="6"/></g>`,
- noor:c=>`<g fill="#fff6d8">${[[42,60,3],[90,118,2],[120,42,2.500],[300,48,3],[352,150,2.500],[376,70,2],[58,190,2.500],[330,226,2],[246,28,2],[24,130,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g><circle cx="334" cy="98" r="30" fill="#f4d27a"/><circle cx="347" cy="89" r="26" fill="#2c3c63"/><g transform="translate(64 128) rotate(-16)"><circle r="19" fill="#e8876a"/><ellipse rx="35" ry="8" fill="none" stroke="#f7d9a8" stroke-width="5"/></g>`,
- diego:c=>`<g fill="none" stroke="#5e8a3f" stroke-width="8" opacity=".8"><circle cx="62" cy="116" r="46"/><circle cx="62" cy="116" r="6"/><path d="M62 70v92M16 116h92M30 84l64 64M94 84l-64 64" stroke-width="3"/></g><g transform="translate(336 116) rotate(38)" fill="#5e8a3f"><rect x="-8" y="-24" width="16" height="78" rx="8"/><path d="M-22-30a22 22 0 1 0 44 0l-12-20v18h-20v-18z"/></g>`};
-const olho=(p,x,o,lado)=>{const c=P[p],ry=(p==="kai"?14:17)*(o.fecha?0:1),dx=(o.dx||0),dy=(o.dy||0);
- if(o.fecha)return `<path d="M${x-17} 212q17 13 34 0" fill="none" stroke="${c.brow}" stroke-width="6" stroke-linecap="round"/>`;
- const id=p+lado+(o.id||"");
- return `<clipPath id="o${id}"><ellipse cx="${x}" cy="210" rx="17" ry="${ry}"/></clipPath><ellipse cx="${x}" cy="210" rx="17" ry="${ry}" fill="#fffdf8"/><g clip-path="url(#o${id})"><circle cx="${x+dx}" cy="${211+dy}" r="12.500" fill="${c.eye}"/><circle cx="${x+dx}" cy="${211+dy}" r="7" fill="#17100c"/><circle cx="${x+dx+4.500}" cy="${206+dy}" r="4" fill="#fff"/><circle cx="${x+dx-4}" cy="${216+dy}" r="2" fill="#fff" opacity=".7"/><rect x="${x-20}" y="${210-ry-2}" width="40" height="7" fill="${c.ln}" opacity=".18"/></g><path d="M${x-18} ${210-ry*.35}Q${x-10} ${210-ry-3} ${x} ${210-ry-3}T${x+18} ${210-ry*.35}" fill="none" stroke="${p==="noor"||p==="maya"||p==="zoe"?"#1c120e":c.brow}" stroke-width="5.500" stroke-linecap="round"/>${["maya","zoe","noor"].includes(p)?`<path d="${lado[0]==="e"?`M${x-17} ${207-ry*.3}l-8-6`:`M${x+17} ${207-ry*.3}l8-6`}" stroke="#1c120e" stroke-width="4.500" stroke-linecap="round"/>`:""}`;};
-const boca=(p,m)=>{const c=P[p];
- if(m==="fala")return `<path d="M174 262q26-9 52 0 1 30-26 31t-26-31z" fill="#6d1f22"/><path d="M178 262q22-7 44 0l-1 8q-21-5-42 0z" fill="#fffdf8"/><path d="M185 284q15-9 30 0-6 9-15 9t-15-9z" fill="#e5786f"/>`;
- if(m==="meia")return `<path d="M180 263q20-6 40 0 0 17-20 18t-20-18z" fill="#6d1f22"/><path d="M183 263q17-4 34 0l-1 5q-16-4-32 0z" fill="#fffdf8"/>`;
- if(m==="riso")return `<path d="M164 256q36 9 72 0-3 40-36 41t-36-41z" fill="#6d1f22"/><path d="M167 257q33 8 66 0l-2 11q-31 7-62 0z" fill="#fffdf8"/><path d="M181 286q19-13 38 0-7 11-19 11t-19-11z" fill="#e5786f"/>`;
- if(m==="ouve")return `<path d="M178 268q22 13 44 0" fill="none" stroke="${c.lip}" stroke-width="6.500" stroke-linecap="round"/>`;
- return `<path d="M170 262q30 22 60 0" fill="none" stroke="${c.lip}" stroke-width="7" stroke-linecap="round"/><path d="M165 259q3 1 5 4m65-4q-3 1-5 4" fill="none" stroke="${c.ln}" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>`;};
-const cabeca=(p)=>{const c=P[p],j=p==="diego"||p==="finn"||p==="kai";const f=j?"M118 176C118 118 152 96 200 96s82 22 82 80c0 62-10 90-34 112-16 15-32 22-48 22s-32-7-48-22c-24-22-34-50-34-112z":"M119 178C119 120 152 98 200 98s81 22 81 80c0 58-12 88-38 111-15 13-29 19-43 19s-28-6-43-19c-26-23-38-53-38-111z";
- return `<clipPath id="f${p}"><path d="${f}"/></clipPath><path d="${f}" fill="${c.sk}"/><g clip-path="url(#f${p})"><path d="M250 90h60v230h-120q66-30 66-110 0-70-6-120z" fill="${c.sd}" opacity=".34"/><ellipse cx="150" cy="246" rx="20" ry="13" fill="${p==="zoe"?"#c8553d":"#f0765f"}" opacity=".3"/><ellipse cx="250" cy="246" rx="20" ry="13" fill="${p==="zoe"?"#c8553d":"#f0765f"}" opacity=".3"/>${p==="finn"?`<path d="M126 236c4 40 24 72 74 74s70-34 74-74c-10 22-22 26-38 22-12-8-60-8-72 0-16 4-28 0-38-22z" fill="${c.hd}" opacity=".26"/>`:""}</g>`;};
-const orelhas=p=>{const c=P[p];return `<g><ellipse cx="117" cy="214" rx="15" ry="22" fill="${c.sk}"/><path d="M111 206q8 4 5 16" stroke="${c.sd}" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="283" cy="214" rx="15" ry="22" fill="${c.sd}"/><path d="M289 206q-8 4-5 16" stroke="${c.ln}" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;};
-const pescoco=p=>{const c=P[p];return `<path d="M164 270h72v74q-6 34-36 34t-36-34z" fill="${c.sk}"/><path d="M164 284q34 34 72 4v34q-36 30-72-6z" fill="${c.sd}" opacity=".75"/>`;};
-const tras={
- maya:c=>`<path d="M200 58c-74 0-112 46-112 108-22 14-26 44-14 64-12 22-4 50 18 58 4 26 32 36 54 26h108c22 10 50 0 54-26 22-8 30-36 18-58 12-20 8-50-14-64 0-62-38-108-112-108z" fill="${c.hd}"/>`,
- zoe:c=>`<g fill="${c.hair}"><circle cx="118" cy="70" r="47"/><circle cx="282" cy="70" r="47"/></g><g fill="none" stroke="${c.hl}" stroke-width="5" stroke-linecap="round"><path d="M88 62q30-26 58 2M92 84q28-22 52 0M254 64q30-28 58-2M256 84q26-22 52 0"/></g><path d="M113 200c-8-66 28-112 87-112s95 46 87 112z" fill="${c.hd}"/>`,
- noor:c=>`<path d="M200 58c-80 0-106 58-106 126 0 60 2 92-24 146 40 40 220 40 260 0-26-54-24-86-24-146 0-68-26-126-106-126z" fill="${c.hd}"/>`,
- finn:c=>`<path d="M200 70c-68 0-96 40-96 100 0 26 0 44-6 62 14 6 26 4 34-2h136c8 6 20 8 34 2-6-18-6-36-6-62 0-60-28-100-96-100z" fill="${c.hd}"/>`,kai:c=>"",diego:c=>""};
-const frente={
- maya:c=>`<path d="M110 196c-10-70 34-116 90-116s100 46 90 116c-10-10-16-24-18-38-10 8-26 8-36-2-8 10-24 12-36 2-10 10-28 10-38-2-8 12-22 14-34 6-4 14-8 26-18 34z" fill="${c.hair}"/><g fill="none" stroke="${c.hl}" stroke-width="6" stroke-linecap="round"><path d="M136 122q14-22 38-26M196 104q16-6 30 2M248 116q14 10 18 26"/></g><g fill="${c.hair}"><circle cx="100" cy="204" r="22"/><circle cx="92" cy="240" r="22"/><circle cx="104" cy="274" r="21"/><circle cx="300" cy="204" r="22"/><circle cx="308" cy="240" r="22"/><circle cx="296" cy="274" r="21"/></g><g fill="none" stroke="${c.hl}" stroke-width="5" stroke-linecap="round"><path d="M90 198q8-9 18-6M82 236q8-9 18-6M300 192q10 0 14 10M308 228q10 0 14 10"/></g>`,
- kai:c=>`<path d="M112 200c-8-16-12-46-4-68-10-4-14-12-14-20 12 2 18 0 22-6-4-10-2-20 4-26 6 10 14 12 22 8 0-12 8-22 20-26 2 10 8 14 16 12 6-10 18-16 34-12-4 8 0 12 8 12 12-4 26 0 34 10-8 2-8 8-2 12 14 4 24 14 28 28-8-2-10 2-8 8 14 26 16 50 14 68-8-10-12-26-14-44-12 2-24-4-30-14-6 12-22 18-36 12 2-6 2-10 0-14-12 14-34 22-56 18 4-4 6-8 6-12-16 10-38 20-44 54z" fill="${c.hair}"/><path d="M186 66c-6 22-24 42-46 52 22 0 46-14 58-40 0-6-4-12-12-12z" fill="#2cb5a5"/><g fill="none" stroke="${c.hl}" stroke-width="5" stroke-linecap="round"><path d="M226 84q24 4 36 24M134 104q-10 10-12 24"/></g>`,
- zoe:c=>`<path d="M114 190c-6-62 32-100 86-100s92 38 86 100c-10-24-18-38-32-50-30 8-78 8-108 0-14 12-22 26-32 50z" fill="${c.hair}"/><g stroke="${c.hl}" stroke-width="3.500" fill="none" stroke-linecap="round"><path d="M200 92v48M176 95q-4 22-14 44M152 104q-10 18-20 44M224 95q4 22 14 44M248 104q10 18 20 44"/></g><g fill="#f2c14e"><circle cx="118" cy="112" r="6"/><circle cx="134" cy="104" r="6"/><circle cx="282" cy="112" r="6"/><circle cx="266" cy="104" r="6"/></g><g fill="none" stroke="#f2c14e" stroke-width="6"><circle cx="112" cy="254" r="17"/><circle cx="288" cy="254" r="17"/></g>`,
- finn:c=>`<path d="M108 210c-14-34-14-72 2-96-6-6-8-14-6-22 10 4 18 2 24-4 0-12 8-22 20-26 2 10 8 14 16 10 8-12 24-18 40-14-4 8 0 12 6 12 20-6 44 2 56 18-6 2-8 6-4 10 16 6 26 18 30 34-6-2-8 2-6 8 6 26 4 50-4 70-8-10-12-26-16-44-30 6-62-2-84-24-4 16-14 28-28 34 2-8 2-14 0-20-10 20-28 32-46 54z" fill="${c.hair}"/><g fill="none" stroke="${c.hl}" stroke-width="7" stroke-linecap="round"><path d="M168 92q-14 22-34 34M196 92q12 22 38 32M226 90q26 8 36 30"/></g>`,
- noor:c=>`<path d="M200 60c-76 0-104 56-104 128 0 68 26 112 66 138l-60 34c60 40 136 40 196 0l-60-34c40-26 66-70 66-138 0-72-28-128-104-128zm0 48c50 0 70 30 70 76 0 62-32 116-70 116s-70-54-70-116c0-46 20-76 70-76z" fill="${c.hair}" fill-rule="evenodd"/><g fill="none" stroke="${c.hl}" stroke-width="7" stroke-linecap="round"><path d="M124 128q22-46 78-50M116 178q-2 60 34 108M150 344q48 22 104 0"/></g><path d="M282 158q10 86-52 154" fill="none" stroke="${c.hd}" stroke-width="7" stroke-linecap="round"/><circle cx="258" cy="322" r="8" fill="#f4d27a"/>`,
- diego:c=>`<path d="M112 198c-10-28-10-58 6-78-4-16 10-32 28-30 8-14 30-18 44-8 14-10 36-8 46 4 18-4 34 8 34 26 20 18 26 54 18 86-8-8-12-24-14-40-12 0-22-6-28-16-10 10-26 12-38 4-12 10-30 8-38-4-8 10-22 14-36 10-6 14-12 34-22 46z" fill="${c.hair}"/><g fill="none" stroke="${c.hl}" stroke-width="6" stroke-linecap="round"><path d="M136 108q8-12 22-10M178 96q12-10 24-2M224 98q14-4 22 8M260 122q12 6 14 20"/></g><path d="M170 250q14-13 30-5 16-8 30 5-15 9-30 3-15 6-30-3z" fill="${c.hair}"/>`};
-const roupa={
- maya:c=>`<path d="M44 480c4-72 48-112 118-122 10 22 66 22 76 0 70 10 114 50 118 122z" fill="${c.top}"/><path d="M152 356q48 44 96 0l14 14q-62 54-124 0z" fill="${c.td}"/><g stroke="${c.td}" stroke-width="6" stroke-linecap="round" opacity=".7"><path d="M108 420v60M148 410v70M200 416v64M252 410v70M292 420v60"/></g>`,
- kai:c=>`<path d="M40 480c4-74 50-116 122-126 8 20 68 20 76 0 72 10 118 52 122 126z" fill="${c.top}"/><path d="M134 352c6 52 126 52 132 0 12 10 16 22 14 34-38 40-122 40-160 0-2-12 2-24 14-34z" fill="${c.td}"/><path d="M178 404v46M222 404v46" stroke="#fff6e0" stroke-width="6" stroke-linecap="round"/><path d="M118 356c-8 44 30 74 82 74s90-30 82-74" fill="none" stroke="#23272f" stroke-width="13" stroke-linecap="round"/><rect x="96" y="318" width="34" height="58" rx="15" fill="#2cb5a5"/><rect x="270" y="318" width="34" height="58" rx="15" fill="#2cb5a5"/>`,
- zoe:c=>`<path d="M40 480c4-72 50-114 122-124 12 26 64 26 76 0 72 10 118 52 122 124z" fill="${c.top}"/><path d="M162 356l-40 124h156l-40-124c-12 26-64 26-76 0z" fill="#fff3e6"/><path d="M162 354c-22 22-38 72-42 126h24c2-40 10-84 28-112zM238 354c22 22 38 72 42 126h-24c-2-40-10-84-28-112z" fill="${c.td}"/><path d="M172 372q28 26 56 0" fill="none" stroke="#f2c14e" stroke-width="5"/><circle cx="200" cy="386" r="7" fill="#f2c14e"/>`,
- finn:c=>`<path d="M44 480c4-72 48-114 118-122 10 18 66 18 76 0 70 8 114 50 118 122z" fill="${c.top}"/><g fill="none" stroke="#35537f" stroke-width="13"><path d="M126 404q74 26 148 0M118 440q82 26 164 0M114 474q86 22 172 0"/></g><path d="M156 356c-66 10-108 52-112 124h74c-2-46 10-92 44-122zM244 356c66 10 108 52 112 124h-74c2-46-10-92-44-122z" fill="#4a7fb0"/><path d="M160 356q-36 54-40 124M240 356q36 54 40 124" fill="none" stroke="#35618b" stroke-width="6"/><path d="M168 366q32 26 64 0" fill="none" stroke="#7c5a34" stroke-width="4"/><path d="M200 380l8 14-8 12-8-12z" fill="#fff6e0" stroke="#7c5a34" stroke-width="3"/>`,
- noor:c=>`<path d="M38 480c4-70 48-106 112-118 24 20 76 20 100 0 64 12 108 48 112 118z" fill="${c.top}"/><path d="M200 392v88" stroke="${c.td}" stroke-width="6"/><g fill="${c.td}"><circle cx="212" cy="424" r="5"/><circle cx="212" cy="456" r="5"/></g>`,
- diego:c=>`<path d="M40 480c4-72 50-114 122-124 8 18 68 18 76 0 72 10 118 52 122 124z" fill="#f0e2c0"/><path d="M168 360q32 34 64 0" fill="none" stroke="#d6c296" stroke-width="9"/><path d="M118 480v-62q82-26 164 0v62z" fill="${c.top}"/><path d="M126 420l22-58M274 420l-22-58" stroke="${c.top}" stroke-width="20"/><circle cx="130" cy="424" r="8" fill="#f2c14e"/><circle cx="270" cy="424" r="8" fill="#f2c14e"/><rect x="168" y="438" width="64" height="42" rx="6" fill="${c.td}"/>`};
-const extra={maya:c=>`<g fill="none" stroke="#7a4a1f" stroke-width="5.500"><circle cx="161" cy="211" r="29"/><circle cx="239" cy="211" r="29"/><path d="M190 207q10-7 20 0M132 206l-14-6M268 206l14-6"/></g><g fill="${c.ln}" opacity=".5"><circle cx="142" cy="246" r="2.500"/><circle cx="152" cy="252" r="2.500"/><circle cx="163" cy="246" r="2.500"/><circle cx="237" cy="246" r="2.500"/><circle cx="248" cy="252" r="2.500"/><circle cx="258" cy="246" r="2.500"/></g>`,finn:c=>`<g fill="${c.ln}" opacity=".45"><circle cx="146" cy="244" r="2.500"/><circle cx="156" cy="250" r="2.500"/><circle cx="244" cy="250" r="2.500"/><circle cx="254" cy="244" r="2.500"/><circle cx="186" cy="238" r="2.500"/></g>`,kai:c=>``,zoe:c=>`<circle cx="214" cy="244" r="3" fill="#f2c14e"/>`,noor:c=>"",diego:c=>""};
-const sob={maya:[["M140 176q20-12 40-3"],["M220 173q20-9 40 3"]],kai:[["M142 180q18-10 38-1"],["M220 179q20-9 38 1"]],zoe:[["M140 176q18-15 40-5"],["M220 171q22-10 40 5"]],finn:[["M141 178q20-12 40-4"],["M219 174q20-8 40 4"]],noor:[["M141 177q20-14 40-4"],["M219 173q20-10 40 4"]],diego:[["M138 178q22-15 44-3"],["M218 175q22-12 44 3"]]};
-function so(p,{boca:m="sorri",fecha=false,dx=0,dy=0,tilt=0,sobe=0,id="",todas=false}={}){const c=P[p],o={fecha,dx,dy,id};
- return `<g>${roupa[p]===roupa.noor?"":""}<g class="cab"><g transform="rotate(${tilt} 200 330)">${tras[p](c)}</g></g>${pescoco(p)}${roupa[p](c)}<g class="cab"><g transform="rotate(${tilt} 200 330)">${p==="noor"?"":orelhas(p)}${cabeca(p)}${todas?`<g class="ab">${olho(p,161,{...o,fecha:false},"e"+id)}${olho(p,239,{...o,fecha:false},"d"+id)}</g><g class="fe">${olho(p,161,{fecha:true},"")}${olho(p,239,{fecha:true},"")}</g>`:olho(p,161,o,"e"+id)+olho(p,239,o,"d"+id)}<g transform="translate(0 ${-sobe})" fill="none" stroke="${c.brow}" stroke-width="${p==="diego"||p==="finn"?10:8}" stroke-linecap="round"><path d="${sob[p][0][0]}"/><path d="${sob[p][1][0]}"/></g><path d="M196 222q-9 20 4 22 8 1 11-4" fill="none" stroke="${c.ln}" stroke-opacity=".62" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${todas?["sorri","ouve","meia","fala","riso"].map(k=>`<g class="b b-${k}">${boca(p,k)}</g>`).join(""):boca(p,m)}${frente[p](c)}${extra[p](c)}</g></g></g>`;}
-const fundo=p=>{const c=P[p];return `<rect width="400" height="480" fill="${c.bg[0]}"/><circle cx="200" cy="250" r="190" fill="${c.bg[1]}" opacity=".55"/>${cena[p](c)}`;};
-/* retrato: vb recorta */
-const retrato=(p,o={},vb="0 0 400 480",x="xMidYMid slice")=>`<svg viewBox="${vb}" preserveAspectRatio="${x}" aria-hidden="true">${o.semFundo?"":fundo(p)}${so(p,o)}</svg>`;
-return {P,retrato,so,fundo};
-})();
-if(typeof module!=="undefined")module.exports=globalThis.Gente;
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* O rosto de quem liga. Os desenhos estão em call-art.js; aqui eles são montados e se mexem: só boca, olhos e sobrancelhas.
+   foto() é parada. vivo() são três folhas: atrás, rosto e cabelo da frente. Só a do meio é redesenhada, e só quando algo muda. */
+(function(root){
+"use strict";
+const A=root.ArteGente||(typeof require!=="undefined"?require("./call-art.js"):null);
+/* o jeito de cada rosto: sob = quanto a sobrancelha se move; feliz = quanto a fala sorri; riso = quanto dura o riso, em ms;
+   descanso = a boca de quem espera; pisca = de quantos a quantos segundos; espaco = quantas falas entre um riso aberto e outro */
+const JEITO={
+ maya:{sob:1,feliz:.4,riso:900,descanso:"sorri",pisca:[2.2,5],espaco:1},kai:{sob:1.1,feliz:.35,riso:800,descanso:"sorri",pisca:[2.4,5.4],espaco:1},
+ zoe:{sob:1.25,feliz:.6,riso:1100,descanso:"sorri",pisca:[1.8,4.4],espaco:0},finn:{sob:.8,feliz:.5,riso:900,descanso:"sorri",pisca:[3,6.5],espaco:1},
+ clari:{sob:.6,feliz:.15,riso:750,descanso:"ouve",pisca:[3.4,7],espaco:4},diego:{sob:1.2,feliz:.5,riso:1200,descanso:"sorri",pisca:[2,4.8],espaco:0}};
+const CARA={neutra:["normal","abertos","",0],feliz:["normal","abertos","sorri",1],atenta:["atenta","abertos","",0],pensando:["pensando","abertos","ouve",0],surpresa:["surpresa","surpresos","ouve",0],preocupada:["preocupada","abertos","ouve",0],riso:["normal","sorrindo","sorri",2]};
+const COR=/#[0-9a-fA-F]{3,6}\b/g,OLHOS=["abertos","meio","fechados","sorrindo","surpresos"],L=62,D=106,T=138;let serie=0;
+/* a peça na versão v: as mesmas formas com outras cores, e às vezes um enfeite no fim */
+const peca=(p,k,v)=>{const x=A[p],q=v&&x.v2[v-1]?.[k];return q?x[k].replace(COR,c=>q[0][c]||c)+(q[1]||""):x[k];};
+const unico=(s,n)=>s.replace(/(\bid=["']|url\(#)/g,"$1g"+n+"-");
+/* números em décimos -> curva */
+const curva=(n,i,f)=>{let s="M"+Math.round(n[i])/10+" "+Math.round(n[i+1])/10+"C";for(i+=2;i<f;i+=2)s+=Math.round(n[i])/10+" "+Math.round(n[i+1])/10+" ";return s;};
+const entre=(a,b,t)=>t<=0?a:t>=1?b:a.map((x,i)=>x+(b[i]-x)*t);
+const sobr=n=>curva(n,0,L)+"Z"+curva(n,L,2*L)+"Z";
+/* A boca é uma só, sempre inteira: fechada, aberta e sorrindo são os mesmos pontos em outro lugar.
+   a = altura, l = largura, r = arredondada, f = sorrindo ao falar, s = o sorriso de descanso; tudo de 0 a 1 */
+const passos=["ouve","meia","fala","bem"],em=[0,.3,.65,1],tudoDe=(x,k)=>x.gm?[...x.b[k],...x.gm[k]]:x.b[k];
+function aberta(x,a,r,f){
+ a=Math.min(1,Math.max(0,a));let i=a>=em[2]?2:a>=em[1]?1:0;const y=k=>tudoDe(x,k);let n=entre(y(passos[i]),y(passos[i+1]),(a-em[i])/(em[i+1]-em[i]));
+ if(r>0)n=entre(n,entre(y("ouve"),y("o"),Math.min(1,a*1.7)),r);if(f>0)n=entre(n,entre(y("ouve"),y("riso"),Math.min(1,a*1.4)),f);return n;}
+const meio=n=>{let a=1e9,b=-1e9;for(let i=1;i<L;i+=6){a=Math.min(a,n[i]);b=Math.max(b,n[i]);}return (a+b)/2;};
+function forma(p,{a,l=a,r=0,f=0,s=0}){
+ const x=A[p];let n=aberta(x,a,r,f);if(l!==a){const w=aberta(x,l,r,f);n=n.map((v,i)=>i<T&&i%2===0?w[i]:v);}
+ /* cada desenho aberto tem o meio numa altura: metade dessa diferença sai, para a boca crescer no lugar em vez de descer */
+ const desce=(meio(n)-meio(x.b.ouve))*.5;n=n.map((v,i)=>i<T&&i%2?v-desce:v);
+ return s>0?entre(n,tudoDe(x,"sorri"),s):n;}
+/* o vão entre os lábios escurece conforme abre; fechada, é tudo lábio; no sorriso de dentes, clareia */
+const tom=(x,a,s=0)=>{const h=(c,i)=>parseInt(c.slice(i,i+2),16),m=c=>c.length===4?"#"+[...c.slice(1)].map(y=>y+y).join(""):c,vai=(u,v,t)=>"#"+[1,3,5].map(i=>Math.round(h(u,i)+(h(v,i)-h(u,i))*t).toString(16).padStart(2,"0")).join(""),c=vai(m(x.cb[3]),m(x.cb[0]),Math.min(1,a/.1));return s>0&&x.cw?vai(c,m(x.cw),Math.min(1,s*1.6)):c;};
+const bigode=n=>`translate(${n[139].toFixed(2)} ${n[140].toFixed(2)}) scale(${n[141].toFixed(3)} ${n[142].toFixed(3)})`;
+const desenha=(p,n,cor)=>{const x=A[p],l=curva(n,0,L)+"Z";return `<clipPath id="boca"><path class="bl" d="${l}"/></clipPath><path class="bl bi" fill="${cor}" d="${l}"/><g clip-path="url(#boca)"><path class="bt" fill="${x.cb[2]}" d="${curva(n,D,T)}"/><path class="bd" fill="${x.cb[1]}" d="${curva(n,L,D)}"/></g><path class="bl bc" fill="none" stroke="${x.cb[3]}" stroke-width="${(n[138]/10).toFixed(1)}" stroke-linejoin="round" d="${l}"/>`;};
+const POSE={meia:{a:.3},fala:{a:.65},bem:{a:1},o:{a:1,r:1},riso:{a:1,f:1},ouve:{a:0},sorri:{a:0,s:1}};
+function rosto(p,{olhos="abertos",sob="normal",boca="sorri"},tudo){
+ const x=A[p],q=POSE[boca],n=forma(p,q),mais=(c,s,v)=>s?`<g class="${c}" style="opacity:${v}">${s}</g>`:"";
+ return (tudo?OLHOS.map(k=>`<g class="ol" data-k="${k}"${k===olhos?"":' style="display:none"'}>${x.o[k]}</g>`).join(""):x.o[olhos])+`<path class="sb" fill="${x.cs}" d="${sobr(x.s[sob])}"/>`
+  +(tudo?mais("bq",x.q,1)+mais("bk",x.k,q.s||0)+`<g class="ba">${desenha(p,n,tom(x,q.a,q.s))}</g>`+mais("bv",x.v,0):(q.a?desenha(p,n,x.cb[0]):x.l[boca])+(boca==="riso"&&x.v||""))+(x.g?`<g class="bg" transform="${bigode(n)}">${x.g}</g>`:"");}
+const tras=(p,v)=>peca(p,"f",v)+peca(p,"t",v)+peca(p,"c",v)+peca(p,"r",v);
+const DESCE={clari:18}; /* o rosto dela fica mais alto: o recorte sobe junto */
+const janela=(p,vb)=>{const q=vb.split(" ").map(Number);if(q[1])q[1]-=DESCE[p]||0;return q.join(" ");};
+const folha=(vb,lado,c,s)=>`<svg${c?` class="${c}"`:""} viewBox="${vb}" preserveAspectRatio="${lado}" aria-hidden="true">${s}</svg>`;
+const foto=(p,o={},vb="0 0 400 480",lado="xMidYMid slice")=>folha(janela(p,vb),lado,"",unico(tras(p,o.v||0)+rosto(p,o,false)+peca(p,"h",o.v||0),++serie));
+
+/* ---------- o rosto que se mexe ---------- */
+function vivo(el,p,{v=0,vb="0 0 400 480",lado="xMidYMid slice",calmo=false}={}){
+ const x=A[p],J=JEITO[p],n=++serie,q=janela(p,vb),rep=J.descanso;
+ el.insertAdjacentHTML("afterbegin",folha(q,lado,"cam",unico(tras(p,v),n+"a"))+folha(q,lado,"cam cara",unico(rosto(p,{boca:rep},true),n+"b"))+folha(q,lado,"cam",unico(peca(p,"h",v),n+"c")));
+ const c=el.querySelector(":scope>.cara"),um=s=>c.querySelector(s),todos=s=>[...c.querySelectorAll(s)],ol=Object.fromEntries(todos(".ol").map(e=>[e.dataset.k,e])),
+  sb=um(".sb"),bq=um(".bq"),bk=um(".bk"),bi=um(".bi"),bl=todos(".bl"),bd=um(".bd"),bt=um(".bt"),bc=um(".bc"),bv=um(".bv"),bg=um(".bg"),iris=todos(".ir");
+ const lab=root.ExpressaoChamada.labios(),{B,A:alvo}=lab;let S=x.s.normal,Sa=S,olho="abertos",quer="abertos",cara="neutra",falando=false,fim=false,quadro=0,antes=0,passo=33,leve=false,desdeLeve=0,faltam=0,rindo=0,desde=99,forte=0,media=.3;const relogios=new Set();
+ const depois=(f,ms)=>{const t=setTimeout(()=>{relogios.delete(t);if(!fim)f();},ms);relogios.add(t);return t;};
+ const mostraOlho=k=>{if(k===olho)return;ol[olho].style.display="none";ol[k].style.display="";olho=k;};
+ /* a boca parada de cada cara: quem escuta ou se preocupa não sorri */
+ const sorri=()=>(CARA[cara][2]||(cara==="atenta"?"ouve":rep))==="sorri"?1:0;
+ let piscando=false;
+ function pisca(ate=quer){if(leve&&ate===olho&&performance.now()-desdeLeve<1500)return;if(calmo){mostraOlho(ate);return;}if(piscando)return;piscando=true;mostraOlho("meio");depois(()=>{mostraOlho(ate==="sorrindo"?"sorrindo":"fechados");if(ate==="sorrindo"){piscando=false;return;}depois(()=>{mostraOlho("meio");depois(()=>{piscando=false;mostraOlho(quer);},40);},65);},45);}
+ function olhos(k){if(k===quer)return;const era=quer;quer=k;if(piscando)return;if(era==="sorrindo"||k==="sorrindo")pisca(k);else mostraOlho(k);}
+ const olha=dx=>iris.forEach(e=>{e.style.transition=leve?"none":"";e.style.transform=dx?`translateX(${dx}px)`:"";});
+ const pinta=()=>{const f=forma(p,B),l=curva(f,0,L)+"Z",cor=tom(x,B.a,B.s);for(const e of bl)e.setAttribute("d",l);bi.setAttribute("fill",cor);bd.setAttribute("d",curva(f,L,D));bt.setAttribute("d",curva(f,D,T));bc.setAttribute("stroke-width",(f[138]/10).toFixed(1));if(bg)bg.setAttribute("transform",bigode(f));
+  if(bq)bq.style.opacity=(1-Math.min(1,B.a*2.2)).toFixed(2);if(bk)bk.style.opacity=B.s.toFixed(2);if(bv)bv.style.opacity=Math.min(1,B.f*B.l*1.5).toFixed(2);};
+ function anda(t){quadro=0;if(fim)return;const dt=t-antes;if(dt<passo-4){quadro=requestAnimationFrame(anda);return;}antes=t;
+  /* a IA está lendo a frase: cada desenho atrasa a primeira palavra dela, então a cara nova chega em três */
+  if(leve&&!falando){const k=1/Math.max(1,faltam--);for(const [n,x] of [["a",0],["l",0],["r",0],["f",alvo.f],["s",alvo.s]])B[n]=k===1?x:B[n]+(x-B[n])*k;S=S.map((y,i)=>y+(Sa[i]-y)*k);forte=0;pinta();sb.setAttribute("d",sobr(S));if(k<1)quadro=requestAnimationFrame(anda);return;}
+  const h=Math.min(120,dt),vai=(a,b,ms)=>a+(b-a)*(1-Math.exp(-h/ms));let mexe=false;
+  if(lab.passo(h,t))mexe=true;pinta();
+  forte=vai(forte,0,260);const a=Sa,b=forte>.03?entre(a,entre(x.s.normal,x.s.atenta,J.sob),forte*.5):a;let longe=0;for(let i=0;i<S.length;i+=9)longe=Math.max(longe,Math.abs(S[i]-b[i]));
+  if(longe>1.5){S=S.map((y,i)=>vai(y,b[i],75));sb.setAttribute("d",sobr(S));mexe=true;}
+  if(mexe)quadro=requestAnimationFrame(anda);}
+ const acorda=()=>{if(!quadro&&!fim){antes=performance.now()-passo;quadro=requestAnimationFrame(anda);}};
+ function veste(k){const [s,o,,f]=CARA[k];cara=k;faltam=3;Sa=entre(x.s.normal,x.s[s],s==="preocupada"?Math.max(.75,Math.min(1,J.sob)):J.sob);olhos(o==="surpresos"&&J.sob<.7?"abertos":o);if(k!=="pensando")olha(0);alvo.f=f===2?Math.max(.75,J.feliz):f*J.feliz;
+  alvo.s=sorri();if(calmo){S=Sa;sb.setAttribute("d",sobr(S));lab.direto(B.a>0,alvo.s);pinta();}else acorda();}
+ const M={
+  /* uma cara por vez. O riso aberto de quem é discreto é raro: nas outras vezes vira sorriso */
+  cara(k){if(k==="riso"){if(desde<J.espaco)k="feliz";else desde=0;}if(k!==cara)veste(k);},
+  nova(){desde++;},
+  /* cada pedaço de som que sai do alto-falante */
+  boca({a,r}){const t=performance.now();falando=true;lab.som(a,r,t);if(calmo){const on=!lab.quieta(t)&&(a>0||B.a>0&&t-(M.ouviu||0)<260);if(a>0)M.ouviu=t;if(on!==B.a>0||!on&&B.s!==(lab.quieta(t)?alvo.s:0)){lab.direto(on,lab.quieta(t)?alvo.s:0);pinta();}return;}
+   media+=(a-media)*.04;if(a>.8&&a>media*1.5&&forte<.2)forte=1;if(a>0||B.a>0||B.s!==(lab.quieta(t)?alvo.s:0))acorda();},
+  cala(){falando=false;faltam=3;lab.cala();if(calmo){lab.direto(false,alvo.s);pinta();}else acorda();},
+  /* ri calado, com os olhos, e volta: a boca só abre com som */
+  ri(){if(calmo||falando)return;clearTimeout(rindo);const era=cara;M.cara("riso");if(cara!=="riso")return;rindo=depois(()=>{if(cara==="riso")veste(era==="riso"?"feliz":era);},J.riso);},
+  pensa(){M.cara("pensando");if(calmo)return;depois(()=>{if(cara==="pensando")olha(5.6);},260);depois(()=>{if(cara==="pensando")olha(-5.6);},3200);},
+  /* a IA está pensando: menos quadros, para não tirar processador dela */
+  ritmo(menos){if(menos&&!leve){desdeLeve=performance.now();faltam=3;}leve=menos;passo=menos?66:33;if(!menos&&!calmo)acorda();},
+  corta(novo,l){for(const s of el.querySelectorAll(":scope>.cam")){s.setAttribute("viewBox",janela(p,novo));s.setAttribute("preserveAspectRatio",l);}},
+  para(){fim=true;cancelAnimationFrame(quadro);for(const t of relogios)clearTimeout(t);relogios.clear();},
+  get estado(){return {cara,olho,aberta:B.a>0,...B,quadro:Boolean(quadro)};}};
+ if(!calmo){const [i,j]=J.pisca,proxima=()=>depois(()=>{pisca();if(Math.random()<.12)depois(()=>pisca(),260);proxima();},(i+(j-i)*Math.random())*1000);proxima();}
+ lab.direto(false,alvo.s=sorri());pinta();
+ return M;
+}
+root.Gente={JEITO,foto,vivo,forma,versoes:p=>1+A[p].v2.length};
+if(typeof module!=="undefined")module.exports=root.Gente;
+})(typeof window!=="undefined"?window:globalThis);

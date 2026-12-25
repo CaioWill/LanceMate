@@ -302,7 +302,7 @@ function broadcastMoveGrid(game,index) {
 }
 function renderBroadcast() {
   const panel=$("#liveArea");
-  const {tour,round,game,games,error,loading,last}=broadcast;
+  const {tour,round,game,games}=broadcast;
   panel.hidden=tab!=="broadcast";
   if (panel.hidden) return;
   panel.hidden=Boolean(game);

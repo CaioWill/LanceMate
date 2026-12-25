@@ -135,7 +135,7 @@ async function recognitionPreference(view,focusId,change){
   }}
 }
 function recognitionCatalogMarkup(data){
-  const server=recognitionServer(),awards=recognitionAwards(data),course=englishFacts();
+  const server=recognitionServer(),awards=recognitionAwards(data),course=courseFacts();
   const items=RECOGNITION_CATALOG.map(item=>({...item,known:recognitionKnown(item,server),
     count:item.course?course?.[item.id]??0:item.authority==="local"?data.events.filter(e=>e.criteria.includes(item.id)).length:server?.counts[item.id]??null,
     grant:awards.find(a=>a.id===item.id)})).filter(item=>!item.thanks||item.grant||item.known&&recognitionThanksOpen());
@@ -159,7 +159,7 @@ function achievementCard(item,data){
   return '<article class="auth-surface achievement-card'+(grant?' earned':known&&count?' in-progress':'')+'" data-achievement="'+id+'"><div class="achievement-card-head">'+recognitionMedal(id,Boolean(grant))+'<div><div class="achievement-overline">'+recognitionEscape(recognitionLabel(item.category))+'</div><h3>'+title+'</h3><span class="achievement-state">'+uiText(status)+'</span></div></div>'+
     '<p class="achievement-criterion">'+recognitionEscape(recognitionLabel(item.description))+'</p>'+
     (item.thanks?'<p class="recognition-reward">'+uiText(grant?"Recebida em {date}. Fica para sempre e não conta no total.":"Não conta no total de conquistas.",grant?{date:new Date(grant.date).toLocaleDateString(uiLanguage)}:{})+'</p></article>':
-    '<p class="recognition-reward"><strong>'+uiText("Recompensa")+'</strong> '+recognitionEscape(recognitionReward(item.reward))+' · '+uiText(recognitionRewardStatus(data,item.reward))+'</p>'+
+    (item.reward?'<p class="recognition-reward"><strong>'+uiText("Recompensa")+'</strong> '+recognitionEscape(recognitionReward(item.reward))+' · '+uiText(recognitionRewardStatus(data,item.reward))+'</p>':"")+
     (known?'<div class="achievement-card-progress"><div class="achievement-progresslabel"><span>'+uiText("Progresso")+'</span></div><progress max="'+goal+'" value="'+(grant?goal:Math.min(count,goal))+'" aria-label="'+title+'"></progress><small>'+ (grant?uiText(authority==="local"?"Concluída · data local {date}":"Concluída · {date}",{date:new Date(grant.date).toLocaleDateString(uiLanguage)}):uiText("{count} de {total}",{count:Math.min(count,goal),total:goal}))+'</small></div>':
       '<p class="recognition-future">'+uiText(recognitionPlace()?.device?"Partidas online e sugestões só contam com uma conta.":"Quem confere é o servidor. O progresso aparece quando houver internet.")+'</p>')+'</article>');
 }

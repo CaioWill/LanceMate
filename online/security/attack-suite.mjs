@@ -11,7 +11,7 @@ const ADMIN=["202612120019_admin_roles.sql","202612120020_report_review.sql","20
   "202612130022_community_contributions.sql","202612130024_google_manual_link.sql","202612130025_admin_entry.sql","202612160026_admin_session_expiry.sql"];
 const OPTIONAL=["027_capacity.sql","028_admin_people.sql","029_player_measures.sql","030_content_reports.sql",
   "031_closed_app_notices.sql","032_english_progress.sql","033_find_players.sql","034_match_strength.sql",
-  "035_recognition.sql","036_find_for_moderation.sql","037_local_awards.sql","038_measure_replies.sql","039_panel_reads.sql","040_app_faults.sql","041_new_accounts.sql","042_accounts_control.sql","043_admin_welcome.sql","044_support.sql","045_sponsors.sql"];
+  "035_recognition.sql","036_find_for_moderation.sql","037_local_awards.sql","038_measure_replies.sql","039_panel_reads.sql","040_app_faults.sql","041_new_accounts.sql","042_accounts_control.sql","043_admin_welcome.sql","044_support.sql","045_sponsors.sql","046_dollar_rate.sql","047_study_days.sql"];
 // What the account service has and these rules read.
 export const accountTables=`create role supabase_auth_admin;grant usage on schema auth to supabase_auth_admin;
   alter table auth.users add column email text,add column encrypted_password text,add column email_confirmed_at timestamptz,add column phone text,add column phone_confirmed_at timestamptz,

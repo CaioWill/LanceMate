@@ -29,7 +29,7 @@ B|Qual é a taxa?|taxa de um serviço|{What is|How much is} the fee?
 B|Falta uma assinatura.|falta = is missing|{{A|One} signature is missing|There is a signature missing}.
 B|O lugar da festa é lindo.|lugar de um evento, em uma palavra|The venue is {beautiful|lovely|gorgeous}.
 B|Tem sobras na geladeira.|sobras de comida|There are {|some }leftovers in the {fridge|refrigerator}.
-B|Obrigada pelo convite.||{Thank you|Thanks} for the invitation.
+B|Obrigada pelo convite.||{Thank you|Thanks} for {the invitation|inviting me}.
 B|É só uma precaução.||It is {just|only} a precaution.
 B|Você tem uma caneta sobrando?|sobrando, a mais = spare|{Do you have|Have you got} {a spare pen|any spare pens|a pen to spare}?
 B|O seu passaporte venceu?|perdeu a validade|{{Has|Is} your passport expired|Did your passport expire}?

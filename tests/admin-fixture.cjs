@@ -127,11 +127,12 @@ function adminServer(options={}) {
         else{if(!due||name==="sponsor_renew"&&due.until!==body.seen)return no(409,"P0409");own.ending=own.ending.filter(row=>row!==due);}
         s.writes.push([name,body]);record({sponsor_give:"sponsor.give",sponsor_renew:"sponsor.give",sponsor_refuse:"sponsor.refuse",sponsor_end:"sponsor.end",sponsor_open:"sponsor.open"}[name],body.person??USER,{});return yes(own);
       }
-      case "support_save":case "support_gift":case "support_undo":case "support_dollar":case "support_month":{
+      case "support_save":case "support_gift":case "support_undo":case "support_dollar":case "support_rate":case "support_month":{
         if(!s.support)return no(404,"PGRST202");if(Date.now()-s.codeAt>300000)return no(403,"42501");
         const own=s.support;
         if(name==="support_save"){if(body.seen!==own.revision)return no(409,"P0409");Object.assign(own,{revision:own.revision+1,shown:body.visible,goals:body.list.map((goal,index)=>({...goal,id:goal.id||id("7",index+1),key:"g",raised:0}))});record("support.goals",USER,{});}
-        else if(name==="support_dollar"){own.dollar=body.dollar;own.raised+=Math.round(own.github.waiting*own.dollar/10000);own.github.waiting=0;record("support.dollar",USER,{});}
+        else if(name==="support_dollar"){own.dollar=body.dollar;own.raised+=Math.round(own.github.waiting*own.dollar/10000);own.github.waiting=0;if(own.rate)Object.assign(own.rate,{auto:false,bank:false,day:"2026-12-25"});record("support.dollar",USER,{});}
+        else if(name==="support_rate"){own.dollar=own.rate.last;Object.assign(own.rate,{auto:true,bank:true,day:own.rate.last_day});record("support.rate",USER,{});}
         else if(name==="support_month"){if(!own.github.due)return no(409,"P0409");own.raised+=Math.round(own.github.due_usd*own.dollar/10000);own.github.due=own.github.due_usd=0;record("support.month",USER,{});}
         else if(name==="support_gift"){const cents=body.dollar?Math.round(body.amount*body.dollar/10000):body.amount;own.entries.unshift({id:body.request,source:"hand",way:body.way,usd:body.dollar?body.amount:null,cents,at:new Date().toISOString(),undone:false});own.raised+=cents;record("support.add",USER,{});}
         else{const entry=own.entries.find(row=>row.id===body.entry);if(!entry)return no(400,"P0404");if(entry.undone)return no(400,"P0409");entry.undone=true;own.raised-=entry.cents;record("support.undo",USER,{});}

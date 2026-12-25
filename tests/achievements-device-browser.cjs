@@ -23,7 +23,7 @@ const course=()=>{
     const until=async wanted=>{for(let i=0;i<80;i++){if(JSON.stringify(await awards())===JSON.stringify(wanted))return;await page.waitForTimeout(50);}assert.deepEqual(await awards(),wanted);};
 
     // Sem conta: catálogo inteiro, o que é do servidor diz que pede uma conta, e nada vai para a rede.
-    await open();assert.equal(await panel.locator(".achievement-card").count(),41);assert.match(await panel.innerText(),/Sem conta, suas conquistas ficam só neste aparelho/);
+    await open();assert.equal(await panel.locator(".achievement-card").count(),45);assert.match(await panel.innerText(),/Sem conta, suas conquistas ficam só neste aparelho/);
     assert.match(await card("online").innerText(),/Pede uma conta/);assert.equal(await card("online").locator("progress").count(),0);assert.equal(await panel.locator("#recognitionJoin").count(),0);
     // Celular pequeno, letra Muito grande, inglês e espanhol: nenhum botão parte palavra e nada fica em português.
     await page.setViewportSize({width:320,height:640});
@@ -45,18 +45,20 @@ const course=()=>{
     // O curso guarda na janela dele; a do app ouve, confere e dá as que já foram feitas. As outras mostram o quanto falta.
     await page.evaluate(()=>new Promise(done=>{const frame=document.createElement("iframe");frame.src="raw/lancemate-monogram.svg";frame.id="fakeCourse";frame.onload=done;document.body.append(frame);}));
     await page.evaluate(saved=>document.querySelector("#fakeCourse").contentWindow.localStorage.setItem("lcEnglish",JSON.stringify(saved)),course());
-    await until(["en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);await open();
+    // Days from before the record come in when the app opens, syncs or restores a copy: the same call as those three.
+    await page.evaluate(()=>studyDays.adopt());
+    await until(["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);await open();
     assert.match(await card("en-meio").innerText(),/1 de 29/);assert.match(await card("en-frases").innerText(),/100 de 500/);assert.match(await card("en-palavras").innerText(),/1 de 200/);assert.match(await card("en-serie").innerText(),/2 de 6/);assert.match(await card("en-livro").innerText(),/Concluída/);
     await panel.locator('[data-achievement-category="english"]').click();assert.equal(await panel.locator(".achievement-card").count(),10);await panel.locator('[data-achievement-category="all"]').click();
     // Progresso estragado ou de outra versão não derruba a tela.
     for(const bad of ["{","null",'{"v":2,"M":null,"cards":[1],"book":3}','{"v":9}']){await page.evaluate(text=>localStorage.setItem("lcEnglish",text),bad);await open();}
-    assert.deepEqual(await awards(),["en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);
+    assert.deepEqual(await awards(),["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);
 
     // Com a conta aberta: começa vazia, oferece juntar, junta uma vez e não oferece de novo. O aparelho continua com as dele.
     await signRecognition(page,"a",true);await open();assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");
     assert.deepEqual(await awards(),[]);await panel.locator("#recognitionJoin").click();await panel.locator("#recognitionJoin").waitFor({state:"detached"});
-    assert.deepEqual(await awards(),["en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);await open();assert.equal(await panel.locator("#recognitionJoin").count(),0);
-    await page.evaluate(()=>{onlineRoom.session=null;});await open();assert.match(await panel.innerText(),/ficam só neste aparelho/);assert.equal((await awards()).length,5);
+    assert.deepEqual(await awards(),["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);await open();assert.equal(await panel.locator("#recognitionJoin").count(),0);
+    await page.evaluate(()=>{onlineRoom.session=null;});await open();assert.match(await panel.innerText(),/ficam só neste aparelho/);assert.equal((await awards()).length,6);
     await signRecognition(page,"b",true);await open();assert.equal(await panel.locator("#recognitionJoin").count(),1);assert.deepEqual(await awards(),[],"a outra conta não recebe nada sem pedir");
     // Com a conta aberta e sem internet (ou com a rede caindo no meio): conta no aparelho, e a conta recebe quando a pessoa juntar.
     await page.evaluate(()=>{onlineRoom.session=null;});await signRecognition(page,"a",true);await open();assert.equal(await panel.locator("#recognitionJoin").count(),0);

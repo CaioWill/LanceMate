@@ -11,8 +11,13 @@ sources=(android/java/br/com/lancecerto/app/UpdateManifest.java tests/java/Updat
   android/java/br/com/lancecerto/app/NoticePlan.java tests/java/NoticePlanTest.java
   android/java/br/com/lancecerto/app/AccountNotice.java tests/java/AccountNoticeTest.java
   android/java/br/com/lancecerto/app/ShareText.java tests/java/ShareTextTest.java
+  android/java/br/com/lancecerto/app/OutsideSearch.java tests/java/OutsideSearchTest.java
   android/java/br/com/lancecerto/app/PackStore.java tests/java/PackStoreTest.java
   android/java/br/com/lancecerto/app/WebViewVersion.java tests/java/WebViewVersionTest.java
+  android/java/br/com/lancecerto/app/AdminMoney.java tests/java/AdminMoneyTest.java
+  android/java/br/com/lancecerto/app/BoardPlan.java tests/java/BoardPlanTest.java
+  android/java/br/com/lancecerto/app/DaysPlan.java tests/java/DaysPlanTest.java
+  android/java/br/com/lancecerto/app/CallPlan.java tests/java/CallPlanTest.java
   android/java/br/com/lancecerto/app/CallRoute.java tests/java/CallRouteTest.java)
 if command -v javac > /dev/null; then
   javac -encoding UTF-8 --release 8 -d "$temp" "${sources[@]}"
@@ -26,6 +31,11 @@ java -cp "$temp" br.com.lancecerto.app.OnlinePolicyTest
 java -cp "$temp" br.com.lancecerto.app.NoticePlanTest
 java -cp "$temp" br.com.lancecerto.app.AccountNoticeTest
 java -cp "$temp" br.com.lancecerto.app.ShareTextTest
+java -cp "$temp" br.com.lancecerto.app.OutsideSearchTest
 java -cp "$temp" br.com.lancecerto.app.PackStoreTest
 java -cp "$temp" br.com.lancecerto.app.WebViewVersionTest
 java -cp "$temp" br.com.lancecerto.app.CallRouteTest
+java -cp "$temp" br.com.lancecerto.app.DaysPlanTest
+java -cp "$temp" br.com.lancecerto.app.CallPlanTest
+java -cp "$temp" br.com.lancecerto.app.AdminMoneyTest
+java -cp "$temp" br.com.lancecerto.app.BoardPlanTest

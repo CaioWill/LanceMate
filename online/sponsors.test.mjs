@@ -153,7 +153,7 @@ test("GitHub: assinatura, repetição, cotação, meses e o que não é inventad
     // Nothing about who donated, anywhere
     await asService();for(const {t} of await rows("select table_name t from information_schema.tables where table_schema='lance_admin' and table_type='BASE TABLE'"))assert(!/pessoa-inventada|U_77|S_1\b/.test(JSON.stringify(await rows("select * from lance_admin."+t))),t);
     // Back and again: what had entered stays, and the server is as before
-    const before=await s.raised();await asService();await db.exec(await file("045_sponsors.down.sql"));assert.deepEqual(await s.raised(),before);
+    const before=await s.raised();await asService();await db.exec(await file("046_dollar_rate.down.sql"));await db.exec(await file("045_sponsors.down.sql"));assert.deepEqual(await s.raised(),before);
     await s.asUser(ana);const old=(await rows("select public.lance_admin_support() r"))[0].r;assert(!("github" in old)&&!("way" in old.entries[0]));await asService();
     assert.equal((await rows("select count(*)::int n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','lance_admin') and (p.proname like '%sponsor%' or p.proname like '%045%' or p.proname like '%github%')"))[0].n,0);
     const back=await s.known(ana);assert.equal(back.badge,"owner");assert(!("apoiador" in back.counts));

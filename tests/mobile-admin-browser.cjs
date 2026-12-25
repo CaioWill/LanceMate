@@ -157,6 +157,15 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     const code2=page.locator("dialog.adm-dialog"),confirm=async text=>{await code2.waitFor();if(text)assert.match(await code2.textContent(),text);await code2.locator("input").fill("123456");};
     const goals=panel.locator(".adm-goals:has([name=name])>li"),names=()=>goals.locator("[name=name]").evaluateAll(list=>list.map(field=>field.value));await goals.first().waitFor();
     assert.deepEqual(await panel.locator(".adm-bars .adm-barline").allTextContents().then(list=>list.map(text=>text.replace(/\s/g," "))),["ServidorR$ 150,00 de R$ 150,00","Entrar na Play StoreR$ 50,00 de R$ 150,00"]);
+    // From the first real a small piece shows; at zero, nothing. The amounts written stay the true ones
+    // How much is painted is read from a picture: the page cannot say it about this part of the browser
+    const sheet=await work.context.newPage(),piece=async()=>{const found=[];for(const bar of await panel.locator(".adm-bars progress").all()){await bar.scrollIntoViewIfNeeded();const shot=(await bar.screenshot()).toString("base64");
+      found.push([await bar.evaluate(node=>node.value),await sheet.evaluate(async shot=>{const image=await createImageBitmap(new Blob([Uint8Array.from(atob(shot),c=>c.charCodeAt(0))])),canvas=new OffscreenCanvas(image.width,image.height),pen=canvas.getContext("2d");pen.drawImage(image,0,0);
+        const row=pen.getImageData(0,image.height>>1,image.width,1).data,at=x=>row[x*4]+row[x*4+1]+row[x*4+2];let wide=0;for(let x=2;x<image.width-2;x++)if(at(x)<450)wide++;return Math.round(wide/image.width*100);},shot)]);}return found;};
+    let drawn=await piece();assert.deepEqual(drawn.map(bar=>bar[0]),[15000,5000]);assert(drawn[0][1]>95&&Math.abs(drawn[1][1]-33)<=2,JSON.stringify(drawn));
+    const raised=server.support.goals.map(row=>row.raised);[server.support.goals[0].raised,server.support.goals[1].raised]=[100,0];await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=support]").click();await goals.first().waitFor();drawn=await piece();assert.deepEqual([drawn[0][0],drawn[1]],[100,[0,0]]);assert(drawn[0][1]>=1&&drawn[0][1]<=4,JSON.stringify(drawn));await sheet.close();
+    if(process.env.FOTO)await panel.locator(".adm-bars").screenshot({path:process.env.FOTO+"-pedacinho.png"});
+    server.support.goals.forEach((row,index)=>row.raised=raised[index]);await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=support]").click();await goals.first().waitFor();
     // Order, a new goal and wrong amounts, which never reach the server
     await panel.getByRole("button",{name:"Descer: Servidor"}).click();assert.deepEqual(await names(),["Entrar na Play Store","Servidor"]);
     await named("Adicionar meta").click();await named("Guardar metas").click();await panel.getByText("Escreva o nome de cada meta.").waitFor();
@@ -176,6 +185,21 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     const dollarCard=panel.locator("form:has([name=dollar])");await dollarCard.getByText(/^Avisos desligados/).waitFor();for(const wrong of ["","0,99","101","5,43219","abc"]){await dollarCard.locator("[name=dollar]").fill(wrong);await named("Guardar cotação").click();await dollarCard.getByText(/^Escreva quanto vale 1 dólar/).waitFor();assert.equal(await code2.count(),0,wrong);}
     Object.assign(server.support.github,{seen:new Date().toISOString(),waiting:1000,monthly:2,due:2,due_usd:3000});await dollarCard.locator("[name=dollar]").fill("5");await named("Guardar cotação").click();await confirm(/1 dólar passa a valer R\$\s5,00/);await work.status("Cotação guardada.");assert.deepEqual(server.writes.at(-1),["support_dollar",{dollar:50000}]);
     await dollarCard.getByText(/^Avisos ligados/).waitFor();await dollarCard.getByText(/^Faltam 2 doações mensais neste mês: US\$\s30,00\. O GitHub não avisa a cada mês/).waitFor();await panel.getByRole("button",{name:/^Somar R\$\s150,00$/}).click();await confirm(/vai somar R\$\s150,00/i);await work.status(/150,00 somados/);await dollarCard.getByText("2 doações mensais, já somadas neste mês.").waitFor();
+    // The automatic rate: whose it is, by hand and back, and what the bank sent that was refused
+    const again=async()=>{await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=support]").click();await dollarCard.locator("h3").waitFor();},rateLine=()=>dollarCard.locator(".adm-barline").textContent().then(text=>text.replace(/\s/g," "));
+    Object.assign(server.support,{dollar:56500,rate:{auto:true,bank:false,day:null,last:null,last_day:null,seen:null,odd:null,odd_day:null}});await again();assert.equal(await rateLine(),"R$ 5,65Automática");await dollarCard.getByText("Guardada por você. A do Banco Central entra sozinha.").waitFor();
+    Object.assign(server.support,{dollar:56779,rate:{auto:true,bank:true,day:"2026-12-24",last:56779,last_day:"2026-12-24",seen:new Date().toISOString(),odd:null,odd_day:null}});await again();
+    assert.equal(await rateLine(),"R$ 5,6779Automática");await dollarCard.getByText("Banco Central do Brasil, 24/12/2026. Muda sozinha uma vez por dia.").waitFor();assert(await dollarCard.locator("[name=dollar]").isHidden());assert(await named("Guardar cotação").isHidden());assert.equal(await dollarCard.getByText(/muito diferente|Sem resposta/).count(),0);
+    if(process.env.FOTO)await dollarCard.screenshot({path:process.env.FOTO+"-auto.png"});
+    await gift.locator("[name=way]").selectOption("github");await gift.getByText("Automática, do Banco Central, 24/12/2026.").waitFor();assert(await gift.getByRole("button",{name:"Voltar para a automática"}).isHidden());await gift.locator("[name=usd]").fill("10");await gift.getByText(/^Dá R\$\s56,78\.$/).waitFor();
+    await gift.locator("[name=rate]").fill("6");await gift.getByText("Na mão, só nesta doação.").waitFor();await gift.getByText(/^Dá R\$\s60,00\.$/).waitFor();await gift.getByRole("button",{name:"Voltar para a automática"}).click();assert.equal(await gift.locator("[name=rate]").inputValue(),"5,6779");await gift.getByText(/^Dá R\$\s56,78\.$/).waitFor();
+    await gift.locator("[name=way]").selectOption("pix");assert.equal(await gift.getByText(/Banco Central/).isVisible(),false);
+    await named("Trocar na mão").click();assert.equal(await page.evaluate(()=>document.activeElement.name),"dollar");await dollarCard.locator("[name=dollar]").fill("6,1");await named("Guardar cotação").click();await confirm(/1 dólar passa a valer R\$\s6,10/);await work.status("Cotação guardada.");
+    assert.equal(await rateLine(),"R$ 6,10Na mão");await dollarCard.getByText(/^Desde 25\/12\/2026\. Fica assim/).waitFor();await dollarCard.getByText(/^A do Banco Central é R\$\s5,6779, de 24\/12\/2026\.$/).waitFor();
+    await gift.locator("[name=way]").selectOption("github");await gift.getByText("A que você guardou.").waitFor();await gift.locator("[name=rate]").fill("7");await gift.getByRole("button",{name:"Usar a guardada"}).click();assert.equal(await gift.locator("[name=rate]").inputValue(),"6,10");
+    if(process.env.FOTO)await dollarCard.screenshot({path:process.env.FOTO+"-mao.png"});
+    await dollarCard.getByRole("button",{name:"Voltar para a automática"}).click();await confirm(/volta a valer o que o Banco Central diz/);await work.status("Cotação automática de novo.");assert.deepEqual(server.writes.at(-1),["support_rate",{}]);assert.equal(await rateLine(),"R$ 5,6779Automática");
+    Object.assign(server.support.rate,{odd:56.5,odd_day:"2026-12-25",seen:new Date(Date.now()-5*86400000).toISOString()});await again();await dollarCard.getByText(/^O Banco Central mandou R\$\s56,50 em 25\/12\/2026, muito diferente da anterior\./).waitFor();await dollarCard.getByText(/^Sem resposta do Banco Central desde /).waitFor();assert.equal(await rateLine(),"R$ 5,6779Automática");
     // Badges: confirm, decline, renew, take away, and what another device had already decided
     const rowOf=who=>panel.locator('li[data-person="'+who+'"]'),press=(who,name)=>rowOf(who).getByRole("button",{name,exact:true}).click();
     assert.deepEqual(await rowOf(PEOPLE.ana).locator("p").allTextContents(),["Cartão · Todo mês · "+await page.evaluate(day=>new Date(day+"T12:00").toLocaleDateString("pt-BR"),plus(-1))]);
@@ -205,13 +229,27 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.deepEqual(errors,[]);await work.context.close();
     // Three languages, light and dark, large letters, phone, short landscape and tablet: nothing leaves the screen
     for(const [language,theme,scale,width,height] of [["pt-BR","light","normal",320,640],["en","dark","extra",360,740],["es","light","extra",740,340],["en","light","normal",1280,800]]){
-      server=adminServer({role:"owner",features:true,support:support(),sponsors:crew()});work=await app(server,{language,theme,scale,width,height});await work.enter();await work.panel.locator("[data-area=support]").click();await work.panel.locator(".adm-goals:has([name=name])>li").first().waitFor();
+      server=adminServer({role:"owner",features:true,sponsors:crew(),support:support({dollar:61000,rate:{auto:false,bank:false,day:"2026-12-25",last:56779,last_day:"2026-12-24",seen:new Date(Date.now()-5*86400000).toISOString(),odd:56.5,odd_day:"2026-12-25"}})});work=await app(server,{language,theme,scale,width,height});await work.enter();await work.panel.locator("[data-area=support]").click();await work.panel.locator(".adm-goals:has([name=name])>li").first().waitFor();
       server.waits=[53];await work.panel.locator(".adm-bars button").click();const fresh=work.page.locator("dialog.adm-dialog");await fresh.waitFor();await fresh.locator("input").fill("123456");await work.panel.locator(".adm-wait strong").waitFor();
       assert.equal(await work.panel.locator(".adm-wait button").textContent(),{"pt-BR":"Parar",en:"Stop",es:"Detener"}[language]);assert.match(await work.panel.locator(".adm-wait p").textContent(),{"pt-BR":/pediu para esperar/,en:/asked to wait/,es:/pidió esperar/}[language]);
+      // The rate with everything it can say, and the donation in dollars with a rate of its own
+      const money=work.panel.locator("form:has([name=dollar])"),extra=work.panel.locator("form:has([name=way])");await money.locator("button:not(.adm-primary):not([type=submit])").click();await money.locator("[name=dollar]").waitFor();
+      await extra.locator("[name=way]").selectOption("github");await extra.locator("[name=usd]").fill("10");await extra.locator("[name=rate]").fill("7");await extra.getByRole("button",{name:{"pt-BR":"Usar a guardada",en:"Use the saved one",es:"Usar la guardada"}[language]}).waitFor();
+      if(process.env.FOTO){await money.screenshot({path:process.env.FOTO+"-pior-"+language+width+".png"});await extra.screenshot({path:process.env.FOTO+"-somar-"+language+width+".png"});}
       const wide=await work.page.evaluate(()=>[...document.querySelectorAll("#mobileAdmin *")].filter(node=>node.getClientRects().length&&(node.getBoundingClientRect().right>innerWidth+1||node.scrollWidth>node.clientWidth+2&&getComputedStyle(node).overflowX==="visible"&&node.clientWidth)).map(node=>node.className||node.tagName));
       assert.deepEqual(wide,[],language+width);
-      if(language!=="pt-BR")assert(!/Metas de|Somar|Desfazer|Tirar|Guardar metas|Nenhum/.test(await work.panel.locator(".adm-body").textContent().then(text=>language==="es"?text.replace(/Guardar metas/g,""):text)),language);
+      if(language!=="pt-BR")assert(!/Metas de|Somar|Desfazer|Tirar|Guardar metas|Nenhum|Cotação|Na mão/.test(await work.panel.locator(".adm-body").textContent().then(text=>language==="es"?text.replace(/Guardar metas/g,""):text)),language);
       if(process.env.LANCE_SHOTS)await work.page.locator("#mobileAdmin").screenshot({path:process.env.LANCE_SHOTS+"/apoio-admin-"+language+"-"+width+".png"});
+      assert.deepEqual(work.errors,[]);await work.context.close();
+    }
+
+    // ---- The numbers on the home screen: only the Android app says how to put them there, and nothing leaves the screen
+    assert(!/Widgets/.test(await (async()=>{work=await app(adminServer({role:"owner"}));await work.enter();const text=await work.panel.innerText();await work.context.close();return text;})()),"fora do Android não fala em widget");
+    for(const [language,theme,scale,width,height,says] of [["pt-BR","light","normal",320,640,/tela inicial do aparelho: segure/],["en","dark","extra",360,740,/home screen: hold/],["es","light","extra",740,340,/pantalla de inicio: mantén/],["pt-BR","dark","normal",820,1180,/toque em Widgets/]]){
+      work=await app(adminServer({role:"owner",features:true}),{language,theme,scale,width,height,init:()=>{window.LanceNotify=new Proxy({widgetAdmin(){return true;},widgetAdminFor(){}},{get:(o,k)=>o[k]});}});await work.enter();
+      const line=work.panel.locator(".adm-list + p");assert.match(await line.innerText(),says);await line.scrollIntoViewIfNeeded();
+      assert(await line.evaluate(x=>x.getBoundingClientRect().right<=innerWidth&&x.scrollWidth<=x.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth),language+width);
+      if(process.env.LANCE_PHOTOS)await work.page.screenshot({path:process.env.LANCE_PHOTOS+"/admin-widget-"+language+width+".png"});
       assert.deepEqual(work.errors,[]);await work.context.close();
     }
 

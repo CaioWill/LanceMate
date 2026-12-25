@@ -27,7 +27,7 @@ const ok=t=>console.log("ok "+t);
     return p;
   };
   const D=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")||"null"));
-  const tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click();
+  const tap=async(p,a,x="")=>{if(a==="serie"&&!await p.locator("[data-a=serie]").count())await p.locator("[data-a=frases]").click();return p.locator(`[data-a=${a}]${x}`).first().click();};// as cinco séries abrem em "Frases"
   // quem abre sem progresso passa pela tela de primeira vez; quem já tem progresso cai direto na aula
   const home=async p=>{await p.locator(".en-starts, .en-hero").first().waitFor();if(await p.locator(".en-starts").count())await tap(p,"start","[data-m=zero]");await p.locator(".en-hero").waitFor();};
   const h=title,foot=said;
@@ -49,7 +49,7 @@ const ok=t=>console.log("ok "+t);
     for(let k=0;k<3;k++){await tap(p,"exit");await tap(p,"start","[data-m=teste]");while(await p.locator("[data-a=lvlgo]").count()===0){const c=p.locator(".en-opts [data-a=lvl]").nth(k);await c.click();await tap(p,"confirm");}const at=await p.evaluate(id=>EnglishIndex.findIndex(u=>u.id===id),await p.locator("[data-a=lvlgo]").getAttribute("data-u"));assert(at<12,`tocar sempre na opção ${k+1} leva à unidade ${at+1}`);}
     await tap(p,"exit");await tap(p,"start","[data-m=teste]");await level(()=>0);
     await tap(p,"lvlpick");await p.locator("dialog [data-a=unit]").first().waitFor();assert.equal(await p.locator("dialog [data-a=unit]").count(),await p.evaluate(()=>EnglishIndex.length),"nenhuma unidade trancada");
-    await back(p);await p.locator(".en-hero").waitFor();assert.match(await p.locator(".en-head").innerText(),new RegExp("Unidade 1 de "+await p.evaluate(()=>EnglishIndex.length)));assert.match(await p.locator("[data-a=units]").first().innerText(),new RegExp("Ver as "+await p.evaluate(()=>EnglishIndex.length)+" unidades"));
+    await back(p);await p.locator(".en-hero").waitFor();assert.match(await p.locator(".en-head").innerText(),new RegExp("Unidade 1 de "+await p.evaluate(()=>EnglishIndex.length)));assert.match(await p.locator("[data-a=units]").first().getAttribute("aria-label"),/Ver todas as unidades/);
     ok("primeira vez: três caminhos e teste de nível em "+asked+" perguntas");
     assert.equal(await p.locator("h1").innerText(),await p.evaluate(()=>EnglishIndex[0].title));
     await p.goto(base);await p.waitForURL(EN);

@@ -29,13 +29,20 @@ jobs:
       - run: node tests/puzzle-library.cjs
       - run: node tests/tutor-cause.cjs
       - run: node tests/docs.cjs
+      - run: node tests/all-run.cjs
+      - run: node tests/app-functions.cjs
+      - run: node tests/chess-rules.cjs
+      - run: for suite in application endings plan-focus priority-mate; do node "tests/tutor-$suite.cjs"; done
+      - run: node tests/study-days.cjs
+      - run: node tests/home-widgets.cjs
+      - run: node tests/tres-por-vez.cjs
       - run: node tests/share.cjs
       - run: node tests/packs.cjs
       - run: node tests/voices.cjs
       - run: node tests/voices-pt.cjs
       - run: node tests/call.cjs
       - run: node tests/tutor-calculation-save.cjs
-      - run: for suite in tutor sense shown coach content natural external blind blind-5 book series speech merge load; do node "tests/english-$suite.cjs"; done
+      - run: for suite in tutor sense shown coach content natural external blind blind-5 blind-6 blind-8 blind-9 blind-10 blind-11 blind-12 blind-13 blind-14 blind-15 blind-16 decks book series study speech merge load; do node "tests/english-$suite.cjs"; done
       - run: node tools/check-chess-content.cjs
       - run: node tests/chess-lessons-engine.cjs
       - run: node tests/android-assets.cjs

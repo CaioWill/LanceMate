@@ -44,7 +44,7 @@ B|São exatamente dez horas.||It is exactly ten{| o'clock}.
 B|O conforto custa caro.||Comfort {is expensive|costs a lot}.
 B|Ela me inspira.||She inspires me.
 B|Um pouco de gentileza ajuda muito.|gentileza = kindness|A {little|bit of|little bit of} kindness helps a lot.
-C|A liberdade tem mais valor do que o conforto.||Freedom has more value than comfort.
+C|A liberdade tem mais valor do que o conforto.||Freedom {has more value|is worth more} than comfort.
 C|Toda criança merece atenção e apoio.||{Every child deserves|All children deserve} attention and support.
 C|Nós damos valor à nossa privacidade.|dar valor = value|We {|really }value our privacy.
 C|O silêncio dele me incomoda.|incomodar = bother|His silence {bothers|annoys} me.

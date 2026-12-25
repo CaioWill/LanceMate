@@ -27,6 +27,7 @@ const ADMIN_CONTENT_KINDS={resposta:"Minha resposta estava certa",portugues:"O p
   texto:"Texto mal escrito",traducao:"Tradução errada",conceito:"Explicação errada",posicao:"Posição ou lance errado",solucao:"Solução errada",incompleto:"Falta alguma coisa",acessibilidade:"Difícil de ler ou usar",creditos:"Crédito errado",outro:"Outra coisa"};
 const ADMIN_FAULT_KINDS={test:"Teste do app",error:"Erro na tela",promise:"Erro na tela",file:"Arquivo",closed:"O app fechou",frozen:"O app travou",screen:"A tela parou"};
 const ADMIN_TEXT={
+  "Estes números também ficam na tela inicial do aparelho: segure um espaço vazio, toque em Widgets, procure LanceMate e escolha Administração.":["These numbers can also stay on your home screen: hold an empty space, tap Widgets, look for LanceMate and choose Administration.","Estos números también pueden quedar en la pantalla de inicio: mantén pulsado un espacio vacío, toca Widgets, busca LanceMate y elige Administración."],
   "Apoio":["Support","Apoyo"],"{money} este mês":["{money} this month","{money} este mes"],"Este mês":["This month","Este mes"],"Entrou {money}.":["{money} came in.","Entraron {money}."],"Nada entrou ainda.":["Nothing came in yet.","Aún no ha entrado nada."],
   "Sobrou {money} dos meses passados.":["{money} left over from past months.","Sobraron {money} de los meses pasados."],"Faltam {money} de devoluções.":["{money} still to cover from money given back.","Faltan {money} por devoluciones."],
   "{raised} de {target}":["{raised} of {target}","{raised} de {target}"],"Cada meta só começa a encher quando a de cima está cheia.":["Each goal only starts to fill when the one above is full.","Cada meta solo empieza a llenarse cuando la de arriba está llena."],
@@ -46,6 +47,15 @@ const ADMIN_TEXT={
   "1 doação mensal, já somada neste mês.":["1 monthly donation, already added this month.","1 donación mensual, ya sumada este mes."],"{n} doações mensais, já somadas neste mês.":["{n} monthly donations, already added this month.","{n} donaciones mensuales, ya sumadas este mes."],
   "Vale para as próximas. O que já entrou não muda.":["It counts for the next ones. What came in does not change.","Vale para las próximas. Lo que ya entró no cambia."],"1 dólar passa a valer {money}.":["1 dollar is now worth {money}.","1 dólar pasa a valer {money}."],
   "Cotação guardada.":["Rate saved.","Cotización guardada."],"Escreva quanto vale 1 dólar, de 1 a 100 reais. Exemplo: {example}":["Write what 1 dollar is worth, from 1 to 100 reais. Example: {example}","Escribe cuánto vale 1 dólar, de 1 a 100 reales. Ejemplo: {example}"],
+  "Cotação do dólar":["Dollar rate","Cotización del dólar"],"Automática":["Automatic","Automática"],"Na mão":["By hand","A mano"],"Trocar na mão":["Change by hand","Cambiar a mano"],"Voltar para a automática":["Back to automatic","Volver a la automática"],
+  "Banco Central do Brasil, {day}. Muda sozinha uma vez por dia.":["Central Bank of Brazil, {day}. It changes by itself once a day.","Banco Central de Brasil, {day}. Cambia sola una vez al día."],
+  "Guardada por você. A do Banco Central entra sozinha.":["Saved by you. The one from the Central Bank comes in by itself.","Guardada por ti. La del Banco Central entra sola."],"O servidor busca no Banco Central uma vez por dia.":["The server gets it from the Central Bank once a day.","El servidor la busca en el Banco Central una vez al día."],
+  "Desde {day}. Fica assim até você voltar para a automática.":["Since {day}. It stays until you go back to automatic.","Desde el {day}. Sigue así hasta que vuelvas a la automática."],"A do Banco Central é {money}, de {day}.":["The one from the Central Bank is {money}, from {day}.","La del Banco Central es {money}, del {day}."],
+  "O Banco Central mandou {money} em {day}, muito diferente da anterior. Continua valendo a última boa. Se for isso mesmo, troque na mão.":["The Central Bank sent {money} on {day}, very different from the one before. The last good one still counts. If it is right, change it by hand.","El Banco Central envió {money} el {day}, muy distinta de la anterior. Sigue valiendo la última buena. Si es correcta, cámbiala a mano."],
+  "Sem resposta do Banco Central desde {day}. Continua valendo a última boa.":["No answer from the Central Bank since {day}. The last good one still counts.","Sin respuesta del Banco Central desde el {day}. Sigue valiendo la última buena."],
+  "1 dólar volta a valer o que o Banco Central diz.":["1 dollar is worth what the Central Bank says again.","1 dólar vuelve a valer lo que dice el Banco Central."],"Cotação automática de novo.":["Automatic rate again.","Cotización automática de nuevo."],
+  "Automática, do Banco Central, {day}.":["Automatic, from the Central Bank, {day}.","Automática, del Banco Central, {day}."],"A que você guardou.":["The one you saved.","La que guardaste."],"Na mão, só nesta doação.":["By hand, only for this donation.","A mano, solo en esta donación."],"Usar a guardada":["Use the saved one","Usar la guardada"],
+  "Você voltou para a cotação automática":["You went back to the automatic rate","Volviste a la cotización automática"],"{who} voltou para a cotação automática":["{who} went back to the automatic rate","{who} volvió a la cotización automática"],
   "De onde veio":["Where it came from","De dónde vino"],"Pix por fora":["Pix, outside LivePix","Pix, fuera de LivePix"],"GitHub":["GitHub","GitHub"],"Valor em dólar":["Amount in dollars","Importe en dólares"],"Dá {money}.":["That is {money}.","Son {money}."],
   "Escreva um valor de 1 dólar a 1 milhão. Exemplo: {example}":["Write an amount from 1 dollar to 1 million. Example: {example}","Escribe un importe de 1 dólar a 1 millón. Ejemplo: {example}"],
   "{usd}, com o dólar a {rate}: vai somar {money} neste mês.":["{usd}, with the dollar at {rate}: this adds {money} to this month.","{usd}, con el dólar a {rate}: se sumarán {money} a este mes."],
@@ -160,7 +170,7 @@ const ADMIN_TEXT={
   "Conta não encontrada.":["Account not found.","No se encontró la cuenta."],
   "Muitas tentativas. Espere um pouco e tente de novo.":["Too many attempts. Wait a little and try again.","Demasiados intentos. Espera un poco e inténtalo de nuevo."],
   "Não deu certo. Tente de novo.":["That did not work. Try again.","No funcionó. Inténtalo de nuevo."],
-  "Esperando":["Waiting","En espera"],"Resolvidas":["Resolved","Resueltas"],"Respondidas":["Answered","Respondidas"],
+  "Esperando":["Waiting","En espera"],"Respondidas":["Answered","Respondidas"],
   "Nenhuma denúncia esperando.":["No reports waiting.","No hay denuncias en espera."],"Nenhuma denúncia resolvida ainda.":["No resolved reports yet.","Aún no hay denuncias resueltas."],
   "Nenhuma sugestão esperando.":["No suggestions waiting.","No hay sugerencias en espera."],"Nenhuma sugestão respondida ainda.":["No answered suggestions yet.","Aún no hay sugerencias respondidas."],
   "Mostrar mais":["Show more","Mostrar más"],"Ver detalhes":["See details","Ver detalles"],
@@ -281,7 +291,7 @@ function adminCodeForm({t,factors,title,text,verify,explain,done,cancel,alive=()
 /* options: language() · user (own account id) · factors:[{id,label}] · confirmed (code already accepted) · rpc(name,body) · elevate(factor,code)
    title(text) · leave() or null · placeBack(button), beside the title · lost(message) · pending(number) · tests:{open(body,status),hint()} or null · capacityWrites · connectSupport() or nothing */
 function createAdminPanel(root,options) {
-  const slot=()=>adminSlot(options.language()), t=adminWords(options.language);
+  const t=adminWords(options.language);
   const node=(tag,text,className)=>{const item=document.createElement(tag);if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;};
   const button=(text,action,className)=>{const item=node("button",text,className);item.type="button";item.onclick=action;return item;};
   const icon=name=>{
@@ -459,7 +469,7 @@ function createAdminPanel(root,options) {
     async faults(){try{return {count:Number(await rpc("faults_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async staff(){await fill("staff");const count=rows("staff").length;return {line:count?count===1?t("1 pessoa"):t("{n} pessoas",{n:count}):t("Só você, por enquanto")};},
     async capacity(){try{const state=capacityState(await rpc("capacity"));return {line:t(state.word),alarm:state.level>=3};}catch(error){if(missing(error))return {line:t("Medição ainda não ligada")};throw error;}},
-    async support(){try{const [{raised},{requests}]=await Promise.all([rpc("support"),rpc("sponsors")]),line=t("{money} este mês",{money:reais(raised)});return {line:requests.length?line+" · "+t(requests.length===1?"1 pedido de selo":"{n} pedidos de selo",{n:requests.length}):line};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
+    async support(){try{const [{raised},{requests}]=await Promise.all([rpc("support"),rpc("sponsors")]),line=t("{money} este mês",{money:reais(raised)});return {raised,seals:requests.length,line:requests.length?line+" · "+t(requests.length===1?"1 pedido de selo":"{n} pedidos de selo",{n:requests.length}):line};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async tests(){return {line:t(await options.tests.hint()?"O app foi atualizado. Vale um teste rápido.":"Confira se tudo funciona neste aparelho")};},
     async audit(){return {line:t("O que a equipe fez")};}
   };
@@ -470,6 +480,7 @@ function createAdminPanel(root,options) {
   async function homeScreen(mark) {
     const phrase=node("h2",t("Conferindo…"),"adm-headline"),list=group("adm-list"),role=node("p",t(ADMIN_ROLES[access.member_role]),"adm-muted"),result=new Map();
     phrase.setAttribute("aria-live","polite");body.append(phrase,role,list);
+    if(options.widget)body.append(node("p",t("Estes números também ficam na tela inicial do aparelho: segure um espaço vazio, toque em Widgets, procure LanceMate e escolha Administração."),"adm-muted"));
     const areas=ADMIN_AREAS.filter(([id])=>may(id));
     const lines=new Map(areas.map(([id,label])=>{
       const row=button(undefined,()=>go(id),"adm-row"),text=node("span",undefined,"adm-rowtext"),line=node("span",t("Conferindo…")),count=node("span",undefined,"adm-count"),mark=node("span",undefined,"adm-icon");
@@ -480,6 +491,7 @@ function createAdminPanel(root,options) {
       if(result.size<areas.length)return;
       const done=[...result.values()],waiting=done.reduce((sum,item)=>sum+(item.count||0)+(item.alarm?1:0),0);
       phrase.textContent=waiting?waiting===1?t("1 coisa espera por você"):t("{n} coisas esperam por você",{n:waiting}):done.some(item=>item.error)?t("Não deu para conferir tudo"):t("Tudo em dia");
+      options.numbers?.({content:result.get("content")?.count,ideas:result.get("contributions")?.count,seals:result.get("support")?.seals,money:result.get("support")?.raised});
       if(!done.some(item=>item.error))options.pending?.(done.reduce((sum,item)=>sum+(item.count||0),0));
     };
     const check=async id=>{
@@ -1049,7 +1061,7 @@ function createAdminPanel(root,options) {
       const card=group("adm-card adm-bars",heading(t("Este mês")),node("p",state.raised>0?t("Entrou {money}.",{money:reais(state.raised)}):t("Nada entrou ainda."),"adm-answer")),fail=problem();
       if(state.carry)card.append(node("p",t(state.carry>0?"Sobrou {money} dos meses passados.":"Faltam {money} de devoluções.",{money:reais(Math.abs(state.carry))}),"adm-muted"));
       for(const goal of state.goals){
-        const row=node("div"),meter=node("progress");meter.max=goal.target;meter.value=goal.raised;meter.setAttribute("aria-label",goal.name);
+        const row=node("div"),meter=node("progress");meter.max=goal.target;meter.value=goal.raised;meter.toggleAttribute("data-some",goal.raised>0);meter.setAttribute("aria-label",goal.name);
         row.append(group("adm-barline",node("strong",goal.name),node("span",t("{raised} de {target}",{raised:reais(goal.raised),target:reais(goal.target)}))),meter);card.append(row);
       }
       const wait=group("adm-wait"),turnOn=()=>options.connectSupport().then(()=>null,error=>{
@@ -1121,7 +1133,22 @@ function createAdminPanel(root,options) {
         card.append(node("p",t(github.due===1?"Falta 1 doação mensal neste mês: {usd}. O GitHub não avisa a cada mês: confira lá e some quando tiver sido paga.":"Faltam {n} doações mensais neste mês: {usd}. O GitHub não avisa a cada mês: confira lá e some quando todas tiverem sido pagas.",{n:github.due,usd:dollars(github.due_usd)})));
         if(dollar)card.append(button(t("Somar {money}",{money}),()=>change(fail,t("Doações mensais"),t("Vai somar {money} neste mês.",{money}),()=>rpc("support_month"),t("{money} somados.",{money}),t("As doações deste mês já tinham entrado.")),"adm-primary"));
       }else if(github.monthly)card.append(node("p",t(github.monthly===1?"1 doação mensal, já somada neste mês.":"{n} doações mensais, já somadas neste mês.",{n:github.monthly}),"adm-muted"));
-      card.append(label,node("p",t("Vale para as próximas. O que já entrou não muda."),"adm-muted"),fail,save);
+      const next=node("p",t("Vale para as próximas. O que já entrou não muda."),"adm-muted"),now=state.rate;
+      if(now){
+        // The server asks the Central Bank once a day. By hand is the exception, and one tap goes back.
+        const money=value=>rateMoney(value*10000),swap=button(t("Trocar na mão"),()=>{for(const part of [label,next,save])part.hidden=false;swap.hidden=true;rate.focus();});
+        for(const part of [label,next,save])part.hidden=true;
+        card.append(node("h3",t("Cotação do dólar")),group("adm-barline",...(dollar?[node("strong",rateMoney(dollar))]:[]),node("span",t(now.auto?"Automática":"Na mão"))),
+          node("p",now.bank?t("Banco Central do Brasil, {day}. Muda sozinha uma vez por dia.",{day:dayText(now.day)}):!now.auto?t("Desde {day}. Fica assim até você voltar para a automática.",{day:dayText(now.day)}):t(dollar?"Guardada por você. A do Banco Central entra sozinha.":"O servidor busca no Banco Central uma vez por dia."),"adm-muted"));
+        if(now.odd!=null)card.append(node("p",t("O Banco Central mandou {money} em {day}, muito diferente da anterior. Continua valendo a última boa. Se for isso mesmo, troque na mão.",{money:money(now.odd),day:dayText(now.odd_day)})));
+        if(now.seen&&Date.now()-Date.parse(now.seen)>3*86400000)card.append(node("p",t("Sem resposta do Banco Central desde {day}. Continua valendo a última boa.",{day:new Date(now.seen).toLocaleDateString(options.language())})));
+        if(!now.auto){
+          if(now.last)card.append(node("p",t("A do Banco Central é {money}, de {day}.",{money:rateMoney(now.last),day:dayText(now.last_day)}),"adm-muted"));
+          card.append(button(t("Voltar para a automática"),()=>change(fail,t("Voltar para a automática"),t("1 dólar volta a valer o que o Banco Central diz."),()=>rpc("support_rate"),t("Cotação automática de novo.")),"adm-primary"));
+        }
+        card.append(swap);
+      }
+      card.append(label,next,fail,save);
       card.onsubmit=event=>{
         event.preventDefault();const value=rateOf(rate.value);
         if(!value){fail.textContent=rateFault();rate.focus();return;}
@@ -1131,11 +1158,12 @@ function createAdminPanel(root,options) {
     }
     function addCard() {
       const card=node("form",undefined,"adm-card"),origin=node("label",t("De onde veio")),way=node("select"),[real,cents]=field("Valor em reais","cents"),[foreign,usd]=field("Valor em dólar","usd"),[worth,rate]=field("Quanto vale 1 dólar, em reais","rate",state.dollar?rateText(state.dollar):""),
-        pair=group("adm-pair",foreign,worth),sum=node("p",undefined,"adm-answer"),fail=problem(),send=node("button",t("Somar"));card.noValidate=true;
+        pair=group("adm-pair",foreign,worth),whose=node("p",undefined,"adm-muted"),again=button(t(state.rate?.bank?"Voltar para a automática":"Usar a guardada"),()=>{rate.value=rateText(state.dollar);draw();rate.focus();}),sum=node("p",undefined,"adm-answer"),fail=problem(),send=node("button",t("Somar"));card.noValidate=true;
       const request=crypto.randomUUID(); // two taps, or a lost answer, add it once
       way.name="way";for(const [id,text] of Object.entries(GIFT_WAYS))way.add(new Option(t(text),id));origin.append(way);send.type="submit";sum.setAttribute("role","status");
       const total=()=>{const amount=centsOf(usd.value),value=rateOf(rate.value);return amount&&value?{amount,value,cents:Math.max(1,Math.round(amount*value/10000))}:null;};
-      const draw=()=>{const github=way.value==="github",all=github&&total();real.hidden=github;pair.hidden=!github;sum.hidden=!all;sum.textContent=all?t("Dá {money}.",{money:reais(all.cents)}):"";};
+      const draw=()=>{const github=way.value==="github",all=github&&total();real.hidden=github;pair.hidden=!github;sum.hidden=!all;sum.textContent=all?t("Dá {money}.",{money:reais(all.cents)}):"";
+        const own=rateOf(rate.value)!==state.dollar;whose.hidden=!github||!state.rate||!state.dollar;again.hidden=whose.hidden||!own;whose.textContent=t(own?"Na mão, só nesta doação.":state.rate?.bank?"Automática, do Banco Central, {day}.":"A que você guardou.",{day:state.rate?.day?dayText(state.rate.day):""});};
       way.onchange=usd.oninput=rate.oninput=draw;draw();
       card.onsubmit=event=>{
         event.preventDefault();const github=way.value==="github",all=github&&total(),amount=github?all?.amount:centsOf(cents.value);
@@ -1144,7 +1172,7 @@ function createAdminPanel(root,options) {
         void change(fail,t("Somar uma doação"),github?t("{usd}, com o dólar a {rate}: vai somar {money} neste mês.",{usd:dollars(amount),rate:rateMoney(all.value),money}):t("Vai somar {money} neste mês.",{money}),
           ()=>rpc("support_gift",{way:way.value,amount,dollar:github?all.value:null,request}),t("{money} somados.",{money}));
       };
-      card.append(heading(t("Somar uma doação")),node("p",t("Para o que não entrou sozinho. O nome de quem doou não é guardado."),"adm-muted"),origin,real,pair,sum,fail,send);return card;
+      card.append(heading(t("Somar uma doação")),node("p",t("Para o que não entrou sozinho. O nome de quem doou não é guardado."),"adm-muted"),origin,real,pair,whose,again,sum,fail,send);return card;
     }
     function receivedCard() {
       const list=node("ol",undefined,"adm-history"),fail=problem();
@@ -1221,7 +1249,7 @@ function createAdminPanel(root,options) {
     if(row.action==="player.lift")return say("Você desfez um aviso ou uma suspensão","{who} desfez um aviso ou uma suspensão");
     if(row.action==="staff.change")return !d.after?say("Você tirou {person} da equipe","{who} tirou {person} da equipe"):!d.before?say("Você colocou {person} na equipe","{who} colocou {person} na equipe"):say("Você mudou o acesso de {person}","{who} mudou o acesso de {person}");
     if(row.action==="signup.rules"){const open=(d.after?.google&&!d.before?.google)||(d.after?.email&&!d.before?.email);return open?say("Você abriu o cadastro","{who} abriu o cadastro"):say("Você fechou o cadastro","{who} fechou o cadastro");}
-    const support={"support.goals":"mudou as metas de apoio","support.add":"somou uma doação","support.undo":"desfez uma doação","support.connect":"pediu para ligar os avisos do LivePix","support.dollar":"mudou a cotação do dólar","support.month":"somou as doações mensais",
+    const support={"support.goals":"mudou as metas de apoio","support.add":"somou uma doação","support.undo":"desfez uma doação","support.connect":"pediu para ligar os avisos do LivePix","support.dollar":"mudou a cotação do dólar","support.rate":"voltou para a cotação automática","support.month":"somou as doações mensais",
       "sponsor.give":"reconheceu o apoio de {person}","sponsor.refuse":"recusou um pedido de selo","sponsor.end":"tirou o selo de {person}","sponsor.open":"mudou os pedidos de selo"}[row.action];
     if(support)return say("Você "+support,"{who} "+support);
     if(row.action.startsWith("capacity."))return say("Você mudou os limites do servidor","{who} mudou os limites do servidor");

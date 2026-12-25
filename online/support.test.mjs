@@ -200,7 +200,7 @@ test("apoio: limite de leitura por rede, ninguém chama as funções do servidor
       for(const table of ["support_settings","support_goals","support_entries","support_reads"])await assert.rejects(rows("select * from lance_admin."+table),no,table);
       for(const inner of ["support_now()","support_split()","support_close()","support_owner(false)"])await assert.rejects(rows("select lance_admin."+inner),no,inner);
     }
-    await asService();await db.exec(await file("045_sponsors.down.sql"));await db.exec(await file("044_support.down.sql"));
+    await asService();await db.exec(await file("046_dollar_rate.down.sql"));await db.exec(await file("045_sponsors.down.sql"));await db.exec(await file("044_support.down.sql"));
     assert.equal((await rows("select count(*)::int n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where p.proname like '%support%' and n.nspname in ('public','lance_admin')"))[0].n,0);
     await db.exec(await file("044_support.sql"));assert.equal((await s.look()).goals.length,3);
   } finally {await db.close();}

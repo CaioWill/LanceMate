@@ -43,9 +43,23 @@ const GOALS=[goal("server","month",14000,14000),goal("play","once",14000,3550),g
     }
     // Opened again at once, it does not ask again
     {const work=await app();await show(work);await work.window.locator("[role=progressbar]").first().waitFor();await work.window.locator("#supportBack").click();const calls=work.asked.length;await show(work);assert.equal(await work.window.locator("[role=progressbar]").count(),4);assert.equal(work.asked.length,calls);await work.context.close();}
-    // Nothing given this month, no server, no internet, refused and strange answers: the reasons, no bar, and the button works
+    // Nothing given this month: the same bars, at zero, with how much is missing and what each one is for
+    for (const [language,said,why] of [["pt-BR",/^0%\. R\$ 0 de R\$ 140\. Faltam R\$ 140$/,"Contas, partidas pela internet e a cópia do seu progresso."],["en",/^0%\. R\$ 0 of R\$ 140\. R\$ 140 to go$/,"Accounts"],["es",/^0%\. R\$ 0 de R\$ 140\. /,"Cuentas"]]) {
+      const work=await app({language,answer:{shown:true,started:false,goals:GOALS.map(item=>({...item,raised:0}))}}),{window}=work;await show(work);await window.locator("[role=progressbar]").first().waitFor();
+      const bars=window.locator("[role=progressbar]");assert.deepEqual(await bars.evaluateAll(list=>list.map(bar=>bar.getAttribute("aria-valuenow"))),["0","0","0","0"]);
+      assert.match((await bars.first().getAttribute("aria-valuetext")).replace(/\u00a0/g," "),said);assert.equal(await window.locator("[data-done],.support-why").count(),0);
+      assert((await window.locator(".support-goals li").first().textContent()).includes(why));assert.equal(await window.locator(".support-reason").count(),3,"a goal the owner wrote has no reason to show");
+      if (photos) await work.page.screenshot({path:photos+"/apoio-zero-"+language+".png"});
+      assert.deepEqual(work.errors,[]);await work.context.close();
+    }
+    // From the first real a small piece shows, and what is written stays true; at zero there is none, and a full one stays full
+    {const work=await app({answer:{shown:true,started:true,goals:[goal("server","month",15000,15000),goal("play","once",15000,1),goal("claude","month",59000,200),goal("x","once",15000,0)]}}),{window}=work;await show(work);await window.locator("[role=progressbar]").first().waitFor();
+      const bars=await window.locator("[role=progressbar]").evaluateAll(list=>list.map(bar=>[bar.getAttribute("aria-valuenow"),bar.getAttribute("aria-valuetext").replace(/\u00a0/g," "),Math.round(bar.firstElementChild.getBoundingClientRect().width),Math.round(bar.getBoundingClientRect().width)]));
+      assert.deepEqual(bars.map(bar=>bar[2]),[bars[0][3],8,8,0]);assert.deepEqual(bars.map(bar=>bar[0]),["100","0","0","0"]);assert.equal(bars[1][1],"0%. R$ 0,01 de R$ 150. Faltam R$ 149,99");assert.equal(bars[2][1],"0%. R$ 2 de R$ 590. Faltam R$ 588");
+      if (photos) await work.page.screenshot({path:photos+"/apoio-pedacinho.png"});await work.context.close();}
+    // No server, no internet, refused and strange answers: the reasons, no bar with an invented zero, and the button works
     const strange=[{shown:true,started:true,goals:[goal("x","year",1,0)]},{shown:true,started:true,goals:[goal("x","month",0,0)]},{shown:true,started:true,goals:[goal("x","month",10,-1)]},{shown:true,started:true,goals:Array(9).fill(GOALS[0])},{shown:true,goals:GOALS},{shown:1,started:true,goals:[]},[],null];
-    for (const options of [{answer:{shown:true,started:false,goals:GOALS}},{server:false},{answer:"down"},{answer:404},{answer:429},...strange.map(answer=>({answer}))]) {
+    for (const options of [{server:false},{answer:"down"},{answer:404},{answer:429},...strange.map(answer=>({answer}))]) {
       const work=await app(options);await show(work);await work.page.waitForTimeout(250);
       assert.equal(await work.window.locator("[role=progressbar]").count(),0);assert((await work.window.locator(".support-why li").count())>=3,JSON.stringify(options));
       if (photos&&options.server===false) await work.page.screenshot({path:photos+"/apoio-sem-metas.png"});

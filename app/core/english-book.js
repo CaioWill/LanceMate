@@ -5,9 +5,9 @@
 "use strict";
 const C=root.BookCore;
 /* o texto e os desenhos só são carregados quando o livro abre */
-const LIST=[{id:"b1",title:"The Midnight Bus",n:8,after:"c8",files:["english-book-1.js","english-book-art-1.js"]},
-  {id:"b2",title:"Who Took the Egg?",n:10,after:"12",files:["english-book-2.js","english-book-art-2.js"]},
-  {id:"b3",title:"The Empty Seat",n:12,after:"22",files:["english-book-3.js","english-book-art-3.js"]}];
+const LIST=[{id:"b1",art:"bus1",title:"The Midnight Bus",n:8,after:"c8",files:["english-book-1.js","english-book-art-1.js"]},
+  {id:"b2",art:"ovo1",title:"Who Took the Egg?",n:10,after:"12",files:["english-book-2.js","english-book-art-2.js"]},
+  {id:"b3",art:"lugar1",title:"The Empty Seat",n:12,after:"22",files:["english-book-3.js","english-book-art-3.js"]}];
 root.EnglishBook={LIST,attach(h){
   const {ic,esc,md,go,wide,top}=h,book=()=>root.EnglishBooks?.[meta.id];
   let timer=0,meta=LIST[0];
@@ -25,9 +25,9 @@ root.EnglishBook={LIST,attach(h){
   /* convite em Aprender: um botão por livro */
   const unit=id=>id[0]==="c"?+id.slice(1):+id+12;
   function card(){
-    return `<section class="en-list-sec livro-entrada"><h2>Livros</h2>${LIST.map((m,i)=>{
+    return `<section class="en-list-sec livro-entrada"><h2>Livros</h2><div class="en-covers">${LIST.map((m,i)=>{
       const o=mine(m),soon=!begun(o)&&h.before(m.after);
-      return `<button class="en-pick" data-a="livro" data-i="${i}"><span class="en-startic">${ic("book")}</span><span><b lang="en">${esc(m.title)}</b><span class="en-sm">${finished(o)>=m.n?"Você leu o livro todo.":begun(o)?`Você está no capítulo ${o.c+1} de ${m.n}.`:soon?`${m.n} capítulos. Melhor&nbsp;depois da unidade ${unit(m.after)}.`:`Uma história em ${m.n} capítulos.`}</span></span>${ic("go")}</button>`;}).join("")}</section>`;
+      return `<button data-a="livro" data-i="${i}">${h.cover(m.art)}<b lang="en">${esc(m.title)}</b><span class="en-sm">${finished(o)>=m.n?"Você leu o livro todo":begun(o)?`No capítulo ${o.c+1} de ${m.n}`:`${m.n} capítulos${soon?`<br>Depois da unidade ${unit(m.after)}`:""}`}</span></button>`;}).join("")}</div></section>`;
   }
   function list(){
     const b=book(),o=mine(),all=finished(o)>=meta.n;
@@ -95,7 +95,7 @@ root.EnglishBook={LIST,attach(h){
       livroreler:()=>set("ler",{back:1,fb:V().fb}),
       livrovolta:()=>set("perg",{fb:V().fb}),
       livroresp:b=>{const v=V();if(v.fb)return;v.sel=null;v.fb={pick:+b.dataset.i};const q=mine().q;q.ok[q.i]=v.fb.pick===0?1:0;},
-      livroprox:()=>{const o=mine(),q=o.q,n=chap(o.c).ask.length;if(q.i<n-1){q.i++;return set("perg");}o.done[o.c]={ok:q.ok.filter(Boolean).length};o.q=null;o.p=0;set("fim");}
+      livroprox:()=>{const o=mine(),q=o.q,n=chap(o.c).ask.length;if(q.i<n-1){q.i++;return set("perg");}o.done[o.c]={ok:q.ok.filter(Boolean).length};h.studied();o.q=null;o.p=0;set("fim");}
     }
   };
   /* terminou o capítulo: ao sair do fim, o próximo já é o lugar onde parou */

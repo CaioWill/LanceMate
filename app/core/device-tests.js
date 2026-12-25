@@ -135,7 +135,8 @@ const deviceTests=(()=>{
 
   // Everything kept on the device, except what belongs to these tests, the session keys and the list of notices.
   async function digest() {
-    const own=[RESULTS_KEY,RUNNING_KEY,"lcNotices","lcFaults","lcFaultSender"];
+    // The last two are what the widgets show, worked out by the app itself.
+    const own=[RESULTS_KEY,RUNNING_KEY,"lcNotices","lcFaults","lcFaultSender","lcNextStep","lcDailyPuzzles"];
     let sum=new Uint8Array(32);
     const add=async text=>{
       const bytes=new TextEncoder().encode(text),joined=new Uint8Array(32+bytes.length);

@@ -64,7 +64,7 @@ C|Meu prazo é mais curto que o seu.||My deadline is {shorter|tighter} than your
 C|Eles demitiram dez pessoas na semana passada.||They fired {ten|10} people last week.
 C|O trabalho de meio período paga menos.|menos = less|Part-time work pays less.
 C|A empresa quer melhorar as reuniões.||The company wants to improve {the|its|their|} meetings.
-D|O chefe que me contratou já se aposentou.|já = already|The boss {who|that} hired me {{has|} already retired|has retired {|already}}.
+D|O chefe que me contratou já se aposentou.|já = already|The boss {who|that} hired me {{has|} already retired|has retired {|already}|is already retired}.
 D|Eu deveria ter mandado o currículo antes do prazo.|arrependimento|I should have sent {the|my} resume before the deadline.
 D|Nós estávamos em uma reunião quando a luz acabou.|a luz acabou = the lights went out|We were in a meeting when the {{lights|light} went out|power went out}.
 D|Meu tio trabalhava no turno da noite.|antes, não mais|My uncle {used to work|worked} {|on} the night shift.

@@ -50,7 +50,7 @@ C|O ônibus é às seis e meia.|e meia = half past|The bus is at {half past six|
 C|A aula é na segunda à noite.|na segunda = on Monday|{The|My} {class|lesson} is on Monday {evening|night}.
 C|A sua aula é amanhã à tarde?||Is your {class|lesson} tomorrow afternoon?
 C|Por que você está triste esta semana?||Why are you sad this week?
-C|Meu amigo faz doze anos hoje!|faz doze anos = is twelve|My friend is twelve {years old|} today!
+C|Meu amigo faz doze anos hoje!|faz doze anos = is twelve|My friend {is|turns} twelve {years old|} today!
 C|É meio-dia e quinze.|doze e quinze|It is {twelve fifteen|fifteen past twelve|a quarter past twelve|quarter past twelve}.
 C|É cedo. São cinco horas.||It is early. It is five {o'clock|}.
 C|Os seus amigos estão na escola?|na escola = at school|Are your friends at school?

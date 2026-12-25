@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal"
+    android:background="@drawable/widget_person" android:foreground="@drawable/widget_person_edge" android:clickable="true" android:focusable="true">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="152dp">
+        <ImageView android:id="@+id/back" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/widget_panel_top" android:tint="@color/call_clari" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/face" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/call_clari" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <TextView android:id="@+id/name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="12dp" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/widget_text" />
+</LinearLayout>

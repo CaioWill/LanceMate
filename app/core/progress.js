@@ -275,7 +275,9 @@ function nextTrainingDays(previous,activity,now=Date.now()) {
 function recordTraining(activity,now=Date.now(),opening) {
   // Explicit device exercises (history, exam, endings) keep their existing
   // installation counters. Never infer individual ownership from completion.
-  return save({activity,now},opening);
+  const saved=save({activity,now},opening);
+  if(saved)studyDays.done("chess");
+  return saved;
 }
 
 function recordOwnedTraining(activity,authority){

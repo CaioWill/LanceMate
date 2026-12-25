@@ -29,8 +29,8 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
    fim+=c&&c.estado.lento?.6:.14;}).catch(e=>nota("erro voz",String(e))).finally(()=>{falando--;});return fila;}
  const tocando=new Set(),calou=async()=>{while(falando>0||ctx.currentTime<fim-.02)await espera(40);};
  function cala(){vez++;fim=0;tts&&tts.cala&&tts.cala();for(const s of tocando)try{s.stop();}catch(e){}tocando.clear();}
- /* a força do som, para mexer a boca */
- function mede(){const eu=sessao,a=new Float32Array(512);const anda=()=>{if(eu!==sessao)return;olho.getFloatTimeDomainData(a);let q=0;for(const x of a)q+=x*x;aviso.som&&aviso.som(Math.min(1,Math.sqrt(q/a.length)*6));requestAnimationFrame(anda);};anda();}
+ /* o som que está saindo agora, para a boca e a legenda */
+ function mede(){const eu=sessao,a=new Float32Array(512),le=root.ExpressaoChamada.ouvido(ctx.sampleRate),anda=t=>{if(eu!==sessao)return;olho.getFloatTimeDomainData(a);const b=le.le(a,t);aviso.som&&aviso.som(b.n,false,b);requestAnimationFrame(anda);};anda(performance.now());}
  /* ---- ouvido ---- */
  let nid=0;const esp=new Map(),pede=(m,tr=[])=>new Promise((ok,no)=>{const id=++nid;esp.set(id,[ok,no]);W.postMessage({id,...m},tr);});
  async function abreSaida(){const velha=ctx,x=ctx=new AudioContext();fim=0;if(velha)velha.close();olho=x.createAnalyser();olho.fftSize=512;saida=x.createGain();saida.gain.value=mudo?0:1;olho.connect(saida).connect(x.destination);await x.resume();}
@@ -54,10 +54,10 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
    if(st==="nada"){larga();ok({texto:"",conf:1});}
    if(st==="fim"){larga();const x=cedo&&cedoEm>=e.last-.03?null:em16(P,sr);(x?pede({tipo:"ouve",som:x},[x.buffer]):cedo).then(r=>ok(r||{texto:"",conf:0}),()=>ok({texto:"",conf:0}));}};});}
  /* ---- a chamada ---- */
- const FALAS=[];
+ const FALAS=[],serio=()=>Boolean(c&&(c.estado.cuidado>0||c.estado.luto));/* conversa triste: a cara não ri */
  async function turno(texto,conf){const t0=performance.now(),junta=[];let pr=0;if(texto)FALAS.push({texto,conf});aviso.pensa&&aviso.pensa(texto);
-  const eu=sessao,r=await c.ouve(texto,{conf,aoFalar:x=>{if(eu!==sessao)return;if(!pr)pr=performance.now()-t0;junta.push(x);ultima=junta.join(" ");aviso.diz&&aviso.diz(ultima);fala(x);}});
-  if(eu!==sessao||!r)return null;aviso.livre&&aviso.livre();if(!junta.length){aviso.diz&&aviso.diz(r.texto);fala(r.texto,r.vel||1);}ultima=r.texto;nota("troca",JSON.stringify({texto,tipo:r.tipo,resposta:r.texto,ms:Math.round(pr||performance.now()-t0)}));
+  const eu=sessao,r=await c.ouve(texto,{conf,aoFalar:x=>{if(eu!==sessao)return;if(!pr)pr=performance.now()-t0;junta.push(x);ultima=junta.join(" ");aviso.diz&&aviso.diz(ultima,false,serio());fala(x);}});
+  if(eu!==sessao||!r)return null;aviso.livre&&aviso.livre();if(!junta.length){aviso.diz&&aviso.diz(r.texto,false,serio());fala(r.texto,r.vel||1);}ultima=r.texto;nota("troca",JSON.stringify({texto,tipo:r.tipo,resposta:r.texto,ms:Math.round(pr||performance.now()-t0)}));
   await calou();return r;}
  function acaba(r){
   if(!viva)return;viva=false;sessao++;cala();para&&para();fechaMic();const s=c.resumo();nota("reprovas",JSON.stringify({geradas:c.estado.geradas,prontas:c.estado.prontas,remendos:c.estado.remendos||0,l:c.estado.reprovas}));

@@ -562,8 +562,6 @@ body[data-focus-view="book"] #learnActivity > .bookexercise.insight { order: 1; 
   white-space:normal; overflow-wrap:var(--action-overflow-wrap,anywhere); text-align:center;
   display:flex; align-items:center; justify-content:center; gap:6px;
 }
-.action-grid > form.action-grid-item { padding:0; }
-.action-grid > form.action-grid-item > button { width:100%; min-height:44px; margin:0; align-self:stretch; }
 :is(.action-grid,.bookextras3,.clock-controls,.row,.actions) > button .icon { flex-shrink:0; }
 /* Keep compact, purposeful controls distinct. */
 #phases,#tools { flex-wrap:nowrap; }
@@ -1142,9 +1140,6 @@ body[data-focus-view="endgame"] .unit-intro .lede { color:var(--muted); margin:8
 body[data-focus-view="endgame"] #msg { order:1; margin:8px 0 14px; padding:12px; border-left:3px solid var(--accent); background:var(--raised); border-radius:0 5px 5px 0; }
 body[data-focus-view="endgame"] #msg .tu { flex-direction:column-reverse; gap:6px; }
 body[data-focus-view="endgame"] #msg .bb { width:100%; min-width:0; overflow-wrap:anywhere; line-height:1.6; }
-body[data-focus-view="endgame"] .endgame-status { order:2; margin:6px 0 12px; }
-body[data-focus-view="endgame"] .endgame-status p { margin:4px 0; color:var(--muted); }
-body[data-focus-view="endgame"] .endgame-status progress { width:100%; height:8px; accent-color:var(--accent); }
 body[data-focus-view="endgame"] .endgame-actions { order:3; }
 body[data-focus-view="endgame"] .endgame-actions button { border:1px solid var(--line); border-radius:7px; }
 body[data-focus-view="endgame"] .endgame-actions .primary { background:var(--accent); color:var(--onaccent); }
@@ -2151,7 +2146,6 @@ body[data-workspace-menu="open"] #appNav button[data-t] span { text-align:start;
 #appMain.history-workspace { min-width:0; }
 #appMain.history-workspace > #ttl { font-size:clamp(24px,3vw,38px); line-height:1.15; margin-block:0 12px; }
 #hl .history-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; margin-bottom:16px; }
-#hl .history-overline { color:var(--accent); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
 #hl .history-heading p { margin:4px 0; color:var(--muted); }
 #hl #historyImportStatus { grid-column:1/-1; }
 #hl #historyImportStatus:empty { display:none; }
@@ -2562,9 +2556,6 @@ details[data-phase-accuracy] p:not(:last-child) { text-align:start; }
 /* Form controls stay full-width; provider/recovery actions have distinct purposes. */
 .auth-shell { min-width:0; overflow-wrap:anywhere; }
 .auth-shell .auth-surface { border-radius:14px; padding:clamp(12px,4vw,24px); background:var(--panel); border:1px solid var(--line); box-shadow:none; }
-.auth-shell .auth-form { gap:12px; }
-.auth-shell .auth-form :is(input,button) { min-width:0; width:100%; font:inherit; }
-.auth-shell .auth-form input { border:1px solid var(--line); color:var(--text); background:var(--bg); }
 .auth-shell button { border:1px solid var(--line); border-radius:7px; padding:10px 12px; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
 .auth-shell button:enabled:not(.auth-primary):is(:focus-visible:where([data-keys] *),:active) { background:var(--raised); border-color:var(--accent); }
 @media (hover:hover) and (pointer:fine) { .auth-shell button:enabled:not(.auth-primary):hover { background:var(--raised); border-color:var(--accent); } }
@@ -2610,7 +2601,6 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 .auth-shell :is(.auth-form,.entry-body) .auth-password-toggle:enabled:is(:focus-visible:where([data-keys] *),:active) { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0; }
 @media (hover:hover) and (pointer:fine) { .auth-shell :is(.auth-form,.entry-body) .auth-password-toggle:enabled:hover { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--text); border:0; } }
 .auth-shell :is(.auth-form,.entry-body) .auth-password-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
-.auth-hint { margin:0; color:var(--muted); line-height:1.45; overflow-wrap:anywhere; }
 
 
 /* BLOCO 32 — private community and social surfaces only. Reuse the approved
@@ -2649,7 +2639,7 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 .social-b32 button:disabled { opacity:.65; cursor:not-allowed; }
 .social-b32 :is(.social-contacts,.social-invites,.social-blocked,#communityItems) { display:grid; gap:8px; min-width:0; }
 .social-b32 .social-record { display:grid; gap:8px; padding:10px; min-width:0; margin:0; border:1px solid var(--line); border-radius:9px; background:var(--bg); overflow-wrap:anywhere; }
-.social-b32 .social-record :is(p,h4),.social-b32 .social-section-heading p,.social-b32 .social-empty,.social-b32 .social-intro,.social-b32 .social-help { margin:0; }
+.social-b32 .social-record :is(p,h4),.social-b32 .social-section-heading p,.social-b32 .social-empty{ margin:0; }
 .social-b32 .social-identity { display:flex; align-items:center; gap:10px; min-width:0; }
 .social-b32 .social-record-avatar { flex:0 0 40px; height:40px; display:grid; place-items:center; border-radius:50%; background:var(--panel); border:1px solid var(--line); color:var(--pri); font-size:24px; }
 .social-b32 .social-identity small { display:block; color:var(--mute); margin-top:2px; }
@@ -2745,50 +2735,7 @@ button.account-danger:active { background:color-mix(in srgb,var(--bg),var(--dang
 
 
 /* B35.2 — seasonal layer uses the existing Appearance card. */
-#settings .seasonal-settings { display:grid; gap:8px; padding-block:12px; position:relative; }
-#settings .seasonal-settings::before,#settings .seasonal-settings::after { content:""; position:absolute; left:5%; right:5%; height:1px; background:var(--line); }
-#settings .seasonal-settings::before { top:0; }
-#settings .seasonal-settings::after { bottom:0; }
-#settings .seasonal-settings h3,#settings .seasonal-settings p { margin:0; }
-#settings .seasonal-settings label { min-width:0; }
-#settings .seasonal-settings select { width:100%; min-width:0; min-height:44px; }
 #settings .seasonal-status { font-weight:650; color:var(--text); }
-#settings .seasonal-sample { display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:12px; min-height:80px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--raised); min-width:0; }
-#settings .seasonal-sample img { border-radius:8px; }
-#settings .seasonal-sample > div:not(.seasonal-swatches) { display:grid; gap:3px; min-width:0; }
-#settings .seasonal-sample span { color:var(--muted); overflow-wrap:anywhere; }
-#settings .seasonal-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-#settings .seasonal-actions button { min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
-#settings .seasonal-actions .primary { background:var(--accent); color:var(--onaccent); }
-#settings .seasonal-actions .primary:active:not(:disabled) { background:color-mix(in srgb,var(--accent),var(--bg) 8%); color:var(--onaccent); }
-@media (hover:hover) and (pointer:fine) { #settings .seasonal-actions .primary:hover:not(:disabled) { background:color-mix(in srgb,var(--accent),var(--bg) 8%); color:var(--onaccent); } }
-#settings .seasonal-actions .primary:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
-
-#settings .seasonal-actions > button:not(.primary) { border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:8px; }
-#settings .seasonal-actions > button:not(.primary):active:not(:disabled) { background:var(--raised); }
-@media (hover:hover) and (pointer:fine) { #settings .seasonal-actions > button:not(.primary):hover:not(:disabled) { background:var(--raised); } }
-#settings .seasonal-swatches { display:flex; align-items:center; gap:4px; }
-#settings .seasonal-swatches i { width:20px; height:20px; border-radius:4px; background:var(--sample-a); border:1px solid var(--muted); }
-#settings .seasonal-swatches i:nth-child(2) { background:var(--sample-b); }
-#settings .seasonal-swatches i:nth-child(3) { background:var(--sample-c); }
-@media(max-width:500px) {
- #settings .seasonal-sample { grid-template-columns:48px minmax(0,1fr); }
- #settings .seasonal-swatches { grid-column:2; }
-}
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="light"] { --sample-a:#27654f; --sample-b:#eeebe3; --sample-c:#e9e5db; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="dark"] { --sample-a:#b8d99a; --sample-b:#131b1c; --sample-c:#293736; }
-#settings .seasonal-sample[data-sample-season="christmas"][data-sample-theme="dark"] { --sample-a:#783b45; --sample-b:#a3d5b0; --sample-c:#edc889; }
-#settings .seasonal-sample[data-sample-season="christmas"][data-sample-theme="light"] { --sample-a:#783b45; --sample-b:#226247; --sample-c:#88601c; }
-#settings .seasonal-sample[data-sample-season="halloween"] { --sample-a:#ffc17f; --sample-b:#9469b3; --sample-c:#49364f; }
-#settings .seasonal-sample[data-sample-season="newyear"] { --sample-a:#e5d3a1; --sample-b:#b8c8e0; --sample-c:#344962; }
-#settings .seasonal-sample[data-sample-season="chess"] { --sample-a:#bcdcf0; --sample-b:#e4d5a2; --sample-c:#3c526b; }
-#settings .seasonal-sample[data-sample-season="junina"] { --sample-a:#f0c18f; --sample-b:#a4d7c7; --sample-c:#674e42; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="light"][data-sample-palette="folha"] { --sample-a:#21764b; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="light"][data-sample-palette="oceano"] { --sample-a:#166b8a; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="light"][data-sample-palette="cobre"] { --sample-a:#A34C2D; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="dark"][data-sample-palette="folha"] { --sample-a:#78ce99; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="dark"][data-sample-palette="oceano"] { --sample-a:#81cce5; }
-#settings .seasonal-sample[data-sample-season=""][data-sample-theme="dark"][data-sample-palette="cobre"] { --sample-a:#F0B28D; }
 
 /* B35.2.2 — the main page scrolls at the window edge; its content keeps
    the original reading widths. Focused game/board workspaces retain their
@@ -2874,8 +2821,6 @@ button.account-danger:active { background:color-mix(in srgb,var(--bg),var(--dang
 #physicalClock:not(.clock-session) #physicalClockSetup .clock-instruction { text-align:justify; text-align-last:start; hyphens:auto; }
 /* Extremely short viewports: let the whole composition scroll rather than
    collapse the reading area to zero. The first control remains at the top. */
-@media(max-height:280px) {
-}
 
 /* B35.6.4 — refinements requested after the B35.6.3 preview. */
 .journey-home .journey-actions > .primary { overflow-wrap:normal; word-break:normal; }
@@ -3113,15 +3058,12 @@ body[data-focus-view="book"] #bookFocusLine > #backToLearnList { display:none; }
 }
 
 /* I06.4 — approved main-navigation refinement. Existing sidebar breakpoint. */
-#appNav .nav-icon-compact { display:none; }
 body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:inset 3px 0 var(--shell-accent); }
 @media(max-width:1099px) {
  :root { --nav-height:56px; }
  body:not([data-workspace-menu="open"]) #appNav { padding-block:5px 6px; }
  body:not([data-workspace-menu="open"]) #appNav button[data-t] { min-height:44px; min-width:44px; gap:0; position:relative; }
  body:not([data-workspace-menu="open"]) #appNav button[data-t] span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
- body:not([data-workspace-menu="open"]) #appNav .nav-icon-standard { display:none; }
- body:not([data-workspace-menu="open"]) #appNav .nav-icon-compact { display:block; width:24px; height:24px; }
  body:not([data-workspace-menu="open"]) #appNav button[data-t].on { background:color-mix(in srgb,var(--shell-bar),var(--shell-accent) 12%); box-shadow:none; }
 }
 @media(max-width:1099px) and (orientation:landscape) and (min-height:600px) {
@@ -3147,26 +3089,6 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 .notebook-feedback:empty{display:none}
 .notebook-feedback:not(:empty){margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--panel)}
 /* I06.5 R2: local opt-in dialog; never change board overlay SVG positioning. */
-dialog.diagnostic-intro {
- box-sizing:border-box;position:fixed;inset:0;margin:auto;
- width:min(calc(100% - 32px),25rem);max-width:calc(100% - 32px);
- height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;
- padding:16px;border:1px solid var(--line);border-radius:16px;
- background:var(--bg);color:var(--text);
-}
-dialog.diagnostic-intro > h2 {margin:0 0 12px;font-size:1.12rem;text-align:left;line-height:1.35}
-dialog.diagnostic-intro .social-content {min-width:0}
-dialog.diagnostic-intro .social-status:empty {display:none}
-.diagnostic-intro .diagnostic-pace hr,.diagnostic-intro .diagnostic-divider {width:90%;height:0;margin:12px auto;border:0;border-top:1px solid var(--line)}
-.diagnostic-intro .social-content>p {margin:16px 0 12px;text-align:justify;text-align-last:left;hyphens:auto;line-height:1.45;overflow-wrap:normal;word-break:normal}
-.diagnostic-intro .diagnostic-actions {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:8px;margin:0}
-.diagnostic-intro .diagnostic-actions > button {box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);white-space:normal;word-break:normal;overflow-wrap:normal}
-.diagnostic-intro .diagnostic-actions > .primary {background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
-.diagnostic-intro .diagnostic-actions > button:not(.primary):active {background:var(--raised)}
-@media (hover:hover) and (pointer:fine) { .diagnostic-intro .diagnostic-actions > button:not(.primary):hover {background:var(--raised)} }
-.diagnostic-intro .diagnostic-actions > .primary:active {filter:brightness(.95)}
-@media (hover:hover) and (pointer:fine) { .diagnostic-intro .diagnostic-actions > .primary:hover {filter:brightness(.95)} }
-.diagnostic-intro .diagnostic-actions > button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
 
 /* CG-SCROLL-01: preserve the former content box inside the original scroll
    owner. Only workspaces with a visible desktop scrollbar are widened. */

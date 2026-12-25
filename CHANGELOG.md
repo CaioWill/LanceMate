@@ -2,6 +2,32 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.3.0 — 2026-12-25
+
+### Adicionado
+
+- **Estudar inglês com séries e músicas famosas.** Em Aprender, Explorar, há duas aulas de método, 10 séries com 3 episódios cada e 50 músicas. Cada uma traz palavras para antes, uma ou duas coisas para notar durante e perguntas com explicação para depois. As frases de exemplo são do LanceMate: não há letra nem fala das obras. O app não toca a música nem passa a série; o botão abre uma busca no YouTube ou no Spotify. O LanceMate não tem ligação com os artistas, as gravadoras e os canais.
+- **Dias seguidos.** Terminar uma lição de xadrez ou de inglês conta o dia. A semana e o recorde ficam no Perfil, um aviso mostra quando o dia foi concluído, e há quatro medalhas novas. Quem usa conta leva os dias para outro aparelho.
+- **Três widgets no Android:** os dias seguidos com o próximo passo, o problema de xadrez do dia e a ligação em inglês. Na ligação, a pessoa escolhe um dos seis personagens. O toque abre a tela dele, e a chamada só começa com outro toque. Aparelho que não consegue ligar não mostra esse widget.
+- **100 palavras do dia a dia que faltavam no inglês,** como banana e escova de dentes, com desenho e som. Os cartões também podem ser estudados por assunto.
+- **Uma segunda série para ouvir, Thirty Years Late,** com seis episódios curtos.
+
+### Alterado
+
+- **As telas do curso de inglês foram redesenhadas:** percurso, Explorar, Cartões e Tutor. O próximo passo aparece primeiro, a unidade virou uma lista curta, e os livros e as séries têm capa.
+- **A ligação em inglês cuida melhor de quem precisa de ajuda.** Falar da própria morte ou de abuso abre a tela de apoio também em português e em espanhol. Nenhum filtro pega tudo. Dizer aos amigos que gosta deles não encerra mais a conversa.
+- **A conversa livre por ligação fica em Aprender, Explorar,** e não mais nos ajustes.
+- **Os tutores erram menos.** O de inglês aceita mais respostas certas e explica melhor os erros. O de xadrez confere de novo quando tem dúvida e só dá nome a uma ameaça que ele consegue mostrar.
+- **Quem liga em inglês tem rosto novo.** A boca acompanha o som da voz, a expressão acompanha a conversa e a roupa e o fundo mudam a cada ligação. Cada pessoa também fala mais do seu jeito. Quem desliga as animações vê o rosto quase parado.
+- **A Clari entrou no lugar da Noor,** com o mesmo gosto por astronomia. O que a pessoa já tinha contado para a Noor passa para ela.
+- **As barras das metas aparecem sempre,** mesmo no mês sem doação, com R$ 0 e quanto falta. A partir do primeiro real a barra já mostra um pedacinho. Cada meta continua dizendo para que serve o dinheiro.
+- **A cotação do dólar das doações do GitHub vem sozinha,** uma vez por dia, do Banco Central. Se ele não responder ou mandar um valor estranho, continua valendo a última boa. Na Administração, o dono vê a data, pode trocar na mão e voltar para a automática. O que já entrou não muda.
+
+### Corrigido
+
+- **No Android, o app avisa quando o arquivo escolhido chegou vazio** porque o sistema fechou o app no meio.
+- **Nas salas, um lance não se perde mais** durante a atualização automática.
+
 ## v1.2.4 — 2026-12-25
 
 ### Adicionado

@@ -31,7 +31,6 @@ function updateWelcomeHistoryNotice(notice) {
   notice.querySelector("p span").textContent=failed?"":uiText("Reabra o aplicativo para tentar novamente.");
 }
 function historyStatus() {
-  const message=historyStatusMessage();
   updateWelcomeHistoryNotice($("#historyWriteMessage"));
   const welcomeNotice=$("#welcomeHistoryStatus");
   if(welcomeNotice)updateWelcomeHistoryNotice(welcomeNotice);

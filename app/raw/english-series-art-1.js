@@ -18,6 +18,8 @@ const shelf=(x,y,w)=>r(x,y,w,7,WOOD,1,thin),clock=(x,y)=>c(x,y,15,CREAM)+line(`M
 const guitar=(x,y,k=1,a=0)=>at(x,y,k,line("M0-14V-44",WOOD2,6)+c(0,4,14,WOOD)+c(0,-12,10,WOOD)+c(0,-2,4,INK,""),a);
 const train=(x,y,k=1,f=TEAL)=>at(x,y,k,p("M-120 40V-20Q-120-44-96-44H110V40z",f)+r(-108,-32,30,26,GLASS,4,thin)+[-62,-22,18,58].map(v=>r(v,-32,30,26,GLASS,3,thin)).join("")+r(92,-34,16,70,CREAM,2,thin)+line("M-120 10H88",CREAM,4)+[-90,-50,20,60].map(v=>c(v,42,10,INK,"")+c(v,42,4,STONE,"")).join(""));
 const rain=[...Array(44).keys()].map(i=>{const x=(i*47)%196,y=(i*31)%108;return line(`M${x} ${y}l-6 16`,"#b9ccd4",2.4);}).join("");
+/* a série 2 usa as mesmas pessoas e os mesmos objetos */
+A.serie={BLUE,CREAM,FLOOR,NIGHT,PLUM,STEEL,TEAL,WALL2,WHITE,at,bag,clock,cup,dora,guitar,leo,max,phone,rain,shelf,shut,stone,thin,train};
 A.add({
 serie1:flat("M0 0H320V240H0z",WALL2)+r(16,20,288,120,"#cbd3c6",2)+shelf(16,72,288)+shelf(16,134,288)+[[34,"#3b4650"],[52,"#3b4650"],[70,"#4a5660"],[88,"#3b4650"]].map(([x,f])=>shut(x,44,f)).join("")+bag(262,72,.92)+guitar(206,56,.8,4)+at(150,72,1,r(-20,-30,36,30,GOLD,3,thin)+p("M-20-30-2-40 16-30z",WOOD,thin))+at(40,134,1,r(-14,-26,36,26,BLUE,3,thin)+line("M-14-14H22",INK,2))+[[100,HAIR],[122,"#8a5f3f"]].map(([x,f])=>at(x,134,1,r(-12,-8,24,8,f,3,thin)+p("M-8-8Q0-24 8-8z",f,thin))).join("")+clock(168,106)
  +dora(84,128,1.06,{half:1,l:"M-17 8-32 24-18 40",r:"M17 8 30 24 18 40"})+leo(250,128,1.06,{half:1,l:"M-17 8-34 0-36-20",r:"M17 8 30 24 22 40"})+r(0,172,320,68,WOOD2,0)+r(-4,164,328,14,WOOD,2)+phone(166,164,1.05),

@@ -956,5 +956,93 @@ const RECOGNITION_CATALOG=[
     "authority": "local",
     "course": true,
     "reward": "frame:aurora"
+  },
+  {
+    "id": "dias-semana",
+    "title": [
+      "Uma semana seguida",
+      "A week in a row",
+      "Una semana seguida"
+    ],
+    "description": [
+      "Faça uma lição de xadrez ou de inglês em 7 dias seguidos.",
+      "Do a chess or English lesson 7 days in a row.",
+      "Haz una lección de ajedrez o de inglés 7 días seguidos."
+    ],
+    "category": [
+      "Participação",
+      "Participation",
+      "Participación"
+    ],
+    "group": "participation",
+    "goal": 7,
+    "authority": "local",
+    "course": true
+  },
+  {
+    "id": "dias-mes",
+    "title": [
+      "Um mês seguido",
+      "A month in a row",
+      "Un mes seguido"
+    ],
+    "description": [
+      "Faça uma lição de xadrez ou de inglês em 30 dias seguidos.",
+      "Do a chess or English lesson 30 days in a row.",
+      "Haz una lección de ajedrez o de inglés 30 días seguidos."
+    ],
+    "category": [
+      "Participação",
+      "Participation",
+      "Participación"
+    ],
+    "group": "participation",
+    "goal": 30,
+    "authority": "local",
+    "course": true
+  },
+  {
+    "id": "dias-cem",
+    "title": [
+      "Cem dias seguidos",
+      "A hundred days in a row",
+      "Cien días seguidos"
+    ],
+    "description": [
+      "Faça uma lição de xadrez ou de inglês em 100 dias seguidos.",
+      "Do a chess or English lesson 100 days in a row.",
+      "Haz una lección de ajedrez o de inglés 100 días seguidos."
+    ],
+    "category": [
+      "Participação",
+      "Participation",
+      "Participación"
+    ],
+    "group": "participation",
+    "goal": 100,
+    "authority": "local",
+    "course": true
+  },
+  {
+    "id": "dias-ano",
+    "title": [
+      "Um ano inteiro",
+      "A whole year",
+      "Un año entero"
+    ],
+    "description": [
+      "Faça uma lição de xadrez ou de inglês em 365 dias seguidos.",
+      "Do a chess or English lesson 365 days in a row.",
+      "Haz una lección de ajedrez o de inglés 365 días seguidos."
+    ],
+    "category": [
+      "Participação",
+      "Participation",
+      "Participación"
+    ],
+    "group": "participation",
+    "goal": 365,
+    "authority": "local",
+    "course": true
   }
 ];

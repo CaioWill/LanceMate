@@ -43,7 +43,7 @@ B|Você me insultou.||You {insulted|have insulted} me.
 B|A professora deu bronca nos dois pela falta de educação.|dar bronca = scold; falta de educação = bad manners|The teacher scolded {both of them|them both|the two of them} for {their |}bad manners.
 B|Cadê a sua educação?|educação, aqui = manners|Where are your manners?
 B|Você se meteu em confusão de novo?|se meter em confusão = get in trouble|{Did you get|Have you gotten|Are you} {in|into} trouble again?
-B|Quem tolera tudo não tem limites.|comece com People|People {who|that} tolerate everything {have no|do not have any|do not have} boundaries.
+B|Quem tolera tudo não tem limites.|comece com People|People {who|that} tolerate everything {have no|do not have any|do not have} {boundaries|limits}.
 C|É falta de educação bater a porta.|falta de educação = bad manners; bater, com força = slam|It is {bad manners|rude} to slam {the door|a door|doors}.
 C|O meu irmão me provoca quando está de bom humor.|de bom humor = in a good mood|My brother teases me when he is in a good mood.
 C|Arrume esta bagunça, por favor.|arrumar = tidy up|{Tidy|Clean} up this mess, please.
@@ -225,7 +225,7 @@ rules:[
 [/ (?:wanted|want|wish|like|liked) /,"ratherpast","“Eu preferia que” é *I would rather* + a pessoa + um passo para o passado.",/ would .*rather /],
 [new RegExp(" time (?:that )?"+WHO+" "+BASE.replace("set|","")+" "),"timepast","Depois de *It is time we*, o verbo dá um passo para o passado: *It is time we **left***.",/ time /],
 [new RegExp(" time (?:that )?"+WHO+" to "),"timepast","Escolha um: *It is time we **left*** ou *It is time **for us to** leave*.",/ time /],
-[/ time (?:for|to|of) (?:i|we|he|she|they) | time of /,"timepast","Não entra *for* nem *to* antes da pessoa: *It is time **we left***.",/ time (?:that )?(?!to |for |of )\w+ /],
+[/ time (?:for|to|of) (?:i|we|he|she|they) | time to (?:me|us|him|them) | time of /,"timepast","Não entra *for* nem *to* antes da pessoa: *It is time **we left***.",/ time (?:that )?(?!to |for |of )\w+ /],
 [/ time (?:for|to) /,"timepast","A frase existe. Aqui o treino é com a pessoa logo depois: *It is time **we left***.",/ time (?:that )?(?!to |for |of )\w+ /],
 [/ (?:hour|moment) (?:of|for|to|that) /,"timepast","“Já está na hora” é *It is **time***.",/ it is time /],
 [/ (?:like|how|as like|than) if /,"asif","“Como se” é *as if* ou *as though*.",/ as (?:if|though) /],

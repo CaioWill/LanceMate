@@ -13,7 +13,7 @@ const PROMISE={
   encyclopedia:["aprender",()=>learnSection==="encyclopedia"],puzzles:["aprender",()=>learnSection==="puzzles"],notebook:["aprender",()=>learnSection==="notebook"],
   library:["aprender",()=>learnSection==="masters"],lab:["aprender",()=>learnSection==="lab"],play:["jogar",()=>!$("#playSetup").hidden],history:["hist",()=>!$("#hl").hidden],
   clock:["help",()=>document.querySelector("#physicalClock[open],dialog[open]")!==null],
-  english:["english",()=>appShell.part()==="aprender"],cards:["english",()=>appShell.part()==="cartoes"],tutor:["english",()=>appShell.part()==="tutor"],
+  english:["english",()=>appShell.part()==="aprender"],englishExplore:["english",()=>appShell.part()==="aprender"&&Boolean(document.querySelector("#englishFrame")?.contentDocument?.querySelector("[data-m=explore][aria-pressed=true]"))],cards:["english",()=>appShell.part()==="cartoes"],tutor:["english",()=>appShell.part()==="tutor"],
   look:["config","settingsLook"],chess:["config","settingsPlay"],englishSettings:["config","settingsEnglish"],notices:["config","settingsNotify"],access:["config","settingsAccess"],data:["config","settingsAccount"],
   account:["online",()=>onlineRoom.accountView],share:["help",()=>document.querySelector("#shareApp[open]")!==null],support:["help",()=>document.querySelector("dialog.app-support[open]")!==null],team:["help",()=>document.querySelector("#helpTeamSheet[open]")!==null]
 };
@@ -26,10 +26,14 @@ const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celula
   try {
     for (const [width,height,language,theme,textSize,course] of [[320,640,"es","dark","extra","chess"],[384,781,"pt-BR","light","normal","chess"],[384,781,"pt-BR","dark","normal","english"],[781,352,"en","light","normal","english"],[800,1280,"pt-BR","light","large","chess"],[1280,800,"en","dark","normal","chess"]]) {
       const context=await browser.newContext({viewport:{width,height},hasTouch:width<1100,serviceWorkers:"block"}),page=await context.newPage(),errors=[],where=[width,height,language,theme,course].join(" ");
+      // Someone who already chose a level in English: before that, every road of the course leads to the choice.
+      await context.addInitScript(()=>{localStorage.lcEnglish||=JSON.stringify({v:2,began:true,unit:"c5"});});
       page.on("pageerror",error=>errors.push(error.message));
       await openWorkspace(page,base);
       await page.evaluate(([language,appearance,textSize,course])=>{Object.assign(prefs,{language,appearance,textSize});applyPrefs();appShell.setCourse(course);if (course==="english") appShell.show("aprender");else selectTab("more");},[language,theme,textSize,course]);
-      if (course==="english") {await page.waitForFunction(()=>appShell.lesson());await page.evaluate(()=>selectTab("more"));}
+      // The course is a page inside the app package: it is there without the internet, so it arrives here before the network goes.
+      await page.evaluate(()=>appShell.load());await page.waitForFunction(()=>appShell.lesson());
+      if (course==="english") await page.evaluate(()=>selectTab("more"));
       await context.setOffline(true);
       const shot=name=>photos?page.screenshot({path:photos+"/"+width+"-"+course+"-"+name+".png"}):null;
       if (width<1100) {await page.locator("#moreHelp").click();} else await page.locator('#appNav [data-t="help"]').click();

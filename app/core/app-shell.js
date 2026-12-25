@@ -75,7 +75,7 @@ const appShell=(()=>{
   function tellDevice(open) {if (told!==open) {told=open;try {window.LanceFiles?.englishOpen?.(open);} catch(_) {}}}
   function show(part) {
     deviceVoice.stop();
-    if (part) now.tab=part;
+    if (part) now.tab=part==="explorar"?"aprender":part; // Explorar is a side of Aprender, not a tab of the menu
     setCourse("english");window.LanceTutorVoices?.rest();
     whenReady(english=>{if (part) english.tab(part);english.visible(true);window.LanceVoices?.warm();});
     sync();
@@ -106,6 +106,12 @@ const appShell=(()=>{
       contentReportOpen(context,null,()=>context);
     },
     adopt:rows=>typeof contentReportAdopt==="function"&&contentReportAdopt(rows),
+    /* A search on YouTube or Spotify, outside the app (outside-search.js). True when it opened. */
+    search:(place,text)=>outsideSearch(place,text),
+    /* The course finished something that counts for the days in a row. */
+    studied:()=>studyDays.done("english"),
+    /* The next step of the course, in the language of the app, for the home screen of the phone. */
+    nextStep:text=>homeWidgets.next("english",text),
     get visible() {return place()==="english";}
   });
   LanceCourse.onGo=id=>{

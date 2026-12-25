@@ -11,7 +11,6 @@ const workspaceLayout=(()=>{
     messages:["Mensagens",["msg"]]
   };
   const ORDER=Object.keys(GROUPS),WIDTHS=[["0","Padrão"],["300","Estreito"],["400","Médio"],["520","Largo"]];
-  const DEFAULTS=Object.freeze({side:"right",width:0,order:ORDER,moves:true,evaluation:true});
   const desktop=window.matchMedia("(min-width:1100px)");
   let original=null,divider=null;
 

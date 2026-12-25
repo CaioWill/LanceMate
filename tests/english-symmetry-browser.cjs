@@ -10,7 +10,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",EN=base+"raw/english.html",PHOTOS=process.env.LANCE_ENGLISH_REVIEW_DIR,ONLY=process.env.LANCE_ONLY?.split(",");
 const {STATES,studied,X}=require("./english-states.cjs");
 const click=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click();
-const livro=(...steps)=>async p=>{await click(p,"livro");for(const [a,x] of steps){await click(p,a,x);if(a==="livroresp")await click(p,"confirm");await p.waitForTimeout(60);}};
+// os livros moram no Explorar
+const livro=(...steps)=>async p=>{await click(p,"learn","[data-m=explore]");await click(p,"livro");for(const [a,x] of steps){await click(p,a,x);if(a==="livroresp")await click(p,"confirm");await p.waitForTimeout(60);}};
 const perguntas=[["livrocap"],["livroperg"]],acaba=async p=>{await livro(...perguntas)(p);while(await p.locator("[data-a=livroresp]:enabled").count()){await click(p,"livroresp",'[data-i="0"]');await click(p,"confirm");await click(p,"livroprox");}};
 const LIVRO=[["livro-capa",()=>{},livro(),1],["livro-ler",()=>{},livro(["livrocap"]),1],["livro-palavra",()=>{},livro(["livrocap"],["livropal"]),1],["livro-pergunta",()=>{},livro(...perguntas),1],["livro-certa",()=>{},livro(...perguntas,["livroresp",'[data-i="0"]']),1],["livro-errada",()=>{},livro(...perguntas,["livroresp",'[data-i="1"]']),1],["livro-fim",()=>{},acaba,1]];
 // 384x781 e 781x352: o A35 de verdade, já sem as barras do sistema
@@ -21,7 +22,7 @@ const measure=()=>{
   const name=e=>(typeof e.className==="string"&&e.className?"."+e.className.trim().split(" ")[0]:e.tagName.toLowerCase())+" “"+(e.textContent||"").trim().replace(/\s+/g," ").slice(0,26)+"”";
   const inner=e=>{const r=box(e),s=css(e);return {left:r.left+parseFloat(s.paddingLeft)+parseFloat(s.borderLeftWidth),right:r.right-parseFloat(s.paddingRight)-parseFloat(s.borderRightWidth)};};
   // o que fica à esquerda de propósito: linhas de lista e texto longo
-  const LEFT=".en-story,.en-long,.en-table,.en-step,.en-unitrow,.en-pick,.en-pts,.en-set,.en-grouphead,.en-mini,.en-top,.en-bar,.en-nav,.en-sheethead,.en-gloss,.en-ledger,textarea,input";
+  const LEFT=".en-home,.en-covers,.en-story,.en-long,.en-table,.en-step,.en-unitrow,.en-pick,.en-pts,.en-set,.en-grouphead,.en-mini,.en-top,.en-bar,.en-nav,.en-sheethead,.en-gloss,.en-ledger,textarea,input";
   const CELL=".en-page,.en-head,.en-whole,.en-cx,.en-verdict,.en-proof,.en-more,.en-foot>div,.en-hero>div,.en-card>div,.en-under,.en-empty,.en-ev,.en-sheet>div,.en-vs>div,.en-note,.en-blocks,.en-pair p,.en-stats>div,.en-week>div,.en-recall>*,button,.en-chip";
   /* 1. blocos de primeiro nível: a mesma sobra dos dois lados */
   const ink=e=>{if(Array.isArray(e)){let a=1e9,b=-1e9;for(const n of e){const g=document.createRange();g.selectNode(n);for(const r of g.getClientRects())if(r.width>1){a=Math.min(a,r.left);b=Math.max(b,r.right);}}return a<b?[a,b]:null;}
@@ -31,11 +32,14 @@ const measure=()=>{
       else if(n.nodeType===1&&seen(n)){const t=css(n);if(n.matches("svg,button,input,textarea")||t.backgroundColor!=="rgba(0, 0, 0, 0)"||parseFloat(t.borderLeftWidth)){const q=box(n);a=Math.min(a,q.left);b=Math.max(b,q.right);}}}
     return a<b?[a,b]:null;};
   const cols=[...root.querySelectorAll(".en-page,.en-foot>div,.en-sheet>div,.en-hero>div,.en-list-sec,.en-empty,.en-ev,.en-res,.en-verdict,.en-proof,.en-cx,.en-recall,.en-ask")].filter(seen);
-  for(const c of cols){const k=inner(c),g=css(c).gridTemplateColumns.split(" ").map(parseFloat);
+  for(const c of cols){if(c.closest(".en-home"))continue;const k=inner(c),g=css(c).gridTemplateColumns.split(" ").map(parseFloat);
     if(g.length>1){if(Math.max(...g)-Math.min(...g)>2)bad.push(["lado",`${name(c)}: colunas de ${g.map(Math.round).join(" e ")}`]);continue;}   // lado a lado: duas metades iguais
     for(const e of c.children){if(!seen(e)||e.matches(LEFT)||e.closest(".en-long"))continue;if(css(e).display==="grid"&&css(e).gridTemplateColumns.split(" ").length>1)continue;const i=ink(e);if(!i)continue;const l=i[0]-k.left,r=k.right-i[1];if(Math.abs(l-r)>2)bad.push(["lado",`${name(e)}: ${Math.round(l)} à esquerda, ${Math.round(r)} à direita`]);}}
   const page=document.querySelector(".en-page"),main=document.querySelector(".en-main");
   if(page&&!dialog){const p=box(page),m=box(main);if(Math.abs((p.left-m.left)-(m.right-p.right))>2)bad.push(["lado","a coluna não está no centro"]);}
+  /* as telas de menu são encostadas à esquerda: cada bloco começa na mesma margem, e nada passa da coluna */
+  const home=document.querySelector(".en-home");
+  if(home&&!dialog){const k=inner(home),two=css(home).gridTemplateColumns.split(" ").length>1;for(const e of home.children){if(!seen(e)||two&&e.matches(".en-tabs"))continue;const i=ink(e);if(i&&(Math.abs(i[0]-k.left)>3||i[1]>k.right+1))bad.push(["lado",`${name(e)}: começa a ${Math.round(i[0]-k.left)} da margem`]);}}
   /* 2. texto: cada linha no meio da sua célula, e nenhuma palavra sozinha no fim */
   const blocks=new Set(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   for(let n;n=walk.nextNode();){if(!n.data.trim()||!seen(n.parentElement))continue;let e=n.parentElement;while(/^inline$|contents/.test(css(e).display)||e.matches(".en-tie"))e=e.parentElement;blocks.add(e);}
@@ -54,7 +58,7 @@ const measure=()=>{
   for(const l of rows.values())for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=box(l[i]),b=box(l[j]);if(Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4&&(Math.abs(a.width-b.width)>1.5||Math.abs(a.height-b.height)>1.5)){bad.push(["botões",`${name(l[i])} ${Math.round(a.width)}×${Math.round(a.height)} e ${name(l[j])} ${Math.round(b.width)}×${Math.round(b.height)}`]);j=l.length;}}
   for(const s of [...root.querySelectorAll(".en-seg")].filter(seen)){const r=box(s),i=inner(s.parentElement),n=css(s.parentElement).gridTemplateColumns.split(" ").length;if(n<2&&Math.abs(r.width-(i.right-i.left))>2)bad.push(["botões",`seletor de ${Math.round(r.width)} em ${Math.round(i.right-i.left)}`]);}
   /* 4. botão principal: a largura da coluna, sempre na mesma altura */
-  for(const e of [...root.querySelectorAll(".en-go")].filter(seen)){const c=e.closest(".en-foot>div,.en-hero>div,.en-page,.en-sheet>div"),k=inner(c),r=box(e),want=k.right-k.left;if(e.closest(".en-choice")||H<=760&&e.closest(".en-reportfoot")||H<560&&e.closest(".en-two"))continue;if(Math.abs(r.width-want)>2&&!(H<560&&e.closest(".en-hero")))bad.push(["principal",`${name(e)}: ${Math.round(r.width)} de ${Math.round(want)}`]);}
+  for(const e of [...root.querySelectorAll(".en-go")].filter(seen)){const c=e.closest(".en-foot>div,.en-home .en-hero,.en-hero>div,.en-page,.en-sheet>div"),k=inner(e.closest(".en-home .en-hero")||c),r=box(e),want=k.right-k.left;if(e.closest(".en-choice")||H<=760&&e.closest(".en-reportfoot")||H<560&&e.closest(".en-two"))continue;if(Math.abs(r.width-want)>2&&!(H<560&&e.closest(".en-hero")))bad.push(["principal",`${name(e)}: ${Math.round(r.width)} de ${Math.round(want)}`]);}
   const nx=document.querySelector(".en-foot #enNext");if(nx&&seen(nx)&&Math.abs(H-box(nx).bottom-16)>1.5&&H>=560)bad.push(["principal",`${name(nx)}: a ${Math.round(H-box(nx).bottom)} px do fim, e não a 16`]);
   /* 5. exercício no meio da altura livre */
   if(document.body.classList.contains("en-focus")&&!dialog&&main.scrollHeight<=main.clientHeight+1&&!document.documentElement.dataset.pen){

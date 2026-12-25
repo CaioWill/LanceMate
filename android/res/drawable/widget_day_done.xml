@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/widget_accent" android:pathData="M12,0A12,12 0 1,1 12,24A12,12 0 1,1 12,0Z" />
+    <path android:strokeColor="@color/widget_on" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6.5,12.5L10.5,16.500L17.500,8.500" />
+</vector>

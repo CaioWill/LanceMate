@@ -82,6 +82,8 @@ const DIFFERENT={
       assert.deepEqual(await page.evaluate(()=>[tab,LanceCourse.current(),document.querySelector("#courseSwitch").getAttribute("aria-label")]),["aprender","chess","Xadrez. Trocar de curso"]);
       await page.locator("#appNav [data-t=more]").click();assert(await page.locator("#moreLibrary").isVisible());
       await page.locator("#courseSwitch").click();await page.locator("#courseSheet [data-course=english]").click();await frame.locator(".en-hero").waitFor();
+      // The button says the course and what it does in the language of the app, in both courses.
+      assert.deepEqual(await page.evaluate(()=>LanceCourse.COURSES.flatMap(course=>["en","es"].map(language=>UI_MESSAGES[course.name+". Trocar de curso"]?.[language==="en"?0:1]||course.name))),["Chess. Switch course","Ajedrez. Cambiar de curso","English. Switch course","Inglés. Cambiar de curso"]);
       assert.equal(await page.evaluate(()=>[tab,LanceCourse.current()].join()),"english,english");assert.equal(loads,0,"nada recarregou");assert(y>0);
       // uma tela do xadrez aberta a partir do perfil leva ao xadrez, e o voltar devolve ao perfil no curso de antes
       await page.evaluate(()=>openShellDestination("profile"));assert.equal(await page.evaluate(()=>document.documentElement.dataset.course),"english");

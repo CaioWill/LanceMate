@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const DATA_KEYS=["lc","lch","lcr","lcv","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports"];
+const DATA_KEYS=["lc","lch","lcr","lcv","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports","lcDays"];
 const FILE_LIMIT=4*1024*1024;
 const BACKUP_LIMIT=64*1024*1024;
 const BACKUP_GZIP_TYPE="application/gzip";
@@ -28,7 +28,7 @@ window.lanceUpdateStatus=message=>{
 };
 /* A saved record that cannot be read any more is never written over: it moves to a drawer of its own, that part of
    the app starts again, and the person is told (notifications.start). */
-const SAVED_JSON=["lc","lcr","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook","lcEnglish"], SAVED_ASIDE="lcGuardado.";
+const SAVED_JSON=["lc","lcr","lcPrefs","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook","lcEnglish","lcDays"], SAVED_ASIDE="lcGuardado.";
 function setAside(key) {
   const raw=localStorage.getItem(key);
   let drawer=SAVED_ASIDE+key;
@@ -271,6 +271,7 @@ function validateBackupValues(data) {
   if (data.lcContentReports!=null&&!Array.isArray(data.lcContentReports)) delete data.lcContentReports;
   if (data.lcRepertoire!=null) validateRepertoires(data.lcRepertoire);
   if (data.lcNotebook!=null) validateNotebook(data.lcNotebook);
+  if (data.lcDays!=null) data.lcDays=studyDays.clean(data.lcDays);
   // A damaged picture never blocks the rest of the backup: it is left out and the standard pieces return.
   if (Object.hasOwn(data,"lcOwnLook")) data.lcOwnLook=ownLook.clean(data.lcOwnLook);
   return data;
@@ -295,7 +296,7 @@ function restoreData(data, revision, authority=playerStudy.capture()) {
   if(Object.hasOwn(data,"lcStudyPersonal"))data={...data};
   const scoped=Object.hasOwn(data,"lcStudyScope")?playerStudy.prepareBackupRestore(data.lcStudyScope,authority,data.lcStudyPersonal??null,data):null;
   return applySavedValues(Object.fromEntries(DATA_KEYS.filter(key=>
-    !["lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports"].includes(key)||Object.hasOwnProperty.call(data,key))
+    !["lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports","lcDays"].includes(key)||Object.hasOwnProperty.call(data,key))
     .map(key=>[key,data[key]])),revision,undefined,scoped);
 }
 function applySavedValues(data,revision,recovery,scoped=null) { return withUpdateFileOperation(()=>applySavedValuesBody(data,revision,recovery,scoped)); }
@@ -304,6 +305,7 @@ async function applySavedValuesBody(data, revision, recovery, scoped) {
   if(english)appShell.freeze();
   try {await writeSavedValues(data,revision,recovery,scoped);}
   finally {if(english)appShell.reload();}
+  studyDays.adopt(); // a copy from before the days were kept still brings those of each course
 }
 async function writeSavedValues(data, revision, recovery, scoped) {
   const store=await requireSavedHistory();

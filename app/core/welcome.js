@@ -2,7 +2,7 @@
 const WELCOME_KEY="lcFirstAccess";
 // Who meets the courses on the welcome screen needs no other notice. Who comes from a version without English does, once.
 const ENGLISH_NOTICE="lcEnglishNotice";
-const hadPlayerData=DATA_KEYS.some(key=>!["lcEnglish","lcCourse","lcContentReports"].includes(key)&&readSaved(key,null)!==null);
+const hadPlayerData=DATA_KEYS.some(key=>!["lcEnglish","lcCourse","lcContentReports","lcDays"].includes(key)&&readSaved(key,null)!==null);
 let welcomeStage="",welcomeAuth=false,welcomeConfig=null,welcomeCourse="chess";
 
 function setWelcomeStage(stage) {

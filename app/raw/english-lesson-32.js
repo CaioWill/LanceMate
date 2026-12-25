@@ -222,7 +222,7 @@ rules:[
 [/^ i (?:write|wrote|will write|would write) /,"mailset","O começo pronto do e-mail é *I **am writing** to*.",/ i am writing /],
 [/ (?:am )?writing for (?:ask|confirm|request|asking|confirming|requesting)(?= |$)/,"mailset","“Escrevo para” é *I am writing **to*** + verbo."],
 [/ writing to (?:asking|confirming|requesting) /,"mailset","Depois de *writing to*, o verbo fica puro: *writing to **ask***."],
-[/ writing (?:about of|regarding of|regarding to|respect|in respect|a respect|with respect of) /,"mailset","“A respeito de” é uma palavra só: *regarding*, sem *of* nem *to*."],
+[/ writing (?:about of|regarding of|regarding to|respect|in respect|a respect|with respect of) /,"mailset","“A respeito de” é *regarding* ou só *about*, sem *of* nem *to* depois."],
 [/^ i writing /,"mailset","Faltou o *am*: *I **am** writing*."],
 [/^ (?:it )?(?:follow|follows|following|goes|go|is) (?:in |the |an |as )?(?:attach\w*|annex\w*|draft|list) /,"mailset","“Segue em anexo” não se traduz ao pé da letra. A frase pronta é ***Please find attached***.",/ please find /],
 [/ (?:in attach|in annex|in attached|in attachment|annexed|on attach) /,"mailset","“Em anexo” é uma palavra só: *attached*.",/ attached /],

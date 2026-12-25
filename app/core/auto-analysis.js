@@ -17,11 +17,22 @@ const unreadRows=(game,rows)=>(rows??[]).flatMap((row,ply)=>row.cls>=4&&!row.pro
 const sameCause=(a,b)=>Boolean(a&&b)&&a.point===b.point&&(!a.piece||!b.piece||a.piece===b.piece)&&(!a.square||!b.square||a.square===b.square||a.piece===b.piece);
 /* The move, the line after it and the line of the best move, each searched to the full depth.
    When the difference gets small, or the two readings do not tell the same story, the position is only called hard.
-   Returns null when it was interrupted, and {row,known} otherwise. */
+   Returns null when it was interrupted, and {row,known} otherwise; the reading also says when the two stories were unlike. */
 async function confirmMistake(fen,san,book,signal,{lines=true}={}) {
+  const {unlike,...first}=await readMistake(fen,san,book,signal,{lines})??{};
+  if (!first.row) return null;
+  if (!unlike||signal?.aborted) return first;
+  // The two readings told different stories about a real loss: they are read once more, looking at one more move each time.
+  // Only a second pair that agrees may speak. A difference that got small stays small.
+  const {unlike:still,...again}=await readMistake(fen,san,book,signal,{lines,wide:3})??{};
+  if (signal?.aborted) return null;
+  const told=again.known&&!still&&!again.row.doubt&&again.row.cls>=4?tutorCause(new Chess(fen),again.row):null;
+  return told&&told.point!=="unclear"?again:first;
+}
+async function readMistake(fen,san,book,signal,{lines,wide=2}) {
   const position=new Chess(fen), move=position.move(san);
   if (!move) return null;
-  const search=board=>board.game_over()||board.in_draw()?terminalEvaluation(board):evalFen(board.fen(),CONFIRM_LEVEL,signal,2);
+  const search=board=>board.game_over()||board.in_draw()?terminalEvaluation(board):evalFen(board.fen(),CONFIRM_LEVEL,signal,wide);
   const before=await search(new Chess(fen)), after=before&&await search(position);
   if (!before||!after||signal?.aborted) return null;
   const row=judgeE(fen,san,before,after,book);
@@ -46,7 +57,7 @@ async function confirmMistake(fen,san,book,signal,{lines=true}={}) {
     const shared=mate||small?null:tutorShared(new Chess(fen),[row,second]);
     delete row.why;
     if (shared) row.shared=shared;
-    else {row.doubt=1;tutorSoften(new Chess(fen),row);}
+    else {row.doubt=1;tutorSoften(new Chess(fen),row);if (!small||mate) return {row,known:true,unlike:true};}
   }
   return {row,known:true};
 }

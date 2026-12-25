@@ -181,14 +181,19 @@ function tutorTrusted(steps,evaluation,color,side) {
 }
 // The capture (or promotion) from which `side` stays ahead by at least a pawn until the end of the line.
 function tutorTurningPoint(steps,base,side,color,evaluation) {
+  const sign=side===color?1:-1, last=steps.length?sign*(steps.at(-1).value-base):0, half=Math.max(1,last*.5);
+  // When most of it comes far away and the evaluation does not confirm it, a piece won earlier may still be the story.
+  const near=tutorTurnsAt(steps,base,side,color,evaluation,half)||half>2&&tutorTurnsAt(steps,base,side,color,evaluation,2);
+  return near||null;
+}
+function tutorTurnsAt(steps,base,side,color,evaluation,enough) {
   const sign=side===color?1:-1, won=step=>sign*(step.value-base);
   if (!steps.length||won(steps.at(-1))<1) return null;
   // A single pawn is only named when the evaluation does not contradict it.
   if (won(steps.at(-1))<2&&Math.abs(evaluation)<900&&sign*(steps.at(-1).value-evaluation/100)>1.2) return null;
   // With few pieces left a draw says little about the count, so there the board alone decides.
   const few=pzPieces(steps[0].before).filter(({type})=>!"kp".includes(type)).length<=3;
-  // Small change taken on the way is not the turning point: look for most of what is won at the end.
-  const enough=Math.max(1,won(steps.at(-1))*.5);
+  // Small change taken on the way is not the turning point: "enough" is most of what is won at the end.
   let start=steps.length, least=Infinity;
   for (let index=steps.length-1;index>=0;index--) {
     if (!steps[index].settled) continue;
@@ -217,21 +222,26 @@ function tutorLooseKind(position,played,after,reply,square) {
   const passed=tutorPass(position);
   if (passed&&tutorExchange(passed,square)>=1) return "threat";
   // It was safe before: the move took its defence away, by leaving or by getting in the way.
-  return tutorDefends(position,played.from,square)||pzAttackers(position,square,mine).length>pzAttackers(after,square,mine).length?"guard":"threat";
+  if (tutorDefends(position,played.from,square)) return "guard";
+  return pzAttackers(position,square,mine).length>pzAttackers(after,square,mine).length?"blocked":"threat";
 }
-/* How it was lost a few moves later: only what the capture on the line confirms */
+/* How it was lost a few moves later: only what the capture on the line confirms.
+   A pattern that begins more than two answers ahead is not named: nobody finds it on the board. */
+const TUTOR_NEAR=2;
 function tutorLaterLoss(steps,index,color) {
   const taken=steps[index].move, square=tutorTakenAt(taken), cause=steps[index-2], answer=steps[index-1]?.move, info={piece:taken.captured,square,key:cause.move.san,later:index>2};
   const target=answer.to===square?answer.from:square, {move,before,after}=cause;
   const fork=tutorForkTargets(after,move);
-  if (fork&&taken.from===move.to&&fork.some(([,at])=>at===target)) return ["fork-allowed",{...info,targets:fork}];
+  if (index-2<=TUTOR_NEAR&&fork&&taken.from===move.to&&fork.some(([,at])=>at===target)) return ["fork-allowed",{...info,targets:fork}];
   // The fork may have been played earlier, with a check answered in between.
   for (let at=index-4;at>=0;at-=2) {
+    if (at>TUTOR_NEAR) continue;
     const early=steps[at], both=taken.from===early.move.to&&tutorForkTargets(early.after,early.move);
     if (both&&both.some(([,to])=>to===square||to===target)) return ["fork-allowed",{...info,key:early.move.san,later:at>0,targets:both}];
     if (taken.from!==early.move.to&&PZ_LINES[taken.piece]&&early.after.get(square)?.color===color&&early.after.get(square).type===taken.captured&&!tutorDefends(early.before,taken.from,square)&&tutorDefends(early.after,taken.from,square))
       return ["discovered-allowed",{...info,key:early.move.san,later:at>0,by:[taken.piece,taken.from],fact:"line"}];
   }
+  if (index-2>TUTOR_NEAR) return tutorTrapLater(steps,index,color,info)??["reply-missed",{...info,fact:"piece"}];
   // The piece that stepped aside attacks, and the one behind gives check.
   const checker=after.in_check()&&taken.from===move.to&&pzAttackers(after,pzKing(after,color),move.color).find(item=>item.square!==move.to);
   if (checker&&tutorDefends(after,move.to,square)) return ["discovered-allowed",{...info,by:[checker.type,checker.square],fact:"check"}];
@@ -255,14 +265,18 @@ function tutorLaterLoss(steps,index,color) {
     });
     if (!free&&tutorOn("trapped-allowed")) return ["trapped-allowed",{...info,...(taken.captured==="q"?{fact:"queen"}:{fact:"piece"})}];
   }
+  return tutorTrapLater(steps,index,color,info)??["reply-missed",{...info,fact:"piece"}];
+}
+function tutorTrapLater(steps,index,color,info) {
+  const taken=steps[index].move, square=info.square;
   const trail=tutorTrail(steps,index,square);
-  for (let at=index-2;tutorOn("trapped-allowed")&&taken.captured!=="p"&&at>=0;at-=2) {
+  for (let at=Math.min(index-2,TUTOR_NEAR);tutorOn("trapped-allowed")&&taken.captured!=="p"&&at>=0;at-=2) {
     // Shut in by this move: a piece that never had a way out, like a rook in its corner, was not hunted.
     const free=tutorPass(steps[at].before);
     if (!free||tutorNoWayOut(free,trail[at])||!tutorNoWayOut(steps[at].after,trail[at])) continue;
     return ["trapped-allowed",{...info,key:steps[at].move.san,later:at>0,fact:tutorDefends(steps[at].after,steps[at].move.to,trail[at])?taken.captured==="q"?"queen":"piece":"closed"}];
   }
-  return ["reply-missed",{...info,fact:"piece"}];
+  return null;
 }
 // Where the piece that fell was standing after each step of the line, going back from the capture.
 function tutorTrail(steps,index,square) {
@@ -429,7 +443,8 @@ function tutorMistake(position,saved) {
     const targets=tutorForkTargets(better,best);
     if (!even&&targets&&step.from===best.to&&gain.index===2&&!tutorCanRetake(better,best)) return found("fork-missed",{...info,targets});
     if (!even&&!both&&gain.index<=4&&Math.abs(PZ_VALUE[step.captured]-won)<=1) return found("combination-missed",{...info,fact:"piece"});
-    if (won>=2) return found("combination-missed",{fact:"trade",key:step.san});
+    // A win that only shows after many moves is not what the player could have seen: the ends of the lines are compared instead.
+    if (won>=2&&gain.index<=8) return found("combination-missed",{fact:"trade",key:step.san});
   }
   const seen=tutorPositional({position,played,best,after,line,ideal,row,cost,color,enemy,rights,base,found,postponed});
   // A pawn does not tell the whole story, but it is what the line shows and the best move kept.
@@ -600,7 +615,7 @@ function tutorPositional({position,played,best,after,line,ideal,row,cost,color,e
 }
 
 /* The cause goes with the analysis, so a phone does not count the same exchange twice. */
-const TUTOR_CAUSE=3;
+const TUTOR_CAUSE=4;
 // Two deep readings may name different causes and still show the same count: two points or more lost after the move,
 // or two points or more won by the best move, at the end of both and explaining the fall in both. Then only that is said.
 function tutorShared(position,rows) {
@@ -615,6 +630,12 @@ function tutorShared(position,rows) {
     const shown=steps=>steps[Math.min(SHOWN_PLIES,steps.length)-1].balance-base;
     ends.push({line:tail(line),ideal:tail(ideal),shown:[shown(line),shown(ideal)],drop:(row.before-row.after)/100});
   }
+  // Both readings begin with the same free capture, never paid back, and the best move avoids it: the board already tells it, however each line goes on.
+  const played=tutorMoves(position).find(move=>move.san===rows[0].san), then=new Chess(position.fen());then.move(played);
+  const take=tutorStoredMove(then,rows[0].actual[0]), square=take?.captured&&tutorTakenAt(take), worth=PZ_VALUE[take?.captured], taken=new Chess(then.fen());
+  if (square&&!played.captured&&!take.promotion&&taken.move(take)&&!tutorCanRetake(taken,take)&&rows.every(({actual})=>actual[0]===rows[0].actual[0])&&
+      ends.every(({line,ideal,drop})=>Math.max(...line)<=-worth&&Math.min(...line)>=-worth-3&&Math.min(...ideal)>=0&&drop>=Math.max(1.5,worth*.6)))
+    return {point:"loose-piece",move:played.san,best:tutorReferenceMove(position,rows[0].b)?.san,reply:take.san,piece:take.captured,square,cost:Math.round(moveCost(rows[0].before,rows[0].after)),fact:tutorLooseKind(position,played,then,take,square)};
   const low=Math.min(...ends.map(({line,ideal})=>Math.min(...ideal)-Math.max(...line)));
   if (low<2||ends.some(({drop})=>drop<low*.6)) return null;
   const [row]=rows, best=tutorReferenceMove(position,row.b)?.san, said={move:tutorMoves(position).find(move=>move.san===row.san).san,best,cost:Math.round(moveCost(row.before,row.after)),fact:"trade"};

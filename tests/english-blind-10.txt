@@ -1,0 +1,104 @@
+-|c1.B8|Your friend not is at home.
+-|c1.B8|Your friend is not in the home.
++|c1.B8|Your friend's not home.
+-|c2.L3|That is your house?
+-|c2.L3|Is this your house?
+-|c3.C10|Your friends is at school?
+-|c3.C10|Are yours friends at school?
+-|c4.D10|The her family is here today.
+-|c4.D10|The family of her is here today.
+-|c5.L3|We dinner at seven.
+-|c5.L3|We have dinner in seven.
++|c5.L3|We have dinner at seven o'clock.
+-|c6.D8|You study in the afternoon?
+-|c6.D8|Do you study at the afternoon?
+-|c7.C13|The people here is happy.
+-|c7.C13|The persons here are happy.
+-|c8.C18|I can to see and hear you.
+-|c8.C18|I can see and listen you.
+-|c9.B3|I don't crying.
+-|c9.B3|I not am crying.
++|c9.B3|I'm not crying.
+-|c10.L2|You liked of the story?
+-|c10.L2|Did you liked the story?
+-|c11.D3|My train arrive early.
+-|c11.D3|My train arrived soon.
+-|c12.E16|We sended an email yesterday.
+-|c12.E16|We send a email yesterday.
+-|1.C7|The roof that they fixed is already with leak.
+-|2.D5|If the traffic is bad, I will catch the subway tomorrow.
+-|2.D5|If the traffic will be bad, I will take the subway.
++|2.D5|I'll take the subway if the traffic's bad.
+-|3.B12|She isn't shy, she just is quiet.
+-|3.B12|She doesn't shy, she's just quiet.
+-|4.B17|Read before bed is a healthy habit.
+-|4.B17|Reading before of bed is a health habit.
+-|5.E18|Someone ate my slice cake.
+-|5.E18|Someone eat my slice of cake.
++|5.E18|Somebody ate my slice of cake.
+-|6.C18|They fired ten persons last week.
+-|6.C18|They fired ten people in the last week.
+-|7.B14|This shoes aren't comfortable.
+-|7.B14|These shoes don't are comfortable.
+-|8.D6|This is the better gift I have ever gotten.
+-|8.D6|This is the best gift that I already got.
+-|9.C12|A wave taked my shoes.
+-|9.C12|A wave took mine shoes.
+-|10.B11|Donate the clothes what you don't use.
+-|10.B11|Donate the clothes you don't uses.
+-|11.B1|Press the button in the screen.
+-|11.B1|Press on button on the screen.
+-|12.B13|Guess who is come to dinner!
+-|12.B13|Guess who coming for dinner!
+-|13.Q1|The person had clean the stage.
+-|13.Q1|The person have cleaned the stage.
+-|14.L4|I don't have practiced lately.
+-|14.L4|I haven't practice lately.
+-|15.Q1|She said that she knowed a reporter.
+-|15.Q1|She told that she knew a reporter.
+-|16.L2|The man with who I talked was educated.
+-|16.L2|The man I talked was polite.
++|16.L2|The man that I talked to was polite.
+-|17.L5|Don't leave without to tell me.
+-|17.L5|Not leave without telling me.
+-|18.L5|The flight took of at ten.
+-|18.L5|The flight taked off at ten.
+-|19.L3|Would you mind to wait?
+-|19.L3|Do you mind wait?
+-|20.L2|I don't have many time.
+-|20.L2|I haven't got much of time.
+-|21.L4|The way is wet.
+-|21.L4|The path is wett.
+-|22.L2|I had fixed my car.
+-|22.L2|I had my car fix.
+-|23.E11|It isn't too late still.
+-|23.E11|Yet it isn't late.
+-|24.B8|They are not richs.
+-|24.B8|They don't rich.
+-|25.D6|I don't go to the basement for years.
+-|25.D6|I haven't gone to the basement since years.
+-|26.E16|The store was sell last year.
+-|26.E16|The store sold last year.
+-|27.E12|I didn't wanted to scare you.
+-|27.E12|I didn't want scare you.
+-|28.D14|The work is almost complet.
+-|28.D14|The job almost is complete.
+-|29.E8|What you are looking at?
+-|29.E8|What are you looking?
+-|30.C1|The freedom is worth more than the comfort.
+-|30.C1|Freedom has more value that comfort.
+-|31.D4|I wish I got rid of it before.
+-|31.D4|I wish I had got rid it before.
+-|32.L1|I would like make a question.
+-|32.L1|I would like to ask one question for you.
+-|33.D20|We heard the heartbeat of baby for the first time.
+-|33.D20|We listened the baby's heartbeat by the first time.
+-|34.B12|Who's that guy is?
+-|34.B12|Who that guy is?
+-|35.C6|The judge asked for the crime.
+-|35.C6|The judge asked about of the crime.
+-|36.B17|The teacher scolded the both for their bad manners.
+-|36.B17|The teacher scolded them both by the bad manners.
+-|37.B6|You have any proof?
+-|37.B6|Do you have some proofs?
++|30.C1|Freedom is worth more than comfort.

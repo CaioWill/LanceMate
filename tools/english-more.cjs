@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Palavras mais usadas do inglês: lê os conjuntos em texto (01.txt, 02.txt…) e escreve app/raw/english-more-N.js, o índice deles e o da busca.
    Uma linha por palavra: id | português | pedaço | formas | nota | outros sentidos ; | frase em português | dica | respostas aceitas
+   Um conjunto por tema começa com a linha “# título: Comida”. Para refazer os textos a partir do app: node tools/english-more.cjs --textos PASTA
    Uso: node tools/english-more.cjs PASTA [SAIDA] */
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,"..");
@@ -21,7 +22,7 @@ function read(text,file){
     if(!en.length||!answers)return bad.push(`${at}: faltam partes`);
     if(!/^[a-z][a-z'-]*$/.test(id))bad.push(`${at}: nome da palavra`);
     for(const [n,x] of Object.entries({"português":pt,"pedaço":col,"frase":say}))if(!x)bad.push(`${at}: falta ${n}`);
-    const re=own?own.split(/\s+/):forms(id),all=[...new Set(own&&!re.includes(id.replace(/-/g," "))?[id.replace(/-/g," "),...re]:re)];
+    const re=own?own.split(own.includes("/")?"/":/\s+/):forms(id),all=[...new Set(own&&!re.includes(id.replace(/-/g," "))?[id.replace(/-/g," "),...re]:re)];
     if(all.some(x=>!/^[a-z' -]+$/i.test(x)))bad.push(`${at}: formas`);
     words.push(id);lines.push([id,pt,col,all.sort((a,b)=>b.length-a.length).join("/"),care,alt,say,hint,answers].join("|"));
   });
@@ -41,7 +42,8 @@ function build(from,to=path.join(root,"app/raw")){
     if(parseInt(file)!==i+1)bad.push(`${file}: os conjuntos vão de 1 em diante, sem pular`);
     const one=read(fs.readFileSync(path.join(from,file),"utf8"),file);bad.push(...one.bad);
     if(/[`\\]|\$\{/.test(one.lines.join("")))bad.push(`${file}: sinal que não cabe no arquivo`);
-    sets.push([one.lines.length,one.words.slice(0,2).map(x=>x.replace(/-/g," ")).join(", ")]);
+    const title=/^# título: (.+)$/m.exec(fs.readFileSync(path.join(from,file),"utf8"))?.[1];
+    sets.push([one.lines.length,one.words.slice(0,title?3:2).map(x=>x.replace(/-/g," ")).join(", "),...(title?[title]:[])]);
     out[`english-more-${i+1}.js`]=`/* SPDX-License-Identifier: CC-BY-SA-4.0 */\n/* Palavras mais usadas, conjunto ${i+1}. Gerado por tools/english-more.cjs. */\nEnglishMore.add("m${i+1}",\`\n${one.lines.join("\n")}\n\`);\n`;
   });
   if(bad.length)throw new Error(bad.join("\n"));
@@ -51,8 +53,15 @@ function build(from,to=path.join(root,"app/raw")){
   for(const [name,text] of Object.entries(out))fs.writeFileSync(path.join(to,name),text);
   return sets;
 }
-module.exports={forms,read,build,index};
+/* o caminho de volta: os conjuntos do app viram textos, para acrescentar outros sem perder nenhum */
+function texts(to,raw=path.join(root,"app/raw")){
+  fs.mkdirSync(to,{recursive:true});const sets=new Function(fs.readFileSync(path.join(raw,"english-more-index.js"),"utf8")+";return EnglishMoreSets;")();
+  sets.forEach(([,,title],i)=>fs.writeFileSync(path.join(to,`${i+1}.txt`),(title?`# título: ${title}\n`:"")+fs.readFileSync(path.join(raw,`english-more-${i+1}.js`),"utf8").split("`")[1].trim()+"\n"));
+  return sets.length;
+}
+module.exports={forms,read,build,index,texts};
 if(require.main===module){
+  if(process.argv[2]==="--textos"){console.log(texts(path.resolve(process.argv[3]))+" conjuntos em texto.");process.exit();}
   try{const sets=build(path.resolve(process.argv[2]||"."),process.argv[3]);console.log(`${sets.length} conjuntos, ${sets.reduce((n,[x])=>n+x,0)} palavras.`);}
   catch(error){console.error(error.message);process.exitCode=1;}
 }

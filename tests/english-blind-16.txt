@@ -1,0 +1,400 @@
+C|m41.S1|The bananas are still green.
+C|m41.S1|The bananas are still unripe.
+E|m41.S1|The bananas is still green.|verbo devia ser are
+E|m41.S1|The bananas still green.|falta o verbo are
+C|m41.S2|Peel three potatoes.
+C|m41.S2|Peel 3 potatoes.
+E|m41.S2|Peel three potato.|falta plural potatoes
+E|m41.S2|Peel three potatos.|plural é potatoes
+C|m41.S3|I don't like raw tomatoes.
+C|m41.S3|I don't like raw tomato.
+E|m41.S3|I don't like tomato raw.|adjetivo antes do substantivo
+E|m41.S3|I not like raw tomatoes.|falta o auxiliar don't
+C|m41.S4|Cutting onions makes me cry.
+C|m41.S4|Cutting an onion makes me cry.
+E|m41.S4|Cutting onions make me cry.|verbo devia ser makes
+E|m41.S4|Cutting onions makes me to cry.|make não leva to
+C|m41.S5|The rabbit ate the carrot.
+C|m41.S5|The bunny ate the carrot.
+E|m41.S5|The rabbit eated the carrot.|passado irregular é ate
+E|m41.S5|The rabbit did ate the carrot.|did com verbo no passado
+C|m41.S6|This bread has too much garlic.
+C|m41.S6|There's too much garlic in this bread.
+E|m41.S6|This bread has too many garlic.|garlic é incontável: too much
+E|m41.S6|This bread have too much garlic.|verbo devia ser has
+C|m41.S7|Do you want lemon in your tea?
+C|m41.S7|Would you like some lemon in your tea?
+E|m41.S7|Do you wants lemon in your tea?|depois de do, verbo base
+E|m41.S7|Do you want lemon on your tea?|preposição devia ser in
+C|m41.S8|These grapes are seedless.
+C|m41.S8|These are seedless grapes.
+E|m41.S8|This grapes are seedless.|plural pede these
+E|m41.S8|These grapes is seedless.|verbo devia ser are
+C|m41.S9|This peach is very sweet.
+C|m41.S9|This peach is really sweet.
+E|m41.S9|This peach very sweet.|falta o verbo is
+E|m41.S9|This peach is very sugar.|substantivo no lugar do adjetivo
+C|m41.S10|She brought a pear for a snack.
+C|m41.S10|She brought a pear for her snack.
+E|m41.S10|She bringed a pear for a snack.|passado irregular é brought
+E|m41.S10|She brought pear for a snack.|falta o artigo a
+C|m41.S11|They grow corn on this farm.
+C|m41.S11|On this farm, they grow corn.
+E|m41.S11|They grow corn in this farm.|preposição devia ser on
+E|m41.S11|They grows corn on this farm.|com they, verbo sem s
+C|m41.S12|We eat rice and beans every day.
+C|m41.S12|Every day we eat rice and beans.
+E|m41.S12|We eat rice and bean every day.|falta o plural beans
+E|m41.S12|We eat rice and beans all day.|todo dia é every day
+C|m41.S13|Don't eat that mushroom!
+C|m41.S13|Do not eat that mushroom!
+E|m41.S13|Not eat that mushroom!|falta o auxiliar don't
+E|m41.S13|Don't eat those mushroom!|singular pede that
+C|m41.S14|Can you pass me the pepper?
+C|m41.S14|Could you pass me the pepper?
+E|m41.S14|Can you to pass me the pepper?|can não leva to
+E|m41.S14|You can pass me the pepper?|falta inverter can e you
+C|m41.S15|She is allergic to nuts.
+C|m41.S15|She's allergic to nuts.
+E|m41.S15|She has allergic to nuts.|usa is, não has
+E|m41.S15|She is allergic of nuts.|preposição devia ser to
+C|m41.S16|I want bread with jam.
+C|m41.S16|I want some bread and jam.
+E|m41.S16|I want a bread with jam.|bread é incontável, sem a
+E|m41.S16|Want bread with jam.|falta o sujeito I
+C|m41.S17|Who ate the last cookie?
+C|m41.S17|Who has eaten the last cookie?
+E|m41.S17|Who did ate the last cookie?|did com verbo no passado
+E|m41.S17|Who eat the last cookie?|verbo devia estar no passado
+C|m41.S18|My grandmother makes the best apple pie.
+C|m41.S18|My grandma makes the best apple pie.
+E|m41.S18|My grandmother does the best apple pie.|torta usa make, não do
+E|m41.S18|My grandmother makes the best pie of apple.|ordem certa é apple pie
+C|m41.S19|I made you a sandwich.
+C|m41.S19|I made a sandwich for you.
+E|m41.S19|I did a sandwich for you.|sanduíche usa make, não do
+E|m41.S19|I made a sandwich to you.|preposição devia ser for
+C|m41.S20|How would you like your steak?
+C|m41.S20|How would you like your steak cooked?
+E|m41.S20|How you would like your steak?|falta inverter would e you
+E|m41.S20|How do you would like your steak?|do sobrando com would
+C|m41.S21|There is yogurt in the fridge.
+C|m41.S21|There's some yogurt in the refrigerator.
+E|m41.S21|Have yogurt in the fridge.|ter de existir é there is
+E|m41.S21|There are yogurt in the fridge.|incontável pede there is
+C|m41.S22|The children ate all the candy.
+C|m41.S22|The kids ate all of the candy.
+E|m41.S22|The childrens ate all the candy.|children já é plural
+E|m41.S22|The children eated all the candy.|passado irregular é ate
+C|m41.S23|We made pumpkin soup last night.
+C|m41.S23|Last night we made pumpkin soup.
+E|m41.S23|We did pumpkin soup last night.|sopa usa make, não do
+E|m41.S23|We made soup of pumpkin last night.|ordem certa é pumpkin soup
+C|m41.S24|The cake is still in the oven.
+C|m41.S24|The cake's still in the oven.
+E|m41.S24|The cake still in the oven.|falta o verbo is
+E|m41.S24|The cake is yet in the oven.|ainda aqui é still
+C|m41.S25|There is a fork missing on the table.
+C|m41.S25|There's a fork missing from the table.
+E|m41.S25|There is missing a fork on the table.|ordem: a fork missing
+E|m41.S25|There is a fork missing in the table.|preposição devia ser on
+C|m42.S1|I left my toothbrush at home.
+C|m42.S1|I've left my toothbrush at home.
+E|m42.S1|I leaved my toothbrush at home.|passado irregular é left
+E|m42.S1|I left my toothbrush in home.|preposição devia ser at
+C|m42.S2|We are out of toothpaste.
+C|m42.S2|We're out of toothpaste.
+E|m42.S2|We are out toothpaste.|falta a preposição of
+E|m42.S2|We out of toothpaste.|falta o verbo are
+C|m42.S3|This shampoo smells good.
+C|m42.S3|This shampoo smells nice.
+E|m42.S3|This shampoo smell good.|falta o s em smells
+E|m42.S3|This shampoo has a smell good.|adjetivo antes do substantivo
+C|m42.S4|Wash your hands with soap.
+C|m42.S4|Wash your hands using soap.
+E|m42.S4|Wash the hands with soap.|devia ser your hands
+E|m42.S4|Wash yours hands with soap.|possessivo devia ser your
+C|m42.S5|Have you seen my comb?
+C|m42.S5|Did you see my comb?
+E|m42.S5|Did you saw my comb?|depois de did, verbo base
+E|m42.S5|Have you saw my comb?|particípio é seen
+C|m42.S6|I changed the sheets this morning.
+C|m42.S6|This morning I changed the sheets.
+E|m42.S6|I changed the sheets today morning.|devia ser this morning
+E|m42.S6|I change the sheets this morning.|verbo devia estar no passado
+C|m42.S7|The cat is sleeping on the rug.
+C|m42.S7|The cat's sleeping on the rug.
+E|m42.S7|The cat is sleeping in the rug.|preposição devia ser on
+E|m42.S7|The cat sleeping on the rug.|falta o auxiliar is
+C|m42.S8|The kettle is hot, be careful!
+C|m42.S8|Be careful, the kettle is hot!
+E|m42.S8|The kettle is hot, have careful!|devia ser be careful
+E|m42.S8|The kettle hot, be careful!|falta o verbo is
+C|m42.S9|Put the dirty clothes in the basket.
+C|m42.S9|Put your dirty clothes in the basket.
+E|m42.S9|Put the clothes dirty in the basket.|adjetivo antes do substantivo
+E|m42.S9|Put the dirties clothes in the basket.|adjetivo não tem plural
+C|m42.S10|She is taking a hot bath.
+C|m42.S10|She's taking a hot bath.
+E|m42.S10|She is taking a bath hot.|adjetivo antes do substantivo
+E|m42.S10|She taking a hot bath.|falta o auxiliar is
+C|m42.S11|Can you lend me a pencil?
+C|m42.S11|Could you lend me a pencil?
+E|m42.S11|Can you borrow me a pencil?|emprestar para alguém é lend
+E|m42.S11|Can you to lend me a pencil?|can não leva to
+C|m42.S12|Look up the word in the dictionary.
+C|m42.S12|Look the word up in the dictionary.
+E|m42.S12|Look up the word on the dictionary.|preposição devia ser in
+E|m42.S12|Look the word in the dictionary.|falta up em look up
+C|m42.S13|I marked the date on the calendar.
+C|m42.S13|I marked the date on my calendar.
+E|m42.S13|I did marked the date on the calendar.|did com verbo no passado
+E|m42.S13|I marked the date at the calendar.|preposição devia ser on
+C|m42.S14|I spilled coffee on my keyboard.
+C|m42.S14|I spilled some coffee on my keyboard.
+E|m42.S14|I spilled coffee in my keyboard.|preposição devia ser on
+E|m42.S14|I spilled coffee on the my keyboard.|artigo the antes de my
+C|m42.S15|My laptop is very slow.
+C|m42.S15|My laptop is really slow.
+E|m42.S15|My laptop is very slowly.|adjetivo é slow, não slowly
+E|m42.S15|My laptop very slow.|falta o verbo is
+C|m42.S16|She sent me a funny video.
+C|m42.S16|She sent a funny video to me.
+E|m42.S16|She sended me a funny video.|passado irregular é sent
+E|m42.S16|She sent me a video funny.|adjetivo antes do substantivo
+C|m42.S17|Download the file again.
+C|m42.S17|Download the file one more time.
+E|m42.S17|Download again the file.|again vai no fim
+E|m42.S17|Make download of the file again.|download já é o verbo
+C|m42.S18|What is the title of the book?
+C|m42.S18|What's the book's title?
+E|m42.S18|What the title of the book?|falta o verbo is
+E|m42.S18|What is the title of book?|falta o artigo the
+C|m42.S19|I didn't understand the last sentence.
+C|m42.S19|I did not understand the last sentence.
+E|m42.S19|I didn't understood the last sentence.|depois de didn't, verbo base
+E|m42.S19|I not understood the last sentence.|falta o auxiliar didn't
+C|m42.S20|Math is my favorite subject.
+C|m42.S20|My favorite subject is math.
+E|m42.S20|The math is my favorite subject.|matéria não leva the
+E|m42.S20|Math is my favorite matter.|falso amigo: matéria é subject
+C|m42.S21|Read the instructions first.
+C|m42.S21|First, read the instructions.
+E|m42.S21|Reads the instructions first.|imperativo não leva s
+E|m42.S21|Read the instructions in first.|in sobrando antes de first
+C|m42.S22|Did anything come in the mail?
+C|m42.S22|Has anything come in the mail?
+E|m42.S22|Did anything came in the mail?|depois de did, verbo base
+E|m42.S22|Came anything in the mail?|falta o auxiliar did
+C|m42.S23|She broke the world record.
+C|m42.S23|She has broken the world record.
+E|m42.S23|She breaked the world record.|passado irregular é broke
+E|m42.S23|She broke the record world.|ordem certa é world record
+C|m42.S24|The event starts at eight.
+C|m42.S24|The event begins at eight o'clock.
+E|m42.S24|The event start at eight.|falta o s em starts
+E|m42.S24|The event starts at the eight.|hora não leva the
+C|m42.S25|We went to an art museum.
+C|m42.S25|We visited an art museum.
+E|m42.S25|We went to a art museum.|antes de vogal é an
+E|m42.S25|We went an art museum.|falta a preposição to
+C|m43.S1|My whole body hurts.
+C|m43.S1|My whole body is hurting.
+E|m43.S1|My body whole hurts.|whole vem antes de body
+E|m43.S1|My whole body are hurting.|verbo devia ser is
+C|m43.S2|He hurt his shoulder yesterday.
+C|m43.S2|Yesterday he hurt his shoulder.
+E|m43.S2|He hurted his shoulder yesterday.|passado de hurt é hurt
+E|m43.S2|He hurt your shoulder yesterday.|dele é his, não your
+C|m43.S3|My throat hurts.
+C|m43.S3|My throat is hurting.
+E|m43.S3|My throat is hurts.|is sobrando com hurts
+E|m43.S3|Is hurting my throat.|sujeito vem antes do verbo
+C|m43.S4|The dog's tongue is out.
+C|m43.S4|The dog's tongue is hanging out.
+E|m43.S4|The dog's tongue out.|falta o verbo is
+E|m43.S4|The dog's tongue is to out.|to sobrando antes de out
+C|m43.S5|I stubbed my toe on the bed.
+C|m43.S5|I've stubbed my toe on the bed.
+E|m43.S5|I stubbed my toe in the bed.|preposição devia ser on
+E|m43.S5|I stubbed the my toe on the bed.|artigo the antes de my
+C|m43.S6|The baby is sucking his thumb.
+C|m43.S6|The baby is sucking her thumb.
+E|m43.S6|The baby sucking his thumb.|falta o auxiliar is
+E|m43.S6|The baby is sucking your thumb.|do bebê é his, não your
+C|m43.S7|Take your elbows off the table.
+C|m43.S7|Take your elbows off of the table.
+E|m43.S7|Take out your elbows of the table.|devia ser take ... off
+E|m43.S7|Take your elbows off table.|falta o artigo the
+C|m43.S8|She is wearing a blue skirt.
+C|m43.S8|She's wearing a blue skirt.
+E|m43.S8|She is using a blue skirt.|roupa usa wear, não use
+E|m43.S8|She is wearing a skirt blue.|adjetivo antes do substantivo
+C|m43.S9|It is hot, wear shorts.
+C|m43.S9|It's hot, put on some shorts.
+E|m43.S9|It is hot, wear a shorts.|shorts é plural, sem a
+E|m43.S9|It is hot, use shorts.|roupa usa wear, não use
+C|m43.S10|My jeans are tight.
+C|m43.S10|My jeans feel tight.
+E|m43.S10|My jeans is tight.|jeans é plural: are
+E|m43.S10|My jeans are tights.|adjetivo não tem plural
+C|m43.S11|Take a sweater, it might get cold.
+C|m43.S11|Bring a sweater, it might get cold.
+E|m43.S11|Take a sweater, it might to get cold.|might não leva to
+E|m43.S11|Take a sweater, can get cold.|falta o sujeito it
+C|m43.S12|My boots are covered in mud.
+C|m43.S12|My boots are all covered in mud.
+E|m43.S12|My boots is covered in mud.|verbo devia ser are
+E|m43.S12|My boots are covered of mud.|preposição devia ser in
+C|m43.S13|Where are my sunglasses?
+C|m43.S13|Where're my sunglasses?
+E|m43.S13|Where is my sunglasses?|sunglasses é plural: are
+E|m43.S13|Where my sunglasses are?|falta inverter o verbo
+C|m43.S14|He is still in his pajamas.
+C|m43.S14|He's still wearing pajamas.
+E|m43.S14|He still in his pajamas.|falta o verbo is
+E|m43.S14|He is still of pajamas.|preposição devia ser in
+C|m43.S15|The cow is in the middle of the road.
+C|m43.S15|The cow's in the middle of the road.
+E|m43.S15|The cow is in the middle of road.|falta o artigo the
+E|m43.S15|The cow is on the middle of the road.|preposição devia ser in
+C|m43.S16|The farmer has ten pigs.
+C|m43.S16|The farmer has got ten pigs.
+E|m43.S16|The farmer have ten pigs.|verbo devia ser has
+E|m43.S16|The farmer has ten pig.|falta o plural pigs
+C|m43.S17|There are twenty sheep in the field.
+C|m43.S17|There are 20 sheep in the field.
+E|m43.S17|There are twenty sheeps in the field.|plural de sheep é sheep
+E|m43.S17|Have twenty sheep in the field.|ter de existir é there are
+C|m43.S18|The goat ate my hat.
+C|m43.S18|The goat has eaten my hat.
+E|m43.S18|The goat eated my hat.|passado irregular é ate
+E|m43.S18|The goat ate the my hat.|artigo the antes de my
+C|m43.S19|The ducks are swimming in the lake.
+C|m43.S19|The ducks are swimming on the lake.
+E|m43.S19|The ducks is swimming in the lake.|verbo devia ser are
+E|m43.S19|The ducks swimming in the lake.|falta o auxiliar are
+C|m43.S20|The monkey stole my glasses.
+C|m43.S20|The monkey has stolen my glasses.
+E|m43.S20|The monkey stealed my glasses.|passado irregular é stole
+E|m43.S20|The monkey robbed my glasses.|roubar objeto é steal
+C|m43.S21|My daughter wants a rabbit.
+C|m43.S21|My daughter would like a rabbit.
+E|m43.S21|My daughter want a rabbit.|falta o s em wants
+E|m43.S21|My daughter wants an rabbit.|antes de consoante é a
+C|m43.S22|The lion sleeps all day.
+C|m43.S22|The lion sleeps the whole day.
+E|m43.S22|The lion sleep all day.|falta o s em sleeps
+E|m43.S22|The lion sleeps all the day.|devia ser all day
+C|m43.S23|Elephants have a great memory.
+C|m43.S23|Elephants have great memories.
+E|m43.S23|Elephants has a great memory.|plural pede have
+E|m43.S23|Elephants have a memory great.|adjetivo antes do substantivo
+C|m43.S24|A bee stung me on the arm.
+C|m43.S24|A bee stung my arm.
+E|m43.S24|A bee stinged me on the arm.|passado irregular é stung
+E|m43.S24|A bee stung me on arm.|falta o artigo the
+C|m43.S25|There is a spider in the bathroom!
+C|m43.S25|There's a spider in the bathroom!
+E|m43.S25|Have a spider in the bathroom!|ter de existir é there is
+E|m43.S25|There is spider in the bathroom!|falta o artigo a
+C|m44.S1|Every parent worries about their children.
+C|m44.S1|Every parent gets worried about their children.
+E|m44.S1|Every parents worry about their children.|every pede singular
+E|m44.S1|Every parent worries with their children.|preposição devia ser about
+C|m44.S2|My son is already a teenager.
+C|m44.S2|My son's already a teenager.
+E|m44.S2|My son is already teenager.|falta o artigo a
+E|m44.S2|My son already a teenager.|falta o verbo is
+C|m44.S3|I'm bored, let's go out.
+C|m44.S3|I am bored. Let's go out.
+E|m44.S3|I'm boring, let's go out.|entediado é bored, não boring
+E|m44.S3|I'm bored, let's to go out.|let's não leva to
+C|m44.S4|The children are excited about the trip.
+C|m44.S4|The kids are excited about the trip.
+E|m44.S4|The children are excited with the trip.|preposição devia ser about
+E|m44.S4|The children is excited about the trip.|verbo devia ser are
+C|m44.S5|She is interested in history.
+C|m44.S5|She's interested in history.
+E|m44.S5|She is interested on history.|preposição devia ser in
+E|m44.S5|She is interesting in history.|interessada é interested
+C|m44.S6|This book is very interesting.
+C|m44.S6|This book is really interesting.
+E|m44.S6|This book is very interested.|interessante é interesting
+E|m44.S6|This book very interesting.|falta o verbo is
+C|m44.S7|Your face looks familiar.
+C|m44.S7|Your face looks familiar to me.
+E|m44.S7|Your face look familiar.|falta o s em looks
+E|m44.S7|Your face looks familiar for me.|preposição devia ser to
+C|m44.S8|Be gentle with the baby.
+C|m44.S8|Please be gentle with the baby.
+E|m44.S8|Be gently with the baby.|adjetivo é gentle, não gently
+E|m44.S8|Is gentle with the baby.|imperativo é be, não is
+C|m44.S9|Why is he so unhappy?
+C|m44.S9|Why's he so unhappy?
+E|m44.S9|Why he is so unhappy?|falta inverter is e he
+E|m44.S9|Why is so unhappy?|falta o sujeito he
+C|m44.S10|Your dog is so cute!
+C|m44.S10|Your dog's so cute!
+E|m44.S10|Your dog so cute!|falta o verbo is
+E|m44.S10|Your dog is so much cute!|much sobrando antes do adjetivo
+C|m44.S11|This coffee is too bitter.
+C|m44.S11|This coffee's too bitter.
+E|m44.S11|This coffee is too much bitter.|much sobrando antes do adjetivo
+E|m44.S11|This coffee too bitter.|falta o verbo is
+C|m44.S12|The milk is sour.
+C|m44.S12|The milk has gone sour.
+E|m44.S12|The milk has sour.|usa is, não has
+E|m44.S12|The milk are sour.|verbo devia ser is
+C|m44.S13|I need some fresh air.
+C|m44.S13|I need fresh air.
+E|m44.S13|I need of fresh air.|need não leva of
+E|m44.S13|I need air fresh.|adjetivo antes do substantivo
+C|m44.S14|The lake is frozen.
+C|m44.S14|The lake is frozen over.
+E|m44.S14|The lake is freezed.|particípio é frozen
+E|m44.S14|The lake frozen.|falta o verbo is
+C|m44.S15|There was a sudden noise.
+C|m44.S15|There was a sudden sound.
+E|m44.S15|There was a noise sudden.|adjetivo antes do substantivo
+E|m44.S15|There had a sudden noise.|houve é there was
+C|m44.S16|Everything is possible.
+C|m44.S16|Anything is possible.
+E|m44.S16|Everything are possible.|everything pede is
+E|m44.S16|Everything it is possible.|sujeito repetido com it
+C|m44.S17|They live in a modern building.
+C|m44.S17|They live in a modern apartment building.
+E|m44.S17|They live in a building modern.|adjetivo antes do substantivo
+E|m44.S17|They lives in a modern building.|com they, verbo sem s
+C|m44.S18|We bought a round table.
+C|m44.S18|We've bought a round table.
+E|m44.S18|We bought a table round.|adjetivo antes do substantivo
+E|m44.S18|We buyed a round table.|passado irregular é bought
+C|m44.S19|It is cloudy today.
+C|m44.S19|Today it's cloudy.
+E|m44.S19|Is cloudy today.|falta o sujeito it
+E|m44.S19|It is cloud today.|adjetivo é cloudy
+C|m44.S20|The purple flower is my favorite.
+C|m44.S20|My favorite is the purple flower.
+E|m44.S20|The flower purple is my favorite.|adjetivo antes do substantivo
+E|m44.S20|The purple flower is the my favorite.|artigo the antes de my
+C|m44.S21|Welcome to our house!
+C|m44.S21|Welcome to our home!
+E|m44.S21|Welcome in our house!|preposição devia ser to
+E|m44.S21|Welcome to ours house!|possessivo devia ser our
+C|m44.S22|We need to discuss the plan.
+C|m44.S22|We have to discuss the plan.
+E|m44.S22|We need to discuss about the plan.|discuss não leva about
+E|m44.S22|We need discuss the plan.|falta to depois de need
+C|m44.S23|The bird escaped from the cage.
+C|m44.S23|The bird escaped from its cage.
+E|m44.S23|The bird escaped of the cage.|preposição devia ser from
+E|m44.S23|The bird did escaped from the cage.|did com verbo no passado
+C|m44.S24|Shake the bottle before you open it.
+C|m44.S24|Before you open it, shake the bottle.
+E|m44.S24|Shake the bottle before open it.|falta o sujeito you
+E|m44.S24|Shake the bottle before of you open it.|of sobrando depois de before
+C|m44.S25|Monday is a holiday.
+C|m44.S25|Monday's a holiday.
+E|m44.S25|Monday is holiday.|falta o artigo a
+E|m44.S25|The Monday is a holiday.|dia da semana sem the

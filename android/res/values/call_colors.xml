@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- tools/call-art/widget.cjs -->
+<resources>
+    <color name="call_maya">#a9dccb</color>
+    <color name="call_kai">#fbdc86</color>
+    <color name="call_zoe">#ffbda3</color>
+    <color name="call_finn">#b4def5</color>
+    <color name="call_clari">#9191b1</color>
+    <color name="call_diego">#d9eab0</color>
+</resources>

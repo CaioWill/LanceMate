@@ -19,6 +19,10 @@ public final class NotifyReceiver extends BroadcastReceiver {
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action)) {
             if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) Notifier.updated(context);
             Notifier.restore(context);
+            DaysWidget.refresh(context);
+            PuzzleWidget.refresh(context);
+            AdminWidget.refresh(context);
+            CallWidget.refresh(context);
         }
     }
 }

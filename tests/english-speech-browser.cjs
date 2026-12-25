@@ -121,7 +121,7 @@ const WORKER=`let n=0;self.onmessage=({data})=>{if(data.type==="load")return pos
       prepare({}).then(async x=>{const kept=()=>x.p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.lcEnglish).fala||null)),was=await kept();await tap(x.p,"falagrava");await x.p.getByText("Pode falar").waitFor();await x.p.waitForTimeout(1600);
         await x.p.evaluate(()=>window.trilhas.at(-1).dispatchEvent(new Event("ended")));await x.p.getByText("O som foi interrompido").waitFor();await x.p.waitForTimeout(1500);assert.equal(await live(x.p),0);assert.equal(await x.p.locator(".fala-said").count(),0);assert.equal(await kept(),was);await photo(x.p,"cortou");
         await tap(x.p,"falagrava");await x.p.getByText("Pode falar").waitFor();}),
-      start(talk,{mic:false}).then(async x=>{assert.equal(await x.p.locator("[data-a=falar]").count(),0);assert.equal(await x.p.locator(".en-step").count(),9);assert.equal(await (await courseSettings(x.p)).locator("#englishSpeech").count(),0);await tap(x.p,"tab","[data-t=aprender]");await tap(x.p,"focus");await x.p.locator(".en-bar").waitFor();})
+      start(talk,{mic:false}).then(async x=>{assert.equal(await x.p.locator("[data-a=falar]").count(),0);assert.equal(await x.p.locator(".en-step").count(),5);assert.equal(await (await courseSettings(x.p)).locator("#englishSpeech").count(),0);await tap(x.p,"tab","[data-t=aprender]");await tap(x.p,"focus");await x.p.locator(".en-bar").waitFor();})
     ]);ok("silêncio, permissão negada, som interrompido e aparelho sem microfone não travam");
     /* 8. tamanhos, letra extra, claro e escuro */
     const sizes=[[320,640,"normal","light"],[360,640,"extra","dark"],[844,390,"normal","light"],[800,1280,"large","dark"],[1366,768,"normal","light"]];

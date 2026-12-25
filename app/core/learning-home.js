@@ -123,6 +123,7 @@ function renderLearningHome(menu) {
   const content=menu.querySelector("#journeyContent");
   let shown=null, status=null;
   const renderNext=next=>{
+    homeWidgets.next("chess",next.kind==="initial"?"":uiText(next.title));
     status?.remove();status=null;
     const initial=next.kind==="initial", direct=!initial&&next.kind!=="plan";
     const active=document.activeElement;

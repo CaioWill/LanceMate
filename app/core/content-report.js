@@ -4,7 +4,7 @@
  * Nunca entram partida, tabuleiro da pessoa ou conta: só a referência do material público. A resposta do exercício
  * só vai quando a pessoa escolhe "Minha resposta estava certa", e a janela avisa. O curso de inglês pede a mesma
  * janela por LanceShell.report (english-report.js diz o que está na tela dele). */
-const CR_VERSION="1.2.4",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
+const CR_VERSION="1.3.0",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
 const CR_KINDS=Object.freeze({
  texto:["Texto mal escrito","Badly written text","Texto mal escrito"],traducao:["Tradução errada","Wrong translation","Traducción incorrecta"],
  conceito:["Explicação errada","Wrong explanation","Explicación incorrecta"],posicao:["Posição ou lance errado","Wrong position or move","Posición o jugada incorrecta"],
@@ -279,7 +279,7 @@ function contentReportRefresh(route){
  const context=contentReportContext(route);
  let host=null,anchor=null;
  if(context){
-  const activity=$("#learnActivity"),heading=$("#studyPositionHeading"),fenHeading=$("#fenWorkspaceHeading");
+  const activity=$("#learnActivity"),heading=$("#studyPositionHeading");
   if(route==="puzzle"){host=activity.querySelector(".puzzlework");anchor=host?.querySelector(".learn-credit");}
   else if(route==="book"){host=activity;anchor=activity.querySelector(".learn-credit");}
   else if(route==="opening"){host=$("#lesson");anchor=$("#openingLessonTitle");}

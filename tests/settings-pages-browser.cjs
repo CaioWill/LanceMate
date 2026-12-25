@@ -15,8 +15,8 @@ const SIZES=[[320,640,"es","dark","extra","chess"],[390,844,"pt-BR","dark","norm
   const open=async([width,height,language,appearance,textSize,course])=>{
     const context=await browser.newContext({viewport:{width,height},hasTouch:width<1100,serviceWorkers:"block",reducedMotion:"reduce"}),page=await context.newPage();
     page.setDefaultTimeout(8000);page.on("pageerror",error=>errors.push(error.message));
-    // With an account service, as in the app of Android: without it there is no "Criar conta" to measure.
-    await context.route("**/raw/online.json",route=>route.fulfill({json:{url:"https://fixture.supabase.co",publishableKey:"sb_publishable_test_only_0000000000000"}}));
+    // With an account service open to new accounts, as in the app of Android. With it closed, "Criar conta" leaves as soon as the settings of the service arrive.
+    await context.route("**/raw/online.json",route=>route.fulfill({json:{url:"https://fixture.supabase.co",publishableKey:"sb_publishable_test_only_0000000000000",allowSignUp:true,emailSignupCode:true}}));
     await context.addInitScript(()=>{localStorage.lcEnglish??=JSON.stringify({v:2,began:true,unit:"c5"});});
     await openWorkspace(page,base);
     await page.evaluate(([language,appearance,textSize,course])=>{Object.assign(prefs,{language,appearance,textSize});savePrefs();applyPrefs();appShell.setCourse(course);openShellDestination(appShell.home(),"aprender");},[language,appearance,textSize,course]);

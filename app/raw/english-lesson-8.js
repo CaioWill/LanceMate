@@ -52,7 +52,7 @@ C|Leve um chapéu e protetor solar para o piquenique.|levar = take, bring; chap�
 C|A festa de aniversário vai ser no jardim.|plano; jardim = garden|The birthday party {is going to be|will be|is} in the {garden|yard|backyard}.
 C|Eles já decidiram a data do show?|data = date|Have they {already {decided on|decided|chosen|picked|set} {the|a} date {for|of} the concert|{decided on|decided|chosen|picked|set} {the|a} date {for|of} the concert {|yet}}?
 C|Você está livre para comemorar com a gente?||{Are you|Would you be} free to celebrate with us?
-C|Eu te ligo quando estiver pronto.|promessa|I will call you when I am ready.
+C|Eu te ligo quando estiver pronto.|promessa|I will call you when {I am|it is} ready.
 C|O piquenique na praia vai ser divertido.|previsão; divertido = fun|The picnic {at|on} the beach {will|is going to} be fun.
 C|Ela não vai nadar porque esqueceu o protetor solar.|plano|She is not {going to swim|swimming|going swimming|going to go swimming} because she forgot {her|the|} sunscreen.
 C|Vamos para casa. A trilha é longa demais.|sugestão|{Let us|Let's} go home. The {hike|trail} is too long.

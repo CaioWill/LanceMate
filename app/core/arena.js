@@ -386,7 +386,7 @@ function arenaReportHTML({games,points,cup},id) {
         arenaColor(side)+(rating===undefined?"":" · Maia "+rating);
       return '<li><strong>'+(round===null?board:uiText("Rodada {round}",{round})+" · "+board)+'</strong> · '+
         escapeHTML(pairing)+'<br>'+escapeHTML((result??uiText("Interrompida"))+" · "+uiText(reason))+
-        '<br>'+uiText(plies<3?"1 lance":"{count} lances",{count:Math.ceil(plies/2)})+(time?' · '+timeLabel(time,true):"")+
+        '<br>'+uiText(plies>0&&plies<3?"1 lance":"{count} lances",{count:Math.ceil(plies/2)})+(time?' · '+timeLabel(time,true):"")+
         (clock.w===null?"":'<br>'+uiText("Relógios finais: {white} / {black}",{
           white:formatTime(clock.w),black:formatTime(clock.b)}))+'</li>';
     }).join("")+'</ol></section>';

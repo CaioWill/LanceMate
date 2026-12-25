@@ -304,7 +304,7 @@ async function syncReadSegmented(modal,cloud,manifest) {
   return {...cloud.payload,history:{lch:history}};
 }
 
-/* Two lines of the same window are joined instead of replaced: the account copy and this device become one, and the
+/* Three lines of the same window are joined instead of replaced: the account copy and this device become one, and the
  * result stays in both, so sending and receiving do the same for them. A device that was offline joins later.
  * own: what is here, as it travels, or null. same: is the account copy equal to it? keep: joins, saves here and answers what the account must have. */
 const syncEnglishOwn=()=>{const saved=readSaved("lcEnglish",null);return record(saved)&&saved.v===2?saved:null;};
@@ -312,7 +312,7 @@ const SYNC_JOINED={
   english:{
     name:"Inglês",done:"Pronto. O inglês deste aparelho e o da conta estão iguais.",full:"Sem espaço neste aparelho para juntar o inglês.",
     begin() {appShell.freeze();}, // the open course writes what it has, and reads everything again at the end
-    end() {appShell.reload();},
+    end() {appShell.reload();studyDays.adopt();},
     available:()=>true,
     own() {const saved=syncEnglishOwn();return saved&&EnglishMerge.pack(saved);},
     empty:()=>!syncEnglishOwn(),
@@ -337,6 +337,15 @@ const SYNC_JOINED={
       return {changed:Boolean(account),result:recognitionCopy(data)};
     })
       .catch(error=>{throw error.name==="QuotaExceededError"?error:new Error("Não deu certo agora. O que está neste aparelho continua aqui.");})
+  },
+  days:{
+    name:"Dias de estudo",done:"Pronto. Os dias de estudo deste aparelho e os da conta estão iguais.",full:"Sem espaço neste aparelho para juntar os dias de estudo.",
+    available:()=>true,
+    own:()=>studyDays.own(),
+    empty:()=>!studyDays.own(),
+    account:copy=>record(copy)&&copy.v===1?copy:null,
+    same:(progress,account)=>Boolean(progress&&account)&&sameSync(progress,studyDays.clean(account)),
+    keep:account=>studyDays.keep(account)
   }
 };
 function syncJoinedState(data) {
@@ -461,7 +470,7 @@ async function renderSync(modal,cloud) {
     catch (error) {status.textContent=errorText(error);return false;}
     await renderSync(modal,cloud);
     for (const id of ids) {const box=body.querySelector('[data-sync-group="'+id+'"]');if (box&&!box.disabled&&!chosen.includes(id)) box.checked=true;}
-    status.textContent=uiText(chosen.length>1?"Pronto. O inglês e as conquistas deste aparelho e da conta estão iguais.":SYNC_JOINED[chosen[0]].done);
+    status.textContent=uiText(chosen.length>1?"Pronto. O que se junta está igual neste aparelho e na conta.":SYNC_JOINED[chosen[0]].done);
     return ids.length>chosen.length;
   }
   const current=(ids,snapshot)=>{

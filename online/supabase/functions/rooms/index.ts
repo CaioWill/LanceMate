@@ -134,8 +134,8 @@ Deno.serve(async request=>{
       if (data?.error) return json({error:data.error},409);
       return json(segment==="syncHistoryCommit"?{...data,...syncVersions}:data);
     }
-    // English (032) and the achievements the device checks (037) have a row of their own. Without the proposal the server only says it is not there yet.
-    const own=/^(english|awards)(Read|Write|Delete)$/.exec(action.type);
+    // English (032) the achievements the device checks (037) and the days of study (047) have a row of their own. Without the proposal the server only says it is not there yet.
+    const own=/^(english|awards|days)(Read|Write|Delete)$/.exec(action.type);
     if (own) {
       const reading=own[2]==="Read";
       if (!reading&&(!Number.isSafeInteger(action.revision)||action.revision<0||action.revision>=2147483647))

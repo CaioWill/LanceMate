@@ -8,7 +8,7 @@ async function syncDevices(id){
   const {PGlite}=require("../online/node_modules/@electric-sql/pglite"),{ana,init}=await import("../online/db-fixture.mjs");
   const db=new PGlite(),browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[],state={off:false,between:null,writes:0},ready=new Set();
   await init(db);
-  const propose=async name=>{await db.exec(await readFile(path.join(__dirname,"../online/supabase/optional/"+name),"utf8"));ready.add(/english/.test(name)?"english":"awards");};
+  const propose=async name=>{await db.exec(await readFile(path.join(__dirname,"../online/supabase/optional/"+name),"utf8"));ready.add(/english/.test(name)?"english":/days/.test(name)?"days":"awards");};
   const device=async(name,size,prepare,value)=>{
     const ctx=await browser.newContext({serviceWorkers:"block",viewport:size}),page=await ctx.newPage();page.name=name;
     page.on("pageerror",e=>errors.push(name+": "+e.message));await acceptQuestions(page);
@@ -18,7 +18,7 @@ async function syncDevices(id){
       if(url.pathname==="/auth/v1/token")return r.fulfill({json:{access_token:ana,refresh_token:"apenas-no-teste",expires_in:3600,user:{id:ana}}});
       if(state.off)return r.abort("internetdisconnected");
       if(action?.type==="matchState")return r.fulfill({json:{queue:"idle"}});
-      const joined=/^(english|awards)(Read|Write|Delete)$/.exec(action?.type??"");
+      const joined=/^(english|awards|days)(Read|Write|Delete)$/.exec(action?.type??"");
       if(joined){
         assert.equal(url.searchParams.get("sync"),"1");if(!ready.has(joined[1]))return r.fulfill({json:{missing:true}});
         if(joined[2]==="Write"){state.writes++;if(state.between){const f=state.between;state.between=null;await f();}}

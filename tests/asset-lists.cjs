@@ -16,6 +16,11 @@ const read=file=>fs.readFileSync(path.join(root,file),"utf8");
   const {lanAssets}=await import("../online/lan-assets.mjs");
   assert.deepEqual(loaded.filter(file=>!cached.has(file)),[],"missing from app/sw.js");
   assert.deepEqual(loaded.filter(file=>!lanAssets.has("/"+file)),[],"missing from online/lan-assets.mjs");
+  // The English page opens inside the app and asks for its own files, some only when a unit, a set of words or a book opens.
+  const course=[...read("app/raw/english.html").matchAll(/<(?:script src|link rel="stylesheet" href)="([^"?]+)/g)].map(match=>path.posix.join("raw",match[1])).concat(fs.readdirSync(path.join(root,"app/raw")).filter(file=>/^english-.*\.js$/.test(file)).map(file=>"raw/"+file));
+  assert.ok(course.length>100,"English files were not found");
+  assert.deepEqual(course.filter(file=>!cached.has(file)),[],"English missing from app/sw.js");
+  assert.deepEqual(course.filter(file=>!lanAssets.has("/"+file)),[],"English missing from online/lan-assets.mjs");
   for (const file of lanAssets) assert.ok(fs.existsSync(path.join(root,"app",file)),"LAN lists a missing file: "+file);
   const sources=["app","app/core","app/raw","online/admin","website"].flatMap(folder=>fs.readdirSync(path.join(root,folder)).filter(file=>/\.(?:js|mjs|html|svg)$/.test(file)).map(file=>folder+"/"+file));
   assert.deepEqual(sources.filter(file=>/[\s'"]on[a-z]{3,16}=\\?["'`]/.test(read(file))),[],"code inside an HTML attribute never runs: use data-page-action or a listener");

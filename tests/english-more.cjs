@@ -12,8 +12,16 @@ const files=fs.readdirSync(raw).filter(f=>/^english-more-\d+\.js$/.test(f));
 assert.equal(files.length,SETS.length,"um arquivo para cada conjunto do índice");
 SETS.forEach((_,i)=>new Function("EnglishMore",fs.readFileSync(path.join(raw,`english-more-${i+1}.js`),"utf8"))(M));
 const words=M.words(),S=M.sentences(),bare=s=>s.toLowerCase();
-assert.equal(words.length,1000);SETS.forEach(([n],i)=>assert.equal(M.add("m"+(i+1)).words.length,n));
+assert.equal(words.length,1100);SETS.forEach(([n],i)=>assert.equal(M.add("m"+(i+1)).words.length,n));
 assert.equal(new Set(words.map(w=>w.en)).size,words.length,"palavra repetida entre os conjuntos");
+/* os do dia a dia têm título, e vêm no fim da numeração para não mudar o nome de nenhum cartão guardado */
+assert.deepEqual(SETS.map((x,i)=>x[2]&&i+1).filter(Boolean),[41,42,43,44]);
+/* cada palavra dos temas tem o seu desenho, sem a própria palavra escrita nele */
+{const Art=require("../app/raw/english-art.js");for(const n of [41,42,43,44])require(`../app/raw/english-more-art-${n}.js`);
+ const own=words.filter(w=>/^m4[1-4]$/.test(w.unit));assert.equal(own.length,100);
+ for(const w of own){assert(Art.has(w.id),"sem desenho: "+w.id);const svg=Art.svg(w.id,"");assert(!/undefined|NaN/.test(svg),w.id);
+  assert(!(svg.match(/<text[^>]*>[^<]*/g)||[]).some(t=>new RegExp(w.re.source,"i").test(t.replace(/<text[^>]*>/,""))),"o desenho entrega a palavra: "+w.id);}
+ assert.equal(Art.ids.filter(id=>/^m\d+:/.test(id)).length,100);}
 const bad=[];
 for(const w of words){
   const all=T.expand(w.s.en);
@@ -44,7 +52,7 @@ if(bad.length){console.error(bad.slice(0,+process.env.LANCE_MAX||40).join("\n"))
 /* e o que está errado continua errado: sem a palavra, com ela no lugar de outra, ou com o verbo quebrado */
 let seen=0;for(const s of S){const w=words.find(x=>x.id===s.w[0]),wrong=s.model.replace(new RegExp(w.re.source,"i"),"banana");if(T.analyze(wrong,s).state!=="certa")seen++;}
 assert.equal(seen,S.length,"palavra trocada por banana passou");
-/* a busca: o índice tem as 2.450 e está em dia com as unidades e os conjuntos */
+/* a busca: o índice tem as 2.550 e está em dia com as unidades e os conjuntos */
 {const F=require("../app/core/english-find.js"),text=fs.readFileSync(path.join(raw,"english-find-index.js"),"utf8"),list=F.read(new Function(text+";return EnglishFindIndex;")());
 const sets=Object.fromEntries(files.map(f=>[f,fs.readFileSync(path.join(raw,f),"utf8")]).sort((a,b)=>parseInt(a[0].slice(13))-parseInt(b[0].slice(13))));
 assert.equal(text,require("../tools/english-more.cjs").index(sets),"índice da busca fora de dia: rode tools/english-more.cjs");

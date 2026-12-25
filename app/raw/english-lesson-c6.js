@@ -81,7 +81,7 @@ D|Quando ele liga para você?|quando = when|When does he call you?
 D|Nós sempre comemos em casa.||We always eat at home.
 D|A menina quer um gato.||The girl wants a cat.
 D|Eu não durmo à tarde.||I do not sleep in the afternoon.
-D|Ela paga com o telefone.|com = with|She pays with her {phone|cell phone}.
+D|Ela paga com o telefone.|com = with|She pays with {her|the} {phone|cell phone}.
 D|O açúcar não está na mesa.||The sugar is not on the table.
 D|Quem sabe o nome dele?||Who knows his name?
 E|Você não me entende.||You do not understand me.

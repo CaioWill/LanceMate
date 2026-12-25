@@ -130,6 +130,8 @@ button.adm-back>span { position:absolute; width:1px; height:1px; overflow:hidden
 .adm-bars progress::-webkit-progress-bar { background:var(--raised); }
 .adm-bars progress::-webkit-progress-value { background:var(--bar); }
 .adm-bars progress::-moz-progress-bar { background:var(--bar); }
+.adm-bars progress[data-some]::-webkit-progress-value { min-width:8px; }
+.adm-bars progress[data-some]::-moz-progress-bar { min-width:8px; }
 
 /* Server details (capacity-admin.js) */
 .capacity-panel { display:grid; gap:12px; min-width:0; }

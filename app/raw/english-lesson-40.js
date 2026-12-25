@@ -241,7 +241,7 @@ rules:[
 [/ carr\w+ (?!out |the \w+ out )/,"phrwork","Sem o *out*, *carry* é carregar. Realizar é *carry **out***.",/ carr\w+ (?:out|the \w+ out) /],
 [/ (?:realize|realized|realizes|executed|execute) /,"phrwork","*Realize* é perceber. Realizar é *carry **out***.",/ carr\w+ out /],
 [/ sort\w* (?!out |this out |it out |the \w+ out |this \w+ out )/,"phrwork","Faltou o *out*: *sort it **out***.",/ sort\w* /],
-[/ iron\w* (?!out |everything out )/,"phrwork","Sem o *out*, *iron* é passar roupa. Acertar é *iron **out***.",/ iron\w* /],
+[/ iron\w* (?!(?:\w+ ){0,3}out )/,"phrwork","Sem o *out*, *iron* é passar roupa. Acertar é *iron **out***.",/ iron\w* /],
 [/ point\w* (?!out |a flaw out|my \w+ out|one thing out|something out)/,"phrwork","Só *point* é apontar com o dedo. Mostrar um erro é *point **out***.",/ point\w* out /],
 [/ figur\w+ (?!out |the \w+ out |it out )/,"phrwork","Faltou o *out*: *figure **out** the answer*.",/ figur\w+ /],
 [/ (?:discover|discovered|discovers) /,"phrwork","A ideia está certa. Descobrir pensando é *figure out*.",/ figur\w+ (?:out|it) /],

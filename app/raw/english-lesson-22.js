@@ -184,7 +184,7 @@ H|wish|Eu queria poder ir.|I wish I could go.|I think I could go.|I wish I had g
 L|Eu queria ter um irmão.|queria, aqui = I wish|I wish I had a brother.#*Wish I* se junta: “uíxai”.
 L|Eu mandei consertar o carro.|o carro, aqui = my car|I had my car fixed.#O *-ed* de *fixed* soa como um *t*: “fikst”.
 H|havedone|Ela mandou cortar o cabelo.|She had her hair cut.|She had her hat cut.|She has her own hair.|*Hair* termina com o som enrolado de *r*.
-L|Eu queria que você me ligasse mais.|mais, aqui = more often|I wish you called me more often.#*Wish you* se junta: “uíxiu”.
+L|Eu queria que você me ligasse mais.|mais, aqui = more often|I wish you {called|would call} me more {often|}.#*Wish you* se junta: “uíxiu”.
 L|Nós somos gratos por tudo.|grato = grateful|We are grateful for everything.#*Grateful* soa “grêitfol”.
 H|w:brake|Confira os freios.|Check the brakes.|Check the breaks in the wall.|Check the bricks.|*Brakes* e *breaks* soam iguais. *Bricks*, tijolos, tem o “i” curto.
 L|Eu perdi os meus óculos.||I lost my glasses.#*Glasses* tem duas partes: “glés-iz”.

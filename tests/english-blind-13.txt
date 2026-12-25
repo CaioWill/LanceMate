@@ -1,0 +1,98 @@
++|c1.L4|Why are you mad?
++|c1.L4|Why're you angry?
++|c2.C12|Where's your new home?
++|c2.C12|Where is your new house at?
++|c3.B14|What time's the class?
++|c3.B14|What time is class?
++|c4.C16|Is your dad's car black?
++|c5.D1|My uncle lives with his folks.
++|c6.D18|She pays with her cell phone.
++|c6.D18|She pays with the phone.
++|c7.B13|The hotel's not pretty.
++|c8.D11|Do you hear that music?
++|c8.D11|Can you hear that song?
++|c9.D20|My son does not sweep his bedroom.
++|c10.C4|My cousins went to the park.
++|c11.C19|Did the nurse come in today?
++|c12.C18|The trash is by the door.
++|c12.C18|The garbage is beside the door.
++|1.B19|This car belongs to the nurse who works nights.
++|1.B19|This car belongs to the nurse that works at night.
++|2.E11|The tourists were taking photos of the bridge.
++|2.E11|The tourists were photographing the bridge.
++|3.C5|What do you want to be when you're grown up?
++|3.C5|What would you like to be when you grow up?
++|4.B5|I feel healthier when I get a good night's sleep.
++|4.B5|When I sleep well, I feel healthier.
++|5.E12|Do you want to try some? It's not too spicy.
++|5.E12|Wanna try it? It isn't very spicy.
++|6.D15|Who left these files on the stove?
++|7.D4|This store used to be cheaper.
++|7.D4|This shop used to be less expensive.
++|8.B17|He promised he would help.
++|8.B17|He promised that he'd help.
++|9.D6|We used to swim in this lake every summer.
++|9.D6|We would swim in this lake every summer.
++|10.E14|We bought the cheapest sofa because we couldn't afford the other one.
++|10.E14|We bought the cheapest couch as we couldn't afford the other one.
++|11.B17|Could you print this page?
++|11.B17|Can you print this page out?
++|12.D16|Dogs aren't allowed in the museum.
++|12.D16|You can't bring dogs into the museum.
++|13.L6|Don't spill the popcorn!
++|14.Q1|She's been taking care of the theater.
++|14.Q1|She has been looking after the theater.
++|15.L1|He told me to wait here.
++|16.Q1|She was an actress whose voice was famous.
++|17.L6|She hates getting up early.
++|17.L6|She hates to wake up early.
++|18.L2|I'll pick you up at nine o'clock.
++|18.L2|I'm going to pick you up at nine.
++|19.L5|It's three blocks away from here.
++|20.L5|A dozen eggs, please.
++|20.L5|One dozen eggs, please.
++|21.L2|Even though it's dark, I can see.
++|21.L2|I can see although it is dark.
++|22.L5|I've lost my glasses.
++|22.L5|I lost my eyeglasses.
++|23.D17|Preventing is cheaper than repairing.
++|23.D17|It's cheaper to prevent than to fix.
++|24.B9|I feel lonely in the evening.
++|24.B9|At night, I feel lonely.
++|25.B9|Did any packages arrive?
++|25.B9|Has any package arrived?
++|26.D4|The resident whose home was torn down is sad.
++|26.D4|The resident whose house was demolished is sad.
++|27.D16|Neither side wants to compromise.
++|28.D18|The report has to be delivered within a week.
++|28.D18|The report must be delivered within one week.
++|29.B5|She's lost an earring.
++|30.D14|The teacher who inspired me has retired.
++|31.E10|Who came up with that idea?
++|31.E10|Whose idea was it?
++|32.C16|How come you forwarded my message?
++|33.E3|Her job is very physical.
++|34.E17|Why's everybody smiling?
++|35.D5|If she had not made that speech, she'd have lost the election.
++|35.D5|She would have lost the election if she hadn't given that speech.
++|35.D5|Had she not given that speech, she would have lost the election.
++|36.B20|People who tolerate everything don't have any limits.
++|37.D17|It's rare for a trend to last this long.
++|38.E18|Are we going back the same way?
++|38.E18|Will we go back by the same route?
++|39.B16|I think, therefore I am.
++|40.C10|She stepped down after the scandal.
++|41.B19|This author is very underrated.
++|42.C5|Do you have any sympathy for him?
++|43.B6|Thanks for inviting me.
++|43.B6|Thank you for the invite.
++|44.D6|Even though they're siblings, they have nothing in common.
++|44.D6|Although they are siblings, they don't have anything in common.
++|45.B19|Are you sitting on the fence?
++|46.C15|Education is a basic right.
+-|17.L6|She hates wake up early.
+-|17.L6|She hates to waking up early.
+-|17.L6|She hate waking up early.
+-|c7.B13|The hotel is ugly.
+-|43.B6|Thanks for invite me.
+-|36.B20|People who tolerates everything have no boundaries.

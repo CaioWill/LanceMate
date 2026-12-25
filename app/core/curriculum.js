@@ -87,9 +87,6 @@ function mateReviewStates(game,now=Date.now()) {
   }
   return states;
 }
-function recentlySolvedMatePositions(game,now=Date.now()) {
-  return new Set([...mateReviewStates(game,now)].filter(([,state])=>state.recent).map(([ply])=>ply));
-}
 // The diagnostic and game-linked suggestions share the same existing
 // progression gate. Practice alone is not an independent application.
 function curriculumPendingStage(progress){
@@ -376,6 +373,7 @@ function renderMateVisualization(panel,lesson) {
       showStatus("Não foi possível salvar o progresso da aula. Tente novamente.","error");
       return;
     }finally{activity.saving=false;}
+    studyDays.done("chess");
     if(!error)recognitionLesson(MATE_CALCULATION_ID,"visualization",progress,now);
     if(studio===activity&&form.isConnected)showStatus(error||"Cálculo correto contra todas as defesas.",error?"error":"success");
   };
@@ -443,6 +441,7 @@ async function finishCurriculumMove(move,correct,text) {
     try { await saveCurriculumProgress(id,progress,activity.studyAuthority); }
     catch (_) { if(studio===activity)learningMessage("Não foi possível salvar o progresso da aula. Tente novamente.",true); return; }
     finally {activity.saving=false;}
+    studyDays.done("chess");
     if (correct) recognitionLesson(id,stage,previous,now);
     if(studio!==activity||!playerStudy.personalCurrent(activity.studyAuthority))return;
     play(move);

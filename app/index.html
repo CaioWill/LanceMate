@@ -104,6 +104,8 @@ h1{font-size:1.5rem;margin:4px 0 2px}p{margin:6px 0;line-height:1.45}
 .dot:after{content:"";width:26%;height:26%;border-radius:50%;background:#0003;position:absolute}
 .w{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000}.b{color:#111}
 svg{position:absolute;inset:0;pointer-events:none}
+/* learnIcon() draws a line icon in any screen: without this one, outside the screens that style it, it was a black shape over everything */
+svg:where(.icon){position:static;inset:auto;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .bar{height:12px;background:#0002;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri);transition:width .4s}
 .row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 12px;min-height:48px;background:var(--card);color:var(--ink);flex:1}
@@ -268,7 +270,6 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 #appNav svg{position:static;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #appNavBrand{display:none}
 #appNavBrand img{width:1.65rem;height:1.65rem;flex:none}
-@media(max-width:559px){#appNav .nav-settings-label{display:none}}
 @media(max-width:399px){
   #appNav button{padding-inline:2px;font-size:.66rem;overflow-wrap:normal}
 }
@@ -302,19 +303,12 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
   background:var(--bg);border:1px solid var(--edge);border-radius:8px}
 .settings-card p,#appearanceChoiceDialog p,.theme-credits{font-size:.83rem;color:var(--mute)}
 .appearance-card{container-type:inline-size}
-.appearance-board{display:grid;gap:.65rem;align-items:center;margin-block-start:.45rem}
-.appearance-board-controls{min-width:0}
-.appearance-board-controls label{padding-inline:.35rem;border-radius:8px}
-.appearance-board-controls label:is(:focus-within,:active){background:color-mix(in srgb,var(--card),var(--pri) 9%)}
-@media (hover:hover) and (pointer:fine) { .appearance-board-controls label:hover{background:color-mix(in srgb,var(--card),var(--pri) 9%)} }
-.appearance-board-controls select{box-sizing:border-box;min-width:0}
 #themePreview{box-sizing:border-box;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,16rem);
   border:1px solid var(--edge);border-radius:9px;overflow:hidden;margin:0}
 #themePreview>span{display:grid;place-items:center;aspect-ratio:1;min-width:0;
   font-size:clamp(1.25rem,3.4vw,2rem);line-height:1}
 #themePreview .pc{display:grid;place-items:center;width:100%;height:100%}
 @container (min-width:28rem){
-  .appearance-board{grid-template-columns:minmax(0,13rem) minmax(0,1fr)}
 }
 .settings-group{min-width:0;scroll-margin-top:10px}
 .settings-group>h2{font-size:1.15rem;margin:.45rem 0}
@@ -359,7 +353,6 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 .puzzle-dot.correct{background:#187347;border-color:#187347}
 .puzzle-dot.retry{background:#a74909;border-color:#a74909}
 .puzzle-dot.revealed{background:#b6292e;border-color:#b6292e}
-.learn-action{width:100%;margin:4px 0}
 .master-controls{display:grid;grid-template-columns:44px 1fr 1fr 44px}
 .master-controls button{padding-inline:4px}
 .master-controls button:disabled{opacity:.45}
@@ -435,17 +428,10 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 .auth-shell{width:min(100%,28rem);margin-inline:auto;display:grid;gap:.8rem}
 .auth-surface{box-sizing:border-box;padding:clamp(.9rem,4vw,1.5rem);border:1px solid var(--edge);
   border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--surface-shadow)}
-.auth-form{display:grid;gap:.7rem}
-.auth-form label{display:grid;grid-template-columns:minmax(0,1fr);gap:.22rem;padding:0}
-.auth-form input,.auth-form button,.auth-shell #roomBack{box-sizing:border-box;min-height:44px;border-radius:9px}
-.auth-form input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--edge);padding:.45rem .6rem}
-.auth-form .auth-primary{background:var(--pri);color:var(--on-accent);font-weight:800}
+.auth-shell #roomBack{box-sizing:border-box;min-height:44px;border-radius:9px}
 .auth-alternative{border:1px solid var(--edge)}
 .auth-alternative:is(:focus-visible:where([data-keys] *),:active){background:color-mix(in srgb,var(--card),var(--pri) 9%)}
 @media (hover:hover) and (pointer:fine) { .auth-alternative:hover{background:color-mix(in srgb,var(--card),var(--pri) 9%)} }
-.auth-form :is(input,button):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-.auth-form :is(#roomStatus,.social-status):empty{display:none}
-.auth-form #roomStatus{font-size:.92rem;margin:0;overflow-wrap:anywhere;color:var(--mute)}
 #mobileAdmin,#morePage{display:grid;gap:.75rem;min-width:0}
 #morePage button{min-height:44px;border-radius:9px}
 .player-profile{container-type:inline-size;display:grid;gap:.8rem}
@@ -482,8 +468,6 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 @media(min-width:1150px) and (min-height:530px){main.achievement-workspace{max-width:900px}}
 @container (min-width:35rem){.player-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
 @media(min-width:1150px) and (min-height:530px){main.player-profile-page{max-width:900px}}
-@media(min-width:680px){
-}
 .auth-intent{margin:0;color:var(--mute);font-size:.9rem}
 .online-lobby{display:grid;gap:.85rem;container-type:inline-size}
 .online-lobby fieldset{min-width:0;padding:0;border:0;margin:0 0 .85rem}
@@ -519,10 +503,6 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 .account-hub-groups{display:grid;gap:.7rem}
 .account-hub-groups .settings-card{margin:0;min-width:0}
 .account-hub-groups h3{margin:0 0 .45rem;font-size:1rem}
-.account-hub-links{display:grid;gap:.2rem}
-.account-hub-links button{min-width:0;min-height:44px;border:1px solid transparent;border-radius:8px;text-align:start;overflow-wrap:anywhere}
-.account-hub-links button:is(:focus-visible:where([data-keys] *),:active){border-color:var(--edge);background:color-mix(in srgb,var(--card),var(--pri) 9%)}
-@media (hover:hover) and (pointer:fine) { .account-hub-links button:hover{border-color:var(--edge);background:color-mix(in srgb,var(--card),var(--pri) 9%)} }
 .account-provider{margin:.25rem 0;color:var(--mute)}
 @container (min-width:29rem){
   .account-hub-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3698,6 +3678,7 @@ if (typeof define !== 'undefined')
 <script src="core/auth-forms.js"></script>
 <script src="core/password-recovery.js"></script>
 <script src="core/contributions.js"></script>
+<script src="core/study-days.js"></script>
 <script src="core/english-merge.js"></script>
 <script src="core/sync.js"></script>
 <script src="core/android-online.js"></script>
@@ -3715,6 +3696,8 @@ if (typeof define !== 'undefined')
 <script src="core/account-entry.js"></script>
 <script src="core/course.js"></script>
 <script src="core/english-due.js"></script>
+<script src="core/study-days-view.js"></script>
+<script src="core/home-widgets.js"></script>
 <script src="core/device-voice.js"></script>
 <script src="core/packs-list.js"></script>
 <script src="core/packs.js"></script>
@@ -3723,6 +3706,7 @@ if (typeof define !== 'undefined')
 <script src="core/voices-core.js"></script>
 <script src="core/voices.js"></script>
 <script src="core/call.js"></script>
+<script src="core/outside-search.js"></script>
 <script src="core/app-shell.js"></script>
 <script src="core/welcome.js"></script>
 <script src="raw/tutor-paths.js"></script>
@@ -4519,8 +4503,8 @@ function over(text) {
   const result=endInfo();
   if (tab==="jogar") finishMatch(result.w,result.t);
   else {
-    msg((text?text+"<br>":"")+"<b>"+result.t+"</b> · "+
-      (result.w?(result.w==="w"?"Brancas venceram":"Pretas venceram"):"Empate"));
+    msg((text?text+"<br>":"")+"<b>"+uiText(result.t)+"</b> · "+
+      uiText(result.w?(result.w==="w"?"Brancas venceram":"Pretas venceram"):"Empate"));
     draw();
   }
   return true;

@@ -6,7 +6,7 @@
 "use strict";
 const LIMIT=460*1024;                                  // o servidor aceita 512 KiB, contando os espaços que o banco põe
 const obj=x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x),num=x=>Number.isFinite(x)?x:0;
-const SHARED=["unit","began","M","steps","quiz","cards","extra","short","ref","book","serie","fala","contest"];
+const SHARED=["unit","began","M","steps","quiz","cards","extra","short","ref","book","serie","estudo","fala","contest"];
 const both=(a,b,join)=>{const out={...(obj(b)?b:{})};if(obj(a))for(const [k,v] of Object.entries(a))out[k]=Object.hasOwn(out,k)?join(v,out[k],k):v;return out;};
 const most=(a,b)=>both(a,b,(x,y)=>typeof x==="number"&&typeof y==="number"?Math.max(x,y):x??y);
 const newest=(a,b)=>num(b?.ts)>num(a?.ts)?b:a;
@@ -123,7 +123,7 @@ function merge(a,b,now=Date.now()){
     quiz:most(a.quiz,b.quiz),extra:both(a.extra,b.extra,x=>x),ref:most(a.ref,b.ref),short:both(a.short,b.short,(x,y)=>x?.off?x:y?.off?y:x)};
   /* quem nunca começou neste aparelho segue de onde estava no outro */
   if(!a.began&&b.began&&b.unit)out.unit=b.unit;
-  for(const k of ["book","serie"])if(a[k]||b[k])out[k]=shelves(a[k],b[k]);
+  for(const k of ["book","serie","estudo"])if(a[k]||b[k])out[k]=shelves(a[k],b[k]);
   if(a.fala||b.fala)out.fala=speech(a.fala,b.fala);
   /* contestar uma correção volta à foto tirada antes da resposta: ela também recebe o que veio da conta */
   if(obj(a.ses)&&typeof a.ses.undo==="string")try{const o=unwire(JSON.parse(a.ses.undo));out.ses={...a.ses,undo:JSON.stringify({...o,M:memory(o.M,b.M),cards:both(o.cards,b.cards,card)})};}catch(e){}

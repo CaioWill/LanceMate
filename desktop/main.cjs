@@ -135,6 +135,10 @@ async function registerPacks() {
 const SUPPORT="https://livepix.gg/lancemate",SPONSORS="https://github.com/sponsors/CaioWill";
 function registerSupport() {for (const [name,address] of [["support:open",SUPPORT],["support:card",SPONSORS]]) ipcMain.handle(name,async event=>{ownPage(event);await shell.openExternal(address);});}
 
+// A search on YouTube or Spotify, in the person's browser. The page sends only the place and the words.
+const {searchAddress}=require("./outside-search.cjs");
+function registerSearch() {ipcMain.handle("search:open",async (event,place,text)=>{ownPage(event);const address=searchAddress(place,text);if (!address) return false;await shell.openExternal(address);return true;});}
+
 function registerStockfish() {
   const engineDir=path.join(app.getPath("userData"),"engines");
   const supported=process.platform==="linux"&&process.arch==="x64";
@@ -219,6 +223,7 @@ if (!app.requestSingleInstanceLock()) {
     await registerPacks();
     registerUpdates();
     registerSupport();
+    registerSearch();
     await openWindow();
     app.on("activate",()=>{
       if (!BrowserWindow.getAllWindows().length) openWindow().catch(startupFailure);

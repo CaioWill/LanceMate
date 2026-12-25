@@ -28,9 +28,11 @@ function englishFacts() {
     "en-dias":Object.values(box(saved.M?.days)).filter(day=>day?.n>0).length
   };
 }
+// The days in a row are of the two courses: the longest row ever counts, so a day without a lesson takes no medal away.
+const courseFacts=()=>{const {best}=studyDays.state();return {...englishFacts(),"dias-semana":best,"dias-mes":best,"dias-cem":best,"dias-ano":best};};
 async function recognitionCourse() {
   try {
-    const facts=englishFacts();if (!facts) return;
+    const facts=courseFacts();
     for (const item of RECOGNITION_CATALOG) if (item.course&&facts[item.id]>=item.goal) {
       const scope=recognitionPlace()||recognitionOnDevice();if (!scope) return;
       if ((await recognitionTransaction(scope)).awards.some(award=>award.id===item.id)) continue;
@@ -39,8 +41,9 @@ async function recognitionCourse() {
     }
   } catch(_) {/* An achievement never interrupts the course. */}
 }
-// The course saves after every answer; this window hears it from the frame.
+// The course saves after every answer; this window hears it from the frame. The days in a row tell in this window.
 let recognitionCourseTimer=0;
+window.addEventListener("study-days",()=>{clearTimeout(recognitionCourseTimer);recognitionCourseTimer=setTimeout(()=>void recognitionCourse(),1500);});
 window.addEventListener("storage",event=>{
   if (event.key!=="lcEnglish"||!event.newValue) return;
   clearTimeout(recognitionCourseTimer);recognitionCourseTimer=setTimeout(()=>void recognitionCourse(),1500);

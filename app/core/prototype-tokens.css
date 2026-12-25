@@ -89,8 +89,8 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 @media(max-width:759px){.learnhead{margin-bottom:14px;align-items:center}.tabs{margin-bottom:17px}.tabs button{flex:1;padding:11px 8px}.startband{padding:18px}.startband .primary{width:100%;min-height:49px}.startband .quiet{width:100%;justify-content:center;font-size:13px}.startband h2{font-size:28px}.startband p{font-size:15px}}
 
 /* refinamento.css — Aprender */
-.tabs.equal4,.tabs.learn-tabs4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;overflow:visible}
-.tabs.equal4 button,.tabs.learn-tabs4 button{min-width:0;white-space:normal;text-align:center;justify-content:center;min-height:48px;padding:10px 8px}
+.tabs.learn-tabs4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;overflow:visible}
+.tabs.learn-tabs4 button{min-width:0;white-space:normal;text-align:center;justify-content:center;min-height:48px;padding:10px 8px}
 
 /* proposta2.css — Sala de jogo e Partida rápida */
 .journeyaside .task,.explorelist .task,.playextra .task,.readingpage .task{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:13px 3px;min-height:64px}

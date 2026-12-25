@@ -1,0 +1,92 @@
+-|2.C5|He was turning on the left when he lost the control of the car.
+-|2.C5|He was turn left when he lost control of the car.
+-|3.C2|She had a childhood happy on a farm.
+-|3.C2|She had a happy childhood in a farm.
+-|4.D19|The boy hided the injury from his parents.
+-|4.D19|The boy hid the injury of his parents.
+-|5.E11|We already went to Salvador two times.
+-|5.E11|We have already gone to Salvador twice.
+-|6.E10|The plane is late. We are waiting for hours.
+-|6.E10|The plane is delayed. We have waiting for hours.
++|6.E10|The plane's late. We've been waiting for hours.
+-|7.B2|This jacket don't fit me.
+-|7.B2|This jacket doesn't serve in me.
+-|8.D9|The woman which joined the team is my neighbor.
+-|8.D9|The woman who joined to the team is my neighbor.
+-|9.E14|I will pay if you will forget your wallet.
++|9.E14|I'll pay if you forget your purse.
+-|10.C15|A generous person shares what they has.
+-|10.C15|A person generous shares what they have.
+-|11.C16|The contracts were print and signed.
+-|11.C16|The contracts was printed and signed.
+-|12.D15|My grandfather never had a driver's license.
+-|12.D15|My grandfather has never have a driver's license.
+-|13.L1|We had rehearse.
+-|13.L1|We have had rehearsed.
+-|14.L5|The band has make progress.
+-|14.L5|The band is making progress.
+-|15.L2|She asked if I was already.
+-|15.L2|She asked me if was I ready.
+-|16.L3|This is the book who I told you about.
+-|16.L3|This is the book that I told you.
+-|17.L1|Do you mind to wait here?
+-|17.L1|Do you mind of waiting here?
+-|18.L4|Who look after your children?
+-|18.L4|Who looks after your childrens?
+-|18.L4|Who does look after your sons?
+-|19.L4|Turn right and go straight on ahead to.
+-|19.L4|Turn to right and go straight.
+-|20.L4|There isn't enough seats.
+-|20.L4|There aren't seats enough.
+-|20.L4|Don't have enough seats.
+-|21.L3|Speak slowly so that I can to hear.
+-|21.L3|Speak slow for that I can hear.
+-|22.L4|We are grateful for all.
+-|22.L4|We are gratefull for everything.
+-|23.C12|The cat is still live?
+-|23.C12|Is the cat still living alive?
+-|24.E5|The interview was better that I expected.
+-|24.E5|The interview was more better than I expected.
+-|25.D12|It's obvious that she like you.
+-|25.D12|Is obvious that she likes you.
+-|26.C6|The local population breathe this pollution.
+-|26.C6|The population local breathes this pollution.
+-|27.C7|Students who cheats are cheating.
+-|27.C7|Students that copy is cheating.
+-|28.E10|Are you going be home in the afternoon?
+-|28.E10|Will you are at home in the afternoon?
+-|29.E6|Who is the person next you?
+-|29.E6|Who's the person in your side?
+-|30.E7|Why you did this to me?
+-|30.E7|Why did you do this with me?
+-|31.C6|He dropped of school because the pressure.
+-|31.C6|He dropped out of school because of pressure of.
+-|32.C14|We are sorry by any inconvenience.
+-|32.C14|We sorry for any inconvenience.
+-|33.C18|Who is going to pay the surgery?
+-|33.C18|Who will pays for the surgery?
+-|34.C3|What is that gross stuff in the couch?
+-|34.C3|What is this stuff gross on the couch?
+-|35.B19|The rally begun in the square.
+-|35.B19|The rally started on the square at.
+-|36.B14|Our neighbor is much considerate.
+-|36.B14|Ours neighbor is very considerate.
+-|37.L4|Nobody seems to have notice.
+-|37.L4|Nobody seem to have noticed.
+-|37.L4|Nobody doesn't seem to have noticed.
+-|38.D18|We were exhausted and starved of hungry.
+-|38.D18|We was exhausted and starving.
+-|39.B13|Did the company made a profit last year?
+-|39.B13|Did the company have profit last year?
+-|40.E5|Don't let me waiting.
+-|40.E5|Don't keep me wait.
+-|41.C11|The boss made me a compliment in a strange tone.
+-|41.C11|The boss paid me a compliment in a tone strange.
+-|42.E20|Call me any hour.
+-|42.E20|Call in any time.
+-|43.B12|I don't have no obligation.
+-|43.B12|I don't have none obligation.
+-|44.C4|She is reserved, but she not is pessimistic.
+-|44.C4|She's reserved, but isn't pessimist.
+-|45.Q1|Your price is not exactly just.
+-|45.Q1|Your price isn't fair exact.

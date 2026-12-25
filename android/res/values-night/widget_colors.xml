@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only. The palette of the app, following the light or dark of the phone. -->
+<resources>
+    <color name="widget_bg">#1E2929</color>
+    <color name="widget_line">#4A5D57</color>
+    <color name="widget_text">#EDF0E7</color>
+    <color name="widget_muted">#C0CCC2</color>
+    <color name="widget_accent">#B8D99A</color>
+    <color name="widget_on">#1F3022</color>
+</resources>

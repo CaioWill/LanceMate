@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Estudo com séries e músicas: a lista de palavras, as tarefas e a aula do método. O resto vem do curso. */
+.estudo-passos,.estudo-palavras,.estudo-tarefas,.estudo-exemplos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:left;width:100%}
+.estudo-home{display:grid;grid-template-columns:minmax(0,1fr);width:100%}.estudo-home>*{grid-column:1/-1}.estudo-home .en-step>b{min-width:0;overflow-wrap:break-word}
+.estudo-passos{counter-reset:passo;gap:22px}
+.estudo-passos li{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;counter-increment:passo}
+.estudo-passos h2::before{content:counter(passo) ". "}
+.estudo-passos :is(h2,p),.estudo-palavras p,.estudo-exemplos p,.estudo-tarefas p,.estudo-sobre :is(dt,dd){margin:0;overflow-wrap:break-word}
+.estudo-palavras li,.estudo-exemplos li,.estudo-tarefas li{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+.estudo-cab{display:flex;align-items:flex-start;gap:8px}.estudo-cab p{flex:1;min-width:0;font-size:1.0625rem}.estudo-cab b{color:var(--accent);display:block;font-size:1.1875rem}
+.estudo-tem{width:48px;height:48px;display:grid;place-items:center;flex:none;color:var(--positive,#306b42)}
+.estudo-sobre{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-align:left}.estudo-sobre dt{font-weight:800}
+.estudo-chips{margin:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+@media(min-width:760px){.estudo-palavras,.estudo-exemplos{grid-template-columns:repeat(2,minmax(0,1fr))}}

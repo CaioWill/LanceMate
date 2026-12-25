@@ -18,5 +18,6 @@
  root.dataset.lmPalette=["original","folha","oceano","cobre","estudio","aurora"].includes(saved.palette)?saved.palette:"original";
  root.dataset.navStyle=saved.navStyle==="classic"?"classic":"floating";
  root.dataset.motion=saved.motion==="off"?"off":"auto";
- root.dataset.season="";
+ // The app has already decided which commemorative theme is on, with its dates and its choices.
+ try{root.dataset.season=parent.document.documentElement.dataset.season||"";}catch(_){root.dataset.season="";}
 })();

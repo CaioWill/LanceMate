@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const nativeOnlineRequests=new Map();
 const NATIVE_ONLINE_CHUNK=12*1024;
+// The largest answer the Android side lets through: the key of an authenticator, with its drawing. See OnlinePolicy.responseLimit.
+const NATIVE_ONLINE_LARGEST=1536*1024;
 // The Android side takes three requests at a time and refuses the next one: it waits here for a free place.
 const NATIVE_ONLINE_LIMIT=3, nativeOnlineWaiting=[];
 let nativeOnlineSequence=0, nativeOnlineRunning=0;
@@ -51,7 +53,7 @@ window.lanceOnlineReady=(id,status,size)=>{
   if (!task) return;
   try {
     if (!Number.isInteger(status)||status<100||status>599||
-        !Number.isInteger(size)||size<0||size>576*1024) {
+        !Number.isInteger(size)||size<0||size>NATIVE_ONLINE_LARGEST) {
       throw new Error("Conexão Android indisponível.");
     }
     const result=new Uint8Array(size);

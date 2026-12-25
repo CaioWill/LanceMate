@@ -47,7 +47,7 @@ const key="sb_publishable_test_only_0000000000000";
       });
       await page.route(host+"/**",async route=>{
         const action=route.request().postDataJSON();
-        if (new URL(route.request().url()).pathname==="/rest/v1/rpc/lance_admin_entry") return route.fulfill({json:[]});
+        if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(new URL(route.request().url()).pathname)) return route.fulfill({json:[]});
         if (new URL(route.request().url()).pathname==="/auth/v1/token") return route.fulfill({json:{access_token:id,user:{id}}});
         assert.equal(route.request().headers().authorization,"Bearer "+id);
         if (route.request().url().endsWith("/rest/v1/rpc/lance_my_measures")) return route.fulfill({status:404,json:{}});

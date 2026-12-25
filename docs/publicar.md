@@ -52,6 +52,8 @@ O resultado é `release/desktop/LanceMate-vX.Y.Z-linux-amd64.deb`. Para Windows 
 
 ## Site
 
+O site só tem conta quando recebe a configuração pública do servidor, a mesma do APK: `--online ARQUIVO` no programa, ou a variável `LANCE_SITE_ONLINE` do repositório no workflow. Antes, o servidor precisa aceitar o endereço do site: a origem em `LANCE_WEB_ORIGINS` e o retorno do Google (`app/raw/google-callback.html[?]flow=*`) em Redirect URLs. Tudo o que for publicado no mesmo endereço `usuario.github.io` divide a memória do navegador com o app: não ponha ali páginas de terceiros.
+
 ```sh
 python3 tools/build-website.py site-local --repository CaioWill/LanceMate --without-speech
 python3 -m http.server 3790 --directory site-local

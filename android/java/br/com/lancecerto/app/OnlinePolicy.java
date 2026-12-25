@@ -23,6 +23,8 @@ final class OnlinePolicy {
     static final String NOTICE_FORGET = "/rest/v1/rpc/lance_notice_forget";
     static final String NOTICE_COUNTS = "/rest/v1/rpc/lance_notice_counts";
     private static final String ADMIN = "/rest/v1/rpc/lance_admin_";
+    /** A new member of the team turns on an authenticator; the service accepts it only from the signed-in person. */
+    static final String FACTORS = "/auth/v1/factors";
     static final int CHUNK = 12 * 1024;
     static final int SYNC_REQUEST = 512 * 1024 + 4096;
     static final int SYNC_RESPONSE = 576 * 1024;
@@ -96,6 +98,7 @@ final class OnlinePolicy {
                 || (ADMIN+"reply_seen").equals(path) || (ADMIN+"decide_faults").equals(path)
                 // Marks one alert as read. Changing limits stays in the web panel.
                 || (ADMIN+"capacity_read").equals(path)
+                || FACTORS.equals(path)
                 || path!=null && path.matches("/auth/v1/factors/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}/(?:challenge|verify)")
                 // A new account writes its password again after the code; see new-account.js.
                 || (emailRecovery||allowSignup)&&CHANGE_PASSWORD.equals(path)
@@ -115,7 +118,7 @@ final class OnlinePolicy {
                 || (ADMIN+"find").equals(path) || (ADMIN+"report_queue").equals(path)
                 || (ADMIN+"measure_replies").equals(path) || (ADMIN+"faults").equals(path)
                 || (ADMIN+"faults_waiting").equals(path) || (ADMIN+"test_runs").equals(path)
-                || (ADMIN+"signups").equals(path);
+                || (ADMIN+"signups").equals(path) || (ADMIN+"invited").equals(path);
     }
     static boolean readOnly(String path) {
         return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path);
@@ -139,6 +142,8 @@ final class OnlinePolicy {
         if (SYNC.equals(path)) return SYNC_RESPONSE;
         if (COMMUNITY.equals(path)) return 512*1024;
         if (adminRead(path) || MY_MEASURES.equals(path)) return 512*1024;
+        // The key comes with its drawing: 350 KB for a short email, 900 KB for the longest one.
+        if (FACTORS.equals(path)) return 1536*1024;
         return 64*1024;
     }
 }

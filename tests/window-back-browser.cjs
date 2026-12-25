@@ -4,7 +4,7 @@
 const assert=require("node:assert/strict"),{chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {openWorkspace}=require("./navigation-helpers.cjs"),{adminServer,signedApp}=require("./admin-fixture.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
-const REPORT={v:1,id:"r1",curso:"xadrez",unidade:"",item:"lab:1",parte:"",categoria:"outro",trecho:"",esperado:"",texto:"Teste",versao:"1.2.2",idioma:"pt-BR",data:"2026-12-24T12:00:00.000Z",estado:"enviado"};
+const REPORT={v:1,id:"r1",curso:"xadrez",unidade:"",item:"lab:1",parte:"",categoria:"outro",trecho:"",esperado:"",texto:"Teste",versao:"1.2.3",idioma:"pt-BR",data:"2026-12-24T12:00:00.000Z",estado:"enviado"};
 // [name, how it opens, the window, its arrow, the button that must take the focus back]
 const WINDOWS=[
   ["Notificações",()=>{document.querySelector("#moreNotices").focus();document.querySelector("#moreNotices").click();},"#noticeCenter","#noticeBack","moreNotices"],
@@ -59,7 +59,8 @@ const names=page=>page.evaluate(()=>{
         assert(m.beside&&m.centre<=1&&m.overflow<=1,where+" "+JSON.stringify(m));
         assert.equal(await strips(page,root),0,where+": faixa Voltar");
         if (way==="seta") await back.click(); else await page.keyboard.press("Escape");
-        await page.waitForFunction(root=>!document.querySelector(root)?.open,root);
+        // A window made on the spot leaves the page a moment after it closes; the next round looks for only one.
+        await page.waitForFunction(root=>{const d=document.querySelector(root);return !d||!d.open&&(d.id||!d.isConnected);},root);
         if (opener) assert.equal(await page.evaluate(()=>document.activeElement.id),opener,where+": o foco volta ("+way+")");
       }
       // 3. Notices: what cannot be done is not shown, and adjusting opens the right place

@@ -76,7 +76,7 @@ Object.assign(UI_MESSAGES,{
   "Seu e-mail continua escrito.":["Your email is still filled in.","Tu correo sigue escrito."],
   "Tentando de novo…":["Trying again…","Intentándolo de nuevo…"],
   "Ainda não deu. Tente de novo daqui a pouco.":["Still not working. Try again in a little while.","Todavía no funciona. Inténtalo dentro de un rato."],
-  "Esta versão do app não tem contas. Elas existem no app do Android.":["This version of the app has no accounts. They exist in the Android app.","Esta versión de la aplicación no tiene cuentas. Existen en la aplicación de Android."],
+  "Esta versão do app não tem contas. Elas existem no app do Android e no site.":["This version of the app has no accounts. They exist in the Android app and on the website.","Esta versión de la aplicación no tiene cuentas. Existen en la aplicación de Android y en el sitio."],
   "Confirmar":["Confirm","Confirmar"],"Salvando…":["Saving…","Guardando…"],
   "Vamos mandar um código de 6 números para o seu e-mail.":["We will send a 6-number code to your email.","Enviaremos un código de 6 números a tu correo."],
   "Se este e-mail tem conta, os 6 números chegam em instantes.":["If this email has an account, the 6 numbers arrive in a moment.","Si este correo tiene cuenta, los 6 números llegan en un momento."],
@@ -455,7 +455,7 @@ const accountEntry=(()=>{
       const pair=root.querySelector(".entry-choice");
       if (!onlineRoom.config&&!onlineRoom.lan) void served().then(found=>{
         if (found||!pair.isConnected) return;
-        const text=document.createElement("p");text.className="lede entry-nowhere";text.textContent=uiText("Esta versão do app não tem contas. Elas existem no app do Android.");pair.replaceWith(text);
+        const text=document.createElement("p");text.className="lede entry-nowhere";text.textContent=uiText("Esta versão do app não tem contas. Elas existem no app do Android e no site.");pair.replaceWith(text);
       });
       for (const control of root.querySelectorAll("[data-entry-open]")) control.onclick=async()=>{
         enter();

@@ -7,7 +7,7 @@ const LIMIT={owner:["staff.manage","reports.review","audit.read","community.revi
 const NOTES=["Ele escreveu ofensas no chat depois de perder.","Os lances eram perfeitos demais.",""];
 function adminServer(options={}) {
   const role=options.role??"owner",now=Date.now(),ago=hours=>new Date(now-hours*3600000).toISOString();
-  const s={role,permissions:options.permissions??LIMIT[role]??[],member:options.member??true,features:options.features??false,capacity:options.capacity===undefined?capacityFixture():options.capacity,
+  const s={role,invited:options.invited??null,noInvite:options.noInvite??false,permissions:options.permissions??LIMIT[role]??[],member:options.member??true,features:options.features??false,capacity:options.capacity===undefined?capacityFixture():options.capacity,
     codes:0,level:0,codeAt:0,sessions:0,down:new Set(),denied:false,expired:false,calls:[],writes:[],goodCode:"123456"};
   const report=(number,decision="open")=>({case_id:id("c",number),reported:Object.values(PEOPLE)[number%4],category:["abuse","fair_play","other"][number%3],note:NOTES[number%3],created_at:ago(number*5+1),revision:decision==="open"?0:1,decision,rationale:decision==="open"?null:"Falta de prova"});
   s.reports=options.reports??Array.from({length:options.many??2},(_,index)=>report(index+1)).concat(options.many===0?[]:[report((options.many??2)+1,"dismissed")]);
@@ -36,8 +36,11 @@ function adminServer(options={}) {
     if(s.down.has(name)||s.down.has("*"))return {abort:true};
     if(s.expired)return no(401,"PGRST301");
     if(name==="challenge")return yes({id:CHALLENGE});
-    if(name==="verify"){if(body.code!==s.goodCode)return no(422,"mfa_verification_failed");s.codes++;s.level=2;s.codeAt=Date.now();return yes(s.auth());}
-    if(name==="entry")return yes(s.member?[{factor_id:FACTOR}]:[]);
+    if(name==="verify"){if(body.code!==s.goodCode)return no(422,"mfa_verification_failed");s.codes++;s.level=2;s.invited=null;s.codeAt=Date.now();return yes(s.auth());}
+    if(name==="entry")return yes(s.member&&!s.invited?[{factor_id:FACTOR}]:[]);
+    if(name==="invited")return s.noInvite?no(404,"PGRST202"):yes(s.invited?[{member_role:s.invited}]:[]);
+    // Like the account service: the drawing comes as plain SVG, and a second key with the same name is refused.
+    if(name==="factors"){const named=body.friendly_name??"";s.named??=[];if(s.named.includes(named))return no(422,"mfa_factor_name_conflict");s.named.push(named);s.keys=(s.keys??0)+1;return yes({id:FACTOR,type:"totp",totp:{secret:"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",uri:"otpauth://totp/LanceMate",qr_code:"<?xml version=\"1.0\"?>\n<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><path d='M0 0h3v3H0zM6 0h3v3H6zM0 6h3v3H0zM4 4h1v1H4z'/></svg>"}});}
     const need={reports:"reports.review",report_queue:"reports.review",report_history:"reports.review",review_report:"reports.review",contributions:"community.review",review_contribution:"community.review",audit:"audit.read",staff:"staff.manage",set_member:"staff.manage"}[name];
     if(!s.level||s.denied||!s.member||need&&!s.permissions.includes(need)||(name.startsWith("capacity")||name.startsWith("signups"))&&s.role!=="owner")return no(403,"42501");
     if(["review_report","review_contribution","set_member"].includes(name)){if(Date.now()-s.codeAt>300000)return no(403,"42501");s.writes.push([name,body]);}
@@ -119,8 +122,8 @@ function adminServer(options={}) {
   return s;
 }
 // The app signed in with that server, on the "Mais" screen.
-async function signedApp(browser,openWorkspace,base,server,{width=390,height=844,language="pt-BR",theme="light",scale,init,stay=false}={}) {
-  const project="https://testlance.supabase.co",context=await browser.newContext({viewport:{width,height},hasTouch:true,colorScheme:theme,serviceWorkers:"block"}),page=await context.newPage(),errors=[];
+async function signedApp(browser,openWorkspace,base,server,{width=390,height=844,language="pt-BR",theme="light",scale,init,stay=false,timezoneId}={}) {
+  const project="https://testlance.supabase.co",context=await browser.newContext({viewport:{width,height},timezoneId,hasTouch:true,colorScheme:theme,serviceWorkers:"block"}),page=await context.newPage(),errors=[];
   page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(error.message));
   if(init)await context.addInitScript(init);
   await context.route("**/raw/online.json",route=>route.fulfill({json:{url:project,publishableKey:"sb_publishable_test_only_0000000000000"}}));

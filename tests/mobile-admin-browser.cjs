@@ -154,7 +154,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       assert(!server.calls.some(name=>name.startsWith("capacity")||name==="staff"));await work.context.close();
     }
     server=adminServer({member:false});work=await app(server);await work.page.waitForTimeout(300);assert(await work.page.locator("#moreAdmin").isHidden());
-    assert(await work.page.locator("#appNav [data-t=more] [data-admin-count]").isHidden());assert.equal(await work.page.evaluate(()=>typeof createAdminPanel),"undefined");assert.deepEqual(server.calls,["entry"]);await work.context.close();
+    assert(await work.page.locator("#appNav [data-t=more] [data-admin-count]").isHidden());assert.equal(await work.page.evaluate(()=>typeof createAdminPanel),"undefined");assert.deepEqual([...new Set(server.calls)],["entry","invited"]);await work.context.close();
 
     // ---- Lost access, expired session, offline, own suggestion, changed by someone else, unknown account
     server=adminServer({role:"moderator"});work=await app(server);({page,panel,errors,named}=work);await work.enter();
@@ -213,7 +213,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.locator("#adminBack").click();assert.equal(await page.evaluate(()=>tab),"more");
     // Two authenticators: the choice of the app, and the chosen one is used
     await page.route("**/lance_admin_entry",route=>route.fulfill({json:[1,2].map(n=>({factor_id:"00000000-0000-4000-8000-00000000000"+n}))}));
-    await page.evaluate(()=>adminFindEntry());await page.locator("#moreAdmin").click();await field.waitFor();
+    await page.evaluate(async()=>{await adminFinding?.answer;await adminFindEntry();});await page.locator("#moreAdmin").click();await field.waitFor();
     await panel.locator("select").selectOption({index:1});const asked=page.waitForRequest(/factors.*challenge/);await field.fill("123456");assert.match((await asked).url(),/0002\/challenge/);
     assert.deepEqual(work.errors.filter(text=>!/unexpected/.test(text)),[]);await work.context.close();
     console.log("Código: colar em qualquer quadrado, estados, teclado aberto, dois autenticadores.");

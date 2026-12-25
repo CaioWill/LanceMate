@@ -26,7 +26,7 @@ const key="sb_publishable_test_only_0000000000000";
       await page.route("**/raw/online.json",route=>route.fulfill({json:{url:host,publishableKey:key}}));
       async function service(urlPath,action,token) {
         const url=new URL(urlPath,host);
-        if (url.pathname==="/rest/v1/rpc/lance_admin_entry") return {status:200,json:[]};
+        if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(url.pathname)) return {status:200,json:[]};
         if (url.pathname==="/auth/v1/token") return {status:200,json:{access_token:id}};
         assert.equal(token,id);
         if (action.type==="matchState") return {status:200,json:{queue:"idle"}};

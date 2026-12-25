@@ -110,6 +110,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
         assert.equal(action.competitive,false);
         return send({queue:"waiting"});
       }
+      // Whoever signs in is asked for once in the team; nobody was called here.
+      if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(url.pathname)) return send([]);
       if (request.url().endsWith("/rest/v1/rpc/lance_my_measures")) return route.fulfill({status:404,json:{}});
       throw new Error("Rota de teste inesperada");
     });

@@ -15,9 +15,23 @@ parser.add_argument("destination", type=Path, help="Novo diretório para o site"
 parser.add_argument("--repository", required=True, help="Conta/repositório no GitHub")
 parser.add_argument("--speech", type=Path, help="Pasta com uma pasta por pacote, com o nome da release: fala-en-1/ e vozes-en-1/")
 parser.add_argument("--without-speech", action="store_true", help="Monta sem os pacotes: quem tocar em Baixar lê que ainda não está disponível")
+parser.add_argument("--online", type=Path, help="Configuração pública do servidor, para o site ter conta. Sem ela, o site sai sem servidor")
 options = parser.parse_args()
 if not re.fullmatch(r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}", options.repository):
     parser.error("Use a conta e o nome exatos do repositório.")
+
+# Only what is already public in the APK goes to the site: the address of the project, its publishable key and what is turned on.
+online = None
+if options.online:
+    given = json.loads(options.online.read_text(encoding="utf-8"))
+    flags = {"realtime", "allowSignUp", "emailSignupCode", "emailRecovery", "googleOAuth", "googleSignUp", "reports", "community"}
+    if set(given) - flags - {"url", "publishableKey"} or not re.fullmatch(r"https://[a-z0-9]+\.supabase\.co/?", str(given.get("url"))) \
+            or not re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]{15,180}", str(given.get("publishableKey"))) \
+            or any(type(given[flag]) is not bool for flag in flags & set(given)):
+        raise SystemExit("A configuração do servidor não é a pública que o app espera. Nada foi montado.")
+    if given.get("allowSignUp") and not (given.get("emailSignupCode") and given.get("emailRecovery")):
+        raise SystemExit("Cadastro por e-mail pede o código e a recuperação de senha. Nada foi montado.")
+    online = json.dumps(given, separators=(",", ":"))
 
 # Each deploy replaces the whole site. Leaving the package out by accident would take it away from everybody.
 listed = root/"app/core/packs-list.js"
@@ -58,6 +72,8 @@ destination.joinpath("index.html").write_text(template, encoding="utf-8")
 destination.joinpath(".nojekyll").touch()
 shutil.copytree(source/"assets", destination/"assets")
 shutil.copytree(root/"app", destination/"app")
+if online:
+    (destination/"app/raw/online.json").write_text(online, encoding="utf-8")
 for release, pack in packs.items():
     destination.joinpath(pack["site"]).mkdir(parents=True)
     for name, _, _ in pack["files"]:

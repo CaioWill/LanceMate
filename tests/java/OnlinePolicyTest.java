@@ -34,7 +34,7 @@ final class OnlinePolicyTest {
         String factor="/auth/v1/factors/10000000-0000-4000-8000-000000000001";
         for (String path : new String[]{admin+"entry",admin+"access",admin+"reports",admin+"report_history",
             admin+"audit",admin+"contributions",admin+"review_report",admin+"review_contribution",
-            factor+"/challenge",factor+"/verify"}) {
+            admin+"invited",OnlinePolicy.FACTORS,factor+"/challenge",factor+"/verify"}) {
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?extra=1",jwt));
             require(OnlinePolicy.method(path).equals("POST"));
         }
@@ -54,7 +54,7 @@ final class OnlinePolicyTest {
                 && config.permits(OnlinePolicy.NOTICE_FORGET,"") && !config.permits(OnlinePolicy.NOTICE_FORGET,jwt)
                 && !config.permits(OnlinePolicy.NOTICE_COUNTS,"") && !config.permits(OnlinePolicy.NOTICE_COUNTS,jwt));
         require(!config.permits(admin+"recover_owner",jwt) && !config.permits(admin+"bootstrap_owner",jwt));
-        require(!config.permits(factor+"/../../admin/users",jwt));
+        require(!config.permits(factor+"/../../admin/users",jwt) && !config.permits(factor,jwt) && !config.permits(OnlinePolicy.FACTORS+"/",jwt));
         require(!config.permits(OnlinePolicy.COMMUNITY,""));
         require(!config.permits(OnlinePolicy.COMMUNITY+"&sync=1",jwt));
         require(config.permits(OnlinePolicy.ROOMS,jwt));
@@ -67,6 +67,8 @@ final class OnlinePolicyTest {
         require(OnlinePolicy.responseLimit(OnlinePolicy.COMMUNITY)==512*1024);
         require(OnlinePolicy.requestLimit(OnlinePolicy.SYNC)>512*1024);
         require(OnlinePolicy.responseLimit(OnlinePolicy.SYNC)>512*1024);
+        require(OnlinePolicy.responseLimit(OnlinePolicy.FACTORS)>=1024*1024);
+        require(OnlinePolicy.responseLimit(factor+"/verify")==64*1024);
         for (String path : new String[]{null,"","/","/en-1/","/en-2/tokens.txt","/en-1/tokens.txt/","/en-1/../tokens.txt",
             "/en-1/tokens.txt?x=1","/en-1/tokens%2etxt","//evil.example/tokens.txt","/en-1/modelXint8.onnx"})
         checkGoogle(config.origin,key,jwt);

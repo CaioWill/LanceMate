@@ -29,8 +29,11 @@ jobs:
           for pack in fala-en-1 vozes-en-1; do gh release download "$pack" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/pacotes/$pack"; done
       - env:
           SEM_FALA: ${{ inputs.sem_fala }}
+          # Public configuration, the same that goes in the APK. A copy of the repository has no such variable and gets a site without a server.
+          SERVIDOR: ${{ vars.LANCE_SITE_ONLINE }}
         run: |
           if [[ "$SEM_FALA" == true ]]; then options=(--without-speech); else options=(--speech "$RUNNER_TEMP/pacotes"); fi
+          if [[ -n "$SERVIDOR" ]]; then printf '%s' "$SERVIDOR" > "$RUNNER_TEMP/online.json"; options+=(--online "$RUNNER_TEMP/online.json"); fi
           python3 tools/build-website.py _site --repository "$GITHUB_REPOSITORY" "${options[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

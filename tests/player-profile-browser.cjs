@@ -20,7 +20,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
         return route.fulfill({json:{access_token:"local.fake.signature",refresh_token:"test-refresh",
           expires_in:3600,user:{id:userId}}});
       }
-      if (path==="/rest/v1/rpc/lance_admin_entry") return route.fulfill({json:[]});
+      if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(path)) return route.fulfill({json:[]});
       assert.equal(request.headers().authorization,"Bearer local.fake.signature");
       assert.equal(path,"/functions/v1/rooms");
       const {type}=request.postDataJSON();

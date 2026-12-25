@@ -47,11 +47,11 @@ Android 8 ou mais novo, com o Android System WebView atualizado (versão 111 ou 
 
 ## Posso jogar com outras pessoas pela internet?
 
-Sim, no app do Android e com uma conta, que é grátis. O site e o app do Linux ainda não têm contas. Sem conta dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um computador fazendo a ponte, na rede de casa.
+Sim, com uma conta, que é grátis, no app do Android ou no navegador. O app do Linux ainda não tem contas. Sem conta dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um computador fazendo a ponte, na rede de casa.
 
 ## Como crio uma conta?
 
-No app do Android, toque em **Criar conta** na primeira tela, em Meu perfil ou em Configurações → Conta e dados. Dá para usar o Google ou o seu e-mail. Pelo e-mail, chegam 6 números para digitar no app. Se não chegarem, olhe também o spam: quem envia é `lancemate.app@gmail.com`.
+No app do Android ou no navegador, toque em **Criar conta** na primeira tela, em Meu perfil ou em Configurações → Conta e dados. Dá para usar o Google ou o seu e-mail. Pelo e-mail, chegam 6 números para digitar no app. Se não chegarem, olhe também o spam: quem envia é `lancemate.app@gmail.com`.
 
 ## Por que a conta é só para maiores de 18 anos?
 

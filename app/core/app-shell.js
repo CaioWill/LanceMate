@@ -34,7 +34,7 @@ const appShell=(()=>{
     const page=frame?.contentDocument?.documentElement;
     if (!page) return;
     const theme=root.dataset.theme==="dark"||root.dataset.theme==="light"?root.dataset.theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-    for (const [key,value] of Object.entries({theme,textSize:root.dataset.textSize||"normal",lmPalette:root.dataset.lmPalette||"original",navStyle:root.dataset.navStyle||"floating",motion:root.dataset.motion||"auto",menu:side.matches?"side":"bottom"}))
+    for (const [key,value] of Object.entries({theme,textSize:root.dataset.textSize||"normal",lmPalette:root.dataset.lmPalette||"original",navStyle:root.dataset.navStyle||"floating",motion:root.dataset.motion||"auto",season:root.dataset.season||"",menu:side.matches?"side":"bottom"}))
       if (page.dataset[key]!==value) page.dataset[key]=value;
   }
   function load() {
@@ -113,7 +113,7 @@ const appShell=(()=>{
     openShellDestination(id==="english"?"english":"aprender");
   };
   // Theme, letters, palette and menu are chosen once, in the app, and reach the course as they change.
-  new MutationObserver(look).observe(root,{attributes:true,attributeFilter:["data-theme","data-text-size","data-lm-palette","data-nav-style"]});
+  new MutationObserver(look).observe(root,{attributes:true,attributeFilter:["data-theme","data-text-size","data-lm-palette","data-nav-style","data-season"]});
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",look);
   side.addEventListener("change",look);
   window.lanceVoiceReady=()=>frame?.contentWindow?.lanceVoiceReady?.();

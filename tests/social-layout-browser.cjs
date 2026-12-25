@@ -15,7 +15,7 @@ const contributions=[{id:"b0000000-0000-4000-8000-000000000001",title:"Exemplo f
 (async()=>{const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
 try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"]){
  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block",colorScheme:theme});
- let empty=false,syncError=false;
+ let empty=false;
  await ctx.route("**/*",async r=>{
   const u=new URL(r.request().url());
   if(u.origin===provider){
@@ -30,7 +30,6 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
     if(body.type==="matchState")return send({queue:"idle"});
     if(body.type==="ratingSummary")return send({ratings:empty?[]:[{pace:"blitz",rating:1285,games:12,deviation:90},{pace:"rapid",rating:1430,games:3,deviation:150}]});
     if(body.type==="syncRead"){
-     if(syncError)return r.fulfill({status:400,headers,json:{error:"Serviço indisponível."}});
      return send({revision:1,updated_at:"2026-12-13T12:00:00Z",notebook:1,payload:empty?{}:{history:{lch:[]}}});
     }
    }
@@ -97,16 +96,12 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
   await p.evaluate(()=>blockOpponent({code:"000000000000000000000001"}));await check("block");
   empty=true;await p.evaluate(()=>openRatings());await modal.locator("dl dd").first().waitFor();await check("ratings-empty");
   empty=false;await p.evaluate(()=>openRatings());await modal.getByText(/1285/).waitFor();await check("ratings");
-  await p.evaluate(()=>openSync());await modal.locator("#syncUpload").waitFor();
-  assert.equal(await modal.locator("#syncDelete").count(),1);await check("sync");
-  empty=true;await p.evaluate(()=>openSync());await modal.locator("#syncUpload").waitFor();
-  assert.equal(await modal.locator("#syncDelete").count(),0);await check("sync-empty");
-  syncError=true;await p.evaluate(()=>openSync());await modal.locator(".social-status").waitFor();
-  await p.waitForFunction(()=>document.querySelector(".account-sync-dialog .social-status")?.textContent===uiText("Serviço indisponível."));
-  await check("sync-error");
-  // A load that fails has a way to try again, and it works.
-  await p.evaluate(()=>openSync());syncError=false;
-  await modal.locator(".social-again").click();await modal.locator("#syncUpload").waitFor();assert.equal(await modal.locator(".social-again").count(),0);await check("sync-again");
+  // Syncing: one line, one switch and "now"; off, there is nothing to send now.
+  for(const on of [true,false]){
+   await p.evaluate(on=>{writeSaved("lcSync",{v:1,device:"0123456789ab",owner:onlineRoom.config.url+"|"+onlineRoom.session.userId,on});return openSync();},on);await modal.locator("#syncOn").waitFor();
+   assert.equal(await modal.locator("#syncOn").isChecked(),on);assert.equal(await modal.locator("#syncNow").isVisible(),on);
+   assert.equal(await modal.locator("#syncDelete").count(),1);assert((await modal.locator("[data-sync-line]").innerText()).trim());await check(on?"sync":"sync-off");
+  }
   await p.evaluate(()=>openAccountPrivacy());
   const password=modal.locator("[name=password]"),eye=modal.locator(".auth-password-toggle");
   assert.equal(await password.getAttribute("maxlength"),"256");

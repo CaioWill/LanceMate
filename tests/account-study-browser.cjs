@@ -30,7 +30,6 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.deepEqual(await state(),alone,"opening the account must not hide the study");
     assert.equal(await ending("torre"),false,"no save error");await settle();await puzzle(1);
     assert.deepEqual((await state()).done,["dama","torre"]);assert.equal((await state()).puzzles,2);
-    assert.equal(await page.evaluate(()=>Object.keys(syncLocalGroup("training",[]).lcPuzzles.results).length),2,"the copy for the account takes the study made with it");
 
     // Sem internet, com a conta aberta: continua salvando, e quem está no meio de um estudo continua nele.
     await page.evaluate(async()=>{openLearn("endings");await openGuide("ending","philidor",{card:1});});

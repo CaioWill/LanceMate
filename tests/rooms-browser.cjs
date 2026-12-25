@@ -41,6 +41,9 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
            assert.deepEqual(filters,["white_id","black_id"].map(seat=>({
              event:"INSERT",schema:"public",table:"private_rooms",filter:seat+"=eq."+users[id]
            })));
+         } else if (message.topic==="realtime:lance-sync") { // the line of the account: only its own numbers, and it leaves when a game begins
+           assert.deepEqual(filters,["INSERT","UPDATE"].map(event=>({event,schema:"public",table:"sync_updates",filter:"player_id=eq."+users[id]})));
+           return socket.send(JSON.stringify({topic:message.topic,event:"phx_reply",ref:message.ref,payload:{status:"ok",response:{}}}));
          } else {
            assert.equal(message.topic,"realtime:lance-rooms");
            assert.deepEqual(filters,[{event:"UPDATE",schema:"public",table:"private_rooms",filter:"code=eq."+code}]);
@@ -74,6 +77,12 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
      // The server of today: no warnings or suspensions.
      if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(url.pathname)) return route.fulfill({json:[]});
      if (url.pathname==="/rest/v1/rpc/lance_my_measures") return route.fulfill({status:404,json:{}});
+     // The account syncs by itself: here it has nothing, and nothing of this device goes before the person says so.
+     if (url.pathname==="/rest/v1/rpc/lance_sync_versions") return route.fulfill({json:{copy:0,english:0,awards:0,days:0}});
+     if (url.search==="?sync=1") {
+       assert.match(action.type,/Read$/,"nada podia ir sem perguntar: "+action.type);
+       return route.fulfill({json:action.type==="syncRead"?{revision:0,payload:{}}:{revision:0,progress:null}});
+     }
      if (action.type==="ratingSummary") {
        return route.fulfill({json:{ratings:[{pace:"rapid",rating:1420,games:9,deviation:82}]}});
      }

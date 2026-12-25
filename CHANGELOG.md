@@ -2,6 +2,19 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.3.1 — 2026-12-25
+
+### Alterado
+
+- **A conta sincroniza sozinha.** Quem usa a mesma conta em dois aparelhos vê nos dois as partidas, as lições, os puzzles, as anotações, os ajustes, o inglês, as conquistas e os dias de estudo, sem escolher nada. O que é feito sem internet vai depois. Os aparelhos se juntam em vez de um trocar o outro. Dá para desligar em Sincronização.
+- **Começar o inglês do zero vale para todos os aparelhos da conta.** O app avisa antes.
+- **A política de privacidade explica o envio automático:** o que vai para a conta, o que fica no aparelho e como desligar.
+
+### Corrigido
+
+- **O inglês de quem abria uma série ou uma música não ia para a conta.** O servidor recusava a cópia inteira. Agora ela vai, com as séries e as músicas junto.
+- **Um ajuste do inglês feito com a tela aberta não se perde** quando chega progresso de outro aparelho.
+
 ## v1.3.0 — 2026-12-25
 
 ### Adicionado

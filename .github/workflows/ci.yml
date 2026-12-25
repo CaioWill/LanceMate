@@ -34,6 +34,9 @@ jobs:
       - run: node tests/chess-rules.cjs
       - run: for suite in application endings plan-focus priority-mate; do node "tests/tutor-$suite.cjs"; done
       - run: node tests/study-days.cjs
+      - run: node tests/sync-course.cjs
+      - run: node tests/account-merge.cjs
+      - run: node tests/account-merge-stories.cjs
       - run: node tests/home-widgets.cjs
       - run: node tests/tres-por-vez.cjs
       - run: node tests/share.cjs

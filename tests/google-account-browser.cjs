@@ -95,6 +95,13 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
         loggedOut.push(request.headers().authorization);
         return route.fulfill({headers:cors,status:204});
       }
+      // The account syncs by itself, always with the session that is open: the password one, or the Google one.
+      if (url.search==="?sync=1"||url.pathname==="/rest/v1/rpc/lance_sync_versions") {
+        assert(["Bearer "+linkToken,"Bearer local.oauth.signature"].includes(request.headers().authorization),"sincronizou com "+request.headers().authorization);
+        if (!url.search) return send({copy:0,english:0,awards:0,days:0});
+        const {type}=request.postDataJSON();assert.match(type,/Read$/,"nada deste aparelho podia ir: "+type);
+        return send(type==="syncRead"?{revision:0,payload:{}}:{revision:0,progress:null});
+      }
       if (url.pathname==="/functions/v1/rooms") {
         assert.equal(request.headers().authorization,"Bearer local.oauth.signature");
         const action=request.postDataJSON();

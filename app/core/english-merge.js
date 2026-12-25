@@ -1,26 +1,32 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Junta o progresso do inglês de dois aparelhos sem perder acerto de nenhum.
  * Juntar de novo o mesmo par não muda nada: aqui nada se soma, só se une ou se fica com o maior.
- * O que é do aparelho não viaja: sessão aberta, relatos, aba, tamanho da sessão, voz e o jeito de responder. */
+ * O que é do aparelho não viaja: sessão aberta, relatos, aba, tamanho da sessão, voz e o jeito de responder.
+ * Da ligação só viaja em que unidades ela já foi feita (calls.u); o que foi dito nela fica no aparelho.
+ * Dentro de M, que o servidor guarda sem olhar por dentro, viajam três coisas que ele não conhece pelo nome:
+ * estudo (séries e músicas), lig (as unidades com ligação) e vida ({n: quantas vezes a pessoa recomeçou o curso, at: quando}). */
 (function(root){
 "use strict";
 const LIMIT=460*1024;                                  // o servidor aceita 512 KiB, contando os espaços que o banco põe
 const obj=x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x),num=x=>Number.isFinite(x)?x:0;
 const SHARED=["unit","began","M","steps","quiz","cards","extra","short","ref","book","serie","estudo","fala","contest"];
 const both=(a,b,join)=>{const out={...(obj(b)?b:{})};if(obj(a))for(const [k,v] of Object.entries(a))out[k]=Object.hasOwn(out,k)?join(v,out[k],k):v;return out;};
-const most=(a,b)=>both(a,b,(x,y)=>typeof x==="number"&&typeof y==="number"?Math.max(x,y):x??y);
-const newest=(a,b)=>num(b?.ts)>num(a?.ts)?b:a;
+const most=(a,b)=>both(a,b,(x,y)=>typeof x==="number"&&typeof y==="number"?Math.max(x,y):x==null?y:y==null?x:pick(x,y));
+/* Empate: os dois aparelhos têm de escolher o mesmo lado, qualquer que seja o "este", ou ficariam se corrigindo para sempre. */
+const text=x=>JSON.stringify(x,(k,v)=>obj(v)?Object.fromEntries(Object.keys(v).sort().map(i=>[i,v[i]])):v)??"";
+const pick=(a,b,by=0)=>by>0?a:by<0?b:text(a)>=text(b)?a:b;
+const newest=(a,b)=>pick(a,b,num(a?.ts)-num(b?.ts));
 const dayTs=d=>+new Date(String(d).replace(/-/g,"/")),daysOf=(a,b)=>[...new Set([...(a||[]),...(b||[])])].sort((x,y)=>dayTs(x)-dayTs(y));
-const byTime=(a,b,key,size)=>{const seen=new Map();for(const x of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])if(!seen.has(key(x)))seen.set(key(x),x);return [...seen.values()].sort((x,y)=>num(y.ts??y[0])-num(x.ts??x[0])).slice(0,size);};
+const byTime=(a,b,key,size)=>{const seen=new Map();for(const x of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])seen.set(key(x),seen.has(key(x))?pick(seen.get(key(x)),x):x);return [...seen].sort(([k,x],[l,y])=>num(y.ts??y[0])-num(x.ts??x[0])||(k<l?-1:k>l?1:0)).slice(0,size).map(e=>e[1]);};   // no empate a ordem é sempre a mesma, ou os dois aparelhos se corrigiriam para sempre
 /* um erro que só um dos aparelhos viu vale mais que o nível do outro; sem erro novo, fica o que chegou mais longe */
 function card(a,b){
   const last=x=>num(x.last),wins=a.err!==b.err?(num(a.err)>num(b.err)?a:b):null;
-  const best=wins&&last(wins)>=last(wins===a?b:a)?wins:a.lv!==b.lv?(num(a.lv)>num(b.lv)?a:b):num(b.due)>num(a.due)?b:a;
+  const best=wins&&last(wins)>=last(wins===a?b:a)?wins:a.lv!==b.lv?(num(a.lv)>num(b.lv)?a:b):pick(a,b,num(a.due)-num(b.due));
   return {...best,n:Math.max(num(a.n),num(b.n)),err:Math.max(num(a.err),num(b.err)),...(last(a)||last(b)?{last:Math.max(last(a),last(b))}:{})};
 }
 const lastTry=o=>Math.max(0,...(Array.isArray(o.tr)?o.tr:[]).map(x=>num(x?.[0])),...(Array.isArray(o.ev)?o.ev:[]).map(x=>num(x?.ts)));
 function point(a,b){
-  const late=lastTry(b)>lastTry(a)?b:a,tr=byTime(a.tr,b.tr,x=>x?.[0]+":"+x?.[1],40).reverse(),days=daysOf(a.days,b.days);
+  const late=pick(a,b,lastTry(a)-lastTry(b)),tr=byTime(a.tr,b.tr,x=>x?.[0]+":"+x?.[1],40).reverse(),days=daysOf(a.days,b.days);
   const out={...(late===a?b:a),...late,tr,days,ev:byTime(a.ev,b.ev,x=>x?.ts+":"+x?.id,6)};
   for(const k of ["opp","err","dk","lesson"])if(k in a||k in b)out[k]=Math.max(num(a[k]),num(b[k]));
   if(a.kd||b.kd)out.kd=daysOf(a.kd,b.kd);
@@ -83,27 +89,40 @@ function longPoint(o){
   return out;
 }
 const each=(o,f)=>obj(o)?Object.fromEntries(Object.entries(o).map(([k,x])=>[k,f(x)])):o;
-const wire=d=>{const out={...d};if(obj(d.cards))out.cards=each(d.cards,shortCard);if(obj(d.M)){out.M={...d.M,done:tight(d.M.done)};if(obj(d.M.pts))out.M.pts=each(d.M.pts,shortPoint);}return out;};
-const unwire=d=>{const out={...d};if(obj(d.cards))out.cards=each(d.cards,longCard);if(obj(d.M)){out.M={...d.M,done:loose(d.M.done)};if(obj(d.M.pts))out.M.pts=each(d.M.pts,longPoint);}return out;};
+const units=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].filter(x=>typeof x==="string"))].sort();
+const wire=d=>{
+  const {estudo,calls,...out}=d,lig=units(calls?.u);if(obj(d.cards))out.cards=each(d.cards,shortCard);
+  if(obj(d.M)||obj(estudo)||lig.length){const M=obj(d.M)?d.M:{};out.M={...M,done:tight(M.done),...(obj(estudo)?{estudo}:{}),...(lig.length?{lig}:{})};if(obj(M.pts))out.M.pts=each(M.pts,shortPoint);}
+  return out;
+};
+const unwire=d=>{
+  const out={...d};if(obj(d.cards))out.cards=each(d.cards,longCard);
+  if(obj(d.M)){
+    const {estudo,lig,...M}=d.M;out.M={...M,done:loose(M.done)};if(obj(M.pts))out.M.pts=each(M.pts,longPoint);
+    if(obj(estudo))out.estudo=shelves(d.estudo,estudo);
+    if(Array.isArray(lig)&&lig.length)out.calls={rever:[],...(obj(d.calls)?d.calls:{}),u:units(d.calls?.u,lig)};
+  }
+  return out;
+};
 function memory(a,b){
   a=obj(a)?a:{};b=obj(b)?b:{};
   const done=both(a.done,b.done,(x,y)=>({...newest(x,y),times:Math.max(num(x.times),num(y.times))})),log=byTime(a.log,b.log,x=>x?.ts+":"+x?.id,300),back={};
   /* a frase que voltaria só sai se o outro aparelho a acertou depois */
   for(const [mine,other] of [[a,b],[b,a]])for(const [id,x] of Object.entries(mine.back||{})){
-    const y=other.back?.[id];if(y){back[id]=num(x.n)!==num(y.n)?(num(x.n)>num(y.n)?x:y):num(x.step)!==num(y.step)?(num(x.step)>num(y.step)?x:y):num(x.due)>=num(y.due)?x:y;continue;}
+    const y=other.back?.[id];if(y){back[id]=num(x.n)!==num(y.n)?(num(x.n)>num(y.n)?x:y):num(x.step)!==num(y.step)?(num(x.step)>num(y.step)?x:y):pick(x,y,num(x.due)-num(y.due));continue;}
     const there=other.done?.[id];if(!(there?.ok&&num(there.ts)>=num(mine.done?.[id]?.ts)))back[id]=x;
   }
   const days=Object.fromEntries(Object.entries(both(a.days,b.days,most)).sort(([x],[y])=>dayTs(x)-dayTs(y)).slice(-70));
-  return {...b,...a,pts:both(a.pts,b.pts,point),done,log,back,days,hist:most(a.hist,b.hist),n:Math.max(num(a.n),num(b.n),log.length)};
+  return {...both(a,b,(x,y)=>pick(x,y)),pts:both(a.pts,b.pts,point),done,log,back,days,hist:most(a.hist,b.hist),n:Math.max(num(a.n),num(b.n),log.length)};
 }
 /* livros e séries: capítulo terminado em um vale nos dois; o lugar é o mais adiante */
 function shelf(a,b){
-  const at=o=>num(o.c??o.e)*1e6+num(o.p??o.l??o.i),far=at(b)>at(a)?b:a;
-  return {...(far===a?b:a),...far,done:both(a.done,b.done,(x,y)=>num(y?.ok)>num(x?.ok)?y:x),...(a.seen||b.seen?{seen:1}:{})};
+  const at=o=>num(o.c??o.e)*1e6+num(o.p??o.l??o.i),far=pick(a,b,at(a)-at(b));
+  return {...(far===a?b:a),...far,done:both(a.done,b.done,(x,y)=>pick(x,y,num(x?.ok)-num(y?.ok))),...(a.seen||b.seen?{seen:1}:{})};
 }
-const shelves=(a,b)=>both(a,b,(x,y)=>obj(x)&&obj(y)?shelf(x,y):x??y);
-const speech=(a,b)=>({...(obj(b)?b:{}),...(obj(a)?a:{}),done:most(a?.done,b?.done),q:both(a?.q,b?.q,x=>x),
-  w:both(a?.w,b?.w,(x,y)=>({...x,bad:Math.max(num(x.bad),num(y.bad)),run:Math.min(num(x.run),num(y.run)),due:Math.min(num(x.due),num(y.due))}))});
+const shelves=(a,b)=>both(a,b,(x,y)=>obj(x)&&obj(y)?shelf(x,y):obj(x)?x:obj(y)?y:pick(x,y));
+const speech=(a,b)=>({...(obj(b)?b:{}),...(obj(a)?a:{}),done:most(a?.done,b?.done),q:both(a?.q,b?.q,(x,y)=>pick(x,y)),
+  w:both(a?.w,b?.w,(x,y)=>({...pick(x,y),bad:Math.max(num(x.bad),num(y.bad)),run:Math.min(num(x.run),num(y.run)),due:Math.min(num(x.due),num(y.due))}))});
 /* O aparelho esteve com a data adiantada e agora está certo: o que foi estudado ficou marcado para meses à frente e sumiria
  * das revisões. Nada se marca para mais de 60 dias: o que passa disso volta com o intervalo que tinha, contado de hoje.
  * Aparelho com a data atrasada, de antes deste app, não mexe em nada. */
@@ -115,25 +134,50 @@ function mend(d,now=Date.now()){
   const walk=o=>{for(const k of Object.keys(o)){const v=o[k];if(typeof v==="number"){if(v>far){o[k]=now;n++;}}else if(v&&typeof v==="object")walk(v);}};
   walk(d);return n;
 }
-/* a = este aparelho; b = a cópia da conta */
-function merge(a,b,now=Date.now()){
+/* A pessoa recomeçou o curso em um aparelho, e o outro ainda não sabia: dele só vale o que foi feito depois do recomeço, ou
+ * depois da última junção dele (visto), que o relógio dele também marcou: o que passa do relógio dele veio de outro.
+ * Na dúvida, fica. O que não tem hora sai. */
+const lifeOf=x=>obj(x.M?.vida)&&whole(x.M.vida.n)?x.M.vida:{n:0,at:0};
+function since(x,at,now){
+  const seen=num(x.visto)||Infinity,late=t=>num(t)>num(at)||num(t)>seen&&num(t)<=now,M=obj(x.M)?x.M:{},keep=(o,f)=>Object.fromEntries(Object.entries(obj(o)?o:{}).filter(([k,v])=>f(v,k)));
+  const done=keep(M.done,d=>late(d?.ts)),cards=keep(x.cards,c=>late(c?.last)),pts=keep(M.pts,p=>obj(p)&&late(lastTry(p)));
+  for(const p of Object.values(pts)){p.tr=(p.tr||[]).filter(t=>late(t?.[0]));p.ev=(p.ev||[]).filter(e=>late(e?.ts));p.opp=Math.max(1,p.tr.length);p.err=Math.min(num(p.err),p.tr.length);p.days=(p.days||[]).filter(d=>late(dayTs(d)+DAY));}
+  const {quiz,steps,short,ref,book,serie,estudo,fala,contest,calls,...rest}=x;
+  return {...rest,cards,extra:keep(x.extra,(v,id)=>cards[id]),M:{...M,done,pts,log:(M.log||[]).filter(l=>late(l?.ts)),back:keep(M.back,(v,id)=>done[id]),days:keep(M.days,(v,d)=>late(dayTs(d))),hist:{},n:0}};
+}
+/* Hora adiantada, quando se sabe a hora certa (a do servidor): o que ficou marcado para mais de um dia à frente foi feito agora.
+ * As datas de revisão não entram aqui: essas são mesmo do futuro. */
+function hours(d,real){
+  if(!(real>BORN)||!obj(d))return 0;
+  const far=real+DAY;let n=0;
+  const walk=o=>{for(const k of Object.keys(o)){const v=o[k];if(typeof v==="number"){if(k!=="due"&&v>far&&v<real*4){o[k]=real;n++;}}else if(v&&typeof v==="object")walk(v);}};
+  for(const x of [d.cards,d.M])if(obj(x))walk(x);
+  return n;
+}
+/* a = este aparelho; b = a cópia da conta; real = a hora do servidor, se alguém souber */
+function merge(a,b,now=Date.now(),real=0){
   b=obj(b)?unwire(b):{};a=obj(a)?unwire(a):{};
-  mend(a,now);mend(b,now);
+  mend(a,now);mend(b,now);hours(a,real);hours(b,real);
+  const la=lifeOf(a),lb=lifeOf(b);
+  if(la.n<lb.n)a={...since(a,lb.at,now),ses:null};else if(lb.n<la.n)b=since(b,la.at,now);
   const out={...b,...a,v:2,began:Boolean(a.began||b.began),M:memory(a.M,b.M),cards:both(a.cards,b.cards,card),steps:most(a.steps,b.steps),
-    quiz:most(a.quiz,b.quiz),extra:both(a.extra,b.extra,x=>x),ref:most(a.ref,b.ref),short:both(a.short,b.short,(x,y)=>x?.off?x:y?.off?y:x)};
+    quiz:most(a.quiz,b.quiz),extra:both(a.extra,b.extra,(x,y)=>pick(x,y)),ref:most(a.ref,b.ref),short:both(a.short,b.short,(x,y)=>pick(x,y,(x?.off?1:0)-(y?.off?1:0)))};
   /* quem nunca começou neste aparelho segue de onde estava no outro */
   if(!a.began&&b.began&&b.unit)out.unit=b.unit;
   for(const k of ["book","serie","estudo"])if(a[k]||b[k])out[k]=shelves(a[k],b[k]);
+  const u=units(a.calls?.u,b.calls?.u);if(u.length||a.calls)out.calls={rever:[],...(obj(a.calls)?a.calls:{}),u};
+  const life=la.n!==lb.n?(la.n>lb.n?la:lb):la.n?{n:la.n,at:Math.max(num(la.at),num(lb.at))}:null;if(life?.n)out.M.vida=life;
   if(a.fala||b.fala)out.fala=speech(a.fala,b.fala);
   /* contestar uma correção volta à foto tirada antes da resposta: ela também recebe o que veio da conta */
   if(obj(a.ses)&&typeof a.ses.undo==="string")try{const o=unwire(JSON.parse(a.ses.undo));out.ses={...a.ses,undo:JSON.stringify({...o,M:memory(o.M,b.M),cards:both(o.cards,b.cards,card)})};}catch(e){}
-  if(a.contest||b.contest)out.contest=[...new Map([...(b.contest||[]),...(a.contest||[])].map(x=>[x?.id+":"+x?.resp,x])).values()].slice(-100);
+  if(a.contest||b.contest)out.contest=[...new Map([...(b.contest||[]),...(a.contest||[])].map(x=>[x?.id+":"+x?.resp,x])).values()].sort((x,y)=>num(x?.ts)-num(y?.ts)||(text(x)<text(y)?-1:1)).slice(-100);
   return out;
 }
 /* só o que é da pessoa; sem espaço, saem primeiro as respostas antigas, e nunca o que ela já fez */
 const size=x=>{const raw=JSON.stringify(x);return new TextEncoder().encode(raw).length+(raw.match(/[:,]/g)?.length??0);};
 function pack(data,limit=LIMIT){
   const out=JSON.parse(JSON.stringify(unwire(Object.fromEntries(SHARED.filter(k=>data?.[k]!==undefined).map(k=>[k,data[k]])))));out.v=2;
+  if(units(out.calls?.u,data?.calls?.u).length)out.calls={u:units(out.calls?.u,data?.calls?.u)};
   if(obj(out.steps))for(const k of Object.keys(out.steps))if(/^mudo/.test(k))delete out.steps[k];
   const M=obj(out.M)?out.M:{},all=f=>{for(const o of Object.values(M.pts||{}))if(obj(o))f(o);},last=(o,k,n)=>{if(Array.isArray(o[k]))o[k]=o[k].slice(-n);};
   const cut=[()=>{if(Array.isArray(M.log))M.log=M.log.slice(0,60);out.contest=(out.contest||[]).slice(-20);},

@@ -2712,22 +2712,18 @@ body[data-entry="account"] #appMain > #roomArea:not([hidden]) { width:min(100%,2
 .account-ratings-dialog dl > dt { font-weight:750; padding-inline-end:8px; }
 .account-ratings-dialog dl > dd { justify-content:flex-end; text-align:end; color:var(--mute); font-size:.92rem; }
 .account-ratings-dialog dl > :nth-child(n+3) { border-top:1px solid var(--line); }
-.account-sync-dialog .sync-intro { display:grid; gap:8px; }
-.account-sync-dialog .sync-intro p { margin:0; text-align:start; }
-.account-sync-dialog .sync-categories { display:grid; gap:0; margin:0; padding:4px 12px 8px; background:var(--panel); border-radius:12px; }
-.account-sync-dialog .sync-categories legend { padding:0 6px; }
-.account-sync-dialog .sync-categories label { position:relative; align-items:center; padding:10px 4px; min-height:54px; }
-.account-sync-dialog .sync-categories label + label::before { content:""; position:absolute; inset-block-start:0; inset-inline:5%; height:1px; background:var(--line); pointer-events:none; }
-.account-sync-dialog .sync-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.account-sync-dialog .sync-actions .sync-wide { grid-column:1/-1; }
+.account-sync-dialog .social-content { grid-auto-rows:max-content; gap:12px; }
+.account-sync-dialog .sync-line { margin:0; font-weight:750; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
+.settings-card.account-sync-dialog .sync-switch { display:grid; grid-template-columns:24px minmax(0,1fr); align-items:start; gap:12px; margin:0; min-height:54px; padding:12px; background:var(--panel); border-radius:12px; cursor:pointer; }
+.settings-card.account-sync-dialog .sync-switch input { inline-size:22px; block-size:22px; min-height:0; margin:0; padding:0; accent-color:var(--pri); }
+.account-sync-dialog .sync-switch > span { min-width:0; font-weight:700; overflow-wrap:anywhere; }
+.account-sync-dialog .sync-switch small { display:block; margin-top:4px; color:var(--mute); font-size:.92rem; font-weight:400; line-height:1.4; }
+.account-sync-dialog .sync-note { margin:0; color:var(--mute); font-size:.92rem; line-height:1.4; text-align:start; }
 .account-sync-dialog .social-status:not(:empty),.account-ratings-dialog .social-status:not(:empty) { margin:4px 4px 0; background:var(--panel); }
 .account-sync-dialog .social-content:empty,.account-ratings-dialog .social-content:empty { padding:0; }
 button.account-danger { border-color:var(--danger); color:var(--danger); font-weight:750; }
 button.account-danger:active { background:color-mix(in srgb,var(--bg),var(--danger) 10%); }
 @media (hover:hover) and (pointer:fine) { button.account-danger:hover { background:color-mix(in srgb,var(--bg),var(--danger) 10%); } }
-@media (max-width:360px) {
- .account-sync-dialog .sync-actions { grid-template-columns:minmax(0,1fr); }
-}
 
 .account-ratings-dialog .social-content:focus-visible { outline:2px solid var(--pri); outline-offset:-2px; border-radius:10px; }
 

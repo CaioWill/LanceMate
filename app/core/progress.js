@@ -79,6 +79,7 @@ function registerPuzzle(p) {
     writeSaved("lcPuzzles",next);
     Object.assign(progressData,next);
     recordTraining("puzzles");
+    syncTouch("chess");
   }
 }
 function duePuzzles(scheduled=false,now=Date.now()) {

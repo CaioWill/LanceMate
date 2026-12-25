@@ -52,12 +52,11 @@ Object.assign(UI_MESSAGES,{
   "Este apelido já é de outra pessoa. Tente outro.":["Someone else already has this nickname. Try another.","Este apodo ya es de otra persona. Prueba con otro."],
   "Escolher depois":["Choose later","Elegir después"],
   "O que fica no servidor":["What stays on the server","Qué queda en el servidor"],
-  "Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso só vai se você guardar uma cópia. Não há anúncios nem rastreador.":["Your email, your nickname, your internet games and what you send to the team. Your progress only goes if you keep a copy. There are no ads or trackers.","Tu correo, tu apodo, tus partidas por internet y lo que envíes al equipo. Tu progreso solo va si guardas una copia. No hay anuncios ni rastreadores."],
+  "Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso só vai se você aceitar guardar. Não há anúncios nem rastreador.":["Your email, your nickname, your internet games and what you send to the team. Your progress only goes if you agree to keep it. There are no ads or trackers.","Tu correo, tu apodo, tus partidas por internet y lo que envíes al equipo. Tu progreso solo va si aceptas guardarlo. No hay anuncios ni rastreadores."],
   "Você apaga a conta quando quiser, em Privacidade da conta.":["You can delete the account whenever you like, in Account privacy.","Puedes eliminar la cuenta cuando quieras, en Privacidad de la cuenta."],
   "Texto completo":["Full text","Texto completo"],
   "Guardar seu progresso na conta?":["Keep your progress in the account?","¿Guardar tu progreso en la cuenta?"],
-  "Uma cópia das partidas, dos estudos, do inglês e dos seus ajustes vai para a sua conta, e você continua em outro aparelho.":["A copy of your games, your studies, your English and your settings goes to your account, and you carry on from another device.","Una copia de tus partidas, tus estudios, tu inglés y tus ajustes va a tu cuenta, y continúas en otro dispositivo."],
-  "Guardar uma cópia":["Keep a copy","Guardar una copia"],
+  "As partidas, os estudos, o inglês e os ajustes vão para a sua conta, e os seus aparelhos ficam iguais sozinhos.":["Your games, studies, English and settings go to your account, and your devices stay the same by themselves.","Tus partidas, estudios, inglés y ajustes van a tu cuenta, y tus dispositivos quedan iguales solos."],
   "O que está no aparelho continua nele. Você muda isso em Conta e dados.":["What is on the device stays there. You change this in Account and data.","Lo que está en el dispositivo sigue ahí. Lo cambias en Cuenta y datos."],
   "Guardando sua cópia…":["Keeping your copy…","Guardando tu copia…"],
   "Não deu para guardar tudo agora. Tente de novo ou deixe para depois, em Conta e dados, Sincronização.":["Not everything could be kept now. Try again or leave it for later, in Account and data, Sync.","No se pudo guardar todo ahora. Inténtalo de nuevo o déjalo para después, en Cuenta y datos, Sincronización."],
@@ -261,10 +260,10 @@ const accountEntry=(()=>{
       '<form id="entryName" novalidate>'+field("Apelido",'<span class="entry-at"><input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" required data-first></span>')+
       '<p class="entry-hint">'+words("De 3 a 24 letras e números, sem espaço nem acento.")+'</p>'+status()+'<button type="submit" class="entry-button auth-primary">'+words("Continuar")+'</button></form>'+
       link("entryLater","Escolher depois")+
-      '<details class="entry-privacy"><summary>'+words("O que fica no servidor")+'</summary><p>'+words("Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso só vai se você guardar uma cópia. Não há anúncios nem rastreador.")+
+      '<details class="entry-privacy"><summary>'+words("O que fica no servidor")+'</summary><p>'+words("Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso só vai se você aceitar guardar. Não há anúncios nem rastreador.")+
       '</p><p>'+words("Você apaga a conta quando quiser, em Privacidade da conta.")+' <a href="'+PRIVACY+'" target="_blank" rel="noopener noreferrer">'+words("Texto completo")+'</a></p></details>'),
-    copy:()=>page("copy","Guardar seu progresso na conta?",words("Uma cópia das partidas, dos estudos, do inglês e dos seus ajustes vai para a sua conta, e você continua em outro aparelho."),
-      button("entryCopy","Guardar uma cópia","auth-primary")+button("entryNoCopy","Agora não")+status()+
+    copy:()=>page("copy","Guardar seu progresso na conta?",words("As partidas, os estudos, o inglês e os ajustes vão para a sua conta, e os seus aparelhos ficam iguais sozinhos."),
+      button("entryCopy","Guardar","auth-primary")+button("entryNoCopy","Agora não")+status()+
       '<p class="entry-note">'+words("O que está no aparelho continua nele. Você muda isso em Conta e dados.")+'</p>')
   };
   const BIND={
@@ -361,7 +360,7 @@ const accountEntry=(()=>{
       };
     },
     copy(root) {
-      root.querySelector("#entryNoCopy").onclick=finish;
+      root.querySelector("#entryNoCopy").onclick=()=>{void accountSync.turn(false);finish();};
       root.querySelector("#entryCopy").onclick=async()=>{
         const present=here(root);
         busy(root,true);say("Guardando sua cópia…",false);

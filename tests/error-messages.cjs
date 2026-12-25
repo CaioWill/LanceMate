@@ -11,7 +11,7 @@ const INTERNAL=new Set(["Solicitação Android recusada.","A solicitação exced
   "Maia excedeu o tempo de resposta.","Posição terminal do Maia.","Lista de lances incompleta do Maia.","Candidato inválido do Maia.","Resposta inválida do Maia.","Saída inválida do modelo.",
   "Configuração Google indisponível","Configuração Google incompatível com este aplicativo","Destino Google inválido","Retorno inválido","O navegador recusou a autenticação",
   "Configuração alterada.","Modalidade incompatível.","A sala retornou um estado inválido.","A sala retornou um lance inválido.","A sala retornou um turno inválido.",
-  "Estado de estudo inválido.","O estudo retornou um lance ilegal.","Lista de estudos inválida.","Base ECO indisponível."]);
+  "Estado de estudo inválido.","A lição está aberta.","O estudo retornou um lance ilegal.","Lista de estudos inválida.","Base ECO indisponível."]);
 const SERVER_INTERNAL=new Set(["Ação de sincronização inválida.","Ação inválida.","Ação de estudo inválida.","Ação de revanche inválida.","Categorias de sincronização inválidas.","Cor inválida.","JSON inválido.","Método inválido.",
   "Origem não autorizada.","RPC de estudo inesperado.","Revisão inválida.","Ritmo inválido.","Solicitação excede o limite.","Tabuleiros inválidos."]);
 // The administration has its own texts and reads only the code of the failure.

@@ -13,6 +13,8 @@ final class OnlinePolicy {
     static final String CHANGE_PASSWORD = "/auth/v1/user";
     static final String ROOMS = "/functions/v1/rooms";
     static final String SYNC = ROOMS + "?sync=1";
+    /** The four numbers that say whether another device changed something; see account-sync.js. */
+    static final String SYNC_VERSIONS = "/rest/v1/rpc/lance_sync_versions";
     static final String COMMUNITY = ROOMS + "?community=1";
     static final String REPORT = "/rest/v1/rpc/lance_report_content";
     static final String FAULT = "/rest/v1/rpc/lance_report_fault";
@@ -94,7 +96,7 @@ final class OnlinePolicy {
         if (SUPPORT.equals(path)) return token!=null && token.isEmpty();
         if ((REPORT.equals(path) || FAULT.equals(path) || NOTICE_FORGET.equals(path)) && token!=null && token.isEmpty()) return true;
         return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path) || REPORT.equals(path) || FAULT.equals(path)
-                || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
+                || SYNC_VERSIONS.equals(path) || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
                 || SPONSOR.equals(path) || (SPONSOR+"_ask").equals(path) || (SPONSOR+"_cancel").equals(path) || (SPONSOR+"_show").equals(path)
                 || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
                 // The team screen. The server requires the owner and a recent authenticator code.

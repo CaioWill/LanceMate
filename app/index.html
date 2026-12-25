@@ -511,18 +511,6 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
   min-height:44px;border-radius:8px;cursor:pointer}
 .settings-card .social-profile [name=discoverable]{inline-size:20px;block-size:20px;margin:0;
   min-height:0;padding:0;accent-color:var(--pri)}
-.sync-categories{min-width:0;padding:.25rem .4rem .4rem;border:1px solid var(--edge);border-radius:10px}
-.settings-card .sync-categories label{grid-template-columns:24px minmax(0,1fr);min-height:48px;
-  margin:0;padding:.35rem .45rem;gap:.5rem;border-radius:8px;cursor:pointer}
-.settings-card .sync-categories label:has(input:enabled):is(:focus-within,:active){
-  background:color-mix(in srgb,var(--card),var(--pri) 9%)
-}
-@media (hover:hover) and (pointer:fine) { .settings-card .sync-categories label:has(input:enabled):hover{
-  background:color-mix(in srgb,var(--card),var(--pri) 9%)
-} }
-.settings-card .sync-categories :is(label:has(input:disabled),input:disabled){cursor:default}
-.settings-card .sync-categories input{inline-size:20px;block-size:20px;min-height:0;padding:0;margin:0;accent-color:var(--pri)}
-.sync-categories small{display:block;color:var(--mute)}
 .collection-digest{overflow-wrap:anywhere}
 .editor-palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem;margin-block:.4rem}.editor-palette button{min-width:0;padding:.35rem;background:var(--dk)}.editor-palette .pc{font-size:1.5rem}.editor-palette button.on{outline:3px solid var(--gold);outline-offset:-3px}.editor-metadata{padding:.4rem 0}
 #physicalClock [hidden]{display:none!important}
@@ -3680,7 +3668,10 @@ if (typeof define !== 'undefined')
 <script src="core/contributions.js"></script>
 <script src="core/study-days.js"></script>
 <script src="core/english-merge.js"></script>
+<script src="core/sync-course.js"></script>
 <script src="core/sync.js"></script>
+<script src="core/account-merge.js"></script>
+<script src="core/account-sync.js"></script>
 <script src="core/android-online.js"></script>
 <script src="core/shared-study.js"></script>
 <script src="core/room-realtime.js"></script>
@@ -3773,6 +3764,7 @@ function save(trainingDays,opening) {
     }
     if(trainingDays)next.$training=nextTrainingDays(next.$training,trainingDays.activity,trainingDays.now);
     writeSaved("lc",next);
+    syncTouch("chess");
     if(opening)P[opening.key]=opening.progress;
     if(trainingDays)P.$training=next.$training;
     return true;
@@ -5857,10 +5849,13 @@ const DEFAULT_PREFS={appearance:"auto",navStyle:"floating",palette:"original",bo
   seasonMode:"off",seasonTheme:"",language:"pt-BR",performance:navigator.deviceMemory<=2?"light":"balanced",
   premove:"off",botDelay:"auto",sound:"on",boardScale:"full",showCaptures:"on",showRating:"on",motion:"auto",autoAnalysis:"on",tutorVoice:"auto",tutorReminder:"on",botName:"",textSize:"normal",trainingMinutes:"20",trainingConfigured:"no",learnEntry:"path",quickMode:"bot",quickBot:"bia",quickTime:"10+0"};
 const prefs={...DEFAULT_PREFS};
+let PREF_VALUES={};
+// A choice made on another device, or in another version, that does not exist here is left alone.
+const prefAllowed=(key,value)=>key==="botName"?typeof value==="string"&&value.length<=28:Boolean(PREF_VALUES[key]?.includes(value));
 try {
   const stored=JSON.parse(localStorage.getItem("lcPrefs"))||{};
   if(stored.palette==="ameixa")stored.palette="cobre";
-  const sets={
+  const sets=PREF_VALUES={
     seasonMode:SEASONAL_MODES,seasonTheme:["",...SEASONAL_THEMES.map(x=>x.id)],language:Object.keys(UI_LANGUAGES),appearance:["auto","light","dark"],navStyle:["floating","classic"],textSize:["normal","large","extra"],trainingMinutes:["10","20","40"],trainingConfigured:["no","yes"],learnEntry:["path","explore"],palette:APP_PALETTES.map(x=>x.id),board:BOARD_PALETTES.map(x=>x.id),
     boardScale:["full","medium","small"],showCaptures:["on","off"],showRating:["on","off"],motion:["auto","off"],sound:["on","off"],autoAnalysis:["on","off"],tutorVoice:["auto","simple","ideas","lines"],tutorReminder:["on","off"],premove:["off","on"],botDelay:["auto","0","250","500","1000"],pieces:PIECE_SETS.map(x=>x.id),performance:Object.keys(PERFORMANCE_PROFILES),quickMode:[...PLAY_MODES.map(x=>x.id),"online"],quickBot:BOT_LEVELS.map(x=>x.id),
     quickTime:TIME_CONTROLS.flatMap(x=>x.options.map(([min,inc])=>min+"+"+inc))
@@ -5880,8 +5875,11 @@ function modeTitle(id,localized=false) {
 }
 function opponentName(localized=false) { return mode==="fixed"?activeLevel.name:modeTitle(mode,localized); }
 // Feedback only. The two existing writes can fail and recover independently.
-let preferencesUnsaved=false;
-function savePrefs(control=document.activeElement) {
+let preferencesUnsaved=false, prefsSaved={...prefs};
+// came: the choices are of another device, and keep the hour they were made there.
+function savePrefs(control=document.activeElement,came=false) {
+  const chosen=Object.keys(prefs).filter(key=>prefs[key]!==prefsSaved[key]);prefsSaved={...prefs};
+  if (chosen.length&&!came&&typeof accountSync!=="undefined") accountSync.chose(chosen);
   try {
     const legacy=readSaved("lcPrefs",{});
     const preserved=Object.fromEntries(["trainingMinutes","trainingConfigured","learnEntry"]
@@ -6228,7 +6226,7 @@ function showSettings() {
     plain("motion","Animações",opt("auto",uiText("Do aparelho"),"motion")+opt("off",uiText("Desativado"),"motion"))+'</div></section>'+
     '<section class="settings-group" aria-labelledby="settingsAccount"><h2 id="settingsAccount" tabindex="-1">'+uiText("Conta e dados")+
     '</h2>'+(onlineRoom.session&&!onlineRoom.lan?
-      appRows([["settingsProfile","Meu perfil","person"],["settingsOpenAccount","Abrir minha conta","lock"]]):
+      appRows([["settingsProfile","Meu perfil","person"],["settingsSync","Sincronização","sync",'<span data-sync-line>'+escapeHTML(accountSync.says())+'</span>'],["settingsOpenAccount","Abrir minha conta","lock"]]):
       '<div class="settings-card"><h3>'+uiText("Você está usando sem conta")+'</h3><p class="lede">'+uiText("Seu progresso fica só neste aparelho.")+" "+uiText("A conta serve para jogar pela internet e levar seu progresso para outro aparelho. Quase tudo funciona sem ela.")+'</p>'+'<div class="entry-choice">'+accountEntry.buttons("settingsOpenAccount")+'</div></div>')+
     '<div id="settingsFiles"></div>'+appFaults.settingsMarkup()+'</section>'+settingsHelpMarkup()+'</div></div>'+
     // Used by Appearance and by Voices, so it is outside the subjects.
@@ -6242,6 +6240,7 @@ function showSettings() {
     selectTab("online",{account:true});
     $("#ttl").focus({preventScroll:true});
   };
+  if ($("#settingsSync")) $("#settingsSync").onclick=()=>void openSync();
   if ($("#settingsProfile")) {$("#settingsProfile").onclick=openPlayerProfile;$("#settingsOpenAccount").onclick=openAccount;}
   else accountEntry.bind($("#settingsAccount").closest(".settings-group"),openAccount);
   bindSettingsHelp();

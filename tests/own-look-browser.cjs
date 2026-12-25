@@ -70,7 +70,7 @@ const make=(page,kind,options={})=>page.evaluate(async({kind,options})=>{
     if(process.env.LANCE_OWN_REVIEW_DIR)await page.screenshot({path:process.env.LANCE_OWN_REVIEW_DIR+"/jogo.png"});
 
     // The account copy never carries the choice: the images are only here.
-    assert.deepEqual(await page.evaluate(()=>{const shared=syncSharedPreferences({...prefs,language:"en"});return ["pieces" in shared,"board" in shared,shared.language];}),[false,false,"en"]);
+    assert.deepEqual(await page.evaluate(()=>{return [syncOwnLook("pieces",prefs.pieces),syncOwnLook("board",prefs.board),SYNC_PREF_KEYS.includes("language")&&!syncOwnLook("language","en")];}),[true,true,true]);
     // During a game the look is frozen: the choice opens nothing.
     assert.equal(await page.evaluate(()=>{ownLook.open("pieces");return Boolean(document.querySelector("dialog.own-look"));}),false);
     // The app keeps two copies of an open game on purpose, so it is the app that forgets both.

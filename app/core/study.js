@@ -192,6 +192,7 @@ function persistChapter(game,changes,{authority=master?.studyAuthority??playerSt
   const next=changedChapter(live[id]??{});
   writeSaved("lcLibrary",{...live,[id]:next});
   libraryState[id]=next;
+  syncTouch("chess");
 }
 function saveChapterProgress(game,changes,options){
   try{const pending=persistChapter(game,changes,options);if(pending)pending.catch(()=>{const status=$("#libraryStatus");if(status&&master?.game===game)status.textContent=uiText("Não foi possível salvar o progresso da aula. Tente novamente.");});}

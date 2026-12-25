@@ -38,7 +38,9 @@ function notebookItems() {
 
 function saveNotebookItems(entries,authority){
   if(!playerStudy.personalCurrent(authority))throw Error("STUDY_SCOPE_UNAVAILABLE");
+  const before=notebookItems();
   writeSaved(NOTEBOOK_KEY,entries);
+  accountSync.items(before,entries);
 }
 function editNotebook(item=null,fen=new Chess().fen(),initialNote="") {
   const authority=playerStudy.capture(),opener=document.activeElement;

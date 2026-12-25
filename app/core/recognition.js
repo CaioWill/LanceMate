@@ -52,6 +52,7 @@ const RECOGNITION_DB="lancemate-recognition-v1",RECOGNITION_LIMIT=64;
 function recognitionRememberGrant(session) {
   if(session?.userId&&onlineRoom.config?.url&&Number.isFinite(session.expiresAt)) {
     recognitionIssued.set(session,{id:session.userId,project:onlineRoom.config.url});
+    if(typeof accountSync!=="undefined")accountSync.arrived();
   }
 }
 function recognitionScope(){
@@ -274,6 +275,7 @@ async function recognitionFinish(capture,criteria,conditions){
       }
       return {changed:true,result:true};
     });
+    if(result&&typeof syncTouch==="function")syncTouch("awards");
     if(result&&recognitionCurrent(scope)){
       recognitionPending=true;
       if(typeof tab!=="undefined"&&tab==="achievements")renderAchievements();

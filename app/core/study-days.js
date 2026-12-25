@@ -93,7 +93,7 @@ function done(course){
     if(today&&(today[0]&COURSE[course])&&Math.floor(now/MINUTE)-today[2]<10)return {run:before.run,best:before.best,first:false};
     const next=add(saved,course,now);
     if(JSON.stringify(next)!==text&&!store(KEY,next))return null;
-    const after=read(next,now);tell();if(!before.today)root.dispatchEvent(new Event("study-day"));  // the day is done: study-days-view.js tells it
+    const after=read(next,now);tell();root.syncTouch?.("days");if(!before.today)root.dispatchEvent(new Event("study-day"));  // the day is done: study-days-view.js tells it
     return {run:after.run,best:after.best,first:!before.today};
   }catch(_){return null;}
 }

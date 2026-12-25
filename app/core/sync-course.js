@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* What joins by itself between the devices of one account: the English course, the achievements and the study days.
+ * Each source answers the same questions to account-sync.js, which decides when, and never shows anything:
+ *   own()        what the account must have of this device, or null when there is nothing
+ *   account(x)   the copy of the account, or null when it is empty or cannot be read
+ *   same(a,b)    are the two the same for the person?
+ *   can()        may something from outside come in now? In the middle of a lesson, no: then this device only sends
+ *   join(x,real) joins the copy of the account to this device, saves it here and answers what the account must have
+ * Nothing is added up and nothing is replaced: to join twice changes nothing. real: the hour of the server, when it is known. */
+/* Something of the person changed. It never stops who calls it, and the engine puts the near ones together. */
+function syncTouch(id) {try {if (typeof accountSync!=="undefined") accountSync.touch(id);} catch (_) {}}
+const syncCourse=(()=>{
+  // The device has no room: the engine knows it by the name that the browser itself gives. full is the account, and says something else.
+  const failed=text=>Object.assign(new Error(text),{name:"QuotaExceededError"});
+  const packed=value=>{const out=EnglishMerge.pack(value);if (!out) throw Object.assign(new Error("O progresso do inglês passou do limite da conta. Ele continua inteiro neste aparelho."),{full:true});return out;};
+  const saved=()=>{const value=readSaved("lcEnglish",null);return record(value)&&value.v===2?value:null;};
+  const course=()=>document.querySelector("#englishFrame")?.contentWindow?.EnglishCourse??null;
+  const opening=()=>Boolean(document.querySelector("#englishFrame"))&&!course(); // the page read the old progress and would write it over the new one
+  const progress=()=>course()?.own()??saved();
+  const english={
+    id:"english",
+    can:()=>!opening()&&(!course()||course().quiet())&&!(typeof appCall!=="undefined"&&appCall.visible),
+    own() {const mine=progress();return mine&&(mine.began||mine.M?.vida?.n)?packed(mine):null;},
+    /* Is there work of a person here? To have only chosen where to begin, and how to answer, is not; whatever is not known here is. */
+    worked() {
+      const mine=progress(), choice=["v","tab","unit","mode","modes","cardMode","filter","size","began","visto"];
+      const some=value=>value&&typeof value==="object"?Object.values(value).some(some):Boolean(value);
+      if (!mine) return false;
+      const {M,...rest}=mine, {v,...learned}=record(M)?M:{};
+      return Object.entries(rest).some(([key,value])=>!choice.includes(key)&&some(value))||some(learned);
+    },
+    account:copy=>record(copy)&&copy.v===2?copy:null,
+    same(a,b) { // the open unit is of each device
+      const plain=x=>({...EnglishMerge.pack(x),unit:null});
+      return Boolean(a&&b)&&sameSync(plain(a),plain(b));
+    },
+    join(copy,real=0) {
+      if (!english.can()) throw new Error("A lição está aberta.");
+      const before=progress(), open=course(), account=english.account(copy);
+      if (!account) return english.own();
+      const joined=EnglishMerge.merge(structuredClone(before??{v:2}),structuredClone(account),Date.now(),real), send=packed(joined);
+      const changed=!before||!sameSync(joined,before);
+      joined.visto=Date.now();
+      if (open) {
+        // Joined every time, for the hour of the last joining; drawn again only when something came.
+        if (changed) {const took=open.take(joined);if (took===null) throw failed("Sem espaço neste aparelho para juntar o inglês.");if (!took) throw new Error("A lição está aberta.");} else before.visto=joined.visto;
+      } else {
+        try {writeSaved("lcEnglish",joined);} catch (_) {throw failed("Sem espaço neste aparelho para juntar o inglês.");}
+      }
+      if (changed) studyDays.adopt();
+      return send;
+    }
+  };
+  const awards={
+    id:"awards",
+    can:()=>Boolean(recognitionScope()),
+    /* Earned with the network down, it waits in the ledger of the device. It goes to the account only when all this progress is of the account. */
+    async waiting() {return typeof accountSync!=="undefined"&&accountSync.mine?.()?recognitionDeviceCopy().catch(()=>null):null;},
+    async own() {
+      const scope=recognitionScope();
+      if (!scope) return null;
+      const more=await awards.waiting(), data=await recognitionTransaction(scope);
+      if (more) recognitionJoin(data,more);
+      return data.events.length?recognitionCopy(data):null;
+    },
+    account:copy=>record(copy)&&copy.schema===1?copy:null,
+    same:(a,b)=>Boolean(a&&b)&&sameSync(a,b),
+    async join(copy) {
+      const account=awards.account(copy), scope=recognitionScope();
+      if (!scope) throw new Error("Não deu certo agora. O que está neste aparelho continua aqui.");
+      const more=await awards.waiting();
+      return recognitionTransaction(scope,data=>{
+        const before=JSON.stringify(data);
+        for (const copy of [account,more]) if (copy) recognitionJoin(data,copy);
+        return {changed:JSON.stringify(data)!==before,result:data.events.length?recognitionCopy(data):null};
+      }).catch(error=>{throw error.name==="QuotaExceededError"?failed("Sem espaço neste aparelho para juntar as conquistas."):error;});
+    }
+  };
+  const days={
+    id:"days",
+    can:()=>true,
+    own:()=>studyDays.own(),
+    account:copy=>record(copy)&&copy.v===1?copy:null,
+    same:(a,b)=>Boolean(a&&b)&&sameSync(studyDays.clean(a),studyDays.clean(b)),
+    join(copy) {
+      const account=days.account(copy);
+      if (!account) return days.own();
+      try {return studyDays.keep(account);} catch (_) {throw failed("Sem espaço neste aparelho para juntar os dias de estudo.");}
+    }
+  };
+  return Object.freeze({english,awards,days});
+})();

@@ -1478,7 +1478,7 @@ const UI_MESSAGES={
   "Treino de fala":["Speaking practice","Práctica oral"],
 
 "Volta para a primeira unidade. O xadrez não muda.":["Goes back to the first unit. Chess does not change.","Vuelve a la primera unidad. El ajedrez no cambia."],
-  "Começar o inglês do zero":["Start English from scratch","Empezar el inglés desde cero"],"Apagar todo o seu progresso do inglês? Não tem volta.":["Delete all your progress in English? This cannot be undone.","¿Borrar todo tu progreso en inglés? No se puede deshacer."],
+  "Começar o inglês do zero":["Start English from scratch","Empezar el inglés desde cero"],"Apagar todo o seu progresso do inglês? Se você usa conta, ele some nos outros aparelhos também. Não tem volta.":["Delete all your progress in English? If you use an account, it goes away on your other devices too. This cannot be undone.","¿Borrar todo tu progreso de inglés? Si usas cuenta, también desaparece en tus otros dispositivos. No se puede deshacer."],
   "Apagar tudo":["Delete everything","Borrar todo"],
   "Xadrez. Trocar de curso":["Chess. Switch course","Ajedrez. Cambiar de curso"],
   "Inglês. Trocar de curso":["English. Switch course","Inglés. Cambiar de curso"],

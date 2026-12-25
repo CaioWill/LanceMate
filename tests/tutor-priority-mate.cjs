@@ -34,7 +34,7 @@ function $(selector) {
   return elements.get(selector);
 }
 let counted=0; // the days in a row hear of the review
-const ctx=vm.createContext({console,Worker:LocalWorker,DOMException,setTimeout,clearTimeout,
+const ctx=vm.createContext({console,syncTouch(){},Worker:LocalWorker,DOMException,setTimeout,clearTimeout,
   studyDays:{done:course=>{assert.equal(course,"chess");counted++;}},
   window:{LanceFiles:{},addEventListener(){}},addEventListener(){},document:{addEventListener(){},querySelector:s=>s===".tutorpage"?$(s):null,createElement:()=>$("made")},
   history:{state:{lanceContextReturn:true}},$,requestAnimationFrame:fn=>fn(),assert,

@@ -10,7 +10,8 @@ let view=null;                               // tela cheia que não é sessão: 
 const SHELL=window.frameElement?.id==="englishFrame"?window.parent.LanceShell:null;
 const now=X.now,$=q=>document.querySelector(q);
 let frozen=false;   // o app está trocando os dados guardados: o que está na memória já não vale
-const save=()=>{if(!frozen)unsaved=!X.save();};
+/* No meio de uma lição a conta espera: quem sincroniza é chamado quando ela acaba, ou quando a pessoa sai do app. */
+const save=()=>{if(!frozen){unsaved=!X.save();if(!D.ses||D.ses.st==="end"||view?.k==="menu")SHELL?.changed?.();}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const FULL='<p class="en-alert" role="alert">O aparelho está sem espaço, e o progresso novo não foi guardado. Libere espaço e tente de novo.</p>';
 const md=s=>esc(s).replace(/(\p{L})(?:'|&#39;)(?=\p{L})/gu,"$1’").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,(m,t)=>`<i lang="en"${t[0]==="-"&&t.length<6?' style="white-space:nowrap"':""}>${t}</i>`);
@@ -831,7 +832,8 @@ const act={
   unsheet:()=>{sheet="";},
   
   ...F.act,
-  reset:()=>{X.data=D=X.blank();return start();},again:()=>start()
+  /* o número do recomeço viaja: sem ele, o outro aparelho traria tudo de volta */
+  reset:()=>{const n=D.M.vida?.n||0;X.data=D=X.blank();D.M.vida={n:n+1,at:now()};save();return start();},again:()=>start()
 };
 /* ---------- voz: a escolhida em Configurações (core/voices.js); sem ela, a do Android pela ponte ou a do navegador ---------- */
 const VOZ=window.LanceVoice,OWN=()=>SHELL?.voices?.on()?SHELL.voices:null;
@@ -983,6 +985,17 @@ window.EnglishCourse={
   visible:on=>{if(!on){keepDraft();hush();F.at(false);if(D.ses&&view?.k!=="menu"){if(D.ses.st==="end")D.ses=null;pause();render();}else if(view?.k==="serie")render();save();}else if(L()&&!sheet&&(!D.ses||view?.k==="menu"))render();},
   busy:()=>Boolean(D.ses&&view?.k!=="menu"||view?.k==="livro"||view?.k==="serie"||view?.k==="estudo"||F.busy()),
   freeze:()=>{keepDraft();save();frozen=true;},
+  /* O que veio de outro aparelho entra aqui, na memória, sem recarregar a página. No meio de qualquer coisa, nada entra: quem pede tenta depois. */
+  quiet:()=>!frozen&&!sheet&&!window.EnglishCourse.busy()&&!(view&&view.k!=="menu"),
+  own:()=>{if(!frozen)keepDraft();return D;},
+  take:next=>{
+    if(!window.EnglishCourse.quiet())return false;
+    const was=D,began=D.began;X.data=D=X.clean(next);
+    if(!X.save()){X.data=D=was;return null;}                 // sem espaço: fica como estava
+    unsaved=false;lastKey="";const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"");
+    if(!began&&D.began)start();else if(L()&&!typing)render();
+    return true;
+  },
   settings:box=>SET.draw(box)
 };
 if(D.reports.length&&SHELL?.adopt(D.reports)){D.reports=[];save();}   // relatos de antes da lista única

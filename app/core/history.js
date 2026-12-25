@@ -161,6 +161,25 @@ function renderAnalysisReadFailure(panel,retry,message="Não foi possível abrir
     '<button type="button">'+uiText("Tentar novamente")+'</button>';
   panel.querySelector("button").onclick=retry;
 }
+/* The games of another device come into the ones that are here. On the screen each game stays the same object. */
+function joinHistoryGames(revision,changes,note) {
+  const work=historyWrites.then(async()=>{
+    const {value:added}=await historyStore.join(revision,changes,note);
+    const left=new Set(), gone=new Set(changes.remove), changed=new Map(changes.change), every=new Set([...H,...trainingHistoryGames,...historyPageGames]);
+    for (const game of every) {
+      const id=historyIds.get(game);
+      if (gone.has(id)) {historyIds.delete(game);left.add(game);}
+      else if (changed.has(id)) {const next=changed.get(id);for (const field of ["notes","drills","mateAttempts","fav","mine"]) if (Object.hasOwn(next,field)) game[field]=next[field];else delete game[field];}
+    }
+    const last=Math.min(...H.map(game=>historyIds.get(game)??Infinity)), fresh=added.filter(([id])=>basicHistoryReady||id>last||H.length<HISTORY_PAGE_SIZE);
+    for (const [id,game] of fresh) historyIds.set(game,id);
+    const saved=H.filter(game=>historyIds.has(game));
+    H=[...H.filter(game=>!historyIds.has(game)&&!left.has(game)),...[...saved,...fresh.map(([,game])=>game)].sort((a,b)=>historyIds.get(b)-historyIds.get(a))];
+    trainingHistoryGames=trainingHistoryGames.filter(game=>historyIds.has(game));
+  });
+  historyWrites=trackHistoryWrite(work);
+  return work;
+}
 function queueHistoryWrite(game, operation, retry = false) {
   const write = historyWrites.then(async () => {
     if (retry && failedHistoryWrites.get(game) !== operation) return;
@@ -188,12 +207,14 @@ function addHistoryGame(game) {
     if (historyIds.has(game)) return;
     const {value} = await store.append(game);
     historyIds.set(game, value);
-  });
+  }).then(()=>syncTouch("chess"));
 }
 
 function updateHistoryGame(game, changes, positions = {}) {
   Object.assign(game, changes);
   if (!historyIds.has(game)&&!H.includes(game)) return Promise.resolve();
+  // What the engine found out stays on each device.
+  const travels=Object.keys(positions).length||Object.keys(changes).some(key=>!["an","av","analysisLevel","eco"].includes(key));
   return queueHistoryWrite(game, async store => {
     if (!historyIds.has(game)&&!H.includes(game)) return;
     const id = historyIds.get(game);
@@ -210,7 +231,7 @@ function updateHistoryGame(game, changes, positions = {}) {
       await store.patch(id, pending.changes, pending.positions);
       dirtyHistoryFields.delete(game);
     }
-  });
+  }).then(()=>{if (travels) syncTouch("chess");});
 }
 
 function removeHistoryGame(game) {
@@ -221,6 +242,7 @@ function removeHistoryGame(game) {
       // A completed game can be the recovery copy of a newer local rating.
       const storedRating=readSaved("lcr",null);
       if (game.ratingAfter?.n>(storedRating?.n??0)) writeSaved("lcr",game.ratingAfter);
+      accountSync.gone(game);
     });
     const index=H.indexOf(game);
     if (index>=0) H.splice(index,1);

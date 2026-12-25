@@ -87,10 +87,12 @@ const appShell=(()=>{
     state(next) {
       const before=now;now={...now,...next,badges:{...now.badges,...next.badges}};
       if (!place()) return;
+      if (before.full&&!now.full) syncTouch("english"); // the lesson was left: what waited may come in
       if (now.full&&!before.full&&typeof notifications!=="undefined") notifications.giveWay();
       if (tab==="english"||before.badges.cartoes!==now.badges.cartoes||before.badges.tutor!==now.badges.tutor) {sync();syncShellNavigation();}
     },
     ready() {now={...now,ready:true};look();const list=waiting;waiting=[];for (const work of list) work(lesson());},
+    changed() {syncTouch("english");},
     text:(...words)=>uiText(...words),
     packs:appPacks,
     get voices() {return window.LanceVoices;},

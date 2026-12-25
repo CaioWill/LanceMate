@@ -95,7 +95,8 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Copiar dados entre aparelhos | `sync.js` | fora do app | Usa a conta de verdade. No computador: `sync-browser` |
 | Dias seguidos de estudo | `study-days.js` `study-days-view.js` | automático | `analysis.profile` abre o cartão; a conta dos dias: `study-days` e `study-days-browser`, no computador |
 | Widgets da tela inicial | `home-widgets.js` `DaysWidget.java` `DaysPlan.java` `AdminWidget.java` `AdminMoney.java` `PuzzleWidget.java` `BoardPlan.java` `CallWidget.java` `CallWidgetPick.java` `CallPlan.java` | fora do app | Pôr o widget na tela inicial e tocar; na ligação, escolher o personagem e trocar depois. A conta do dia e o que cabe em cada tamanho: `DaysPlanTest` e `CallPlanTest`, no computador |
-| Juntar o inglês de dois aparelhos | `english-merge.js` | fora do app | Usa a conta de verdade. No computador: `english-merge` e `english-sync-browser` |
+| Sincronizar dois aparelhos sozinho | `account-sync.js`, `account-merge.js`, `sync.js` | fora do app | Usa a conta de verdade. No computador: `account-merge`, `account-merge-stories` e `account-sync-browser` |
+| Juntar o inglês de dois aparelhos | `english-merge.js`, `sync-course.js` | fora do app | Usa a conta de verdade. No computador: `english-merge`, `sync-course`, `sync-course-browser` e `english-sync-browser` |
 | Entrar na conta | `auth-forms.js` `account-session.js` `google-account.js` `password-recovery.js` `identity-context.js` | automático | `account.screen`; entrar de verdade não é testado para não mexer na conta |
 | Resposta do servidor | `server` | automático | `account.server` usa a confirmação já feita ao abrir a Administração |
 | Contatos e contribuições | `community` `social.js` `player-find.js` `contributions.js` | fora do app | Precisa de outra pessoa. No computador: `social-browser` e `admin-browser` |

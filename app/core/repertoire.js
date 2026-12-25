@@ -46,7 +46,10 @@ const repertoireItems=()=>repertoires;
 async function storeRepertoires(groups,authority=playerStudy.capture()) {
   const checked=validateRepertoires(groups);
   if(!playerStudy.personalCurrent(authority))throw Error("STUDY_SCOPE_UNAVAILABLE");
+  const before=repertoires;
   writeSaved(REPERTOIRE_KEY,checked);repertoires=checked;
+  const each=groups=>groups.flatMap(({lines,...head})=>[head,...lines]); // a line is a thing of its own
+  accountSync.items(each(before),each(checked));
 }
 
 function repertoireMoves(pgn,color) {

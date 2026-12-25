@@ -285,6 +285,33 @@ class HistoryStore {
     }, false, true);
   }
 
+  /* What came from another device: {add, remove:[id], change:[[id,game]]}, all or nothing, and only if the history is still the one that was read.
+     Each new game takes its place by its hour, with a number between the ones of its neighbours. note(recovery,removed,before) writes down how it was. */
+  join(revision, {add, remove, change}, note) {
+    return this.write(async (games, current, state, analyses) => {
+      if (current !== revision) throw Object.assign(new Error("changed"),{again:true});
+      const whole = async id => ({...(await historyRequest(games.get(id))).game, ...await historyRequest(analyses.get(id))});
+      const removed = await Promise.all(remove.map(whole)), before = await Promise.all(change.map(([id]) => whole(id)));
+      const recovery = await historyRequest(state.get("syncRecovery"));
+      if (recovery?.games) {note(recovery, removed, before);state.put(recovery, "syncRecovery");}
+      for (const id of remove) {games.delete(id);analyses.delete(id);}
+      for (const [id, game] of change) games.put({id, game});
+      const order = (await historyRequest(games.getAll())).map(({id, game}) => [id, game.playedAt || 0]), out = [];
+      // From the oldest to the newest, so that a group of the same hour keeps its order.
+      for (const game of [...add].sort((a, b) => (a.playedAt || 0) - (b.playedAt || 0))) {
+        let at = order.length;
+        while (at && order[at - 1][1] > (game.playedAt || 0)) at--;
+        const low = order[at - 1]?.[0], high = order[at]?.[0];
+        let id = high === undefined ? undefined : low === undefined ? high - 1 : low + (high - low) / 64;
+        if (id !== undefined && !(id < high && (low === undefined || id > low))) id = undefined; // no room left in between: it goes to the top
+        id = await historyRequest(games.add(id === undefined ? {game} : {id, game}));
+        if (id > (order.at(-1)?.[0] ?? -Infinity)) order.push([id, game.playedAt || 0]);else order.splice(at, 0, [id, game.playedAt || 0]);
+        out.push([id, game]);
+      }
+      return out;
+    }, false, true);
+  }
+
   recovery() {
     return historyTransaction(this.database, "readonly", (_, state) =>
       historyRequest(state.get("syncRecovery")));

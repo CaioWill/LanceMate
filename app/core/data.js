@@ -442,23 +442,12 @@ function bindFileTools(panel) {
     appRows([["backupExport","Exportar backup","upload"],["backupOpen","Restaurar backup","download"]])+'<p id="fileStatus" class="local-data-status" role="status"></p></div>'+
     '<div class="local-data-group" data-only="chess" role="group" aria-labelledby="localPGNTitle"><h3 id="localPGNTitle">'+uiText("Arquivo de partida")+'</h3><p>'+uiText("Importe um arquivo PGN com uma ou várias partidas, sem substituir as existentes.")+'</p>'+
     appRows([["pgnOpen","Importar PGN","board"]])+'<p id="pgnFileStatus" class="local-data-status" role="status"></p></div><input id="localImport" type="file" hidden></section>');
-  panel.insertAdjacentHTML("beforeend",'<section class="settings-card" id="syncRecoveryCard" hidden><h2>'+uiText("Recuperação local")+'</h2><p class="local-data-description">'+uiText("Recupere somente as categorias afetadas pelo último recebimento de dados sincronizados.")+'</p>'+
+  panel.insertAdjacentHTML("beforeend",'<section class="settings-card" id="syncRecoveryCard" hidden><h2>'+uiText("Recuperação local")+'</h2><p class="local-data-description">'+uiText("Volta este aparelho a como estava antes de se juntar com os outros.")+'</p>'+
       '<button type="button" class="settings-action" id="syncUndo">'+uiText("Recuperar dados de antes da sincronização")+'</button><p id="syncUndoStatus" role="status"></p></section>');
   bindPortableStudyReader(panel);
   const recoveryCard=$("#syncRecoveryCard");
   syncRecovery().then(value=>{ recoveryCard.hidden=!value; }).catch(()=>{});
-  $("#syncUndo").onclick=()=>withUpdateFileOperation(async()=>{
-    if (!await appAsk({title:"Voltar ao que era antes?",text:"As categorias afetadas voltam a ficar como estavam antes da última sincronização.",yes:"Restaurar"})) return;
-    try {
-      if (await undoSyncImport()) {
-        // Keep the card: the confirmation lives inside it.
-        for (const node of recoveryCard.querySelectorAll(".local-data-description,#syncUndo")) node.hidden=true;
-        $("#syncUndoStatus").textContent=uiText("Caderno recuperado neste aparelho.");
-        $("#backupExport").focus();
-      } else location.reload();
-    }
-    catch (error) { const status=$("#syncUndoStatus"); if (status) status.textContent=errorText(error); }
-  });
+  $("#syncUndo").onclick=()=>void askSyncUndo(text=>{const status=$("#syncUndoStatus");if (status) status.textContent=text;});
   if (window.LanceFiles?.openUpdates) {
     panel.insertAdjacentHTML("beforeend",'<section class="settings-card"><h2>'+uiText("Atualizações")+'</h2><p class="local-data-description">'+uiText("O app procura atualizações sozinho quando você abre.")+'</p><button type="button" class="settings-action" id="androidUpdates">'+uiText("Verificar atualizações")+'</button><p id="androidUpdateStatus" class="local-data-status" role="status"></p></section>');
     $("#androidUpdates").onclick=()=>window.LanceFiles.openUpdates();

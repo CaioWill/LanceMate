@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* What the first opening after an update tells: a few short lines, in the three languages, about this version only.
    It changes together with the first section of CHANGELOG.md (tests/asset-lists.cjs looks at it). */
-window.LANCE_NEWS={version:"1.3.0",items:[
-  ["Aprenda inglês com 10 séries e 50 músicas famosas. Fica em Aprender, Explorar.","Learn English with 10 famous series and 50 famous songs. Go to Aprender, Explorar.","Aprende inglés con 10 series y 50 canciones famosas. Está en Aprender, Explorar."],
-  ["Cada lição de xadrez ou inglês conta nos seus dias seguidos, que rendem medalhas.","Each chess or English lesson counts towards your days in a row, which earn medals.","Cada lección de ajedrez o inglés cuenta en tus días seguidos, que dan medallas."],
-  ["No Android, três widgets: dias seguidos, problema do dia e um personagem para ligar.","On Android, three widgets: days in a row, puzzle of the day and a character to call.","En Android, tres widgets: días seguidos, problema del día y un personaje para llamar."],
-  ["Quem liga em inglês tem rosto novo: a boca segue a voz e a cara segue a conversa.","Your English callers have new faces: the mouth follows the voice and the mood.","Quienes te llaman en inglés tienen rostro nuevo: la boca sigue la voz y la charla."],
-  ["A Clari entrou no lugar da Noor e lembra o que você já tinha contado para ela.","Clari took Noor's place, and she remembers what you had told Noor.","Clari entró en el lugar de Noor y recuerda lo que ya le habías contado."]
+window.LANCE_NEWS={version:"1.3.1",items:[
+  ["Sua conta sincroniza sozinha: o que você faz em um aparelho aparece no outro.","Your account syncs by itself: what you do on one device shows on the other.","Tu cuenta se sincroniza sola: lo que haces en un dispositivo aparece en el otro."],
+  ["Sem internet, tudo fica guardado aqui e vai para a conta depois.","With no internet, everything is kept here and goes to your account later.","Sin internet, todo queda guardado aquí y va a tu cuenta después."],
+  ["Os aparelhos se juntam: nada do que você fez se perde. Para desligar: Sincronização.","Devices are joined and nothing you did is lost. To turn it off: Sync.","Los dispositivos se unen y nada se pierde. Para desactivar: Sincronización."],
+  ["As séries e as músicas do inglês também vão para a sua conta.","The English series and songs also go to your account.","Las series y canciones de inglés también van a tu cuenta."]
 ]};

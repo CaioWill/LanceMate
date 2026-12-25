@@ -1,332 +1,160 @@
-const {acceptQuestions,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
-/* SPDX-License-Identifier: AGPL-3.0-only */
-const assert=require("node:assert/strict");
-const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
-const {PGlite}=require("../online/node_modules/@electric-sql/pglite");
-const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
-const host="https://testlance.supabase.co";
-const key="sb_publishable_test_only_0000000000000";
-
+// SPDX-License-Identifier: AGPL-3.0-only
+"use strict";
+// De quem é o progresso, e o que acontece quando dá errado: perguntas, outra conta, apagar a cópia, recuperar, backup, resposta perdida e servidor antigo.
+const {syncDevices,published,phone,tablet}=require("./sync-devices.cjs"),assert=require("node:assert/strict");
+const has=id=>H.some(game=>AccountMerge.gameId(game)===id);
+/* A 1.3.0 de verdade: a partida entra pelo saveGame dela, e a cópia vai pelos botões dela. */
+const oldPlay=(page,moves,result="Brancas venceram")=>page.evaluate(async([moves,result])=>{mode="bot";exam=null;gameSaved=false;BS={br:500,c:"w"};g=new Chess();for(const m of moves)if(!g.move(m))throw Error("lance "+m);outcome={w:"w",headline:"Fim",reason:"Mate",detail:""};saveGame(result);matchOpen=false;await historyWrites;outcome=null;g=new Chess();},[moves,result]);
+const oldSend=async(page,groups)=>{await page.evaluate(()=>openSync());await page.locator("#syncUpload").waitFor();for(const g of groups){const box=page.locator('[data-sync-group="'+g+'"]');if(await box.isEnabled())await box.check();}
+  await page.locator("#syncUpload").click();const yes=page.locator("dialog[open].app-ask .main");await yes.waitFor({timeout:2500}).then(async()=>{await page.waitForTimeout(400);await yes.click();}).catch(()=>{});
+  await page.waitForFunction(()=>/enviada|Pronto|juntad/i.test(document.querySelector(".account-sync-dialog .social-status")?.textContent??""),null,{timeout:12000});await page.evaluate(()=>closeSocialDialog());};
+/* O caso de quem já usa: cada aparelho com o seu, a mesma conta, e a atualização. */
+async function upgrade(x,copy){
+  const old=published("v1.3.0");if(!old)return console.log("   sem a etiqueta v1.3.0: caso não rodado");
+  const {device,enter,calm,until,equal,server}=x,a=await device("celular",phone,null,null,old),b=await device("tablet",tablet,null,null,old);
+  assert.equal(await a.evaluate(()=>typeof accountSync),"undefined","não começou na 1.3.0");
+  const note=(page,id,text)=>page.evaluate(([id,text])=>saveNotebookItems([{id:id.repeat(32),fen:new Chess().fen(),title:"T",note:text,question:"",updatedAt:Date.now()}],playerStudy.capture()),[id,text]);
+  await oldPlay(a,["e4","e5"]);await oldPlay(a,["Nf3"]);await note(a,"a","do celular");await oldPlay(b,["d4","d5"]);await note(b,"b","do tablet");
+  for(const p of [a,b])await enter(p);if(copy){await oldSend(a,["history","notebook"]);await oldPlay(a,["g3"]);}
+  const asked=[];
+  for(const p of [a,b]){p.old=null;await p.reload();await p.waitForFunction(()=>typeof accountSync==="object"&&onlineRoom.session);
+    // A pessoa só toca no botão verde do que aparecer; conta quantas vezes foi.
+    const until_=Date.now()+30000;while(Date.now()<until_){const box=p.locator("dialog[open].app-ask");if(await box.count()){asked.push(p.name+": "+await box.locator("h2").innerText());await p.waitForTimeout(400);await box.locator(".main").click();}if(await p.evaluate(()=>accountSync.state().status==="done"))break;await p.waitForTimeout(150);}
+    await calm(p);}
+  const games=copy?4:3;for(const p of [a,b])await until(p,n=>H.length===n&&notebookItems().length===2,games,"a soma",25000);await calm(a);await calm(b);
+  const all=await equal(a,b);assert.equal(all.games.length,games);assert(asked.length<=2&&new Set(asked).size===asked.length,"perguntou demais: "+asked);console.log("   perguntas: "+(asked.join(" | ")||"nenhuma")+" · rating "+all.rating);
+}
+/* Quantas partidas o aparelho guarda; a tela mostra uma página de cada vez. */
+const stored=async(page,n)=>{for(let i=0;i<120;i++){const now=await page.evaluate(async()=>typeof historyStore==="undefined"||!historyStore?-1:(await historyStore.snapshot({includeAnalysis:false})).entries.length).catch(()=>-1);if(now===n)return;await page.waitForTimeout(200);}throw Error(page.name+": não guardou "+n+" partidas");};
+const cases={
+  async "outra conta não recebe nada sem pergunta, e voltar não duplica"(x){
+    const {device,enter,leave,play,answer,calm,view,server}=x,a=await device("celular",phone);
+    await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);const before=await view(a);
+    await leave(a);await enter(a,"bia");await answer(a,"Este progresso é seu?","Não juntar");await a.waitForTimeout(1500);
+    assert.deepEqual((await server.db.query("select player_id from public.account_sync")).rows.map(r=>r.player_id),[server.people.ana],"nada foi para a outra conta");
+    await play(a,["d4"]);await a.waitForTimeout(4000);assert.equal((await server.db.query("select count(*)::int n from public.account_sync")).rows[0].n,1,"nem depois de jogar");
+    assert.match(await a.evaluate(()=>accountSync.says()),/Desligada/);
+    await leave(a);await enter(a);await calm(a);const after=await view(a);assert.equal(after.games.length,before.games.length+1);assert.equal(after.rating[0],2,"o rating não soma de novo");
+  },
+  async "conta nova nos dois aparelhos vazios: o primeiro a guardar chega no outro sem reabrir"(x){
+    const {device,enter,play,answer,calm,until,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);await enter(b);await enter(a);await until(b,()=>accountSync.state().line,null,"escutando");
+    const calls=server.log.length;await b.waitForTimeout(3000);assert.equal(server.log.length,calls,"vazio e ainda pedindo");
+    const id=await play(a,["e4"]);await answer(a,"Guardar seu progresso na conta?","Guardar");await until(b,has,id,"a primeira partida da conta",8000);await calm(b);assert.equal(await b.locator("dialog[open]").count(),0);
+  },
+  async "fechado à força antes de o Android gravar: o texto novo volta da conta, e o velho não vai por cima"(x){
+    const {device,enter,play,answer,calm,until,equal}=x,a=await device("celular",phone),b=await device("tablet",tablet),n={id:"d".repeat(32),fen:"8/8/8/8/8/8/8/K1k5 w - - 0 1",title:"T",question:""};
+    const write=(page,note)=>page.evaluate(([n,note])=>saveNotebookItems([{...n,note,updatedAt:Date.now()},...notebookItems().filter(x=>x.id!==n.id)],playerStudy.capture()),[n,note]);
+    await play(a,["e4"]);await write(a,"texto velho");await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await until(b,()=>notebookItems()[0]?.note==="texto velho",null,"a nota");await calm(b);
+    const disk=await a.evaluate(()=>JSON.stringify(localStorage));await write(a,"texto novo");await play(a,["d4"]);await until(b,()=>notebookItems()[0]?.note==="texto novo"&&H.length===2,null,"a mudança");await calm(a);
+    // O que o disco tinha: o banco com tudo, o resto de antes
+    await a.evaluate(disk=>{localStorage.clear();for(const [k,v] of Object.entries(JSON.parse(disk)))localStorage.setItem(k,v);},disk);await a.reload();
+    await until(a,()=>notebookItems()[0]?.note==="texto novo",null,"o texto novo de volta");await calm(a);await a.waitForTimeout(3500);await calm(b);const all=await equal(a,b);assert.equal(all.notebook.length,1);assert.equal(all.notebook[0].note,"texto novo");assert.equal(all.rating[0],2,"o rating voltou certo");
+  },
+  async "Agora não: pergunta uma vez, e a chave liga depois"(x){
+    const {device,enter,play,answer,calm,server}=x,a=await device("celular",phone);await play(a,["e4"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Agora não");
+    await play(a,["d4"]);await a.waitForTimeout(4500);assert.equal(await a.locator("dialog[open]").count(),0,"perguntou de novo");
+    await a.reload();await a.waitForFunction(()=>typeof onlineRoom!=="undefined"&&onlineRoom.session);await a.waitForTimeout(3000);assert.equal(await a.locator("dialog[open]").count(),0,"perguntou ao abrir de novo");
+    assert.equal((await server.db.query("select count(*)::int n from public.account_sync")).rows[0].n,0);
+    await a.evaluate(()=>openSync());assert.equal(await a.locator("#syncOn").isChecked(),false);await a.locator(".sync-switch").click();await calm(a);assert.equal(await a.locator("#syncOn").isChecked(),true);
+    assert.equal((await server.db.query("select count(*)::int n from public.account_sync")).rows[0].n,1);assert.match(await a.locator(".account-sync-dialog [data-sync-line]").innerText(),/Sincronizado agora/);
+    // Desligar para tudo, e o que já foi continua na conta.
+    await a.locator(".sync-switch").click();await a.waitForTimeout(300);const calls=server.log.length;await a.evaluate(()=>closeSocialDialog());await play(a,["c4"]);await a.waitForTimeout(4000);assert.equal(server.log.length,calls,"desligada e ainda enviando");
+  },
+  async "progresso diferente dos dois lados: pergunta de quem é e junta; quem mandou só uma parte é perguntado"(x){
+    const {device,enter,play,answer,calm,equal,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);
+    await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);
+    await play(b,["d4","d5"]);await enter(b);await answer(b,"Este progresso é seu?","É meu, juntar");await calm(b);await a.waitForTimeout(2500);await calm(a);assert.equal((await equal(a,b)).games.length,2);
+    // A 1.3.0 tinha mandado só o Caderno: as partidas têm nomes, e a pessoa nunca escolheu mandá-las.
+    const c=await device("antigo",phone),note={id:"b".repeat(32),fen:"8/8/8/8/8/8/8/K1k5 w - - 0 1",title:"Rei",note:"n",question:"",updatedAt:1766000000000};
+    await server.db.query("select public.lance_sync($1,'syncWrite',0,$2)",[server.people.carla,{notebook:{lcNotebook:[note]}}]);await c.evaluate(note=>writeSaved("lcNotebook",[note]),note);
+    await play(c,["c4"]);await enter(c,"carla");await answer(c,"Guardar seu progresso na conta?","Agora não");await c.waitForTimeout(500);assert.equal((await server.db.query("select payload from public.account_sync where player_id=$1",[server.people.carla])).rows[0].payload.history,undefined);
+  },
+  async "quem já tinha tudo na conta é avisado antes do primeiro envio"(x){
+    const {device,enter,play,calm,server}=x,a=await device("celular",phone);await play(a,["e4","e5"]);
+    const games=await a.evaluate(async()=>(await savedHistory({includeAnalysis:false})).entries.map(e=>e.game));await server.db.query("select public.lance_sync($1,'syncWrite',0,$2)",[server.people.ana,{history:{lch:games}}]);
+    await enter(a);await a.locator("#syncNotice").waitFor({timeout:10000}).catch(async e=>{throw Error(await a.evaluate(()=>JSON.stringify([accountSync.state(),accountSync.says(),document.querySelector("dialog[open]")?.textContent,document.querySelector(".app-notice")?.outerHTML.slice(0,300)])));});assert.match(await a.locator("#syncNotice").innerText(),/sincroniza sozinha/);assert.equal(await a.locator("dialog[open]").count(),0);
+    await calm(a);assert(server.log.some(l=>/Write/.test(l.type)));await a.locator("#syncNotice .app-notice-open").click();await a.locator("#syncOn").waitFor();
+  },
+  async "dois aparelhos na 1.3.0, a mesma conta, sem cópia: os dois atualizam e ficam com a soma"(x){await upgrade(x,false);},
+  async "dois aparelhos na 1.3.0, com cópia velha na conta: os dois atualizam e ficam com a soma"(x){await upgrade(x,true);},
+  async "um aparelho ainda na 1.3.0 e outro na 1.3.1: ninguém perde"(x){
+    const old=published("v1.3.0");if(!old)return console.log("   sem a etiqueta v1.3.0: caso não rodado");
+    const {device,enter,answer,calm,until,play,server}=x,a=await device("novo",phone),b=await device("na 1.3.0",tablet,null,null,old);
+    const one=await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);
+    // A 1.3.0 recebe à mão a cópia que a 1.3.1 gravou
+    await enter(b);await b.evaluate(()=>openSync());await b.locator("#syncDownload").waitFor();await b.locator('[data-sync-group="history"]').check();const load=b.waitForEvent("load",{timeout:15000}).catch(()=>null);await b.locator("#syncDownload").click();
+    const yes=b.locator("dialog[open].app-ask .main");await yes.waitFor({timeout:3000}).then(async()=>{await b.waitForTimeout(400);await yes.click();}).catch(()=>{});await load;
+    await b.waitForFunction(()=>typeof historyReady!=="undefined"&&H.length===1,null,{timeout:15000});
+    // Joga na antiga, envia à mão, e a nova junta
+    await oldPlay(b,["d4"]);await b.waitForFunction(()=>onlineRoom.session);await oldSend(b,["history"]);const two=await play(a,["c4"]);await until(a,()=>H.length===3,null,"a partida da 1.3.0",25000);await calm(a);assert(await a.evaluate(has,one)&&await a.evaluate(has,two));
+    b.old=null;await b.reload();await b.waitForFunction(()=>typeof accountSync==="object");await until(b,()=>H.length===3,null,"tudo depois de atualizar",25000);await calm(b);await calm(a);await x.equal(a,b);
+  },
+  async "a 1.3.0 lê o histórico que a 1.3.1 guardou em partes, e devolve o dela"(x){
+    const old=published("v1.3.0");if(!old)return console.log("   sem a etiqueta v1.3.0: caso não rodado");
+    const {device,enter,answer,calm,until,equal,server}=x,a=await device("novo",phone),b=await device("na 1.3.0",tablet,null,null,old);
+    await a.evaluate(async()=>{const list=[];for(let i=0;i<150;i++)list.push({d:"01/01/2026, 10:00",playedAt:1767000000000+i*6e4,m:"2p",variant:"2p",r:"Empate",mv:["e4","e5"],fav:0,notes:{1:"nota "+i+" "+"x".repeat(200)}});for(const y of list)historyIds.set(y,(await historyStore.append(y)).value);H=[...list].reverse();});
+    await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);assert(server.log.some(l=>l.type==="syncHistoryPut"),"não foi em partes");
+    await enter(b);await b.evaluate(()=>openSync());await b.locator("#syncDownload").waitFor();await b.locator('[data-sync-group="history"]').check();const load=b.waitForEvent("load",{timeout:15000}).catch(()=>null);await b.locator("#syncDownload").click();
+    const yes=b.locator("dialog[open].app-ask .main");await yes.waitFor({timeout:3000}).then(async()=>{await b.waitForTimeout(400);await yes.click();}).catch(()=>{});await load;
+    await stored(b,150);await oldPlay(b,["d4"]);await b.waitForFunction(()=>onlineRoom.session);await oldSend(b,["history"]);
+    await stored(a,151);b.old=null;await b.reload();await b.waitForFunction(()=>typeof accountSync==="object");await calm(b);await calm(a);assert.equal((await equal(a,b)).games.length,151);
+  },
+  async "apagar a cópia: o outro para e pergunta, e nenhum aparelho perde nada"(x){
+    const {device,enter,play,answer,calm,until,view,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);
+    await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await until(b,()=>H.length===1,null,"recebe");await calm(b);await until(b,()=>accountSync.state().line,null,"linha");
+    await a.evaluate(()=>openSync());await a.locator("#syncDelete").click();await answer(a,"Apagar os dados da conta?","Apagar");await a.waitForFunction(()=>/Cópia apagada/.test(document.querySelector(".account-sync-dialog .social-status").textContent));
+    await answer(b,"Continuar guardando na conta?","Parar");await b.waitForTimeout(1500);for(const p of [a,b])assert.equal((await view(p)).games.length,1);
+    assert.deepEqual((await server.db.query("select payload from public.account_sync")).rows[0].payload,{},"o outro aparelho não devolveu a cópia sozinho");
+    await b.evaluate(()=>openSync());await b.locator(".sync-switch").click();await calm(b);assert.equal((await server.db.query("select payload from public.account_sync")).rows[0].payload.history.lch.length,1);
+  },
+  async "recuperar o de antes, e desfazer a recuperação"(x){
+    const {device,enter,play,answer,calm,until,view}=x,a=await device("celular",phone),b=await device("tablet",tablet);
+    const mine=await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);
+    const other=await play(b,["d4","d5"]);await b.evaluate(()=>saveNotebookItems([{id:"c".repeat(32),fen:new Chess().fen(),title:"T",note:"do tablet",question:"",updatedAt:Date.now()}],playerStudy.capture()));
+    await enter(b);await answer(b,"Este progresso é seu?","É meu, juntar");await calm(b);await until(a,has,other,"partida do outro");await calm(a);assert.equal((await view(a)).notebook.length,1);
+    const back=async want=>{await a.evaluate(()=>openSync());await a.locator("#syncBack").click();const go=a.waitForEvent("load");await answer(a,"Voltar ao que era antes?","Restaurar");await go;await a.waitForFunction(()=>typeof historyReady!=="undefined");await a.evaluate(()=>historyReady);const v=await view(a);assert.deepEqual([v.games.length,v.notebook.length],want);await a.waitForFunction(()=>onlineRoom.session);};
+    await back([1,0]);assert(await a.evaluate(has,mine));assert.match(await a.evaluate(()=>accountSync.says()),/Desligada/);assert.equal((await view(b)).games.length,2,"o outro não muda");
+    await back([2,1]);await a.evaluate(()=>openSync());await a.locator(".sync-switch").click();await calm(a);const v=await view(a);assert.deepEqual([v.games.length,v.notebook.length,v.rating[0]],[2,1,(await view(b)).rating[0]]);
+  },
+  async "backup restaurado: o que voltou fica, e nada do outro some"(x){
+    const {device,enter,play,answer,calm,until,equal}=x,a=await device("celular",phone),b=await device("tablet",tablet),one=await play(a,["e4","e5"]);await play(a,["d4","d5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await until(b,()=>H.length===2,null,"duas");await calm(b);
+    const saved=await a.evaluate(async()=>({lch:(await savedHistory({includeAnalysis:false})).entries.map(e=>e.game),lcr:readSaved("lcr",null),lcPuzzles:null,lcLibrary:null,lc:null,lcPrefs:readSaved("lcPrefs",null),lcv:null}));
+    await a.evaluate(id=>removeHistoryGame(H.find(g=>AccountMerge.gameId(g)===id)),one);await until(b,()=>H.length===1,null,"apagada");await calm(b);const extra=await play(b,["c4"]);await until(a,has,extra,"nova");await calm(a);
+    await a.evaluate(v=>restoreData(v),saved);await a.reload();await until(a,()=>accountSync.state().status==="done",null,"depois do backup");await a.waitForTimeout(1500);await until(b,has,one,"a partida que o backup trouxe");await calm(b);await calm(a);const all=await equal(a,b);assert.equal(all.games.length,3);assert.equal(all.rating[0],3);
+  },
+  async "resposta perdida e servidor lento: nada some nem soma duas vezes"(x){
+    const {device,enter,play,answer,calm,until,equal,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await until(b,()=>H.length===1,null,"uma");await calm(b);
+    server.state.lose=1;await play(a,["d4"]);await a.waitForFunction(()=>accountSync.state().fails>0,null,{timeout:12000});assert.match(await a.evaluate(()=>accountSync.says()),/tenta de novo/);
+    server.state.slow=250;await play(b,["c4"]);await play(a,["Nf3"]);await a.evaluate(()=>accountSync.run());await calm(a);server.state.slow=0;await until(a,()=>H.length===4,null,"quatro no celular");await until(b,()=>H.length===4,null,"quatro no tablet");await a.waitForTimeout(3500);await calm(a);await calm(b);const all=await equal(a,b);assert.equal(all.rating[0],4);
+  },
+  async "conta de um servidor sem a 048: ao abrir e ao voltar, e sem pedir à toa"(){
+    const x=await syncDevices({without:["048"]}),{device,enter,play,answer,calm,until,equal,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);
+    await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await until(b,()=>H.length===1,null,"recebe ao entrar");await calm(b);
+    const id=await play(a,["d4"]);await a.waitForFunction(()=>true);await a.waitForTimeout(4000);const calls=server.log.length;await a.waitForTimeout(3000);assert.equal(server.log.length,calls);
+    await b.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await until(b,has,id,"ao voltar para o app");await calm(b);await equal(a,b);await x.done();
+  },
+  async "histórico grande vai em partes, e uma partida nova não manda tudo de novo"(x){
+    const {device,enter,answer,calm,until,play,equal,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);
+    await a.evaluate(async()=>{const c=new Chess(),mv=[];while(mv.length<90){const l=c.moves();c.move(l[(mv.length*7)%l.length]);mv.push(c.history().at(-1));if(c.game_over())break;}const list=[];for(let i=0;i<700;i++)list.push({d:"01/01/2026, 10:00",playedAt:1767000000000+i*6e4,m:"2p",variant:"2p",r:"Empate",mv,fav:0,notes:{1:"nota "+i+" "+"x".repeat(200)}});for(const x of list)historyIds.set(x,(await historyStore.append(x)).value);H=[...list].reverse();});
+    await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await until(a,()=>accountSync.state().status==="done",null,"700 partidas",40000);assert(server.log.some(l=>l.type==="syncHistoryPut"));
+    await enter(b);await until(b,()=>H.length>=700,null,"700 no tablet",40000);await calm(b);await until(b,()=>accountSync.state().line,null,"linha");const mark=server.log.length,id=await play(a,["e4"]);const ms=await until(b,has,id,"a nova",25000);await calm(b);
+    const later=server.log.slice(mark),sum=k=>later.reduce((n,l)=>n+l[k],0);assert.equal((await equal(a,b)).games.length,701);console.log("   700 partidas: a seguinte em "+(ms/1000).toFixed(1)+" s, "+later.length+" chamadas, "+Math.round(sum("up")/1024)+" KB enviados, "+Math.round(sum("down")/1024)+" KB baixados");
+    assert(sum("up")<400*1024,"mandou tudo de novo");
+    // Com muitas partidas na conta, uma nota não traz todas de volta: a resposta de cada gravação é a cópia inteira
+    const from=server.log.length;await a.evaluate(()=>saveNotebookItems([{id:"e".repeat(32),fen:new Chess().fen(),title:"T",note:"leve",question:"",updatedAt:Date.now()}],playerStudy.capture()));await until(b,()=>notebookItems()[0]?.note==="leve",null,"a nota");await calm(b);
+    const down=server.log.slice(from).reduce((n,l)=>n+l.down,0);assert(down<40*1024,"uma nota baixou "+down+" bytes");
+  }
+};
 (async()=>{
-  const {ana,bia,init}=await import("../online/db-fixture.mjs");
-  const db=new PGlite();
-  const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
-  const errors=[];
-  const uploads=[];
-  const reads=[];
-  const segments=[];
-  let interruptSegment=false;
-  try {
-    await init(db);
-    async function device(id,name,moves,native=false,language="pt-BR",localAnalysis=false) {
-      const ctx=await browser.newContext({serviceWorkers:"block"});
-      const page=await ctx.newPage();
-      page.on("pageerror",error=>errors.push(error));
-      await acceptQuestions(page);
-      await page.route("**/raw/online.json",route=>route.fulfill({json:{url:host,publishableKey:key}}));
-      async function service(urlPath,action,token) {
-        const url=new URL(urlPath,host);
-        if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(url.pathname)) return {status:200,json:[]};
-        if (url.pathname==="/auth/v1/token") return {status:200,json:{access_token:id}};
-        assert.equal(token,id);
-        if (action.type==="matchState") return {status:200,json:{queue:"idle"}};
-        if (action.type==="deleteAccount") {
-          assert.equal(action.confirmation,"EXCLUIR");
-          if (action.password!=="senha-apenas-no-teste") return {status:409,json:{error:"Não foi possível confirmar sua senha."}};
-          await db.query("delete from auth.users where id=$1",[id]);
-          return {status:200,json:{deleted:true}};
-        }
-        if (url.pathname==="/rest/v1/rpc/lance_my_measures") return {status:404,json:{}};
-        assert.equal(url.searchParams.get("sync"),"1");
-        if (interruptSegment&&action.type==="syncHistoryPut"&&action.part===1) {
-          interruptSegment=false;
-          return {status:503,json:{error:"Cópia na conta indisponível."}};
-        }
-        const incremental=action.type==="syncWriteHistoryDelta";
-        const isSegment=action.type.startsWith("syncHistory");
-        const reuse=["syncHistoryPlan","syncHistoryCommitReuse"].includes(action.type);
-        const {rows:[{data}]}=await (reuse?
-          db.query("select public.lance_sync_history_reuse($1,$2,$3,$4,$5) as data",
-            [id,action.revision,action.upload??null,action.reused??null,action.changes??null]):isSegment?
-          db.query("select public.lance_sync_history_segment($1,$2,$3,$4,$5,$6,$7,$8) as data",
-            [id,action.type,action.revision??null,action.upload??null,action.part??null,action.parts??null,
-              action.games??null,action.items??action.changes??null]):action.type==="syncReadSince"?
-          db.query("select public.lance_sync_read_since($1,$2) as data",[id,action.revision]):incremental?
-          db.query("select public.lance_sync_write_recorded($1,$2,$3,$4) as data",
-            [id,action.revision,action.delta,action.changes]):
-          db.query("select public.lance_sync($1,$2,$3,$4) as data",
-            [id,action.type,action.revision??null,action.changes??null]));
-        if (action.type.startsWith("syncWrite")) uploads.push({action,data});
-        if (action.type.startsWith("syncRead")) reads.push({action,data});
-        if (isSegment) segments.push({action,data});
-        return {status:data.error?409:200,json:isSegment&&!reuse?data:
-          {...data,historyDelta:1,historyReadDelta:1,historySegments:1,historyReuse:1,notebook:1}};
-      }
-      await page.route(host+"/**",async route=>{
-        assert(!native,"O Android deve usar a ponte em vez de uma chamada direta.");
-        return route.fulfill(await service(route.request().url(),route.request().postDataJSON(),
-          route.request().headers().authorization?.replace(/^Bearer /,"")));
-      });
-      if (native) {
-        await page.exposeFunction("mockSupabase",service);
-        await page.addInitScript(()=>{
-          const requests=new Map();
-          window.LanceFiles={};
-          window.nativeTransfers={sent:0,read:0};
-          window.LanceOnline={
-            begin(id,path,token) {requests.set(id,{path,token,bytes:[]});return true;},
-            append(id,chunk) {
-              requests.get(id).bytes.push(...Uint8Array.from(atob(chunk),char=>char.charCodeAt(0)));
-              nativeTransfers.sent++;
-              return true;
-            },
-            commit(id) {
-              const task=requests.get(id);
-              const message=JSON.parse(new TextDecoder().decode(Uint8Array.from(task.bytes)));
-              mockSupabase(task.path,message,task.token).then(({status,json})=>{
-                if (!requests.has(id)) return;
-                task.response=new TextEncoder().encode(JSON.stringify(json));
-                window.lanceOnlineReady(id,status,task.response.length);
-              });
-              return true;
-            },
-            readChunk(id,offset) {
-              nativeTransfers.read++;
-              return btoa(String.fromCharCode(...requests.get(id).response.subarray(offset,offset+12*1024)));
-            },
-            cancel(id) {requests.delete(id);}
-          };
-        });
-      }
-      await openWorkspace(page,base);
-      await openSettings(page,"settingsAccess");
-      await page.locator('[data-pref=language]').selectOption(language);
-      await page.evaluate(async ([botName,mv,language,performance,localAnalysis])=>{
-        writeSaved("lcPrefs",{botName,language,performance});
-        if (localAnalysis) await addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"],
-          analysisLevel:"deep",av:ANALYSIS_VERSION,an:[{san:"e4"},{san:"e5"}]});
-        await addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv});
-      },[name,moves,language,native?"light":"maximum",localAnalysis]);
-      await page.locator('[data-t="jogar"]').click();
-      await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();
-      await page.locator('#roomLogin [name=email]').fill("teste@example.org");
-      await page.locator('#roomLogin [name=password]').fill("senha-apenas-no-teste");
-      await page.locator("#roomLogin button[type=submit]").click();
-      await page.locator("#roomSync").click();
-      return page;
-    }
-    const a=await device(ana,"Tabuleiro A",["e4","e5"],false,"en");
-    const b=await device(ana,"Tabuleiro B",["d4","d5"],true,"es",true);
-    const c=await device(bia,"Outra conta",["c4"],true);
-    assert.deepEqual(await b.evaluate(()=>{
-      const original={m:"2p",d:"Teste",r:"Empate",mv:["e4","e5"]};
-      const analyzed={...original,av:ANALYSIS_VERSION,an:[{san:"e4"},{san:"e5"}]};
-      const duplicateLocal=[{...original}],duplicateRemote=[{...original},{...original}];
-      retainLocalSyncAnalyses(duplicateLocal,[analyzed,original]);
-      retainLocalSyncAnalyses(duplicateRemote,[analyzed]);
-      return [...duplicateLocal,...duplicateRemote].map(game=>Object.hasOwn(game,"an"));
-    }),[false,false,false]);
-    const choose=(p,group)=>p.locator('[data-sync-group="'+group+'"]').check();
-    await a.setViewportSize({width:360,height:740});
-    const checkbox=await a.locator('[data-sync-group="notebook"]').boundingBox();
-    const category=await a.locator('.sync-categories label').last().boundingBox();
-    assert(checkbox.width<=24&&category.height>=44&&category.x+category.width<=360);
-    const note={id:"a".repeat(32),fen:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-      title:"Posição de estudo",note:"Ver a coluna aberta",question:"Qual plano seguir?",updatedAt:3,resolvedAt:2};
-    await a.evaluate(item=>writeSaved("lcNotebook",[item]),note);
-    await a.evaluate(async()=>{
-      writeSaved("lcLibrary",{study:{notes:{0:"♟ Réti ".repeat(4000)}}});
-      recordTraining("endings");
-      for (let index=0;index<60;index++) {
-        await addHistoryGame({m:"2p",r:"Empate",d:"Teste de sincronização "+index,
-          mv:["e4","e5"],notes:{0:"Uma anotação ♟ "+index}});
-      }
-    });
-    await a.locator("#syncRefresh").click();
-    await a.getByText("Copies compared.",{exact:true}).waitFor();
-    await choose(a,"training");
-    await choose(a,"history");
-    await choose(a,"notebook");
-    await a.locator("#syncUpload").click();
-    await a.getByText("Copy uploaded.",{exact:true}).waitFor();
-    assert(await b.evaluate(()=>nativeTransfers.sent>=2));
-    await choose(b,"settings");
-    await b.locator("#syncUpload").click();
-    await b.getByText(/La copia cambió en otro dispositivo/).waitFor();
-    await b.locator("#syncRefresh").click();
-    await b.getByText("Copias comparadas.",{exact:true}).waitFor();
-    assert(await b.evaluate(()=>nativeTransfers.read>=5));
-    const initialUpload=uploads.find(({action})=>action.type==="syncWrite"&&action.changes.history);
-    await a.evaluate(()=>addHistoryGame({m:"2p",r:"Empate",d:"Nova partida",mv:["e4","c5"]}));
-    await a.locator("#syncRefresh").click();
-    await a.getByText("Copies compared.",{exact:true}).waitFor();
-    await choose(a,"history");
-    await a.locator("#syncUpload").click();
-    await a.getByText("Copy uploaded.",{exact:true}).waitFor();
-    const incremental=uploads.at(-1);
-    assert.equal(incremental.action.type,"syncWriteHistoryDelta");
-    assert.deepEqual(incremental.action.delta,{start:0,remove:0,insert:[
-      {m:"2p",r:"Empate",d:"Nova partida",mv:["e4","c5"]}
-    ]});
-    assert.equal(Object.hasOwn(incremental.data,"payload"),false);
-    const cloud=(await db.query("select public.lance_sync($1,'syncRead',null,null) as data",[ana])).rows[0].data;
-    assert.equal(cloud.payload.history.lch.length,62);
-    assert.deepEqual(cloud.payload.history.lch.slice(1),initialUpload.action.changes.history.lch);
-    const bytes=value=>Buffer.byteLength(JSON.stringify(value));
-    const fullBytes=bytes({type:"syncWrite",revision:incremental.action.revision,changes:{history:cloud.payload.history}});
-    const incrementalBytes=bytes(incremental.action);
-    assert(incrementalBytes<fullBytes/10);
-    assert.equal(await a.evaluate(()=>syncUploadAction({revision:1,payload:{history:{lch:[{mv:["d4"]}]}}},
-      {history:{lch:[{mv:["e4"]},{mv:["d4"]}]}}).type),"syncWrite");
-    console.log("Histórico de 62 partidas: "+incrementalBytes+" bytes no envio incremental, "+fullBytes+" no envio completo.");
-    assert.equal(await a.locator('[data-sync-group="history"]').isDisabled(),true);
-    await choose(b,"history");
-    await b.locator("#syncDownload").click();
-    await b.getByText(/Una de las copias cambió/).waitFor();
-    assert.deepEqual(await b.evaluate(()=>H[0]?.mv),["d4","d5"]);
-    await b.locator("#syncRefresh").click();
-    await b.getByText("Copias comparadas.",{exact:true}).waitFor();
-    const received=reads.at(-1).data;
-    assert.equal(received.revision,cloud.revision);
-    assert.deepEqual(received.patch.history,incremental.action.delta);
-    assert.equal(Object.hasOwn(received,"payload"),false);
-    assert(bytes(received)<bytes(cloud)/10);
-    console.log("Comparação da cópia: "+bytes(received)+" bytes com trecho alterado, "+bytes(cloud)+" bytes com cópia integral.");
-    await choose(b,"history");
-    await choose(b,"training");
-    await choose(b,"notebook");
-    await b.locator("#syncDownload").click();
-    await b.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.mv[1]==="c5");
-    assert.equal(reads.at(-1).data.unchanged,true);
-    assert.equal(await b.evaluate(()=>prefs.botName),"Tabuleiro B");
-    assert.equal(await b.evaluate(()=>trainingTotals().today.counts.endings),1);
-    assert.deepEqual(await b.evaluate(()=>notebookItems()),[note]);
-    const cached=await b.evaluate(async()=> (await savedHistory({includeAnalysis:true})).entries
-      .map(({game})=>game).filter(game=>validAnalysis(game))
-      .map(({d,mv,analysisLevel,an})=>({d,mv,analysisLevel,an})));
-    assert.deepEqual(cached,[{d:"Teste",mv:["e4","e5"],analysisLevel:"deep",an:[{san:"e4"},{san:"e5"}]}]);
-    await openSettings(b,"settingsAccount");
-    await b.locator("#syncUndo").click();
-    await b.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.mv[0]==="d4");
-    assert.equal(await b.evaluate(()=>trainingTotals().today.counts.endings),0);
-    assert.deepEqual(await b.evaluate(()=>notebookItems()),[]);
-    await c.locator("#syncRefresh").click();
-    await c.getByText("Cópias comparadas.",{exact:true}).waitFor();
-    assert.equal(await c.getByText(/cópias diferentes/).count(),0);
-    assert.equal(await c.locator("#syncDelete").count(),0);
-    await c.evaluate(()=>writeSaved("lcLibrary",{study:{notes:{0:"♟ Tática ".repeat(5000)}}}));
-    await c.locator("#syncRefresh").click();
-    await c.getByText("Cópias comparadas.",{exact:true}).waitFor();
-    await choose(c,"training");
-    const beforeUpload=await c.evaluate(()=>nativeTransfers.sent);
-    await c.locator("#syncUpload").click();
-    await c.getByText("Cópia enviada.",{exact:true}).waitFor();
-    assert(await c.evaluate(before=>nativeTransfers.sent-before>=3,beforeUpload));
-    await c.locator("[data-social-close]").click();
-    await c.locator("#roomPrivacy").click();
-    await c.locator(".account-delete [name=password]").fill("incorreta");
-    await c.locator(".account-delete [name=confirmation]").fill("EXCLUIR");
-    await c.getByRole("button",{name:"Excluir minha conta"}).click();
-    await c.getByText("Não foi possível confirmar sua senha.",{exact:true}).waitFor();
-    await c.locator(".account-delete [name=password]").fill("senha-apenas-no-teste");
-    await c.getByRole("button",{name:"Excluir minha conta"}).click();
-    await c.getByText("Conta excluída. Seus dados locais foram preservados.").waitFor();
-    assert.equal(await c.evaluate(()=>H[0].mv[0]),"c4");
-    assert.equal((await db.query("select id from auth.users where id=$1",[bia])).rows.length,0);
-    await a.locator("#syncDelete").click();
-    await a.getByText("Copy deleted from the account.",{exact:true}).waitFor();
-    assert.equal(await a.evaluate(()=>H[0].mv[0]),"e4");
-    await a.evaluate(async()=>{
-      const games=Array.from({length:400},(_,i)=>({
-        m:"2p",r:"Empate",d:"Jogo "+i,mv:["e4","c5"],notes:{0:"♟".repeat(580)+i}
-      }));
-      await historyStore.replace(games,await historyStore.revision());
-    });
-    await a.locator("#syncRefresh").click();
-    await a.getByText("Copies compared.",{exact:true}).waitFor();
-    await choose(a,"history");
-    await choose(a,"settings");
-    interruptSegment=true;
-    await a.locator("#syncUpload").click();
-    await a.getByText("The service is unavailable.",{exact:true}).waitFor();
-    await a.locator(".social-content:not([inert])").waitFor();
-    assert.equal((await db.query("select count(*)::int as count from public.account_history_snapshot")).rows[0].count,0);
-    assert.deepEqual((await db.query("select public.lance_sync($1,'syncRead',null,null) as data",[ana])).rows[0].data.payload,{});
-    await a.locator("#syncUpload").click();
-    await a.getByText("Copy uploaded.",{exact:true}).waitFor();
-    const committedUpload=segments.find(({action})=>action.type==="syncHistoryCommit");
-    const staged=segments.filter(({action})=>action.type==="syncHistoryPut"&&action.upload===committedUpload.action.upload);
-    assert(staged.length>1);
-    assert(staged.every(({action})=>bytes(action)<512*1024));
-    const committed=committedUpload.data;
-    assert.equal(committed.payload.history.lch.games,400);
-    assert.equal(committed.payload.settings.lcPrefs.botName,"Tabuleiro A");
-    assert.equal(Object.hasOwn(committed.payload.settings.lcPrefs,"performance"),false);
-    await db.query("select public.lance_sync($1,'syncWrite',$2,$3)",[ana,committed.revision,{
-      settings:{...committed.payload.settings,lcPrefs:{...committed.payload.settings.lcPrefs,performance:"maximum"}}
-    }]);
-    const d=await device(ana,"Cópia local de ensaio",["Nf3"],true);
-    const layout={style:"floating",positions:{portrait:[0,1]}};
-    await d.evaluate(layout=>writeSaved("lcQuickPlayLayout",layout),layout);
-    await d.getByText(/cópia segmentada na conta/).waitFor();
-    await choose(d,"history");
-    await choose(d,"settings");
-    await d.locator("#syncDownload").click();
-    await d.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.d==="Jogo 0");
-    assert.deepEqual(await d.evaluate(async()=>{
-      const {entries}=await savedHistory();
-      return [entries.length,entries.at(-1).game.d,entries.at(-1).game.notes[0].slice(-3),
-        prefs.botName,prefs.performance,readSaved("lcQuickPlayLayout",null)];
-    }),[400,"Jogo 399","399","Tabuleiro A","light",layout]);
-    await openSettings(d,"settingsAccount");
-    await d.locator("#syncUndo").click();
-    await d.waitForFunction(()=>typeof H!=="undefined"&&H[0]?.mv.join()==="Nf3");
-    assert.deepEqual(await d.evaluate(()=>[prefs.botName,prefs.performance,readSaved("lcQuickPlayLayout",null)]),
-      ["Cópia local de ensaio","light",layout]);
-    assert.equal(segments.filter(({action})=>action.type==="syncHistoryPart").length,staged.length);
-    await a.evaluate(()=>addHistoryGame({m:"2p",r:"Empate",d:"Só uma nova",mv:["c4","e5"]}));
-    await a.locator("#syncRefresh").click();
-    await a.getByText("Copies compared.",{exact:true}).waitFor();
-    await choose(a,"history");
-    await a.locator("#syncUpload").click();
-    await a.getByText("Copy uploaded.",{exact:true}).waitFor();
-    const reused=segments.find(({action})=>action.type==="syncHistoryCommitReuse");
-    assert.equal(reused.action.reused.length,staged.length);
-    const sent=segments.filter(({action})=>action.type==="syncHistoryPut"&&action.upload===reused.action.upload);
-    assert.equal(sent.length,1);
-    assert.equal(sent[0].action.items[0].d,"Só uma nova");
-    const beforeMerge=(await db.query("select public.lance_sync($1,'syncRead',null,null) as data",[ana])).rows[0].data;
-    const remoteNotebook=(await db.query("select public.lance_sync($1,'syncWrite',$2,$3) as data",
-      [ana,beforeMerge.revision,{notebook:{lcNotebook:[note]}}])).rows[0].data;
-    const e=await device(ana,"Cópia local do Caderno",["c4"],true);
-    const independent={...note,id:"b".repeat(32),title:"Anotação do aparelho",updatedAt:4};
-    const conflict={...note,note:"Outra edição",updatedAt:5};
-    await e.evaluate(items=>writeSaved("lcNotebook",items),[conflict,independent]);
-    await e.locator("#syncRefresh").click();
-    await e.locator("#syncMergeNotebook").click();
-    await e.getByText(/Uma anotação tem duas versões/).waitFor();
-    assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[conflict,independent]);
-    assert.deepEqual(await e.evaluate(()=>notebookItems()),[conflict,independent],"with the account open the notebook of the device stays in view");
-    await e.evaluate(item=>writeSaved("lcNotebook",[item]),independent);
-    await e.locator("#syncRefresh").click();
-    await e.getByText("Cópias comparadas.",{exact:true}).waitFor();
-    await e.evaluate(()=>{window.originalNotebookSession=onlineRoom.session;});
-    await e.locator("#syncMergeNotebook").click();
-    await e.getByText("Caderno atualizado neste aparelho.").waitFor();
-    assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[independent,note]);
-    assert.deepEqual(await e.evaluate(()=>notebookItems()),[independent,note],"with the account open the notebook of the device stays in view");
-    assert.equal(await e.evaluate(()=>!!onlineRoom.session&&onlineRoom.session===window.originalNotebookSession),true);
-    assert.deepEqual((await db.query("select public.lance_sync($1,'syncRead',null,null) as data",[ana])).rows[0].data,remoteNotebook);
-    await e.locator("[data-social-close]").click();
-    await openSettings(e,"settingsAccount");
-    await e.locator("#syncUndo").click();
-    await e.getByText("Caderno recuperado neste aparelho.").waitFor();
-    assert.deepEqual(await e.evaluate(()=>readSaved("lcNotebook",[])),[independent]);
-    assert.deepEqual(await e.evaluate(()=>notebookItems()),[independent],"with the account open the notebook of the device stays in view");
-    assert.equal(await e.evaluate(()=>!!onlineRoom.session&&onlineRoom.session===window.originalNotebookSession),true);
-    console.log("Reenvio segmentado: "+bytes(sent[0].action)+" bytes para a parte nova, com "+reused.action.reused.length+" partes reutilizadas.");
-    console.log("Histórico de "+bytes(staged.flatMap(({action})=>action.items))+" bytes enviado em "+staged.length+" partes.");
-    assert.deepEqual(errors,[]);
-    console.log("Sincronização: três sessões, conflito de revisão, recebimento parcial, recuperação offline, exclusão da cópia e transporte Android simulado em blocos UTF-8 e exclusão de conta descartável.");
-  } finally {await browser.close();await db.close();}
-})().catch(error=>{console.error(error);process.exitCode=1;});
+  const {spawn}=require("node:child_process"),only=process.argv[2];
+  if(only){
+    let x=null;const t=Date.now();
+    try{x=/048/.test(only)?null:await syncDevices();await cases[only](x);await x?.done();console.log("ok "+only+" ("+((Date.now()-t)/1000).toFixed(0)+" s)");process.exit(0);}
+    catch(e){console.error("FALHOU "+only+": "+String(e.message).slice(0,900));process.exit(1);}
+  }
+  // Cada história no seu processo, com o seu servidor e os seus aparelhos: três por vez.
+  const names=Object.keys(cases);let failed=0;
+  const one=async()=>{for(let n;(n=names.shift());)failed+=await new Promise(ok=>spawn(process.execPath,[...process.execArgv,__filename,n],{stdio:"inherit"}).on("exit",code=>ok(code?1:0)));};
+  await Promise.all([one(),one(),one()]);
+  if(failed)process.exit(1);console.log("PASS sync-browser");
+})();

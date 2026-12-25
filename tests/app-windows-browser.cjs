@@ -108,7 +108,7 @@ const SCREENS={
           const box=dialog.getBoundingClientRect(),buttons=[...dialog.querySelectorAll("button")],body=dialog.querySelector(".app-window-body"),texts=[dialog.querySelector("h2"),dialog.querySelector("p"),...buttons].map(node=>node.textContent);
           if (box.left<0||box.right>innerWidth||box.top<0||body.scrollWidth>body.clientWidth+1||body.scrollHeight>body.clientHeight+1&&innerHeight>500) bad.push([question.title,"size",box.top,body.scrollHeight,body.clientHeight]);
           if (buttons.length!==2||buttons.some(button=>button.offsetHeight<44||button.scrollWidth>button.clientWidth+1)||document.activeElement!==buttons[0]) bad.push([question.title,"buttons"]);
-          if (language!=="pt-BR"&&["title","text","yes"].some(key=>uiText(question[key])===question[key]&&!["Reiniciar","Restaurar","Bloquear","Reunir"].includes(question[key]))) bad.push([question.title,"not translated"]);
+          if (language!=="pt-BR"&&["title","text","yes"].some(key=>uiText(question[key])===question[key]&&!["Reiniciar","Restaurar","Bloquear","Reunir","Guardar","Continuar"].includes(question[key]))) bad.push([question.title,"not translated"]);
           if (texts.some(text=>/undefined|\{|—/.test(text))) bad.push([question.title,"text"]);
           if (await Promise.race([answer,Promise.resolve("open")])!=="open") bad.push([question.title,"answered alone"]);
           const second=await appAsk(question);if (second!==null) bad.push([question.title,"two at once"]);

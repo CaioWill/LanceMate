@@ -4,7 +4,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const read=rel=>fs.readFileSync(path.join(__dirname,"../app",rel),"utf8");
 const html=read("index.html");
-const context=vm.createContext({UI_MESSAGES:{},assert,crypto:require("node:crypto").webcrypto,console,$:()=>null});
+const context=vm.createContext({syncTouch(){},UI_MESSAGES:{},assert,crypto:require("node:crypto").webcrypto,console,$:()=>null});
 const run=(s,filename)=>vm.runInContext(s,context,{filename});
 run(html.slice(html.indexOf("var Chess = function("),html.indexOf("/* export Chess object")),"Chess");
 run(read("core/data.js").split("\n").find(line=>line.startsWith("const record =")),"record");

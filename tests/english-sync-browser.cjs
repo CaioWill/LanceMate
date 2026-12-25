@@ -1,36 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use strict";
-// Dois aparelhos com a mesma conta juntam o inglês, no banco local com a proposta 032.
-const assert=require("node:assert/strict"),{syncDevices}=require("./sync-devices.cjs");
+// O inglês e as conquistas de dois aparelhos com a mesma conta, com o servidor local: juntam sozinhos, e no meio de uma lição nada muda.
+const assert=require("node:assert/strict"),{syncDevices,phone,tablet}=require("./sync-devices.cjs");
 (async()=>{
-  const {db,ana,errors,state,propose,device,row,note,says,join,again,reopen,fits,names,close}=await syncDevices("english");
-  try{
-    const own=page=>page.evaluate(()=>readSaved("lcEnglish",null)),save=x=>writeSaved("lcEnglish",x);
-    const progress=(id,word,extra={})=>({v:2,began:true,unit:"2",slow:2,reports:[],cards:{[word]:{lv:3,due:9,n:4,err:1}},steps:{1:6},quiz:{},extra:{},M:{v:2,pts:{},done:{[id]:{ok:true,ts:10,times:1}},log:[],hist:{},n:1,back:{},days:{}},...extra});
-    const phone=await device("celular",{width:360,height:740},save,progress("1.A1","milk")),tablet=await device("tablet",{width:1280,height:800},save,progress("1.A2","bread"));
-    // O servidor ainda não tem a novidade: a linha não aparece, e o resto da janela é o mesmo
-    assert.equal(await row(phone).count(),0);assert.equal(await phone.locator("[data-sync-group]").count(),4);assert.equal(await note(phone),"");
-    await propose("032_english_progress.sql");
-    for(const page of [phone,tablet]){await reopen(page);await row(page).waitFor();assert.match(await row(page).innerText(),/^Inglês\s*só neste aparelho$/);}
-    // Sem internet: o aparelho continua inteiro, e depois junta do mesmo jeito
-    state.off=true;await phone.locator("[data-sync-group=english]").check();await phone.locator("#syncUpload").click();await phone.waitForFunction(()=>{const t=document.querySelector(".account-sync-dialog .social-status").textContent;return t&&!t.includes("Consultando");});
-    assert.doesNotMatch(await note(phone),/Pronto/);assert.deepEqual(Object.keys((await own(phone)).M.done),["1.A1"]);assert.equal(await phone.locator("#syncUpload").isEnabled(),true);state.off=false;
-    await join(phone);assert.match(await row(phone).innerText(),/iguais/);assert.equal(await phone.locator("[data-sync-group=english]").isDisabled(),true);
-    // O outro aparelho grava bem no meio: o app lê de novo e junta os três. Receber faz o mesmo que enviar.
-    state.between=async()=>{const now=(await db.query("select payload,revision from public.english_progress")).rows[0];now.payload.M.done["1.A9"]=[1,30,1];
-      await db.query("select public.lance_english_sync($1,'englishWrite',$2,$3)",[ana,now.revision,now.payload]);};
-    await again(tablet);assert.match(await row(tablet).innerText(),/os dois se juntam, nada se apaga/);
-    await join(tablet,"Pronto","#syncDownload");assert.deepEqual(Object.keys((await own(tablet)).M.done).sort(),["1.A1","1.A2","1.A9"]);
-    // Com o curso aberto neste aparelho: ele não grava o antigo por cima, e mostra o que chegou
-    await phone.evaluate(()=>{appShell.load();return new Promise(ok=>appShell.whenReady(ok));});await again(phone);await join(phone);
-    await phone.waitForFunction(()=>appShell.ready()&&document.querySelector("#englishFrame").contentWindow.EnglishStore?.data?.M?.done?.["1.A2"]);
-    assert.equal(await phone.evaluate(()=>document.querySelector("#englishFrame").contentWindow.EnglishStore.data.cards.bread.lv),3);
-    const a=await own(phone),b=await own(tablet);assert.deepEqual(Object.keys(a.M.done).sort(),Object.keys(b.M.done).sort());assert.deepEqual(Object.keys(a.cards).sort(),["bread","milk"]);assert.equal(a.slow,2);
-    for(const page of [phone,tablet])await fits(page);
-    // Apagar vale para os dois cursos, com um botão só, e o aparelho fica como estava
-    await phone.locator("#syncDelete").click();await says(phone,"Cópia apagada");
-    assert.equal(Object.keys((await own(phone)).M.done).length,3);assert.deepEqual((await db.query("select payload from public.english_progress")).rows[0].payload,{});assert.equal(await phone.locator("#syncDelete").count(),0);
-    await names(phone,{en:"English",es:"Inglés"});
-    assert.deepEqual(errors,[]);console.log("PASS inglês na conta: servidor antigo, sem internet, dois aparelhos ao mesmo tempo, apagar, três línguas");
-  }finally{await close();}
+  const x=await syncDevices(),{device,enter,answer,calm,until,server}=x;
+  const save=v=>writeSaved("lcEnglish",v),done=page=>page.evaluate(()=>Object.keys(readSaved("lcEnglish",null).M.done).sort());
+  const progress=(id,word)=>({v:2,began:true,unit:"2",slow:2,reports:[],cards:{[word]:{lv:3,due:9,n:4,err:1}},steps:{1:6},quiz:{},extra:{},M:{v:2,pts:{},done:{[id]:{ok:true,ts:10,times:1}},log:[],hist:{},n:1,back:{},days:{}}});
+  const a=await device("celular",phone,save,progress("1.A1","milk")),b=await device("tablet",tablet,save,progress("1.A2","bread"));
+  // Dois aparelhos com inglês feito, sem partida nenhuma: o primeiro é perguntado se quer guardar, o segundo, de quem é.
+  await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await answer(b,"Este progresso é seu?","É meu, juntar");await calm(b);
+  await until(a,()=>Object.keys(readSaved("lcEnglish",null).M.done).length===2,null,"o inglês do tablet");assert.deepEqual(await done(a),["1.A1","1.A2"]);assert.deepEqual(await done(b),["1.A1","1.A2"]);assert.equal(await a.evaluate(()=>readSaved("lcEnglish",null).slow),2);
+  // Com o curso aberto no celular, o que chega aparece sem recarregar
+  await a.evaluate(async()=>{openShellDestination("english");await new Promise(ok=>appShell.whenReady(ok));document.querySelector("#englishFrame").contentWindow.stamp=1;});
+  await until(b,()=>accountSync.state().line,null,"linha");await until(a,()=>accountSync.state().line,null,"linha");
+  const more=(page,id)=>page.evaluate(id=>{const v=readSaved("lcEnglish",null);v.M.done[id]={ok:true,ts:Date.now(),times:1};writeSaved("lcEnglish",v);syncTouch("english");},id);
+  await more(b,"1.A7");const ms=await until(a,()=>{const w=document.querySelector("#englishFrame").contentWindow;return w.EnglishStore.data.M.done["1.A7"]&&w.stamp===1;},null,"a lição do tablet no curso aberto");
+  // No meio de uma lição nada entra; quando ela acaba, entra
+  await a.frameLocator("#englishFrame").locator("[data-a=focus]").first().click();await a.waitForFunction(()=>document.querySelector("#englishFrame").contentWindow.EnglishCourse.busy());
+  await more(b,"1.A8");await until(a,()=>accountSync.state().waiting,null,"esperando a lição");assert(!(await done(a)).includes("1.A8"),"mexeu no meio da lição");
+  await a.evaluate(()=>document.querySelector("#englishFrame").contentWindow.EnglishCourse.back());await until(a,()=>Boolean(readSaved("lcEnglish",null).M.done["1.A8"]),null,"depois da lição");
+  // Uma série aberta também viaja: na 1.3.0 a conta recusava o inglês inteiro de quem abria uma
+  await b.evaluate(()=>{const v=readSaved("lcEnglish",null);v.estudo={friends:{seen:1,done:{0:{ok:3}}}};v.M.done["1.A9"]={ok:true,ts:Date.now(),times:1};writeSaved("lcEnglish",v);syncTouch("english");});
+  await until(a,()=>readSaved("lcEnglish",null).estudo?.friends?.done?.[0]?.ok===3&&Boolean(readSaved("lcEnglish",null).M.done["1.A9"]),null,"a série");
+  assert.deepEqual(server.log.filter(l=>l.status!==200).map(l=>l.type+l.status),[],"o servidor recusou algo");
+  await x.done();console.log("PASS inglês na conta: junta sozinho, curso aberto em "+(ms/1000).toFixed(1)+" s, espera a lição acabar, séries");process.exit(0);
 })().catch(e=>{console.error("FAIL",e.message);process.exit(1);});

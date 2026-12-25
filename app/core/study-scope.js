@@ -118,7 +118,7 @@ const playerStudy=(()=>{
    // The person may have left the screen while this was being written: what the screens read still gets it.
    if(shown?cached.row.revision<=row.revision:same)cached={scope:s,row};
    if(same)issued.set(token,{scope:s,revision:row.revision});
-   notify(s.key);return true;
+   notify(s.key);syncTouch("chess");return true;
   }catch(e){await ensure();throw e;}
  }
  function saveCurriculum(id,value,token=capture()){
@@ -131,12 +131,29 @@ const playerStudy=(()=>{
   await ensure();
   if(!personalCurrent(original))return false;
   const token=capture();
-  try{await write(token,x=>{x.value.plan.initialPath=path;});return personalCurrent(token);}
+  try{await write(token,x=>{x.value.plan.initialPath=path;});accountSync.chose(["initialPath"]);return personalCurrent(token);}
   catch(_){return false;}
  }
  function setPlan(changes,token){
   if(!Object.keys(changes).every(k=>Object.hasOwn(allowed,k)&&allowed[k].includes(changes[k])))throw error();
-  return write(token,x=>{x.value.plan={...x.value.plan,...changes};});
+  return write(token,x=>{x.value.plan={...x.value.plan,...changes};}).then(done=>{accountSync.chose(Object.keys(changes));return done;});
+ }
+ /* What came from another device, only if the study is still the one that was read. False: it changed meanwhile. */
+ async function put({curriculum:lessons,plan:chosen},revision){
+  const here=()=>scope(playerIdentity.capture()),s=here();
+  if(!s||!historyStore)throw error();
+  const row=await historyStore.studyTransaction("readwrite",async state=>{
+   if(await historyRequest(state.get("pendingRestore")))return null;
+   const now=rowValid(await historyRequest(state.get(stateKey(s.o))),s.o);
+   if(now.revision!==revision||!sameScope(s,here()))return null;
+   const fits=([k,v])=>k==="initialPath"?["beginner","basic","game","later"].includes(v):allowed[k]?.includes(v);
+   now.value.curriculum=lessons;now.value.plan={...now.value.plan,...Object.fromEntries(Object.entries(chosen).filter(fits))};
+   validate(now.value,s.o);now.revision++;
+   await historyRequest(state.put(now,stateKey(s.o)));return now;
+  });
+  if(!row)return false;
+  if(sameScope(s,here()))cached={scope:s,row};
+  return true;
  }
  async function backup(token){
   const auth=issued.get(token);
@@ -238,7 +255,7 @@ const playerStudy=(()=>{
   });
  }
  window.addEventListener("storage",e=>{if(e.key===signal)joinedElsewhere(e.newValue);if(e.key===null||e.key===signal||e.key===RESTORE_MARKER)changed();});
- return Object.freeze({capture,available,plan,chooseInitialPath,curriculum,reading,row:()=>visible(playerIdentity.capture())?.row,saveCurriculum,bindPlan,configure,selectMode,refresh,changed,backup,prepareBackupRestore,applyBackupRestore,notify,ensure,personalCurrent,returnAllowed,bindPersonalDialog,authorizeOutput});
+ return Object.freeze({capture,available,plan,chooseInitialPath,curriculum,reading,row:()=>visible(playerIdentity.capture())?.row,put,saveCurriculum,bindPlan,configure,selectMode,refresh,changed,backup,prepareBackupRestore,applyBackupRestore,notify,ensure,personalCurrent,returnAllowed,bindPersonalDialog,authorizeOutput});
 })();
 /* Two records of the same study made into one. Nothing is added up, so joining twice gives the same: what only one side has is kept,
    and of what both have stays the one that went further. */

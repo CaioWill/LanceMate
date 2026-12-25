@@ -70,7 +70,7 @@ D|Dizem que os cachorros se parecem com os donos.|comece com Dogs; use resemble|
 D|Eu queria ter herdado a paciência dela.|queria, aqui = I wish|I wish {|that }I had inherited her patience.
 D|Foi a ambição que destruiu a banda.|comece com It|It was ambition that {destroyed|ruined} the band.
 D|Embora sejam irmãos, eles não têm nada em comum.|uma mulher e dois homens; em comum = in common|{Although|Even though|Though} they are siblings, they {have nothing|do not have anything} in common.
-D|Nunca eu vi duas casas tão parecidas.|comece com Never|Never have I seen two {houses {so|that} similar|such similar houses}.
+D|Nunca eu vi duas casas tão parecidas.|comece com Never|Never have I seen two {houses {so|that} {similar|alike}|such similar houses}.
 D|O rival dele, que também era o vizinho, nunca pediu desculpas.|pedir desculpas = apologize|His rival, who was also {his|the} neighbor, never apologized.
 D|O que parecia inveja era medo.|comece com What; parecer = look like|What {looked|seemed} like envy was fear.
 D|Eles disseram que as chaves eram idênticas.||They said {|that }the keys were identical.

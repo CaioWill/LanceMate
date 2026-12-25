@@ -24,6 +24,8 @@ const publishableKey="sb_publishable_test_only_0000000000000";
       await page.route(server+"/**",async route=>{
         const action=route.request().postDataJSON();
         if (new URL(route.request().url()).pathname==="/auth/v1/token") return route.fulfill({json:{access_token:id}});
+        // The totals of the goals are asked without the account. This server does not have them.
+        if (new URL(route.request().url()).pathname==="/rest/v1/rpc/lance_support") {assert.equal(route.request().headers().authorization,undefined);return route.fulfill({status:404,json:{code:"PGRST202"}});}
         assert.equal(route.request().headers().authorization,"Bearer "+id);
         if (disconnected&&id===ana) return route.abort();
         const now=Date.now();

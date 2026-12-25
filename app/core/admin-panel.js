@@ -8,6 +8,7 @@ const ADMIN_AREAS=[
   ["faults","Falhas do app","community.review"],
   ["staff","Equipe","staff.manage"],
   ["capacity","Servidor","owner"],
+  ["support","Apoio","owner"],
   ["tests","Testes do app","tests"],
   ["audit","Histórico","audit.read"]
 ];
@@ -17,6 +18,8 @@ const ADMIN_ICONS={
   reports:"M5 21V4h13l-3 4 3 4H5",contributions:"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10",
   staff:"M16 20v-1a5 5 0 0 0-10 0v1M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 19v-1a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 7",
   capacity:"M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01",tests:"m4 12 5 5L20 6",audit:"M3 12a9 9 0 1 0 3-7L3 8V3m0 5h5M12 7v5l4 2",
+  support:"M12 20.500S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.200-8.500 11.200",
+  up:"m6 15 6-6 6 6",down:"m6 9 6 6 6-6",
   back:"m15 5-7 7 7 7",go:"m9 5 7 7-7 7"
 };
 const ADMIN_ID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -24,6 +27,59 @@ const ADMIN_CONTENT_KINDS={resposta:"Minha resposta estava certa",portugues:"O p
   texto:"Texto mal escrito",traducao:"Tradução errada",conceito:"Explicação errada",posicao:"Posição ou lance errado",solucao:"Solução errada",incompleto:"Falta alguma coisa",acessibilidade:"Difícil de ler ou usar",creditos:"Crédito errado",outro:"Outra coisa"};
 const ADMIN_FAULT_KINDS={test:"Teste do app",error:"Erro na tela",promise:"Erro na tela",file:"Arquivo",closed:"O app fechou",frozen:"O app travou",screen:"A tela parou"};
 const ADMIN_TEXT={
+  "Apoio":["Support","Apoyo"],"{money} este mês":["{money} this month","{money} este mes"],"Este mês":["This month","Este mes"],"Entrou {money}.":["{money} came in.","Entraron {money}."],"Nada entrou ainda.":["Nothing came in yet.","Aún no ha entrado nada."],
+  "Sobrou {money} dos meses passados.":["{money} left over from past months.","Sobraron {money} de los meses pasados."],"Faltam {money} de devoluções.":["{money} still to cover from money given back.","Faltan {money} por devoluciones."],
+  "{raised} de {target}":["{raised} of {target}","{raised} de {target}"],"Cada meta só começa a encher quando a de cima está cheia.":["Each goal only starts to fill when the one above is full.","Cada meta solo empieza a llenarse cuando la de arriba está llena."],
+  "Avisos do LivePix":["LivePix notices","Avisos de LivePix"],"Ligados. Cada doação entra sozinha.":["On. Each donation comes in by itself.","Activados. Cada donación entra sola."],"Desligados. Só entram as doações que você somar aqui.":["Off. Only the donations you add here come in.","Desactivados. Solo entran las donaciones que sumes aquí."],
+  "Ligar os avisos":["Turn notices on","Activar los avisos"],"Ligar de novo":["Turn on again","Activar de nuevo"],"O LivePix vai avisar o servidor a cada doação.":["LivePix will tell the server about each donation.","LivePix avisará al servidor de cada donación."],"Avisos ligados.":["Notices on.","Avisos activados."],"Para ligar, abra a Administração dentro do app.":["To turn them on, open the Administration in the app.","Para activarlos, abre la Administración dentro de la app."],
+  "Falta colocar a chave do LivePix nos segredos do servidor.":["The LivePix key is still missing from the server secrets.","Falta poner la clave de LivePix en los secretos del servidor."],"O LivePix não aceitou a chave. Confira os dois segredos.":["LivePix did not accept the key. Check both secrets.","LivePix no aceptó la clave. Revisa los dos secretos."],
+  "Ainda não há nenhuma doação no LivePix para conferir. Faça uma de teste e tente de novo.":["There is no donation on LivePix to check yet. Make a test one and try again.","Aún no hay ninguna donación en LivePix para comprobar. Haz una de prueba e inténtalo de nuevo."],
+  "O LivePix pediu para esperar {n} segundos. O app tenta de novo sozinho.":["LivePix asked to wait {n} seconds. The app tries again by itself.","LivePix pidió esperar {n} segundos. La app lo intenta de nuevo sola."],"{n} s":["{n} s","{n} s"],"Parar":["Stop","Detener"],
+  "O LivePix continua ocupado. Tente de novo daqui a pouco.":["LivePix is still busy. Try again in a little while.","LivePix sigue ocupado. Inténtalo de nuevo en un rato."],"O LivePix pediu uma espera longa. Tente de novo mais tarde.":["LivePix asked for a long wait. Try again later.","LivePix pidió una espera larga. Inténtalo más tarde."],
+  "Quanto vale 1 dólar, em reais":["What 1 dollar is worth, in reais","Cuánto vale 1 dólar, en reales"],"Guardar cotação":["Save rate","Guardar cotización"],"Cartão, pelo GitHub":["Card, through GitHub","Tarjeta, por GitHub"],
+  "Avisos ligados. O começo de cada doação entra sozinho.":["Notices on. The start of each donation comes in by itself.","Avisos activados. El comienzo de cada donación entra solo."],
+  "Avisos desligados. Falta criar o aviso no GitHub e a chave no servidor.":["Notices off. The notice on GitHub and the key on the server are still missing.","Avisos desactivados. Falta crear el aviso en GitHub y la clave en el servidor."],
+  "{money} esperando a cotação para entrar.":["{money} waiting for the rate to come in.","{money} esperando la cotización para entrar."],
+  "Falta 1 doação mensal neste mês: {usd}. O GitHub não avisa a cada mês: confira lá e some quando tiver sido paga.":["1 monthly donation is missing this month: {usd}. GitHub does not tell each month: check there and add it once it was paid.","Falta 1 donación mensual este mes: {usd}. GitHub no avisa cada mes: compruébalo allí y súmala cuando se haya pagado."],
+  "Faltam {n} doações mensais neste mês: {usd}. O GitHub não avisa a cada mês: confira lá e some quando todas tiverem sido pagas.":["{n} monthly donations are missing this month: {usd}. GitHub does not tell each month: check there and add them once all were paid.","Faltan {n} donaciones mensuales este mes: {usd}. GitHub no avisa cada mes: compruébalo allí y súmalas cuando todas se hayan pagado."],
+  "Somar {money}":["Add {money}","Sumar {money}"],"Doações mensais":["Monthly donations","Donaciones mensuales"],"As doações deste mês já tinham entrado.":["This month's donations had already come in.","Las donaciones de este mes ya habían entrado."],
+  "1 doação mensal, já somada neste mês.":["1 monthly donation, already added this month.","1 donación mensual, ya sumada este mes."],"{n} doações mensais, já somadas neste mês.":["{n} monthly donations, already added this month.","{n} donaciones mensuales, ya sumadas este mes."],
+  "Vale para as próximas. O que já entrou não muda.":["It counts for the next ones. What came in does not change.","Vale para las próximas. Lo que ya entró no cambia."],"1 dólar passa a valer {money}.":["1 dollar is now worth {money}.","1 dólar pasa a valer {money}."],
+  "Cotação guardada.":["Rate saved.","Cotización guardada."],"Escreva quanto vale 1 dólar, de 1 a 100 reais. Exemplo: {example}":["Write what 1 dollar is worth, from 1 to 100 reais. Example: {example}","Escribe cuánto vale 1 dólar, de 1 a 100 reales. Ejemplo: {example}"],
+  "De onde veio":["Where it came from","De dónde vino"],"Pix por fora":["Pix, outside LivePix","Pix, fuera de LivePix"],"GitHub":["GitHub","GitHub"],"Valor em dólar":["Amount in dollars","Importe en dólares"],"Dá {money}.":["That is {money}.","Son {money}."],
+  "Escreva um valor de 1 dólar a 1 milhão. Exemplo: {example}":["Write an amount from 1 dollar to 1 million. Example: {example}","Escribe un importe de 1 dólar a 1 millón. Ejemplo: {example}"],
+  "{usd}, com o dólar a {rate}: vai somar {money} neste mês.":["{usd}, with the dollar at {rate}: this adds {money} to this month.","{usd}, con el dólar a {rate}: se sumarán {money} a este mes."],
+  "Para o que não entrou sozinho. O nome de quem doou não é guardado.":["For what did not come in by itself. The donor's name is not kept.","Para lo que no entró solo. El nombre de quien donó no se guarda."],
+  "Isto já tinha mudado. Confira como está agora.":["This had already changed. Check how it is now.","Esto ya había cambiado. Revisa cómo está ahora."],"Selo até":["Badge until","Insignia hasta"],"Pix":["Pix","Pix"],"Cartão":["Card","Tarjeta"],"Confirmar apoio":["Confirm support","Confirmar apoyo"],
+  "{person} ganha o selo até {day} e as conquistas Apoiador e Patrocinador.":["{person} gets the badge until {day} and the Supporter and Sponsor achievements.","{person} recibe la insignia hasta el {day} y los logros Donante y Patrocinador."],
+  "{person} ganha a conquista Apoiador.":["{person} gets the Supporter achievement.","{person} recibe el logro Donante."],"Apoio confirmado.":["Support confirmed.","Apoyo confirmado."],"Recusar":["Decline","Rechazar"],"Recusar pedido":["Decline request","Rechazar solicitud"],
+  "O pedido some, sem aviso. A pessoa pode pedir de novo.":["The request disappears, without a notice. The person can ask again.","La solicitud desaparece, sin aviso. La persona puede pedirlo de nuevo."],"Pedido recusado.":["Request declined.","Solicitud rechazada."],
+  "Pedidos de selo":["Badge requests","Solicitudes de insignia"],"“Já apoiei” volta a aparecer no app.":["“I have donated” shows in the app again.","“Ya apoyé” vuelve a aparecer en la app."],
+  "“Já apoiei” some do app. Quem tem selo continua com ele.":["“I have donated” leaves the app. Whoever has a badge keeps it.","“Ya apoyé” desaparece de la app. Quien tiene insignia la conserva."],"Pedidos abertos.":["Requests open.","Solicitudes abiertas."],
+  "Pedidos fechados.":["Requests closed.","Solicitudes cerradas."],"Aceitar pedidos de selo no app":["Accept badge requests in the app","Aceptar solicitudes de insignia en la app"],
+  "Antes de confirmar, confira no LivePix ou no GitHub se a doação existe.":["Before confirming, check on LivePix or GitHub that the donation exists.","Antes de confirmar, comprueba en LivePix o GitHub que la donación existe."],"Nenhum pedido agora.":["No requests now.","No hay solicitudes ahora."],
+  "Dar selo a alguém":["Give someone a badge","Dar una insignia a alguien"],"Venceu em {day}":["Ended on {day}","Venció el {day}"],"Vale até {day}":["Good until {day}","Vale hasta el {day}"],"Renovar por mais um mês":["Renew for one more month","Renovar por un mes más"],
+  "O selo de {person} vale por mais um mês.":["{person}'s badge lasts one more month.","La insignia de {person} vale un mes más."],"Selo renovado.":["Badge renewed.","Insignia renovada."],"Tirar selo":["Remove badge","Quitar insignia"],
+  "O selo de {person} some agora. As conquistas ficam.":["{person}'s badge disappears now. The achievements stay.","La insignia de {person} desaparece ahora. Los logros se quedan."],"Selo tirado.":["Badge removed.","Insignia quitada."],
+  "Selos perto de vencer":["Badges about to end","Insignias por vencer"],"Como apoiou":["How they supported","Cómo apoyó"],"Voltar para o apoio":["Back to support","Volver al apoyo"],
+  "Escolha um dia de hoje até daqui a um ano.":["Choose a day from today to a year from now.","Elige un día entre hoy y dentro de un año."],"1 pedido de selo":["1 badge request","1 solicitud de insignia"],"{n} pedidos de selo":["{n} badge requests","{n} solicitudes de insignia"],
+  "Você mudou a cotação do dólar":["You changed the dollar rate","Cambiaste la cotización del dólar"],"{who} mudou a cotação do dólar":["{who} changed the dollar rate","{who} cambió la cotización del dólar"],
+  "Você somou as doações mensais":["You added the monthly donations","Sumaste las donaciones mensuales"],"{who} somou as doações mensais":["{who} added the monthly donations","{who} sumó las donaciones mensuales"],
+  "Você reconheceu o apoio de {person}":["You recognized {person}'s support","Reconociste el apoyo de {person}"],"{who} reconheceu o apoio de {person}":["{who} recognized {person}'s support","{who} reconoció el apoyo de {person}"],
+  "Você recusou um pedido de selo":["You declined a badge request","Rechazaste una solicitud de insignia"],"{who} recusou um pedido de selo":["{who} declined a badge request","{who} rechazó una solicitud de insignia"],
+  "Você tirou o selo de {person}":["You removed {person}'s badge","Quitaste la insignia de {person}"],"{who} tirou o selo de {person}":["{who} removed {person}'s badge","{who} quitó la insignia de {person}"],
+  "Você mudou os pedidos de selo":["You changed the badge requests","Cambiaste las solicitudes de insignia"],"{who} mudou os pedidos de selo":["{who} changed the badge requests","{who} cambió las solicitudes de insignia"],
+  "Metas":["Goals","Metas"],"Nome da meta":["Goal name","Nombre de la meta"],"Valor em reais":["Amount in reais","Importe en reales"],"Tipo":["Type","Tipo"],"Todo mês":["Every month","Cada mes"],"Uma vez só":["Only once","Una sola vez"],
+  "Subir":["Move up","Subir"],"Descer":["Move down","Bajar"],"Tirar":["Remove","Quitar"],"Nova meta":["New goal","Nueva meta"],"Adicionar meta":["Add goal","Añadir meta"],"Mostrar a tela de apoio no app":["Show the support screen in the app","Mostrar la pantalla de apoyo en la app"],
+  "Guardar metas":["Save goals","Guardar metas"],"Todo mundo vai ver estas metas no app.":["Everyone will see these goals in the app.","Todos verán estas metas en la app."],"A tela de apoio vai sumir do app.":["The support screen will disappear from the app.","La pantalla de apoyo desaparecerá de la app."],
+  "Metas guardadas.":["Goals saved.","Metas guardadas."],"Escreva o nome de cada meta.":["Write the name of each goal.","Escribe el nombre de cada meta."],"Escreva um valor de 1 real a 1 milhão. Exemplo: {example}":["Write an amount from 1 real to 1 million. Example: {example}","Escribe un importe de 1 real a 1 millón. Ejemplo: {example}"],
+  "As metas já tinham mudado. Confira como estão agora.":["The goals had already changed. Check how they are now.","Las metas ya habían cambiado. Revisa cómo están ahora."],
+  "Somar uma doação":["Add a donation","Sumar una donación"],"Somar":["Add","Sumar"],"Vai somar {money} neste mês.":["This adds {money} to this month.","Se sumarán {money} a este mes."],"{money} somados.":["{money} added.","{money} sumados."],
+  "Doações recebidas":["Donations received","Donaciones recibidas"],"LivePix":["LivePix","LivePix"],"Somada à mão":["Added by hand","Sumada a mano"],"Desfeita":["Undone","Deshecha"],"Desfazer uma doação":["Undo a donation","Deshacer una donación"],"Vai tirar {money} da conta deste mês. Use quando o dinheiro foi devolvido.":["This takes {money} out of this month. Use it when the money was given back.","Se restarán {money} de este mes. Úsalo cuando el dinero fue devuelto."],
+  "Doação desfeita.":["Donation undone.","Donación deshecha."],"Esta doação já tinha sido desfeita.":["This donation had already been undone.","Esta donación ya se había deshecho."],
+  "O app funciona normalmente. Falta só instalar o apoio no servidor.":["The app works normally. Only the support part is missing on the server.","La app funciona con normalidad. Solo falta instalar el apoyo en el servidor."],"O apoio ainda não foi ligado":["Support is not turned on yet","El apoyo aún no está activado"],
+  "Você mudou as metas de apoio":["You changed the support goals","Cambiaste las metas de apoyo"],"{who} mudou as metas de apoio":["{who} changed the support goals","{who} cambió las metas de apoyo"],"Você somou uma doação":["You added a donation","Sumaste una donación"],"{who} somou uma doação":["{who} added a donation","{who} sumó una donación"],
+  "Você desfez uma doação":["You undid a donation","Deshiciste una donación"],"{who} desfez uma doação":["{who} undid a donation","{who} deshizo una donación"],"Você pediu para ligar os avisos do LivePix":["You asked to turn on LivePix notices","Pediste activar los avisos de LivePix"],"{who} pediu para ligar os avisos do LivePix":["{who} asked to turn on LivePix notices","{who} pidió activar los avisos de LivePix"],
   "Contas novas":["New accounts","Cuentas nuevas"],"Com o Google":["With Google","Con Google"],"Com e-mail e senha":["With email and password","Con correo y contraseña"],"Aberto":["Open","Abierto"],"Fechado":["Closed","Cerrado"],
   "1 conta nova hoje.":["1 new account today.","1 cuenta nueva hoy."],"{n} contas novas hoje.":["{n} new accounts today.","{n} cuentas nuevas hoy."],
   "Na última hora":["In the last hour","En la última hora"],"Nas últimas 24 horas":["In the last 24 hours","En las últimas 24 horas"],
@@ -223,7 +279,7 @@ function adminCodeForm({t,factors,title,text,verify,explain,done,cancel,alive=()
   return Object.assign(form,{start:()=>code.focus()});
 }
 /* options: language() · user (own account id) · factors:[{id,label}] · confirmed (code already accepted) · rpc(name,body) · elevate(factor,code)
-   title(text) · leave() or null · placeBack(button), beside the title · lost(message) · pending(number) · tests:{open(body,status),hint()} or null · capacityWrites */
+   title(text) · leave() or null · placeBack(button), beside the title · lost(message) · pending(number) · tests:{open(body,status),hint()} or null · capacityWrites · connectSupport() or nothing */
 function createAdminPanel(root,options) {
   const slot=()=>adminSlot(options.language()), t=adminWords(options.language);
   const node=(tag,text,className)=>{const item=document.createElement(tag);if(text!==undefined)item.textContent=text;if(className)item.className=className;return item;};
@@ -360,7 +416,7 @@ function createAdminPanel(root,options) {
     turn++;place={area,step};clearInterval(capacityTimer);say("");body.replaceChildren();body.className="adm-body";
     options.title(t(step?titles[step]:area?ADMIN_AREAS.find(([id])=>id===area)[1]:"Administração"),focus,place);
     placeBack(!area&&!options.leave);
-    void ({reports:step==="find"?playerScreen:()=>queueScreen("reports","waiting"),contributions:()=>queueScreen("contributions","waiting"),content:()=>contentScreen("new"),faults:()=>faultScreen("new"),staff:step==="add"?addScreen:staffScreen,capacity:step==="details"?capacityDetails:capacityScreen,
+    void ({reports:step==="find"?playerScreen:()=>queueScreen("reports","waiting"),contributions:()=>queueScreen("contributions","waiting"),content:()=>contentScreen("new"),faults:()=>faultScreen("new"),staff:step==="add"?addScreen:staffScreen,capacity:step==="details"?capacityDetails:capacityScreen,support:step==="find"?mark=>supportScreen(mark,true):supportScreen,
       tests:()=>options.tests.open(body,status),audit:auditScreen}[area]??homeScreen)(turn);
   }
   // The app has its own place for this button: the round arrow beside the title.
@@ -403,6 +459,7 @@ function createAdminPanel(root,options) {
     async faults(){try{return {count:Number(await rpc("faults_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async staff(){await fill("staff");const count=rows("staff").length;return {line:count?count===1?t("1 pessoa"):t("{n} pessoas",{n:count}):t("Só você, por enquanto")};},
     async capacity(){try{const state=capacityState(await rpc("capacity"));return {line:t(state.word),alarm:state.level>=3};}catch(error){if(missing(error))return {line:t("Medição ainda não ligada")};throw error;}},
+    async support(){try{const [{raised},{requests}]=await Promise.all([rpc("support"),rpc("sponsors")]),line=t("{money} este mês",{money:reais(raised)});return {line:requests.length?line+" · "+t(requests.length===1?"1 pedido de selo":"{n} pedidos de selo",{n:requests.length}):line};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async tests(){return {line:t(await options.tests.hint()?"O app foi atualizado. Vale um teste rápido.":"Confira se tudo funciona neste aparelho")};},
     async audit(){return {line:t("O que a equipe fez")};}
   };
@@ -935,6 +992,221 @@ function createAdminPanel(root,options) {
     });
   }
 
+  // ---- Support: the goals, what came in and the LivePix notices. The server divides the money; amounts travel in cents of real.
+  const reais=cents=>(cents/100).toLocaleString(options.language(),{style:"currency",currency:"BRL"});
+  // "1.234,56", "1,234.56", "1234,5" and "R$ 150": the last mark with one or two digits after it is the cents.
+  function centsOf(text) {
+    const value=text.replace(/r\$|\s/gi,""),parts=/^(\d{1,3}(?:[.,]\d{3})+|\d{1,7})(?:[.,](\d{1,2}))?$/.exec(value);
+    const cents=parts?Number(parts[1].replace(/[.,]/g,""))*100+Number((parts[2]??"0").padEnd(2,"0")):0;
+    return cents>=100&&cents<=100000000?cents:null;
+  }
+  const plain=cents=>(cents/100).toLocaleString(options.language(),{minimumFractionDigits:cents%100?2:0,maximumFractionDigits:2});
+  const amountFault=()=>t("Escreva um valor de 1 real a 1 milhão. Exemplo: {example}",{example:plain(15050)});
+  const dollars=cents=>(cents/100).toLocaleString(options.language(),{style:"currency",currency:"USD"});
+  // A rate travels in ten-thousandths of real: 5,4321 is 54321.
+  const rateOf=text=>{const parts=/^(\d{1,3})(?:[.,](\d{1,4}))?$/.exec(text.replace(/r\$|\s/gi,"")),value=parts?Number(parts[1])*10000+Number((parts[2]??"").padEnd(4,"0")):0;return value>=10000&&value<=1000000?value:null;};
+  const rateText=value=>(value/10000).toLocaleString(options.language(),{minimumFractionDigits:2,maximumFractionDigits:4});
+  const rateMoney=value=>(value/10000).toLocaleString(options.language(),{style:"currency",currency:"BRL",maximumFractionDigits:4});
+  const rateFault=()=>t("Escreva quanto vale 1 dólar, de 1 a 100 reais. Exemplo: {example}",{example:rateText(54321)});
+  const GIFT_WAYS={pix:"Pix por fora",github:"GitHub",other:"Outro"};
+  // Days without hours: "2026-12-25", as the server counts them.
+  const dayOf=shift=>{const date=new Date();date.setDate(date.getDate()+shift);return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");};
+  const dayText=day=>new Date(day+"T12:00:00").toLocaleDateString(options.language());
+  function monthAfter(day) {
+    const [year,month,date]=(day<dayOf(0)?dayOf(0):day).split("-").map(Number),last=new Date(year,month+1,0).getDate(),next=new Date(year,month,Math.min(date,last),12);
+    return [next.getFullYear(),String(next.getMonth()+1).padStart(2,"0"),String(next.getDate()).padStart(2,"0")].join("-");
+  }
+  const limits=input=>{input.min=dayOf(0);input.max=dayOf(400);};
+  const dated=(input,fail)=>{if(input.value&&input.value>=input.min&&input.value<=input.max)return input.value;fail.textContent=t("Escolha um dia de hoje até daqui a um ano.");input.focus();return undefined;};
+  async function supportScreen(mark,seek=false) {
+    const box=group("adm-cards");body.append(box);
+    let state,crew,chosen=null,busy=false,halt=null;
+    const reload=async()=>{state=await rpc("support");crew=await rpc("sponsors");};
+    // One change at a time. Each one asks for a new code, and the answer is the whole screen.
+    const change=async(fail,title,text,run,done,old)=>{
+      // Another change gives up the wait for LivePix.
+      if(halt){halt();await new Promise(done=>setTimeout(done));}
+      if(busy)return;
+      busy=true;fail.textContent="";say("");
+      try{
+        const next=await guard(run,{fresh:{title,text}});
+        if(!alive(mark))return;
+        lists.audit=null;if(next)state=next;else await reload();if(chosen)return go("support"),announce(done);
+        if(!alive(mark))return;
+        paint();announce(done);box.querySelector("h2").focus({preventScroll:true});
+      }catch(error){
+        if(!alive(mark)||error.stopped)return;
+        if(error.status===401)return end(explain(error));
+        if(old&&["P0409","P0404"].includes(error.code)){
+          try{await reload();if(alive(mark)){paint();announce(old);}}catch(again){if(alive(mark))failure(box,again,()=>go("support"));}
+          return;
+        }
+        fail.textContent=error.words??explain(error);
+      }finally{busy=false;}
+    };
+    const problem=()=>{const fail=node("p",undefined,"adm-error");fail.setAttribute("role","alert");return fail;};
+    function monthCard() {
+      const card=group("adm-card adm-bars",heading(t("Este mês")),node("p",state.raised>0?t("Entrou {money}.",{money:reais(state.raised)}):t("Nada entrou ainda."),"adm-answer")),fail=problem();
+      if(state.carry)card.append(node("p",t(state.carry>0?"Sobrou {money} dos meses passados.":"Faltam {money} de devoluções.",{money:reais(Math.abs(state.carry))}),"adm-muted"));
+      for(const goal of state.goals){
+        const row=node("div"),meter=node("progress");meter.max=goal.target;meter.value=goal.raised;meter.setAttribute("aria-label",goal.name);
+        row.append(group("adm-barline",node("strong",goal.name),node("span",t("{raised} de {target}",{raised:reais(goal.raised),target:reais(goal.target)}))),meter);card.append(row);
+      }
+      const wait=group("adm-wait"),turnOn=()=>options.connectSupport().then(()=>null,error=>{
+        const words={missing:"Falta colocar a chave do LivePix nos segredos do servidor.",refused:"O LivePix não aceitou a chave. Confira os dois segredos.",empty:"Ainda não há nenhuma doação no LivePix para conferir. Faça uma de teste e tente de novo."}[error.message];
+        throw words?Object.assign(error,{words:t(words)}):error;
+      });
+      // LivePix asks for some seconds: count them here and come back a little before, because the server holds the last ones. False: stopped.
+      const pause=seconds=>new Promise(done=>{
+        const until=Date.now()+seconds*1000,said=node("p",t("O LivePix pediu para esperar {n} segundos. O app tenta de novo sozinho.",{n:seconds})),left=node("strong");said.setAttribute("role","status");left.setAttribute("aria-hidden","true");
+        const end=go=>{clearInterval(clock);halt=null;wait.replaceChildren();done(go);};
+        const tick=()=>{const rest=Math.max(0,Math.ceil((until-Date.now())/1000));left.textContent=t("{n} s",{n:rest});if(!alive(mark))end(false);else if(rest<=4)end(true);};
+        const clock=setInterval(tick,500);halt=()=>end(false);const stop=button(t("Parar"),()=>halt?.()),lost=[press,document.body].includes(document.activeElement);wait.replaceChildren(said,left,stop);press.hidden=true;if(lost)stop.focus({preventScroll:true});tick();
+      });
+      const persist=async()=>{
+        try{
+          for(let turns=0;;turns++){
+            try{return await(turns?guard(turnOn):turnOn());}
+            catch(error){
+              if(error.message!=="wait")throw error;
+              const seconds=error.seconds>=0?error.seconds:60;
+              if(seconds>90||turns===5)throw Object.assign(error,{words:t(turns===5?"O LivePix continua ocupado. Tente de novo daqui a pouco.":"O LivePix pediu uma espera longa. Tente de novo mais tarde.")});
+              if(!await pause(seconds))throw stopped();
+            }
+          }
+        }finally{press.hidden=false;}
+      };
+      const press=options.connectSupport?button(t(state.connected?"Ligar de novo":"Ligar os avisos"),()=>change(fail,t("Avisos do LivePix"),t("O LivePix vai avisar o servidor a cada doação."),persist,t("Avisos ligados.")),state.connected?"":"adm-primary"):node("p",t("Para ligar, abra a Administração dentro do app."),"adm-muted");
+      card.append(node("h3",t("Avisos do LivePix")),node("p",t(state.connected?"Ligados. Cada doação entra sozinha.":"Desligados. Só entram as doações que você somar aqui."),"adm-muted"),fail,wait,press);
+      return card;
+    }
+    function goalsCard() {
+      const card=node("form",undefined,"adm-card"),list=node("ol",undefined,"adm-goals"),fail=problem(),seen=node("input"),visible=node("label",undefined,"adm-check");card.noValidate=true;
+      seen.type="checkbox";seen.checked=state.shown;visible.append(seen,node("span",t("Mostrar a tela de apoio no app")));
+      const more=button(t("Adicionar meta"),()=>{const item=line({name:"",kind:"month",target:null});list.append(item);order();item.querySelector("input").focus();});
+      const order=()=>{const items=[...list.children];items.forEach((item,index)=>{item.querySelector("[data-move=up]").disabled=index===0;item.querySelector("[data-move=down]").disabled=index===items.length-1;});more.hidden=items.length>=8;};
+      function line(goal) {
+        const item=node("li"),name=node("input"),value=node("input"),kind=node("select"),label=(text,field)=>{const box=node("label",t(text));box.append(field);return box;};
+        name.maxLength=40;name.value=goal.name;name.name="name";name.autocomplete="off";value.name="target";value.inputMode="decimal";value.autocomplete="off";value.maxLength=14;value.value=goal.target?plain(goal.target):"";kind.name="kind";
+        kind.add(new Option(t("Todo mês"),"month"));kind.add(new Option(t("Uma vez só"),"once"));kind.value=goal.kind;if(goal.id)item.dataset.goal=goal.id;
+        const tool=(path,text,run)=>{const press=button(undefined,run,"adm-tool"),tell=()=>press.setAttribute("aria-label",t(text)+": "+(name.value.trim()||t("Nova meta")));press.append(icon(path));name.addEventListener("input",tell);tell();return press;};
+        const move=way=>{const other=way==="up"?item.previousElementSibling:item.nextElementSibling;if(!other)return;way==="up"?other.before(item):other.after(item);order();const same=item.querySelector("[data-move="+way+"]");(same.disabled?item.querySelector("[data-move]:enabled"):same)?.focus();};
+        const up=tool("up","Subir",()=>move("up")),down=tool("down","Descer",()=>move("down")),drop=button(t("Tirar"),()=>{const next=item.nextElementSibling??item.previousElementSibling;item.remove();order();(next?.querySelector("input")??more).focus();});
+        up.dataset.move="up";down.dataset.move="down";drop.setAttribute("aria-label",t("Tirar")+": "+(goal.name||t("Nova meta")));
+        item.append(label("Nome da meta",name),group("adm-pair",label("Valor em reais",value),label("Tipo",kind)),group("adm-tools",up,down,drop));return item;
+      }
+      list.append(...state.goals.map(line));order();
+      const save=node("button",t("Guardar metas"),"adm-primary");save.type="submit";
+      card.onsubmit=event=>{
+        event.preventDefault();fail.textContent="";
+        const goals=[];
+        for(const item of list.children){
+          const field=name=>item.querySelector("[name="+name+"]"),name=field("name").value.trim(),target=centsOf(field("target").value);
+          if(!name){fail.textContent=t("Escreva o nome de cada meta.");field("name").focus();return;}
+          if(!target){fail.textContent=amountFault();field("target").focus();return;}
+          goals.push({id:item.dataset.goal??"",name,kind:field("kind").value,target});
+        }
+        void change(fail,t("Guardar metas"),t(seen.checked?"Todo mundo vai ver estas metas no app.":"A tela de apoio vai sumir do app."),()=>rpc("support_save",{seen:state.revision,visible:seen.checked,list:goals}),t("Metas guardadas."),t("As metas já tinham mudado. Confira como estão agora."));
+      };
+      card.append(heading(t("Metas")),node("p",t("Cada meta só começa a encher quando a de cima está cheia."),"adm-muted"),list,more,visible,fail,save);return card;
+    }
+    const field=(text,name,value="",type="text")=>{const box=node("label",t(text)),input=node("input");input.name=name;input.type=type;input.autocomplete="off";if(type==="text"){input.inputMode="decimal";input.maxLength=14;}input.value=value;box.append(input);return [box,input];};
+    // What GitHub cannot say is written here: each month of a monthly donation, and how much a dollar is worth.
+    function githubCard() {
+      const {github,dollar}=state,card=node("form",undefined,"adm-card"),fail=problem(),[label,rate]=field("Quanto vale 1 dólar, em reais","dollar",dollar?rateText(dollar):""),save=node("button",t("Guardar cotação"),dollar?"":"adm-primary");card.noValidate=true;save.type="submit";
+      card.append(heading(t("Cartão, pelo GitHub")),node("p",t(github.seen?"Avisos ligados. O começo de cada doação entra sozinho.":"Avisos desligados. Falta criar o aviso no GitHub e a chave no servidor."),"adm-muted"));
+      if(github.waiting)card.append(node("p",t("{money} esperando a cotação para entrar.",{money:dollars(github.waiting)})));
+      if(github.due){
+        const money=dollar?reais(Math.max(1,Math.round(github.due_usd*dollar/10000))):dollars(github.due_usd);
+        card.append(node("p",t(github.due===1?"Falta 1 doação mensal neste mês: {usd}. O GitHub não avisa a cada mês: confira lá e some quando tiver sido paga.":"Faltam {n} doações mensais neste mês: {usd}. O GitHub não avisa a cada mês: confira lá e some quando todas tiverem sido pagas.",{n:github.due,usd:dollars(github.due_usd)})));
+        if(dollar)card.append(button(t("Somar {money}",{money}),()=>change(fail,t("Doações mensais"),t("Vai somar {money} neste mês.",{money}),()=>rpc("support_month"),t("{money} somados.",{money}),t("As doações deste mês já tinham entrado.")),"adm-primary"));
+      }else if(github.monthly)card.append(node("p",t(github.monthly===1?"1 doação mensal, já somada neste mês.":"{n} doações mensais, já somadas neste mês.",{n:github.monthly}),"adm-muted"));
+      card.append(label,node("p",t("Vale para as próximas. O que já entrou não muda."),"adm-muted"),fail,save);
+      card.onsubmit=event=>{
+        event.preventDefault();const value=rateOf(rate.value);
+        if(!value){fail.textContent=rateFault();rate.focus();return;}
+        void change(fail,t("Guardar cotação"),t("1 dólar passa a valer {money}.",{money:rateMoney(value)}),()=>rpc("support_dollar",{dollar:value}),t("Cotação guardada."));
+      };
+      return card;
+    }
+    function addCard() {
+      const card=node("form",undefined,"adm-card"),origin=node("label",t("De onde veio")),way=node("select"),[real,cents]=field("Valor em reais","cents"),[foreign,usd]=field("Valor em dólar","usd"),[worth,rate]=field("Quanto vale 1 dólar, em reais","rate",state.dollar?rateText(state.dollar):""),
+        pair=group("adm-pair",foreign,worth),sum=node("p",undefined,"adm-answer"),fail=problem(),send=node("button",t("Somar"));card.noValidate=true;
+      const request=crypto.randomUUID(); // two taps, or a lost answer, add it once
+      way.name="way";for(const [id,text] of Object.entries(GIFT_WAYS))way.add(new Option(t(text),id));origin.append(way);send.type="submit";sum.setAttribute("role","status");
+      const total=()=>{const amount=centsOf(usd.value),value=rateOf(rate.value);return amount&&value?{amount,value,cents:Math.max(1,Math.round(amount*value/10000))}:null;};
+      const draw=()=>{const github=way.value==="github",all=github&&total();real.hidden=github;pair.hidden=!github;sum.hidden=!all;sum.textContent=all?t("Dá {money}.",{money:reais(all.cents)}):"";};
+      way.onchange=usd.oninput=rate.oninput=draw;draw();
+      card.onsubmit=event=>{
+        event.preventDefault();const github=way.value==="github",all=github&&total(),amount=github?all?.amount:centsOf(cents.value);
+        if(!amount){const wrong=github?centsOf(usd.value)?rate:usd:cents;fail.textContent=wrong===rate?rateFault():wrong===usd?t("Escreva um valor de 1 dólar a 1 milhão. Exemplo: {example}",{example:plain(1050)}):amountFault();wrong.focus();return;}
+        const money=reais(github?all.cents:amount);
+        void change(fail,t("Somar uma doação"),github?t("{usd}, com o dólar a {rate}: vai somar {money} neste mês.",{usd:dollars(amount),rate:rateMoney(all.value),money}):t("Vai somar {money} neste mês.",{money}),
+          ()=>rpc("support_gift",{way:way.value,amount,dollar:github?all.value:null,request}),t("{money} somados.",{money}));
+      };
+      card.append(heading(t("Somar uma doação")),node("p",t("Para o que não entrou sozinho. O nome de quem doou não é guardado."),"adm-muted"),origin,real,pair,sum,fail,send);return card;
+    }
+    function receivedCard() {
+      const list=node("ol",undefined,"adm-history"),fail=problem();
+      for(const entry of state.entries){
+        const item=node("li"),money=reais(entry.cents),from=t(entry.source==="livepix"?"LivePix":GIFT_WAYS[entry.way]??"Somada à mão")+(entry.usd?" · "+dollars(entry.usd):"");
+        item.append(group("adm-barline",node("strong",money),node("span",when(entry.at))),group("adm-barline",node("span",entry.undone?t("Desfeita")+" · "+from:from)));
+        if(!entry.undone){const undo=button(t("Desfazer"),()=>change(fail,t("Desfazer uma doação"),t("Vai tirar {money} da conta deste mês. Use quando o dinheiro foi devolvido.",{money}),()=>rpc("support_undo",{entry:entry.id}),t("Doação desfeita."),t("Esta doação já tinha sido desfeita.")));undo.setAttribute("aria-label",t("Desfazer")+": "+money);item.lastChild.append(undo);}
+        list.append(item);
+      }
+      return group("adm-card",heading(t("Doações recebidas")),fail,list);
+    }
+    // ---- The badge. The person says how and when; the owner looks at LivePix or GitHub and decides. The request is gone after that.
+    const crewed=(name,body)=>async()=>{crew=await rpc(name,body);return state;},moved=()=>t("Isto já tinha mudado. Confira como está agora.");
+    function requestsCard() {
+      const fail=problem(),list=node("ol",undefined,"adm-goals"),open=node("label",undefined,"adm-check"),box=node("input");
+      for(const row of crew.requests){
+        const item=node("li"),who=node("strong",nameOf(row.person,row.name)),monthly=row.kind==="month",[label,until]=field("Selo até","until",monthAfter(row.until&&row.until>row.day?row.until:row.day),"date");
+        limits(until);item.dataset.person=row.person;
+        item.append(who,node("p",[t(row.way==="pix"?"Pix":"Cartão"),t(monthly?"Todo mês":"Uma vez só"),dayText(row.day)].join(" · ")),...(monthly?[label]:[]),
+          group("adm-pair",button(t("Confirmar"),()=>{
+            const date=monthly?dated(until,fail):null;if(date===undefined)return;
+            void change(fail,t("Confirmar apoio"),t(monthly?"{person} ganha o selo até {day} e as conquistas Apoiador e Patrocinador.":"{person} ganha a conquista Apoiador.",{person:who.textContent,day:date&&dayText(date)}),crewed("sponsor_give",{person:row.person,until:date,asked:true}),t("Apoio confirmado."),moved());
+          },"adm-primary"),button(t("Recusar"),()=>change(fail,t("Recusar pedido"),t("O pedido some, sem aviso. A pessoa pode pedir de novo."),crewed("sponsor_refuse",{person:row.person}),t("Pedido recusado."),moved()))));
+        list.append(item);
+      }
+      box.type="checkbox";box.checked=crew.open;box.onchange=()=>{const next=box.checked;box.checked=crew.open;void change(fail,t("Pedidos de selo"),t(next?"“Já apoiei” volta a aparecer no app.":"“Já apoiei” some do app. Quem tem selo continua com ele."),crewed("sponsor_open",{open:next}),t(next?"Pedidos abertos.":"Pedidos fechados."));};
+      open.append(box,node("span",t("Aceitar pedidos de selo no app")));
+      return group("adm-card",heading(t("Pedidos de selo")),node("p",t(crew.requests.length?"Antes de confirmar, confira no LivePix ou no GitHub se a doação existe.":"Nenhum pedido agora."),"adm-muted"),...(crew.requests.length?[list]:[]),fail,button(t("Dar selo a alguém"),()=>go("support","find")),open);
+    }
+    function endingCard() {
+      const fail=problem(),list=node("ol",undefined,"adm-goals"),today=dayOf(0);
+      for(const row of crew.ending){
+        const item=node("li"),who=node("strong",nameOf(row.person,row.name));item.dataset.person=row.person;
+        item.append(who,node("p",t(row.until<today?"Venceu em {day}":"Vale até {day}",{day:dayText(row.until)})),group("adm-pair",
+          button(t("Renovar por mais um mês"),()=>change(fail,t("Renovar por mais um mês"),t("O selo de {person} vale por mais um mês.",{person:who.textContent}),crewed("sponsor_renew",{person:row.person,seen:row.until}),t("Selo renovado."),moved())),
+          ...(row.until<today?[]:[button(t("Tirar selo"),()=>change(fail,t("Tirar selo"),t("O selo de {person} some agora. As conquistas ficam.",{person:who.textContent}),crewed("sponsor_end",{person:row.person}),t("Selo tirado."),moved()))])));list.append(item);
+      }
+      return group("adm-card",heading(t("Selos perto de vencer")),fail,list);
+    }
+    // Straight to a person, found by name.
+    function giveCard(id,name) {
+      const card=node("form",undefined,"adm-card"),title=heading(nameOf(id,name)),fail=problem(),kind=node("select"),box=node("label",t("Como apoiou")),[label,until]=field("Selo até","until",monthAfter(dayOf(0)),"date"),send=node("button",t("Confirmar"),"adm-primary");
+      limits(until);card.noValidate=true;card.dataset.person=id;send.type="submit";kind.name="kind";kind.add(new Option(t("Todo mês"),"month"));kind.add(new Option(t("Uma vez só"),"once"));box.append(kind);kind.onchange=()=>{label.hidden=kind.value==="once";};
+      card.onsubmit=event=>{
+        event.preventDefault();const monthly=kind.value==="month",date=monthly?dated(until,fail):null;if(date===undefined)return;
+        void change(fail,t("Confirmar apoio"),t(monthly?"{person} ganha o selo até {day} e as conquistas Apoiador e Patrocinador.":"{person} ganha a conquista Apoiador.",{person:title.textContent,day:date&&dayText(date)}),crewed("sponsor_give",{person:id,until:date}),t("Apoio confirmado."));
+      };
+      card.append(title,box,label,fail,send);return card;
+    }
+    const paint=()=>box.replaceChildren(...(chosen?[giveCard(...chosen),button(t("Voltar para o apoio"),()=>go("support"))]:[monthCard(),...(crew.requests.length?[requestsCard()]:[]),...(crew.ending.length?[endingCard()]:[]),githubCard(),addCard(),...(state.entries.length?[receivedCard()]:[]),goalsCard(),...(crew.requests.length?[]:[requestsCard()])]));
+    box.append(node("p",t("Carregando…"),"adm-muted"));
+    try{
+      await guard(reload);if(!alive(mark))return;
+      if(seek){box.replaceChildren();findPerson(box,mark,(id,name)=>{chosen=[id,name];paint();box.querySelector("h2").focus({preventScroll:true});});}else paint();
+    }
+    catch(error){
+      if(!alive(mark))return;
+      if(missing(error))box.replaceChildren(group("adm-card",heading(t("O apoio ainda não foi ligado")),node("p",t("O app funciona normalmente. Falta só instalar o apoio no servidor."))));
+      else failure(box,error,()=>go("support"));
+    }
+  }
+
   // ---- History
   function sentence(row) {
     const mine=row.actor===options.user,who=nameOfStaff(row.actor),person=row.subject===options.user?t("Você"):names.get(row.subject)||t("uma pessoa"),d=row.details??{};
@@ -949,6 +1221,9 @@ function createAdminPanel(root,options) {
     if(row.action==="player.lift")return say("Você desfez um aviso ou uma suspensão","{who} desfez um aviso ou uma suspensão");
     if(row.action==="staff.change")return !d.after?say("Você tirou {person} da equipe","{who} tirou {person} da equipe"):!d.before?say("Você colocou {person} na equipe","{who} colocou {person} na equipe"):say("Você mudou o acesso de {person}","{who} mudou o acesso de {person}");
     if(row.action==="signup.rules"){const open=(d.after?.google&&!d.before?.google)||(d.after?.email&&!d.before?.email);return open?say("Você abriu o cadastro","{who} abriu o cadastro"):say("Você fechou o cadastro","{who} fechou o cadastro");}
+    const support={"support.goals":"mudou as metas de apoio","support.add":"somou uma doação","support.undo":"desfez uma doação","support.connect":"pediu para ligar os avisos do LivePix","support.dollar":"mudou a cotação do dólar","support.month":"somou as doações mensais",
+      "sponsor.give":"reconheceu o apoio de {person}","sponsor.refuse":"recusou um pedido de selo","sponsor.end":"tirou o selo de {person}","sponsor.open":"mudou os pedidos de selo"}[row.action];
+    if(support)return say("Você "+support,"{who} "+support);
     if(row.action.startsWith("capacity."))return say("Você mudou os limites do servidor","{who} mudou os limites do servidor");
     if(row.action==="owner.bootstrap")return say("Você virou proprietário","{who} virou proprietário");
     if(row.action==="owner.recover")return t("A propriedade passou para outra conta");

@@ -84,8 +84,8 @@ const TOP=["home","explore","jogar","analysis","more"]; // the four menu screens
     await go(["online","online"]);
     assert.equal(await page.evaluate(()=>[...document.querySelectorAll("#appMain :is(h1,h2)")].filter(node=>node.checkVisibility()&&node.textContent==="Jogar online").length),1);
     await page.locator("#roomOffline").click();assert.equal(await page.evaluate(()=>tab),"jogar");
-    await go(["broadcast","broadcast"]);await page.locator("#liveArea .err").waitFor();
-    assert.equal(await page.locator(".live-catalog-section:visible").count(),0);assert.equal(await page.locator("#liveReload").textContent(),"Tentar novamente");
+    await go(["broadcast","broadcast"]);await page.locator("#liveArea .page-notice [role=status]").waitFor();
+    assert.equal(await page.locator(".live-catalog-section:visible").count(),0);assert.equal(await page.locator("#liveReload").textContent(),"Tentar de novo");
     // "Back" goes back, from every screen that has it.
     for (const [from,to] of [["hist","analysis"],["profile","more"],["config","more"],["community","more"]]) {
       await page.evaluate(id=>{contextualClear();selectTab(id==="hist"?"analysis":"more");},from);await page.evaluate(id=>openShellDestination(id),from);

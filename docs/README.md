@@ -9,8 +9,10 @@ Comece pela pergunta que você tem.
 | Abrir o projeto no meu computador | [Começar](comecar.md) |
 | Entender como o código se organiza | [Arquitetura](arquitetura.md) |
 | Escrever puzzle, aula, final, abertura ou livro | [Conteúdo](conteudo.md) |
+| Desenhar um cartão do inglês | [Desenhos do inglês](desenhos-do-ingles.md) |
 | Corrigir ou acrescentar uma tradução | [Tradução](traducao.md) |
 | Conferir se nada quebrou | [Testes](testes.md) |
+| Desenhar uma medalha | A regra está no começo de [`build-medals.cjs`](../tools/build-medals.cjs) |
 | Gerar o APK, o `.deb` ou o site | [Publicar](publicar.md) |
 | Escolher uma primeira tarefa | [Primeiras tarefas](primeiras-tarefas.md) |
 

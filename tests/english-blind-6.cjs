@@ -5,7 +5,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert"),raw=path.join(__dirname,"../app/raw");
 const T=require("../app/core/english-tutor.js"),B=require("../app/raw/english-points.js");require("../app/raw/english-skills.js");require("../app/core/english-coach.js");
 for(const f of fs.readdirSync(raw).filter(f=>/^english-lesson-c?\d+\.js$/.test(f)))require(path.join(raw,f));
-const all=[...B.units.flatMap(B.sentences),...B.R],by=new Map(all.map(s=>[s.id,s]));T.setup(B.words,all,require(path.join(raw,"english-gloss.js")));
+const all=[...B.units.flatMap(B.sentences),...B.R,...require("./english-old.cjs")],by=new Map(all.map(s=>[s.id,s]));T.setup(B.words,all,require(path.join(raw,"english-gloss.js")));
 const MAX={a:.10,b:.055,c:.10,"7-a":.14,"7-b":.10,"7-c":.12,"7-d":.11,"7-e":.13};let slow=0;
 for(const f of fs.readdirSync(__dirname).filter(f=>/^english-blind-[67]-\w\.txt$/.test(f)).sort()){
   const n=f.match(/-(\d-\w)\.txt/)[1].replace("6-",""),F={"+":{},"-":{}},ruim=[];

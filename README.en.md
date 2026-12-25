@@ -61,6 +61,12 @@ The app is ready to use. Only playing over the internet and taking your progress
 
 You do not need to code. [Report a problem with the app](https://github.com/CaioWill/LanceMate/issues/new/choose), test it on your phone, fix a translation or write an exercise. Start with [how to contribute](CONTRIBUTING.md) or pick one of the [first tasks](docs/primeiras-tarefas.md). They are in Portuguese, but issues in English or Spanish are welcome.
 
+If you like, you can support it with a [card, through GitHub](https://github.com/sponsors/CaioWill), or with a [Pix](https://livepix.gg/lancemate), from Brazil. Supporting is optional and unlocks no feature: the app is free and the same for everyone. Anyone who wants it gets a thank you on their profile.
+
+<!-- Supporters: hidden while there is nobody. The owner decides each name, and only who agreed to appear goes in. To show it, take away this mark and the one at the end, here and in README.md:
+**Supporters:** [Name](https://example.org).
+-->
+
 Have a question? See the [common questions](docs/perguntas.md) (in Portuguese).
 
 ## For programmers

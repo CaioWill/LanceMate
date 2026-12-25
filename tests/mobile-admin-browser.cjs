@@ -30,7 +30,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await code.evaluate(node=>{const data=new DataTransfer();data.setData("text","123 456");node.value="123 456";node.dispatchEvent(new InputEvent("input",{bubbles:true,data:"123 456"}));}); // pasted, with a space
     await work.ready();
     assert.equal(await panel.locator("h2").first().textContent(),"5 coisas esperam por você");
-    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Falhas do app","Equipe","Servidor","Testes do app","Histórico"]);
+    assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Falhas do app","Equipe","Servidor","Apoio","Testes do app","Histórico"]);
     assert.equal(await badge.textContent(),"4");assert.equal(await panel.locator("select,img").count(),0);
     assert.equal(server.codes,1);
 
@@ -146,6 +146,74 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();
     assert.deepEqual((await panel.locator(".adm-history li>p").allTextContents()).slice(0,2).map(text=>text.split(",")[0]),["Você fechou o cadastro","Você abriu o cadastro"]);
     assert.deepEqual(errors,[]);await work.context.close();
+
+    // ---- Support goals: only the owner, everything with a new code, and the words when LivePix is not ready
+    const goal=(n,name,kind,target,raised)=>({id:id("6",n),key:"k"+n,name,kind,target,raised});
+    const support=(more={})=>({shown:true,revision:4,month:"2026-12-01",carry:0,raised:20000,connected:null,goals:[goal(1,"Servidor","month",15000,15000),goal(2,"Entrar na Play Store","once",15000,5000)],entries:[{id:id("5",1),source:"livepix",cents:20000,at:new Date().toISOString(),undone:false}],
+      dollar:null,github:{seen:null,waiting:0,monthly:0,due:0,due_usd:0},...more});
+    const plus=n=>new Date(Date.now()+n*86400000).toLocaleDateString("sv"),crew=()=>({open:true,active:2,requests:[{person:PEOPLE.ana,name:"ana_joga",way:"card",kind:"month",day:plus(-1),until:null},{person:PEOPLE.bia,name:null,way:"pix",kind:"once",day:plus(0),until:null}],ending:[{person:PEOPLE.caua,name:"caio_t",until:plus(3)},{person:PEOPLE.duda,name:"dora",until:plus(-2)}]});
+    server=adminServer({role:"owner",features:true,support:support(),sponsors:crew()});work=await app(server);({page,panel,errors,named}=work);await work.enter();
+    assert.match(await work.line("support"),/^R\$\s200,00 este mês · 2 pedidos de selo$/);await panel.locator("[data-area=support]").click();
+    const code2=page.locator("dialog.adm-dialog"),confirm=async text=>{await code2.waitFor();if(text)assert.match(await code2.textContent(),text);await code2.locator("input").fill("123456");};
+    const goals=panel.locator(".adm-goals:has([name=name])>li"),names=()=>goals.locator("[name=name]").evaluateAll(list=>list.map(field=>field.value));await goals.first().waitFor();
+    assert.deepEqual(await panel.locator(".adm-bars .adm-barline").allTextContents().then(list=>list.map(text=>text.replace(/\s/g," "))),["ServidorR$ 150,00 de R$ 150,00","Entrar na Play StoreR$ 50,00 de R$ 150,00"]);
+    // Order, a new goal and wrong amounts, which never reach the server
+    await panel.getByRole("button",{name:"Descer: Servidor"}).click();assert.deepEqual(await names(),["Entrar na Play Store","Servidor"]);
+    await named("Adicionar meta").click();await named("Guardar metas").click();await panel.getByText("Escreva o nome de cada meta.").waitFor();
+    await goals.nth(2).locator("[name=name]").fill("Domínio");
+    for(const bad of ["","0","-5","0,99","1.2.3","abc","1000000,01","1e5"]){await goals.nth(2).locator("[name=target]").fill(bad);await named("Guardar metas").click();await panel.getByText(/^Escreva um valor de 1 real/).waitFor();assert.equal(await code2.count(),0,bad);}
+    await goals.nth(2).locator("[name=target]").fill("R$ 1.234,5");await goals.nth(2).locator("[name=kind]").selectOption("once");await named("Guardar metas").click();await confirm(/Todo mundo vai ver/);await work.status("Metas guardadas.");
+    assert.deepEqual(server.writes.at(-1),["support_save",{seen:4,visible:true,list:[{id:id("6",2),name:"Entrar na Play Store",kind:"once",target:15000},{id:id("6",1),name:"Servidor",kind:"month",target:15000},{id:"",name:"Domínio",kind:"once",target:123450}]}]);
+    // Another device saved first: nothing is written over it
+    server.support.revision=9;await panel.getByLabel("Mostrar a tela de apoio no app").uncheck();await named("Guardar metas").click();await confirm(/vai sumir do app/);await work.status(/já tinham mudado/);assert.equal(server.support.shown,true);assert.equal(server.writes.length,1);
+    // Adding by hand and giving back
+    await panel.locator("[name=cents]").fill("12,34");await named("Somar").click();await confirm(/R\$\s12,34/);await work.status(/12,34 somados/);assert.deepEqual({...server.writes.at(-1)[1],request:0},{way:"pix",amount:1234,dollar:null,request:0});
+    // In dollars: the sum in reais shows before anything is confirmed
+    const gift=panel.locator("form:has([name=way])");await gift.locator("[name=way]").selectOption("github");assert(await gift.locator("[name=cents]").isHidden());await gift.locator("[name=usd]").fill("5");await gift.locator("[name=rate]").fill("0,5");await named("Somar").click();await gift.getByText(/^Escreva quanto vale 1 dólar/).waitFor();assert.equal(await code2.count(),0);
+    await gift.locator("[name=rate]").fill("5,4321");await gift.getByText(/^Dá R\$\s27,16\.$/).waitFor();await named("Somar").click();await confirm(/US\$\s5,00, com o dólar a R\$\s5,4321: vai somar R\$\s27,16/);await work.status(/27,16 somados/);assert.deepEqual({...server.writes.at(-1)[1],request:0},{way:"github",amount:500,dollar:54321,request:0});
+    await panel.getByText(/^GitHub · US\$\s5,00$/).waitFor();await panel.getByText("Pix por fora",{exact:true}).last().waitFor();
+    // The rate, what waited for it, and the months GitHub does not tell
+    const dollarCard=panel.locator("form:has([name=dollar])");await dollarCard.getByText(/^Avisos desligados/).waitFor();for(const wrong of ["","0,99","101","5,43219","abc"]){await dollarCard.locator("[name=dollar]").fill(wrong);await named("Guardar cotação").click();await dollarCard.getByText(/^Escreva quanto vale 1 dólar/).waitFor();assert.equal(await code2.count(),0,wrong);}
+    Object.assign(server.support.github,{seen:new Date().toISOString(),waiting:1000,monthly:2,due:2,due_usd:3000});await dollarCard.locator("[name=dollar]").fill("5");await named("Guardar cotação").click();await confirm(/1 dólar passa a valer R\$\s5,00/);await work.status("Cotação guardada.");assert.deepEqual(server.writes.at(-1),["support_dollar",{dollar:50000}]);
+    await dollarCard.getByText(/^Avisos ligados/).waitFor();await dollarCard.getByText(/^Faltam 2 doações mensais neste mês: US\$\s30,00\. O GitHub não avisa a cada mês/).waitFor();await panel.getByRole("button",{name:/^Somar R\$\s150,00$/}).click();await confirm(/vai somar R\$\s150,00/i);await work.status(/150,00 somados/);await dollarCard.getByText("2 doações mensais, já somadas neste mês.").waitFor();
+    // Badges: confirm, decline, renew, take away, and what another device had already decided
+    const rowOf=who=>panel.locator('li[data-person="'+who+'"]'),press=(who,name)=>rowOf(who).getByRole("button",{name,exact:true}).click();
+    assert.deepEqual(await rowOf(PEOPLE.ana).locator("p").allTextContents(),["Cartão · Todo mês · "+await page.evaluate(day=>new Date(day+"T12:00").toLocaleDateString("pt-BR"),plus(-1))]);
+    await rowOf(PEOPLE.ana).locator("[name=until]").fill(plus(-1));await press(PEOPLE.ana,"Confirmar");await panel.getByText("Escolha um dia de hoje até daqui a um ano.").waitFor();assert.equal(await code2.count(),0);
+    await rowOf(PEOPLE.ana).locator("[name=until]").fill(plus(31));await press(PEOPLE.ana,"Confirmar");await confirm(/ana_joga ganha o selo até .* Apoiador e Patrocinador/);await work.status("Apoio confirmado.");assert.deepEqual(server.writes.at(-1),["sponsor_give",{person:PEOPLE.ana,until:plus(31),asked:true}]);
+    server.sponsors.requests=[];await press(PEOPLE.bia,"Recusar");await confirm(/O pedido some/);await work.status(/já tinha mudado/);await panel.getByText("Nenhum pedido agora.").waitFor();
+    await press(PEOPLE.caua,"Renovar por mais um mês");await confirm(/por mais um mês/);await work.status("Selo renovado.");assert.deepEqual(server.writes.at(-1),["sponsor_renew",{person:PEOPLE.caua,seen:plus(3)}]);assert.equal(await panel.getByRole("button",{name:"Tirar selo"}).count(),0,"over already: nothing to take away");
+    await panel.getByLabel("Aceitar pedidos de selo no app").click();await confirm(/“Já apoiei” some do app/);await work.status("Pedidos fechados.");assert.equal(await panel.getByLabel("Aceitar pedidos de selo no app").isChecked(),false);
+    // Straight to someone, found by name; back returns to the support screen
+    await named("Dar selo a alguém").click();await panel.locator("input[type=text]").first().fill("ana");await panel.locator(".adm-list .adm-row").first().click();await panel.locator("[name=kind]").selectOption("once");assert(await panel.locator("[name=until]").isHidden());await named("Confirmar").click();await confirm(/ganha a conquista Apoiador\./);await work.status("Apoio confirmado.");assert.equal(server.writes.at(-1)[1].until,null);
+    await named("Dar selo a alguém").click();await panel.locator("input[type=text]").first().waitFor();await page.locator("#adminBack").click();await goals.first().waitFor();server.support.raised=21234;
+    await panel.getByRole("button",{name:/^Desfazer: R\$\s200,00$/}).click();await confirm(/dinheiro foi devolvido/);await work.status("Doação desfeita.");assert.equal(server.support.raised,1234);await panel.getByText("Desfeita · LivePix",{exact:true}).waitFor();
+    // Turning the notices on: each thing that may be missing has its own sentence
+    for(const [word,text] of [["missing",/Falta colocar a chave/],["refused",/não aceitou a chave/],["empty",/nenhuma doação no LivePix/]]){server.connect=word;await named("Ligar os avisos").click();await confirm(/a cada doação/);await panel.locator(".adm-error").getByText(text).waitFor();}
+    // LivePix asks to wait: the screen counts, tries again by itself without a new code, and stops when asked
+    server.connect=null;const tries=()=>server.calls.filter(call=>call==="connect").length,line=panel.locator(".adm-wait"),turn=async waits=>{server.waits=waits;const before=tries();await named("Ligar os avisos").click();await confirm();return before;};
+    let from=await turn([53,53]);await line.getByText("O LivePix pediu para esperar 53 segundos. O app tenta de novo sozinho.").waitFor();assert.match(await line.locator("strong").textContent(),/^5[0-3] s$/);assert.equal(await named("Ligar os avisos").count(),0,"no second tap");
+    await named("Parar").click();await named("Ligar os avisos").waitFor();assert.equal(await line.textContent(),"");await page.waitForTimeout(700);assert.equal(tries()-from,1);assert.equal(await panel.locator(".adm-error").allTextContents().then(list=>list.join("")),"");
+    from=await turn([4,4,4,4,4,4]);await panel.getByText("O LivePix continua ocupado. Tente de novo daqui a pouco.").waitFor();assert.equal(tries()-from,6);assert.equal(await line.textContent(),"");
+    from=await turn([91]);await panel.getByText("O LivePix pediu uma espera longa. Tente de novo mais tarde.").waitFor();assert.equal(tries()-from,1);
+    // Another change gives up the wait; leaving the screen too
+    await turn([null]);await line.getByText(/60 segundos/).waitFor();await panel.locator("[name=cents]").fill("1");await named("Somar").click();await code2.waitFor();assert.equal(await line.textContent(),"");await page.keyboard.press("Escape");await code2.waitFor({state:"detached"});
+    from=await turn([6]);await line.getByText(/6 segundos/).waitFor();await page.locator("#adminBack").click();await work.ready();await page.waitForTimeout(3500);assert.equal(tries()-from,1,"closed in the middle");await panel.locator("[data-area=support]").click();await goals.first().waitFor();
+    from=await turn([6]);await work.status("Avisos ligados.");assert.equal(tries()-from,2);await panel.getByText("Ligados. Cada doação entra sozinha.").waitFor();await named("Ligar de novo").waitFor();
+    await page.locator("#adminBack").click();await work.ready();await panel.locator("[data-area=audit]").click();await panel.locator(".adm-history li").first().waitFor();
+    assert.deepEqual((await panel.locator(".adm-history li>p").allTextContents()).slice(0,3).map(text=>text.split(",")[0]),["Você desfez uma doação","Você reconheceu o apoio de ana","Você mudou os pedidos de selo"]);
+    assert.deepEqual(errors,[]);await work.context.close();
+    // Three languages, light and dark, large letters, phone, short landscape and tablet: nothing leaves the screen
+    for(const [language,theme,scale,width,height] of [["pt-BR","light","normal",320,640],["en","dark","extra",360,740],["es","light","extra",740,340],["en","light","normal",1280,800]]){
+      server=adminServer({role:"owner",features:true,support:support(),sponsors:crew()});work=await app(server,{language,theme,scale,width,height});await work.enter();await work.panel.locator("[data-area=support]").click();await work.panel.locator(".adm-goals:has([name=name])>li").first().waitFor();
+      server.waits=[53];await work.panel.locator(".adm-bars button").click();const fresh=work.page.locator("dialog.adm-dialog");await fresh.waitFor();await fresh.locator("input").fill("123456");await work.panel.locator(".adm-wait strong").waitFor();
+      assert.equal(await work.panel.locator(".adm-wait button").textContent(),{"pt-BR":"Parar",en:"Stop",es:"Detener"}[language]);assert.match(await work.panel.locator(".adm-wait p").textContent(),{"pt-BR":/pediu para esperar/,en:/asked to wait/,es:/pidió esperar/}[language]);
+      const wide=await work.page.evaluate(()=>[...document.querySelectorAll("#mobileAdmin *")].filter(node=>node.getClientRects().length&&(node.getBoundingClientRect().right>innerWidth+1||node.scrollWidth>node.clientWidth+2&&getComputedStyle(node).overflowX==="visible"&&node.clientWidth)).map(node=>node.className||node.tagName));
+      assert.deepEqual(wide,[],language+width);
+      if(language!=="pt-BR")assert(!/Metas de|Somar|Desfazer|Tirar|Guardar metas|Nenhum/.test(await work.panel.locator(".adm-body").textContent().then(text=>language==="es"?text.replace(/Guardar metas/g,""):text)),language);
+      if(process.env.LANCE_SHOTS)await work.page.locator("#mobileAdmin").screenshot({path:process.env.LANCE_SHOTS+"/apoio-admin-"+language+"-"+width+".png"});
+      assert.deepEqual(work.errors,[]);await work.context.close();
+    }
 
     // ---- Moderator, suggestions only, administrator and an ordinary account
     for (const [role,permissions,areas] of [["moderator",["reports.review"],["reports"]],["moderator",["community.review"],["contributions","content","faults"]],["administrator",undefined,["reports","contributions","content","faults","tests","audit"]]]) {

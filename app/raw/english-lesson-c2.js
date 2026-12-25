@@ -28,39 +28,39 @@ B|Isto é uma laranja?||Is this an orange?
 B|Esta não é a minha caneta.||This is not my pen.
 B|Aquele é o seu computador?||Is that your computer?
 B|O que é aquilo?|o que = what|What is that?
-B|O quarto não é grande.||The bedroom is not {big|large}.
+B|A cama está no quarto?|dentro = in|Is the bed in the bedroom?
 B|A cozinha está suja?||Is the kitchen dirty?
 B|Onde está o meu telefone?||Where is my {phone|cell phone}?
 B|Estes pratos não são novos.||These plates are not new.
 B|Aquelas são as suas xícaras?||Are those your cups?
-B|A caixa não é pequena.||The box is not small.
+B|Meus livros não estão na caixa.|dentro = in|My books are not in the box.
 B|O livro está na mesa.|em cima = on|The book is on the table.
 B|O que é isto?||What is this?
 B|Aquilo não é uma maçã.||That is not an apple.
 B|A garrafa está na cozinha.|dentro = in|The bottle is in the kitchen.
 B|O banheiro é aqui?||Is {the bathroom here|this the bathroom}?
-B|Minha cama não é grande.||My bed is not {big|large}.
+B|Quem está na minha cadeira?|na cadeira = in|Who is {in|on} my chair?
 B|A janela é nova?||Is the window new?
 B|Aquele não é o meu livro.||That is not my book.
 B|Onde estão as cadeiras?||Where are the chairs?
-B|O sofá não está sujo.||The {sofa|couch} is not dirty.
+B|O sofá é novo, mas pequeno.|mas = but|The {sofa|couch} is new, but {|it is} small.
 C|Esta porta é muito velha.||This door is very old.
 C|Aquela casa grande é nova.||That {big|large} house is new.
 C|A maçã está na bolsa.|dentro = in|The apple is in the {bag|purse}.
 C|As laranjas estão na caixa.|dentro = in|The oranges are in the box.
 C|Sua bolsa está na cadeira.|em cima = on|Your {bag|purse} is on the chair.
 C|Meu telefone está na cama.|em cima = on|My {phone|cell phone} is on the bed.
-C|Este computador é muito pequeno.||This computer is very small.
+C|O computador é velho, mas bom.|bom = good|The computer is old, but {|it is} good.
 C|O quarto está muito sujo.||The bedroom is very dirty.
 C|Onde é o banheiro?||Where is the bathroom?
-C|Aqueles pratos são velhos.||Those plates are old.
+C|Por que estes pratos estão no sofá?|em cima = on|Why are these plates on the {sofa|couch}?
 C|A xícara e a garrafa estão aqui.||The cup and {the|} bottle are here.
-C|Esta casa não é velha.||This house is not old.
+C|Onde é a sua casa nova?||Where is your new house?
 C|A mesa nova está na cozinha.||The new table is in the kitchen.
 C|Estes sofás são grandes?||Are these {sofas|couches} {big|large}?
 C|Quem está no quarto?||Who is in the bedroom?
-C|As portas não estão sujas.||The doors are not dirty.
-C|Esta é uma caneta nova.||This is a new pen.
+C|As portas e as janelas estão sujas.||The doors and {the|} windows are dirty.
+C|Minhas canetas estão na sua bolsa!|dentro = in|My pens are in your {bag|purse}!
 C|O seu amigo está na cozinha?||Is your friend in the kitchen?
 C|Aquelas janelas são muito grandes.||Those windows are very {big|large}.
 C|O que está na caixa?||What is in the box?
@@ -78,7 +78,7 @@ D|Esta maçã é pequena e velha.||This apple is small and old.
 D|A cama e o sofá são novos.||The bed and {the|} {sofa|couch} are new.
 D|Aquele é o seu professor?||Is that your teacher?
 D|O computador não está na mesa.||The computer is not on the table.
-D|Onde está a garrafa?||Where is the bottle?
+D|A garrafa está na cama! Por quê?||The bottle is on the bed! Why?
 D|Os pratos sujos estão aqui.||The dirty plates are here.
 D|Aquela porta é nova?||Is that door new?
 D|Eu não estou no banheiro.||I am not in the bathroom.
@@ -92,16 +92,16 @@ E|O seu quarto é grande?||Is your bedroom {big|large}?
 E|Este livro é muito bom.|bom = good|This book is very good.
 E|Aquela caixa velha está suja.||That old box is dirty.
 E|O cantor não está em casa.||The singer is not {at|} home.
-E|Estas xícaras são novas.||These cups are new.
-E|Onde estão as minhas canetas?||Where are my pens?
+E|Onde estão as xícaras e os pratos?||Where are the cups and {the|} plates?
+E|Estas canetas são novas ou velhas?||Are these pens new or old?
 E|A casa é velha, mas grande.||The house is old, but {|it is} {big|large}.
 E|O que são aquelas caixas?||What are those boxes?
 E|O banheiro novo é muito pequeno.||The new bathroom is very small.
-E|Seu computador está aqui.||Your computer is here.
-E|A maçã não está suja.||The apple is not dirty.
+E|Seu computador está aqui, no meu quarto.||Your computer is here, in my bedroom.
+E|Quem é a mulher na janela?|na janela = at the window|Who is the woman {at|in} the window?
 E|Aquela menina alta é minha amiga.||That tall girl is my friend.
 E|Este não é o seu prato.||This is not your plate.
-E|As janelas e as portas são novas.||The windows and {the|} doors are new.
+E|O seu professor está na porta!|na porta = at the door|Your teacher is at the door!
 E|Os livros estão na mesa?||Are the books on the table?
 E|Aquilo é uma laranja ou uma maçã?||Is that an orange or an apple?
 `;

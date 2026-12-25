@@ -90,8 +90,8 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     assert.equal(await page.evaluate(()=>R.g.drills[0].level),1);
     await page.getByRole("button",{name:"Concluir exercício"}).click();
     for (const [language,engine,annotation,comparison,reply,provisional] of [
-      ["en","Tutor’s review","Note saved.",/Better was Rxd3|Rxd3 was much better/,/The rook on d1 was already under attack\. You played h3|the reason does not fit in one sentence/,/Provisional evaluation/],
-      ["es","Revisión del tutor","Nota guardada.",/Mejor era Txd3|Txd3 era mucho mejor/,/La torre en d1 ya estaba[^.]*\. Jugaste h3|el motivo no cabe en una frase/,/Evaluación provisional/]
+      ["en","Tutor’s review","Note saved.",/Better was Rxd3|Rxd3 was much better/,/The rook on d1 was already under attack, and h3 does not deal with it|the reason does not fit in one sentence/,/Provisional evaluation/],
+      ["es","Revisión del tutor","Nota guardada.",/Mejor era Txd3|Txd3 era mucho mejor/,/La torre en d1 ya estaba bajo ataque, y h3 no lo resuelve|el motivo no cabe en una frase/,/Evaluación provisional/]
     ]) {
       await openSettings(page,"settingsAccess");
       await page.locator('[data-pref="language"]').selectOption(language);

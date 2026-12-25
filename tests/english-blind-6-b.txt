@@ -2,10 +2,10 @@
 +|c1.B6|They're not here.
 -|c1.B6|They not are here.
 -|c1.B6|They aren't there.
-+|c1.E7|The drivers are here.
-+|c1.E7|The chauffeurs are here.
--|c1.E7|The drivers is here.
--|c1.E7|The driver is here.
++|c1.E7v|The drivers are here.
++|c1.E7v|The chauffeurs are here.
+-|c1.E7v|The drivers is here.
+-|c1.E7v|The driver is here.
 +|c1.E11|Where is your teacher?
 +|c1.E11|Where's your professor?
 -|c1.E11|Where your teacher is?
@@ -34,10 +34,10 @@
 +|c1.D15|Where are the kids?
 -|c1.D15|Where is the boys?
 -|c1.D15|Where are the girls?
-+|c2.D15|Where is the bottle?
-+|c2.D15|Where's the bottle?
--|c2.D15|Where the bottle is?
--|c2.D15|Where is the glass?
++|c2.D15v|Where is the bottle?
++|c2.D15v|Where's the bottle?
+-|c2.D15v|Where the bottle is?
+-|c2.D15v|Where is the glass?
 +|c2.E19|Are the books on the table?
 +|c2.E19|Are the books on the desk?
 -|c2.E19|Are the books in table?
@@ -54,10 +54,10 @@
 +|c2.B1|Is this one an orange?
 -|c2.B1|Is this a orange?
 -|c2.B1|Is this an apple?
-+|c2.B20|The couch isn't dirty.
-+|c2.B20|The sofa is not dirty.
--|c2.B20|The sofa no is dirty.
--|c2.B20|The sofa isn't clean.
++|c2.B20v|The couch isn't dirty.
++|c2.B20v|The sofa is not dirty.
+-|c2.B20v|The sofa no is dirty.
+-|c2.B20v|The sofa isn't clean.
 +|c2.A15|My bed is new.
 +|c2.A15|My bed's new.
 -|c2.A15|My bed it's new.
@@ -86,10 +86,10 @@
 +|c3.E15|At eight o'clock, I'm at work.
 -|c3.E15|I'm in the work at eight.
 -|c3.E15|I'm at school at eight.
-+|c3.B11|Is the school big?
-+|c3.B11|Is the school large?
--|c3.B11|The school big?
--|c3.B11|Is the school old?
++|c3.B11v|Is the school big?
++|c3.B11v|Is the school large?
+-|c3.B11v|The school big?
+-|c3.B11v|Is the school old?
 +|c3.D11|It's three in the afternoon.
 +|c3.D11|It is three o'clock in the afternoon.
 -|c3.D11|Are three hours in the afternoon.

@@ -4,6 +4,12 @@
 
 Nada. Não há plano pago, anúncio nem compra dentro do app, e o código é aberto. A licença garante que continue assim para qualquer cópia.
 
+## Como apoiar o LanceMate?
+
+No app, em Mais, toque em **Apoiar o LanceMate**. A tela mostra para onde vai o dinheiro e quanto falta em cada meta. A doação acontece fora do app: por Pix, no [LivePix](https://livepix.gg/lancemate), ou por cartão, no [GitHub Sponsors](https://github.com/sponsors/CaioWill). Apoiar é opcional e não libera nenhuma função: o app é igual para todo mundo.
+
+Quem quiser recebe um agradecimento no perfil. Entre na sua conta, abra a mesma tela e toque em **Já apoiei**. A equipe confere à mão, porque o Pix e o GitHub não dizem qual é a sua conta no app. Quem apoiou uma vez ganha a conquista Apoiador. Quem apoia todo mês ganha também a conquista Patrocinador e um selo no nome, até a data marcada. O valor nunca aparece, e dá para desligar o selo no perfil.
+
 ## É seguro instalar fora da loja?
 
 O APK só vem da página de [versões](https://github.com/CaioWill/LanceMate/releases/latest) deste projeto. O código que gera o arquivo está aqui, para quem quiser ler. Cada versão traz um arquivo `.sha256`: compare com o que você baixou.

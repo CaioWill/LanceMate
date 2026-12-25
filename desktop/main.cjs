@@ -131,6 +131,10 @@ async function registerPacks() {
   app.on("will-quit",()=>packs.close());
 }
 
+// The page to support the project, in the person's browser. The address is written here, and the app page cannot change it.
+const SUPPORT="https://livepix.gg/lancemate",SPONSORS="https://github.com/sponsors/CaioWill";
+function registerSupport() {for (const [name,address] of [["support:open",SUPPORT],["support:card",SPONSORS]]) ipcMain.handle(name,async event=>{ownPage(event);await shell.openExternal(address);});}
+
 function registerStockfish() {
   const engineDir=path.join(app.getPath("userData"),"engines");
   const supported=process.platform==="linux"&&process.arch==="x64";
@@ -214,6 +218,7 @@ if (!app.requestSingleInstanceLock()) {
     registerStockfish();
     await registerPacks();
     registerUpdates();
+    registerSupport();
     await openWindow();
     app.on("activate",()=>{
       if (!BrowserWindow.getAllWindows().length) openWindow().catch(startupFailure);

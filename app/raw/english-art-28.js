@@ -2,7 +2,7 @@
 /* Desenhos da unidade 28. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,NIGHT,PEACH,PALE,arrow,at,bars,bill,bubble,c,cal,car,clock,cloud,coins,cross,desk,door,flat,g,ground,heart,house,laptop,line,p,paper,person,phone,plant,r,room,say,shine,sky,sun,tick,tower,tree,txt}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,NIGHT,PALE,PEACH,SKIN,SKY,STONE,WALL,WOOD,WOOD2,arrow,at,bars,bubble,c,cal,car,clock,cloud,coins,flat,g,ground,house,laptop,line,p,paper,person,r,room,shine,sky,sun,tick,tree,txt}=A.kit;
 const bolt=(x,y,k,f=GOLD)=>at(x,y,k,p("M6-34-22 6H-4L-8 34 22-8H4z",f));
 const bot=(x,y,k,o={})=>at(x,y,k,line("M0-62V-78",INK,4)+c(0,-80,5,HOT)+r(-26,-62,52,38,STONE,8)+c(-11,-44,6,"#fff")+c(11,-44,6,"#fff")+c(-11,-44,2.5,INK,"")+c(11,-44,2.5,INK,"")+line("M-9-32H9",INK,3)+r(-30,-20,60,50,o.b||GLASS,8)+r(-14,-8,28,18,"#fff",3)+line("M-9 1H9",HOT,4)+line("M-30-8-46 12M30-8 "+(o.r||"46 12"),INK,9)+line("M-30-8-46 12M30-8 "+(o.r||"46 12"),STONE,5)+r(-24,30,18,16,INK,3)+r(6,30,18,16,INK,3));
 const earth=(x,y,k)=>at(x,y,k,c(0,0,40,"#7fb6c8")+flat("M-34-14Q-22-34-4-32 2-20-8-14-4-2-18 2-30 0-34-14zM8-6Q24-14 34-4 34 14 20 26 8 22 10 8zM-20 16Q-8 12-2 24-8 34-14 30z",LEAF)+c(0,0,40,"none"));

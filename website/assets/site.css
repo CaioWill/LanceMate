@@ -23,6 +23,7 @@ nav a:hover,nav a:active,.secondary:hover,.doclink:hover{background:var(--raised
 .steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;counter-increment:step}
 .steps li::before{content:counter(step);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--hero-tint);color:var(--accent);font-weight:750;font-size:.9rem}
 .steps[hidden]{display:none}
+.supporters{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:20px}
 .value-band{background:var(--surface);border-block:1px solid var(--line)}
 .values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:16px}
 .values strong{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;min-height:44px}

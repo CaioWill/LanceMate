@@ -62,6 +62,8 @@ import org.json.JSONObject;
 public final class MainActivity extends Activity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String APP_PATH = "/assets/index.html";
+    private static final String SUPPORT_URL = "https://livepix.gg/lancemate";
+    private static final String SPONSORS_URL = "https://github.com/sponsors/CaioWill";
     private static final String APP_URL = "https://" + APP_HOST + APP_PATH;
     private static final String ENGLISH_PATH = "/assets/raw/english.html";
     private static final String ENGLISH_URL = "https://" + APP_HOST + ENGLISH_PATH;
@@ -948,6 +950,28 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public boolean share(String text) {
             return ShareText.allowed(text) && send(text);
+        }
+
+        /** Opens the page to support the project in the browser of the device. The addresses are written here and the page of the app cannot change them. */
+        @JavascriptInterface
+        public boolean openSupport() {
+            return openOutside(SUPPORT_URL);
+        }
+
+        /** The same, by card, through GitHub Sponsors. */
+        @JavascriptInterface
+        public boolean openSponsors() {
+            return openOutside(SPONSORS_URL);
+        }
+
+        private boolean openOutside(String address) {
+            Intent page = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE);
+            try {
+                startActivity(page);
+                return true;
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
         }
 
         /** Opens the system sheet with the problem reports, only when the student taps to share them. */

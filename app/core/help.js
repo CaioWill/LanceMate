@@ -58,6 +58,7 @@ const HELP_GO={
   access:[["Abrir {Acessibilidade e idioma}","Open {Acessibilidade e idioma}","Abrir {Acessibilidade e idioma}"],helpSettings("settingsAccess")],
   data:[["Abrir {Conta e dados}","Open {Conta e dados}","Abrir {Conta e dados}"],helpSettings("settingsAccount")],
   account:[["Abrir minha conta","Open my account","Abrir mi cuenta"],()=>selectTab("online",{account:true})],
+  support:[["Apoiar o LanceMate","Support LanceMate","Apoyar LanceMate"],()=>openSupport()],
   share:[["Compartilhar o LanceMate","Share LanceMate","Compartir LanceMate"],()=>openShare()],
   team:[["Falar com a equipe","Talk to the team","Hablar con el equipo"],()=>helpTeam()]
 };
@@ -93,7 +94,13 @@ const HELP_ITEMS=[
  k:"tema escuro claro noite peças tabuleiro aparência theme dark light night board pieces tema oscuro claro noche tablero"},
 {id:"help",t:"start",go:"share",q:["Como posso ajudar o projeto?","How can I help the project?","¿Cómo puedo ayudar al proyecto?"],
  a:["Mostre o LanceMate a alguém e conte o que está ruim ou errado. Quem ensina xadrez ou inglês ajuda muito lendo as aulas.","Show LanceMate to someone and tell us what is bad or wrong. If you teach chess or English, reading the lessons helps a lot.","Muéstrale LanceMate a alguien y cuenta qué está mal. Si enseñas ajedrez o inglés, leer las lecciones ayuda mucho."],
- k:"contribuir colaborar doar compartilhar amigo contribute donate share friend contribuir donar compartir amigo"},
+ k:"contribuir colaborar compartilhar amigo contribute share friend contribuir compartir amigo"},
+{id:"support",t:"start",go:"support",q:["Como apoiar o LanceMate?","How do I support LanceMate?","¿Cómo apoyo a LanceMate?"],
+ a:["Em Mais, toque em {Apoiar o LanceMate}. A tela mostra para onde vai o dinheiro, e o Pix (LivePix) ou o cartão (GitHub) abrem fora do app. Apoiar é opcional e não libera nenhuma função: o app é igual para todo mundo.","In More, tap {Apoiar o LanceMate}. The screen shows where the money goes, and Pix (LivePix) or card (GitHub) open outside the app. Supporting is optional and unlocks no feature: the app is the same for everyone.","En Más, toca {Apoiar o LanceMate}. La pantalla muestra adónde va el dinero, y Pix (LivePix) o la tarjeta (GitHub) se abren fuera de la app. Apoyar es opcional y no desbloquea ninguna función: la app es igual para todos."],
+ k:"cartão card tarjeta github sponsors doar doação dinheiro pix livepix apoiar meta donate donation money give support goal donar donación dinero apoyar"},
+{id:"support-thanks",t:"start",go:"support",q:["Já apoiei. Como recebo o agradecimento?","I have donated. How do I get the thank you?","Ya apoyé. ¿Cómo recibo el agradecimiento?"],
+ a:["Entre na sua conta, abra {Apoiar o LanceMate} e toque em {Já apoiei}. A equipe confere à mão. Quem apoiou ganha a conquista Apoiador. Quem apoia todo mês ganha também a Patrocinador e o selo no nome, até a data marcada. O selo desliga no seu perfil. Nada disso dá vantagem, e o valor nunca aparece.","Sign in, open {Apoiar o LanceMate} and tap {Já apoiei}. The team checks it. Whoever gave gets the Supporter achievement. Whoever gives every month also gets Sponsor and the badge on their name, until the date shown. You can hide the badge on your profile. None of this gives an advantage, and the amount is never shown.","Entra en tu cuenta, abre {Apoiar o LanceMate} y toca {Já apoiei}. El equipo lo comprueba a mano. Quien apoyó gana el logro Donante. Quien apoya cada mes gana también Patrocinador y la insignia en el nombre, hasta la fecha indicada. Se desactiva en tu perfil. Nada de esto da ventaja, y el importe nunca aparece."],
+ k:"selo patrocinador apoiador agradecimento conquista medalha badge sponsor supporter thank you insignia agradecimiento logro doei donated doné"},
 /* ---------- aulas e revisão ---------- */
 {id:"plan",t:"learn",go:"plan",q:["Como funciona o Meu plano?","How does My plan work?","¿Cómo funciona Mi plan?"],
  a:["O tutor olha suas aulas, seus puzzles e suas partidas e escolhe o próximo passo, com o motivo. Você pode estudar outra coisa a qualquer hora.","The tutor looks at your lessons, puzzles and games and chooses the next step, with the reason. You can study something else at any time.","El tutor mira tus lecciones, puzzles y partidas y elige el siguiente paso, con el motivo. Puedes estudiar otra cosa cuando quieras."],

@@ -75,7 +75,7 @@ D|Se este quadro tivesse valor, já teria sido vendido.|quadro = painting|If thi
 D|Você sabe qual é a prioridade hoje?||Do you know what {the priority is today|today's priority is}?
 D|Ela pediu demissão sem dar um motivo.||She {resigned|quit} without giving {a|any} reason.
 D|Na verdade, a loja estava sendo vendida.||{Actually, the {store|shop} was being sold|The {store|shop} was actually being sold}.
-D|Eu senti falta de tudo, especialmente da comida.||I missed everything, {especially|particularly} the food.
+D|Eu senti falta de tudo, especialmente da comida.||I missed {everything|it all}, {especially|particularly} the food.
 D|Ele nem se deu ao trabalho de responder.|se dar ao trabalho = bother|He did not even bother {to {answer|reply|respond}|{answering|replying|responding}}.
 D|A professora que me inspirou se aposentou.||The teacher {who|that} inspired me {retired|has retired}.
 D|O seu trabalho deveria ter sido mais valorizado.|valorizar = appreciate|Your work should have been {appreciated more|more appreciated}.

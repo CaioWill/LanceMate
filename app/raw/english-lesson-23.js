@@ -63,7 +63,7 @@ C|Eu me culpo pelo resultado.|me culpar = blame myself|I blame myself for the {r
 C|A culpa é dele, e não sua.|dele, depois de is = his; sua, no fim = yours|It is his fault, {|and }not yours.
 C|Se você fosse mais cuidadoso, não perderia essa chance.|cuidadoso = careful; perder uma chance = miss|If you were more careful, you would not {miss|lose} {that|this} chance.
 C|O motorista descuidado foi resgatado vivo.||The {careless|reckless} driver was {rescued|saved} alive.
-C|Prevenir uma emergência é a melhor escolha.||{Preventing|To prevent} an emergency is the best choice.
+C|Prevenir uma emergência é a melhor escolha.||{{Preventing|To prevent} an emergency is the best choice|The best choice is {to prevent|preventing} an emergency}.
 D|Eu queria não ter ignorado o aviso.|queria, aqui = I wish|I wish {|that }I had not ignored the warning.
 D|A vítima foi levada para o hospital.||{The victim was taken to {the |}hospital|They took the victim to {the |}hospital}.
 D|Você sabe quem viu a batida?||Do you know who {saw|witnessed} the crash?

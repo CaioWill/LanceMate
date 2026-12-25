@@ -2,7 +2,7 @@
 /* Desenhos da unidade 9. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,cloud,drops,flat,g,ground,house,line,p,person,puff,r,room,sky,tree,umbrella}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN2,SKY,STONE,WOOD,WOOD2,arrow,at,c,cloud,drops,flat,g,ground,house,line,p,person,puff,r,room,sky,txt,umbrella}=A.kit;
 /* peças de tempo e natureza */
 const SEA="#7fbccb",NIGHT="#35505a",SNOW="#eef4f2";
 const sun=(x,y,q,f=GOLD)=>c(x,y,q,f)+[0,45,90,135,180,225,270,315].map(a=>{const k=a*Math.PI/180;return line(`M${(x+Math.cos(k)*(q+9)).toFixed(1)} ${(y+Math.sin(k)*(q+9)).toFixed(1)}L${(x+Math.cos(k)*(q+19)).toFixed(1)} ${(y+Math.sin(k)*(q+19)).toFixed(1)}`,f,6);}).join("");
@@ -12,9 +12,9 @@ const peak=(x,y,w,h,f)=>p(`M${x} ${y}L${x+w/2} ${y-h}L${x+w} ${y}z`,f)+p(`M${x+w
 const birdy=(x,y,k,f)=>g(`translate(${x} ${y}) scale(${k})`,p("M-46 6Q-40-26-8-28Q4-52 28-46Q46-40 44-22L62-14 44-8Q42 26 4 28Q-26 30-46 6L-74 14-66-8z",f)+c(28,-28,4,INK,"")+p("M-24-4Q0-20 16 0Q4 18-20 12z",HOT2));
 const mitt=(x,y,k,f,m=1)=>g(`translate(${x} ${y}) scale(${k*m} ${k})`,p("M-26 40V-20Q-26-26-20-26T-14-20V-42Q-14-50-7-50T0-42V-48Q0-56 7-56T14-48V-40Q14-48 21-48T28-40V-2L38-16Q46-22 50-14Q52-8 46 2L28 30V40z",f)+r(-30,36,62,20,HOT2,5));
 A.add({
-forecast:room(SKY,WOOD)+r(30,20,260,150,INK,10)+r(40,30,240,130,"#fff",4)+[["S",84],["T",160],["Q",236]].map(([d,x],i)=>r(x-34,40,68,110,i===1?HOT:"#eef0e6",6,i===1?S:"")+`<text x="${x}" y="62" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="${i===1?"#fff":INK}">${d}</text>`).join("")+c(84,96,16,GOLD)+cloud(160,94,"#fff",.4)+drops([[146,114],[162,114],[178,114]],"#fff")+cloud(236,96,STONE,.4)+line("M70 136H98M222 136H250",STONE,6)+line("M146 142H174",'#fff',6)+line("M160 170V196M116 198H204",INK,9),
+"forecast":room(SKY,WOOD)+r(26,20,268,154,INK,8)+r(36,30,248,134,"#dcebea",4)+[["M",0],["T",1],["W",2]].map(([d,i])=>r(46+i*78,40,70,112,i===1?HOT:"#fff",5)+txt(81+i*78,64,d,22,i===1?"#fff":INK)).join("")+A.kit.sun(81,100,13)+cloud(160,98,"#fff",.42)+drops([[146,116],[162,116],[178,116]],"#fff")+cloud(238,102,STONE,.42)+line("M160 174V204M112 206H208",INK,9),
 temperature:room(SKY,WOOD)+r(136,16,48,152,"#fff",24)+c(160,176,36,HOT)+r(150,70,20,92,HOT,8,"")+c(160,176,26,HOT,"")+[0,1,2,3,4].map(i=>line(`M190 ${40+i*24}H${i%2?204:214}`,INK,5)).join("")+sun(262,52,20)+flake(62,56,24,"#5aa3b8",5)+arrow("M116 146V84",116,78,-90,HOT2),
-cloud:sky()+c(82,58,28,GOLD)+cloud(168,122,HOT,1.55)+line("M112 132Q124 142 138 134M186 118Q200 130 216 118","#ffb59f",6)+puff(272,48,.34),
+"cloud":flat("M0 0H320V240H0z","#8ec5dd")+at(176,118,2.05,p("M-46 22Q-66 20-64 2T-40-14Q-34-40-6-36T26-18Q56-24 58 2T38 22z","#fff"))+line("M108 158H238",STONE,7)+puff(54,48,.6)+puff(284,40,.5),
 wind:sky()+ground()+line("M-6 72H176Q206 72 204 48T176 32 160 50",HOT,11)+line("M-6 106H232Q264 106 262 80T232 64",HOT,11)+line("M-6 140H140Q168 142 166 164T142 178",HOT,11)+g("translate(276 198) rotate(16)",line("M0 0Q-2-50-10-86",WOOD2,10)+p("M-10-90Q28-104 50-86Q64-66 40-56Q22-40 0-52Q-24-62-10-90z",LEAF))+[[214,136],[238,152],[196,176]].map(([x,y])=>g(`translate(${x} ${y}) rotate(-24)`,p("M-10 0Q0-10 12 0Q0 10-10 0z",LEAF))).join(""),
 fog:flat("M0 0H320V240H0z","#dfe3dc")+ground(196)+house(190,86,{s:1})+pine(70,192,.95)+[[-10,72,190],[96,98,240],[-20,126,210],[60,152,280],[-10,180,180]].map(([x,y,w],i)=>r(x,y,w,17,i%2?"#ec8a6d":HOT,8,'opacity=".82"')).join(""),
 snow:flat("M0 0H320V240H0z","#c8d8d6")+flat("M0 176Q80 156 160 176T320 172V240H0z",SNOW)+line("M0 176Q80 156 160 176T320 172",INK,3)+[[50,40,15],[110,82,12],[186,34,16],[250,72,13],[292,28,11],[36,110,11],[222,120,10]].map(([x,y,q])=>flake(x,y,q,HOT,4)).join("")+c(150,178,30,"#fff")+c(150,132,22,"#fff")+c(143,128,2.4,INK,"")+c(157,128,2.4,INK,"")+p("M150 134 170 138 150 141z",HOT)+line("M122 170 96 150M178 170 204 150",WOOD2,5)+line("M130 150Q150 160 170 150",HOT2,8),

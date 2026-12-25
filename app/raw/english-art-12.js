@@ -2,7 +2,7 @@
 /* Desenhos da unidade 12. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,car,cloud,flat,g,ground,hand,house,line,p,person,r,room,sky,tree}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,c,car,flat,g,ground,line,p,person,r,room,sky}=A.kit;
 /* peças de regra e de mistério */
 const NIGHT="#35505a",PEACH="#ffd9c9";
 const say=(x,y,t,q=30,f=INK)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-size="${q}" font-weight="700" text-anchor="middle" fill="${f}">${t}</text>`;

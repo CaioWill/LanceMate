@@ -68,6 +68,7 @@ async function roomFetch(path, data, signal, token, details=false, config=online
         (response.status===429&&path==="/functions/v1/rooms?community=1"))) {
       const body=await response.json().catch(()=>null);
       if (typeof body?.error==="string"&&body.error.length<=180) error.message=body.error;
+      if (Number.isSafeInteger(body?.seconds)) error.seconds=body.seconds;
     }
     error.status=response.status; throw error;
   }

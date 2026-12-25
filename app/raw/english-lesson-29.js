@@ -45,7 +45,7 @@ B|Você tem alguma tatuagem?||Do you have {any tattoos|a tattoo|any tattoo}?
 B|Está frio, então leve um cachecol.|levar com você = take|It is cold, so {take|bring} a scarf{| with you}.
 B|Eu não sei assobiar.||I {can not|do not know how to} whistle.
 C|O cachorro latiu para a cadeira de rodas.|latir para = bark at|The dog barked at the wheelchair.
-C|O carrinho de bebê é mais leve do que a cadeira de rodas.||The stroller is lighter than the wheelchair.
+C|O carrinho de bebê é mais leve do que a cadeira de rodas.||The {stroller|baby carriage} is lighter than the wheelchair.
 C|O vendedor de rua vende pulseiras de couro.||The {street |}vendor sells leather bracelets.
 C|Esta mochila de couro é cara.||This leather backpack is expensive.
 C|Ela escondeu o colar no bolso.||She hid the necklace in {her|the} pocket.

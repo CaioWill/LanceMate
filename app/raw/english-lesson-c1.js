@@ -12,14 +12,14 @@ A|Eu estou feliz.||I am {happy|glad}.
 A|Você está triste.||You are sad.
 A|Nós somos amigos.||We are friends.
 A|Eles estão em casa.|em casa = at home|They are {at|} home.
-A|Ela é enfermeira.||She is a nurse.
+A|A enfermeira e o médico estão aqui.|e = and|The nurse and {the|} doctor are here.
 A|A menina é alta.||The girl is tall.
 A|Nós estamos aqui.||We are here.
 A|Ela é cantora.||She is a singer.
-A|Você é forte.||You are strong.
+A|Você é um bom amigo.|bom = good|You are a good friend.
 A|Eles estão doentes.||They are {sick|ill}.
 A|Eu sou casado.||I am married.
-A|Ela é jovem.||She is young.
+A|Hoje eu estou em casa.||{Today I am {at|} home|I am {at|} home today}.
 A|O homem é velho.||The man is old.
 A|A mulher está brava.|brava = com raiva|The woman is {angry|mad}.
 A|O menino é baixo.||The boy is short.
@@ -31,13 +31,13 @@ B|Nós não estamos tristes.||We are not sad.
 B|Ele é seu amigo?|seu, sua = your|Is he your friend?
 B|Eles não estão aqui.||They are not here.
 B|Você está bravo?||Are you {angry|mad}?
-B|Ele não é alto.||He is not tall.
+B|Seu amigo não está em casa.|seu, sua = your|Your friend is not {at|} home.
 B|Quem é ela?|quem = who|Who is she?
 B|Ela é a enfermeira.||She is the nurse.
 B|Onde você está?|onde = where|Where are you?
 B|Eu estou no trabalho.|no trabalho = at work|I am at work.
 B|O motorista está doente?||Is the driver {sick|ill}?
-B|Você não é velho.||You are not old.
+B|Você não é velho. Você é jovem!||You are not old. You are young!
 B|A professora é casada?||Is the teacher married?
 B|O menino não é forte.||The boy is not strong.
 B|Eles estão em casa hoje?||Are they {at|} home today?
@@ -46,62 +46,62 @@ B|Quem é o homem alto?||Who is the tall man?
 B|Eu não sou cantor.||I am not a singer.
 C|Eu sou velho, mas sou forte.|mas = but|I am old, but {I am|} strong.
 C|A mulher baixa é minha amiga.||The short woman is my friend.
-C|Nós não somos velhos. Nós somos jovens.||We are not old. We are young.
+C|Quem está doente? O médico!||Who is {sick|ill}? The doctor!
 C|O médico está aqui?||Is the doctor here?
-C|Meu amigo está doente hoje.||My friend is {sick|ill} today.
-C|Os estudantes estão felizes.||The students are happy.
+C|Por que a professora não está aqui?|por que = why|Why is the teacher not here?
+C|Por que os estudantes estão felizes?|por que = why|Why are the students happy?
 C|Onde está a menina?||Where is the girl?
 C|Ela é uma mulher forte.||She is a strong woman.
-C|O cantor é casado?||Is the singer married?
-C|Quem é o professor?||Who is the teacher?
+C|O cantor alto é casado?||Is the tall singer married?
+C|Quem é a mulher jovem?||Who is the young woman?
 C|Eles são meninos altos.||They are tall boys.
 C|Vocês estão bravos hoje?||Are you {angry|mad} today?
-C|A enfermeira não está aqui.||The nurse is not here.
+C|A enfermeira está aqui. E o médico?|e = and|The nurse is here. And the doctor?
 C|O motorista é jovem.||The driver is young.
-C|Ela não é casada.||She is not married.
-C|Os meninos estão em casa.||The boys are {at|} home.
-C|Ele é um homem baixo.||He is a short man.
+C|Meus amigos são casados.||My friends are married.
+C|Os meninos não estão em casa hoje.||The boys are not {at|} home today.
+C|O homem baixo é muito forte.|muito = very|The short man is very strong.
 C|Eu não estou no trabalho hoje.||I am not at work today.
-C|A cantora é minha amiga.||The singer is my friend.
+C|Minha amiga está muito feliz aqui.|muito = very|My friend is very happy here.
 C|Por que você está triste?|por que = why|Why are you sad?
 D|Meu professor é muito alto.|muito = very|My teacher is very tall.
-D|Você é uma boa amiga.|boa = good|You are a good friend.
+D|Você está muito feliz hoje! Por quê?||You are very happy today! Why?
 D|Elas são enfermeiras?||Are they nurses?
-D|O homem casado é motorista.||The married man is a driver.
-D|Nós estamos felizes hoje.||We are happy today.
+D|Meu médico é um homem muito alto.||My doctor is a very tall man.
+D|Eu estou em casa, não no trabalho.||I am {at|} home, not at work.
 D|Eu sou jovem e forte.|e = and|I am young and strong.
 D|A menina doente está em casa.||The {sick|ill} girl is {at|} home.
 D|Por que ele está bravo?||Why is he {angry|mad}?
-D|Nós não somos médicos.||We are not doctors.
-D|O menino baixo é meu amigo.||The short boy is my friend.
+D|Nós não somos médicos. Nós somos enfermeiros.||We are not doctors. We are nurses.
+D|Quem é o menino baixo?||Who is the short boy?
 D|Ela é cantora ou professora?|ou = or|Is she a singer or a teacher?
-D|A mulher não está no trabalho.||The woman is not at work.
+D|A mulher brava é a minha professora!||The {angry|mad} woman is my teacher!
 D|Vocês são estudantes?||Are you students?
-D|Eles não estão bravos.||They are not {angry|mad}.
+D|Por que vocês estão em casa hoje?||Why are you {at|} home today?
 D|Onde estão os meninos?||Where are the boys?
 D|Minha amiga é uma mulher alta.||My friend is a tall woman.
-D|Você não está doente.||You are not {sick|ill}.
-D|O homem velho está triste.||The old man is sad.
+D|Você não está doente. Você está triste.||You are not {sick|ill}. You are sad.
+D|O homem velho está muito feliz hoje.||The old man is very happy today.
 D|Ela está aqui hoje?||Is she here today?
-D|Nós somos casados.||We are married.
-E|Eu não estou triste. Eu estou bravo.||I am not sad. I am {angry|mad}.
+D|Nós somos amigos. Nós não somos casados!||We are friends. We are not married!
+E|Eu sou o médico, não o motorista!||I am the doctor, not the driver!
 E|Quem são eles?||Who are they?
 E|Meu médico é velho.||My doctor is old.
-E|Você é professor ou estudante?|ou = or|Are you a teacher or a student?
+E|Você é forte, mas não é alto.||You are strong, but {|you are} not tall.
 E|As meninas estão em casa?||Are the girls {at|} home?
-E|Ele não é meu amigo.||He is not my friend.
-E|Os motoristas estão aqui.||The drivers are here.
-E|A enfermeira é forte.||The nurse is strong.
+E|Ele é meu professor, não meu amigo.||He is my teacher, not my friend.
+E|Onde estão os motoristas?||Where are the drivers?
+E|A enfermeira é muito boa.|boa = good|The nurse is very good.
 E|Eu estou doente e triste.||I am {sick|ill} and sad.
-E|O cantor não é casado.||The singer is not married.
+E|O cantor está doente hoje.||The singer is {sick|ill} today.
 E|Onde está o seu professor?||Where is your teacher?
-E|Elas são mulheres jovens.||They are young women.
-E|Nós estamos no trabalho hoje.||We are at work today.
+E|Elas são mulheres fortes.||They are strong women.
+E|Você está no trabalho ou em casa?||Are you at work or {at|} home?
 E|Você está feliz aqui?||Are you happy here?
-E|O homem é baixo, mas forte.|mas = but|The man is short, but {|he is} strong.
+E|Você não está no trabalho hoje?||Are you not at work today?
 E|Eu sou velho?||Am I old?
-E|Eles são amigos?||Are they friends?
-E|A professora não está aqui hoje.||The teacher is not here today.
+E|Eles são amigos. Por que estão bravos?||They are friends. Why are they {angry|mad}?
+E|Onde estão a professora e os estudantes?||Where are the teacher and {the|} students?
 E|Meus amigos são altos.||My friends are tall.
 E|Por que eles estão felizes?||Why are they happy?
 `;

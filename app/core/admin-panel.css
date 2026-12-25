@@ -79,6 +79,8 @@ button.adm-back>span { position:absolute; width:1px; height:1px; overflow:hidden
 .adm .adm-details>div { display:grid; gap:8px; padding:4px 0 8px; }
 .adm .adm-details ol { display:grid; gap:6px; margin:0; padding-inline-start:20px; }
 .adm-history { display:grid; margin:0; padding:0; list-style:none; }
+.adm .adm-history .adm-barline { align-items:center; }
+.adm .adm-history .adm-barline button { flex:none; width:auto; min-width:8rem; }
 .adm-history li { display:grid; gap:4px; padding:12px 3px 4px; border-bottom:1px solid var(--line); }
 
 /* Code: "confirm it is you" */
@@ -201,3 +203,17 @@ button.adm-back>span { position:absolute; width:1px; height:1px; overflow:hidden
 .adm .adm-welcome .adm-first :is(h2,p) { text-align:center; text-align-last:center; }
 .adm-first :is(.adm-shield,.adm-link,.adm-code-help) { display:none; }
 @media(min-width:760px) { .adm-other { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; } }
+/* Support goals: each one is a small form of its own, with its place in the order. */
+.adm-goals { display:grid; gap:14px; margin:0; padding:0; list-style:none; }
+.adm-goals li { display:grid; gap:10px; min-width:0; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+.adm-pair { display:grid; align-items:end; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); gap:10px; min-width:0; }
+.adm-tools { display:grid; grid-template-columns:44px 44px minmax(0,1fr); gap:8px; }
+.adm button.adm-tool { display:grid; place-items:center; padding:0; }
+.adm-tool svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.adm .adm-card label.adm-check { display:flex; align-items:center; gap:10px; min-height:44px; }
+.adm .adm-check input { flex:none; margin:0; }
+.adm-pair>button { align-self:stretch; }
+.adm-wait:empty,.adm-card>.adm-error:empty { display:none; }
+.adm-wait:not(:empty) { display:grid; gap:8px; justify-items:center; text-align:center; }
+.adm-wait strong { font-size:1.6rem; font-variant-numeric:tabular-nums; }
+.adm-wait button { width:100%; }

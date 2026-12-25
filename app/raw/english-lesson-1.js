@@ -23,7 +23,7 @@ A|O barulho que você ouviu veio do telhado.||The noise {that|which|} you heard 
 A|Eles moram em um prédio que não tem elevador.||They live in a building {{that|which} does not have {an elevator|a lift}|{that|which} has no {elevator|lift}|without {an elevator|a lift}}.
 A|Meu irmão quebrou a cadeira que eu peguei emprestada.||My brother broke the chair {that|which|} I borrowed.
 A|O contrato diz quem paga os consertos?||Does the contract say who pays for {the repairs|repairs}?
-A|Os móveis que estão lá embaixo pertencem à minha avó.||The furniture {that|which} is downstairs belongs to my {grandmother|grandma}.
+A|Os móveis que estão lá embaixo pertencem à minha avó.||The furniture {{that|which} is |}downstairs belongs to my {grandmother|grandma}.
 B|Eu me mudei para um apartamento que tem duas janelas grandes.||I moved {to|into} an apartment {{that|which} has|with} two {big|large} windows.
 B|O aluguel que nós pagamos é mais caro do que o seu.|mais… do que = more… than|The rent {that|which|} we pay is {more expensive|higher} than yours.
 B|Você já conheceu o dono deste prédio?|alguma vez|Have you {ever met the {owner|landlord} of this building|met the {owner|landlord} of this building {|yet}|already met the {owner|landlord} of this building}?

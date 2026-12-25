@@ -2,7 +2,7 @@
 /* Desenhos do Começo 12. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,chair,clock,drops,flat,g,ground,line,p,person,puff,r,room,sky}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,SKIN,SKY,STONE,WALL,WOOD,WOOD2,arrow,c,chair,clock,drops,flat,g,ground,line,p,person,puff,r,room,sky}=A.kit;
 const BLUE="#5aa3b8";
 const GREY="#b9bfae";
 const DARK="#35505a";
@@ -37,7 +37,7 @@ later:room()+clock(92,116,54,STONE,90,0)+clock(238,116,54,HOT,180,0)+arrow("M116
 soon:room()+line("M96 34H224M96 204H224",INK,12)+p("M108 40H212Q212 88 170 118Q212 150 212 198H108Q108 150 150 118Q108 88 108 40z","#fff")+flat("M140 92H180Q172 106 160 114Q148 106 140 92z",HOT)+flat("M112 196Q112 158 160 142Q208 158 208 196z",HOT)+line("M160 114V146",HOT,5),
 maybe:sky()+ground()+person(160,132,{b:LEAF,s:1.24,l:"M-17 8-36 14-48-2",r:"M17 8 36 14 48-2"})+c(76,70,34,LEAF)+tick(76,70,1.9)+c(244,70,34,GREY)+cross(244,70,1.7)+say(160,72,"?",58,HOT),
 country:flat("M0 0H320V240H0z","#8fbfcb")+p("M92 44Q130 20 164 40Q206 28 236 66Q262 100 232 130Q226 172 184 186Q172 216 154 210Q150 180 122 164Q84 150 78 116Q56 76 92 44z",HOT)+line("M160 124V60",INK,5)+p("M160 60H206L196 74 206 88H160z","#fff")+c(160,126,5,INK,"")+line("M24 60q10-8 20 0t20 0M250 190q10-8 20 0t20 0M30 196q10-8 20 0t20 0","#fff",4),
-language:sky()+bubble(20,26,128,62,HOT,1)+say(84,70,"Olá!",34,"#fff")+bubble(172,26,128,62,HOT2,-1)+say(236,70,"Hello!",32,"#fff")+ground()+person(92,150,{b:LEAF,s:.96})+person(228,150,{b:GOLD,s:.96,long:1,k:SKIN2}),
+"language":room(SKY,WOOD)+person(160,146,{b:HOT,s:1.15,l:"M-17 8-34-6-36-24",r:"M17 8 34-6 36-24"})+A.kit.say(14,20,104,54,"Hello",1,"#fff",28)+A.kit.say(122,8,82,50,"你好",1,GOLD,28)+A.kit.say(214,20,94,54,"Hola",-1,LEAF,28),
 world:dark("#35505a")+globe(160,116,86,HOT),
 gym:room(WALL,STONE)+r(20,20,116,74,GLASS,3)+line("M54 94V206M104 94V206",INK,0.1)+r(84,152,152,18,HOT,6)+line("M104 170V206M216 170V206",INK,8)+line("M66 112H254",INK,8)+r(60,78,18,68,HOT2,5)+r(242,78,18,68,HOT2,5)+r(44,90,16,44,HOT2,4)+r(260,90,16,44,HOT2,4)+line("M108 152V104M212 152V104",INK,6),
 email:room()+table(178)+laptop(160,160,GREY,1.4)+envelope(160,110,HOT,.86)+c(212,76,18,HOT2)+say(212,84,"1",24,"#fff"),

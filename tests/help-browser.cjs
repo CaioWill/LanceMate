@@ -15,7 +15,7 @@ const PROMISE={
   clock:["help",()=>document.querySelector("#physicalClock[open],dialog[open]")!==null],
   english:["english",()=>appShell.part()==="aprender"],cards:["english",()=>appShell.part()==="cartoes"],tutor:["english",()=>appShell.part()==="tutor"],
   look:["config","settingsLook"],chess:["config","settingsPlay"],englishSettings:["config","settingsEnglish"],notices:["config","settingsNotify"],access:["config","settingsAccess"],data:["config","settingsAccount"],
-  account:["online",()=>onlineRoom.accountView],share:["help",()=>document.querySelector("#shareApp[open]")!==null],team:["help",()=>document.querySelector("#helpTeamSheet[open]")!==null]
+  account:["online",()=>onlineRoom.accountView],share:["help",()=>document.querySelector("#shareApp[open]")!==null],support:["help",()=>document.querySelector("dialog.app-support[open]")!==null],team:["help",()=>document.querySelector("#helpTeamSheet[open]")!==null]
 };
 const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celular","phone"],["bakup","backup"],["é de graça?","price"],["notificacao nao chega","noNotice"],["jogar com amigo","online two"],["letra pequena","text"],
   ["modo escuro","dark"],["não entendeu o que eu falei","understood"],["pode estar certa","maybe"],["travou","crash"],["importar lichess","import"],["por que voltou","review"],["microfone","speech"],["meu progresso sumiu","gone"],

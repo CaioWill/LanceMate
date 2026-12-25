@@ -4,7 +4,7 @@
 const fs=require("fs"),path=require("path"),assert=require("assert"),raw=path.join(__dirname,"../app/raw");
 const T=require("../app/core/english-tutor.js"),B=require("../app/raw/english-points.js");require("../app/raw/english-skills.js");require("../app/core/english-coach.js");
 for(const f of fs.readdirSync(raw).filter(f=>/^english-lesson-c?\d+\.js$/.test(f)))require(path.join(raw,f));
-const all=[...B.units.flatMap(B.sentences),...B.R];T.setup(B.words,all,require(path.join(raw,"english-gloss.js")));
+const all=[...B.units.flatMap(B.sentences),...B.R,...require("./english-old.cjs")];T.setup(B.words,all,require(path.join(raw,"english-gloss.js")));
 const of=pt=>{const s=all.find(s=>s.pt===pt);assert(s,"frase sumiu: "+pt);return s;};
 // [português, resposta, o que a explicação precisa dizer, o que ela não pode dizer]
 const WRONG=[

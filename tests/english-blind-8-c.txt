@@ -1,0 +1,360 @@
++|c4.B5|They are not my parents.
++|c4.B5|They're not my parents.
+-|c4.B5|They are not my fathers.|They are not my parents.|"pais" (pai e mãe) = parents, não fathers
+-|c4.B5|They not are my parents.|They are not my parents.|o not vem depois do verbo to be
+-|c4.B5|They aren't my relatives.|They aren't my parents.|relatives = parentes; pais = parents
++|c2.E9v|These cups are new.
++|c2.E9v|These teacups are new.
+-|c2.E9v|This cups are new.|These cups are new.|plural de this é these
+-|c2.E9v|These cups are news.|These cups are new.|adjetivo não tem plural em inglês
+-|c2.E9v|These cups is new.|These cups are new.|sujeito plural pede are
++|c2.D7|My house is here.
++|c2.D7|My home is here.
+-|c2.D7|My house are here.|My house is here.|sujeito singular pede is
+-|c2.D7|My house is hear.|My house is here.|confundiu hear (ouvir) com here (aqui)
+-|c2.D7|The my house is here.|My house is here.|não se usa the antes de possessivo
++|c9.B12|They are not talking.
++|c9.B12|They aren't chatting.
+-|c9.B12|They don't talking.|They aren't talking.|presente contínuo usa are, não do
+-|c9.B12|They are not talk.|They are not talking.|faltou o -ing no verbo
+-|c9.B12|They no are talking.|They are not talking.|negação com not depois do to be, não "no"
++|c7.A19|Our garden has beautiful flowers.
++|c7.A19|Our yard has pretty flowers.
+-|c7.A19|Our garden have beautiful flowers.|Our garden has beautiful flowers.|terceira pessoa do singular: has
+-|c7.A19|Our garden has flowers beautiful.|Our garden has beautiful flowers.|adjetivo vem antes do substantivo
+-|c7.A19|Our garden has beautiful flower.|Our garden has beautiful flowers.|faltou o plural: flowers
++|c10.C3|Was the chicken delicious yesterday?
++|c10.C3|Was the chicken tasty yesterday?
+-|c10.C3|Is the chicken delicious yesterday?|Was the chicken delicious yesterday?|yesterday pede passado: was
+-|c10.C3|Did the chicken was delicious yesterday?|Was the chicken delicious yesterday?|pergunta com to be não usa did
+-|c10.C3|Was the kitchen delicious yesterday?|Was the chicken delicious yesterday?|confundiu kitchen (cozinha) com chicken (frango)
++|c7.E14|Theo lives behind the supermarket.
++|c7.E14|Theo lives behind the grocery store.
+-|c7.E14|Theo live behind the supermarket.|Theo lives behind the supermarket.|faltou o -s da terceira pessoa
+-|c7.E14|Theo lives behind of the supermarket.|Theo lives behind the supermarket.|behind não leva of
+-|c7.E14|Theo lives in front of the supermarket.|Theo lives behind the supermarket.|in front of = na frente de; atrás de = behind
++|c11.B8|Where did you put the fish?
++|c11.B8|Where did you place the fish?
+-|c11.B8|Where you put the fish?|Where did you put the fish?|faltou o auxiliar did na pergunta
+-|c11.B8|Where do you put the fish?|Where did you put the fish?|passado pede did, não do
+-|c11.B8|Where did you putted the fish?|Where did you put the fish?|depois de did o verbo fica na forma base
++|c8.C17|The ball is behind the piano.
++|c8.C17|The ball's behind the piano.
+-|c8.C17|The ball behind the piano.|The ball is behind the piano.|faltou o verbo is
+-|c8.C17|The ball is under the piano.|The ball is behind the piano.|under = embaixo de; atrás de = behind
+-|c8.C17|The ball is behind piano.|The ball is behind the piano.|faltou o artigo the
++|c9.E17|He reads the newspaper in the morning.
++|c9.E17|He reads the paper in the morning.
+-|c9.E17|He reads the newspaper on the morning.|He reads the newspaper in the morning.|parte do dia usa in: in the morning
+-|c9.E17|He reads newspaper in the morning.|He reads the newspaper in the morning.|faltou o artigo the
+-|c9.E17|He reads the journal in the morning.|He reads the newspaper in the morning.|falso cognato: jornal = newspaper
++|c6.L6|Where does she live?
++|c6.L6|Where's she living?
+-|c6.L6|Where she lives?|Where does she live?|faltou o auxiliar does na pergunta
+-|c6.L6|Where does she lives?|Where does she live?|com does o verbo perde o -s
+-|c6.L6|Where do she live?|Where does she live?|she pede does, não do
++|c10.B2|I was not alone.
++|c10.B2|I wasn't by myself.
+-|c10.B2|I were not alone.|I was not alone.|com I o passado do to be é was
+-|c10.B2|I didn't was alone.|I wasn't alone.|to be não usa did na negativa
+-|c10.B2|Wasn't alone.|I wasn't alone.|faltou o sujeito I
++|c12.D8|Who needs a job?
++|c12.D8|Who is in need of a job?
+-|c12.D8|Who need a job?|Who needs a job?|who como sujeito pede verbo com -s
+-|c12.D8|Who needs of a job?|Who needs a job?|need não leva of (precisar de)
+-|c12.D8|Who needs a work?|Who needs a job?|work é incontável; um emprego = a job
++|c3.B19|Is he thirty years old?
++|c3.B19|Is he thirty?
+-|c3.B19|Does he have thirty years old?|Is he thirty years old?|idade usa to be, não have
+-|c3.B19|Is he thirty years?|Is he thirty years old?|faltou old: thirty years old
+-|c3.B19|Is he thirteen years old?|Is he thirty years old?|thirteen = treze; trinta = thirty
++|c12.A3|We need to pay the bill.
++|c12.A3|We have to pay the bill.
+-|c12.A3|We need pay the bill.|We need to pay the bill.|need pede to antes do verbo
+-|c12.A3|We need to pay the count.|We need to pay the bill.|conta de pagar = bill, não count
+-|c12.A3|We need to pay bill.|We need to pay the bill.|faltou o artigo the
++|c6.D4|What do you eat for lunch?
++|c6.D4|What do you have for lunch?
+-|c6.D4|What you eat for lunch?|What do you eat for lunch?|faltou o auxiliar do
+-|c6.D4|What do you eat in the lunch?|What do you eat for lunch?|no almoço = for lunch
+-|c6.D4|What are you eat for lunch?|What do you eat for lunch?|presente simples usa do, não are
++|c7.C5|The airport is very big.
++|c7.C5|The airport is really large.
+-|c7.C5|The airport is very bigger.|The airport is very big.|bigger é comparativo; aqui é só big
+-|c7.C5|Airport is very big.|The airport is very big.|faltou o artigo the
+-|c7.C5|The airport is much big.|The airport is very big.|muito antes de adjetivo = very
++|c2.E5|Is your room big?
++|c2.E5|Is your bedroom large?
+-|c2.E5|Your room big?|Is your room big?|faltou o verbo is na pergunta
+-|c2.E5|Is big your room?|Is your room big?|ordem da pergunta: is + sujeito + adjetivo
+-|c2.E5|Is your quarter big?|Is your room big?|falso cognato: quarto = room/bedroom
++|c4.E9|My father is not here.
++|c4.E9|My dad isn't here.
+-|c4.E9|My father don't is here.|My father isn't here.|to be não usa don't na negativa
+-|c4.E9|My father is not her.|My father is not here.|confundiu her (ela/dela) com here (aqui)
+-|c4.E9|My father are not here.|My father is not here.|sujeito singular pede is
++|c5.E1|Nina cooks for her friends.
++|c5.E1|Nina cooks for friends.
+-|c5.E1|Nina cook for her friends.|Nina cooks for her friends.|faltou o -s da terceira pessoa
+-|c5.E1|Nina cooks to her friends.|Nina cooks for her friends.|para (em benefício de) = for, não to
+-|c5.E1|Nina cooks for his friends.|Nina cooks for her friends.|dela = her; his = dele
++|c2.A14|That is my bag.
++|c2.A14|That's my purse.
+-|c2.A14|This is my bag.|That is my bag.|aquela (longe) = that; this = esta
+-|c2.A14|That is mine bag.|That is my bag.|antes de substantivo usa my, não mine
+-|c2.A14|That is my bags.|That is my bag.|bolsa está no singular
++|c4.B15|Is his daughter a student?
++|c4.B15|Is his daughter in school?
+-|c4.B15|Is his daughter student?|Is his daughter a student?|profissão/ocupação pede o artigo a
+-|c4.B15|Is her daughter a student?|Is his daughter a student?|dele = his; her = dela
+-|c4.B15|Does his daughter a student?|Is his daughter a student?|pergunta com to be usa is, não does
++|c4.B19|What is your son's name?
++|c4.B19|What's the name of your son?
+-|c4.B19|What is your son name?|What is your son's name?|faltou o 's de posse
+-|c4.B19|What is the your son's name?|What is your son's name?|não se usa the antes de possessivo
+-|c4.B19|How is your son's name?|What is your son's name?|pergunta de nome usa what, não how
++|c11.C17|I left work at five.
++|c11.C17|I left work at five o'clock.
+-|c11.C17|I leaved work at five.|I left work at five.|leave é irregular: passado left
+-|c11.C17|I left work in five.|I left work at five.|hora usa at
+-|c11.C17|I left of work at five.|I left work at five.|leave work não leva of
++|18.D13|The speakers are more expensive than the television.
++|18.D13|The speakers cost more than the TV.
+-|18.D13|The speakers are more expensive that the TV.|The speakers are more expensive than the TV.|comparação usa than, não that
+-|18.D13|The sound boxes are more expensive than the TV.|The speakers are more expensive than the TV.|tradução literal: caixas de som = speakers
+-|18.D13|The speakers are expensiver than the TV.|The speakers are more expensive than the TV.|adjetivo longo faz comparativo com more
++|1.C6|Why did you agree to such a bad contract?
++|1.C6|Why did you agree to a contract that bad?
+-|1.C6|Why did you agree to a so bad contract?|Why did you agree to such a bad contract?|tão + adjetivo + substantivo = such a
+-|1.C6|Why you agreed to such a bad contract?|Why did you agree to such a bad contract?|faltou o auxiliar did na pergunta
+-|1.C6|Why did you agree to such bad contract?|Why did you agree to such a bad contract?|faltou o artigo a depois de such
++|12.A4|He must be the detective.
++|12.A4|He has to be the detective.
+-|12.A4|He must to be the detective.|He must be the detective.|must não leva to
+-|12.A4|He should be the detective.|He must be the detective.|dedução quase certa = must; should = deveria
+-|12.A4|He must is the detective.|He must be the detective.|depois de modal o verbo fica na forma base: be
++|16.E18|He never admits that he is wrong.
++|16.E18|He never admits he's wrong.
+-|16.E18|He never admits that is wrong.|He never admits that he is wrong.|faltou o sujeito he
+-|16.E18|He doesn't never admit that he is wrong.|He never admits that he is wrong.|dupla negação: never já é negativo
+-|16.E18|He admits never that he is wrong.|He never admits that he is wrong.|never vem antes do verbo principal
++|14.B3|He doesn't have the patience for puzzles.
++|14.B3|He has no patience for puzzles.
+-|14.B3|He doesn't has patience for puzzles.|He doesn't have patience for puzzles.|depois de doesn't usa have
+-|14.B3|He has no patients for puzzles.|He has no patience for puzzles.|patients = pacientes; paciência = patience
+-|14.B3|He have no patience for puzzles.|He has no patience for puzzles.|terceira pessoa do singular: has
++|17.A19|Working as a volunteer is fun.
++|17.A19|Working as a volunteer is a lot of fun.
+-|17.A19|Working as volunteer is fun.|Working as a volunteer is fun.|faltou o artigo a antes da ocupação
+-|17.A19|Working as a volunteer is funny.|Working as a volunteer is fun.|funny = engraçado; divertido = fun
+-|17.A19|Working as a voluntary is fun.|Working as a volunteer is fun.|voluntary é adjetivo; a pessoa é volunteer
++|10.B12|Is the ring gold or silver?
++|10.B12|Is the ring made of gold or silver?
+-|10.B12|The ring is made of gold or silver?|Is the ring made of gold or silver?|faltou inverter is e o sujeito
+-|10.B12|Is the ring made by gold or silver?|Is the ring made of gold or silver?|material usa made of, não made by
+-|10.B12|Does the ring made of gold or silver?|Is the ring made of gold or silver?|made of pede o verbo to be, não does
++|5.B4|The waiter forgot our order.
++|5.B4|Our waiter forgot our order.
+-|5.B4|The waiter forgot our request.|The waiter forgot our order.|pedido no restaurante = order
+-|5.B4|The waiter forgetted our order.|The waiter forgot our order.|forget é irregular: passado forgot
+-|5.B4|The waiter forgot of our order.|The waiter forgot our order.|forget não leva of
++|2.C10|I miss my friends when I'm abroad.
++|2.C10|When I'm overseas, I miss my friends.
+-|2.C10|I miss my friends when I'm in abroad.|I miss my friends when I'm abroad.|abroad não leva preposição
+-|2.C10|I miss of my friends when I'm abroad.|I miss my friends when I'm abroad.|miss não leva of (falta de)
+-|2.C10|I lose my friends when I'm abroad.|I miss my friends when I'm abroad.|lose = perder; sentir falta = miss
++|15.C15|The director said he couldn't confirm the details yet.
++|15.C15|The principal said that he could not confirm the details yet.
+-|15.C15|The director told that he couldn't confirm the details yet.|The director said that he couldn't confirm the details yet.|tell pede a pessoa; sem ela usa said
+-|15.C15|The director said he couldn't confirm the details already.|The director said he couldn't confirm the details yet.|ainda não = not ... yet; already = já
+-|15.C15|The director said he couldn't to confirm the details yet.|The director said he couldn't confirm the details yet.|could não leva to
++|3.E5|She raised two children while she was studying at night.
++|3.E5|She raised two kids while studying at night.
+-|3.E5|She created two children while she was studying at night.|She raised two children while she was studying at night.|criar filhos = raise, não create
+-|3.E5|She raised two childrens while studying at night.|She raised two children while studying at night.|children já é plural
+-|3.E5|She raised two children while was studying at night.|She raised two children while she was studying at night.|faltou o sujeito she depois de while
++|20.C10|Don't run! We have plenty of time.
++|20.C10|Don't run! We've got plenty of time.
+-|20.C10|Not run! We have plenty of time.|Don't run! We have plenty of time.|imperativo negativo usa don't
+-|20.C10|Don't run! We have plenty time.|Don't run! We have plenty of time.|faltou of: plenty of
+-|20.C10|Don't run! Have plenty of time.|Don't run! We have plenty of time.|faltou o sujeito we
++|17.B4|This house is made of bricks.
++|17.B4|This house is made of brick.
+-|17.B4|This house is made in bricks.|This house is made of bricks.|material usa made of
+-|17.B4|This house is make of bricks.|This house is made of bricks.|voz passiva pede o particípio made
+-|17.B4|This house made of bricks.|This house is made of bricks.|faltou o verbo is
++|3.C17|He is hiding something from us.
++|3.C17|He's keeping something from us.
+-|3.C17|He is hiding something of us.|He is hiding something from us.|esconder de alguém = hide from
+-|3.C17|He is hiding something from we.|He is hiding something from us.|depois de preposição usa us, não we
+-|3.C17|He hiding something from us.|He is hiding something from us.|faltou o auxiliar is
++|13.B1|Where are our seats?
++|13.B1|Where are our seats located?
+-|13.B1|Where is our seats?|Where are our seats?|seats é plural: are
+-|13.B1|Where our seats are?|Where are our seats?|na pergunta o verbo vem antes do sujeito
+-|13.B1|Where are ours seats?|Where are our seats?|antes de substantivo usa our, não ours
++|5.E20|When I'm hungry, everything is delicious.
++|5.E20|Everything tastes delicious when I'm hungry.
+-|5.E20|When I have hungry, everything is delicious.|When I am hungry, everything is delicious.|estar com fome = be hungry, não have
+-|5.E20|When I'm hungry, everything are delicious.|When I'm hungry, everything is delicious.|everything é singular: is
+-|5.E20|When I'm angry, everything is delicious.|When I'm hungry, everything is delicious.|angry = bravo; com fome = hungry
++|11.D17|She is going to design a new lamp.
++|11.D17|She's going to design a new light fixture.
+-|11.D17|She is going to draw a new lamp.|She is going to design a new lamp.|draw = desenhar; projetar = design
+-|11.D17|She going to design a new lamp.|She is going to design a new lamp.|faltou is em be going to
+-|11.D17|She is going to design a lamp new.|She is going to design a new lamp.|adjetivo vem antes do substantivo
++|5.C11|I can't find the big spoon.
++|5.C11|I cannot find the large spoon.
+-|5.C11|I can't to find the big spoon.|I can't find the big spoon.|can't não leva to
+-|5.C11|I don't can find the big spoon.|I can't find the big spoon.|can não usa don't na negativa
+-|5.C11|I can't find the big knife.|I can't find the big spoon.|knife = faca; colher = spoon
++|12.C4|Is he telling the truth?
++|12.C4|Is he being truthful?
+-|12.C4|Is he saying the truth?|Is he telling the truth?|dizer a verdade = tell the truth
+-|12.C4|Is he telling the true?|Is he telling the truth?|true é adjetivo; verdade = truth
+-|12.C4|Does he telling the truth?|Is he telling the truth?|presente contínuo usa is, não does
++|13.E2|I realized that you were right.
++|13.E2|I realized you were right.
+-|13.E2|I realized that you had reason.|I realized that you were right.|tradução literal: ter razão = be right
+-|13.E2|I realized that you was right.|I realized that you were right.|you pede were
+-|13.E2|I realize that you were right.|I realized that you were right.|percebi é passado: realized
++|17.D2|How long have you been holding that ladder?
++|17.D2|How long have you been holding this ladder?
+-|17.D2|How long are you holding that ladder?|How long have you been holding that ladder?|ação que começou no passado e continua = have been + -ing
+-|17.D2|How long time have you been holding that ladder?|How long have you been holding that ladder?|há quanto tempo = how long, sem time
+-|17.D2|How long have you been holding that stairs?|How long have you been holding that ladder?|escada de mão = ladder; stairs é a fixa
++|16.L5|Don't talk to strangers.
++|16.L5|Do not speak to strangers.
+-|16.L5|Don't talk to strange.|Don't talk to strangers.|strange é adjetivo; estranhos = strangers
+-|16.L5|Don't talk to foreigners.|Don't talk to strangers.|foreigners = estrangeiros; estranhos = strangers
+-|16.L5|Don't to talk to strangers.|Don't talk to strangers.|depois de don't o verbo vem sem to
++|16.A16|He washed the dishes, which made me happy.
++|16.A16|He did the dishes, which made me happy.
+-|16.A16|He washed the dishes, what made me happy.|He washed the dishes, which made me happy.|o que (retomando a frase) = which
+-|16.A16|He washed the dishes, which let me happy.|He washed the dishes, which made me happy.|deixar feliz = make happy, não let
+-|16.A16|He did the dishes, which made I happy.|He did the dishes, which made me happy.|objeto do verbo usa me, não I
++|10.E7|If we had time, we would go for a hike.
++|10.E7|If we had time, we'd go hiking.
+-|10.E7|If we would have time, we would go hiking.|If we had time, we would go hiking.|depois de if usa o passado, não would
+-|10.E7|If we had time, we will go hiking.|If we had time, we would go hiking.|condicional hipotética pede would
+-|10.E7|If we had time, we would do a trail.|If we had time, we would go for a hike.|tradução literal: fazer trilha = go for a hike
++|30.D19|We are paying for the comfort.
++|30.D19|We're paying for comfort.
+-|30.D19|We are paying the comfort.|We are paying for the comfort.|pagar por algo = pay for
+-|30.D19|We are paying for the comfortable.|We are paying for the comfort.|comfortable é adjetivo; conforto = comfort
+-|30.D19|We are pay for the comfort.|We are paying for the comfort.|faltou o -ing depois de are
++|31.E2|Slow down, I can't keep up with you.
++|31.E2|Slow down! I can't keep up.
+-|31.E2|Slow down, I can't accompany you.|Slow down, I can't keep up with you.|tradução literal: acompanhar o ritmo = keep up with
+-|31.E2|Slow down, I can't keep up you.|Slow down, I can't keep up with you.|faltou with em keep up with
+-|31.E2|Slow down, can't keep up with you.|Slow down, I can't keep up with you.|faltou o sujeito I
++|28.B3|Our generation is different.
++|28.B3|Ours is a different generation.
+-|28.B3|Our generation is differently.|Our generation is different.|depois de is usa adjetivo, não advérbio
+-|28.B3|The our generation is different.|Our generation is different.|não se usa the antes de possessivo
+-|28.B3|Our generation is difference.|Our generation is different.|difference é substantivo; diferente = different
++|33.B3|My nose is bleeding.
++|33.B3|I have a nosebleed.
+-|33.B3|My nose is blooding.|My nose is bleeding.|sangrar = bleed; blood é o substantivo
+-|33.B3|The nose is bleeding.|My nose is bleeding.|parte do corpo pede possessivo: my
+-|33.B3|My nose are bleeding.|My nose is bleeding.|nose é singular: is
++|31.A20|I'm not going to put up with this anymore.
++|31.A20|I won't put up with this any longer.
+-|31.A20|I won't put up this anymore.|I won't put up with this anymore.|aturar = put up with; faltou with
+-|31.A20|I won't more put up with this.|I won't put up with this anymore.|não mais = not ... anymore, no fim
+-|31.A20|I don't will put up with this anymore.|I won't put up with this anymore.|negativa de will é won't, sem don't
++|28.D9|I wish my car were electric.
++|28.D9|I wish my car was electric.
+-|28.D9|I wish my car is electric.|I wish my car were electric.|depois de I wish usa o passado
+-|28.D9|I wanted that my car were electric.|I wish my car were electric.|desejo irreal = I wish, não I wanted that
+-|28.D9|I wish my car were electrician.|I wish my car were electric.|electrician = eletricista; elétrico = electric
++|27.C16|They criticized the compromise.
++|27.C16|They were critical of the compromise.
+-|27.C16|They criticized the half-term.|They criticized the compromise.|tradução literal: meio-termo = compromise
+-|27.C16|They criticized the commitment.|They criticized the compromise.|commitment = compromisso; meio-termo = compromise
+-|27.C16|They criticized about the compromise.|They criticized the compromise.|criticize não leva preposição
++|36.B16|You insulted me.
++|36.B16|You've insulted me.
+-|36.B16|You insulted I.|You insulted me.|objeto do verbo usa me, não I
+-|36.B16|You insulted to me.|You insulted me.|insult não leva to
+-|36.B16|You me insulted.|You insulted me.|o pronome objeto vem depois do verbo
++|34.C19|Are you completely crazy?
++|34.C19|Are you totally out of your mind?
+-|34.C19|Are you complete crazy?|Are you completely crazy?|antes de adjetivo usa advérbio: completely
+-|34.C19|Do you are completely crazy?|Are you completely crazy?|pergunta com to be não usa do
+-|34.C19|Are you crazy completely?|Are you completely crazy?|o advérbio vem antes do adjetivo
++|41.A4|The movie is overrated. Mind you, I fell asleep in the middle.
++|41.A4|The movie is overrated. Mind you, I did fall asleep halfway through.
+-|41.A4|The movie is overrated. Mind you, I felt asleep in the middle.|The movie is overrated. Mind you, I fell asleep in the middle.|passado de fall é fell; felt é de feel
+-|41.A4|The movie is overestimate. Mind you, I fell asleep in the middle.|The movie is overrated. Mind you, I fell asleep in the middle.|superestimado (filme) = overrated
+-|41.A4|The movie is underrated. Mind you, I fell asleep in the middle.|The movie is overrated. Mind you, I fell asleep in the middle.|underrated = subestimado; superestimado = overrated
++|36.E11|Do you want a hand with the bags?
++|36.E11|Would you like a hand with your luggage?
+-|36.E11|Do you want a hand with the luggages?|Do you want a hand with the luggage?|luggage é incontável, sem plural
+-|36.E11|You want a hand with the bags?|Do you want a hand with the bags?|faltou o auxiliar do
+-|36.E11|Do you want hand with the bags?|Do you want a hand with the bags?|faltou o artigo: a hand
++|42.C4|The disease is widely known and is rarely fatal.
++|42.C4|The illness is well known and seldom fatal.
+-|42.C4|The disease is widely known and is rarely fatally.|The disease is widely known and is rarely fatal.|depois de is usa o adjetivo fatal, não o advérbio
+-|42.C4|The disease is wide known and rarely fatal.|The disease is widely known and rarely fatal.|antes de particípio usa advérbio: widely
+-|42.C4|The disease is widely knew and rarely fatal.|The disease is widely known and rarely fatal.|particípio de know é known
++|36.D13|She would be in a better mood if she had slept.
++|36.D13|If she had slept, she'd be in a better mood.
+-|36.D13|She would be in a better humor if she had slept.|She would be in a better mood if she had slept.|falso cognato: humor (estado) = mood
+-|36.D13|She would be in a better mood if she would have slept.|She would be in a better mood if she had slept.|depois de if usa had + particípio
+-|36.D13|She would be in a better mood if she had sleep.|She would be in a better mood if she had slept.|depois de had usa o particípio slept
++|29.C11|The vendor nodded and put the bracelet in his pocket.
++|29.C11|The vendor nodded and slipped the bracelet into his pocket.
+-|29.C11|The vendor nodded and put the bracelet in your pocket.|The vendor nodded and put the bracelet in his pocket.|seu = dele: his, não your
+-|29.C11|The vendor nodded and puts the bracelet in his pocket.|The vendor nodded and put the bracelet in his pocket.|passado de put é put
+-|29.C11|The vendor made yes and put the bracelet in his pocket.|The vendor nodded and put the bracelet in his pocket.|tradução literal: fazer que sim = nod
++|34.D14|Despite being embarrassed, he danced.
++|34.D14|He danced despite being embarrassed.
+-|34.D14|Despite of being embarrassed, he danced.|Despite being embarrassed, he danced.|despite não leva of
+-|34.D14|Despite be embarrassed, he danced.|Despite being embarrassed, he danced.|depois de despite o verbo vai com -ing
+-|34.D14|Despite being embarrassed, danced.|Despite being embarrassed, he danced.|faltou o sujeito he
++|46.A14|There is no denying that the environment is in danger.
++|46.A14|There's no denying the environment is in danger.
+-|46.A14|There is no deny that the environment is in danger.|There is no denying that the environment is in danger.|a expressão pede -ing: there is no denying
+-|46.A14|There is no denying that the ambient is in danger.|There is no denying that the environment is in danger.|meio ambiente = environment, não ambient
+-|46.A14|There is no denying that the environment is in dangerous.|There is no denying that the environment is in danger.|dangerous é adjetivo; em perigo = in danger
++|33.A12|A cold lasts a week, whereas a chronic illness lasts for years.
++|33.A12|A cold lasts one week, whereas a chronic disease lasts years.
+-|33.A12|A cold last a week, whereas a chronic illness lasts years.|A cold lasts a week, whereas a chronic illness lasts years.|faltou o -s da terceira pessoa
+-|33.A12|A cold lasts a week, whereas a disease chronic lasts years.|A cold lasts a week, whereas a chronic disease lasts years.|adjetivo vem antes do substantivo
+-|33.A12|A cold lasts a weak, whereas a chronic illness lasts years.|A cold lasts a week, whereas a chronic illness lasts years.|weak = fraco; semana = week
++|36.B10|My grandmother spoils her grandchildren.
++|36.B10|My grandma spoils her grandkids.
+-|36.B10|My grandmother spoils her nephews.|My grandmother spoils her grandchildren.|nephews = sobrinhos; netos = grandchildren
+-|36.B10|My grandmother spoils your grandchildren.|My grandmother spoils her grandchildren.|os netos são dela: her, não your
+-|36.B10|My grandmother spoil her grandchildren.|My grandmother spoils her grandchildren.|faltou o -s da terceira pessoa
++|24.A8|If she hadn't rejected the scholarship, she would be in college.
++|24.A8|She'd be in college if she hadn't turned down the scholarship.
+-|24.A8|If she didn't reject the scholarship, she would be in college.|If she hadn't rejected the scholarship, she would be in college.|condição no passado pede hadn't + particípio
+-|24.A8|If she hadn't rejected the purse, she would be in college.|If she hadn't rejected the scholarship, she would be in college.|bolsa de estudos = scholarship; purse é a de mão
+-|24.A8|If she hadn't rejected the scholarship, she will be in college.|If she hadn't rejected the scholarship, she would be in college.|resultado irreal pede would, não will
++|44.E2|Like father, like son.
++|44.E2|It's like father, like son.
+-|44.E2|Such father, such son.|Like father, like son.|tradução literal: a expressão usa like
+-|44.E2|Like father, like sun.|Like father, like son.|sun = sol; filho = son
+-|44.E2|As father, as son.|Like father, like son.|o provérbio usa like, não as
++|42.B10|Are you qualified for this?
++|42.B10|Do you have the qualifications for this?
+-|42.B10|Do you qualified for this?|Are you qualified for this?|qualified é adjetivo: pergunta com are
+-|42.B10|Are you qualify for this?|Are you qualified for this?|depois de are usa o adjetivo qualified
+-|42.B10|Are you qualified for these?|Are you qualified for this?|isto = this; these é plural
++|33.B17|My leg has already healed.
++|33.B17|My leg is healed now.
+-|33.B17|My leg have already healed.|My leg has already healed.|leg é singular: has
+-|33.B17|My leg has already heal.|My leg has already healed.|depois de has usa o particípio healed
+-|33.B17|My leg hasn't healed yet.|My leg has already healed.|já = already; not yet = ainda não
++|24.C13|The architect is rich and single.
++|24.C13|The architect is wealthy and unmarried.
+-|24.C13|The architect is rich and alone.|The architect is rich and single.|alone = sozinho; solteiro = single
+-|24.C13|Architect is rich and single.|The architect is rich and single.|faltou o artigo the
+-|24.C13|The architect is rich and is a single.|The architect is rich and is single.|single é adjetivo: sem artigo a
++|39.A4|There was a rise in prices.
++|39.A4|There has been a rise in prices.
+-|39.A4|There were a rise in prices.|There was a rise in prices.|a rise é singular: was
+-|39.A4|Had a rise in prices.|There was a rise in prices.|haver/ter existencial = there was, não had
+-|39.A4|There was a raise in prices.|There was a rise in prices.|raise = aumento de salário; alta = rise

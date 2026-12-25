@@ -92,7 +92,7 @@ E|A minha camisa ainda não está seca.||My shirt {is not dry yet|is still not d
 E|Por que você está tão nervoso?||Why are you so nervous?
 E|Nós podemos adiar o jantar?||{Can|Could|May} we postpone {the |}dinner?
 E|Eu moro aqui há anos. Porém, não conheço os vizinhos.||I have {lived|been living} here for years. However, I do not know the neighbors.
-E|Ele machucou o tornozelo jogando futebol.||He hurt his ankle playing soccer.
+E|Ele machucou o tornozelo jogando futebol.||He {hurt|injured} his ankle {|while }playing soccer.
 E|Eu passei o dia inteiro limpando.|passar o tempo = spend|I spent {the whole|the entire|all} day cleaning.
 E|Fale baixo para que o bebê não acorde.|falar baixo = speak quietly|{Speak|Talk} quietly so {that |}the baby {does not|will not} wake up.
 E|Embora o carro seja velho, ele anda bem.|andar, aqui = run|{Although|Even though|Though} the car is old, it {runs|works|drives} well.

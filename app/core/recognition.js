@@ -17,7 +17,7 @@ function recognitionSpeed(time){return Object.keys(RECOGNITION_SPEEDS).find(id=>
 function recognitionOpening(moves){return Object.keys(RECOGNITION_OPENINGS).find(id=>RECOGNITION_OPENINGS[id].every((move,i)=>moves[i]===move))||""}
 // Last unlocks read from the ledger, so a cosmetic stays selectable offline. Cosmetic only; never an authority.
 function recognitionRemember(data,key){
-  try{localStorage.setItem("lcRewards",JSON.stringify({key,rewards:RECOGNITION_CATALOG.filter(a=>recognitionAwards(data,key).some(x=>x.id===a.id)).map(a=>a.reward)}))}catch(_){}
+  try{localStorage.setItem("lcRewards",JSON.stringify({key,rewards:RECOGNITION_CATALOG.filter(a=>recognitionAwards(data,key).some(x=>x.id===a.id)).flatMap(a=>a.reward??[])}))}catch(_){}
 }
 function rewardOwned(reward){
   try{

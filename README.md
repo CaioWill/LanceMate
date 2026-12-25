@@ -61,6 +61,12 @@ O app está pronto para usar. Só jogar pela internet e levar o progresso para o
 
 Você não precisa programar. [Conte um problema do app](https://github.com/CaioWill/LanceMate/issues/new/choose), teste no seu celular, corrija uma tradução ou escreva um exercício. Comece por [Como contribuir](CONTRIBUTING.md) ou escolha uma das [primeiras tarefas](docs/primeiras-tarefas.md).
 
+Se quiser, dá para apoiar com um [Pix](https://livepix.gg/lancemate) ou com [cartão, pelo GitHub](https://github.com/sponsors/CaioWill). Apoiar é opcional e não libera nenhuma função: o app é grátis e igual para todo mundo. Quem quiser recebe um agradecimento no perfil.
+
+<!-- Quem apoia: escondido enquanto não houver ninguém. O dono decide cada nome, e só entra quem aceitou aparecer. Para mostrar, tire esta marca e a do fim, aqui e no README.en.md:
+**Quem apoia:** [Nome](https://exemplo.org).
+-->
+
 Tem uma dúvida? Veja as [perguntas frequentes](docs/perguntas.md).
 
 ## Para quem programa

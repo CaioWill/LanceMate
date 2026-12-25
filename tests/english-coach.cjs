@@ -5,7 +5,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const T=require("../app/core/english-tutor.js"),B=require("../app/raw/english-points.js"),raw=path.join(__dirname,"../app/raw");
 for(const f of fs.readdirSync(raw).filter(f=>/^english-lesson-c?\d+\.js$/.test(f)))require(path.join(raw,f));
 require("../app/raw/english-skills.js");require("../app/core/english-coach.js");const X=require("../app/core/english-store.js");
-const {K,ORDER}=globalThis.EnglishSkills,S=B.units.flatMap(B.sentences),all=[...S,...B.R],by=Object.fromEntries(all.map(s=>[s.id,s])),W=Object.fromEntries(B.words.map(w=>[w.id,w]));
+const {K,ORDER}=globalThis.EnglishSkills,S=B.units.flatMap(B.sentences),all=[...S,...B.R],old=require("./english-old.cjs"),by=Object.fromEntries([...all,...old].map(s=>[s.id,s])),W=Object.fromEntries(B.words.map(w=>[w.id,w]));
 T.setup(B.words,all);
 const DAY=864e5,t0=new Date(2026,0,5,10).getTime(),ok=t=>console.log("ok "+t);
 
@@ -54,11 +54,11 @@ assert.deepEqual([high,off],[[],[]]);assert(none<n*.012,"causas sem habilidade: 
 const sk=(id,r)=>T.causes(by[id],T.analyze(r,by[id])).map(c=>c.sk);
 {const s=S.find(s=>s.unit==="c1"&&/^Is he your friend/.test(s.model)),c=T.causes(s,T.analyze("He is your friend?",s))[0];assert.equal(c.sk,"quest.be");assert(!/\bdo\b|does/.test(c.msg+K[c.sk].x.join(" ").replace(/\bdo (que|português|inglês|nome|verbo|lugar)\b/g,"")),"He is your friend? não recebe do/does");}
 /* comentários que já foram falsos, achados ao ler respostas escritas às cegas */
-{const all=B.units.flatMap(B.sentences).concat(B.R),say=(id,r)=>{const x=all.find(x=>x.id===id);return T.causes(x,T.analyze(r,x)).slice(0,2).map(c=>c.sk+": "+c.msg).join(" // ");};
+{const all=B.units.flatMap(B.sentences).concat(B.R,old),say=(id,r)=>{const x=all.find(x=>x.id===id);return T.causes(x,T.analyze(r,x)).slice(0,2).map(c=>c.sk+": "+c.msg).join(" // ");};
 for(const [id,r,yes,no] of [
   ["c1.E14","Do you are happy here?",/quest\.be: Com \*are\* a pergunta não leva \*do\*/,/já tem verbo/],["c1.B15","Does the teacher is married?",/quest\.be/,/Marry/],["c1.E14","Does are you happy here?",/quest\.be/,/auxiliar/],
   ["c2.D8","The book are not in the bag.",/mais de um, então vai no plural: \*books\*/,/verbo/],["c6.E5","Your mother needs of you",/prep\.like/,/poss/],["c7.A8","The hospital is on the right.",/esquerda/,/sair/],
-  ["c3.E16","The bus is at one hour.",/daqui|\*in\*/,/o'clock/],["c8.C20","Your legs are long.",/\*Your\* é “seu, de você”/,/Antes de um nome/],["c6.B11","Are you always play soccer?",/\. Aqui vai \*do\*/,/\. vai/]])
+  ["c3.E16v","The bus is at one hour.",/daqui|\*in\*/,/o'clock/],["c8.C20","Your legs are long.",/\*Your\* é “seu, de você”/,/Antes de um nome/],["c6.B11","Are you always play soccer?",/\. Aqui vai \*do\*/,/\. vai/]])
   {const m=say(id,r);assert.match(m,yes,r);assert.doesNotMatch(m,no,r);}}
 ok(n+" erros conhecidos: habilidade no nível e mensagem do mesmo assunto; "+none+" sem habilidade");
 

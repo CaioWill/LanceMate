@@ -2,6 +2,21 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.2.4 — 2026-12-25
+
+### Adicionado
+
+- **Apoiar o LanceMate.** Em Mais e no menu lateral, uma tela mostra para onde vai o dinheiro, as metas do mês com barra e quanto falta. A doação é por Pix ou cartão, fora do app, é opcional e não libera nenhuma função.
+- **Um agradecimento para quem apoia, se a pessoa quiser.** Com uma conta, dá para tocar em Já apoiei e pedir. A equipe confere à mão. Quem apoiou ganha a conquista Apoiador; quem apoia todo mês ganha também a Patrocinador e um selo no nome, até a data marcada, que se desliga no perfil. As duas não contam no total de conquistas, e nada disso dá vantagem.
+- **Apoio, na Administração, só para o dono.** Ele cuida das metas, confirma os pedidos de agradecimento e soma doações dizendo de onde vieram, também em dólar. Os avisos do LivePix e do GitHub entram na barra; cada novo mês de uma doação mensal do GitHub é conferido pelo dono, porque o GitHub não avisa.
+
+### Alterado
+
+- **160 desenhos do curso de inglês foram refeitos,** os que não deixavam claro qual era a palavra. Eles foram mostrados sem o nome, para uma IA que não conhecia o curso, antes e depois. A regra do estilo está em `docs/desenhos-do-ingles.md`.
+- **As três primeiras unidades do inglês têm 75 frases novas.** Saíram as quase iguais e as duras, e entraram situações do dia a dia: “A garrafa está na cama! Por quê?”, “O ônibus é daqui a quinze minutos”. Quem já estudou continua de onde parou.
+- **O tutor de inglês explica melhor o erro.** Ele diz o motivo, e não só a palavra certa, e conta a diferença quando está em dúvida. Reconhece mais erros típicos de quem fala português e aceita mais respostas certas. Foi medido com respostas escritas sem ver o corretor, e duas IAs que não participaram dele leram as explicações.
+- **As conquistas têm medalhas novas:** bronze, prata ou ouro conforme o esforço, e uma cor para cada assunto. A que ainda não foi ganha aparece em cinza, com cadeado.
+
 ## v1.2.3 — 2026-12-24
 
 ### Adicionado

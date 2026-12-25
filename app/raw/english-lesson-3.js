@@ -79,7 +79,7 @@ D|Eu estava procurando uma vela quando a luz voltou.|a luz voltou = the power ca
 D|Você pode dividir este brinquedo com a sua irmã?||{Can|Could|Will|Would} you share this toy with your sister?
 D|As passagens eram mais baratas antigamente.|antes, não mais|{Tickets|The tickets|Fares|The fares} {used to be|were} cheaper {|in the past|before|back then}.
 D|De repente, todas as crianças ficaram quietas.|ficar = get|{Suddenly{,|} all {the|of the} {children|kids} {got|went|became|fell|were}|All {the|of the} {children|kids} suddenly {got|went|became|fell}} quiet.
-D|Ela é a aluna mais tímida da turma.|turma = class|She is the {shyest|most shy} student in {the|her} {class|classroom}.
+D|Ela é a aluna mais tímida da turma.|turma = class|She is the {shyest|most shy} student in {the {class|classroom}|her {class|classroom}|class}.
 D|Há quanto tempo vocês moram neste bairro?||How long have you {lived|been living} in this neighborhood?
 D|Ninguém queria atravessar o campo à noite.||{Nobody|No one} wanted to cross the field at night.
 D|O uniforme que você comprou é grande demais.|grande demais = too big|The uniform {that|which|} you bought is too {big|large}.

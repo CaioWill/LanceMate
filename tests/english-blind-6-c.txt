@@ -6,18 +6,18 @@
 +|c1.B19|Who's the tall guy?
 -|c1.B19|Who is the man tall?
 -|c1.B19|Who is the high man?
-+|c1.E12|They are young women.
-+|c1.E12|They're young women.
--|c1.E12|They are youngs women.
--|c1.E12|We are young women.
-+|c1.D4|The married man is a driver.
-+|c1.D4|The man who is married is a driver.
--|c1.D4|The married man is driver.
--|c1.D4|The tired man is a driver.
-+|c1.E15|The man is short, but strong.
-+|c1.E15|The man is short, but he's strong.
--|c1.E15|The man short, but strong.
--|c1.E15|The man is low, but strong.
++|c1.E12v|They are young women.
++|c1.E12v|They're young women.
+-|c1.E12v|They are youngs women.
+-|c1.E12v|We are young women.
++|c1.D4v|The married man is a driver.
++|c1.D4v|The man who is married is a driver.
+-|c1.D4v|The married man is driver.
+-|c1.D4v|The tired man is a driver.
++|c1.E15v|The man is short, but strong.
++|c1.E15v|The man is short, but he's strong.
+-|c1.E15v|The man short, but strong.
+-|c1.E15v|The man is low, but strong.
 +|c1.E9|I'm sick and sad.
 +|c1.E9|I am ill and sad.
 -|c1.E9|I have sick and sad.

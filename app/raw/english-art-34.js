@@ -2,15 +2,15 @@
 /* Desenhos da unidade 34. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,NIGHT,PEACH,PALE,arrow,at,bill,bubble,c,clock,coins,cross,cup,desk,door,face,flat,g,ground,heart,house,line,moon,p,paper,person,phone,r,room,say,shine,sky,sun,tick,tree,txt}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HAIR,HOT,HOT2,INK,LEAF,NIGHT,PALE,PEACH,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,at,bill,bubble,c,clock,coins,face,flat,g,ground,heart,line,moon,p,person,r,room,say,shine,sky,sun,txt}=A.kit;
 const sofa=(x,y,k,f=LEAF)=>at(x,y,k,r(-74,-46,148,56,f,14)+r(-64,-10,64,28,f,7)+r(0,-10,64,28,f,7)+r(-90,-20,28,50,f,12)+r(62,-20,28,50,f,12)+line("M-72 30V42M72 30V42",INK,7));
 const shades=(x,y,k)=>at(x,y,k,p("M-24-6H-3L-6 7Q-14 12-22 6zM3-6H24L22 6Q14 12 6 7z",INK)+line("M-24-5H24",INK,5)+line("M-18-2-12 4M9-2 15 4","#fff",2.5));
 const cam=(x,y,k)=>at(x,y,k,r(-17,-28,34,56,INK,7)+r(-12,-21,24,38,GLASS,2)+c(0,22,2.5,"#fff",""));
 A.add({
-weird:room(PEACH,WOOD)+at(120,176,1,line("M-16 0V-46Q-16-70 0-70T16-46V0",INK,0)+line("M-10 0V-50M10 0V-50",INK,17)+line("M-10 0V-50M10 0V-50","#526669",11)+`<ellipse cx="0" cy="-84" rx="42" ry="34" fill="${GOLD}" ${S}/>`+line("M-22-76Q0-62 22-76",INK,2.5)+c(-14,-92,3,HOT)+c(8,-100,3,HOT)+c(24,-88,3,HOT)+r(-18,-8,16,9,HOT2,3)+r(4,-8,16,9,HOT2,3))+person(238,130,{b:LEAF,s:1.15,mouth:"o",l:"M-17 8-26 24-8 26"})+txt(176,56,"?",44,HOT2),
+"weird":room(PEACH,WOOD)+at(212,96,1,line("M-16 34V96M20 34V96",INK,14)+line("M-16 34V96M20 34V96",SKIN,8)+p("M-36 96H-10V112H-36zM2 96H28V112H2z",INK)+p("M-66 0Q-30-44 24-34 50-24 62 0L88-28V30L62 4Q48 30 24 38-30 44-66 0z",HOT)+c(-32,-6,8,"#fff")+c(-32,-6,3,INK,"")+line("M-54 8Q-44 16-36 10",INK,3)+p("M-30-38V-58H6V-34","none"))+at(202,54,1,r(-28,-34,40,30,INK,3)+r(-38,-6,60,8,INK,3))+person(64,134,{b:LEAF,s:1.2,mouth:"o",r:"M17 8 32-4 20-18"})+txt(110,64,"?",48,HOT2),
 awesome:room(SKY,WOOD)+p("M160 18 178 66 230 68 189 100 204 150 160 121 116 150 131 100 90 68 142 66z",GOLD)+at(160,92,1,c(-13,-4,4,INK,"")+c(13,-4,4,INK,"")+line("M-14 8Q0 22 14 8",INK,4))+shine(64,48,1.1)+shine(258,54,1.2)+shine(60,130,.8)+shine(262,132,.8),
 stuff:room(WALL,WOOD)+at(160,150,1,p("M-96 30-70-8H70L96 30z",STONE)+at(-52,-18,1,r(-24,-20,48,40,HOT,5)+line("M-24-6H24","#fff",4))+at(4,-26,1,c(0,0,26,GOLD)+line("M-26 0H26M0-26V26M-18-18Q0 0-18 18M18-18Q0 0 18 18",INK,3))+at(56,-12,1,p("M-20 20V-20H20V20z",NIGHT)+line("M-12-12H12M-12 0H12","#fff",3))+at(24,-66,1,p("M-26 12Q-26-18 0-18T26 12z",LEAF)+line("M-30 12H44",INK,7))+line("M-86 22-62-52",INK,8)+line("M-86 22-62-52",WOOD2,4)),
-guy:room(PEACH,WOOD)+person(160,134,{b:LEAF,s:1.5,r:"M17 8 34-8 38-30"})+at(160,82,1.3,p("M-20-6Q-20-24 0-24T20-6z",HOT)+line("M-20-6H34",INK,6)),
+"guy":room(PEACH,WOOD)+person(150,130,{b:HOT,s:1.5,cap:LEAF,l:"M-17 8-28 26-18 42",r:"M17 8 34-8 32-34"})+p("M125 92Q127 120 150 120T175 92Q170 106 150 106T125 92z",HAIR)+line("M142 107Q150 113 158 107","#fff",3)+say(212,22,86,54,"Hey!",-1,"#fff",28),
 cool:room(SKY,WOOD)+person(160,134,{b:NIGHT,s:1.5,l:"M-17 8-26 24-4 18",r:"M17 8 26 24 4 18"})+shades(160,91,1.1)+shine(226,54,1)+shine(92,58,.8),
 nap:room(WALL,WOOD)+sofa(160,150,1.15,HOT)+at(112,118,.7,face(0,0,1,{}))+r(136,116,110,30,GLASS,12)+[[150,72,22],[176,50,30],[208,24,38]].map(([x,y,s])=>txt(x,y+10,"Z",s,NIGHT)).join(""),
 couch:room(PEACH,WOOD)+sofa(160,136,1.35,LEAF)+at(104,112,1,r(-17,-17,34,34,GOLD,7)),
@@ -18,7 +18,7 @@ date:flat("M0 0H320V240H0z",NIGHT)+flat("M0 176H320V240H0z","#28404c")+line("M0 
 crush:room(PEACH,WOOD)+person(94,130,{b:HOT,s:1.2,l:"M-17 8-24 24-4 18",r:"M17 8 24 24 4 18"})+person(246,130,{b:LEAF,s:1.2,k:SKIN2,long:1,r:"M17 8 32 18 30 34"})+heart(132,54,.7)+heart(164,38,.5)+heart(108,40,.4)+line("M120 90Q160 74 212 92",HOT2,4,'stroke-dasharray="3 9"'),
 bet:room(WALL,WOOD)+at(120,116,1,g("rotate(-14)",r(-30,-30,60,60,"#fff",10)+[[-15,-15],[15,15],[0,0],[15,-15],[-15,15]].map(([a,b])=>c(a,b,5.5,INK,"")).join("")))+coins(214,152,5,1.2)+coins(262,154,3,1.1)+at(228,58,1,bill(0,0,.9)),
 totally:room(SKY,WOOD)+at(160,96,1,c(0,0,62,"none",`stroke="${STONE}" stroke-width="18"`)+c(0,0,62,"none",`stroke="${LEAF}" stroke-width="13"`)+txt(0,12,"100%",36)),
-whatever:room(PEACH,WOOD)+person(160,136,{b:GOLD,s:1.45,mouth:0,l:"M-17 8-38 16-46-4",r:"M17 8 38 16 46-4"})+bubble(210,24,78,46,"#fff",-1)+txt(249,54,"...",30),
+"whatever":room(PEACH,WOOD)+person(160,130,{b:HOT,s:1.5,l:"M-17 8-38 14-44-6",r:"M17 8 38 14 44-6"})+at(54,64,1,r(-36,-36,72,72,"#fff",10)+txt(0,18,"A",48))+at(266,64,1,r(-36,-36,72,72,"#fff",10)+txt(0,18,"B",48)),
 anyway:room(WALL,WOOD)+line("M36 146H112Q132 146 128 122T96 104 92 80 122 74 140 96 136 126 158 146H262",INK,7)+p("M256 130 284 146 256 162z",HOT2)+c(36,146,9,LEAF),
 silly:room(SKY,WOOD)+at(160,112,1.25,face(0,0,1,{mouth:"smile"}))+at(160,136,.8,p("M-11 0H11V14Q11 26 0 26T-11 14z",HOT)+line("M0 2V14",INK,2.5))+at(160,62,.9,p("M-26 12 0-38 26 12z",GOLD)+c(0,-40,7,HOT2)+c(-6,-2,4,HOT)+c(8,2,4,LEAF)),
 embarrassed:room(PEACH,WOOD)+at(160,112,1.25,face(0,0,1,{mouth:"flat"})+`<ellipse cx="-16" cy="10" rx="8" ry="5" fill="#e4573d" opacity=".65"/><ellipse cx="16" cy="10" rx="8" ry="5" fill="#e4573d" opacity=".65"/>`)+line("M96 44 84 32M224 44 236 32M90 74H74M230 74H246",HOT2,6),

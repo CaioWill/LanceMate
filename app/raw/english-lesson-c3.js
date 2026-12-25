@@ -30,13 +30,13 @@ B|Quantos anos você tem?|quantos anos = how old|How old are you?
 B|Eu não tenho doze anos.||I am not twelve {years old|}.
 B|Hoje é domingo?||{Is today Sunday|Is it Sunday {|today}}?
 B|Amanhã não é segunda-feira.||Tomorrow is not Monday.
-B|A aula é às nove?||Is {the|your} {class|lesson} at nine {|o'clock}?
+B|A sua aula é de uma hora?|de uma hora = one hour|Is your {class|lesson} {one|an} hour {|long}?
 B|É cedo?||Is it early?
 B|O filme não é à noite.|à noite, mais tarde = at night|The {movie|film} is not {at night|in the evening}.
 B|Quantos anos ela tem?|quantos anos = how old|How old is she?
-B|A escola é grande?||Is the school {big|large}?
+B|A sua escola é à noite?|à noite = at night|Is your school {at night|in the evening}?
 B|Qual é o seu número?|qual = what|What is your {number|phone number}?
-B|Eu não tenho trinta anos.||I am not thirty {years old|}.
+B|Esta casa não é a número trinta.||This house is not number thirty.
 B|Que horas é a aula?|que horas = what time|What time is {the|your} {class|lesson}?
 B|Quando é o filme?|quando = when|When is the {movie|film}?
 B|A aula não é de manhã.||{The|My} {class|lesson} is not in the morning.
@@ -44,32 +44,32 @@ B|São dez e meia?|e meia = half past|Is it {half past ten|ten thirty}?
 B|Não é meia-noite.||It is not midnight.
 B|Ele tem trinta anos?||Is he thirty {years old|}?
 B|Este não é um bom mês.|bom = good|This is not a good month.
-C|A aula é em vinte minutos.|daqui a = in|{The|My} {class|lesson} is in twenty minutes.
-C|O filme é em uma hora.|daqui a = in|The {movie|film} is in {an|one} hour.
+C|A aula é daqui a vinte minutos.|daqui a = in|{The|My} {class|lesson} is in twenty minutes.
+C|O filme é daqui a uma hora.|daqui a = in|The {movie|film} is in {an|one} hour.
 C|O ônibus é às seis e meia.|e meia = half past|The bus is at {half past six|six thirty}.
 C|A aula é na segunda à noite.|na segunda = on Monday|{The|My} {class|lesson} is on Monday {evening|night}.
-C|Eu estou aqui amanhã à tarde.||I am here tomorrow afternoon.
-C|Uma semana são sete dias.||{A|One} week is seven days.
-C|Um ano são doze meses.||{A|One} year is twelve months.
+C|A sua aula é amanhã à tarde?||Is your {class|lesson} tomorrow afternoon?
+C|Por que você está triste esta semana?||Why are you sad this week?
+C|Meu amigo faz doze anos hoje!|faz doze anos = is twelve|My friend is twelve {years old|} today!
 C|É meio-dia e quinze.|doze e quinze|It is {twelve fifteen|fifteen past twelve|a quarter past twelve|quarter past twelve}.
 C|É cedo. São cinco horas.||It is early. It is five {o'clock|}.
 C|Os seus amigos estão na escola?|na escola = at school|Are your friends at school?
-C|O ônibus é em quinze minutos.|daqui a = in|The bus is in fifteen minutes.
-C|Uma hora são sessenta minutos.|sessenta = sixty|{An|One} hour is sixty minutes.
-C|O filme é em duas horas?|daqui a = in|Is the {movie|film} in two hours?
-C|Minha enfermeira está aqui à noite.|à noite = at night|My nurse is here at night.
+C|O ônibus é daqui a quinze minutos.|daqui a = in|The bus is in fifteen minutes.
+C|O filme é de sessenta minutos.|sessenta = sixty|The {movie|film} is {sixty minutes|{an|one} hour} {|long}.
+C|O filme é daqui a duas horas?|daqui a = in|Is the {movie|film} in two hours?
+C|Que dia é a aula esta semana?|que dia = what day|What day is {the|your} {class|lesson} this week?
 C|Eu não estou no trabalho à noite.|à noite = at night|I am not at work at night.
 C|Nós estamos em casa domingo de manhã.|no domingo = on Sunday|We are {at|} home on Sunday morning.
 C|Qual é o número do ônibus?|qual = what|What is the {bus number|number of the bus}?
-C|O médico está aqui à tarde.|à tarde = in the afternoon|The doctor is here in the afternoon.
+C|A aula da tarde é às três e vinte.|aula da tarde = afternoon class|The afternoon {class|lesson} is at {three twenty|twenty past three}.
 C|Boa noite! Você é a médica?|boa noite, ao chegar = good evening|Good evening! Are you the doctor?
-C|Vinte semanas são cinco meses.||Twenty weeks {are|is} five months.
+C|O filme novo é este mês.||The new {movie|film} is this month.
 D|O motorista do ônibus é velho.||The bus driver is old.
 D|Quantos anos tem o seu professor?||How old is your teacher?
 D|Aquele é o número da casa?||Is that the {house number|number of the house}?
 D|Os estudantes estão na escola.||The students are at school.
 D|Hoje é segunda ou domingo?||{Is today Monday or Sunday|Is it Monday or Sunday {|today}}?
-D|A menina tem quinze anos.||The girl is fifteen {years old|}.
+D|Você tem quinze ou vinte anos?||Are you fifteen or twenty {years old|}?
 D|Eu estou feliz esta semana.||I am happy this week.
 D|Aquele filme é muito velho.||That {movie|film} is very old.
 D|Meu livro está na escola.||My book is at school.
@@ -85,22 +85,22 @@ D|O filme é às sete ou às oito?||Is the {movie|film} at seven or {|at} eight?
 D|Onde é a sua aula?||Where is your {class|lesson}?
 D|Você está em casa segunda de manhã?||Are you {at|} home {on|} Monday morning?
 E|O ano novo é amanhã?||Is the new year tomorrow?
-E|A aula é em trinta minutos.|daqui a = in|The {class|lesson} is in {thirty minutes|half an hour}.
-E|É meia-noite, e ela está triste.||It is midnight, and she is sad.
-E|Quantos anos eles têm?||How old are they?
+E|A aula é daqui a trinta minutos.|daqui a = in|The {class|lesson} is in {thirty minutes|half an hour}.
+E|É meia-noite, e você está aqui!||It is midnight, and you are here!
+E|O ônibus da escola é às nove.|ônibus da escola = school bus|The school bus is at nine {o'clock|}.
 E|Boa tarde! Você é o motorista?|bom, boa = good|Good afternoon! Are you the driver?
-E|Esta semana é muito boa.||This week is very good.
+E|Os domingos são bons, mas as segundas não são.|bons = good|Sundays are good, but Mondays are not {|good}.
 E|A porta da escola é nova.||The {school door|door of the school} is new.
 E|São duas e meia.|e meia = half past|It is {half past two|two thirty}.
-E|Domingo não é um dia triste.||Sunday is not a sad day.
+E|Amanhã não é um bom dia.||Tomorrow is not a good day.
 E|O filme é à noite?|à noite, até umas nove = in the evening|Is the {movie|film} {in the evening|at night}?
 E|Este é o meu número novo.||This is my new {number|phone number}.
-E|O menino tem doze anos.||The boy is twelve {years old|}.
+E|Quem tem doze anos aqui?||Who is twelve {years old|} here?
 E|Que mês é este?||What month is {this|it}?
 E|A aula não é na segunda-feira.||The {class|lesson} is not on Monday.
 E|Eu estou no trabalho às oito.||I am at work at eight {|o'clock}.
-E|O ônibus é em uma hora.|daqui a = in|The bus is in {an|one} hour.
-E|Ela não tem vinte anos.||She is not twenty {years old|}.
+E|O ônibus é daqui a uma hora.|daqui a = in|The bus is in {an|one} hour.
+E|Vinte anos? Não, ela tem trinta!||Twenty {|years old}? No, she is thirty {|years old}!
 E|Você é jovem. Você tem quinze anos!||You are young. You are fifteen {|years old}!
 E|Os filmes são na escola?||Are the {movies|films} at {|the} school?
 E|Não é cedo. É meia-noite!||It is not early. It is midnight!
@@ -181,7 +181,7 @@ quest|Amanhã é segunda-feira?||Is tomorrow Monday?
 quest|Quando é a sua aula?|quando = when|When is your {class|lesson}?
 neg|Hoje não é domingo.||{Today is not Sunday|It is not Sunday {|today}}.
 neg|O ônibus não é às sete.||The bus is not at seven {|o'clock}.
-plur|Quinze dias são duas semanas.||Fifteen days {are|is} two weeks.
+plur|Os dias são curtos este mês.||The days are short this month.
 plur|Estas aulas são à tarde.||These {classes|lessons} are in the afternoon.
 art|É um dia triste.||It is a sad day.
 `;

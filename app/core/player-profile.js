@@ -42,7 +42,7 @@ function renderPlayerProfile() {
     '<img src="./raw/lancemate-monogram.svg" alt="" width="42" height="42"></span><div class="profile-identity-copy"><div class="profile-overline">'+uiText("Seu espaço")+'</div><h2 id="playerName">'+uiText(signedIn?"Perfil":"Sem conta")+'</h2>'+
     '<p id="playerVisibility">'+uiText(signedIn?"Consultando…":"Seu progresso fica só neste aparelho.")+'</p></div></div>'+
     (signedIn?"":'<div class="profile-actions profile-account-actions entry-choice">'+accountEntry.buttons("profileSignIn")+'</div>')+'</header>'+
-    (signedIn?appRows([["profileEdit","Perfil e amigos","users"],["profilePrivacy","Privacidade da conta","lock"],["profileAccount","Configurações da conta","person"]]):"")+
+    (signedIn?appRows([["profileEdit","Perfil e amigos","users"],["profilePrivacy","Privacidade da conta","lock"],["profileAccount","Configurações da conta","person"]])+'<div id="profileBadge" class="support-badge" hidden></div>':"")+
     '<div class="player-profile-grid"><section class="settings-card profile-progress-card" aria-labelledby="profileProgressTitle"><h2 id="profileProgressTitle">'+
     uiText("Progresso de estudo")+'</h2><div class="profile-evidence-list">'+
     profileEvidence("profileLessonsEvidence","Aulas praticadas",lessons,total,uiText("Aulas praticadas: {count} de {total}.",{count:lessons,total}))+
@@ -115,6 +115,8 @@ function renderPlayerProfile() {
       modal.addEventListener("close",()=>{if (tab==="profile") refreshPlayerProfile();},{once:true});
     };
     $("#profilePrivacy").onclick=openAccountPrivacy;
+    // The name above follows the switch at once.
+    $("#profileBadge").addEventListener("support-mark",refreshPlayerProfile);supportThanks.profile($("#profileBadge"));
     $("#profileAccount").onclick=()=>{selectTab("online",{account:true});$("#ttl").focus({preventScroll:true});};
     refreshPlayerProfile();
   } else {

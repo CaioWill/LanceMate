@@ -21,7 +21,7 @@ A|O professor está em pé.|está em pé = is standing|The teacher is standing {
 A|Eu estou procurando meu chapéu.||I am looking for my hat.
 A|Minha camisa é preta.||My shirt is black.
 A|Os sapatos dele são novos.||His shoes are new.
-A|Esta calça é curta.|calça = pants, sempre no plural|These pants are short.
+A|Esta calça é curta.|calça = pants, sempre no plural|{These pants are|This pair of pants is} short.
 A|As crianças estão rindo.||The {kids|children} are laughing.
 A|Eu tenho um casaco comprido.||I have a long coat.
 B|Você está trabalhando?||Are you working?

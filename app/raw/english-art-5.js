@@ -2,7 +2,7 @@
 /* Desenhos da unidade 5. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HAIR,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,burst,bubble,c,flat,g,ground,house,line,p,person,r,room,sky}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,flat,g,ground,line,p,person,r,room,sky}=A.kit;
 /* peças de cozinha */
 const plate=(x,y,q,f="#fff")=>`<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q*.34}" fill="${f}" ${S}/><ellipse cx="${x}" cy="${y-2}" rx="${q*.66}" ry="${q*.2}" fill="none" stroke="${STONE}" stroke-width="3"/>`;
 const steam=(x,y,k=STONE,n=3)=>Array.from({length:n},(_,i)=>line(`M${x+i*24} ${y}q-10-12 0-24t0-24`,k,5)).join("");

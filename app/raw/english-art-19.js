@@ -2,7 +2,7 @@
 /* Desenhos da unidade 19. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,clock,flat,g,ground,line,p,person,r,room,sky,tree}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,at,c,flat,g,ground,line,p,person,r,room,sky,tree}=A.kit;
 const NIGHT="#35505a",PEACH="#ffd9c9",GREY="#8b9a99";
 const say=(x,y,t,q=30,f=INK)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-size="${q}" font-weight="700" text-anchor="middle" fill="${f}">${t}</text>`;
 const talk=(x,y,w,h,d=1,f="#fff")=>r(x,y,w,h,f,12)+p(`M${d>0?x+18:x+w-18} ${y+h-2}L${d>0?x+8:x+w-8} ${y+h+20} ${d>0?x+42:x+w-42} ${y+h-2}`,f)+flat(`M${d>0?x+20:x+w-44} ${y+h-6}h24v6h-24z`,f);
@@ -32,7 +32,7 @@ elevator:room(WALL,WOOD)+r(86,24,128,164,STONE,4)+r(98,40,52,148,GLASS,1)+r(150,
 lobby:room(PEACH,WOOD)+desk(170,118,112)+person(226,96,{b:LEAF,s:.95,half:1,long:1})+r(182,96,18,14,GOLD,2)+r(26,130,104,42,HOT,10)+r(20,116,20,58,HOT,8)+r(116,116,20,58,HOT,8)+line("M160 0V22",INK,4)+p("M126 48Q130 20 160 20T194 48z",GOLD)+r(40,40,60,44,GLASS,2),
 receptionist:room(WALL,WOOD)+[0,1,2,3].map(i=>line(`M${206+i*24} 44V56`,INK,4)+c(206+i*24,64,7,GOLD)).join("")+person(146,104,{b:HOT,long:1,s:1.35,half:1,r:"M17 8 34-2 38-18"})+desk(58,140,196)+p("M202 130Q202 114 218 114T234 130z",GOLD)+c(218,111,4,INK),
 reservation:room(SKY,WOOD)+r(56,122,120,12,WOOD2,2)+line("M116 134V190",INK,9)+p("M88 122 98 92H134L144 122z","#fff")+say(116,117,"24",18,HOT2)+r(196,44,82,92,"#fff",5)+r(196,44,82,22,HOT,5)+[0,1,2].map(j=>[0,1,2].map(i=>r(206+i*23,74+j*19,15,13,i===1&&j===1?GOLD:STONE,2)).join("")).join("")+line("M224 98 234 108 252 84",HOT2,6),
-tourist:sky()+ground(188)+person(150,120,{b:GOLD,s:1.35,cap:HOT,l:"M-17 8-34 14-18 26",r:"M17 8 34 14 18 26"})+r(126,142,52,32,"#fff",2)+line("M143 142V174M160 142V174",STONE,3)+line("M132 150 140 160 154 152 168 166",HOT2,4)+p("M218 188 236 92 254 188z",STONE)+line("M226 146H246M231 120H241",INK,4),
+"tourist":sky()+ground(202)+at(256,202,1,p("M-34 0Q-14-50-8-130H8Q14-50 34 0H16Q0-34-16 0z",STONE)+line("M-24-34H24M-14-78H14",INK,4)+line("M0-130V-150",INK,4))+person(122,120,{b:HOT,s:1.4,l:"M-17 8-32 18-14-8",r:"M17 8 32 18 14-8"})+p("M88 72H156L142 62Q140 42 122 42T102 62z",GOLD)+r(98,98,48,30,INK,5)+c(122,113,10,GLASS)+line("M104 124Q122 150 140 124",INK,.1)+r(58,130,26,56,LEAF,8),
 guide:sky()+ground(188)+person(96,116,{b:HOT,s:1.25,long:1,r:"M17 8 28-14 26-40"})+line("M128 66V24",WOOD2,6)+p("M128 24 166 36 128 48z",HOT)+[[196,GOLD,SKIN],[236,LEAF,SKIN2],[276,NIGHT,SKIN]].map(([x,b,k],i)=>person(x,138,{b,k,s:.85,long:i===1,cap:i===0?LEAF:0})).join(""),
 information:room(WALL,WOOD)+c(160,92,62,LEAF)+c(160,62,9,"#fff","")+r(151,80,18,50,"#fff",3),
 cost:room(SKY,WOOD)+p("M64 92 108 48H258V136H108z",GOLD)+c(100,92,9,"#fff")+say(186,110,"$ 20",42)+line("M91 92Q50 110 44 160",INK,4),

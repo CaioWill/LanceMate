@@ -2,7 +2,7 @@
 /* Desenhos da unidade 29. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,NIGHT,PEACH,PALE,arrow,at,bubble,c,car,cross,door,face,flat,g,ground,house,line,p,person,r,room,say,shine,sky,street,tick,tree,txt}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GOLD,HOT,HOT2,INK,LEAF,NIGHT,PEACH,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,at,c,car,face,flat,g,ground,line,p,person,r,room,shine,sky,tick,tree}=A.kit;
 const pat=(d,f,x,y0,y1,n,w)=>p(d,f)+Array.from({length:n},(_,i)=>line(`M${x} ${y0+(y1-y0)*i/(n-1)}H${x+w}`,HOT,7)).join("");
 const dog=(x,y,k,f=WOOD,o={})=>at(x,y,k,line("M-26 14V34M-14 16V34M14 16V34M26 14V34",INK,9)+line("M-26 14V34M-14 16V34M14 16V34M26 14V34",f,4.5)+line("M-34-4Q-50-10-48-26",INK,8)+line("M-34-4Q-50-10-48-26",f,4)+p("M-36-8Q-36-18-20-18H14L30-34H46Q54-32 56-22L64-18V-10L48-6 34 6Q32 20 18 20H-24Q-36 18-36-8z",f)+p("M30-34 22-20 32-12z",o.ear||WOOD2)+c(46,-22,2.8,INK,"")+c(63,-15,3.4,INK,"")+(o.bark?line("M74-30 88-38M78-18H94M74-6 88 2",HOT2,5):""));
 const baby=(x,y,k)=>at(x,y,k,line("M-22 12-30 28H-12M16 10 20 28",INK,11)+line("M-22 12-30 28H-12M16 10 20 28",HOT,6)+p("M-30 2Q-30-16-8-16H16Q26-12 24 6 14 18-8 18-30 16-30 2z",HOT)+c(32,-18,18,SKIN)+line("M28-36Q34-44 40-36",INK,3)+c(27,-20,2,INK,"")+c(39,-20,2,INK,"")+line("M28-11Q33-7 38-11",INK,2.5)+c(20,29,5,SKIN));
@@ -30,7 +30,7 @@ fountain:sky()+ground(180)+basin(160,150,1.35)+tree(38,170,.6)+tree(288,170,.6),
 portrait:room(WALL,WOOD)+r(98,22,124,146,GOLD,4)+r(110,34,100,122,"#cfe0da",2)+at(160,96,1.45,person(0,8,{b:NIGHT,half:1,h:"#e4e4da",bib:"#fff"}))+r(98,22,124,146,"none",4)+r(110,34,100,122,"none",2),
 stare:room(PEACH,WOOD)+person(76,126,{b:HOT,s:1.25})+at(76,96,1.25,c(-6,2,6,"#fff")+c(8,2,6,"#fff")+c(-4,2,2.5,INK,"")+c(10,2,2.5,INK,""))+line("M108 96H206",INK,4,'stroke-dasharray="4 10"')+person(240,126,{b:LEAF,s:1.25,k:SKIN2,mouth:"o"}),
 nod:room(SKY,WOOD)+person(146,146,{b:LEAF,s:1.6,half:1})+arrow("M214 66Q232 92 214 116",208,122,125,HOT2)+at(262,60,1,tick(0,0,1)),
-whistle:room(WALL,WOOD)+person(118,146,{b:HOT,s:1.6,half:1,mouth:"o"})+[[190,96],[226,70],[262,46]].map(([x,y],i)=>at(x,y,1+.12*i,`<ellipse cx="-6" cy="10" rx="8" ry="6" fill="${INK}"/>`+line("M1 9V-18L14-12",INK,4))).join(""),
+"whistle":room(PEACH,WOOD)+at(112,130,1.5,face(0,0,1,{mouth:0})+p("M-9 20Q0 12 9 20 13 28 6 32H-6Q-13 28-9 20z",HOT2)+c(0,25,4,INK,""))+line("M178 164Q206 150 222 158",HOT,7)+[[236,118,1.1],[284,74,.9]].map(([x,y,k])=>at(x,y,k,line("M-12 28V-26L20-34V18",HOT,8)+c(-21,29,11,HOT,"")+c(11,20,11,HOT,""))).join(""),
 bark:sky()+ground(188)+dog(136,140,1.5,WOOD,{bark:1}),
 abandon:flat("M0 0H320V240H0z","#cfd6d2")+flat("M0 180H320V240H0z","#a9b39a")+line("M0 180H320",INK,3)+car(70,150,STONE,1.35)+line("M84 180Q80 150 92 136M94 180Q98 158 110 150M226 180Q236 150 224 138M238 180Q236 160 250 148","#4d7a55",6)+line("M150 106 164 120 156 130",INK,3)+p("M0 0","none")+tree(284,172,.5),
 crawl:room(PEACH,WOOD)+baby(142,166,1.45)+line("M40 160H62M32 178H58",INK,4),

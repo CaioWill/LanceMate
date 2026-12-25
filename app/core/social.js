@@ -6,8 +6,8 @@ let socialInbox=null;
 let socialTimer=0;
 const socialWork=new WeakMap();
 
-/* The badge the server gives to who is in the team. An unknown one shows nothing. */
-const SOCIAL_BADGES={owner:"Proprietário",team:"Equipe",contributor:"Colaborador"};
+/* The badge the server gives to who is in the team or gives every month. An unknown one shows nothing. */
+const SOCIAL_BADGES={owner:"Proprietário",team:"Equipe",contributor:"Colaborador",sponsor:"Patrocinador"};
 function socialBadge(badge) {
   if (!Object.hasOwn(SOCIAL_BADGES,badge??"")) return "";
   const mark=document.createElement("span");mark.className="player-badge";mark.textContent=uiText(SOCIAL_BADGES[badge]);return mark;

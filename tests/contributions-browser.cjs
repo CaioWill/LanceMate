@@ -27,6 +27,8 @@ const {PGlite}=require("../online/node_modules/@electric-sql/pglite");
       await page.route(host+"/**",async route=>{
         const url=new URL(route.request().url());
         if (url.pathname==="/auth/v1/token") return route.fulfill({json:{access_token:id,user:{id}}});
+        // The totals of the goals are asked without the account. This server does not have them.
+        if (new URL(route.request().url()).pathname==="/rest/v1/rpc/lance_support") {assert.equal(route.request().headers().authorization,undefined);return route.fulfill({status:404,json:{code:"PGRST202"}});}
         assert.equal(route.request().headers().authorization,"Bearer "+id);
         const action=route.request().postDataJSON();
         if (action.type==="socialState") return route.fulfill({json:{profile:null,contacts:[],invites:[],blocked:[]}}); // the notices look for invitations

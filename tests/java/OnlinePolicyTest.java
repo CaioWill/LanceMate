@@ -38,7 +38,7 @@ final class OnlinePolicyTest {
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?extra=1",jwt));
             require(OnlinePolicy.method(path).equals("POST"));
         }
-        for (String path : new String[]{"staff","set_member","signups","signups_set","pending","names","find","report_queue"})
+        for (String path : new String[]{"staff","set_member","signups","signups_set","support","support_save","support_gift","support_dollar","support_month","sponsors","sponsor_give","sponsor_refuse","sponsor_renew","sponsor_end","sponsor_open","support_undo","pending","names","find","report_queue"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
         for (String path : new String[]{"content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting","measures","measure","lift","measure_replies","reply_seen","faults","faults_waiting","test_runs","decide_faults"})
             require(config.permits(admin+path,jwt) && !config.permits(admin+path,"") && !config.permits(admin+path+"?x=1",jwt));
@@ -47,8 +47,16 @@ final class OnlinePolicyTest {
                 && !config.permits(OnlinePolicy.REPORT,"a.\r\nb.c") && !config.permits("/rest/v1/content_reports",""));
         require(config.permits(OnlinePolicy.FAULT,"") && config.permits(OnlinePolicy.FAULT,jwt) && !config.permits(OnlinePolicy.FAULT+"?x=1","") && OnlinePolicy.requestLimit(OnlinePolicy.FAULT)==26*1024);
         require(OnlinePolicy.method(OnlinePolicy.REPORT).equals("POST") && OnlinePolicy.requestLimit(OnlinePolicy.REPORT)==14*1024);
+        require(config.permits(OnlinePolicy.SUPPORT,"") && !config.permits(OnlinePolicy.SUPPORT,jwt) && !config.permits(OnlinePolicy.SUPPORT,null) && !config.permits(OnlinePolicy.SUPPORT+"?x=1","")
+                && OnlinePolicy.method(OnlinePolicy.SUPPORT).equals("POST"));
+        for (String inner : new String[]{"_record","_token","_link","_linked","_look","_keep"}) require(!config.permits(OnlinePolicy.SUPPORT+inner,"") && !config.permits(OnlinePolicy.SUPPORT+inner,jwt));
+        require(config.permits(OnlinePolicy.SUPPORT_CONNECT,jwt) && !config.permits(OnlinePolicy.SUPPORT_CONNECT,"") && !config.permits(OnlinePolicy.SUPPORT_CONNECT+"/abc",jwt) && !config.permits(admin+"support_connect",jwt));
+        require(OnlinePolicy.requestLimit(admin+"support_save")==12*1024);
         for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE})
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?x=1",jwt) && OnlinePolicy.method(path).equals("POST"));
+        for (String inner : new String[]{"","_ask","_cancel","_show"})
+            require(config.permits(OnlinePolicy.SPONSOR+inner,jwt) && !config.permits(OnlinePolicy.SPONSOR+inner,"") && !config.permits(OnlinePolicy.SPONSOR+inner+"?x=1",jwt) && OnlinePolicy.method(OnlinePolicy.SPONSOR+inner).equals("POST"));
+        for (String inner : new String[]{"s","_give","_ask/","_"}) require(!config.permits(OnlinePolicy.SPONSOR+inner,jwt));
         require(OnlinePolicy.requestLimit(OnlinePolicy.REPLY_MEASURE)==14*1024 && OnlinePolicy.requestLimit(admin+"measure")==14*1024);
         require(config.permits(OnlinePolicy.NOTICE_CODE,jwt) && !config.permits(OnlinePolicy.NOTICE_CODE,"")
                 && config.permits(OnlinePolicy.NOTICE_FORGET,"") && !config.permits(OnlinePolicy.NOTICE_FORGET,jwt)

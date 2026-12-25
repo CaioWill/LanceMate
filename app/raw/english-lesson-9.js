@@ -83,7 +83,7 @@ D|O seu chefe vai ficar bravo se você perder o prazo?|ficar bravo = be angry|{W
 D|Quem deixou o sorvete derreter?|deixar = let|Who let the ice cream melt?
 D|Se a jaqueta não servir, eu vou devolver.||If the jacket does not fit {|me}, I {will|am going to} {return it|take it back}.
 D|O vento quebrou a janela da cozinha.||The wind broke the kitchen window.
-D|A previsão é pior do que a de ontem.||The forecast is worse than {yesterday's|yesterday}.
+D|A previsão é pior do que a de ontem.||The forecast is worse than {yesterday's|yesterday|the one from yesterday}.
 E|Se você estiver com fome, há comida na geladeira.||If you are hungry, there is {|some} food in the fridge.
 E|Você vai ficar bravo se eu te contar?|ficar bravo = be angry|{Will you|Are you going to} {be|get} {angry|mad} if I tell you?
 E|Se nós sairmos agora, não vamos perder o trem.|sair = leave|If we leave now, we {will not|are not going to} miss the train.

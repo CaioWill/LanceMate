@@ -51,7 +51,7 @@ C|A doença é amplamente conhecida e raramente é fatal.||The {disease|illness}
 C|Você sente solidariedade por ele?|solidariedade na dor = sympathy|Do you {feel|have} {any |}sympathy for him?
 C|O luto dela durou anos depois da tragédia.||Her grief lasted {for |}years after the tragedy.
 C|O tratamento é crucial no estado dela.||The treatment is crucial in her condition.
-C|Foi uma recuperação notável.|recuperação = recovery|It was a remarkable recovery.
+C|Foi uma recuperação notável.|recuperação = recovery|It was a {remarkable|notable} recovery.
 C|Esta palavra é amplamente usada na Escócia?|Escócia = Scotland|Is this word widely used in Scotland?
 C|A prefeita está preocupada: a ponte foi gravemente danificada.|com concerned; danificar = damage|The mayor is concerned: the bridge was {severely|seriously|badly} damaged.
 C|O plano era completamente inútil, e ninguém aplaudiu.|com utterly; inútil = useless|The plan was utterly useless, and {nobody|no one} applauded.

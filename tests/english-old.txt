@@ -1,0 +1,75 @@
+c1.A9v|Ela é enfermeira.||She is a nurse.
+c1.A13v|Você é forte.||You are strong.
+c1.A16v|Ela é jovem.||She is young.
+c1.B8v|Ele não é alto.||He is not tall.
+c1.B14v|Você não é velho.||You are not old.
+c1.C3v|Nós não somos velhos. Nós somos jovens.||We are not old. We are young.
+c1.C5v|Meu amigo está doente hoje.||My friend is {sick|ill} today.
+c1.C6v|Os estudantes estão felizes.||The students are happy.
+c1.C9v|O cantor é casado?||Is the singer married?
+c1.C10v|Quem é o professor?||Who is the teacher?
+c1.C13v|A enfermeira não está aqui.||The nurse is not here.
+c1.C15v|Ela não é casada.||She is not married.
+c1.C16v|Os meninos estão em casa.||The boys are {at|} home.
+c1.C17v|Ele é um homem baixo.||He is a short man.
+c1.C19v|A cantora é minha amiga.||The singer is my friend.
+c1.D2v|Você é uma boa amiga.|boa = good|You are a good friend.
+c1.D4v|O homem casado é motorista.||The married man is a driver.
+c1.D5v|Nós estamos felizes hoje.||We are happy today.
+c1.D9v|Nós não somos médicos.||We are not doctors.
+c1.D10v|O menino baixo é meu amigo.||The short boy is my friend.
+c1.D12v|A mulher não está no trabalho.||The woman is not at work.
+c1.D14v|Eles não estão bravos.||They are not {angry|mad}.
+c1.D17v|Você não está doente.||You are not {sick|ill}.
+c1.D18v|O homem velho está triste.||The old man is sad.
+c1.D20v|Nós somos casados.||We are married.
+c1.E1v|Eu não estou triste. Eu estou bravo.||I am not sad. I am {angry|mad}.
+c1.E4v|Você é professor ou estudante?|ou = or|Are you a teacher or a student?
+c1.E6v|Ele não é meu amigo.||He is not my friend.
+c1.E7v|Os motoristas estão aqui.||The drivers are here.
+c1.E8v|A enfermeira é forte.||The nurse is strong.
+c1.E10v|O cantor não é casado.||The singer is not married.
+c1.E12v|Elas são mulheres jovens.||They are young women.
+c1.E13v|Nós estamos no trabalho hoje.||We are at work today.
+c1.E15v|O homem é baixo, mas forte.|mas = but|The man is short, but {|he is} strong.
+c1.E17v|Eles são amigos?||Are they friends?
+c1.E18v|A professora não está aqui hoje.||The teacher is not here today.
+c2.B5v|O quarto não é grande.||The bedroom is not {big|large}.
+c2.B10v|A caixa não é pequena.||The box is not small.
+c2.B16v|Minha cama não é grande.||My bed is not {big|large}.
+c2.B20v|O sofá não está sujo.||The {sofa|couch} is not dirty.
+c2.C7v|Este computador é muito pequeno.||This computer is very small.
+c2.C10v|Aqueles pratos são velhos.||Those plates are old.
+c2.C12v|Esta casa não é velha.||This house is not old.
+c2.C16v|As portas não estão sujas.||The doors are not dirty.
+c2.C17v|Esta é uma caneta nova.||This is a new pen.
+c2.D15v|Onde está a garrafa?||Where is the bottle?
+c2.E9v|Estas xícaras são novas.||These cups are new.
+c2.E10v|Onde estão as minhas canetas?||Where are my pens?
+c2.E14v|Seu computador está aqui.||Your computer is here.
+c2.E15v|A maçã não está suja.||The apple is not dirty.
+c2.E18v|As janelas e as portas são novas.||The windows and {the|} doors are new.
+c3.B7v|A aula é às nove?||Is {the|your} {class|lesson} at nine {|o'clock}?
+c3.B11v|A escola é grande?||Is the school {big|large}?
+c3.B13v|Eu não tenho trinta anos.||I am not thirty {years old|}.
+c3.C1v|A aula é em vinte minutos.|daqui a = in|{The|My} {class|lesson} is in twenty minutes.
+c3.C2v|O filme é em uma hora.|daqui a = in|The {movie|film} is in {an|one} hour.
+c3.C5v|Eu estou aqui amanhã à tarde.||I am here tomorrow afternoon.
+c3.C6v|Uma semana são sete dias.||{A|One} week is seven days.
+c3.C7v|Um ano são doze meses.||{A|One} year is twelve months.
+c3.C11v|O ônibus é em quinze minutos.|daqui a = in|The bus is in fifteen minutes.
+c3.C12v|Uma hora são sessenta minutos.|sessenta = sixty|{An|One} hour is sixty minutes.
+c3.C13v|O filme é em duas horas?|daqui a = in|Is the {movie|film} in two hours?
+c3.C14v|Minha enfermeira está aqui à noite.|à noite = at night|My nurse is here at night.
+c3.C18v|O médico está aqui à tarde.|à tarde = in the afternoon|The doctor is here in the afternoon.
+c3.C20v|Vinte semanas são cinco meses.||Twenty weeks {are|is} five months.
+c3.D6v|A menina tem quinze anos.||The girl is fifteen {years old|}.
+c3.E2v|A aula é em trinta minutos.|daqui a = in|The {class|lesson} is in {thirty minutes|half an hour}.
+c3.E3v|É meia-noite, e ela está triste.||It is midnight, and she is sad.
+c3.E4v|Quantos anos eles têm?||How old are they?
+c3.E6v|Esta semana é muito boa.||This week is very good.
+c3.E9v|Domingo não é um dia triste.||Sunday is not a sad day.
+c3.E12v|O menino tem doze anos.||The boy is twelve {years old|}.
+c3.E16v|O ônibus é em uma hora.|daqui a = in|The bus is in {an|one} hour.
+c3.E17v|Ela não tem vinte anos.||She is not twenty {years old|}.
+c3.R20v|plur|Quinze dias são duas semanas.||Fifteen days {are|is} two weeks.

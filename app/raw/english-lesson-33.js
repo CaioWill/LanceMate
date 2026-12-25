@@ -87,7 +87,7 @@ D|Nós ouvimos o batimento do bebê pela primeira vez.||{We heard the baby’s h
 E|Cuide da sua saúde mental.||{Take care of|Look after} your mental health.
 E|O tempo cura tudo.|curar, sarar = heal|Time heals {everything|all wounds}.
 E|O trabalho dela é muito físico.||Her {job|work} is {very|really} physical.
-E|O que houve?||What {happened|is wrong|is the matter|is going on}?
+E|O que houve?||What {happened|has happened|is wrong|is the matter|is going on}?
 E|Melhoras!|melhoras = get well soon|{Get well soon|Feel better|Get better soon|Feel better soon}!
 E|Está doendo?||{Does|Is} it {hurt|hurting}?
 E|Onde dói?||Where {{does|is} it {hurt|hurting}|is the pain}?

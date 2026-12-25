@@ -24,6 +24,8 @@ function adminServer(options={}) {
   s.content=options.content??null;s.blocks=[];
   // New accounts (proposal 042), absent unless the test asks for them.
   s.signups=options.signups??null;
+  // Support goals (proposal 044), the same.
+  s.support=options.support??null;s.sponsors=options.sponsors??null;
   // Warnings and suspensions (proposal 029), also absent unless the test asks for them.
   s.measures=options.measures??null;
   const page=(rows,key,last,size)=>{const from=last?rows.findIndex(row=>row[key]===last)+1:0;return rows.slice(from,from+size);};
@@ -32,6 +34,7 @@ function adminServer(options={}) {
   s.token=()=>{const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url");return part({alg:"none"})+"."+part({aal:s.level?"aal2":"aal1",session_id:id("5",s.sessions),n:s.codes})+".signature";};
   s.auth=()=>({access_token:s.token(),refresh_token:"test-refresh-"+s.codes+"-"+s.sessions,expires_in:3600,user:{id:USER}});
   s.respond=(name,body={})=>{
+    if(name==="lance_support")return yes({shown:true,started:false,goals:[]});   // the public goals, asked by "Mais": not the Administration
     s.calls.push(name);
     if(s.down.has(name)||s.down.has("*"))return {abort:true};
     if(s.expired)return no(401,"PGRST301");
@@ -42,7 +45,7 @@ function adminServer(options={}) {
     // Like the account service: the drawing comes as plain SVG, and a second key with the same name is refused.
     if(name==="factors"){const named=body.friendly_name??"";s.named??=[];if(s.named.includes(named))return no(422,"mfa_factor_name_conflict");s.named.push(named);s.keys=(s.keys??0)+1;return yes({id:FACTOR,type:"totp",totp:{secret:"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",uri:"otpauth://totp/LanceMate",qr_code:"<?xml version=\"1.0\"?>\n<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><path d='M0 0h3v3H0zM6 0h3v3H6zM0 6h3v3H0zM4 4h1v1H4z'/></svg>"}});}
     const need={reports:"reports.review",report_queue:"reports.review",report_history:"reports.review",review_report:"reports.review",contributions:"community.review",review_contribution:"community.review",audit:"audit.read",staff:"staff.manage",set_member:"staff.manage"}[name];
-    if(!s.level||s.denied||!s.member||need&&!s.permissions.includes(need)||(name.startsWith("capacity")||name.startsWith("signups"))&&s.role!=="owner")return no(403,"42501");
+    if(!s.level||s.denied||!s.member||need&&!s.permissions.includes(need)||(name.startsWith("capacity")||name.startsWith("signups")||name.startsWith("support")||name.startsWith("sponsor"))&&s.role!=="owner")return no(403,"42501");
     if(["review_report","review_contribution","set_member"].includes(name)){if(Date.now()-s.codeAt>300000)return no(403,"42501");s.writes.push([name,body]);}
     const content=["content_reports","decide_content","block_reporter","unblock_reporter","report_blocks","content_waiting"].includes(name);
     if(content&&!s.content)return no(404,"PGRST202");if(content&&!s.permissions.includes("community.review"))return no(403,"42501");
@@ -113,6 +116,27 @@ function adminServer(options={}) {
         if((body.open_google||body.open_email)&&(body.seen_google!==s.signups.google||body.seen_email!==s.signups.email))return no(409,"P0409");
         s.writes.push([name,body]);record("signup.rules",USER,{before:{google:s.signups.google,email:s.signups.email},after:{google:body.open_google,email:body.open_email}});
         Object.assign(s.signups,{google:body.open_google,email:body.open_email});return yes(s.signups);
+      case "support":return s.support?yes(s.support):no(404,"PGRST202");
+      case "sponsors":return s.sponsors?yes(s.sponsors):no(404,"PGRST202");
+      case "sponsor_give":case "sponsor_refuse":case "sponsor_renew":case "sponsor_end":case "sponsor_open":{
+        if(Date.now()-s.codeAt>300000)return no(403,"42501");
+        const own=s.sponsors,at=own.requests.findIndex(row=>row.person===body.person),due=own.ending.find(row=>row.person===body.person);
+        if(name==="sponsor_open")own.open=body.open;
+        else if(name==="sponsor_give"){if(body.asked&&at<0)return no(409,"P0409");if(at>=0)own.requests.splice(at,1);if(body.until)own.active++;}
+        else if(name==="sponsor_refuse"){if(at<0)return no(409,"P0409");own.requests.splice(at,1);}
+        else{if(!due||name==="sponsor_renew"&&due.until!==body.seen)return no(409,"P0409");own.ending=own.ending.filter(row=>row!==due);}
+        s.writes.push([name,body]);record({sponsor_give:"sponsor.give",sponsor_renew:"sponsor.give",sponsor_refuse:"sponsor.refuse",sponsor_end:"sponsor.end",sponsor_open:"sponsor.open"}[name],body.person??USER,{});return yes(own);
+      }
+      case "support_save":case "support_gift":case "support_undo":case "support_dollar":case "support_month":{
+        if(!s.support)return no(404,"PGRST202");if(Date.now()-s.codeAt>300000)return no(403,"42501");
+        const own=s.support;
+        if(name==="support_save"){if(body.seen!==own.revision)return no(409,"P0409");Object.assign(own,{revision:own.revision+1,shown:body.visible,goals:body.list.map((goal,index)=>({...goal,id:goal.id||id("7",index+1),key:"g",raised:0}))});record("support.goals",USER,{});}
+        else if(name==="support_dollar"){own.dollar=body.dollar;own.raised+=Math.round(own.github.waiting*own.dollar/10000);own.github.waiting=0;record("support.dollar",USER,{});}
+        else if(name==="support_month"){if(!own.github.due)return no(409,"P0409");own.raised+=Math.round(own.github.due_usd*own.dollar/10000);own.github.due=own.github.due_usd=0;record("support.month",USER,{});}
+        else if(name==="support_gift"){const cents=body.dollar?Math.round(body.amount*body.dollar/10000):body.amount;own.entries.unshift({id:body.request,source:"hand",way:body.way,usd:body.dollar?body.amount:null,cents,at:new Date().toISOString(),undone:false});own.raised+=cents;record("support.add",USER,{});}
+        else{const entry=own.entries.find(row=>row.id===body.entry);if(!entry)return no(400,"P0404");if(entry.undone)return no(400,"P0409");entry.undone=true;own.raised-=entry.cents;record("support.undo",USER,{});}
+        s.writes.push([name,body]);return yes(own);
+      }
       case "capacity":return s.capacity?yes(s.capacity):no(404,"PGRST202");
       case "capacity_read":for(const item of s.capacity.alerts)if(body.target_id===null||item.id===body.target_id)item.read=true;s.capacity.unread=s.capacity.alerts.filter(item=>!item.read).length;return yes();
       case "capacity_config":s.writes.push([name,body]);return yes();
@@ -132,6 +156,8 @@ async function signedApp(browser,openWorkspace,base,server,{width=390,height=844
     if(server.down.has("*"))return route.abort("internetdisconnected");
     if(action==="token"){server.level=0;server.sessions++;return route.fulfill({json:server.auth()});}
     if(["rooms","logout"].includes(action))return route.fulfill({json:{}});
+    if(action==="lance_sponsor")return route.fulfill({status:404,json:{code:"PGRST202"}}); // the badge of who supports, asked by the profile: not of the Administration
+    if(new URL(request.url()).pathname==="/functions/v1/support"){server.calls.push("connect");const wait=server.waits?.shift();if(wait!==undefined)return route.fulfill({status:409,json:{error:"wait",...(wait!==null&&{seconds:wait})}});const word=server.connect??"";if(!word)server.support.connected=new Date().toISOString();return route.fulfill(word?{status:409,json:{error:word}}:{json:{connected:true}});}
     const answer=server.respond(action,request.postDataJSON()??{});
     return answer.abort?route.abort("internetdisconnected"):route.fulfill(answer);
   });

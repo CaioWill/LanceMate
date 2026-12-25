@@ -329,7 +329,7 @@ function onPoint(sk,msg,lv){
   if(lv<13)msg=msg.replace(/use \*to be\* \+ (\*\w+\*), sem \*have\* nem \*with\*/,"use *am, is* ou *are* + $1, sem *have*").replace(/o verbo é \*to be\*/,"use *am, is* ou *are*").replace(/com \*be\*/g,"com *am, is* ou *are*").replace("precisa do verbo *to be* antes","precisa de *am, is* ou *are* antes").replace("o verbo *to be*","*am, is* e *are*").replace(/: \*be\* \+/,": *am, is* ou *are* +").replace(/a preposição/g,"a palavrinha").replace("Aqui não vai artigo. Tire o ","Aqui não vai nada antes: tire o ").replace("Faltou o artigo","Faltou uma palavrinha").replace("Confira o artigo","Confira a palavrinha").replace(/[Oo] auxiliar já marca/,"*Did* já marca").replace(/Aqui o auxiliar é (\*\w+\*)/,"Aqui vai $1").replace(/([.!?…] )O auxiliar é/,"$1Aqui vai").replace(/[Oo] auxiliar é/,"vai");
   return msg;
 }
-function causes(s,res){const lv=levelOf(s),R=res.t||T.tokens(res.right||""),U=res.u||[];return res.causes.filter(c=>c.p!=="extra").map(c=>{const sk=skillOf(c.p,U,R,res.e,lv);return {...c,sk,msg:onPoint(sk,c.msg,lv)};}).filter((c,i,l)=>!c.sk||l.findIndex(y=>y.sk===c.sk)===i);}
+function causes(s,res){const lv=levelOf(s),R=res.t||T.tokens(res.right||""),U=res.u||[];return res.causes.filter(c=>c.p!=="extra").map(c=>{const sk=skillOf(c.p,U,R,res.e,lv);return {...c,sk,msg:c.own?c.msg:onPoint(sk,c.msg,lv)};}).filter((c,i,l)=>!c.sk||l.findIndex(y=>y.sk===c.sk)===i);}
 /* a parte da frase que mudou, com uma palavra de cada lado: "in Monday" virou "on Monday" */
 const LINK=/^(the|a|an|my|your|his|her|our|their|this|that|to|not|is|are)$/;
 function change(resp,right){

@@ -16,6 +16,11 @@ final class OnlinePolicy {
     static final String COMMUNITY = ROOMS + "?community=1";
     static final String REPORT = "/rest/v1/rpc/lance_report_content";
     static final String FAULT = "/rest/v1/rpc/lance_report_fault";
+    /** Goals of the support screen, open to everyone; and the button of the owner that turns the LivePix notices on. */
+    static final String SUPPORT = "/rest/v1/rpc/lance_support";
+    static final String SUPPORT_CONNECT = "/functions/v1/support";
+    /** The thank you of who gave: what the person asked, asking, giving up and showing the badge. */
+    static final String SPONSOR = "/rest/v1/rpc/lance_sponsor";
     static final String MY_MEASURES = "/rest/v1/rpc/lance_my_measures";
     static final String REPLY_MEASURE = "/rest/v1/rpc/lance_reply_measure";
     /** Invitations with the app closed: the code, its cancellation and, only for NoticeCheckJob, the quantities. */
@@ -86,9 +91,11 @@ final class OnlinePolicy {
             return token!=null && token.isEmpty();
         }
         // Content reports: with or without an account. The server only accepts them; nobody reads them back here.
+        if (SUPPORT.equals(path)) return token!=null && token.isEmpty();
         if ((REPORT.equals(path) || FAULT.equals(path) || NOTICE_FORGET.equals(path)) && token!=null && token.isEmpty()) return true;
         return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path) || REPORT.equals(path) || FAULT.equals(path)
                 || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
+                || SPONSOR.equals(path) || (SPONSOR+"_ask").equals(path) || (SPONSOR+"_cancel").equals(path) || (SPONSOR+"_show").equals(path)
                 || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
                 // The team screen. The server requires the owner and a recent authenticator code.
                 || (ADMIN+"set_member").equals(path) || (ADMIN+"signups_set").equals(path)
@@ -96,6 +103,12 @@ final class OnlinePolicy {
                 || (ADMIN+"unblock_reporter").equals(path)
                 || (ADMIN+"measure").equals(path) || (ADMIN+"lift").equals(path)
                 || (ADMIN+"reply_seen").equals(path) || (ADMIN+"decide_faults").equals(path)
+                || SUPPORT_CONNECT.equals(path) || (ADMIN+"support_save").equals(path)
+                || (ADMIN+"support_gift").equals(path) || (ADMIN+"support_undo").equals(path)
+                || (ADMIN+"support_dollar").equals(path) || (ADMIN+"support_month").equals(path)
+                || (ADMIN+"sponsor_give").equals(path) || (ADMIN+"sponsor_refuse").equals(path)
+                || (ADMIN+"sponsor_renew").equals(path) || (ADMIN+"sponsor_end").equals(path)
+                || (ADMIN+"sponsor_open").equals(path)
                 // Marks one alert as read. Changing limits stays in the web panel.
                 || (ADMIN+"capacity_read").equals(path)
                 || FACTORS.equals(path)
@@ -118,7 +131,8 @@ final class OnlinePolicy {
                 || (ADMIN+"find").equals(path) || (ADMIN+"report_queue").equals(path)
                 || (ADMIN+"measure_replies").equals(path) || (ADMIN+"faults").equals(path)
                 || (ADMIN+"faults_waiting").equals(path) || (ADMIN+"test_runs").equals(path)
-                || (ADMIN+"signups").equals(path) || (ADMIN+"invited").equals(path);
+                || (ADMIN+"signups").equals(path) || (ADMIN+"invited").equals(path)
+                || (ADMIN+"support").equals(path) || (ADMIN+"sponsors").equals(path);
     }
     static boolean readOnly(String path) {
         return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path);
@@ -134,7 +148,7 @@ final class OnlinePolicy {
         if (FAULT.equals(path) || (ADMIN+"decide_faults").equals(path)) return 26*1024;
         // A motive of 500 and a reply of 1000 characters, in the longest encoding.
         if ((ADMIN+"measure").equals(path) || (ADMIN+"lift").equals(path) || REPLY_MEASURE.equals(path)) return 14*1024;
-        if ((ADMIN+"decide_content").equals(path)) return 12*1024;
+        if ((ADMIN+"decide_content").equals(path) || (ADMIN+"support_save").equals(path)) return 12*1024;
         return ROOMS.equals(path)?3000:4096;
     }
 

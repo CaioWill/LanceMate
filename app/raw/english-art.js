@@ -84,7 +84,17 @@ const plant=(x,y,k=1)=>at(x,y,k,line("M0 0V-34",INK,4)+p("M0-14Q-26-14-28-36-4-3
 const scale=(x,y,k=1,a=0)=>at(x,y,k,line("M0-46V44M-26 46H26",INK,7)+g(`rotate(${a} 0 -40)`,line("M-56-40H56",INK,6)+[-56,56].map(z=>line(`M${z}-40 ${z-20}-2M${z}-40 ${z+20}-2`,INK,2.5)+p(`M${z-26}-2H${z+26}Q${z}  24 ${z-26}-2z`,GOLD)).join("")));
 const cuffs=(x,y,k=1)=>at(x,y,k,`<circle cx="-26" r="20" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="26" r="20" fill="none" stroke="${INK}" stroke-width="9"/>`+line("M-6 0H6",STONE,8));
 const paw=(x,y,k=1,a=0,f=INK)=>at(x,y,k,flat("M0 14C-14 14-14 2-6-2-2-5 2-5 6-2 14 2 14 14 0 14z",f)+[[-13,-6],[-5,-14],[5,-14],[13,-6]].map(([a,b])=>c(a,b,4.4,f,"")).join(""),a);
-const MORE={NIGHT,PEACH,PALE,txt,at,face,paper,phone,laptop,mail,heart,tick,cross,shine,lens,cal,bulb,sun,moon,coins,bill,cup,bars,tower,desk,door,tri,say,mic,flame,plant,scale,cuffs,paw,truck,house};
+/* ---------- peças de cena: criança, passada de corrida, mão, braço ---------- */
+const kid=(x,y,o={})=>{const b=o.b||HOT,k=o.k||SKIN,h=o.h||HAIR,arm=d=>line(d,INK,14)+line(d,b,8.5)+(n=>c(n[n.length-2],n[n.length-1],6,k,`stroke="${INK}" stroke-width="2.5"`))(d.match(/-?[\d.]+/g).map(Number));
+  return at(x,y,o.s||1,r(-13,32,11,28,o.leg||"#4b5f63",4)+r(2,32,11,28,o.leg||"#4b5f63",4)+p(o.long?"M-12-2H12L22 42H-22z":"M-17 38V8Q-17-2-7-2H7Q17-2 17 8V38z",b)+(o.long?c(-25,-30,9,h)+c(25,-30,9,h):"")+c(0,-25,23,k)+p("M-23-28C-24-60 24-60 23-28C12-38-10-40-23-28z",h)+(o.cap?p("M-24-32C-24-60 24-60 24-32H38V-26H-24z",o.cap):"")+c(-8,-22,2.3,INK,"")+c(8,-22,2.3,INK,"")+line(o.sad?"M-6-9Q0-15 6-9":"M-8-13Q0-4 8-13",INK,2.8)+arm(o.l||"M-15 8-26 28")+arm(o.r||"M15 8 26 28"));};
+const stride=(x,y,s,o={})=>{const leg=d=>line(d,INK,16)+line(d,"#4b5f63",10);return at(x,y,s,leg(o.a||"M-5 48-22 64-46 58")+leg(o.z||"M6 48 27 60 21 88"))+person(x,y,{...o,s,half:1});};
+const palm=(x,y,k=1,a=0,f=SKIN)=>at(x,y,k,[[-23,-34],[-11,-43],[1,-41],[13,-32]].map(([u,v])=>r(u,v,11,48,f,5.5)).join("")+g("translate(22 22) rotate(38)",r(-6,-30,12,36,f,6))+p("M-23 2V26Q-23 44-4 44H6Q24 44 24 26V2",f)+flat("M-21 0H22V20H-21z",f),a);
+const reach=(d,f=HOT,k=SKIN)=>line(d,INK,28)+line(d,f,21)+(n=>c(n[n.length-2],n[n.length-1],14,k))(d.match(/-?[\d.]+/g).map(Number));
+const speech=(x,y,w,h,s="",t=1,f="#fff")=>bubble(x,y,w,h,f,t)+at(x+w/2,y+h/2,1,s);
+const book=(x,y,k=1,f=HOT)=>at(x,y,k,p("M0-18Q-20-30-44-24V18Q-20 12 0 24Q20 12 44 18V-24Q20-30 0-18z",f)+p("M0-14Q-18-25-38-20V13Q-18 9 0 19Q18 9 38 13V-20Q18-25 0-14z","#fff")+line("M0-14V19",INK,2.5));
+const caseBag=(x,y,k=1,f=HOT)=>at(x,y,k,line("M-12-22V-34H12V-22",INK,5)+r(-34,-22,68,46,f,6)+line("M-20-20V22M20-20V22",HOT2,4));
+const night=(f="#7a6552")=>flat("M0 0H320V240H0z",NIGHT)+flat("M0 176H320V240H0z",f)+line("M0 176H320",INK,3);
+const MORE={kid,stride,palm,reach,speech,book,caseBag,night,NIGHT,PEACH,PALE,txt,at,face,paper,phone,laptop,mail,heart,tick,cross,shine,lens,cal,bulb,sun,moon,coins,bill,cup,bars,tower,desk,door,tri,say,mic,flame,plant,scale,cuffs,paw,truck,house};
 const ART={
 weather:flat("M0 0H160V240H0z",SKY)+flat("M160 0H320V240H160z","#a9bdbd")+flat("M0 190H320V240H0z",HILL)+line("M0 190H320M160 0V240",INK,3)+c(78,58,26,GOLD)+cloud(240,58,STONE,1)+drops([[204,92],[232,104],[262,92],[286,106],[196,128],[284,142]])+person(80,112,{b:LEAF,l:"M-17 8-36-6-34-28",r:"M17 8 36-6 34-28"})+g("translate(246 108) scale(1.7)",umbrella(0,0,HOT))+person(238,132,{s:.76,b:HOT,r:"M17 8 26 6 22-10"}),
 dreaming:sky()+ground()+person(44,120,{s:1.15,b:HOT,k:SKIN2,r:"M17 8 26-4 12-24"})+c(88,84,6,"#fff")+c(104,72,9,"#fff")+cloud(212,72,"#fff",1.75)+house(186,46,{s:.62})+c(262,62,13,GOLD)+c(272,78,13,GOLD),

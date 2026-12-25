@@ -2,10 +2,10 @@
 +|c1.D19|Is she in today?
 +|c1.D19|Is she around today?
 -|c1.D19|She here is today?
-+|c1.D10|The short boy is my friend.
-+|c1.D10|The short kid is my friend.
-+|c1.D10|The short boy is a friend of mine.
--|c1.D10|The boy short is my friend.
++|c1.D10v|The short boy is my friend.
++|c1.D10v|The short kid is my friend.
++|c1.D10v|The short boy is a friend of mine.
+-|c1.D10v|The boy short is my friend.
 +|c1.A2|You are a teacher.
 +|c1.A2|You're a teacher.
 +|c1.A2|You're a professor.
@@ -34,10 +34,10 @@
 +|c1.D7|The sick girl is home.
 +|c1.D7|The girl who's sick is at home.
 -|c1.D7|The girl sick is at home.
-+|c1.D14|They are not angry.
-+|c1.D14|They aren't mad.
-+|c1.D14|They're not angry.
--|c1.D14|They not are angry.
++|c1.D14v|They are not angry.
++|c1.D14v|They aren't mad.
++|c1.D14v|They're not angry.
+-|c1.D14v|They not are angry.
 +|c2.B18|That is not my book.
 +|c2.B18|That's not my book.
 +|c2.B18|That book isn't mine.
@@ -46,18 +46,18 @@
 +|c2.D5|Who's that guy?
 +|c2.D5|Who is that man over there?
 -|c2.D5|Who is that men?
-+|c2.E14|Your computer is here.
-+|c2.E14|Your computer's here.
-+|c2.E14|Your computer is right here.
--|c2.E14|You computer is here.
++|c2.E14v|Your computer is here.
++|c2.E14v|Your computer's here.
++|c2.E14v|Your computer is right here.
+-|c2.E14v|You computer is here.
 +|c2.A19|This is an old bottle.
 +|c2.A19|It's an old bottle.
 +|c2.A19|This one is an old bottle.
 -|c2.A19|This is a bottle old.
-+|c2.B5|The room is not big.
-+|c2.B5|The bedroom isn't big.
-+|c2.B5|The room isn't large.
--|c2.B5|The room don't is big.
++|c2.B5v|The room is not big.
++|c2.B5v|The bedroom isn't big.
++|c2.B5v|The room isn't large.
+-|c2.B5v|The room don't is big.
 +|c2.B3|Is that your computer?
 +|c2.B3|Is that computer yours?
 +|c2.B3|Is that one your computer?

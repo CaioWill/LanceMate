@@ -80,10 +80,10 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
      const followed=[broadcast.index,document.querySelector('[data-live-ply][aria-current="step"]').dataset.livePly];
      window.fetch=async()=>new Response("",{status:429});
      await fetchBroadcastTourList();
-     const rateLimit=document.querySelector("#liveArea .err").textContent;
+     const rateLimit=document.querySelector("#liveArea .page-notice [role=status]").textContent;
      window.fetch=async()=>{throw new TypeError("Failed to fetch");};
      await fetchBroadcastTourList();
-     const unavailable=document.querySelector("#liveArea .err").textContent;
+     const unavailable=document.querySelector("#liveArea .page-notice [role=status]").textContent;
      return {pt,en,es,rewound,followed,rateLimit,unavailable};
    } finally {
      window.fetch=originalFetch;

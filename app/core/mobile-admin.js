@@ -82,7 +82,7 @@ async function adminLookEntry() {
   }
   adminEntries();
 }
-function renderMore() {void adminFindEntry();}
+function renderMore() {void adminFindEntry();supportScreen.look();}
 // With the menu at the side nobody passes through "Mais": one question for each account while the app is open. A renewed session
 // does not ask again; without an answer from the server, at most one new try a minute, when the person changes screen.
 const ADMIN_ASK_EVERY=12*3600000;
@@ -157,6 +157,8 @@ function adminShowPanel(view) {
     leave:adminExit,
     lost(message) {if(view===adminView)adminLeave(message);},
     pending(count) {adminWaiting={user:view.session.userId,count,at:Date.now()};adminBadge();},
+    // The function answers in one word what is missing; it may ask LivePix up to five things.
+    connectSupport:()=>roomAuthorized("/functions/v1/support",{},AbortSignal.timeout(30000),view.session,true),
     tests:{open:(body,status)=>adminOpenTests(view,body,status),hint:adminTestHint}
   });
 }

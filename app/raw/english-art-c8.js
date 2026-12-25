@@ -2,7 +2,7 @@
 /* Desenhos do Começo 8. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,SKIN,STONE,WOOD2,arrow,c,car,chair,flat,g,ground,house,line,p,person,puff,r,room,sky,tree}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,SKIN,STONE,WALL,WOOD,WOOD2,arrow,c,car,chair,flat,g,ground,house,line,p,person,puff,r,room,sky,tree}=A.kit;
 const GREY="#b9bfae";
 const DARK="#35505a";
 const at=(x,y,k,s,a=0)=>g(`translate(${x} ${y})${a?` rotate(${a})`:""} scale(${k})`,s);
@@ -24,7 +24,7 @@ A.add({
 run:sky()+ground(204)+legs2(172,104,1.26,HOT,"M-4 46-24 62-46 54","M6 46 28 60 22 84",{l:"M-17 8-34 20-44 4",r:"M17 8 34 20 46 6"})+line("M40 84H96M26 116H92M44 148H88",HOT2,6),
 jump:sky()+ground(210)+legs2(160,82,1.24,HOT,"M-6 46-22 60-14 76","M6 46 22 60 14 76",{l:"M-17 8-36-8-36-34",r:"M17 8 36-8 36-34"})+line("M126 196Q160 182 194 196M142 180Q160 172 178 180",HOT2,6),
 sing:sky()+ground()+person(120,124,{b:HOT,s:1.3,long:1,r:"M17 8 34 4 18-8",l:"M-17 8-38-2-46-18"})+c(150,108,10,STONE)+line("M150 116 144 134",INK,6)+note(222,70,HOT,1)+note(270,110,HOT,.7)+note(212,140,HOT,.6),
-draw:room()+line("M196 30 162 214M238 30 276 214",WOOD2,8)+r(158,40,120,110,"#fff",4)+at(218,96,.8,p("M-34 30V-6L0-34 34-6V30z","none",`stroke="${HOT}" stroke-width="7"`)+line("M-10 30V6H10V30",HOT,6))+person(88,120,{b:LEAF,s:1.2,r:"M17 8 44 0 72-10"})+g("translate(176 106) rotate(-110)",r(-5,-12,10,40,HOT,2)),
+"draw":room(WALL,WOOD)+r(20,160,280,14,WOOD2,3)+line("M42 174V230M278 174V230",INK,8)+A.kit.at(196,104,1,g("rotate(-4)",r(-74,-54,148,110,"#fff",4)+line("M-50 34V-4L-20-30 10-4V34zM-28 34V10H-12V34",HOT,6)+line("M34 34V8M20 4Q34-26 48 4z",HOT,6)))+person(74,96,{b:LEAF,s:1.25,half:1,l:"M-17 8-26 30-6 44",r:"M17 8 40 22 62 20"})+g("translate(164 118) rotate(42)",r(-5,-46,11,38,GOLD,2)+p("M-5-8H6L0 6z",WOOD)),
 paint:room()+flat("M150 0H320V176H214V120H176V60H150z",HOT)+person(86,122,{b:LEAF,s:1.2,r:"M17 8 40-8 58-30"})+line("M156 86 172 60",INK,6)+r(150,34,56,24,HOT2,8)+p("M210 178H256L250 212H216z",STONE)+p("M210 178H256L254 188H212z",HOT),
 ride:sky()+ground(206)+c(96,170,34,"none",`stroke="${INK}" stroke-width="7"`)+c(224,170,34,"none",`stroke="${INK}" stroke-width="7"`)+line("M96 170 128 118H200L150 170zM128 118 150 170M200 118 224 170M200 118 194 98H214",INK,13)+line("M96 170 128 118H200L150 170zM128 118 150 170M200 118 224 170",HOT,7)+line("M132 116 162 136 152 168",INK,17)+line("M132 116 162 136 152 168","#4b5f63",11)+person(130,66,{b:HOT,s:1.04,half:1,r:"M17 8 40 26 70 30",l:"M17 8 40 26 68 32"}),
 fly:sky()+puff(66,64,.8)+puff(258,150,.9)+bird(164,112,HOT,2.1)+line("M44 126H88M32 150H80M62 174H98",HOT2,6),

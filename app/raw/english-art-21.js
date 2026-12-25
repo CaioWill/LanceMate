@@ -2,7 +2,7 @@
 /* Desenhos da unidade 21. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,clock,flat,g,ground,line,p,person,r,room,sky,tree}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,c,flat,g,ground,line,p,person,r,room,sky,tree}=A.kit;
 const NIGHT="#35505a",PEACH="#ffd9c9",BLUE="#6ea8ac";
 const say=(x,y,t,q=30,f=INK)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-size="${q}" font-weight="700" text-anchor="middle" fill="${f}">${t}</text>`;
 const cloud=(x,y,k=1,f=STONE)=>g(`translate(${x} ${y}) scale(${k})`,p("M-46 20C-66 18-64-8-44-8C-42-32-8-36 2-18C18-32 46-20 42 0C62 0 62 20 46 20z",f));
@@ -35,7 +35,7 @@ reach:room(WALL,WOOD)+r(196,50,104,10,WOOD2,2)+r(214,22,22,28,GLASS,3)+c(262,36,
 follow:sky()+ground()+person(232,124,{b:HOT,s:1,r:"M17 8 34 0 46 2"})+person(142,124,{b:GOLD,k:SKIN2,s:1,long:1})+g("translate(58 166)",p("M-26 24V0H20V24H10V12H-14V24z",WOOD2)+c(26,-10,13,WOOD2)+c(30,-12,2,INK,"")+line("M-26 2Q-40-8-36-20",INK,6))+arrow("M84 60H224",240,60,0,HOT2),
 steep:sky()+flat("M40 200 226 40H320V240H40z",STONE)+line("M20 200H40L226 40H320",INK,4)+person(104,104,{b:HOT,s:.8,sad:1,r:"M17 8 32-4 40-16"})+arrow("M168 58 192 38",204,28,-40,HOT2),
 medal:room(SKY,WOOD)+medal(160,112,1.6),
-dark:flat("M0 0H320V240H0z","#1f3238")+c(240,56,24,"#dcdcd2")+c(250,48,22,"#1f3238","")+[[60,50],[120,34],[176,68],[40,110]].map(([x,y])=>c(x,y,3,"#dcdcd2","")).join("")+g("translate(150 150)",[[-34,0],[-14,0],[30,-24],[50,-24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${GOLD}"/><circle cx="${x+1}" cy="${y}" r="3" fill="#1f3238"/>`).join("")),
+"dark":flat("M0 0H320V240H0z","#16242b")+flat("M0 196H320V240H0z","#0f1a20")+person(84,140,{b:HOT,s:1.15,mouth:"o",r:"M17 8 36 4 46 2",l:"M-17 8-30 0-34-14"})+[[196,70],[252,112],[214,164]].map(([x,y])=>c(x,y,6,GOLD,"")+c(x+20,y,6,GOLD,"")+c(x+1,y,2.5,INK,"")+c(x+21,y,2.5,INK,"")).join(""),
 bright:room("#fff3c4",WOOD)+line("M160 0V46",INK,5)+c(160,84,34,GOLD)+r(146,42,28,16,INK,3)+line("M160 136V156M108 84H88M212 84H232M122 122 108 136M198 122 212 136M122 48 108 36M198 48 212 36",HOT2,8),
 applause:room(PEACH,WOOD)+[[62,LEAF,SKIN],[160,HOT,SKIN2],[258,GOLD,SKIN]].map(([x,b,k],i)=>person(x,132,{b,k,s:1.05,long:i===1,l:"M-17 8-28 26-5 18",r:"M17 8 28 26 5 18"})+line(`M${x-34} 136 ${x-46} 130M${x+34} 136 ${x+46} 130M${x-32} 156 ${x-44} 160M${x+32} 156 ${x+44} 160`,HOT2,5)).join(""),
 power:room(SKY,WOOD)+line("M70 34V190M40 58H100M46 80H94",WOOD2,11)+line("M44 54Q130 100 206 60M50 78Q130 124 206 84",INK,4)+r(206,40,76,130,"#fff",6)+bolt(244,104,1.35),

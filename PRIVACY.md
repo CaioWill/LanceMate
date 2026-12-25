@@ -84,6 +84,12 @@ Com a permissão, vão à equipe: o que está no primeiro parágrafo, a versão 
 
 Quem é da equipe e já abriu a Administração no aparelho manda as falhas sem a pergunta, e pode desligar no mesmo lugar. Os resultados dos "Testes do app", que só a equipe abre, também vão, com a conta da equipe.
 
+## Apoiar o LanceMate
+
+A doação é opcional e acontece fora do app, no LivePix (Pix) ou no GitHub Sponsors (cartão), serviços de outras empresas, com regras próprias de privacidade. O app só abre o endereço. Quando uma doação é confirmada, o LivePix e o GitHub avisam o nosso servidor, que guarda um identificador do pagamento, o valor e a data, para somar nas metas. O aviso do GitHub chega com os dados da conta de lá de quem doou: o servidor confere a assinatura, embaralha o identificador e não guarda o resto. Ele não guarda o seu nome, a sua mensagem nem outro dado de quem doou, e o pagamento nunca é ligado à sua conta. A tela pede ao servidor só os totais das metas, sem enviar conta nem dado seu; como em qualquer pedido, o servidor recebe os dados normais da conexão, como o endereço IP.
+
+Quem tem conta pode tocar em "Já apoiei" e pedir um agradecimento no perfil. É opcional. O pedido leva só a sua conta, se foi Pix ou cartão, se foi uma vez ou todo mês, e o dia. Só o proprietário do projeto vê e decide. O pedido é apagado quando ele decide, ou quando você desiste. Se for confirmado, ficam na sua conta a conquista, a data em que o selo "Patrocinador" termina e a sua escolha de mostrar ou não. O selo aparece ao lado do seu nome para os outros jogadores, e você desliga no perfil. O valor da doação não aparece para ninguém no app. Para limitar pedidos repetidos, o servidor guarda quando você pediu, sem dizer o quê, e limpa isso depois de 30 dias. Apagar a conta apaga tudo isso. No histórico da Administração fica só que o proprietário confirmou, recusou ou encerrou, com o código interno da conta, sem o nome e sem dizer como você apoiou.
+
 ## Site
 
 O site do projeto fica no GitHub Pages. Para o botão de baixar apontar sempre para a versão mais nova, a página pergunta ao GitHub qual é ela. O GitHub recebe os dados normais da conexão, como o endereço IP. O site não tem rastreador nem cookie; o idioma e o tema que você escolher ficam só no seu navegador.

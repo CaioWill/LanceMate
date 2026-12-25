@@ -21,7 +21,10 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
           expires_in:3600,user:{id:userId}}});
       }
       if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(path)) return route.fulfill({json:[]});
+      // The totals of the goals never carry the account; the badge of who supports always does. This server has neither yet.
+      if (/\/rpc\/lance_support$/.test(path)) {assert.equal(request.headers().authorization,undefined);return route.fulfill({status:404,json:{code:"PGRST202"}});}
       assert.equal(request.headers().authorization,"Bearer local.fake.signature");
+      if (/\/rpc\/lance_sponsor$/.test(path)) return route.fulfill({status:404,json:{code:"PGRST202"}});
       assert.equal(path,"/functions/v1/rooms");
       const {type}=request.postDataJSON();
       calls.push(type);

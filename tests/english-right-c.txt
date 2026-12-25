@@ -21,9 +21,9 @@ c1.A7|We're mates.
 c1.A8|They are at home.
 c1.A8|They're at home.
 c1.A8|They're home.
-c1.A9|She is a nurse.
-c1.A9|She works as a nurse.
-c1.A9|She's a nurse.
+c1.A9v|She is a nurse.
+c1.A9v|She works as a nurse.
+c1.A9v|She's a nurse.
 c1.A10|The girl is tall.
 c1.A10|The girl's tall.
 c1.A11|We are here.
@@ -31,16 +31,16 @@ c1.A11|We're here.
 c1.A12|She is a singer.
 c1.A12|She's a singer.
 c1.A12|She's a vocalist.
-c1.A13|You are strong.
-c1.A13|You're strong.
+c1.A13v|You are strong.
+c1.A13v|You're strong.
 c1.A14|They are unwell.
 c1.A14|They're ill.
 c1.A14|They're sick.
 c1.A15|I am married.
 c1.A15|I'm a married man.
 c1.A15|I'm married.
-c1.A16|She is young.
-c1.A16|She's young.
+c1.A16v|She is young.
+c1.A16v|She's young.
 c1.A17|The man is elderly.
 c1.A17|The man is old.
 c1.A17|The man's old.
@@ -74,9 +74,9 @@ c1.B6|They're not here.
 c1.B7|Are you angry?
 c1.B7|Are you cross?
 c1.B7|Are you mad?
-c1.B8|He is not tall.
-c1.B8|He isn't tall.
-c1.B8|He's not tall.
+c1.B8v|He is not tall.
+c1.B8v|He isn't tall.
+c1.B8v|He's not tall.
 c1.B9|Who is she?
 c1.B9|Who's she?
 c1.B9|Who's that?
@@ -91,9 +91,9 @@ c1.B12|I'm at work.
 c1.B13|Is the driver ill?
 c1.B13|Is the driver sick?
 c1.B13|Is the driver unwell?
-c1.B14|You are not old.
-c1.B14|You aren't old.
-c1.B14|You're not old.
+c1.B14v|You are not old.
+c1.B14v|You aren't old.
+c1.B14v|You're not old.
 c1.B15|Is the professor married?
 c1.B15|Is the teacher married?
 c1.B16|The boy is not strong.
@@ -116,70 +116,70 @@ c1.C1|I'm old, but I'm strong.
 c1.C2|The short woman is a friend of mine.
 c1.C2|The short woman is my friend.
 c1.C2|The short woman's my friend.
-c1.C3|We are not old. We are young.
-c1.C3|We aren't old. We're young.
-c1.C3|We're not old. We're young.
+c1.C3v|We are not old. We are young.
+c1.C3v|We aren't old. We're young.
+c1.C3v|We're not old. We're young.
 c1.C4|Is the doctor here?
 c1.C4|Is the doctor in?
 c1.C4|Is the physician here?
-c1.C5|My friend is unwell today.
-c1.C5|My friend's sick today.
-c1.C5|My mate's ill today.
-c1.C6|The students are feeling happy.
-c1.C6|The students are happy.
+c1.C5v|My friend is unwell today.
+c1.C5v|My friend's sick today.
+c1.C5v|My mate's ill today.
+c1.C6v|The students are feeling happy.
+c1.C6v|The students are happy.
 c1.C7|Where is the girl?
 c1.C7|Where's the girl?
 c1.C8|She is a strong woman.
 c1.C8|She's a strong woman.
-c1.C9|Is the singer a married man?
-c1.C9|Is the singer married?
-c1.C10|Which one is the teacher?
-c1.C10|Who is the teacher?
-c1.C10|Who's the teacher?
+c1.C9v|Is the singer a married man?
+c1.C9v|Is the singer married?
+c1.C10v|Which one is the teacher?
+c1.C10v|Who is the teacher?
+c1.C10v|Who's the teacher?
 c1.C11|They are tall boys.
 c1.C11|They're tall boys.
 c1.C11|They're tall lads.
 c1.C12|Are you angry today?
 c1.C12|Are you guys mad today?
 c1.C12|Are you lot cross today?
-c1.C13|The nurse is not here.
-c1.C13|The nurse isn't here.
-c1.C13|The nurse isn't in.
+c1.C13v|The nurse is not here.
+c1.C13v|The nurse isn't here.
+c1.C13v|The nurse isn't in.
 c1.C14|The driver is young.
 c1.C14|The driver's young.
-c1.C15|She is not married.
-c1.C15|She isn't married.
-c1.C15|She's not married.
-c1.C16|The boys are at home.
-c1.C16|The boys are home.
-c1.C16|The boys are in the house.
-c1.C17|He is a short man.
-c1.C17|He's a short guy.
-c1.C17|He's a short man.
+c1.C15v|She is not married.
+c1.C15v|She isn't married.
+c1.C15v|She's not married.
+c1.C16v|The boys are at home.
+c1.C16v|The boys are home.
+c1.C16v|The boys are in the house.
+c1.C17v|He is a short man.
+c1.C17v|He's a short guy.
+c1.C17v|He's a short man.
 c1.C18|I am not at work today.
 c1.C18|I'm not at work today.
 c1.C18|I'm not in work today.
-c1.C19|The singer is a friend of mine.
-c1.C19|The singer is my friend.
-c1.C19|The singer's my friend.
+c1.C19v|The singer is a friend of mine.
+c1.C19v|The singer is my friend.
+c1.C19v|The singer's my friend.
 c1.C20|How come you're sad?
 c1.C20|Why are you feeling sad?
 c1.C20|Why are you sad?
 c1.D1|My professor is very tall.
 c1.D1|My teacher is very tall.
 c1.D1|My teacher's really tall.
-c1.D2|You are a good friend.
-c1.D2|You're a good friend.
-c1.D2|You're a good mate.
+c1.D2v|You are a good friend.
+c1.D2v|You're a good friend.
+c1.D2v|You're a good mate.
 c1.D3|Are they nurses?
 c1.D3|Are those women nurses?
 c1.D3|Do they work as nurses?
-c1.D4|The man who's married is a driver.
-c1.D4|The married guy's a driver.
-c1.D4|The married man is a driver.
-c1.D5|Today we're happy.
-c1.D5|We are happy today.
-c1.D5|We're happy today.
+c1.D4v|The man who's married is a driver.
+c1.D4v|The married guy's a driver.
+c1.D4v|The married man is a driver.
+c1.D5v|Today we're happy.
+c1.D5v|We are happy today.
+c1.D5v|We're happy today.
 c1.D6|I am young and strong.
 c1.D6|I'm young and strong.
 c1.D7|The ill girl is at home.
@@ -188,91 +188,91 @@ c1.D7|The sick girl is home.
 c1.D8|Why is he angry?
 c1.D8|Why is he cross?
 c1.D8|Why's he mad?
-c1.D9|We are not doctors.
-c1.D9|We aren't doctors.
-c1.D9|We're not doctors.
-c1.D10|The short boy is a friend of mine.
-c1.D10|The short boy is my friend.
-c1.D10|The short boy's my friend.
+c1.D9v|We are not doctors.
+c1.D9v|We aren't doctors.
+c1.D9v|We're not doctors.
+c1.D10v|The short boy is a friend of mine.
+c1.D10v|The short boy is my friend.
+c1.D10v|The short boy's my friend.
 c1.D11|Is she a singer or a professor?
 c1.D11|Is she a singer or a teacher?
 c1.D11|Is she a singer or teacher?
-c1.D12|The woman is not at work.
-c1.D12|The woman isn't at work.
-c1.D12|The woman's not at work.
+c1.D12v|The woman is not at work.
+c1.D12v|The woman isn't at work.
+c1.D12v|The woman's not at work.
 c1.D13|Are you all students?
 c1.D13|Are you guys students?
 c1.D13|Are you students?
-c1.D14|They are not angry.
-c1.D14|They aren't cross.
-c1.D14|They're not mad.
+c1.D14v|They are not angry.
+c1.D14v|They aren't cross.
+c1.D14v|They're not mad.
 c1.D15|Where are the boys?
 c1.D15|Where are the lads?
 c1.D16|My friend is a tall woman.
 c1.D16|My friend's a tall woman.
-c1.D17|You aren't sick.
-c1.D17|You're not ill.
-c1.D17|You're not sick.
-c1.D18|The elderly man is sad.
-c1.D18|The old man is sad.
-c1.D18|The old man's sad.
+c1.D17v|You aren't sick.
+c1.D17v|You're not ill.
+c1.D17v|You're not sick.
+c1.D18v|The elderly man is sad.
+c1.D18v|The old man is sad.
+c1.D18v|The old man's sad.
 c1.D19|Is she around today?
 c1.D19|Is she here today?
 c1.D19|Is she in today?
-c1.D20|We are married.
-c1.D20|We're a married couple.
-c1.D20|We're married.
-c1.E1|I am not sad. I am angry.
-c1.E1|I'm not sad. I'm cross.
-c1.E1|I'm not sad. I'm mad.
+c1.D20v|We are married.
+c1.D20v|We're a married couple.
+c1.D20v|We're married.
+c1.E1v|I am not sad. I am angry.
+c1.E1v|I'm not sad. I'm cross.
+c1.E1v|I'm not sad. I'm mad.
 c1.E2|Who are they?
 c1.E2|Who are those guys?
 c1.E2|Who are those people?
 c1.E3|My doctor is elderly.
 c1.E3|My doctor is old.
 c1.E3|My doctor's old.
-c1.E4|Are you a professor or a student?
-c1.E4|Are you a teacher or a student?
-c1.E4|Are you a teacher or student?
+c1.E4v|Are you a professor or a student?
+c1.E4v|Are you a teacher or a student?
+c1.E4v|Are you a teacher or student?
 c1.E5|Are the girls at home?
 c1.E5|Are the girls home?
 c1.E5|Are the girls in?
-c1.E6|He isn't a friend of mine.
-c1.E6|He's not my friend.
-c1.E6|He's not my mate.
-c1.E7|The drivers are here.
-c1.E7|The drivers are in.
-c1.E8|The nurse is a strong woman.
-c1.E8|The nurse is strong.
+c1.E6v|He isn't a friend of mine.
+c1.E6v|He's not my friend.
+c1.E6v|He's not my mate.
+c1.E7v|The drivers are here.
+c1.E7v|The drivers are in.
+c1.E8v|The nurse is a strong woman.
+c1.E8v|The nurse is strong.
 c1.E9|I am sick and sad.
 c1.E9|I'm ill and sad.
 c1.E9|I'm sick and sad.
-c1.E10|The singer is not married.
-c1.E10|The singer isn't married.
-c1.E10|The singer's not married.
+c1.E10v|The singer is not married.
+c1.E10v|The singer isn't married.
+c1.E10v|The singer's not married.
 c1.E11|Where is your teacher?
 c1.E11|Where's your professor?
 c1.E11|Where's your teacher?
-c1.E12|They are young women.
-c1.E12|They're young ladies.
-c1.E12|They're young women.
-c1.E13|We are at work today.
-c1.E13|We're at work today.
-c1.E13|We're in work today.
+c1.E12v|They are young women.
+c1.E12v|They're young ladies.
+c1.E12v|They're young women.
+c1.E13v|We are at work today.
+c1.E13v|We're at work today.
+c1.E13v|We're in work today.
 c1.E14|Are you happy here?
 c1.E14|Do you feel happy here?
 c1.E14|You're happy here?
-c1.E15|The guy's short but strong.
-c1.E15|The man is short, but he's strong.
-c1.E15|The man is short, but strong.
+c1.E15v|The guy's short but strong.
+c1.E15v|The man is short, but he's strong.
+c1.E15v|The man is short, but strong.
 c1.E16|Am I old?
 c1.E16|I'm old?
-c1.E17|Are they friends with each other?
-c1.E17|Are they friends?
-c1.E17|Are they mates?
-c1.E18|The teacher is not here today.
-c1.E18|The teacher isn't in today.
-c1.E18|The teacher's not here today.
+c1.E17v|Are they friends with each other?
+c1.E17v|Are they friends?
+c1.E17v|Are they mates?
+c1.E18v|The teacher is not here today.
+c1.E18v|The teacher isn't in today.
+c1.E18v|The teacher's not here today.
 c1.E19|My friends are tall.
 c1.E19|My mates are tall.
 c1.E20|How come they're happy?
@@ -362,9 +362,9 @@ c2.B3|That's your computer?
 c2.B4|What is that?
 c2.B4|What's that thing?
 c2.B4|What's that?
-c2.B5|The bedroom isn't big.
-c2.B5|The bedroom's not big.
-c2.B5|The room is not large.
+c2.B5v|The bedroom isn't big.
+c2.B5v|The bedroom's not big.
+c2.B5v|The room is not large.
 c2.B6|Is the kitchen dirty?
 c2.B7|Where is my phone?
 c2.B7|Where's my mobile?
@@ -375,9 +375,9 @@ c2.B8|These plates aren't new.
 c2.B9|Are those cups yours?
 c2.B9|Are those your cups?
 c2.B9|Are those your mugs?
-c2.B10|The box is not small.
-c2.B10|The box isn't little.
-c2.B10|The box isn't small.
+c2.B10v|The box is not small.
+c2.B10v|The box isn't little.
+c2.B10v|The box isn't small.
 c2.B11|The book is on the desk.
 c2.B11|The book is on the table.
 c2.B11|The book's on the table.
@@ -392,9 +392,9 @@ c2.B14|The bottle's in the kitchen.
 c2.B15|Is the bathroom here?
 c2.B15|Is the toilet here?
 c2.B15|Is this the bathroom?
-c2.B16|My bed is not large.
-c2.B16|My bed isn't big.
-c2.B16|My bed's not big.
+c2.B16v|My bed is not large.
+c2.B16v|My bed isn't big.
+c2.B16v|My bed's not big.
 c2.B17|Is it a new window?
 c2.B17|Is that a new window?
 c2.B17|Is the window new?
@@ -403,9 +403,9 @@ c2.B18|That isn't my book.
 c2.B18|That's not my book.
 c2.B19|Where are the chairs?
 c2.B19|Whereabouts are the chairs?
-c2.B20|The couch isn't dirty.
-c2.B20|The settee isn't dirty.
-c2.B20|The sofa is not dirty.
+c2.B20v|The couch isn't dirty.
+c2.B20v|The settee isn't dirty.
+c2.B20v|The sofa is not dirty.
 c2.C1|This door is very old.
 c2.C1|This door's really old.
 c2.C1|This is a very old door.
@@ -422,24 +422,24 @@ c2.C5|Your purse is on the chair.
 c2.C6|My mobile's on the bed.
 c2.C6|My phone is on the bed.
 c2.C6|My phone's on the bed.
-c2.C7|This computer is very small.
-c2.C7|This computer's really small.
-c2.C7|This is a very small computer.
+c2.C7v|This computer is very small.
+c2.C7v|This computer's really small.
+c2.C7v|This is a very small computer.
 c2.C8|The bedroom is filthy.
 c2.C8|The bedroom's really dirty.
 c2.C8|The room is very dirty.
 c2.C9|Where is the restroom?
 c2.C9|Where's the bathroom?
 c2.C9|Where's the loo?
-c2.C10|Those are old plates.
-c2.C10|Those dishes are old.
-c2.C10|Those plates are old.
+c2.C10v|Those are old plates.
+c2.C10v|Those dishes are old.
+c2.C10v|Those plates are old.
 c2.C11|The cup and bottle are here.
 c2.C11|The cup and the bottle are here.
 c2.C11|The mug and the bottle are here.
-c2.C12|This house is not old.
-c2.C12|This house isn't old.
-c2.C12|This isn't an old house.
+c2.C12v|This house is not old.
+c2.C12v|This house isn't old.
+c2.C12v|This isn't an old house.
 c2.C13|The new table is in the kitchen.
 c2.C13|The new table's in the kitchen.
 c2.C14|Are these couches big?
@@ -448,10 +448,10 @@ c2.C14|Are these sofas large?
 c2.C15|Who is in the bedroom?
 c2.C15|Who's in the bedroom?
 c2.C15|Who's in the room?
-c2.C16|The doors are not dirty.
-c2.C16|The doors aren't dirty.
-c2.C17|This is a new pen.
-c2.C17|This pen is new.
+c2.C16v|The doors are not dirty.
+c2.C16v|The doors aren't dirty.
+c2.C17v|This is a new pen.
+c2.C17v|This pen is new.
 c2.C18|Is your friend in the kitchen?
 c2.C18|Is your mate in the kitchen?
 c2.C19|Those windows are really big.
@@ -498,8 +498,8 @@ c2.D13|Is that your teacher?
 c2.D14|The computer is not on the desk.
 c2.D14|The computer isn't on the table.
 c2.D14|The computer's not on the table.
-c2.D15|Where is the bottle?
-c2.D15|Where's the bottle?
+c2.D15v|Where is the bottle?
+c2.D15v|Where's the bottle?
 c2.D16|Here are the dirty plates.
 c2.D16|The dirty dishes are here.
 c2.D16|The dirty plates are here.
@@ -537,11 +537,11 @@ c2.E7|That old box over there is dirty.
 c2.E8|The singer is not at home.
 c2.E8|The singer isn't at home.
 c2.E8|The singer's not home.
-c2.E9|These are new cups.
-c2.E9|These cups are new.
-c2.E9|These mugs are new.
-c2.E10|Where are my pens at?
-c2.E10|Where are my pens?
+c2.E9v|These are new cups.
+c2.E9v|These cups are new.
+c2.E9v|These mugs are new.
+c2.E10v|Where are my pens at?
+c2.E10v|Where are my pens?
 c2.E11|The house is old but big.
 c2.E11|The house is old, but it's big.
 c2.E11|The house is old, but large.
@@ -550,20 +550,20 @@ c2.E12|What're those boxes?
 c2.E13|The new bathroom is very small.
 c2.E13|The new bathroom's really small.
 c2.E13|The new loo is very small.
-c2.E14|Here's your computer.
-c2.E14|Your computer is here.
-c2.E14|Your computer's here.
-c2.E15|The apple is not dirty.
-c2.E15|The apple isn't dirty.
-c2.E15|The apple's not dirty.
+c2.E14v|Here's your computer.
+c2.E14v|Your computer is here.
+c2.E14v|Your computer's here.
+c2.E15v|The apple is not dirty.
+c2.E15v|The apple isn't dirty.
+c2.E15v|The apple's not dirty.
 c2.E16|That tall girl is a friend of mine.
 c2.E16|That tall girl is my friend.
 c2.E16|That tall girl's my friend.
 c2.E17|This is not your plate.
 c2.E17|This isn't your plate.
 c2.E17|This plate isn't yours.
-c2.E18|The windows and doors are new.
-c2.E18|The windows and the doors are new.
+c2.E18v|The windows and doors are new.
+c2.E18v|The windows and the doors are new.
 c2.E19|Are the books on the desk?
 c2.E19|Are the books on the table?
 c2.E20|Is that an apple or an orange?
@@ -664,9 +664,9 @@ c3.B5|Is today Sunday?
 c3.B6|It isn't Monday tomorrow.
 c3.B6|Tomorrow isn't Monday.
 c3.B6|Tomorrow's not Monday.
-c3.B7|Does class start at nine?
-c3.B7|Is the class at nine?
-c3.B7|Is the lesson at nine o'clock?
+c3.B7v|Does class start at nine?
+c3.B7v|Is the class at nine?
+c3.B7v|Is the lesson at nine o'clock?
 c3.B8|Is it early?
 c3.B9|The film isn't at night.
 c3.B9|The movie is not at night.
@@ -674,15 +674,15 @@ c3.B9|The movie's not at night.
 c3.B10|How old is she?
 c3.B10|What age is she?
 c3.B10|What's her age?
-c3.B11|Is it a big school?
-c3.B11|Is the school big?
-c3.B11|Is the school large?
+c3.B11v|Is it a big school?
+c3.B11v|Is the school big?
+c3.B11v|Is the school large?
 c3.B12|What is your number?
 c3.B12|What's your number?
 c3.B12|What's your phone number?
-c3.B13|I am not 30 years old.
-c3.B13|I'm not thirty years old.
-c3.B13|I'm not thirty.
+c3.B13v|I am not 30 years old.
+c3.B13v|I'm not thirty years old.
+c3.B13v|I'm not thirty.
 c3.B14|What time is class?
 c3.B14|What time is the class?
 c3.B14|What time's the lesson?
@@ -703,27 +703,27 @@ c3.B19|Is he thirty years old?
 c3.B19|Is he thirty?
 c3.B20|This is not a good month.
 c3.B20|This isn't a good month.
-c3.C1|Class is in twenty minutes.
-c3.C1|The class starts in twenty minutes.
-c3.C1|The lesson's in twenty minutes.
-c3.C2|The film's in an hour.
-c3.C2|The movie starts in one hour.
-c3.C2|The movie's in an hour.
+c3.C1v|Class is in twenty minutes.
+c3.C1v|The class starts in twenty minutes.
+c3.C1v|The lesson's in twenty minutes.
+c3.C2v|The film's in an hour.
+c3.C2v|The movie starts in one hour.
+c3.C2v|The movie's in an hour.
 c3.C3|The bus is at half past six.
 c3.C3|The bus is at half six.
 c3.C3|The bus is at six thirty.
 c3.C4|The class is Monday night.
 c3.C4|The class is on Monday night.
 c3.C4|The lesson's on Monday evening.
-c3.C5|I'll be here tomorrow afternoon.
-c3.C5|I'm here tomorrow afternoon.
-c3.C5|Tomorrow afternoon I'm here.
-c3.C6|A week is seven days.
-c3.C6|One week is seven days.
-c3.C6|There are seven days in a week.
-c3.C7|A year is twelve months.
-c3.C7|One year is twelve months.
-c3.C7|There are twelve months in a year.
+c3.C5v|I'll be here tomorrow afternoon.
+c3.C5v|I'm here tomorrow afternoon.
+c3.C5v|Tomorrow afternoon I'm here.
+c3.C6v|A week is seven days.
+c3.C6v|One week is seven days.
+c3.C6v|There are seven days in a week.
+c3.C7v|A year is twelve months.
+c3.C7v|One year is twelve months.
+c3.C7v|There are twelve months in a year.
 c3.C8|It's a quarter past twelve.
 c3.C8|It's quarter past twelve.
 c3.C8|It's twelve fifteen.
@@ -733,16 +733,16 @@ c3.C9|It's early. It's only five o'clock.
 c3.C10|Are your friends at school?
 c3.C10|Are your friends in school?
 c3.C10|Are your mates at school?
-c3.C11|The bus is in fifteen minutes.
-c3.C11|The bus leaves in fifteen minutes.
-c3.C12|An hour is sixty minutes.
-c3.C12|One hour is sixty minutes.
-c3.C12|There are sixty minutes in an hour.
-c3.C13|Does the movie start in two hours?
-c3.C13|Is the film in two hours?
-c3.C13|Is the movie in two hours?
-c3.C14|At night, my nurse is here.
-c3.C14|My nurse is here at night.
+c3.C11v|The bus is in fifteen minutes.
+c3.C11v|The bus leaves in fifteen minutes.
+c3.C12v|An hour is sixty minutes.
+c3.C12v|One hour is sixty minutes.
+c3.C12v|There are sixty minutes in an hour.
+c3.C13v|Does the movie start in two hours?
+c3.C13v|Is the film in two hours?
+c3.C13v|Is the movie in two hours?
+c3.C14v|At night, my nurse is here.
+c3.C14v|My nurse is here at night.
 c3.C15|At night, I'm not at work.
 c3.C15|I am not at work at night.
 c3.C15|I'm not at work at night.
@@ -752,13 +752,13 @@ c3.C16|We're home Sunday morning.
 c3.C17|What is the number of the bus?
 c3.C17|What number is the bus?
 c3.C17|What's the bus number?
-c3.C18|The doctor is here in the afternoon.
-c3.C18|The doctor's here in the afternoon.
+c3.C18v|The doctor is here in the afternoon.
+c3.C18v|The doctor's here in the afternoon.
 c3.C19|Evening! Are you the doctor?
 c3.C19|Good evening! Are you the doctor?
 c3.C19|Hello, good evening! Are you the doctor?
-c3.C20|Twenty weeks are five months.
-c3.C20|Twenty weeks is five months.
+c3.C20v|Twenty weeks are five months.
+c3.C20v|Twenty weeks is five months.
 c3.D1|The bus driver is old.
 c3.D1|The bus driver's old.
 c3.D1|The driver of the bus is old.
@@ -773,9 +773,9 @@ c3.D4|The students are in school.
 c3.D5|Is it Monday or Sunday today?
 c3.D5|Is it Monday or Sunday?
 c3.D5|Is today Monday or Sunday?
-c3.D6|The girl is 15.
-c3.D6|The girl is fifteen years old.
-c3.D6|The girl's fifteen.
+c3.D6v|The girl is 15.
+c3.D6v|The girl is fifteen years old.
+c3.D6v|The girl's fifteen.
 c3.D7|I am happy this week.
 c3.D7|I'm happy this week.
 c3.D7|This week I'm happy.
@@ -819,39 +819,39 @@ c3.D20|Will you be at home on Monday morning?
 c3.E1|Is New Year's tomorrow?
 c3.E1|Is it New Year tomorrow?
 c3.E1|Is the new year tomorrow?
-c3.E2|Class is in thirty minutes.
-c3.E2|The class is in thirty minutes.
-c3.E2|The lesson's in half an hour.
-c3.E3|It is midnight, and she is sad.
-c3.E3|It's midnight and she's upset.
-c3.E3|It's midnight, and she's sad.
-c3.E4|How old are they?
-c3.E4|What age are they?
-c3.E4|What are their ages?
+c3.E2v|Class is in thirty minutes.
+c3.E2v|The class is in thirty minutes.
+c3.E2v|The lesson's in half an hour.
+c3.E3v|It is midnight, and she is sad.
+c3.E3v|It's midnight and she's upset.
+c3.E3v|It's midnight, and she's sad.
+c3.E4v|How old are they?
+c3.E4v|What age are they?
+c3.E4v|What are their ages?
 c3.E5|Afternoon! Are you the driver?
 c3.E5|Good afternoon! Are you the driver?
 c3.E5|Hello, good afternoon! Are you the driver?
-c3.E6|This is a very good week.
-c3.E6|This week is very good.
-c3.E6|This week's really good.
+c3.E6v|This is a very good week.
+c3.E6v|This week is very good.
+c3.E6v|This week's really good.
 c3.E7|The door of the school is new.
 c3.E7|The school door's new.
 c3.E7|The school's door is new.
 c3.E8|It's half past two.
 c3.E8|It's half two.
 c3.E8|It's two thirty.
-c3.E9|Sunday is not a sad day.
-c3.E9|Sunday isn't a sad day.
-c3.E9|Sunday's not a sad day.
+c3.E9v|Sunday is not a sad day.
+c3.E9v|Sunday isn't a sad day.
+c3.E9v|Sunday's not a sad day.
 c3.E10|Is the film in the evening?
 c3.E10|Is the movie in the evening?
 c3.E10|Is the movie on in the evening?
 c3.E11|Here's my new number.
 c3.E11|This is my new number.
 c3.E11|This is my new phone number.
-c3.E12|The boy is 12.
-c3.E12|The boy is twelve years old.
-c3.E12|The boy's twelve.
+c3.E12v|The boy is 12.
+c3.E12v|The boy is twelve years old.
+c3.E12v|The boy's twelve.
 c3.E13|What month is it?
 c3.E13|What month is this?
 c3.E13|Which month is this?
@@ -861,12 +861,12 @@ c3.E14|The lesson isn't on Monday.
 c3.E15|At eight, I'm at work.
 c3.E15|I'm at work at eight o'clock.
 c3.E15|I'm at work at eight.
-c3.E16|The bus is in an hour.
-c3.E16|The bus is in one hour.
-c3.E16|The bus leaves in an hour.
-c3.E17|She is not 20.
-c3.E17|She isn't twenty years old.
-c3.E17|She's not twenty.
+c3.E16v|The bus is in an hour.
+c3.E16v|The bus is in one hour.
+c3.E16v|The bus leaves in an hour.
+c3.E17v|She is not 20.
+c3.E17v|She isn't twenty years old.
+c3.E17v|She's not twenty.
 c3.E18|You are young. You are fifteen years old!
 c3.E18|You're young. You're fifteen!
 c3.E18|You're young. You're only fifteen!
@@ -3595,30 +3595,30 @@ c12.L6|I'm gonna take a shower.
 c12.Q1|She works at a gym.
 c12.Q1|She works at the gym.
 c12.Q1|She works in the gym.
-c1.E15|The man is short but strong.
-c1.E15|The man's short, but he's strong.
-c1.D4|The man who is married is a driver.
-c1.D4|The married man's a driver.
+c1.E15v|The man is short but strong.
+c1.E15v|The man's short, but he's strong.
+c1.D4v|The man who is married is a driver.
+c1.D4v|The married man's a driver.
 c1.D15|Where are the kids?
 c1.D1|My teacher is really tall.
 c1.D1|My teacher's very tall.
 c1.A5|I'm feeling happy.
-c2.B5|The bedroom is not large.
-c2.B5|The room's not big.
+c2.B5v|The bedroom is not large.
+c2.B5v|The room's not big.
 c2.E6|This book is really good.
 c2.E6|This book's very good.
 c2.E4|My friend is on the couch.
 c2.B19|Where are the chairs at?
-c3.C1|The lesson is in twenty minutes.
+c3.C1v|The lesson is in twenty minutes.
 c3.B4|I am not twelve years old.
-c3.E6|This week is really good.
-c3.E6|This week's very good.
+c3.E6v|This week is really good.
+c3.E6v|This week's very good.
 c3.B10|What is her age?
 c3.B16|Class isn't in the morning.
 c3.B16|The class is not in the morning.
 c3.E10|Is the movie at night?
 c3.D10|When is the bus?
-c3.C18|The doctor is here in the afternoons.
+c3.C18v|The doctor is here in the afternoons.
 c3.B14|What time does the class start?
 c3.B14|What time is the lesson?
 c4.E1|My grandad's got a good friend.

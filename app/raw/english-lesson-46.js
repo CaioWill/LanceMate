@@ -78,7 +78,7 @@ D|Eles chegaram a um consenso, apesar de não se darem bem.|apesar de = despite;
 D|Não há como justificar uma decisão que ninguém entende.|não há como negar = there is no denying|There is no {justifying|way to justify} a decision {|that |which }{nobody|no one} understands.
 D|Dizem que a educação é o melhor remédio.|comece com Education; remédio, solução = remedy|Education is said to be the best {remedy|cure}.
 D|Eu estou acostumado a ouvir objeções.||I am used to {hearing|listening to} objections.
-D|Ele mudou de posição, o que surpreendeu todo mundo.|posição firme = stance|He changed his {stance|position}, which surprised {everybody|everyone}.
+D|Ele mudou de posição, o que surpreendeu todo mundo.|posição firme = stance|He {changed|shifted} his {stance|position}, which surprised {everybody|everyone}.
 D|Eu queria ter enfrentado esse dilema antes.|queria, aqui = I wish; enfrentar = face|I wish {|that }I had faced {that|this} dilemma {earlier|sooner|before}.
 D|No fim das contas, foi ela que protegeu o meio ambiente.|no fim das contas = ultimately|{Ultimately|In the end|At the end of the day}, it was {she|her} who protected the environment.
 D|No geral, eu não me arrependo de ter defendido os dois.|no geral = overall|{Overall|In general|On the whole}, I do not regret {defending|having defended} {them both|both of them|both|the two of them}.
@@ -96,7 +96,7 @@ E|Por um lado, é barato; por outro, é feio.|por um lado = on the one hand|On {
 E|Em que sentido?|sentido, aqui = way|In what {way|sense}?
 E|Nisso você tem razão.|você tem um bom ponto = have a point|{You have {|got }a point{| there}|You have a good point|That is a good point|You are right about that}.
 E|Vamos votar.|votar uma proposta = take a vote|Let us {take a vote|vote|vote on it}.
-E|O que te fez mudar de ideia?||{What made you change|Why did you change} your mind?
+E|O que te fez mudar de ideia?||{What {made you|caused you to} change|Why did you change} your mind?
 E|Eu retiro o que disse.|retirar o que disse = take back|I take {it back|that back|back what I said}.
 E|Não me leve a mal.|levar a mal, entender errado = get wrong|Do not {get me wrong|take {it|this} the wrong way}.
 E|Uma última pergunta.||One {last|final|more} question.

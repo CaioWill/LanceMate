@@ -6,12 +6,14 @@ const T=require("../app/core/english-tutor.js"),B=require("../app/raw/english-po
 require("../app/raw/english-skills.js");require("../app/core/english-coach.js");
 const raw=path.join(__dirname,"../app/raw");for(const f of fs.readdirSync(raw).filter(f=>/^english-lesson-c?\d+\.js$/.test(f)))require(path.join(raw,f));
 const A={S:B.units.flatMap(B.sentences),R:B.R,P:B.P,W:B.words};const Gloss=require(path.join(raw,"english-gloss.js"));T.setup(A.W,[...A.S,...A.R],Gloss);
-const all=[...A.S,...A.R];const by=id=>all.find(s=>s.id===id||s.id==="1."+id);
+const all=[...A.S,...A.R],old=require("./english-old.cjs");const by=id=>[...all,...old].find(s=>s.id===id||s.id==="1."+id);
 console.log('frases',A.S.length,'reforço',A.R.length,'pontos',Object.keys(A.P).length,'respostas aceitas',all.reduce((n,s)=>n+new Set(T.expand(s.en)).size,0));
 // 1. toda resposta aceita é aceita, com e sem contração, pontuação e maiúscula. No fim da frase não se contrai: "Yes, I'm." é erro, e a prova às cegas 6 cobra
 const extra=[];let n=0,f=0;const ct=s=>s.replace(/\b(do|does|did|is|are|was|were|has|have|should|would) not\b/gi,"$1n't").replace(/\bcan not\b/g,"can't").replace(/\bI am\b/g,"I'm").replace(/\b(he|she|it|that|there) is\b/gi,"$1's").replace(/\b(we|they|you) are\b/gi,"$1're").replace(/\b(I|we|they|you) will\b/gi,"$1'll").replace(/\b(I|we|they|you) have (?=\w+(ed|t|d) |never|ever|already)/gi,"$1've ");
-for(const s of process.env.RAPIDO?[]:all)for(const p of T.expand(s.en))for(const v of [p,/('m|'re|'s|'ll|'ve)[.!?]*$/.test(ct(p))&&!/'s[.!?]*$/.test(p)?p:ct(p),p.toLowerCase().replace(/[.,?]/g,""),"  "+p.toUpperCase()+" "]){n++;const r=T.analyze(v,s);if(r.state!=="certa"){f++;if(f<8)console.log('RECUSOU',s.id,v,JSON.stringify(r.causes))}}
-console.log('aceitas testadas',n,'recusadas',f);
+// Inteiro leva 4 minutos. Em partes, ao mesmo tempo: PARTE=0/6 … PARTE=5/6 (respostas aceitas e erros gerados) e RAPIDO=1 (todo o resto)
+const PARTE=(process.env.PARTE||"").split("/").map(Number);
+for(const s of process.env.RAPIDO?[]:PARTE[1]?all.filter((s,i)=>i%PARTE[1]===PARTE[0]):all)for(const p of T.expand(s.en))for(const v of [p,/('m|'re|'s|'ll|'ve)[.!?]*$/.test(ct(p))&&!/'s[.!?]*$/.test(p)?p:ct(p),p.toLowerCase().replace(/[.,?]/g,""),"  "+p.toUpperCase()+" "]){n++;const r=T.analyze(v,s);if(r.state!=="certa"){f++;if(f<8)console.log('RECUSOU',s.id,v,JSON.stringify(r.causes))}}
+console.log('aceitas testadas',n,'recusadas',f);if(PARTE[1])assert.equal(f,0,'resposta certa recusada');
 for(const [id,r] of [["4.A3","She's got a headache and should rest"],["2.A16","My father's changing the tire when I called him"],["4.A7","He should've gone to the pharmacy yesterday"],["4.A8","You ought not to worry so much"],["4.A15","Do you think I should get a check-up?"],["3.B12","She's not shy, she's just quiet"],["3.C13","The kitchen radio's no longer working"],["1.B7","How long's the apartment been available?"]])assert.equal(T.analyze(r,by(id)).state,id==="2.A16"?"errada":"certa",r);
 // 2. erros escritos à mão, com a causa que o tutor deve dizer
 const E=[
@@ -83,9 +85,9 @@ const M=[
 ["hurted",/\bhurt\b(?! in)/i,()=>"hurted","tense|perf|w:hurt"]
 ];
 const RIGHT=new Map(),right=s=>{if(!RIGHT.has(s))RIGHT.set(s,new Set(T.expand(s.en).map(e=>T.tokens(e).join(" "))));return RIGHT.get(s);};
-let tot=0,hit=0,caught=0;for(const [nome,re,fn,p] of M){let a=0,b=0,miss=[];for(const s of all){const w=s.model.replace(re,fn);if(w===s.model||w.includes("@")||right(s).has(T.tokens(w).join(" ")))continue;const x=T.analyze(w,s);a++;   // a troca às vezes dá outra resposta que a frase já aceita: isso não é erro
+let tot=0,hit=0,caught=0;for(const [nome,re,fn,p] of process.env.RAPIDO?[]:M){let a=0,b=0,miss=[];for(const s of PARTE[1]?all.filter((s,i)=>i%PARTE[1]===PARTE[0]):all){const w=s.model.replace(re,fn);if(w===s.model||w.includes("@")||right(s).has(T.tokens(w).join(" ")))continue;const x=T.analyze(w,s);a++;   // a troca às vezes dá outra resposta que a frase já aceita: isso não é erro
  if(x.state!=="certa")caught++;if(x.causes?.some(c=>p.split("|").includes(c.p)))b++;else miss.push(s.id+': '+w+' ['+x.state+' '+(x.causes||[]).map(c=>c.p)+']');}tot+=a;hit+=b;console.log(String(b).padStart(3)+'/'+a,nome,miss.slice(0,process.argv[2]==="tudo"?99:4).join('\n        '));}
-console.log('erros gerados',tot,'percebidos',caught,'causa certa',hit);assert.ok(hit/tot>=.97,'queda na causa certa');
+console.log('erros gerados',tot,'percebidos',caught,'causa certa',hit);if(tot)assert.ok(hit/tot>=.97,'queda na causa certa');if(PARTE[1])process.exit(0);
 {const X=require("./english-blind.cjs");
 for(const [id,r,w] of X.E){const x=T.analyze(r,by(id)),c=(x.causes||[]).map(c=>c.p);if(w==="talvez"){assert.equal(x.state,"talvez",id+" "+r);continue;}assert.equal(x.state,"errada",id+" "+r);assert(c.some(p=>w.split("|").includes(p)),`prova cega: ${id} ${r} → ${c}, esperava ${w}`);}
 for(const [id,r] of [...X.N,...require("./english-natural.cjs")])assert.equal(T.analyze(r,by(id)).state,"certa","prova cega recusou: "+id+" "+r);}

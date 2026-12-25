@@ -56,6 +56,8 @@ template = (source/"index.html").read_text(encoding="utf-8")
 # The English course is only announced when it is in the app that goes with the site.
 english = (root/"app/raw/english-index.js").exists()
 template = re.sub(r"<!--ingles-->(.*?)<!--/ingles-->\n?", r"\1\n" if english else "", template, flags=re.S)
+# Who supports the project appears only when the owner turns the place on; the hidden one does not go out.
+template = re.sub(r"<!--apoiadores (vazio|ligado)[^\n]*\n(.*?)/apoiadores-->\n?", lambda place: place[2] if place[1] == "ligado" else "", template, flags=re.S)
 owner, name = options.repository.split("/")
 values = {"version": version, "github": github, "repository": options.repository, "site": f"https://{owner.lower()}.github.io/{name}/"}
 # The address and its QR code live in one place, in the app.

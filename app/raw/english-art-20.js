@@ -2,7 +2,7 @@
 /* Desenhos da unidade 20. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,bubble,c,clock,flat,g,ground,line,p,person,r,room,sky,tree}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WALL,WOOD,WOOD2,arrow,at,c,drops,face,flat,g,line,p,palm,person,r,room,sky}=A.kit;
 const NIGHT="#35505a",PEACH="#ffd9c9";
 const say=(x,y,t,q=30,f=INK)=>`<text x="${x}" y="${y}" font-family="sans-serif" font-size="${q}" font-weight="700" text-anchor="middle" fill="${f}">${t}</text>`;
 const cup=(x,y,k,lv,f=GLASS)=>g(`translate(${x} ${y}) scale(${k})`,p("M-34-50H34L26 50H-26z","#fff")+(lv?flat(`M${-34+8*(100-lv)/100+2} ${50-lv}H${34-8*(100-lv)/100-2}L24 48H-24z`,f):"")+`<path d="M-34-50H34L26 50H-26z" fill="none" ${S}/>`);
@@ -14,10 +14,10 @@ const chair=(x,y,k,f=LEAF)=>g(`translate(${x} ${y}) scale(${k})`,r(-22,-46,44,42
 const bowl=(x,y,k,f="#fff")=>g(`translate(${x} ${y}) scale(${k})`,p("M-64-20H64Q58 44 20 50H-20Q-58 44-64-20z",f));
 const heads=(l)=>l.map(([x,y,f,k,h],i)=>g(`translate(${x} ${y})`,p("M-24 44Q-24 18 0 18T24 44z",f)+c(0,0,16,k)+p("M-17 0Q-18-20 0-20T17 0Q6-10 0-8-6-10-17 0z",h||"#3f302b"))).join("");
 A.add({
-enough:room(WALL,WOOD)+[56,124,196,264].map((x,i)=>person(x,102,{b:[HOT,LEAF,GOLD,NIGHT][i],k:i%2?SKIN2:SKIN,s:.85,long:i%2})+chair(x,184,.72,PEACH)).join("")+p("M150 53 157 60 171 45","none",`stroke="${LEAF}" stroke-width="8"`),
+"enough":room(PEACH,WOOD)+at(110,150,1.15,p("M-34-50H34L26 40H-26z","#fff")+flat("M-31-42H31L25 38H-25z",HOT))+g("translate(118 54) rotate(-38)",r(-30,-30,58,60,STONE,6)+p("M-30-12Q-56-10-52 12T-30 18","none"))+line("M86 66Q96 74 98 104",HOT,9)+palm(226,126,1.5)+r(200,188,58,60,LEAF,4)+line("M182 70 172 60M190 48 184 36",HOT2,5),
 few:room(SKY,WOOD)+[0,1,2,3,4,5].map(i=>chair(48+i*45,168,.72,i===1||i===4?HOT:STONE)).join("")+person(93,122,{b:GOLD,s:.75,half:1})+person(228,122,{b:LEAF,k:SKIN2,s:.75,half:1,long:1}),
 several:room(WALL,WOOD)+[[46,HOT],[78,GOLD],[110,LEAF],[142,NIGHT],[174,HOT],[206,PEACH],[238,LEAF]].map(([x,f],i)=>r(x,70+(i%3)*8,28,108-(i%3)*8,f,2)+line(`M${x+6} ${88+(i%3)*8}H${x+22}`,"#fff",4)).join("")+r(34,178,244,10,WOOD2,2),
-plenty:room(PEACH,WOOD)+r(40,150,240,12,WOOD2,2)+line("M60 162V210M260 162V210",INK,8)+p("M56 150Q56 118 92 118T128 150z",GOLD)+[[150,138],[172,138],[161,119],[194,138],[183,119],[172,100]].map(([x,y],i)=>c(x,y,12,i%2?LEAF:HOT)).join("")+r(212,104,20,46,LEAF,5)+r(238,96,26,54,"#fff",3)+c(78,104,14,HOT)+c(104,102,14,GOLD),
+"plenty":room(WALL,WOOD)+r(24,164,272,14,WOOD2,3)+line("M46 178V228M274 178V228",INK,8)+[[52,5],[80,4],[108,3],[136,2],[0,0]].slice(0,4).map(([y],j)=>Array.from({length:7-j*2>0?7-j*2:1},(_,i)=>at(160+(i-(6-j*2)/2)*34,150-j*29,1,c(0,0,17,(i+j)%3?HOT:HOT2)+line("M0-16Q0-24 6-26",INK,3)+flat("M3-19Q12-28 18-20Q12-14 3-19z",LEAF))).join("")).join("")+at(36,214,1,c(0,0,15,HOT)+line("M0-14V-22",INK,3))+at(288,218,1,c(0,0,15,HOT)+line("M0-14V-22",INK,3)),
 dozen:room(SKY,WOOD)+r(44,64,232,108,WOOD,8)+[0,1].map(j=>[0,1,2,3,4,5].map(i=>egg(68+i*37,98+j*46,1)).join("")).join("")+say(160,48,"12",34,HOT2),
 pair:room(WALL,WOOD)+shoe(110,138,1.7)+g("translate(214 138) scale(-1 1)",shoe(0,0,1.7))+`<path d="M52 176H272" stroke="${GOLD}" stroke-width="8" stroke-linecap="round"/>`+say(162,74,"2",40,HOT2),
 amount:room(SKY,WOOD)+r(52,36,216,110,"#fff",6)+say(160,106,"$ 250",50)+line("M84 126H236",HOT2,7)+r(52,36,216,20,LEAF,6),
@@ -30,8 +30,8 @@ butter:room(WALL,WOOD)+`<ellipse cx="160" cy="164" rx="112" ry="16" fill="#fff" 
 jar:room(SKY,WOOD)+jar(160,122,1.05,flat("M-46 4H46V50Q46 60 36 60H-36Q-46 60-46 50z",GOLD)+r(-28,-18,56,30,"#fff",3)+line("M-16-4H16",INK,4)),
 thick:room(WALL,WOOD)+r(70,92,180,86,HOT,6)+r(82,104,168,62,"#fff",2)+[116,128,140,152].map(y=>line(`M92 ${y}H250`,STONE,3)).join("")+arrow("M44 124V108",44,94,-90,HOT2)+arrow("M44 146V162",44,176,90,HOT2),
 thin:room(WALL,WOOD)+r(70,160,180,18,LEAF,4)+r(82,165,168,8,"#fff",1)+arrow("M44 128V142",44,154,90,HOT2)+arrow("M44 206V196",44,184,-90,HOT2),
-tight:room(SKY,WOOD)+person(160,126,{b:HOT,s:1.45,sad:1,l:"M-17 8-36 12-22 22",r:"M17 8 36 12 22 22"})+p("M134 130Q160 140 186 130V146Q160 138 134 146z",INK)+line("M108 128 120 134M108 152 120 146M212 128 200 134M212 152 200 146",HOT2,6),
-loose:room(SKY,WOOD)+person(160,122,{b:LEAF,s:1.2})+p("M130 116 190 116 226 186 96 186z",HOT)+p("M132 118 98 164 116 174 138 146zM188 118 222 164 204 174 182 146z",HOT)+c(108,172,8,SKIN)+c(212,172,8,SKIN),
+"tight":room(SKY,WOOD)+r(130,176,24,60,"#4b5f63",4)+r(166,176,24,60,"#4b5f63",4)+`<ellipse cx="160" cy="142" rx="45" ry="44" fill="#fff" ${S}/>`+p("M124 110Q130 92 160 92T196 110Q208 124 208 138Q160 152 112 138Q112 124 124 110z",HOT)+line("M160 94V146",INK,3)+p("M160 112Q152 118 160 126Q168 118 160 112zM160 128Q151 136 160 144Q169 136 160 128z","#fff")+line("M126 124 144 120M126 136 144 134M194 124 176 120M194 136 176 134",HOT2,4)+line("M118 116 92 140 84 166",INK,19)+line("M118 116 92 140 84 166",SKIN,12)+line("M118 116 106 127",HOT,14)+line("M202 116 228 140 236 166",INK,19)+line("M202 116 228 140 236 166",SKIN,12)+line("M202 116 214 127",HOT,14)+face(160,58,.72,{mouth:0})+line("M150 76Q160 68 170 76",INK,4)+drops([[206,34],[218,52]])+c(236,96,6,"#fff")+line("M206 118Q216 98 228 97",GOLD,4),
+"loose":room(SKY,WOOD)+person(160,122,{b:LEAF,s:1.35,l:"M-17 8-44 4-58 2",r:"M17 8 44 4 58 2"})+p("M136 160H184L198 224H164L160 184 156 224H122z",HOT)+p("M132 152H188L194 172H126z",HOT)+line("M206 162H240M80 162H114",HOT2,5)+arrow("M214 162H238",246,162,0)+arrow("M106 162H82",74,162,180)+line("M136 158H184",HOT2,4),
 loud:room(PEACH,WOOD)+person(88,126,{b:LEAF,s:1.15,sad:1,l:"M-17 8-30-8-20-24",r:"M17 8 30-8 20-24"})+p("M296 60 226 92V126L296 158z",GOLD)+r(204,96,24,26,INK,4)+line("M190 80 172 66M184 108H160M190 136 172 150",HOT2,8),
 deep:sky()+flat("M0 70H320V240H0z",GLASS)+flat("M0 70H40Q60 200 160 206T280 70H320V240H0z",WOOD)+line("M0 70H40Q60 200 160 206T280 70H320",INK,3)+line("M44 74H276","#fff",4)+arrow("M160 84V176",160,190,90,HOT2)+p("M196 120Q212 106 228 120 212 134 196 120zM196 120 184 112V128z",HOT),
 count:room(WALL,WOOD)+[[58,1],[130,2],[202,3],[274,4]].map(([x,n])=>c(x,132,24,GOLD)+say(x,142,n,28)).join("")+[[72,118],[144,190],[216,262]].map(([a,b])=>line(`M${a} 92Q${(a+b)/2} 66 ${b-8} 92`,HOT2,5)).join(""),

@@ -1,11 +1,11 @@
 +|c1.C1|I'm old, but I'm strong.
 +|c1.C1|I am old but strong.
-+|c1.D9|We are not doctors.
-+|c1.D9|We aren't doctors.
++|c1.D9v|We are not doctors.
++|c1.D9v|We aren't doctors.
 +|c1.C11|They are tall boys.
 +|c1.C11|They're tall boys.
-+|c1.D2|You are a good friend.
-+|c1.D2|You're a good friend.
++|c1.D2v|You are a good friend.
++|c1.D2v|You're a good friend.
 +|c2.E16|That tall girl is my friend.
 +|c2.E16|That tall girl is a friend of mine.
 +|c2.E8|The singer is not at home.
@@ -198,8 +198,8 @@
 +|8.B13|The tent's too small for four people.
 +|8.E20|I'll show you the room. Come with me.
 +|8.E20|I'll show you the bedroom. Come with me.
--|c1.E13|We is at work today.
--|c1.E13|We are in the work today.
+-|c1.E13v|We is at work today.
+-|c1.E13v|We are in the work today.
 -|c1.B15|The teacher is marry?
 -|c1.B15|Does the teacher is married?
 -|c1.E14|Are you happy there?
@@ -220,10 +220,10 @@
 -|c2.A8|This is a small orange.
 -|c3.A3|Today is second.
 -|c3.A3|Today are Monday.
--|c3.E12|The boy has twelve years.
--|c3.E12|The boy is twelve year old.
--|c3.E16|The bus is in a hour.
--|c3.E16|The bus is at one hour.
+-|c3.E12v|The boy has twelve years.
+-|c3.E12v|The boy is twelve year old.
+-|c3.E16v|The bus is in a hour.
+-|c3.E16v|The bus is at one hour.
 -|c3.D4|The students is at school.
 -|c3.D4|The students are on school.
 -|c3.D5|Today is Monday or Saturday?

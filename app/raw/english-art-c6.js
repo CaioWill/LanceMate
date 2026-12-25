@@ -2,7 +2,7 @@
 /* Desenhos do Começo 6. As capas e as peças comuns ficam em english-art.js. */
 (function(root){
 "use strict";
-const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKY,STONE,WOOD,WOOD2,bubble,c,flat,g,ground,line,p,person,puff,r,room,sky}=A.kit;
+const A=root.EnglishArt||require("./english-art.js"),{GLASS,GOLD,HOT,HOT2,INK,LEAF,S,SKIN,SKIN2,SKY,STONE,WOOD,WOOD2,bubble,c,flat,g,ground,line,p,person,puff,r,room,sky,speech,txt}=A.kit;
 const BLUE="#5aa3b8";
 const GREY="#b9bfae";
 const DARK="#35505a";
@@ -29,7 +29,7 @@ A.add({
 like:sky()+ground()+person(126,124,{b:LEAF,s:1.36,r:"M17 8 36 0 44-14"})+cup(214,104,"#fff",.9)+heart(214,46,HOT,.72),
 love:sky()+heart(160,124,HOT,2.5)+person(160,130,{b:"#fff",s:1.1,half:1,l:"M-17 8-34 14-44 0",r:"M17 8 34 14 44 0"}),
 want:sky()+ground()+person(82,130,{b:LEAF,s:1.1,r:"M17 8 38-4 52-16"})+c(128,86,5,"#fff")+c(142,74,8,"#fff")+puff(222,66,1.6)+cakey(222,72,HOT,.86),
-know:sky()+ground()+person(160,132,{b:LEAF,s:1.24,r:"M17 8 34-6 32-30"})+bulb(160,58,HOT,1.1)+line("M112 40 96 32M110 64H92M208 40 224 32M210 64H228",HOT2,6),
+"know":room(SKY,WOOD)+person(196,122,{b:HOT,s:1.35,l:"M-17 8-34-14-30-40",r:"M17 8 30 24 28 40"})+r(20,24,96,76,"#4d7a66",4)+txt(68,76,"?",50,"#fff")+speech(214,14,92,56,A.kit.tick(0,0,1.2,HOT2),-1)+person(48,152,{b:STONE,s:.85,k:SKIN2})+person(104,152,{b:STONE,s:.85,long:1}),
 understand:sky()+ground()+person(74,126,{b:GREY,s:1.14,r:"M17 8 34 2 42-14"})+person(246,126,{b:HOT,s:1.14,l:"M-17 8-32 24-30 40"})+bubble(96,20,92,56,"#fff",-1)+line("M112 40H172M112 56H150",STONE,6)+c(246,48,24,HOT)+tick(246,48,1.5),
 need:flat("M0 0H320V240H0z","#fbe3c4")+sun(268,48,24)+flat("M0 180Q80 156 170 180T320 176V240H0z",GOLD)+person(92,122,{b:LEAF,s:1.16,sad:1,r:"M17 8 40 4 58-2",l:"M-17 8-34 4-44-4"})+bottle(220,150,HOT,.86),
 help:sky()+ground()+r(108,104,104,64,WOOD2,4)+line("M108 128H212M160 104V168",INK,3)+person(74,118,{b:GREY,s:1.14,r:"M17 8 32 24 34 38"})+person(246,118,{b:HOT,s:1.14,l:"M-17 8-32 24-34 38"}),

@@ -11,7 +11,7 @@ A|Ela se desculpou por chegar tarde.|se desculpar = apologize|She apologized for
 A|Eu recomendo reservar uma mesa.|reservar = book ou reserve|I recommend {booking|reserving} a table.
 A|O meu colega insistiu em pagar.|insistir em = insist on|My {colleague|coworker} insisted on paying.
 A|Ele ameaçou chamar a polícia.|ameaçar = threaten|He threatened to call the police.
-A|Ela me encorajou a me candidatar.|encorajar = encourage|She encouraged me to apply{| for it}.
+A|Ela me encorajou a me candidatar.|encorajar = encourage|She encouraged me to {apply{| for it}|submit an application}.
 A|O médico o proibiu de beber.|proibir = forbid|The doctor forbade him {to drink|from drinking}.
 A|Eles nos criticaram por gastar demais.||They criticized us for {spending|having spent} too much{| money}.
 A|Ela me parabenizou por passar na prova.|parabenizar por = congratulate on|She congratulated me {on|for} passing the {test|exam}.

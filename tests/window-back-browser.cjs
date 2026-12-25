@@ -8,6 +8,7 @@ const REPORT={v:1,id:"r1",curso:"xadrez",unidade:"",item:"lab:1",parte:"",catego
 // [name, how it opens, the window, its arrow, the button that must take the focus back]
 const WINDOWS=[
   ["Notificações",()=>{document.querySelector("#moreNotices").focus();document.querySelector("#moreNotices").click();},"#noticeCenter","#noticeBack","moreNotices"],
+  ["Apoiar",()=>{document.querySelector("#moreSupport").focus();document.querySelector("#moreSupport").click();},"dialog.app-support","#supportBack","moreSupport"],
   ["Compartilhar",()=>{document.querySelector("#moreShare").focus();document.querySelector("#moreShare").click();},"#shareApp","#shareBack","moreShare"],
   ["Meus relatos",()=>{document.querySelector("#moreReports").focus();document.querySelector("#moreReports").click();},".content-report-dialog",".content-report-dialog [data-social-close]","moreReports"],
   ["Relógio",()=>{selectTab("jogar");document.querySelector("#openPhysicalClock").focus();document.querySelector("#openPhysicalClock").click();},"#physicalClock","#physicalClockClose","openPhysicalClock"],
@@ -21,11 +22,11 @@ const strips=(page,root)=>page.evaluate(root=>{
     .map(e=>e.getBoundingClientRect()).filter(r=>r.top-top<120&&r.width>48).length;
 },root);
 const SIZES=[[320,640,"es","extra","light"],[390,844,"pt-BR","normal","dark"],[844,390,"en","large","light"],[1180,760,"pt-BR","normal","dark"]];
-// What "Mais" and the side menu offer, by name; Sharing is shorter on the side.
+// What "Mais" and the side menu offer, by name; Sharing and Support are shorter on the side.
 const names=page=>page.evaluate(()=>{
   const shown=e=>!e.hidden&&(!e.dataset.only||e.dataset.only===appShell.course());
   const side=[...document.querySelectorAll("#appNav .desktop-destinations button")].filter(shown).map(e=>e.querySelector("span").textContent.trim());
-  const more=[...document.querySelectorAll("#morePage button")].filter(shown).map(e=>e.querySelector("strong").textContent.trim()===uiText("Compartilhar o LanceMate")?uiText("Compartilhar"):e.querySelector("strong").textContent.trim());
+  const more=[...document.querySelectorAll("#morePage button")].filter(shown).map(e=>e.querySelector("strong").textContent.trim()).map(name=>["Compartilhar","Apoiar"].map(short=>name===uiText(short+" o LanceMate")?uiText(short):"").join("")||name);
   return {side,more};
 });
 
@@ -40,11 +41,11 @@ const names=page=>page.evaluate(()=>{
         await page.evaluate(row=>crSave(row?[row]:[]),reports?REPORT:null);
         const {side,more}=await names(page);
         assert.deepEqual([...side].sort(),[...more].sort(),size+": o menu do lado e o Mais oferecem o mesmo");
-        assert.equal(side.length,reports?10:9,size+" "+side);
+        assert.equal(side.length,reports?11:10,size+" "+side);
         assert(side.includes({"pt-BR":"Compartilhar",en:"Share",es:"Compartir"}[language]),size+": traduzido "+side);
       }
-      const order=await page.evaluate(()=>[...document.querySelectorAll("#appNav .desktop-destinations button")].map(e=>e.id||e.dataset.t).slice(-5));
-      assert.deepEqual(order,["settingsNav","navShare","navReports","help","navAdmin"]);
+      const order=await page.evaluate(()=>[...document.querySelectorAll("#appNav .desktop-destinations button")].map(e=>e.id||e.dataset.t).slice(-6));
+      assert.deepEqual(order,["settingsNav","navShare","navSupport","navReports","help","navAdmin"]);
       // 2. The windows
       for (const [name,open,root,arrow,opener] of WINDOWS) for (const way of ["seta","Esc"]) {
         await page.evaluate(()=>selectTab("more"));
@@ -58,6 +59,8 @@ const names=page=>page.evaluate(()=>{
         assert.equal(m.label,{"pt-BR":"Voltar",en:"Back",es:"Volver"}[language],where);
         assert(m.beside&&m.centre<=1&&m.overflow<=1,where+" "+JSON.stringify(m));
         assert.equal(await strips(page,root),0,where+": faixa Voltar");
+        // The app's windows ignore a touch in the first 350 ms, the second one of a double tap: no person is that quick.
+        await page.waitForTimeout(400);
         if (way==="seta") await back.click(); else await page.keyboard.press("Escape");
         // A window made on the spot leaves the page a moment after it closes; the next round looks for only one.
         await page.waitForFunction(root=>{const d=document.querySelector(root);return !d||!d.open&&(d.id||!d.isConnected);},root);

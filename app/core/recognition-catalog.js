@@ -684,6 +684,50 @@ const RECOGNITION_CATALOG=[
     "reward": "emblem:pioneiro"
   },
   {
+    "id": "apoiador",
+    "title": [
+      "Apoiador",
+      "Supporter",
+      "Donante"
+    ],
+    "description": [
+      "Para quem já apoiou o LanceMate. É só um agradecimento e não dá vantagem.",
+      "For anyone who has supported LanceMate. It is only a thank you and gives no advantage.",
+      "Para quien ya apoyó a LanceMate. Es solo un agradecimiento y no da ventaja."
+    ],
+    "category": [
+      "Agradecimento",
+      "Thank you",
+      "Agradecimiento"
+    ],
+    "group": "community",
+    "goal": 1,
+    "authority": "server",
+    "thanks": true
+  },
+  {
+    "id": "patrocinador",
+    "title": [
+      "Patrocinador",
+      "Sponsor",
+      "Patrocinador"
+    ],
+    "description": [
+      "Para quem já apoiou o LanceMate todo mês. É só um agradecimento e não dá vantagem.",
+      "For anyone who has supported LanceMate every month. It is only a thank you and gives no advantage.",
+      "Para quien ya apoyó a LanceMate cada mes. Es solo un agradecimiento y no da ventaja."
+    ],
+    "category": [
+      "Agradecimento",
+      "Thank you",
+      "Agradecimiento"
+    ],
+    "group": "community",
+    "goal": 1,
+    "authority": "server",
+    "thanks": true
+  },
+  {
     "id": "en-unidade",
     "title": [
       "Primeira unidade",

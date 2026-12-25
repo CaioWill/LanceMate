@@ -45,7 +45,7 @@ B|Quem deu com a língua nos dentes?||Who spilled the beans?
 B|Você está em cima do muro?||Are you {|sitting }on the fence?
 B|Por que você não encerra por hoje?|encerrar o trabalho|Why do {you not|not you} call it a day?
 C|A longo prazo, perder o emprego foi um mal que veio para o bem.||In the long run, losing {my|the} job was a blessing in disguise.
-C|Fique de olho nele; ele vive me zoando.|vive fazendo = is always doing|Keep an eye on him; he is always pulling my leg.
+C|Fique de olho nele; ele vive me zoando.|vive fazendo = is always doing|Keep an eye on him; he is always {pulling my leg|teasing me|making fun of me}.
 C|Pare de enrolar: quem deu com a língua nos dentes?||{Stop|Quit} beating {around|about} the bush: who spilled the beans?
 C|Pense duas vezes; isso vai custar os olhos da cara.||Think twice; {it|this|that} {will|is going to} cost {|you |us }an arm and a leg.
 C|Ela encarou e aprendeu tudo de cor.|encarar: a expressão com bullet|She bit the bullet and learned {everything|it all} by heart.
@@ -64,7 +64,7 @@ C|Eu não estou te zoando.|use a expressão com leg|I am not pulling your leg.
 C|Encare, ou você vai ficar em maus lençóis.|encarar: a expressão com bullet|Bite the bullet, or you will {be|end up|get} in hot water.
 C|Foi a minha avó que acertou em cheio.|comece com It|It was my {grandmother|grandma} {who|that} hit the nail on the head.
 C|Esse endereço não me soa familiar.|use a expressão com bell|{That|This} address does not ring {a bell|any bells}.
-D|Se eu não tivesse amarelado, nós estaríamos casados hoje.||If I had not {gotten|had} cold feet, {we would be married {today|now}|today we would be married}.
+D|Se eu não tivesse amarelado, nós estaríamos casados hoje.||If I had not {{gotten|had} cold feet|chickened out}, {we would be married {today|now}|today we would be married}.
 D|Eu queria não ter dado com a língua nos dentes.|queria, aqui = I wish|I wish {|that }I had not spilled the beans.
 D|Ela só podia estar me zoando.|certeza sobre o passado: must; zoar: a expressão com leg|She must have been pulling my leg.
 D|Nunca nós concordamos em nada.|comece com Never; concordar: a expressão com eye|Never have we seen eye to eye {on|about} anything.

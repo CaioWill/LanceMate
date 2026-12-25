@@ -26,6 +26,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(ur
     const card=p.locator("#androidUpdates");
     assert.equal(await card.textContent(),"Verificar atualizações");
     assert.equal(await p.locator("#androidUpdateStatus").textContent(),"Versão instalada 1.0.1.");
+    await p.evaluate(()=>{selectTab("config");settingsPages.open("settingsAccount");});await card.waitFor();
     await card.click();assert.deepEqual(await p.evaluate(()=>updateCalls),["open"]);
     await p.evaluate(()=>{prefs.quickMode="2p";selectTab("jogar");quickPlay();});
     await p.waitForFunction(()=>Boolean(document.body.dataset.focusView));

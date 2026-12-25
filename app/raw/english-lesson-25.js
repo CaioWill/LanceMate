@@ -53,7 +53,7 @@ C|A rachadura na garagem é óbvia.||The crack in the garage is obvious.
 C|Havia marcas de patas na escada.|marca de pata = paw print|There were paw prints on the stairs.
 C|O pacote está possivelmente na garagem.||The package {is possibly|might be|may be} in the garage.
 C|A sombra era do gato.|era do gato = was the cat’s|{The shadow was the cat's|It was the cat's shadow}.
-C|Eles seguiram uma trilha de migalhas.||They followed a {trail of {crumbs|bread crumbs}|crumb trail|bread crumb trail}.
+C|Eles seguiram uma trilha de migalhas.||They followed a {trail of {crumbs|bread crumbs|breadcrumbs}|crumb trail|bread crumb trail}.
 C|O suspeito entrou escondido no porão.||The suspect {sneaked|snuck} into the basement.
 C|Quem mastigou o envelope?||Who chewed {|on |up }the envelope?
 C|A campainha tocou, mas não havia ninguém.||The doorbell rang, but {there was {nobody|no one}{| there}|{nobody|no one} was there}.

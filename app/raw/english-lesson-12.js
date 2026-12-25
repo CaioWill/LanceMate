@@ -45,8 +45,8 @@ B|Meu pai não fuma.||My {father|dad} does not smoke.
 B|Ninguém resolveu o mistério.|passado|{Nobody|No one} {solved|has solved} the mystery.
 B|O meu cachorro não me obedece.||My dog does not obey me.
 C|A regra é estranha, mas é boa.||The rule is strange, but it is good.
-C|O alarme tocou?|tocar (alarme) = go off|Did the alarm {go off|ring|sound}?
-C|De quem são estas pegadas?||Whose {footprints are these|are these footprints}?
+C|O alarme tocou?|tocar (alarme) = go off|{Did the alarm {go off|ring|sound}|Has the alarm gone off}?
+C|De quem são estas pegadas?||{Whose {footprints are these|are these footprints}|Who do these footprints belong to}?
 C|Ele está dizendo a verdade?|dizer = tell|Is he telling the truth?
 C|Eu não tenho certeza.||I am not {sure|certain}.
 C|Quem resolveu este problema?|passado|Who solved this problem?

@@ -32,6 +32,8 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       if (request.method()==="OPTIONS") return route.fulfill({headers:cors,status:204});
       const body=request.postDataJSON(), credential=request.headers().authorization;
       const send=(json,status=200)=>route.fulfill({headers:cors,json,status});
+      // The totals of the goals are asked without the account. This server does not have them.
+      if (url.pathname==="/rest/v1/rpc/lance_support") {assert.equal(credential,undefined);return send({code:"PGRST202"},404);}
       if (url.pathname==="/auth/v1/recover") {
         assert.equal(request.method(),"POST");
         assert.equal(credential,undefined);

@@ -41,6 +41,12 @@ const GOALS=[goal("server","month",14000,14000),goal("play","once",14000,3550),g
       assert(work.asked.length&&work.asked.every(call=>call.join("|")==="POST|{}|"),"no account goes along");
       await window.locator("#supportBack").click();assert.equal(await window.count(),0);assert.deepEqual(work.errors,[]);await work.context.close();
     }
+    // Gave outside and came back: the goals are asked again, and the bar shows the new total without leaving the screen
+    {const work=await app();await show(work);const bar=work.window.locator("[role=progressbar]").nth(1);await bar.waitFor();assert.equal(await bar.getAttribute("aria-valuenow"),"25");
+      const seen=on=>work.page.evaluate(on=>{Object.defineProperty(document,"hidden",{configurable:true,get:()=>!on});document.dispatchEvent(new Event("visibilitychange"));},on),calls=work.asked.length;
+      await seen(false);await seen(true);assert.equal(work.asked.length,calls,"only after opening the page of the donation");
+      work.state.answer={shown:true,started:true,goals:GOALS.map((item,at)=>at===1?{...item,raised:7000}:item)};await work.window.locator("#supportPix").click();await seen(false);await seen(true);
+      await work.page.waitForFunction(()=>document.querySelectorAll("#supportGoals [role=progressbar]")[1]?.getAttribute("aria-valuenow")==="50");assert.deepEqual(work.errors,[]);await work.context.close();}
     // Opened again at once, it does not ask again
     {const work=await app();await show(work);await work.window.locator("[role=progressbar]").first().waitFor();await work.window.locator("#supportBack").click();const calls=work.asked.length;await show(work);assert.equal(await work.window.locator("[role=progressbar]").count(),4);assert.equal(work.asked.length,calls);await work.context.close();}
     // Nothing given this month: the same bars, at zero, with how much is missing and what each one is for

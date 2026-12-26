@@ -65,6 +65,7 @@ const CAP_TEXT={
  window:["Janela","Window","Ventana"],
  point:["Instantânea","Point in time","Instantánea"],
  billing:["Ciclo de cobrança","Billing cycle","Ciclo de facturación"],
+ rolling:["Últimos 30 dias","Last 30 days","Últimos 30 días"],
  billing_peak:["Pico no ciclo","Billing-cycle peak","Pico del ciclo"],
  hour:["Hora","Hour","Hora"],
  minutes:["minutos","minutes","minutos"],

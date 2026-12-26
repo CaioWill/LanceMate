@@ -84,9 +84,11 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
     const r=await(mic?Promise.race([escuta(),botao]):botao);if(!viva||eu!==sessao)return;manda=null;
     if(r&&r.acao){para&&para();if(r.acao==="ouve"){await fala(r.texto,.88);await calou();continue;}if(r.acao==="devagar")c.estado.lento=true;aviso.diz&&aviso.diz(ultima,true);aviso.livre&&aviso.livre();await fala(ultima,r.acao==="devagar"?.78:.94);await calou();continue;}
     if(!r)continue;const x=await turno(r.texto,r.conf??1);if(x&&x.fim)return acaba(x);if(!x)return;}
-  }catch(e){if(eu!==sessao)return;nota("ERRO",e.stack||e);viva=false;sessao++;cala();fechaMic();feita=null;aviso.erro&&aviso.erro(String(e&&e.message||e));}}
+  }catch(e){if(eu!==sessao)return;nota("ERRO",e.stack||e);tomba(String(e&&e.message||e));}}
+ /* parou por defeito: quem já tinha falado vê que caiu, com o que disse; antes disso, a ligação não abriu */
+ function tomba(erro){feita=null;if(viva&&FALAS.length){c.desliga("caiu");return acaba();}viva=false;sessao++;cala();para&&para();fechaMic();aviso.erro&&aviso.erro(erro);}
  /* o programa que pensa parou sozinho */
- function cai(){if(!viva)return;viva=false;sessao++;cala();para&&para();fechaMic();feita=null;aviso.erro&&aviso.erro("parou");}
+ function cai(){if(viva)tomba("parou");}
  /* na lista de pessoas: a IA e o ouvido servem para as seis, então já vão abrindo */
  const adianta=()=>Promise.all([abreIA(),ouvidoPronto()]).catch(()=>{});
  return {liga,prepara,adianta,cai,

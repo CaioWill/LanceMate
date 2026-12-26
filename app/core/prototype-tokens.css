@@ -59,10 +59,10 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 :is(.task,.playrow) .taskicon{width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--accent);background:var(--panel)}
 .task .tasktext{flex:1;text-align:left;min-width:0}
 .task .tasktext strong{display:block;font-weight:650}
-.task .tasktext span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.task .tasktext span{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
 .task,.explorelist .task,.playextra .task,.readingpage .task{border:0;background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:13px 3px;min-height:64px}
-.task .tasktext strong{font-size:15px}
-.task .tasktext span{font-size:13px}
+.task .tasktext strong{font-size:.9375rem}
+.task .tasktext span{font-size:.8125rem}
 :is(.task,.playrow) .taskicon{background:var(--raised);color:var(--accent);border-radius:7px}
 .explorelist{max-width:840px;margin-top:10px}
 @media(max-width:700px){:is(.task,.playrow){gap:9px}:is(.task,.playrow) .taskicon{width:36px;height:36px}}
@@ -84,9 +84,9 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 .startband .primary{min-height:48px;display:flex;width:fit-content;max-width:100%;padding-inline:20px}
 .startband .quiet{margin-top:6px}
 .journeyaside{border-left:1px solid var(--line);padding-left:24px}
-.journeyaside h2{font-size:23px;margin:0}
+.journeyaside h2{font-size:1.4375rem;margin:0}
 @media(max-width:1099px){.journeygrid{grid-template-columns:1fr;gap:24px}.journeyaside{border-left:0;padding:18px 0 0;border-top:1px solid var(--line)}}
-@media(max-width:759px){.learnhead{margin-bottom:14px;align-items:center}.tabs{margin-bottom:17px}.tabs button{flex:1;padding:11px 8px}.startband{padding:18px}.startband .primary{width:100%;min-height:49px}.startband .quiet{width:100%;justify-content:center;font-size:13px}.startband h2{font-size:28px}.startband p{font-size:15px}}
+@media(max-width:759px){.learnhead{margin-bottom:14px;align-items:center}.tabs{margin-bottom:17px}.tabs button{flex:1;padding:11px 8px}.startband{padding:18px}.startband .primary{width:100%;min-height:49px}.startband .quiet{width:100%;justify-content:center;font-size:.8125rem}.startband h2{font-size:1.75rem}.startband p{font-size:.9375rem}}
 
 /* refinamento.css — Aprender */
 .tabs.learn-tabs4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;overflow:visible}
@@ -100,11 +100,11 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 .playrow{display:grid;grid-template-columns:auto minmax(0,1fr) 20px;gap:14px;text-align:left;align-items:center;min-height:77px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 12px}
 .playrow.selected{background:var(--raised);color:var(--accent)}
 .playrow span{display:grid;gap:5px}
-.playrow strong{font-size:17px}
-.playrow small{font-size:13px;color:var(--muted)}
+.playrow strong{font-size:1.0625rem}
+.playrow small{font-size:.8125rem;color:var(--muted)}
 /* The two lists of the room are one row: same size, same inset, same weight. */
 .playextra .task{gap:14px;padding:14px 12px}
-.playextra .task .tasktext strong{font-size:17px;font-weight:bold}
+.playextra .task .tasktext strong{font-size:1.0625rem;font-weight:bold}
 .playextra .task .tasktext span{font-weight:400;margin-top:5px}
 .play-config{background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:6px}
 .play-config h2{margin:6px 0 18px}
@@ -119,8 +119,8 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
   .journeyaside>h2,.journeyaside>.lede,.journeyaside>hr,.journeyaside>h3{grid-column:1/-1}
 }
 @media (max-width:759px){
-  .learnhead h1{font-size:33px}
-  .learnhead>.quiet{font-size:13px;padding:6px 4px}
+  .learnhead h1{font-size:2.0625rem}
+  .learnhead>.quiet{font-size:.8125rem;padding:6px 4px}
   .playgrid{display:flex;flex-direction:column;gap:18px}
   .playgrid>*{width:100%}
   .playextra{margin-top:12px}
@@ -146,7 +146,7 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 .competition .pagehead .actions{flex:none}
 .competition .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .competition .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
-.competition .tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;font-size:11px;padding:3px 7px;line-height:1.4;color:var(--muted);white-space:nowrap}
+.competition .tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;font-size:.6875rem;padding:3px 7px;line-height:1.4;color:var(--muted);white-space:nowrap}
 .competition .tag.good{color:var(--positive)}
 .competition .tag.warn{color:var(--warn)}
 .competition .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
@@ -172,18 +172,18 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 
 /* proposta2.css — Arena e Transmissões */
 .competition .panel{padding:20px}
-.competition .field{font-size:14px;margin:12px 0}
+.competition .field{font-size:.875rem;margin:12px 0}
 @media (max-width:759px){
   .competition .panel{padding:15px}
 }
 
 /* proposta2.css — Cabeçalhos, partida e leitura em foco */
 .focus-heading{text-align:center;display:grid;gap:1px;min-width:0;line-height:1.15}
-.focus-heading b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.focus-heading small{font-size:9px;color:var(--sub);letter-spacing:.1em}
+.focus-heading b{font-size:.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.focus-heading small{font-size:.5625rem;color:var(--sub);letter-spacing:.1em}
 .backfocus{justify-self:start}
 @media (max-width:759px){
-  .focus-heading b{font-size:14px}
+  .focus-heading b{font-size:.875rem}
 }
 
 /* proposta3.css — Cabeçalhos, partida e leitura em foco */
@@ -203,22 +203,22 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 }
 @media(max-height:550px) and (orientation:landscape){
   .game-top3{min-height:36px}
-  .bookline3{gap:3px;font-size:12px}
-  .bookread3 h2{font-size:20px}
+  .bookline3{gap:3px;font-size:.75rem}
+  .bookread3 h2{font-size:1.25rem}
   .bookline3{flex-wrap:nowrap;min-height:36px;gap:3px;justify-content:space-between}
   .booknav3{flex-wrap:nowrap;gap:4px}
   .bookline3{grid-column:2;grid-row:1;margin:0;min-height:40px}
   .booknav3{grid-column:2;grid-row:2;margin:0;min-height:44px}
   .bookread3{grid-column:2;grid-row:3;overflow:auto;height:100%;display:flex;flex-direction:column;padding-right:4px}
-  .bookread3 h2{font-size:18px}
+  .bookread3 h2{font-size:1.125rem}
 }
 
 /* proposta2.css — Controles de revisão sob o tabuleiro */
 body[data-focus-view="review"] .gamecontrols{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:4px;padding:3px 0}
-body[data-focus-view="review"] .gamecontrols button{flex:1;gap:5px;font-size:12px;min-width:0;padding:8px 3px}
+body[data-focus-view="review"] .gamecontrols button{flex:1;gap:5px;font-size:.75rem;min-width:0;padding:8px 3px}
 
 /* proposta3.css — Estado e ações de partida online */
-#roomControls .game-state3{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+#roomControls .game-state3{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.875rem}
 #roomControls .game-actions3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #roomControls .game-actions3 button{min-height:44px}
 body[data-focus-view="game"] .playerdot3{display:block;width:18px;height:18px;border:1px solid var(--muted);border-radius:50%;flex-shrink:0;background:#101515}
@@ -226,8 +226,8 @@ body[data-focus-view="game"] .playerdot3.w{background:#f3eedb}
 body[data-focus-view="game"] .turn-indicator3{width:8px;height:8px;background:var(--accent);border-radius:50%}
 
 /* proposta3.css — Comentários e ferramentas da Biblioteca */
-body[data-focus-view="book"] .bookcomment3{border-left:3px solid var(--accent);padding:12px 0 12px 16px;margin:14px 0;line-height:1.65;font-size:17px}
-body[data-focus-view="book"] .bookcomment3 h3{font-size:23px;margin:8px 0}
+body[data-focus-view="book"] .bookcomment3{border-left:3px solid var(--accent);padding:12px 0 12px 16px;margin:14px 0;line-height:1.65;font-size:1.0625rem}
+body[data-focus-view="book"] .bookcomment3 h3{font-size:1.4375rem;margin:8px 0}
 body[data-focus-view="book"] .bookcomment3 p{margin:8px 0}
 body[data-focus-view="book"] .bookextras3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 body[data-focus-view="book"] .bookextras3 button{min-height:44px}

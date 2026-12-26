@@ -82,8 +82,6 @@ final class UpdatePolicyTest {
         reject(()->UpdateTransfer.copy(new InputStream(){public int read() throws IOException{throw new IOException("network");}},new ByteArrayOutputStream(),10,true,null,null),"connection fails");
         UpdateTransfer.Progress cancelled=new UpdateTransfer.Progress(){public void check()throws IOException{throw new IOException("cancel");}public void report(long b,long t){throw new AssertionError();}};
         reject(()->UpdateTransfer.copy(new ByteArrayInputStream(data),new ByteArrayOutputStream(),data.length,true,cancelled,null),"cancel before bytes");
-        check(!UpdateTransfer.hasSpace(data.length+UpdateTransfer.RESERVE-1,data.length),"insufficient storage");
-        check(UpdateTransfer.hasSpace(data.length+UpdateTransfer.RESERVE,data.length),"storage boundary");
         byte[] envelope=sign(active,key);String line=UpdateManifest.keep(envelope);
         check(!line.contains("\n")&&java.util.Arrays.equals(envelope,UpdateManifest.kept(line+"\n    "))&&UpdateManifest.verify(UpdateManifest.kept(line),key.getPublic(),REPO,"stable",PKG).sameArtifact(a),"the version already found survives being saved");
         long minute=60000L, day=86400000L, at=1800000000000L;

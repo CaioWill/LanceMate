@@ -8,13 +8,18 @@ const KINDS={serie:{all:"Estudar com séries",method:"metodo-series",how:"Como e
 const LEVEL=["","Fácil","Médio","Difícil"],ORDER=["antes","durante","perg","ponto"];
 const plain=t=>t.replace(/\*/g,"");
 root.EnglishStudy={KINDS,attach(h){
-  const {ic,esc,md,go,wide,two,top}=h,LIST=root.EnglishStudyIndex,V=()=>h.view()?.k==="estudo"?h.view():null,set=(p,x={})=>{const v=V()||{};h.setView({k:"estudo",p,t:v.t,id:v.id,e:v.e||0,...x});};
+  const {ic,esc,md,go,wide,two,top}=h,LIST=root.EnglishStudyIndex,V=()=>h.view()?.k==="estudo"?h.view():null,set=(p,x={})=>{const v=V()||{};h.setView({k:"estudo",p,t:v.t,id:v.id,e:v.e||0,...x});mark();};
+  /* a pessoa sai do app para assistir, e o celular pode fechá-lo nesse tempo: o lugar fica guardado neste aparelho */
+  const mark=()=>{const v=V(),D=h.D();if(ORDER.includes(v.p))D.watch={id:v.id,e:v.e,p:v.p,ts:Date.now()};else if(v.p==="fim")delete D.watch;};
+  const spot=()=>{const w=h.D().watch,x=w&&typeof w==="object"&&LIST.find(x=>x.id===w.id);return x&&ORDER.includes(w.p)&&Number.isInteger(w.e)&&w.e>=0&&w.e<x.n?{...w,x}:null;};
+  const PLACE={antes:"Nas palavras",durante:"Enquanto assiste ou ouve",perg:"Nas perguntas",ponto:"No ponto de gramática"};
+  const start=()=>{const w=spot(),v=V(),here=w&&w.id===v.id&&w.e===v.e;return go("estudopasso",here&&w.p!=="antes"?"Continuar":"Começar",`data-p="${here?w.p:"antes"}"`);};
   const data=()=>root.EnglishStudyData[V().id],part=()=>data().partes[V().e],entry=id=>LIST.find(x=>x.id===id),kind=()=>KINDS[V().t];
   /* D.estudo.friends: done = perguntas feitas, 0 é a obra e 1 a 3 os episódios */
   const mine=id=>{const D=h.D(),box=x=>x&&typeof x==="object"&&!Array.isArray(x),all=box(D.estudo)?D.estudo:{};return box(all[id])&&box(all[id].done)?all[id]:{done:{}};};
   const keepDone=(id,e,ok)=>{const D=h.D(),o=mine(id);D.estudo={...D.estudo,[id]:{seen:1,done:{...o.done,[e]:{ok:Math.max(ok,o.done[e]?.ok||0)}}}};};
   const finished=x=>Object.keys(mine(x.id).done).length,of=t=>LIST.filter(x=>x.tipo===t);
-  const card=()=>`<section class="en-list-sec"><h2>Séries e músicas de verdade</h2>${Object.entries(KINDS).filter(([t])=>of(t).length).map(([t,k])=>h.line(k.ic,k.all,`${of(t).length} ${of(t).length>1?k.n+" famosas":k.one+" famosa"}: palavras, tarefas e perguntas`,"estudo",`data-t="${t}"`)).join("")}</section>`;
+  const card=()=>`<section class="en-list-sec"><h2>Séries e músicas de verdade</h2>${spot()?h.line("go",`Continuar: <span lang="en">${esc(spot().x.titulo)}</span>`,PLACE[spot().p],"estudovolta"):""}${Object.entries(KINDS).filter(([t])=>of(t).length).map(([t,k])=>h.line(k.ic,k.all,`${of(t).length} ${of(t).length>1?k.n+" famosas":k.one+" famosa"}: palavras, tarefas e perguntas`,"estudo",`data-t="${t}"`)).join("")}</section>`;
   const step=(a,x,icon,title,small,now)=>`<li><button class="en-step ${now===2?"en-done":now?"en-now":""}" data-a="${a}" ${x}><span class="en-ring" style="--v:${now===2?100:0}%"><span>${now===2?ic("check"):icon}</span></span><b>${title}</b><span class="en-sm">${small}</span>${ic("go")}</button></li>`;
   const age=n=>n?`<span class="en-chip">A partir de ${n} anos</span>`:"";
   function list(){
@@ -32,10 +37,10 @@ root.EnglishStudy={KINDS,attach(h){
     return `<ol class="en-path">${step("estudopasso",'data-p="antes"',n("antes"),"Antes: palavras",`${p.palavras.length}`,d?2:1)}${step("estudopasso",'data-p="durante"',n("durante"),"Durante: o que notar","",d?2:0)}${step("estudopasso",'data-p="perg"',n("perg"),"Depois: perguntas",d?`${d.ok} de ${p.perguntas.length}`:`${p.perguntas.length}`,d?2:0)}${p.ponto?step("estudopasso",'data-p="ponto"',n("ponto"),esc(p.ponto[0]).replace(/\*/g,""),"",d?2:0):""}</ol>`;};
   function work(){
     const x=data(),v=V(),i=entry(v.id),p=part();
-    if(v.e)return [`${top(`<span lang="en">${esc(x.titulo)}</span> · temporada ${p.t}, episódio ${p.e}`,esc(p.titulo),"",1)}<p class="en-lead">${md(p.sobre)}</p>${steps(p)}`,go("estudopasso","Começar",'data-p="antes"'),"",finished(i)/i.n];
+    if(v.e)return [`${top(`<span lang="en">${esc(x.titulo)}</span> · temporada ${p.t}, episódio ${p.e}`,esc(p.titulo),"",1)}<p class="en-lead">${md(p.sobre)}</p>${steps(p)}`,start(),"",finished(i)/i.n];
     return [`<div class="en-card">${h.art(i.arte[0],"")}</div><div class="en-cx"><p class="en-sm">${esc(x.quem)}, ${esc(x.ano)}</p><h1 lang="en">${esc(x.titulo)}</h1><p class="estudo-chips"><span class="en-chip">${LEVEL[x.nivel]}</span>${age(x.idade)}</p></div>
     <dl class="estudo-sobre">${[["Por que vale a pena",x.sobre[2]],["Sotaque",x.sobre[0]],["Velocidade",x.sobre[1]]].map(([t,d])=>`<div><dt>${t}</dt><dd>${md(d)}</dd></div>`).join("")}</dl>${x.partes[1]?`<h2>Para a série toda</h2>`:""}${steps(p)}
-    ${x.partes[1]?`<section class="en-list-sec"><h2>Bons episódios para começar</h2><ol class="en-path">${x.partes.slice(1).map((e,n)=>{const d=mine(v.id).done[n+1];return step("estudoepi",`data-i="${n+1}"`,`${e.t}x${e.e}`,`<span lang="en">${esc(e.titulo)}</span>`,d?`${d.ok} de ${e.perguntas.length}`:"",d?2:0);}).join("")}</ol></section>`:""}`,go("estudopasso","Começar",'data-p="antes"'),"",finished(i)/i.n];
+    ${x.partes[1]?`<section class="en-list-sec"><h2>Bons episódios para começar</h2><ol class="en-path">${x.partes.slice(1).map((e,n)=>{const d=mine(v.id).done[n+1];return step("estudoepi",`data-i="${n+1}"`,`${e.t}x${e.e}`,`<span lang="en">${esc(e.titulo)}</span>`,d?`${d.ok} de ${e.perguntas.length}`:"",d?2:0);}).join("")}</ol></section>`:""}`,start(),"",finished(i)/i.n];
   }
   const where=()=>{const x=data(),p=part();return `<span lang="en">${esc(p.titulo||x.titulo)}</span>`;};
   const id=w=>h.cardId(w[0]),bar=n=>(n+1)/(ORDER.length+1);
@@ -73,6 +78,7 @@ root.EnglishStudy={KINDS,attach(h){
     key(){const v=V();return [v.p,v.t,v.id,v.e,v.q?.i,v.fb?"f":""].join(".");},
     exit(){
       const v=V();if(!v)return false;
+      const w=h.D().watch;if(w)w.ts=0;   // saiu porque quis: o lugar continua guardado, mas o app não abre mais nele
       if(v.p==="lista"){h.leave();return true;}
       if(v.p==="metodo"||v.p==="obra"&&!v.e)set("lista",{e:0});else if(v.p==="obra")set("obra",{e:0});else set("obra");return true;},
     act:{
@@ -80,6 +86,7 @@ root.EnglishStudy={KINDS,attach(h){
       estudolista:()=>set("lista",{e:0}),
       estudometodo:()=>h.load([file(kind().method)]).then(()=>set("metodo")),
       estudoobra:b=>{const x=entry(b.dataset.u);return h.load([file(x.id),...(x.arte[1]?[x.arte[1]]:[])]).then(()=>set("obra",{id:x.id,e:0}));},
+      estudovolta:()=>{const {x,e,p}=spot();return h.load([file(x.id),...(x.arte[1]?[x.arte[1]]:[])]).then(()=>{if(!root.EnglishStudyData[x.id].partes[e])return;h.setView({k:"estudo",p:"obra",t:x.tipo,id:x.id,e});set(p,p==="perg"?{q:{i:0,ok:0}}:{});});},
       estudoepi:b=>set("obra",{e:+b.dataset.i}),
       estudopasso:b=>{const p=b.dataset.p;if(p==="ponto"&&!part().ponto)return set("fim");set(p,p==="perg"?{q:{i:0,ok:0}}:{});},
       estudoguarda:b=>{const l=part().palavras;if(b.dataset.i!==undefined)guard(l[+b.dataset.i]);else l.forEach(guard);},

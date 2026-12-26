@@ -20,6 +20,8 @@ const dayTs=d=>+new Date(String(d).replace(/-/g,"/")),daysOf=(a,b)=>[...new Set(
 const byTime=(a,b,key,size)=>{const seen=new Map();for(const x of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])seen.set(key(x),seen.has(key(x))?pick(seen.get(key(x)),x):x);return [...seen].sort(([k,x],[l,y])=>num(y.ts??y[0])-num(x.ts??x[0])||(k<l?-1:k>l?1:0)).slice(0,size).map(e=>e[1]);};   // no empate a ordem é sempre a mesma, ou os dois aparelhos se corrigiriam para sempre
 /* um erro que só um dos aparelhos viu vale mais que o nível do outro; sem erro novo, fica o que chegou mais longe */
 function card(a,b){
+  /* tirada dos cartões (off) em um aparelho: some nos outros, a não ser que alguém tenha estudado a palavra depois */
+  if(num(a.off)||num(b.off)){const out=pick(a,b,num(a.off)-num(b.off)),other=out===a?b:a;return num(out.off)>=num(other.last)||num(other.off)?out:other;}
   const last=x=>num(x.last),wins=a.err!==b.err?(num(a.err)>num(b.err)?a:b):null;
   const best=wins&&last(wins)>=last(wins===a?b:a)?wins:a.lv!==b.lv?(num(a.lv)>num(b.lv)?a:b):pick(a,b,num(a.due)-num(b.due));
   return {...best,n:Math.max(num(a.n),num(b.n)),err:Math.max(num(a.err),num(b.err)),...(last(a)||last(b)?{last:Math.max(last(a),last(b))}:{})};

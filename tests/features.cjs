@@ -155,7 +155,6 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await goToAppTab(p,"aprender");
 
  await openLearnSection(p,"lab");
- await p.locator("#openStudio").click();
  await p.locator("#studioFen").fill("7k/5Q2/6K1/8/8/8/8/8 w - - 0 1");
  await p.locator("#studioLoad").click();
  assert.match(await p.locator("#studioFen").inputValue(),/^7k\/5Q2/);
@@ -276,7 +275,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await p.locator('[data-step="back"]').click();
  await p.locator('#libraryPlay').click();
  await playSquare('d1','d8');
- await p.getByText('Brancas venceram',{exact:true}).waitFor();
+ await p.getByText('Você venceu',{exact:true}).waitFor();
  assert.equal(await p.locator('#openResultReview').isVisible(),false);
  await p.locator('#returnLibrary').click();
  await p.waitForFunction(()=>Boolean(master));
@@ -481,7 +480,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await openHistory(p);
  const [positionDownload]=await Promise.all([p.waitForEvent("download"),p.locator(".pgnExport").first().click()]);
  const positionPgn=await readFile(await positionDownload.path(),"utf8");
- assert(positionPgn.includes('[SetUp "1"]')&&positionPgn.includes('[FEN "'+startingFen+'"]')&&positionPgn.includes('42. ... g1=Q+'));
+ assert(positionPgn.includes('[SetUp "1"]')&&positionPgn.includes('[FEN "'+startingFen+'"]')&&positionPgn.includes('42... g1=Q+'));
  await p.locator(".history-open").first().click();
  assert.equal(await p.evaluate(()=>g.fen()),startingFen);
  await p.locator("#engineReview").click();
@@ -778,7 +777,6 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
  await p.getByRole("button",{name:"Play",exact:true}).click();
  await p.getByRole("button",{name:/^Local multiplayer/}).click();
  await p.getByRole("button",{name:"Untimed",exact:true}).click();
- await p.locator("#startConfigured").click();
  await p.getByRole("button",{name:"e2 white pawn",exact:true}).waitFor();
  await p.getByRole("button",{name:"Focus mode",exact:true}).waitFor();
  await playSquare("f2","f3");
@@ -797,7 +795,6 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
  await p.getByRole("button",{name:"Jugar",exact:true}).click();
  await p.getByRole("button",{name:/^Multijugador local/}).click();
  await p.getByRole("button",{name:"Sin reloj",exact:true}).click();
- await p.locator("#startConfigured").click();
  await p.getByRole("button",{name:"e2 peón de las blancas",exact:true}).waitFor();
  await playSquare("e2","e4");
  assert.match(await p.locator("#boardStatus").textContent(),/Juegan las negras/);
@@ -931,7 +928,6 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await goToAppTab(p,"aprender");
    await openLearnSection(p,"lab");
-   await p.locator("#openStudio").click();
    const placement="r3k2r/8/8/3pP3/8/8/8/R3K2R";
    const fen=placement+" w KQkq d6 0 42";
    await p.locator("#studioFen").fill(fen);
@@ -1041,7 +1037,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
  await p.waitForFunction(()=>H[0]?.players?.[0]==="Helena");
  for (const [language,title,color,favorite,pgnButton,summary,analyzed] of [
    ["en","My mistakes","My side","Favorite","Export PGN",/White wins.*2 moves/,/Your games analyzed:/],
-   ["es","Mis errores","Mi color","Favorito","Exportar PGN",/Ganan las blancas.*2 jugadas/,/Tus partidas analizadas:/]
+   ["es","Mis errores","Mi color","Favorito","Exportar PGN",/Ganaste.*2 jugadas/,/Tus partidas analizadas:/]
  ]) {
    await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await openHistory(p);

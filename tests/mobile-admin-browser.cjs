@@ -31,7 +31,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await work.ready();
     assert.equal(await panel.locator("h2").first().textContent(),"5 coisas esperam por você");
     assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias","Sugestões","Relatos de conteúdo","Falhas do app","Equipe","Servidor","Apoio","Testes do app","Histórico"]);
-    assert.equal(await badge.textContent(),"4");assert.equal(await panel.locator("select,img").count(),0);
+    assert.equal(await badge.textContent(),"5","o aviso do limite do servidor conta com o painel fechado");assert.equal(await panel.locator("select,img").count(),0);
     assert.equal(server.codes,1);
 
     // Report: Denúncias → É problema → reason, without a new code
@@ -330,7 +330,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     const side=page.locator("#navAdmin");await side.waitFor();assert.equal(await side.evaluate(node=>node.previousElementSibling.dataset.t),"help");
     await page.locator("#appNav [data-t=profile]").click();await side.click();
     await panel.locator("input[autocomplete=one-time-code]").fill("123456");await work.ready();
-    assert.equal(await side.getAttribute("aria-current"),"page");assert.equal(await side.locator("[data-admin-count]").textContent(),"4");
+    assert.equal(await side.getAttribute("aria-current"),"page");assert.equal(await side.locator("[data-admin-count]").textContent(),"5","o aviso do limite do servidor conta com o painel fechado");
     await panel.locator("[data-area=reports]").click();await panel.locator(".adm-card").first().waitFor();
     await page.setViewportSize({width:760,height:1180});assert(await side.isHidden());assert.equal(await page.locator("#ttl").textContent(),"Denúncias");assert(await panel.locator(".adm-card").first().isVisible());
     await page.setViewportSize({width:1180,height:760});assert(await side.isVisible());

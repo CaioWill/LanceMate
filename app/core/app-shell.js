@@ -49,7 +49,7 @@ const appShell=(()=>{
   }
   /* Data restored or joined from another device. The course writes what it has and stops writing, or it would put the old
      progress over the new one when the page closes; reload() makes it read everything again. */
-  const freeze=()=>frame?.contentWindow?.EnglishCourse?.freeze();
+  const freeze=keep=>frame?.contentWindow?.EnglishCourse?.freeze(keep); // false: what this page has is already of the past
   function reload() {
     if (!frame) return;
     now={...now,ready:false,full:false};waiting=[];

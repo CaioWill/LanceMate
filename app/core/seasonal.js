@@ -33,6 +33,8 @@ function refreshSeasonalAppearance(date=new Date()) {
    seasonalEffective=next;
  }
  if(!protectedNow||!seasonalEffective)seasonalEffective=next;
+ // Light and dark have a button on the screen of the game: they answer at once.
+ else seasonalEffective.theme=next.theme;
  seasonalLocked=protectedNow;
  const current=seasonalEffective;
  if(root.dataset.theme!==current.theme)root.dataset.theme=current.theme;
@@ -70,7 +72,7 @@ function updateSeasonalStatus(){
   const base=APP_PALETTES.find(x=>x.id===prefs.palette);
   status.textContent=uiText(palettePreview!==null||seasonalPreview!==null?"Prévia temporária":prefs.seasonMode==="auto"?"Calendário ativo":prefs.seasonMode==="manual"?"Escolha manual":"Temas desativados")+" · "+uiText(theme?.name||base.name)+(theme?" · "+uiText("Paleta base")+": "+uiText(base.name):"");
  }
- document.querySelectorAll('#settings [data-appearance-open],#settings select[data-pref=appearance],#appearanceChoiceDialog button:not(#appearanceChoiceBack),#appearanceReset').forEach(b=>b.disabled=seasonalLocked||b.dataset.rewardLocked==="true");
+ document.querySelectorAll('#settings [data-appearance-open],#appearanceChoiceDialog button:not(#appearanceChoiceBack),#appearanceReset').forEach(b=>b.disabled=seasonalLocked||b.dataset.rewardLocked==="true");
  if(seasonalLocked&&document.getElementById("appearanceChoiceDialog")?.open)document.getElementById("appearanceChoiceDialog").close();
 }
 function seasonalSettingsMarkup(){

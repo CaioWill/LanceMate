@@ -2,7 +2,8 @@
 /* The devices of one account stay the same by themselves. This file decides when to talk to the server, whose progress it is and when
  * something from outside may come in. How two copies become one is in account-merge.js (chess) and in sync-course.js (English, achievements, days);
  * how the copy travels is in sync.js.
- *   touch(id): something of the person changed. Changes close together go in one request.
+ *   touch(id): something of the person changed. Changes close together go in one request; the ones of a streak (puzzles, a lesson) go when the
+ *   person leaves it or the app, or after STREAK.
  *   Reading: when the app opens, when it comes back to the front, and when the server says that a number changed (migration 048).
  * Three rules keep the work of the person:
  *   1. The device first, the account after; what both have (seen) is written down only when both really have it.
@@ -12,7 +13,7 @@ const accountSync=(()=>{
   const KEY="lcSync", BASE="accountSync:", LOCK="lancemate-sync", LINES=["english","awards","days"];
   const RECORDS=["lc","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook"], KEPT=[...RECORDS,"lcr","lcPrefs","lcEnglish","lcDays"];
   const PLAN=["trainingMinutes","trainingConfigured","initialPath"];
-  const SOON=3000, LATEST=12000, POLL=30000, SAFE=600000, MOST=2000;
+  const SOON=3000, LATEST=12000, STREAK=180000, POLL=30000, SAFE=600000, SPENT=1800000, MOST=2000;
   const CHANGED=/outro dispositivo/, tools={list:puzzleResultList,get:puzzleResult,drop:forgetPackedPuzzle,compact:compactPuzzleResults};
   const plain=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
 
@@ -89,7 +90,8 @@ const accountSync=(()=>{
   const quiet=()=>!(matchOpen&&!outcome||onlineRoom.room&&onlineRoom.room.status!=="over"||onlineRoom.simultaneous||onlineRoom.queued||tab==="arena"&&arena.session||
     tab==="aprender"&&(puzzle||studio||master||openingLessonActive())||tab==="rev"&&R||lock||updateFileOperations||document.body.dataset.entry||document.documentElement.dataset.startup||dialog());
   // To put a question on the screen, not even a lesson of English may be open.
-  const free=()=>quiet()&&!document.hidden&&!appShell.full()&&!appShell.busy()&&!(typeof appCall!=="undefined"&&appCall.visible);
+  // At the end of an online game the rematch comes first: the question waits for the room to close.
+  const free=()=>quiet()&&!(tab==="online"&&onlineRoom.room)&&!document.hidden&&!appShell.full()&&!appShell.busy()&&!(typeof appCall!=="undefined"&&appCall.visible);
 
   function ask(who,action,wait=20000) {
     if (!same(who)) throw new DOMException("Sessão encerrada.","AbortError");
@@ -199,7 +201,7 @@ const accountSync=(()=>{
   /* Once a day, before the first change: the device as it was. Of the games, only what the joinings changed since then. */
   async function insure(before) {
     const old=await historyStore.recovery();
-    if (old?.day===today()&&old.games) return;
+    if (old?.games&&(old.day===today()||old.kind==="backup"&&Date.now()-old.at<7*DAY)) return; // the way back of a backup lasts a week
     const row=playerStudy.row()?.value;
     const copy={day:today(),at:Date.now(),values:Object.fromEntries(KEPT.map(key=>[key,key==="lcr"?plain(before??RT):readSaved(key,null)])),study:row?plain({curriculum:row.curriculum,plan:row.plan}):null,games:{added:[],removed:[],changed:{}}};
     await stored("readwrite",store=>{store.put(copy,"syncRecovery");});
@@ -375,11 +377,10 @@ const accountSync=(()=>{
     keep(next=>{next.owner=who.key;next.on=true;delete next.erased;delete next.asked[who.key];if (!Object.hasOwn(next,"marker")) next.marker=restoreMarker();});
   }
   function refuse(who) {keep(now=>{now.asked[who.key]=1;});shows();}
-  const WHOSE={title:"Este progresso é seu?",yes:"É meu, juntar",no:"Não juntar"};
+  const WHOSE={title:"Este progresso é seu?",yes:"É meu, juntar",no:"Não é meu"};
   const QUESTIONS={
     keep:{title:"Guardar seu progresso na conta?",text:"Partidas, estudos, inglês e ajustes vão para a sua conta, e os seus aparelhos ficam iguais sozinhos. Você desliga quando quiser, em Sincronização.",yes:"Guardar",no:"Agora não"},
-    whose:{...WHOSE,text:"Este aparelho já tem partidas ou estudos, e a sua conta também. Se tudo é seu, os dois se juntam e nada se perde."},
-    other:{...WHOSE,text:"O progresso deste aparelho estava ligado a outra conta. Se ele também é seu, vai para esta conta, e nada se perde."},
+    whose:{...WHOSE,text:"Este aparelho já tem partidas ou estudos, e a sua conta também. Se for seu, os dois se juntam. Se não for, fica guardado para quem usa o app sem conta, e você vê o seu."},
     erased:{title:"Continuar guardando na conta?",text:"A cópia da conta foi apagada em outro aparelho. O que está neste aparelho continua aqui.",yes:"Continuar",no:"Parar"}
   };
   async function question(who,which) {
@@ -389,20 +390,31 @@ const accountSync=(()=>{
     return true;
   }
   let manual=false;
+  /* The progress on this device is of another account, or the one of this account is in its drawer: each one with their own. Needs no network. */
+  async function hand(who) {
+    const now=state();
+    if (now.owner===who.key||accountPeople.joining(who.key)) return false;
+    if (!await accountPeople.has(who.key)&&!(now.owner&&worked(await snapshot()))) return false;
+    await accountPeople.turn(who.key);return true;
+  }
+  /* Who used the app without an account finds their own again when the account that came later leaves. */
+  async function signedOut(key) {if (!account()&&state().owner===key&&await accountPeople.has("")) await accountPeople.turn("",{tell:false});}
+  /* The account no longer exists: what is here goes on being of who is here, and may go to another account. */
+  function orphan(key) {if (state().owner===key) keep(now=>{now.owner=null;now.on=false;delete now.erased;});}
   /* True when this device may join the account. The device that has nothing just receives; the person is asked once in the other cases. */
   async function claim(who) {
     const now=state();
-    if (!manual&&!free()) {later(free,()=>plan(0,true));return false;} // a question waits for the screen
+    // A question waits for the screen, and the screen is looked at again when it is ready: while the server answered, a game may have begun.
+    const waits=()=>!manual&&!free()&&(later(free,()=>plan(0,true)),true);
+    if (waits()) return false;
     if (now.owner===who.key&&now.erased) {
       if (now.asked[who.key]) return false;
-      if (!manual&&!await question(who,"erased")) return false;
+      if (!manual&&(waits()||!await question(who,"erased"))) return false;
       await adopt(who);return true;
     }
+    if (await hand(who)) return "handed";
+    if (accountPeople.joining(who.key)) {await adopt(who);accountPeople.joined();return true;}
     const from=await snapshot(), any=worked(from);
-    if (now.owner&&now.owner!==who.key&&any) {
-      if (!await question(who,"other")) return false;
-      await adopt(who);return true;
-    }
     // Nothing here and nothing there the last time: the numbers are enough to know that it is still so.
     if (vacant===who.key&&!any&&!manual) {const numbers=await versions(who);if (numbers&&!Object.values(numbers).some(Boolean)) return "blank";}
     vacant="";await forget(who.key);
@@ -414,10 +426,15 @@ const accountSync=(()=>{
     }
     const has=!empty(base.cloud)||Boolean(base.lines.english?.copy||base.lines.days?.copy), kept=base;
     if (!any) {if (!has&&!manual) {vacant=who.key;return "blank";}}
-    else if (!has) {if (!manual&&!await question(who,"keep")) return false;}
-    else if (!known(from)) {if (!await question(who,"whose")) return false;}
+    else if (!has) {if (!manual&&(waits()||!await question(who,"keep"))) return false;}
+    else if (!known(from)) {
+      if (waits()) return false;
+      const answer=await appAsk(QUESTIONS.whose);
+      if (!same(who)||answer===null) return false;
+      if (!answer) {await accountPeople.turn(who.key);return "handed";}
+    }
     // Who had sent only a part never chose to send the rest.
-    else if (from.doc.games.length&&!base.cloud.had||from.doc.notebook.length&&!base.cloud.payload.notebook) {if (!manual&&!await question(who,"keep")) return false;}
+    else if (from.doc.games.length&&!base.cloud.had||from.doc.notebook.length&&!base.cloud.payload.notebook) {if (!manual&&(waits()||!await question(who,"keep"))) return false;}
     else if (!manual) {
       appNotice.show({id:"syncNotice",icon:"check",stay:true,title:uiText("Sua conta sincroniza sozinha"),body:uiText("O que você faz em um aparelho aparece no outro. Toque para ver ou desligar."),act:()=>void openSync()});
     }
@@ -438,26 +455,41 @@ const accountSync=(()=>{
   let timer=0, first=0, running=null, more=false, looking=true, told=null, fails=0, until=0, status="", why="", done=0, person=null;
   function plan(wait,look=false) {
     looking||=look;clearTimeout(timer);
-    timer=setTimeout(()=>void run(),Math.max(wait,until-performance.now()));
+    timer=setTimeout(go,Math.max(wait,until-performance.now()));
+  }
+  // One request for each puzzle would spend the month of the server: in the middle of a streak it only waits.
+  const streak=()=>!document.hidden&&(tab==="aprender"&&Boolean(puzzle||studio||master||openingLessonActive())||appShell.full());
+  function go() {
+    if (first&&!looking&&performance.now()-first<STREAK&&streak()) {timer=setTimeout(go,1500);return;}
+    void run();
   }
   function touch() {
     if (!account()) return;
     const now=performance.now();first||=now;
     plan(Math.max(0,Math.min(SOON,first+LATEST-now)));
   }
-  const off=who=>{const now=state();return now.owner===who.key?!now.on&&(!now.erased||Boolean(now.asked[who.key])):Boolean(now.asked[who.key]);};
+  const off=who=>{const now=state();return now.owner===who.key?!now.on&&(!now.erased||Boolean(now.asked[who.key])):!now.owner&&Boolean(now.asked[who.key]);};
   /* record: the numbers the server just said, when it was the server that called. */
   async function run(heard=null) {
     if (running) {more=true;if (heard) {looking=true;}return running;}
     const who=account();
     clearTimeout(timer);first=0;
     if (!who||!historyStore||off(who)) {disconnect();shows("");return false;}
-    if (!navigator.onLine) {looking=true;shows("offline");return false;}
+    if (!navigator.onLine) {
+      looking=true;shows("offline");
+      if (state().owner&&state().owner!==who.key) {if (free()) await hand(who).catch(error=>console.warn("sync",error.message));else later(free,()=>plan(0,true));}
+      return false;
+    }
     const look=looking;looking=more=false;
     if (heard&&base?.owner===who.key&&LINES.every(id=>missing.has(id)||heard[id]===(base.lines[id]?.revision??0))&&heard.copy===(base.cloud?.revision??0)&&!waiting) return true;
     const work=async()=>{
       waiting=false;crowded=false;
       if (state().owner!==who.key||!state().on) {const own=await claim(who);if (own!==true) return own||"asked";}
+      if (state().fresh) {
+        // Someone who has just come in, with nothing here and nothing there: an empty copy would make their other device ask whose it is.
+        if (!worked(await snapshot())) {const numbers=await versions(who);if (numbers&&!Object.values(numbers).some(Boolean)) {vacant=who.key;return "blank";}}
+        keep(now=>{delete now.fresh;});
+      }
       await opened;
       await remembered(who.key);
       await restored();
@@ -491,10 +523,13 @@ const accountSync=(()=>{
         if (error.erased) {shows("");plan(500);return false;}
         if (error.name==="AbortError"&&!same(who)) {shows("");return false;}
         if (error.full||error.name==="QuotaExceededError") {shows(error.full?"full":"space");until=performance.now()+SAFE;return false;}
+        // The plan of the server ran out: to insist brings nothing, and the return of the person to the app tries once.
+        if (error.status===402) {fails++;until=performance.now()+SPENT;shows("limit");plan(SPENT,true);return false;}
         fails++;const wait=Math.max((error.seconds??0)*1000,Math.min(900000,15000*2**(fails-1)))*(.8+Math.random()*.4);
         until=performance.now()+wait;
         shows(navigator.onLine?"failed":"offline");
         if (error.status!==401) plan(wait,true);
+        else if (same(who)) roomSessionOver(who.session);
         return false;
       }
     })();
@@ -554,7 +589,7 @@ const accountSync=(()=>{
   }
 
   /* ---------- what the person sees ---------- */
-  const SAYS={working:"Sincronizando…",offline:"Sem internet. Vai sozinho depois.",failed:"Não deu certo agora. O app tenta de novo sozinho.",waiting:"Chegou algo de outro aparelho. Entra quando você terminar o que está fazendo.",
+  const SAYS={working:"Sincronizando…",offline:"Sem internet. Vai sozinho depois.",limit:"O servidor chegou ao limite por agora. Tudo fica guardado neste aparelho e vai para a conta depois.",failed:"Não deu certo agora. O app tenta de novo sozinho.",waiting:"Chegou algo de outro aparelho. Entra quando você terminar o que está fazendo.",
     full:"A conta está cheia. O que não coube continua neste aparelho.",space:"Falta espaço neste aparelho para receber o que está na conta."};
   function says() {
     const who=account(), now=state();
@@ -578,6 +613,16 @@ const accountSync=(()=>{
     manual=true;looking=true;fails=until=0;for (const id of Object.keys(broken)) delete broken[id];
     try {return await run();} finally {manual=false;}
   }
+  /* Before leaving the account: what waits goes now. True when the account has everything that this device had to send. */
+  async function settle(wait=6000) {
+    if (!mine()) return true;
+    const sent=(async()=>{
+      if (running) await running.catch(()=>{});
+      if (first||more||status!=="done"){until=0;await run();}
+      return status==="done"&&!first&&!more;
+    })();
+    return Promise.race([sent.catch(()=>false),new Promise(done=>setTimeout(done,wait,false))]);
+  }
   /* Takes the copy out of the account. The other devices stop and ask; what is in each one stays. */
   async function erase() {
     const who=account();
@@ -593,6 +638,10 @@ const accountSync=(()=>{
     await forget(who.key);shows("");
   }
 
+  Object.assign(UI_MESSAGES,{
+    "Sair agora?":["Sign out now?","¿Cerrar sesión ahora?"],"Ficar":["Stay","Quedarme"],
+    "Parte do que você fez ainda não foi para a sua conta. Fica guardada neste aparelho e vai quando você entrar de novo nele.":["Part of what you did has not gone to your account yet. It stays on this device and goes when you sign in on it again.","Parte de lo que hiciste aún no fue a tu cuenta. Queda guardada en este dispositivo y va cuando vuelvas a entrar en él."]
+  });
   document.addEventListener("visibilitychange",()=>{
     if (!account()) return;
     if (document.hidden) {disconnect();if (first||more) void run();}
@@ -602,7 +651,7 @@ const accountSync=(()=>{
   window.addEventListener("offline",()=>{disconnect();shows("offline");});
 
   document.addEventListener("DOMContentLoaded",()=>{opened=historyReady.then(older).catch(()=>{});},{once:true});
-  return Object.freeze({touch,mine,says,turn,erase,run:again_,on:()=>mine(),state:()=>({status,why:fails?why:"",done,waiting,fails,line:Boolean(line?.ready)}),
+  return Object.freeze({touch,settle,signedOut,orphan,key:()=>account()?.key??"",mine,says,turn,erase,run:again_,on:()=>mine(),state:()=>({status,why:fails?why:"",done,waiting,fails,line:Boolean(line?.ready)}),
     /* An account opened: a new one, or the same after the app opened. */
     arrived() {setTimeout(()=>{const who=account();if (who&&person!==who.session) {person=who.session;fails=until=0;if (!running) status="";plan(700,true);}},500);},
     /* The marks of what the person deletes, written before it goes. They stay with or without an account. */
@@ -647,13 +696,25 @@ async function openSync() {
     if (await appAsk({title:"Apagar os dados da conta?",text:"Tudo o que está sincronizado sai da conta, e a sincronização desliga. O que está em cada aparelho continua.",yes:"Apagar"}))
       await busy(async()=>{await accountSync.erase();status.textContent=uiText("Cópia apagada da conta.");});
   };
+  void accountPeople.others(accountSync.key()).then(([one])=>{
+    if (!one||!modal.open) return;
+    const mine=document.createElement("button");mine.type="button";mine.id="syncMine";mine.textContent=uiText("É meu também, juntar");
+    const words=document.createElement("p");words.className="sync-note";words.textContent=uiText("Este aparelho guarda também o progresso de outra pessoa.");back.before(words,mine);
+    mine.onclick=async()=>{
+      if (await appAsk({title:"Juntar com o seu?",text:"Só faça isso se os dois forem seus. Depois de juntar, não dá para separar.",yes:"É meu, juntar"})!==true) return;
+      await busy(async()=>{if (!await accountSync.settle(20000)||!accountSync.mine()) throw new Error("Primeiro o seu progresso precisa estar todo na conta. Confira a internet e tente de novo.");await accountPeople.turn(one.name,{mine:accountSync.key(),tell:false});});
+    };
+  }).catch(()=>{});
   back.onclick=()=>void askSyncUndo(text=>{status.textContent=text;});
   syncRecovery().then(value=>{back.hidden=!value;}).catch(()=>{});
   return modal;
 }
 async function askSyncUndo(report) {
-  if (!await appAsk({title:"Voltar ao que era antes?",text:"Este aparelho volta a como estava antes de sincronizar naquele dia, e a sincronização desliga nele. O mesmo botão desfaz.",yes:"Restaurar"})) return;
-  try {await withUpdateFileOperation(undoSyncImport);location.reload();}
+  const backup=(await syncRecovery().catch(()=>null))?.kind==="backup";
+  if (!await appAsk(!backup?{title:"Voltar ao que era antes?",text:"A sincronização desliga neste aparelho. As partidas novas ficam; anotações, puzzles e inglês de depois saem. O mesmo botão desfaz.",yes:"Restaurar"}:
+    accountSync.on()?{title:"Desfazer a restauração?",text:"A sincronização desliga neste aparelho. As partidas novas ficam; anotações, puzzles e inglês de depois saem. O mesmo botão desfaz.",yes:"Restaurar"}:
+    {title:"Desfazer a restauração?",text:"As partidas novas ficam; anotações, puzzles e inglês de depois saem. O mesmo botão desfaz.",yes:"Restaurar"})) return;
+  try {await withUpdateFileOperation(undoSyncImport);accountPeople.opened();}
   catch (error) {report(errorText(error));}
 }
 Object.assign(UI_MESSAGES,{
@@ -663,9 +724,8 @@ Object.assign(UI_MESSAGES,{
   "Guardar":["Keep","Guardar"],
   "Este progresso é seu?":["Is this progress yours?","¿Este progreso es tuyo?"],
   "É meu, juntar":["It is mine, join it","Es mío, unir"],
-  "Não juntar":["Do not join","No unir"],
-  "Este aparelho já tem partidas ou estudos, e a sua conta também. Se tudo é seu, os dois se juntam e nada se perde.":["This device already has games or studies, and so does your account. If it is all yours, the two are joined and nothing is lost.","Este dispositivo ya tiene partidas o estudios, y tu cuenta también. Si todo es tuyo, los dos se unen y nada se pierde."],
-  "O progresso deste aparelho estava ligado a outra conta. Se ele também é seu, vai para esta conta, e nada se perde.":["The progress on this device was linked to another account. If it is also yours, it goes to this account, and nothing is lost.","El progreso de este dispositivo estaba vinculado a otra cuenta. Si también es tuyo, va a esta cuenta, y nada se pierde."],
+  "Não é meu":["It is not mine","No es mío"],
+  "Este aparelho já tem partidas ou estudos, e a sua conta também. Se for seu, os dois se juntam. Se não for, fica guardado para quem usa o app sem conta, e você vê o seu.":["This device already has games or studies, and so does your account. If it is yours, the two are joined. If not, it is kept for whoever uses the app without an account, and you see yours.","Este dispositivo ya tiene partidas o estudios, y tu cuenta también. Si es tuyo, los dos se unen. Si no, queda guardado para quien usa la app sin cuenta, y tú ves el tuyo."],
   "Continuar guardando na conta?":["Keep saving to the account?","¿Seguir guardando en la cuenta?"],
   "A cópia da conta foi apagada em outro aparelho. O que está neste aparelho continua aqui.":["The copy in the account was deleted on another device. What is on this device stays here.","La copia de la cuenta se borró en otro dispositivo. Lo que está en este dispositivo sigue aquí."],
   "Parar":["Stop","Parar"],
@@ -673,6 +733,7 @@ Object.assign(UI_MESSAGES,{
   "O que você faz em um aparelho aparece no outro. Toque para ver ou desligar.":["What you do on one device shows on the other. Tap to see it or turn it off.","Lo que haces en un dispositivo aparece en el otro. Toca para verlo o desactivarlo."],
   "Sincronizando…":["Syncing…","Sincronizando…"],
   "Sem internet. Vai sozinho depois.":["No internet. It goes by itself later.","Sin internet. Va solo después."],
+  "O servidor chegou ao limite por agora. Tudo fica guardado neste aparelho e vai para a conta depois.":["The server has reached its limit for now. Everything is kept on this device and goes to the account later.","El servidor llegó a su límite por ahora. Todo queda guardado en este dispositivo y va a la cuenta después."],
   "Não deu certo agora. O app tenta de novo sozinho.":["It did not work now. The app tries again by itself.","No funcionó ahora. La app lo intenta de nuevo sola."],
   "Chegou algo de outro aparelho. Entra quando você terminar o que está fazendo.":["Something came from another device. It comes in when you finish what you are doing.","Llegó algo de otro dispositivo. Entra cuando termines lo que estás haciendo."],
   "A conta está cheia. O que não coube continua neste aparelho.":["The account is full. What did not fit stays on this device.","La cuenta está llena. Lo que no cupo sigue en este dispositivo."],
@@ -686,5 +747,5 @@ Object.assign(UI_MESSAGES,{
   "O que você faz em um aparelho aparece nos outros. Eles se juntam, e nada é trocado.":["What you do on one device shows on the others. They are joined, and nothing is replaced.","Lo que haces en un dispositivo aparece en los otros. Se unen, y nada se reemplaza."],
   "Ficam só neste aparelho: o tamanho da letra, o modo claro ou escuro, os sons, as suas imagens de peças e tabuleiro e alguns ajustes da tela.":["Kept only on this device: text size, light or dark mode, sounds, your own images for pieces and board and some screen settings.","Quedan solo en este dispositivo: el tamaño de la letra, el modo claro u oscuro, los sonidos, tus imágenes de piezas y tablero y algunos ajustes de la pantalla."],
   "Tudo o que está sincronizado sai da conta, e a sincronização desliga. O que está em cada aparelho continua.":["Everything synced leaves the account, and syncing turns off. What is on each device stays.","Todo lo sincronizado sale de la cuenta, y la sincronización se desactiva. Lo que está en cada dispositivo sigue ahí."],
-  "Este aparelho volta a como estava antes de sincronizar naquele dia, e a sincronização desliga nele. O mesmo botão desfaz.":["This device goes back to how it was before syncing that day, and syncing turns off on it. The same button undoes it.","Este dispositivo vuelve a como estaba antes de sincronizar ese día, y la sincronización se desactiva en él. El mismo botón lo deshace."]
+  "A sincronização desliga neste aparelho. As partidas novas ficam; anotações, puzzles e inglês de depois saem. O mesmo botão desfaz.":["Syncing turns off on this device. New games stay; notes, puzzles and English done later leave. The same button undoes it.","La sincronización se desactiva aquí. Las partidas nuevas quedan; las notas, los problemas y el inglés de después salen. El mismo botón lo deshace."]
 });

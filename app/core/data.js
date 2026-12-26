@@ -287,17 +287,35 @@ function validateLocalBackupFile(content){
   if(Object.hasOwn(pack.values,"lcStudyPersonal")&&!Object.hasOwn(pack.values,"lcStudyScope"))throw Error("STUDY_SCOPE_UNAVAILABLE");
   const provenance=backupHasDocumentOrigin(pack.values);
   if(pack.format===2&&!provenance)throw Error("O backup contém dados inválidos.");
-  // Reuse the approved data validator; the original format is retained for communication.
-  const values=validateBackupValues(pack.values);
-  return {values,format:pack.format,provenance};
+  // One damaged game does not take the rest of the file with it: it stays out, and the person is told how many.
+  let left=0,first,games=null;
+  if(Array.isArray(pack.values.lch)){
+    games=pack.values.lch.filter(game=>{try{validateBackupValues({lch:[game]});return true;}catch(error){first??=error;left++;return false;}});
+    if(left&&!games.length)throw first;
+  }
+  // Reuse the approved data validator; the original format is retained for communication. Each game was already looked at.
+  const values=validateBackupValues(games?{...pack.values,lch:[]}:pack.values);
+  if(games)values.lch=games;
+  return {values,format:pack.format,provenance,left};
 }
-function restoreData(data, revision, authority=playerStudy.capture()) {
+/* The device as it was before a backup takes its place, in the shape of the recovery of the sync: undoSyncDay brings it back, and undoes that too. */
+async function beforeBackup(data) {
+  await playerStudy.ensure().catch(()=>{});
+  const copy=value=>JSON.parse(JSON.stringify(value)), row=playerStudy.row()?.value, {entries}=await savedHistory({includeAnalysis:true});
+  const coming=new Map((data.lch??[]).map(game=>[AccountMerge.gameId(game),game])), here=new Map(entries.map(({game})=>[AccountMerge.gameId(game),game]));
+  const changed={}, removed=[];
+  for (const [id,game] of here) if (!coming.has(id)) removed.push(game);else if (JSON.stringify(game)!==JSON.stringify(coming.get(id))) changed[id]=game;
+  return {kind:"backup",day:new Date().toDateString(),at:Date.now(),values:Object.fromEntries(DATA_KEYS.filter(key=>key!=="lch").map(key=>[key,readSaved(key,null)])),
+    study:row?copy({curriculum:row.curriculum,plan:row.plan}):null,games:{added:[...coming.keys()].filter(id=>!here.has(id)),removed,changed}};
+}
+async function restoreData(data, revision, authority=playerStudy.capture()) {
   if(Object.hasOwn(data,"lcStudyPersonal")&&!Object.hasOwn(data,"lcStudyScope"))throw Error("STUDY_SCOPE_UNAVAILABLE");
   if(Object.hasOwn(data,"lcStudyPersonal"))data={...data};
+  const recovery=await beforeBackup(data);
   const scoped=Object.hasOwn(data,"lcStudyScope")?playerStudy.prepareBackupRestore(data.lcStudyScope,authority,data.lcStudyPersonal??null,data):null;
   return applySavedValues(Object.fromEntries(DATA_KEYS.filter(key=>
     !["lcRepertoire","lcNotebook","lcOwnLook","lcEnglish","lcCourse","lcContentReports","lcDays"].includes(key)||Object.hasOwnProperty.call(data,key))
-    .map(key=>[key,data[key]])),revision,undefined,scoped);
+    .map(key=>[key,data[key]])),revision,recovery,scoped);
 }
 function applySavedValues(data,revision,recovery,scoped=null) { return withUpdateFileOperation(()=>applySavedValuesBody(data,revision,recovery,scoped)); }
 async function applySavedValuesBody(data, revision, recovery, scoped) {
@@ -360,6 +378,7 @@ function applyRestoreSettings(values, marker, workingMarker) {
 function pgnResult(entry) {
   if (entry.r==="Brancas venceram") return "1-0";
   if (entry.r==="Pretas venceram") return "0-1";
+  if (entry.r==="Abandono"&&entry.m==="bot") return historyColor(entry)==="b"?"1-0":"0-1"; // who left the game lost it
   return entry.r==="Empate"?"1/2-1/2":"*";
 }
 function pgnName(value,fallback) {
@@ -367,23 +386,40 @@ function pgnName(value,fallback) {
 }
 function exportPGN(entry) {
   const chess=validatedRecordMoves(entry.mv,entry.initialFen);
-  const labels=Array.isArray(entry.players)?entry.players:["Brancas","Pretas"];
-  chess.header("Event","LanceMate","White",pgnName(labels[0],"Brancas"),"Black",pgnName(labels[1],"Pretas"),"Result",pgnResult(entry));
-  exportText(chess.pgn({max_width:76}),"pgn");
+  const own=historyColor(entry)==="b"?1:0, bot=entry.m==="bot", labels=Array.isArray(entry.players)?[...entry.players]:["Brancas","Pretas"], result=pgnResult(entry);
+  if (bot) {labels[own]=uiText("Você");labels[1-own]=botOpponent(entry);}
+  const when=Number.isFinite(entry.playedAt)?new Date(entry.playedAt):null, two=value=>String(value).padStart(2,"0");
+  const tags=[["Event","LanceMate"],["Date",when?when.getFullYear()+"."+two(when.getMonth()+1)+"."+two(when.getDate()):"????.??.??"],["White",pgnName(labels[0],"Brancas")],["Black",pgnName(labels[1],"Pretas")],["Result",result]];
+  if (bot&&Number.isFinite(entry.bot)) tags.push([own?"WhiteElo":"BlackElo",String(entry.bot)]);
+  if (entry.initialFen) tags.push(["SetUp","1"],["FEN",recordStart(entry.initialFen).fen()]);
+  // What the person wrote goes in the place where it was written.
+  const start=recordStart(entry.initialFen), note=at=>{const text=entry.notes?.[at];return typeof text==="string"&&text.trim()?["{"+text.replace(/\{/g,"(").replace(/\}/g,")").replace(/\s+/g," ").trim()+"}"]:[];};
+  const words=note(0);
+  chess.history().forEach((move,at)=>{
+    const [,,,,,number]=start.fen().split(" "),white=start.turn()==="w";
+    if (white||!at||note(at).length) words.push(number+(white?".":"..."));
+    words.push(move,...note(at+1));start.move(move);
+  });
+  words.push(result);
+  let body="",wide=0;
+  for (const word of words.flatMap(part=>part.split(" "))) {const more=wide&&wide+word.length>78;body+=(more?"\n":wide?" ":"")+word;wide=more?word.length:wide+word.length+1;}
+  exportText(tags.map(([name,value])=>"["+name+' "'+value+'"]').join("\n")+"\n\n"+body+"\n","pgn");
 }
 // Um arquivo com várias partidas, como as exportações do Lichess e do Chess.com, importa as legíveis;
 // com uma só, o erro continua sendo lançado de imediato.
 function importPGN(text,progress) {
   text=text.trimStart();
   const games=text.split(/(?=^[ \t]*\[Event\s)/m).filter(part=>/^[ \t]*\[Event\s/.test(part));
-  return games.length>1?importPGNGames(games,progress):addHistoryGame(pgnEntry(text));
+  if (games.length>1) return importPGNGames(games,progress);
+  const entry=pgnEntry(text);
+  return importPGNGames([text],progress,{read:()=>entry}).then(({duplicate})=>duplicate?{again:true}:undefined);
 }
+const pgnIdentity=entry=>JSON.stringify([entry.players,entry.playedAt??null,entry.r,entry.initialFen??null,entry.mv]);
 // `color` says which side is the player and `signal` stops before anything is saved (games found by username).
-async function importPGNGames(games,progress,{signal,color}={}) {
+async function importPGNGames(games,progress,{signal,color,read=pgnEntry}={}) {
   await historyReady;
   await loadBasicHistory();
-  const identity=entry=>JSON.stringify([entry.players,entry.playedAt??null,entry.r,entry.initialFen??null,entry.mv]);
-  const known=new Map(H.filter(entry=>entry.variant==="pgn").map(entry=>[identity(entry),entry])),entries=[],owned=[];
+  const known=new Map(H.filter(entry=>entry.variant==="pgn").map(entry=>[pgnIdentity(entry),entry])),entries=[],owned=[];
   let duplicate=0,invalid=0,first="";
   for (let index=0;index<games.length;index++) {
     // Cada partida custa dezenas de milissegundos no interpretador; ceder a vez mantém a tela respondendo.
@@ -393,23 +429,32 @@ async function importPGNGames(games,progress,{signal,color}={}) {
       signal?.throwIfAborted();
     }
     let entry;
-    try { entry=pgnEntry(games[index].trim()); } catch (error) {
+    try { entry=read(games[index].trim()); } catch (error) {
       if(!invalid++)first=uiText("Primeira que não deu para ler: partida {game}.",{game:index+1})+" "+errorText(error);
       continue;
     }
-    const key=identity(entry),side=color?.(entry),saved=known.get(key);
+    const key=pgnIdentity(entry),side=color?.(entry),saved=known.get(key);
     if (side) entry.mine=side;
-    if (saved) { duplicate++; if (side&&!historyColor(saved)) owned.push([saved,side]); continue; }
+    if (saved) {
+      duplicate++;
+      const more={};
+      if (side&&!historyColor(saved)) more.mine=side;
+      // The comments of the file come in where the person wrote nothing.
+      if (Object.keys(entry.notes??{}).some(at=>!saved.notes?.[at])) more.notes={...entry.notes,...saved.notes};
+      if (Object.keys(more).length&&historyIds.has(saved)) owned.push([saved,more]);
+      continue;
+    }
     known.set(key,entry); entries.push(entry);
   }
   if (!entries.length&&!duplicate) throw new Error("O PGN não contém uma partida válida.");
   signal?.throwIfAborted();
-  await Promise.all(owned.map(([saved,mine])=>updateHistoryGame(saved,{mine})));
+  await Promise.all(owned.map(([saved,more])=>updateHistoryGame(saved,more)));
   // O histórico mostra primeiro o que foi inserido por último: a primeira do arquivo entra por último.
   await Promise.all(entries.reverse().map(entry=>addHistoryGame(entry)));
   return {added:entries.length,duplicate,invalid,first};
 }
 function pgnImportMessage(summary) {
+  if (summary?.again) return uiText("Esta partida já está no histórico.");
   return summary?uiText("Partidas adicionadas: {added} · já salvas: {duplicate} · não lidas: {invalid}.",summary)+(summary.first?" "+summary.first:""):uiText("Partida adicionada ao histórico.");
 }
 function pgnEntry(text) {
@@ -434,6 +479,8 @@ function pgnEntry(text) {
   const occurred=known&&known.getFullYear()===parsed[0]&&known.getMonth()===parsed[1]-1&&known.getDate()===parsed[2];
   const entry={d:occurred?known.toLocaleDateString("pt-BR"):"Data não informada",
     playedAt:occurred?known.getTime():undefined,m:"2p",variant:"pgn",r:result,mv:moves,initialFen,players,fav:0};
+  const notes=Object.fromEntries(Object.entries(pgnReader.annotations(text)).filter(([at])=>Number(at)<=moves.length));
+  if (Object.keys(notes).length) entry.notes=notes;
   return entry;
 }
 function bindFileTools(panel) {
@@ -446,7 +493,10 @@ function bindFileTools(panel) {
       '<button type="button" class="settings-action" id="syncUndo">'+uiText("Recuperar dados de antes da sincronização")+'</button><p id="syncUndoStatus" role="status"></p></section>');
   bindPortableStudyReader(panel);
   const recoveryCard=$("#syncRecoveryCard");
-  syncRecovery().then(value=>{ recoveryCard.hidden=!value; }).catch(()=>{});
+  syncRecovery().then(value=>{
+    if (value?.kind==="backup") {recoveryCard.querySelector("p").textContent=uiText("Volta este aparelho a como estava antes de restaurar o backup.");$("#syncUndo").textContent=uiText("Desfazer a restauração do backup");}
+    recoveryCard.hidden=!value;
+  }).catch(()=>{});
   $("#syncUndo").onclick=()=>void askSyncUndo(text=>{const status=$("#syncUndoStatus");if (status) status.textContent=text;});
   if (window.LanceFiles?.openUpdates) {
     panel.insertAdjacentHTML("beforeend",'<section class="settings-card"><h2>'+uiText("Atualizações")+'</h2><p class="local-data-description">'+uiText("O app procura atualizações sozinho quando você abre.")+'</p><button type="button" class="settings-action" id="androidUpdates">'+uiText("Verificar atualizações")+'</button><p id="androidUpdateStatus" class="local-data-status" role="status"></p></section>');
@@ -504,7 +554,9 @@ function bindFileTools(panel) {
       const dialog=document.createElement("dialog");
       dialog.id="localRestoreDialog";dialog.className="local-restore-dialog";
       dialog.setAttribute("aria-labelledby","localRestoreTitle");dialog.setAttribute("aria-describedby","localRestoreDescription");
-      dialog.innerHTML='<h2 id="localRestoreTitle">'+uiText("Restaurar backup?")+'</h2><p id="localRestoreDescription">'+uiText("Substituir os dados locais por este backup? O histórico, o progresso e as preferências atuais serão substituídos.")+'</p>'+(fileBackup.provenance?'<p id="backupVersionNotice">'+uiText(fileBackup.format===1?"Este backup é de uma versão mais antiga. Depois de restaurar, exporte um novo.":"Este backup só abre nesta versão do app ou em uma mais nova.")+'</p>':"")+
+      dialog.innerHTML='<h2 id="localRestoreTitle">'+uiText("Restaurar backup?")+'</h2><p id="localRestoreDescription">'+uiText("Substituir os dados locais por este backup? O histórico, o progresso e as preferências atuais serão substituídos.")+'</p>'+
+        (fileBackup.left?'<p id="backupLeft">'+uiText(fileBackup.left===1?"1 partida deste arquivo está danificada e fica de fora.":"{count} partidas deste arquivo estão danificadas e ficam de fora.",{count:fileBackup.left})+'</p>':"")+
+        '<p>'+uiText(accountSync.on()?"Dá para voltar atrás por 7 dias, em Recuperação local. Sua conta está ligada: o que está nela se junta de novo.":"Dá para voltar atrás depois, em Recuperação local.")+'</p>'+(fileBackup.provenance?'<p id="backupVersionNotice">'+uiText(fileBackup.format===1?"Este backup é de uma versão mais antiga. Depois de restaurar, exporte um novo.":"Este backup só abre nesta versão do app ou em uma mais nova.")+'</p>':"")+
         '<form method="dialog" class="local-restore-actions"><button value="cancel" autofocus>'+uiText("Cancelar")+'</button><button value="restore" class="local-restore-confirm">'+uiText("Restaurar")+'</button></form>';
       document.body.append(dialog);
       const confirmed=await new Promise(resolve=>{dialog.onclose=()=>resolve(dialog.returnValue==="restore");dialog.showModal();});
@@ -512,7 +564,7 @@ function bindFileTools(panel) {
       if(!current(s))return;
       if(!confirmed){show(status,s,"Operação cancelada.");return;}
       show(status,s,"Restaurando backup…");
-      await restoreData(backup,revision,s.authority);location.reload();
+      await restoreData(backup,revision,s.authority);accountPeople.opened();
     }catch(error){show(status,s,failure(error));}
     finally{setBusy(false);if(current(s)&&type==="json")panel.querySelector("#backupOpen")?.focus({preventScroll:true});}
   });
@@ -788,17 +840,51 @@ async function validatePortableStudyFile(file){
   const unsigned={schema:data.schema,purpose:data.purpose,authors:data.authors,records:data.records};
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(portableStudyCanonical(unsigned)))),b=>b.toString(16).padStart(2,"0")).join("");
   if(digest!==m.digest)throw Error("PORTABLE_STUDY_INTEGRITY");
-  return {kind:r.kind,body:b,label,...(v3?{origin:r.documentOrigin}:{})};
+  // What a kept copy says of where it came from: the file itself, and the copies before it.
+  const source={schema:data.schema,ref:r.ref,revision:r.revision,digest,attribution:r.attribution,authorRef:r.authorRef,credit:label||null,sourceAttribution:r.sourceAttribution,sourceRevision:r.sourceRevision,
+    originalDates:r.kind==="notebook"?{updatedAt:b.updatedAt,resolvedAt:b.resolvedAt}:{updatedAt:null,resolvedAt:null}};
+  const ancestors=v3?[...r.documentOrigin.ancestors,{source:r.documentOrigin.source,copiedAt:r.documentOrigin.copiedAt,localRevision:r.documentOrigin.localRevision}]:[];
+  return {kind:r.kind,body:b,label,source,ancestors,...(v3?{origin:r.documentOrigin}:{})};
+}
+/* Keeps a received study as the person's own copy. The credit goes with it, and the same file never enters twice. */
+async function keepPortableStudy({kind,body,source,ancestors},authority){
+  const documentOrigin=validateDocumentOrigin({schema:1,kind:"document-copy",source,copiedAt:Date.now(),localRevision:1,ancestors},kind);
+  const same=item=>item.documentOrigin?.source.digest===source.digest;
+  if(kind==="notebook"){
+    const items=notebookItems();
+    if(items.some(same))return "Este estudo já está no seu caderno.";
+    const item={id:portableStudyRef(),title:body.title,note:body.note,question:body.question,fen:body.fen,updatedAt:body.updatedAt,...(body.resolvedAt===null?{}:{resolvedAt:body.resolvedAt}),documentOrigin};
+    await saveNotebookItems(validateNotebook([item,...items]),authority);
+    notebookFilter="all";
+    return "";
+  }
+  const groups=repertoireItems(),known=groups.find(same);
+  if(known){repertoireGroup=known.id;return "Este estudo já está no seu repertório.";}
+  if(groups.length>=REPERTOIRE_LIMIT)throw Error("Você já tem 30 repertórios.");
+  const group={id:repertoireId(),title:body.title,color:body.color,lines:body.lines.map(line=>({id:repertoireId(),title:line.title,moves:[...line.moves]})),documentOrigin};
+  await storeRepertoires([...groups,group],authority);
+  repertoireGroup=group.id;repertoireEdit=null;
+  return "";
 }
 function bindPortableStudyReader(panel){
   const group=document.createElement("section");group.className="settings-card";
   group.setAttribute("aria-labelledby","portableReaderHeading");
   group.dataset.only="chess";
-  group.innerHTML='<h2 id="portableReaderHeading">'+uiText("Documento de estudo")+'</h2><p>'+uiText("Abra um arquivo de estudo para consultar seu conteúdo offline, sem adicionar nada ao caderno ou repertório.")+'</p>'+appRows([["portableReaderOpen","Abrir estudo","note"]])+'<input type="file" accept=".json,application/json" hidden id="portableReaderInput"><p role="status" class="local-data-status" id="portableReaderStatus"></p>';
+  group.innerHTML='<h2 id="portableReaderHeading">'+uiText("Documento de estudo")+'</h2><p>'+uiText("Abra um estudo que alguém mandou. Você lê primeiro e escolhe se quer guardar.")+'</p>'+appRows([["portableReaderOpen","Abrir estudo","note"]])+'<input type="file" accept=".json,application/json" hidden id="portableReaderInput"><p role="status" class="local-data-status" id="portableReaderStatus"></p>';
   panel.append(group);
+  bindPortableStudyFile(group,()=>tab==="config");
+}
+// The same door in the notebook and in the repertoire, where a person looks for it.
+function portableStudyDoor(menu,kind){
+  const group=document.createElement("section");group.className="portable-study-door";
+  group.innerHTML='<button type="button" id="portableReaderOpen">'+learnIcon("note",true)+uiText("Abrir estudo recebido")+'</button><input type="file" accept=".json,application/json" hidden id="portableReaderInput"><p role="status" id="portableReaderStatus"></p>';
+  menu.append(group);
+  bindPortableStudyFile(group,()=>tab==="aprender"&&learnSection===kind&&!studio);
+}
+function bindPortableStudyFile(group,here){
   const opener=group.querySelector("#portableReaderOpen"),input=group.querySelector("input"),status=group.querySelector("[role=status]");
   let selection=null,busy=false;
-  const current=s=>s&&group.isConnected&&tab==="config"&&restoreMarker()===s.marker&&playerIdentity.deviceCurrent(s.token)&&!playerIdentity.describe(s.token).competitive&&!matchOpen;
+  const current=s=>s&&group.isConnected&&here()&&restoreMarker()===s.marker&&playerIdentity.deviceCurrent(s.token)&&!playerIdentity.describe(s.token).competitive&&!matchOpen;
   const focus=s=>{if(current(s))opener.focus({preventScroll:true});};
   opener.onclick=()=>{
     if(busy||document.querySelector("dialog[open]"))return;
@@ -816,9 +902,21 @@ function bindPortableStudyReader(panel){
         const view=await validatePortableStudyFile(file);
         if(!current(s)||document.querySelector("dialog[open]"))return;
         const dialog=document.createElement("dialog");dialog.className="notebook-dialog portable-study-dialog portable-reader-dialog";dialog.lang=uiLanguage;dialog.setAttribute("aria-labelledby","portableReaderTitle");
-        dialog.innerHTML='<div class="study-tools"><div class="portable-scroll" tabindex="0" role="region" aria-label="'+uiText("Conteúdo selecionado")+'"><div id="portableReaderContent"></div><p class="portable-document-notice">'+uiText("O arquivo não foi importado e não comprova autoria ou propriedade.")+'</p></div><footer class="portable-actions"><div class="action-grid"><button type="button" id="portableReaderClose" autofocus>'+uiText("Fechar")+'</button></div></footer></div>';
+        dialog.innerHTML='<div class="study-tools"><div class="portable-scroll" tabindex="0" role="region" aria-label="'+uiText("Conteúdo selecionado")+'"><div id="portableReaderContent"></div><p class="portable-document-notice">'+uiText("O arquivo não comprova autoria ou propriedade.")+'</p></div><footer class="portable-actions"><p role="status" id="portableReaderSaved"></p><div class="action-grid"><button type="button" id="portableReaderClose" autofocus>'+uiText("Fechar")+'</button><button type="button" class="primary" id="portableReaderKeep">'+uiText(view.kind==="notebook"?"Guardar no caderno":"Guardar no repertório")+'</button></div></footer></div>';
         dialog.querySelector("#portableReaderContent").append(portableStudyView(view.kind,view.body,view.label,false,view.origin??null));
         const close=dialog.querySelector("#portableReaderClose");close.onclick=()=>dialog.close();
+        const keep=dialog.querySelector("#portableReaderKeep"),authority=playerStudy.capture();
+        keep.onclick=async()=>{
+          keep.disabled=true;
+          try{
+            const already=await keepPortableStudy(view,authority);
+            if(!dialog.isConnected)return;
+            dialog.close();
+            contextualRun(()=>{selectTab("aprender");openLearn(view.kind);});
+            const heading=$("#learnMenu h1");
+            notebookFeedback(uiText(already||(view.kind==="notebook"?"Estudo guardado no seu caderno.":"Estudo guardado no seu repertório.")),view.kind==="notebook"?$("#notebookNew"):heading);
+          }catch(error){keep.disabled=false;dialog.querySelector("#portableReaderSaved").textContent=uiText(error.message==="Você já tem 30 repertórios."?error.message:"Não foi possível guardar este estudo.");}
+        };
         const timer=setInterval(()=>{if(!current(s)&&dialog.open)dialog.close();},500);
         dialog.addEventListener("close",()=>{clearInterval(timer);dialog.replaceChildren();dialog.remove();focus(s);},{once:true});
         document.body.append(dialog);playerStudy.bindPersonalDialog(dialog,s.token);dialog.showModal();
@@ -828,3 +926,14 @@ function bindPortableStudyReader(panel){
     finally{busy=false;opener.disabled=false;if(!document.querySelector("dialog[open]"))focus(s);}
   };
 }
+Object.assign(UI_MESSAGES,{
+  "Volta este aparelho a como estava antes de restaurar o backup.":["Takes this device back to how it was before the backup was restored.","Vuelve este dispositivo a como estaba antes de restaurar la copia de seguridad."],
+  "Desfazer a restauração do backup":["Undo the backup restore","Deshacer la restauración de la copia"],
+  "1 partida deste arquivo está danificada e fica de fora.":["1 game in this file is damaged and is left out.","1 partida de este archivo está dañada y queda fuera."],
+  "{count} partidas deste arquivo estão danificadas e ficam de fora.":["{count} games in this file are damaged and are left out.","{count} partidas de este archivo están dañadas y quedan fuera."],
+  "Dá para voltar atrás depois, em Recuperação local.":["You can go back later, in Local recovery.","Puedes volver atrás después, en Recuperación local."],
+  "Dá para voltar atrás por 7 dias, em Recuperação local. Sua conta está ligada: o que está nela se junta de novo.":["You can go back for 7 days, in Local recovery. Your account is on: what is in it joins again.","Puedes volver atrás durante 7 días, en Recuperación local. Tu cuenta está activada: lo que hay en ella se une de nuevo."],
+  "Esta partida já está no histórico.":["This game is already in the history.","Esta partida ya está en el historial."],
+  "Desfazer a restauração?":["Undo the restore?","¿Deshacer la restauración?"],
+  "As partidas novas ficam; anotações, puzzles e inglês de depois saem. O mesmo botão desfaz.":["New games stay; notes, puzzles and English done later leave. The same button undoes it.","Las partidas nuevas quedan; las notas, los problemas y el inglés de después salen. El mismo botón lo deshace."]
+});

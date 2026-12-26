@@ -123,6 +123,7 @@ const supportScreen=(()=>{
     });
     return goals.includes(null)?null:{shown:answer.shown,started:answer.started,goals};
   }
+  let away=false; // the page of the donation was opened from here
   let kept=null; // {answer, at}: the same answer serves for five minutes
   async function ask() {
     if (kept&&Date.now()-kept.at<FRESH&&Date.now()>=kept.at) return kept.answer;
@@ -164,7 +165,7 @@ const supportScreen=(()=>{
   }
   // The address never comes from the page: each shell opens the one it has written inside.
   async function leave(status,way) {
-    status.textContent="";
+    status.textContent="";away=true;
     try {
       if (window.LanceFiles) {if ((way==="card"?window.LanceFiles.openSponsors?.():window.LanceFiles.openSupport?.())!==true) throw new Error();}
       else if (window.LanceDesktopSupport) await (way==="card"?window.LanceDesktopSupport.card():window.LanceDesktopSupport.open());
@@ -183,6 +184,13 @@ const supportScreen=(()=>{
     windowBack(back);back.onclick=()=>view.close();
     for (const [id,way] of [["#supportPix","pix"],["#supportCard","card"]]) view.body.querySelector(id).onclick=()=>void leave(view.body.querySelector("#supportStatus"),way);
     paint(goals,null);if (SUPPORT_OUTSIDE) supportThanks.section(view.body.querySelector("#supportThanks"));
+    // Back from the page of the donation: the goals are asked again, once each time, so what was just given is not missing.
+    const again=()=>{
+      if (!view.open) {document.removeEventListener("visibilitychange",again);return;}
+      if (document.hidden||!away) return;
+      away=false;kept=null;void ask().then(answer=>{if (view.open&&answer?.shown) paint(goals,answer);});
+    };
+    document.addEventListener("visibilitychange",again);
     void (SUPPORT_OUTSIDE?ask():Promise.resolve({shown:false})).then(answer=>{
       if (!view.open||!answer) return;
       if (!answer.shown) {

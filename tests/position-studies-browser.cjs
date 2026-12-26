@@ -28,7 +28,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(ur
         const failures=[];
         for (const study of POSITION_STUDIES) {
           positionStudyState={area:"all",id:study.id,revealed:false,line:0,ply:0};renderLearnMenu();
-          const answer=positionStudyText(study.reason),menu=document.querySelector("#learnMenu");
+          const answer=positionStudyProse(study.reason),menu=document.querySelector("#learnMenu");
           if (menu.textContent.includes(answer)) failures.push(study.id+" answer visible");
           const pieces=menu.querySelectorAll(".study-board .pc").length;
           if (pieces!==study.fen.split(" ")[0].replace(/[\d/]/g,"").length) failures.push(study.id+" pieces "+pieces);
@@ -38,15 +38,24 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(ur
             menu.querySelectorAll("[data-study-line]")[index].click();
             const next=menu.querySelector('[data-study-ply="1"]');
             for (let ply=0;ply<line.length;ply++) next.click();
-            if (!next.disabled||menu.querySelector("#studyMoveStatus").textContent!==line.join(" ")) failures.push(study.id+" line "+index);
+            if (!next.disabled||menu.querySelector("#studyMoveStatus").textContent!==positionStudyLine(line)) failures.push(study.id+" line "+index);
           });
           if (document.documentElement.scrollWidth>innerWidth) failures.push(study.id+" overflow");
+          // Moves with the letters of the language: "Nf3" is "Cf3" in Portuguese and Spanish, and "Rd1" is not the king.
+          if (uiLanguage!=="en"&&/(?<![\p{L}\d])[NQ][a-h]?[1-8]?x?[a-h][1-8]/u.test(document.querySelector(".study-reading").textContent)) failures.push(study.id+" English notation");
         }
         return {total:POSITION_STUDIES.length,failures:failures.slice(0,8)};
       });
       assert.deepEqual(all.failures,[],label);
       await page.evaluate(()=>{positionStudyState={area:"all",id:POSITION_STUDIES[0].id,revealed:false,line:0,ply:0};renderLearnMenu();});
       await page.click("#studyReveal");
+      // Standing up, the button that plays the next move and the board are on the screen together.
+      if (height>width) {
+        await page.locator('[data-study-ply="1"]').click();
+        const both=await page.evaluate(()=>{const b=document.querySelector(".study-board").getBoundingClientRect(),n=document.querySelector('[data-study-ply="1"]').getBoundingClientRect();return n.top-b.bottom;});
+        assert.ok(both>=0&&both<=170,label+" board and next move apart by "+both);
+      }
+      assert.deepEqual(await page.evaluate(()=>["#studyTitle",".study-reading-count"].map(q=>{const e=getComputedStyle(document.querySelector(q));return e.textAlign+(e.textAlignLast==="auto"?"":" "+e.textAlignLast);})),["center","center center"],label+" title and count on the same axis");
       const layout=await page.evaluate(()=>{
         const board=document.querySelector(".study-board").getBoundingClientRect();
         const cells=[...document.querySelectorAll(".study-board .sq")].map(cell=>cell.getBoundingClientRect());

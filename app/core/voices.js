@@ -65,8 +65,10 @@ const appVoices=(()=>{
     if (sound.state==="suspended") sound.resume().catch(()=>{});
     return sound;
   }
+  // On Android the music of another app goes down while a voice speaks, and comes back after it.
+  const talk=on=>{window.LanceSpeaker?.talk?.(on);};
   function stop() {
-    turn++;sample="";if (making) {worker?.postMessage({type:"stop",id:making});waiting.get(making)?.done(null);waiting.delete(making);making=0;}
+    turn++;sample="";if (nodes.size) talk(false);if (making) {worker?.postMessage({type:"stop",id:making});waiting.get(making)?.done(null);waiting.delete(making);making=0;}
     for (const node of nodes) try {node.onended=null;node.stop();} catch(_) {}
     nodes=new Set();const end=onEnd;onEnd=null;end?.();
   }
@@ -79,7 +81,7 @@ const appVoices=(()=>{
       const buffer=context.createBuffer(1,pcm.length,RATE), node=context.createBufferSource();
       buffer.copyToChannel(pcm,0);node.buffer=buffer;node.playbackRate.value=pitch;node.connect(context.destination);
       at=Math.max(at,context.currentTime+.04);node.start(at);at+=pcm.length/RATE/pitch;
-      nodes.add(node);node.onended=()=>{nodes.delete(node);if (!nodes.size) node.last?.();};this.node=node;
+      nodes.add(node);talk(true);node.onended=()=>{nodes.delete(node);if (!nodes.size) {talk(false);node.last?.();}};this.node=node;
     },gap(seconds) {at=Math.max(at,context.currentTime)+seconds;},node:null};
   }
   /* slow: 0 normal, 1 slow, 2 in small groups of words with a pause between them. groups() comes from the English course.
@@ -142,8 +144,8 @@ const appVoices=(()=>{
     try {
       const data=await (await fetch(house().voices.find(voice=>voice.name===name).sample||"raw/voices/"+name.toLowerCase()+".mp3")).arrayBuffer(), buffer=await tone().decodeAudioData(data);
       if (me!==turn) return;
-      const node=sound.createBufferSource();node.buffer=buffer;node.connect(sound.destination);nodes.add(node);
-      node.onended=()=>{nodes.delete(node);if (me===turn) {sample="";mark();}};node.start();
+      const node=sound.createBufferSource();node.buffer=buffer;node.connect(sound.destination);nodes.add(node);talk(true);
+      node.onended=()=>{nodes.delete(node);talk(false);if (me===turn) {sample="";mark();}};node.start();
     } catch(_) {if (me===turn) {sample="";mark();}}
   }
 

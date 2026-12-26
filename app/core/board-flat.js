@@ -12,7 +12,7 @@ const boardFlat=(()=>{
   // Everything that stood around the board, in reading order.
   const above=["fenWorkspaceHeading","lesson","bookFocusLine","curriculumSession","reviewSession","puzzleBoardHeader","studyPositionHeading","cancelPremove"],
     below=["arenaBoards","reviewTools","reviewChart","liveBoardTools","boardDescription"],
-    short=[["pen","arrow","Setas"],["flipGame","flip","Virar"],["reviewFlip","flip","Virar"],["liveFlip","flip","Virar"],["abandonGame","flag","Desistir"],["lessonHint","bulb","Dica"],["puzzleHint","bulb"],["guideHint","bulb"],["backToLearnList","list"]];
+    short=[["pen","arrow","Setas"],["flipGame","flip","Virar"],["reviewFlip","flip","Virar"],["liveFlip","flip","Virar"],["abandonGame","flag","Desistir"],["lessonHint","bulb","Dica"],["puzzleHint","bulb"],["guideHint","bulb"],["backToLearnList","list","Treinos"]];
 
   // The Arena and the live games have their own pages while standing; lying down they are board screens too.
   const route=(arena,live)=>fits()?arena?"arena":live?"live":"":"";

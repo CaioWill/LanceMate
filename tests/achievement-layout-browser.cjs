@@ -20,7 +20,7 @@ for(const [width,height] of [[320,640],[390,844],[844,390],[800,1280],[1280,850]
     equal:groups.every(g=>{const rs=[...g.children].map(r);return rs.every(x=>{const row=rs.filter(y=>Math.abs(y.top-x.top)<1);return row.length===1||row.every(y=>Math.abs(y.width-x.width)<=1&&Math.abs(y.height-x.height)<=1)})}),
     art:cards.every(n=>{const i=n.querySelector("img");return i.complete&&i.naturalWidth>0&&r(i).width===64&&r(i).height===64;}),
     bars:cards.every(n=>{const g=n.querySelector(".achievement-card-progress");if(!g)return Boolean(n.querySelector(".recognition-future"))&&!n.querySelector("progress");const bar=g.querySelector("progress");return Math.abs(r(bar).width-g.clientWidth)<=1&&Math.abs(r(g).width-(n.clientWidth-parseFloat(getComputedStyle(n).paddingLeft)-parseFloat(getComputedStyle(n).paddingRight)))<=1;}),
-    prose:cards.every(n=>getComputedStyle(n.querySelector(".achievement-criterion")).textAlign===(innerWidth<=600?"start":"justify")),count:cards.length};
+    prose:cards.every(n=>getComputedStyle(n.querySelector(".achievement-criterion")).textAlign==="start"),count:cards.length};
   });
   assert(m.overflow<=1&&!m.short.length&&m.equal&&m.art&&m.bars&&m.prose,JSON.stringify({state,m}));
   if(process.env.LANCE_AXE_SOURCE){const v=await p.evaluate(async()=>(await axe.run({include:[["#achievementsPage"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));assert.deepEqual(v,[],state+JSON.stringify(v));console.log("PASS axe",width,height,theme,language,state);}

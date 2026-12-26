@@ -2,7 +2,7 @@
 /* Progresso do inglês neste aparelho e agenda dos cartões. Não toca em nenhuma chave do xadrez. */
 (function(root){
 "use strict";
-const KEY="lcEnglish",DAY=864e5,STEPS=[1,3,7,14,30],SOON=6e5;
+const KEY="lcEnglish",BEFORE="lcEnglishBefore",DAY=864e5,WEEK=7*DAY,STEPS=[1,3,7,14,30],SOON=6e5;
 const blank=()=>({v:2,tab:"aprender",unit:"1",M:root.EnglishTutor.fresh(),steps:{},quiz:{},cards:{},mode:"escrever",cardMode:"digitar",filter:"todas",size:10,extra:{},modes:{},began:false,ses:null,short:{},ref:{},free:{},reports:[]});
 let data=blank();
 const obj=x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x);
@@ -25,6 +25,8 @@ function clean(o){
   if(!["digitar","virar"].includes(d.cardMode))d.cardMode="digitar";
   if(!["hoje","novas","todas"].includes(d.filter))d.filter="todas";
   if(![5,10,20].includes(d.size))d.size=10;if(d.slow!==2)delete d.slow;for(const k of ["fx","ler"])if(d[k]!==0)delete d[k];   // som do curso: 0 é desligado
+  if(!Number.isFinite(d.quiet))delete d.quiet;                               // "Não posso ouvir agora", até quando
+  if(!obj(d.watch))delete d.watch;                                           // onde parou em uma série ou música (english-study.js)
   if(typeof d.unit!=="string")d.unit="1";
   if(!Array.isArray(d.reports))d.reports=[];                                 // relatos de problema (english-report.js)
   if(!obj(d.ses)||!Array.isArray(d.ses.items)||!d.ses.items.length||!Number.isInteger(d.ses.i)||d.ses.i<0||d.ses.i>d.ses.items.length-(d.ses.st==="end"?0:1)||!["ask","fb","end"].includes(d.ses.st)||!Array.isArray(d.ses.res)||!obj(d.ses.hit))d.ses=null;
@@ -38,11 +40,27 @@ const store={
   /* a data do aparelho estava errada e foi acertada: as revisões voltam para perto de hoje */
   mend(){const n=root.EnglishMerge?.mend(data,store.now());if(n)store.save();return n;},
   save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true;}catch(e){return false;}},
+  /* Recomeçar do zero tem volta: o que havia fica guardado neste aparelho por uma semana. O número do recomeço (vida) viaja, porque sem ele o
+     outro aparelho traria tudo de volta; e desfazer é outro número, com hora zero, para ninguém perder o que fez antes nem depois. */
+  restart(){
+    const at=store.now(),n=(data.M.vida?.n||0)+1,before=data;
+    // Sem lugar para guardar a volta, nada se apaga: a tela promete 7 dias para desfazer.
+    try{localStorage.setItem(BEFORE,JSON.stringify({at,data:before}));}catch(e){return false;}
+    data=blank();data.M.vida={n,at};return true;
+  },
+  before(){try{const o=JSON.parse(localStorage.getItem(BEFORE)||"null"),age=store.now()-o?.at;if(obj(o)&&obj(o.data)&&o.data.v===2&&age>=0&&age<WEEK)return o;if(o)localStorage.removeItem(BEFORE);}catch(e){}return null;},
+  undo(){
+    const o=store.before();if(!o)return false;
+    const was=data,old=clean(o.data);old.M.vida={n:(was.M.vida?.n||0)+1,at:0};
+    data=clean(root.EnglishMerge.merge(old,was));
+    if(!store.save()){data=was;return false;}
+    try{localStorage.removeItem(BEFORE);}catch(e){}return true;
+  },
   /* lv 0 = nunca vista, 1 = reconhecer, 2 = lembrar, 3 = usar na frase, 4+ = manter */
   card:id=>data.cards[id]||{lv:0,due:0,n:0,err:0},
   grade(id,ok){
     const o=data.cards[id]=data.cards[id]||{lv:0,due:0,n:0,err:0},t=store.now(),early=o.lv>1&&o.due>t;
-    o.n++;o.last=t;
+    o.n++;o.last=t;delete o.off;
     if(!ok){o.err++;o.lv=Math.max(1,o.lv-1);o.run=0;o.due=t+SOON;return o;}
     if(o.lv<2){o.lv++;o.due=t;return o;}        // conhecer e reconhecer são do mesmo dia
     if(!early){o.run=Math.min(STEPS.length,(o.run||0)+1);o.lv=Math.min(5,o.lv+1);o.due=t+STEPS[o.run-1]*DAY;}
@@ -53,8 +71,11 @@ const store={
   /* errou a palavra dentro de uma frase: o cartão dela volta amanhã, mesmo que estivesse longe */
   lapse(id){
     const t=store.now(),o=data.cards[id]=data.cards[id]||{lv:1,due:t+DAY,n:0,err:0};
-    o.err++;o.run=0;o.lv=Math.max(1,Math.min(o.lv,2));o.due=Math.min(o.due,t+DAY);return o;
+    delete o.off;o.err++;o.run=0;o.lv=Math.max(1,Math.min(o.lv,2));o.due=Math.min(o.due,t+DAY);return o;
   },
+  /* tirar dos cartões: o lugar fica marcado, ou o outro aparelho traria de volta. Devolve o que havia, para quem se arrepender. */
+  drop(id){const was=data.cards[id],t=store.now();data.cards[id]={lv:0,due:0,n:0,err:0,last:t,off:t};return was;},
+  undrop(id,was){data.cards[id]={...was,last:Math.max(store.now(),(data.cards[id]?.off||0)+1)};},
   dueCards:ids=>ids.filter(id=>{const o=data.cards[id];return o&&o.lv>0&&o.due<=store.now();})
 };
 root.EnglishStore=store;

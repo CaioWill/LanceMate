@@ -50,8 +50,9 @@ const tutorVoices=(()=>{
     if (sound.state==="suspended") sound.resume().catch(()=>{});
     return sound;
   }
+  const talk=on=>{window.LanceSpeaker?.talk?.(on);};
   function stop() {
-    turn++;
+    turn++;if (nodes.size) talk(false);
     if (waiting.size) {bridge?.stop();const left=[...waiting.values()];waiting.clear();for (const wait of left) wait.fail(new Error("stopped"));}
     for (const node of nodes) try {node.onended=null;node.stop();} catch(_) {}
     nodes=new Set();const end=onEnd;onEnd=null;end?.();
@@ -70,8 +71,8 @@ const tutorVoices=(()=>{
         const buffer=context.createBuffer(1,pcm.length,RATE), node=context.createBufferSource(), volume=context.createGain();
         buffer.copyToChannel(pcm,0);node.buffer=buffer;volume.gain.value=voice.gain;node.connect(volume);volume.connect(context.destination);
         at=Math.max(at,context.currentTime+.04);node.start(at);at+=pcm.length/RATE;said=index+1;
-        nodes.add(node);const last=index===parts.length-1;
-        node.onended=()=>{nodes.delete(node);if (last&&me===turn) {const over=onEnd;onEnd=null;over?.();}};
+        nodes.add(node);talk(true);const last=index===parts.length-1;
+        node.onended=()=>{nodes.delete(node);if (!nodes.size) talk(false);if (last&&me===turn) {const over=onEnd;onEnd=null;over?.();}};
         // A long reading is made little by little: a few seconds ahead are enough.
         while (me===turn&&at-context.currentTime>STORED) await new Promise(done=>setTimeout(done,500));
         if (me!==turn) return;
@@ -80,7 +81,7 @@ const tutorVoices=(()=>{
       if (me!==turn) return;
       const left=parts.slice(said).join(" ");
       // What is already playing goes to its end; then the device says the rest.
-      const hand=()=>{if (me!==turn) return;turn++;nodes=new Set();onEnd=null;broken=true;memory.clear();bridge.close();window.LanceVoices?.repaint();if (fail) fail(left); else end?.();};
+      const hand=()=>{if (me!==turn) return;turn++;nodes=new Set();talk(false);onEnd=null;broken=true;memory.clear();bridge.close();window.LanceVoices?.repaint();if (fail) fail(left); else end?.();};
       const playing=[...nodes].at(-1);if (playing) playing.onended=hand; else hand();
     });
     return true;

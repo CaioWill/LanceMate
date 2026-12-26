@@ -8,11 +8,12 @@ const {execFileSync}=require("node:child_process"),path=require("node:path");
 const old=new Map(),KINDS={html:"text/html",js:"text/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",png:"image/png",webp:"image/webp",woff2:"font/woff2",wasm:"application/wasm"};
 function past(version,file) {const key=version+":app/"+(file||"index.html");if (!old.has(key)) {let body=null;try {body=execFileSync("git",["show",key],{cwd:path.join(__dirname,".."),maxBuffer:64e6,stdio:["ignore","pipe","ignore"]});} catch (_) {}old.set(key,body);}return old.get(key);}
 const host="https://testlance.supabase.co",FEN="8/8/8/4k3/8/4K3/4P3/8 w - - 0 1";
-async function openDevices({without=[]}={}) {
-  const {startAccountServer}=await import("../online/local-account-server.mjs"),server=await startAccountServer({without,origins:[new URL(process.env.LANCE_TEST_URL).origin]});
+async function openDevices({without=[],rooms=false,port=0}={}) {
+  const {startAccountServer}=await import("../online/local-account-server.mjs"),server=await startAccountServer({without,rooms,port,origins:[new URL(process.env.LANCE_TEST_URL).origin]});
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox","--mute-audio"]}),errors=[],all=[];
-  async function device(name,{viewport={width:390,height:800},skew=0,base=process.env.LANCE_TEST_URL,prepare,value,version=null}={}) {
-    const context=await browser.newContext({serviceWorkers:"block",viewport}),page=await context.newPage(),net={off:false};
+  async function device(name,{viewport={width:390,height:800},skew=0,touch=false,base=process.env.LANCE_TEST_URL,prepare,value,version=null,made=null}={}) {
+    // made: um aparelho de verdade, que já traz a página e a própria rede.
+    const context=made?.context??await browser.newContext({serviceWorkers:"block",viewport,...(touch?{hasTouch:true,isMobile:true}:{})}),page=made?.page??await context.newPage(),net={off:false};
     page.on("pageerror",e=>errors.push(name+": "+e.message));
     // As perguntas do app são respondidas com o botão principal, menos as da sincronização: essas ficam anotadas e valem o que o teste mandar.
     await context.addInitScript(()=>{window.asked=[];new MutationObserver(()=>{const q=document.querySelector("dialog.app-ask[open]:not([data-seen])");if(!q)return;q.dataset.seen=1;const title=q.getAttribute("aria-label")||q.querySelector("h2")?.textContent||"",ours=/progresso|Continuar guardando/.test(title);
@@ -38,11 +39,11 @@ async function openDevices({without=[]}={}) {
       far.onopen=()=>{for (const m of wait.splice(0)) far.send(m);};far.onmessage=e=>ws.send(e.data);far.onclose=()=>{lines.delete(ws);ws.close().catch(()=>{});};far.onerror=()=>{};
       ws.onMessage(m=>far.readyState===1?far.send(m):wait.push(m));ws.onClose(()=>{lines.delete(ws);far.close();});
     });
-    await openWorkspace(page,base.replace(/\/$/,""));if (prepare) await page.evaluate(prepare,value);
+    if (made) await made.open();else await openWorkspace(page,base.replace(/\/$/,""));if (prepare) await page.evaluate(prepare,value);
     // Sem internet o app abre do mesmo jeito, porque os arquivos dele estão no aparelho: corta-se a conta e a página fica sabendo.
     const online=()=>page.evaluate(off=>{if(off)Object.defineProperty(navigator,"onLine",{configurable:true,value:false});else delete navigator.onLine;window.dispatchEvent(new Event(off?"offline":"online"));},net.off);
     const d={name,page,context,
-      async offline(off) {net.off=off;if (off) for (const ws of [...lines]) await ws.close().catch(()=>{});await online();},
+      async offline(off) {net.off=off;if (made) return made.offline(off);if (off) for (const ws of [...lines]) await ws.close().catch(()=>{});await online();},
       async signIn(person) {
         await page.evaluate(()=>selectTab("online",{account:true}));await page.locator("#roomLogin [name=email]").fill(person+"@example.org");await page.locator("#roomLogin [name=password]").fill("senha-apenas-no-teste");
         await page.locator("#roomLogin button[type=submit]").click();await page.waitForFunction(()=>Boolean(onlineRoom.session?.userId),null,{timeout:20000});
@@ -76,9 +77,9 @@ async function openDevices({without=[]}={}) {
         await page.evaluate(()=>{const c=document.querySelector("#englishFrame").contentWindow.EnglishCourse;c.tab("cartoes");});await frame.locator("[data-a=tab],.en-page").first().waitFor({state:"attached"});
         await page.evaluate(()=>{const w=document.querySelector("#englishFrame").contentWindow;w.EnglishCourse.tab("aprender");w.EnglishCourse.visible(false);w.EnglishCourse.visible(true);});
       },
-      has:()=>page.evaluate(async()=>{const list=(await historyStore.snapshot({includeAnalysis:false})).entries.map(x=>x.game??x),w=document.querySelector("#englishFrame")?.contentWindow?.EnglishStore?.data,e=w??readSaved("lcEnglish",null),p=readSaved("lcPuzzles",{})??{};
+      has:()=>page.waitForFunction(()=>typeof historyReady!=="undefined").then(()=>page.evaluate(async()=>{await historyReady;const list=(await historyStore.snapshot({includeAnalysis:false})).entries.map(x=>x.game??x),w=document.querySelector("#englishFrame")?.contentWindow?.EnglishStore?.data,e=w??readSaved("lcEnglish",null),p=readSaved("lcPuzzles",{})??{};
         return {games:list.map(g=>g.opponent).sort(),notes:Object.fromEntries(list.filter(g=>g.notes&&Object.keys(g.notes).length).map(g=>[g.opponent,g.notes])),rating:readSaved("lcr",null)&&{me:readSaved("lcr",null).me,n:readSaved("lcr",null).n},shown:{me:RT.me,n:RT.n},
-          puzzles:[...puzzleResultList(p)].length,puzzleRating:p.rating??null,notebook:(readSaved("lcNotebook",[])??[]).map(n=>n.note).sort(),prefs:readSaved("lcPrefs",{}),english:Object.keys(e?.M?.done??{}).sort(),days:Object.keys(readSaved("lcDays",null)?.days??{})};}),
+          puzzles:[...puzzleResultList(p)].length,puzzleRating:p.rating??null,notebook:(readSaved("lcNotebook",[])??[]).map(n=>n.note).sort(),prefs:readSaved("lcPrefs",{}),english:Object.keys(e?.M?.done??{}).sort(),days:Object.keys(readSaved("lcDays",null)?.days??{})};})),
       /* espera algo aparecer sozinho e diz quantos milissegundos levou */
       async sees(what,test,ms=30000) {const start=Date.now();for (;;) {const now=await d.has();if (test(now)) return Date.now()-start;if (Date.now()-start>ms) assert.fail(name+": não chegou em "+ms/1000+" s: "+what+"\n"+JSON.stringify(now).slice(0,900));await page.waitForTimeout(100);}}
     };

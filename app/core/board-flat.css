@@ -194,6 +194,8 @@ html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .roo
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > * { order:2; flex:none; margin-block:0; min-width:0; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls .room-end > * { order:2; flex:none; margin-block:0; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > #roomGameState { order:0; padding:0; color:var(--accent); font-size:calc(15px*var(--fontScale,1)); }
+/* Waiting for somebody: the code and its button take the place of the moves that do not exist yet. */
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel:has(.room-invite-field) :is(#gameScore,.room-connection[data-connected="true"]) { display:none!important; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .room-notice { order:0; margin:0; padding:8px 12px; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls .game-actions3 #roomBack { display:none; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls:not(:has(> .room-end)) > .game-actions3,
@@ -252,7 +254,7 @@ html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaControls > .a
 html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaActiveStatus { flex:1; order:-1; margin:0; padding:0; border:0; background:none; color:var(--accent); font-size:calc(18px*var(--fontScale,1)); font-weight:700; }
 html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-pairing { order:2; flex:1 0 100%; margin:0; font-size:calc(14px*var(--fontScale,1)); color:var(--muted); }
 html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaActiveClock { font-size:calc(20px*var(--fontScale,1)); font-weight:700; }
-html[data-board-flat] body[data-focus-view="arena"] #appMain #sidePanel > #arenaBoards:not([hidden]) { order:2; display:grid!important; grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--fontScale,1))),1fr))!important; gap:8px; width:100%; margin:0; padding:0; }
+html[data-board-flat] body[data-focus-view="arena"] #appMain #sidePanel > #arenaBoards:not([hidden],.arena-one) { order:2; display:grid!important; grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(150px*var(--fontScale,1))),1fr))!important; gap:8px; width:100%; margin:0; padding:0; }
 html[data-board-flat] body[data-focus-view="arena"] #appMain #arenaBoards > .arena-session-filters { order:9; grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; margin:0; }
 html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-session-filters > * { flex:1 1 auto; min-width:0; }
 html[data-board-flat] body[data-focus-view="arena"] #appMain .arena-session-filters > details { flex:1 0 100%; }

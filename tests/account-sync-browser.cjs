@@ -7,9 +7,13 @@ const {syncDevices,phone,tablet}=require("./sync-devices.cjs"),assert=require("n
   const a=await device("celular",phone),b=await device("tablet",tablet);
   for(const p of [a,b])await p.evaluate(()=>{window.stamp=1;});
   // 1. quem tem progresso é perguntado uma vez; o aparelho novo recebe tudo sem pergunta
-  const first=await play(a,["e4","e5","Nf3","Nc6"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);
+  const kept=async(p,words,open=true)=>{if(open)await p.evaluate(()=>selectTab("hist"));await until(p,w=>document.querySelector("#hl .history-heading p")?.textContent===w,words,"o Histórico diz: "+words);};
+  const first=await play(a,["e4","e5","Nf3","Nc6"]);await kept(a,"Suas partidas, guardadas neste aparelho.");await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);
   await enter(b);times["aparelho novo"]=await until(b,id=>H.some(g=>AccountMerge.gameId(g)===id),first,"a primeira partida");await calm(b);await equal(a,b);
   assert.equal(await b.locator("dialog[open]").count(),0,"o aparelho vazio não pergunta nada");
+  // o Histórico diz onde as partidas estão, também para quem já estava nele
+  assert.equal(await a.evaluate(()=>tab),"hist");await kept(a,"Suas partidas, guardadas na sua conta.",false);await kept(b,"Suas partidas, guardadas na sua conta.");
+  for(const p of [a,b])await p.evaluate(()=>selectTab("aprender"));
   await until(a,()=>accountSync.state().line,null,"tempo real");await until(b,()=>accountSync.state().line,null,"tempo real");
   // 2. cada coisa feita em um aparece no outro
   const timed=async(name,from,to,act,arg,test,value)=>{const got=await from.evaluate(act,arg);times[name]=await until(to,test,value===undefined?got:value,name);};

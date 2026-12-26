@@ -77,6 +77,11 @@ final class PackStore {
         folder.delete();
     }
 
+    /** Reads again what is here whole; a file that changed on the disk goes away and is downloaded once more. */
+    void check(String pack, UpdateTransfer.Progress progress) throws IOException {
+        for (Item item:packs.get(pack)) if (whole(pack,item) && !item.hash.equals(hash(at(pack,item),progress))) at(pack,item).delete();
+    }
+
     /** Runs until the pack is whole. The progress may stop it by throwing in check(). */
     void download(String pack, UpdateTransfer.Progress progress) throws IOException {
         File folder=new File(root,pack);

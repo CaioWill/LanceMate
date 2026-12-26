@@ -84,6 +84,16 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     /* a sessão já começada num aparelho com voz também não trava em outro sem voz */
     await p.evaluate(()=>sessionStorage.removeItem("voz"));await p.reload();await tap(p,"focus");assert.match(await p.locator(".en-main").innerText(),/precisa de voz/);await tap(p,"mute");await p.locator(".en-path").waitFor();
     await p.context().close();ok("sem voz");
+    /* 8. sem fone agora: por uma hora o próximo passo é outro, nada conta como erro, e depois Ouvir volta de onde estava */
+    p=await open(true,{v:2,steps:{1:6}});
+    await p.evaluate(()=>{const u=EnglishPoints.units.find(u=>u.id==="1"),d=EnglishStore.data,at=Date.now();d.began=true;for(const x of [...u.S.filter(s=>/[ABC]/.test(s.serie)),u.H[0]])d.M.done[x.id]={ok:true,ts:at,times:1};
+      for(const w of EnglishIndex.find(x=>x.id==="1").words)d.cards[w]={lv:3,due:at+9e8,n:3,err:0,last:at};EnglishStore.save();});
+    await p.reload();const hero=async()=>{await p.locator(".en-hero").waitFor();return p.locator(".en-hero h2,.en-hero h1").first().innerText();};
+    assert.equal(await hero(),"Ouvir");await tap(p,"focus");await tap(p,"semsom");assert.match(await p.locator(".en-toast").innerText(),/Por uma hora/);assert.notEqual(await hero(),"Ouvir");
+    d=await D(p);assert.equal(d.ses,null);assert.deepEqual(d.M.pts||{},{});await p.reload();assert.notEqual(await hero(),"Ouvir","vale também depois de fechar o app");
+    await p.evaluate(()=>localStorage.setItem("t_shift",String(61*6e4)));await p.reload();assert.equal(await hero(),"Ouvir");
+    await tap(p,"focus");while((await item(p)).k!=="dit"){await tap(p,"hear",'[data-i="0"]');await tap(p,"check");await tap(p,"next");}
+    assert.equal(await p.locator("[data-a=semsom]").count(),1);await p.context().close();ok("não posso ouvir agora");
     assert.deepEqual(errors,[]);console.log("Ouvir: aprovado.");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

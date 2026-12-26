@@ -187,7 +187,9 @@ async function verifyPuzzleAlternative(active,history,fen,move,remaining,signal)
   if (first.in_checkmate()) return {tree:null};
   const score=board=>board.game_over()?terminalEvaluation(board):evalFen(board.fen(),"full",signal);
   const [played,expected]=await Promise.all([score(candidate),score(first)]);
-  if (signal.aborted||!puzzleStableScore(played)||!puzzleStableScore(expected)) return null;
+  if (signal.aborted||!puzzleStableScore(played)) return null;
+  // The solution is known to win. When its own reading did not finish, a move that is far behind it is still a mistake.
+  if (!puzzleStableScore(expected)) return expected?.wdl?.length===3&&Number.isFinite(expected.cp)&&played.cp-expected.cp>120&&!puzzleComparableScore(played,expected)?{tree:null}:null;
   if (!puzzleComparableScore(played,expected)) return {tree:null};
 
   const codes=[moveCode(move)], player=move.color, plies=canonical.length-1;

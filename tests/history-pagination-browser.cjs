@@ -214,6 +214,23 @@ const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
     await openLearnSection(page,"training");
     // The next step comes from the daily sample: the whole history is not read again to choose it.
     assert.equal(await page.evaluate(()=>window.analysisReads),0);
+    // The search looks at every game, keeps the field in use while typing, and counts what it found.
+    await openHistory(page);
+    await page.locator('#historySearch').click();
+    const typed=Date.now();
+    await page.locator('#historySearch').pressSequentially('amostra 9001');
+    await page.waitForFunction(()=>document.querySelector('#historyFilterStatus')?.textContent==='1 de 10003 partidas');
+    console.log('busca em 10.003 partidas:',Date.now()-typed,'ms');
+    assert.deepEqual(await page.evaluate(()=>[document.activeElement.id,historySearch,historyPageGames.map(game=>game.d),document.querySelectorAll('.history-item').length]),['historySearch','amostra 9001',['Amostra 9001'],1]);
+    await page.locator('#historySearch').fill('nada disso');
+    await page.waitForFunction(()=>document.querySelector('#historyFilterStatus')?.textContent==='Nenhuma partida encontrada.');
+    await page.locator('#historySearch').fill('amostra 90');
+    await page.waitForFunction(()=>document.querySelector('#historyFilterStatus')?.textContent==='111 de 10003 partidas');
+    // At the end of the list the next page is right there.
+    await page.locator('[data-history-step="1"]').click();
+    await page.waitForFunction(()=>document.querySelector('#historyRange')?.textContent==='Partidas 51 a 100 de 111');
+    await page.locator('#historySearch').fill('');
+    await page.waitForFunction(()=>document.querySelector('#historyRange')?.textContent==='Partidas 1 a 50 de 10003');
     console.log('Histórico offline: 10.003 partidas, revisão, favoritos e exclusão seletiva com cancelamento, falha e recarga.');
   } finally {
     await browser.close();

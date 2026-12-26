@@ -22,6 +22,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
       page.on("pageerror",error=>errors.push(error.message));
       await page.route("**/raw/online.json",route=>route.fulfill({json:{url:server,publishableKey}}));
       await page.route(server+"/**",async route=>{
+        if (route.request().url().endsWith("/rpc/lance_look")) return route.fulfill({status:404,json:{}}); // a server without the 051
         const action=route.request().postDataJSON();
         if (new URL(route.request().url()).pathname==="/auth/v1/token") return route.fulfill({json:{access_token:id}});
         // The totals of the goals are asked without the account. This server does not have them.
@@ -106,7 +107,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
     await join(guestOne,first);
     await join(guestTwo,second);
     await move(guestTwo,"d2","d4");
-    await host.locator("#roomRefresh").click();
+    await host.evaluate(()=>roomSend({type:onlineRoom.simultaneous?"simulState":"state"}));
     await host.waitForFunction(()=>onlineRoom.simultaneous.every(board=>board.room.status==="playing"));
     assert.deepEqual(await host.evaluate(()=>onlineRoom.simultaneous.map(board=>[board.room.pace,board.room.side,
       board.room.moves.length,board.room.clock.w>0&&board.room.clock.w<= (board.room.pace==="blitz"?180000:600000)])),
@@ -118,7 +119,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
     assert.deepEqual(await host.evaluate(()=>onlineRoom.simultaneous.map(board=>board.room.moves)),[["e2e4"],["d2d4","d7d5"]]);
 
     disconnected=true;
-    await host.locator("#roomRefresh").click();
+    await host.evaluate(()=>roomSend({type:onlineRoom.simultaneous?"simulState":"state"}));
     await host.waitForFunction(()=>!onlineRoom.connected&&!onlineRoom.pending);
     assert.match(await host.locator("#roomStatus").textContent(),/Connection lost/);
     disconnected=false;
@@ -127,16 +128,16 @@ const publishableKey="sb_publishable_test_only_0000000000000";
     await returned.locator('[data-simul-board="1"]').waitFor();
     assert.deepEqual(await returned.evaluate(()=>onlineRoom.simultaneous.map(board=>board.room.moves)),[["e2e4"],["d2d4","d7d5"]]);
 
-    await guestOne.locator("#roomRefresh").click();
+    await guestOne.evaluate(()=>roomSend({type:onlineRoom.simultaneous?"simulState":"state"}));
     await guestOne.waitForFunction(()=>onlineRoom.room?.moves.length===1);
     await acceptQuestions(guestOne);
     await guestOne.locator('[data-room-action="resign"]').click();
     await guestOne.waitForFunction(()=>onlineRoom.room?.result==="1-0");
-    await guestTwo.locator("#roomRefresh").click();
+    await guestTwo.evaluate(()=>roomSend({type:onlineRoom.simultaneous?"simulState":"state"}));
     await guestTwo.waitForFunction(()=>onlineRoom.room?.moves.length===2);
     await guestTwo.locator('[data-room-action="offer"]').click();
     await guestTwo.waitForFunction(()=>onlineRoom.room?.draw_offer==="w");
-    await returned.locator("#roomRefresh").click();
+    await returned.evaluate(()=>roomSend({type:onlineRoom.simultaneous?"simulState":"state"}));
     await returned.waitForFunction(()=>onlineRoom.simultaneous?.[1].room.draw_offer==="w");
     await returned.locator('[data-simul-board="1"]').click();
     await returned.locator('[data-room-action="accept"]').click();

@@ -39,6 +39,14 @@ const tree={d1d4:["h8g8",{d4d7:null}]};
     const firstRating=await page.evaluate(()=>progressData.rating);
     assert.equal(await page.evaluate(()=>progressData.results["equivalent-capture"].solved),true);
 
+    // The card on the board leads to the next puzzle, but not with the second tap of a hurried move.
+    assert.deepEqual(await page.evaluate(()=>{
+      const next=document.querySelector("#learningResultNext"), real=document.querySelector("#nextPuzzle").onclick;let taps=0;
+      document.querySelector("#nextPuzzle").onclick=()=>taps++;
+      learningResultShown=performance.now();next.click();const hurried=taps;
+      learningResultShown-=400;next.click();document.querySelector("#nextPuzzle").onclick=real;
+      return [next.hidden,next.textContent,hurried,taps];
+    }),[false,"Próximo puzzle",0,1]);
     await page.locator("#retryPuzzle").click();
     assert.deepEqual(await page.evaluate(()=>puzzle.node),tree);
     await move("d1","d4");
@@ -60,7 +68,7 @@ const tree={d1d4:["h8g8",{d4d7:null}]};
       evalFen=async()=>({source:STOCKFISH_SOURCE,provisional:true,cp:0,wdl:[0,1000,0],pv:[]});
     });
     await move("a4","d4");
-    await page.locator("#msg").getByText(/verificação ficou inconclusiva/).waitFor();
+    await page.locator("#msg").getByText(/Não deu para confirmar esse lance/).waitFor();
     assert.deepEqual(await page.evaluate(()=>[g.fen(),puzzle.marks,progressData.rating]),[fen,["pending","pending"],firstRating]);
     assert.equal(await page.evaluate(()=>Boolean(progressData.results["inconclusive-move"])),false);
 
@@ -75,6 +83,24 @@ const tree={d1d4:["h8g8",{d4d7:null}]};
       } finally { evalFen=window.originalPuzzleEvaluation; delete window.originalPuzzleEvaluation; }
     });
     assert.equal(preservesPromotion,null);
+    // The reading of the solution did not finish: a move far behind it is a mistake, a close one is not judged.
+    const unfinished=await page.evaluate(async({fen,tree})=>{
+      const original=evalFen, chess=new Chess(fen), quiet=chess.moves({verbose:true}).find(move=>move.san==="Ka1");
+      const judge=async cp=>{
+        evalFen=async board=>board.startsWith("7k/8/8/8/R2R4")?{source:STOCKFISH_SOURCE,provisional:true,cp:-283,wdl:[0,100,900],pv:[]}:{source:STOCKFISH_SOURCE,provisional:false,cp,wdl:cp>-100?[0,1000,0]:[0,120,880],pv:[]};
+        return verifyPuzzleAlternative({fen,node:tree,theme:"fork"},[],fen,quiet,2,new AbortController().signal);
+      };
+      try {return [await judge(-20),await judge(-260)];} finally {evalFen=original;}
+    },{fen,tree});
+    assert.deepEqual(unfinished,[{tree:null},null]);
+    // The name of the tactic waits for the end, unless the player chose to train it.
+    const told=await page.evaluate(({fen,tree})=>{
+      const title=extra=>{startPuzzle({id:"theme",fen,rating:1400,total:2,tree,theme:"fork",...extra});return document.querySelector("#puzzleBoardHeader h2").textContent;};
+      const seen=[title({}),title({trainingTheme:"fork"})];
+      title({});puzzle.done=true;puzzlePanel();seen.push(document.querySelector("#puzzleBoardHeader h2").textContent);
+      return seen;
+    },{fen,tree});
+    assert.deepEqual(told,["Ache o melhor lance","Garfo","Garfo"]);
 
     await start("cancelled-move");
     await page.evaluate(()=>{
@@ -84,7 +110,7 @@ const tree={d1d4:["h8g8",{d4d7:null}]};
       });
     });
     await move("a4","d4");
-    await page.locator("#msg").getByText(/Comparando a alternativa/).waitFor();
+    await page.locator("#msg").getByText(/Conferindo o seu lance/).waitFor();
     await page.locator("#backToLearnList").click();
     await page.waitForFunction(()=>window.puzzleSearchCancelled&&puzzle===null&&!lock);
     assert.equal(await page.evaluate(()=>Boolean(progressData.results["cancelled-move"])),false);

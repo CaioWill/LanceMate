@@ -13,7 +13,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const owner="10000000-0000-4000-8000-000000000001",email="owner@example.org";
     const token="local.recovery.signature",newPassword="a-new-test-password";
     const page=await context.newPage();
-    let disabled=false, verified=0, updated=0, loggedOut=0;
+    let disabled=false, off=false, verified=0, updated=0, loggedOut=0;
     await context.route(base+"/**",async route=>{
       const url=new URL(route.request().url());
       if (url.pathname==="/raw/online.json") return route.fulfill({json:{
@@ -29,6 +29,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       "access-control-allow-headers":"content-type, apikey, authorization"};
     await context.route(auth+"/**",route=>{
       const request=route.request(), url=new URL(request.url());
+      if (off&&/recover|verify/.test(url.pathname)) return off===402?route.fulfill({headers:cors,json:{},status:402}):route.abort("internetdisconnected");
       if (request.method()==="OPTIONS") return route.fulfill({headers:cors,status:204});
       const body=request.postDataJSON(), credential=request.headers().authorization;
       const send=(json,status=200)=>route.fulfill({headers:cors,json,status});
@@ -89,6 +90,13 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.waitForFunction(()=>document.querySelector("#roomGoogle img")?.naturalWidth>0);
     await login.getByRole("button",{name:"Continuar com Google"}).waitFor();
     if (process.env.LANCE_AUTH_REVIEW_IMAGE) await page.screenshot({path:process.env.LANCE_AUTH_REVIEW_IMAGE});
+    // Sem resposta do servidor nada foi enviado: a tela diz isso, não promete um código, e o mesmo toque tenta de novo.
+    await page.locator('#roomLogin [name=email]').fill(email);await page.getByRole("button",{name:"Esqueci minha senha"}).click();
+    for (const [how,words] of [[true,/Confira a internet/],[402,/chegou ao limite/]]) {
+      off=how;await page.getByRole("button",{name:"Receber o código"}).click();await page.locator(".auth-recovery").getByText(words).waitFor();
+      assert.equal(await page.locator("#recoveryReset").count(),0);assert.equal(await page.locator("#recoveryEmail [name=email]").inputValue(),email);
+    }
+    off=false;await page.locator(".auth-recovery [data-social-close]").click();
     const unknown=await requestCode("other@example.org");
     await page.locator(".auth-recovery [data-social-close]").click();
     assert.equal(await requestCode(email),unknown);
@@ -102,6 +110,9 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.getByText("As senhas não coincidem.").waitFor();
     assert.equal(verified,0);
     await set("confirm",newPassword);
+    // A internet cai na hora de trocar: o que foi escrito fica, e nada é chamado de errado.
+    off=true;await submit();await page.locator(".auth-recovery").getByText(/Confira a internet/).waitFor();
+    assert.deepEqual(await form.evaluate(f=>[f.elements.code.value,f.elements.password.value,f.elements.confirm.value,f.dataset.state||""]),["456789",newPassword,newPassword,""]);off=false;
     await submit();
     await page.getByText(/Não deu para trocar a senha/).waitFor();
     assert.equal(updated,0);

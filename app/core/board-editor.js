@@ -40,7 +40,7 @@ function beginEditor() {
   studio.editor=editorState(g);
   sel=null;pen=false;pf=null;arrows=[];hint=null;AN=null;
   learningMessage("Escolha uma peça ou a borracha. Depois selecione uma casa do tabuleiro.");
-  draw();
+  draw();$("#appMain").scrollTop=0;
   $("#editorHeading").focus({preventScroll:true});
 }
 
@@ -157,7 +157,7 @@ function renderEditor(panel) {
     refreshFen();
   });
   $("#editorApply").onclick=()=>{
-    try { openStudio(null,editorPosition(editor).fen());$("#studioFen")?.focus({preventScroll:true}); }
+    try { openStudio(null,editorPosition(editor).fen());$("#fenWorkspaceHeading h2")?.focus({preventScroll:true}); }
     catch (error) { $("#editorStatus").textContent=errorText(error); }
   };
   $("#editorNotebook").onclick=()=>{

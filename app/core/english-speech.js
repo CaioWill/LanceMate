@@ -108,7 +108,7 @@ function attach(c){
   function sleep(){worker?.terminate();worker=starting=null;for(const k in waiting){waiting[k][1](new Error("closed"));delete waiting[k];}}
 
   /* microfone: aberto só enquanto grava */
-  function close(){const m=mic;mic=null;level=0;if(!m)return;m.node&&(m.node.port.onmessage=null);m.stream?.getTracks().forEach(t=>t.stop());m.audio?.close().catch(()=>{});}
+  function close(){const m=mic;mic=null;level=0;if(!m)return;root.LanceSpeaker?.listen?.(false);m.node&&(m.node.port.onmessage=null);m.stream?.getTracks().forEach(t=>t.stop());m.audio?.close().catch(()=>{});}
   function mute(){try{playing?.stop();}catch(e){}playing=null;}
   async function record(){
     const me=++turn;mute();c.hush();close();out=null;samples=null;st="abrindo";c.render();wake().catch(()=>{});
@@ -116,7 +116,7 @@ function attach(c){
     try{
       m.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
       if(me!==turn){m.stream.getTracks().forEach(t=>t.stop());return;}
-      mic=m;m.audio=new AudioContext();await m.audio.audioWorklet.addModule("../core/english-speech-tap.js");await m.audio.resume();
+      mic=m;root.LanceSpeaker?.listen?.(true);m.audio=new AudioContext();await m.audio.audioWorklet.addModule("../core/english-speech-tap.js");await m.audio.resume();
       if(me!==turn)return;
       m.node=new AudioWorkletNode(m.audio,"speech-tap",{numberOfOutputs:0});m.audio.createMediaStreamSource(m.stream).connect(m.node);
     }catch(e){

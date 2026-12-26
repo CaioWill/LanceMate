@@ -29,6 +29,10 @@ final class OnlinePolicy {
     static final String NOTICE_CODE = "/rest/v1/rpc/lance_notice_code";
     static final String NOTICE_FORGET = "/rest/v1/rpc/lance_notice_forget";
     static final String NOTICE_COUNTS = "/rest/v1/rpc/lance_notice_counts";
+    /** How many invitations wait, for the signed-in person, without a call of the server function. */
+    static final String WAITING = "/rest/v1/rpc/lance_waiting";
+    /** What changed in the game or in the queue of the signed-in person, without a call of the server function. */
+    static final String LOOK = "/rest/v1/rpc/lance_look";
     private static final String ADMIN = "/rest/v1/rpc/lance_admin_";
     /** A new member of the team turns on an authenticator; the service accepts it only from the signed-in person. */
     static final String FACTORS = "/auth/v1/factors";
@@ -97,6 +101,7 @@ final class OnlinePolicy {
         if ((REPORT.equals(path) || FAULT.equals(path) || NOTICE_FORGET.equals(path)) && token!=null && token.isEmpty()) return true;
         return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path) || REPORT.equals(path) || FAULT.equals(path)
                 || SYNC_VERSIONS.equals(path) || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
+                || WAITING.equals(path) || LOOK.equals(path)
                 || SPONSOR.equals(path) || (SPONSOR+"_ask").equals(path) || (SPONSOR+"_cancel").equals(path) || (SPONSOR+"_show").equals(path)
                 || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
                 // The team screen. The server requires the owner and a recent authenticator code.

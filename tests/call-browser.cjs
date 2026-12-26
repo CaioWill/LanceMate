@@ -103,12 +103,18 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
   }
   { // a IA some no meio, não abre, e a tela apaga
     const p=await open();await enter(p);await dial(p,"clari");await p.evaluate(()=>{ia.modo="cai";});await stage(p,".lig-esc input").fill("I like the stars");await stage(p,".lig-esc button").click();
-    await title(p,"A ligação não abriu");await p.evaluate(()=>{ia.modo="nao abre";});await stage(p,"[data-a=liga]").click();await title(p,"A ligação não abriu");
+    await title(p,"A ligação caiu");assert.match(await stage(p,".lig-num").textContent(),/1fala sua/);await p.evaluate(()=>{ia.modo="nao abre";});await stage(p,"[data-a=liga]").click();await title(p,"A ligação não abriu");
     await p.evaluate(()=>{ia.modo="boa";});await stage(p,"[data-a=liga]").click();await stage(p,".lig-esc input").waitFor();const was=await p.evaluate(()=>ia.fechou);
     await p.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});
     await p.waitForFunction(n=>ia.fechou>n,was);await stage(p,"h1").waitFor();await p.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:false});});
     assert.equal(await p.evaluate(()=>lanceNativeBack()!==false),true);await p.waitForTimeout(150);for(let k=0;k<4&&await stage(p,"").count();k++){await p.keyboard.press("Escape");await p.waitForTimeout(100);}
     assert.equal(await gone(p),",0,0");await p.context().close();ok("a IA que cai ou não abre vira aviso com nova tentativa; a tela apagada desliga e fecha a IA");
+  }
+  { // pouca memória: avisa antes de ligar; e, se o Android derruba a página no meio, o app volta dizendo o que houve, uma vez só
+    const p=await open({facts:{memLivre:900},letter:"extra"});await enter(p);assert.match(await stage(p,".lig-aperto").textContent(),/Feche outros aplicativos/);await inside(p,"pouca memória");await shot(p,"aperto");
+    await dial(p,"kai");await p.evaluate(()=>window.addEventListener("visibilitychange",e=>e.stopImmediatePropagation(),true));await p.reload();const fell=p.locator("#callFell");await fell.waitFor();assert.match(await fell.textContent(),/A ligação caiu[\s\S]*memória/);await p.reload();await p.waitForTimeout(2200);assert.equal(await fell.count(),0);await p.context().close();
+    const q=await open();await enter(q);assert.equal(await stage(q,".lig-aperto").count(),0);await dial(q,"kai");await stage(q,"[data-a=desliga]").click();await stage(q,".lig-num").waitFor();await q.reload();await q.waitForTimeout(2200);assert.equal(await q.locator("#callFell").count(),0,"desligou por conta própria");await q.context().close();
+    ok("pouca memória avisa antes, e a página derrubada volta com o motivo");
   }
   { // viva-voz: liga e desliga, o fone manda, a escolha fica para a próxima, e o som volta ao normal ao desligar, ao cair e ao sair
     const p=await open({sound:{}}),speaker=stage(p,".lig-alto"),said=stage(p,".lig-nota"),call=async()=>{await stage(p,"[data-a=liga]").click();await stage(p,".lig-folha").waitFor();},closed=()=>p.waitForFunction(()=>saida.fim===saida.aberta);

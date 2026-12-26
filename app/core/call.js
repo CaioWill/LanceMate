@@ -22,6 +22,13 @@ const appCall=(()=>{
     return rest;
   }
 
+  /* Android may end the page in the middle of a call, for lack of memory. The app comes back alone, and says what happened. */
+  const live=on=>{if (on||memory().viva) keep({viva:on?Date.now():0});};
+  setTimeout(()=>{
+    const since=Date.now()-(memory().viva||0);live(false);
+    if (since<15*60000) appNotice.show({id:"callFell",icon:"alert",title:uiText("A ligação caiu"),body:uiText("Pode ter faltado memória no aparelho. Feche outros aplicativos e ligue de novo."),stay:true});
+  },1500);
+
   /* ---------- the packs, one after the other, as if they were one ---------- */
   function next() {
     if (!wanted) return;
@@ -36,12 +43,13 @@ const appCall=(()=>{
     falta:()=>Math.round(list().reduce((sum,one)=>sum+one.total-one.got,0)/1e6),
     baixa() {wanted=true;for (const id of PACKS) appPacks.dismiss(id);next();},
     pausa() {if (list().some(one=>one.running)) {wanted=false;for (const id of PACKS) if (appPacks.state(id).running) appPacks.pause(id);} else this.baixa();},
+    ligando:()=>Aguenta.ligando({...facts(),espaco:null}),
     avalia:()=>Aguenta.avalia({...facts(),espacoPreciso:pack.falta()+SPACE},score)
   };
   const facts=()=>{try {return JSON.parse(LanceCall.facts());} catch(_) {return {};}};
   appPacks.watch((id,state)=>{
     if (!PACKS.includes(id)) return;
-    if (state.error) wanted=false; else if (state.ready) next();
+    if (state.error&&state.error!=="network") wanted=false; else if (state.ready) next();
     screen?.progresso();
   });
 
@@ -76,6 +84,7 @@ const appCall=(()=>{
       abreVoz:async(name,calm)=>{await appVoices.prepare(name);return {sampleRate:VoicesCore.RATE,stream:text=>appVoices.stream(name,text,calm),cala:()=>appVoices.stop()};},
       abreOuvido() {const worker=new Worker("core/call-ear-worker.js");worker.base=new URL("pacotes/ouvido-en-1/",location.href).href;return worker;},
       tap:"core/english-speech-tap.js",nota:(what,value)=>window.lanceCallNote?.(what,value)}); // lanceCallNote: only the tests on the device set it
+    const dial=engine.liga;engine.liga=choice=>{live(true);return dial(choice);};
   }
   /* The loudspeaker button. LanceSpeaker is the way out of the sound on Android; in a browser there is nothing to choose.
      The choice of the person is kept for the next call; without one, the device decides. */
@@ -100,7 +109,7 @@ const appCall=(()=>{
     if (!stage) return false;
     screen=LigacaoTela.cria({raiz:stage,motor:engine,unidade:unit,livre,amostra:id=>"raw/voices/"+id+".ogg",pacote:pack,
       memoria:id=>memory()[id]??[],visto:id=>memory().visual?.[id],viu:(id,look)=>keep({visual:{...memory().visual,[id]:look}}),guarda:(id,lines)=>keep({[id]:[...(memory()[id]??[]),...lines].slice(-6)}),
-      aoRever:phrase=>aoRever?.(phrase),aoFim:result=>{keep({vezes:(memory().vezes??0)+1});done?.(result);},
+      aoRever:phrase=>aoRever?.(phrase),aoFim:result=>{live(false);keep({vezes:(memory().vezes??0)+1});done?.(result);},
       aoRelatar:({pessoa,trecho})=>{const subject=Object.freeze({course:"ingles",area:"ligacao",key:"ligacao:"+pessoa,title:uiText("Ligação"),shown:trecho});contentReportOpen(subject,null,()=>subject);},
       aoSair:close,alto:loudspeaker});
     if (pessoa&&ready()) screen.convida(pessoa); else screen.abre();
@@ -109,6 +118,7 @@ const appCall=(()=>{
   }
   function close() {
     if (!stage) return;
+    live(false);
     screen?.fecha();screen=null;window.LanceSpeaker?.end();engine?.solta();stage.remove();stage=null;
     for (const node of document.querySelectorAll("[data-call-behind]")) {node.inert=false;delete node.dataset.callBehind;}
     appVoices.rest?.();window.LanceFiles?.keepScreenOn?.(false);
@@ -121,7 +131,7 @@ const appCall=(()=>{
     if (button) button.click(); else close();
     return true;
   }
-  document.addEventListener("visibilitychange",()=>{if (document.hidden&&stage) {if (engine?.viva) engine.desliga(); else screen?.larga(); window.LanceSpeaker?.end();engine?.solta();}});
+  document.addEventListener("visibilitychange",()=>{if (document.hidden&&stage) {live(false);if (engine?.viva) engine.desliga(); else screen?.larga(); window.LanceSpeaker?.end();engine?.solta();}});
   document.addEventListener("keydown",event=>{if (event.key==="Escape"&&stage&&!document.querySelector("dialog[open]")) {event.preventDefault();back();}});
   const forget=()=>{try {localStorage.removeItem(KEY);} catch(_) {}};
   // The voices belong to the card "Vozes" and stay there.
@@ -129,7 +139,7 @@ const appCall=(()=>{
   const erase=()=>{wanted=false;return Promise.all(OWN.map(id=>appPacks.erase(id)));};
   const size=()=>Math.round(OWN.reduce((sum,id)=>sum+appPacks.state(id).total,0)/1e8)/10;
   const holds=()=>OWN.some(id=>appPacks.state(id).got>0);
-  return Object.freeze({able,ready,open,close,back,forget,erase,size,holds,packs:PACKS,remembers:()=>Object.keys(memory()).some(key=>!["vezes","alto","visual"].includes(key)),get visible() {return Boolean(stage);},get face() {return screen?.cara??null;}});
+  return Object.freeze({able,ready,open,close,back,forget,erase,size,holds,packs:PACKS,remembers:()=>Object.keys(memory()).some(key=>!["vezes","alto","visual","viva"].includes(key)),get visible() {return Boolean(stage);},get face() {return screen?.cara??null;}});
 })();
 window.LanceCalls=appCall;
 Object.assign(UI_MESSAGES,{
@@ -138,5 +148,7 @@ Object.assign(UI_MESSAGES,{
   "Apagar o pacote da ligação ({size} GB)":["Delete the call pack ({size} GB)","Borrar el paquete de la llamada ({size} GB)"],
   "Apagar mesmo? Toque de novo":["Really delete? Tap again","¿Borrar de verdad? Toca otra vez"],
   "Esquecer o que lembram de mim":["Forget what they remember about me","Olvidar lo que recuerdan de mí"],
+  "A ligação caiu":["The call dropped","La llamada se cortó"],
+  "Pode ter faltado memória no aparelho. Feche outros aplicativos e ligue de novo.":["The device may have run out of memory. Close other apps and call again.","Puede que al dispositivo le faltara memoria. Cierra otras aplicaciones y vuelve a llamar."],
   "Pronto, esqueceram.":["Done, they forgot.","Listo, lo olvidaron."]
 });

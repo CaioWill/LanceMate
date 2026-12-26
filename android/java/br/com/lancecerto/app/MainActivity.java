@@ -89,7 +89,10 @@ public final class MainActivity extends Activity {
     private EnglishVoice voice;
     private AppPacks packs;
     private CallBrain brain;
+    private static long screenFell; // when Android last ended the page, for a new activity to know
+    private boolean reload;
     private CallSpeaker speaker;
+    private SoundFocus focus;
     private TutorVoice tutorVoice;
     private boolean englishOpen;   // the English course is on the screen
     private String googleFlow;
@@ -202,6 +205,7 @@ public final class MainActivity extends Activity {
         super.onStart();
         stopped=false;
         lifecycleHandler.removeCallbacks(releaseIdleEngines);
+        if (reload) lifecycleHandler.post(this::reopen);
         if (tutorVoice!=null) tutorVoice.away(false);
     }
 
@@ -210,6 +214,7 @@ public final class MainActivity extends Activity {
         // A call never goes on behind another app: the program closes and the memory comes back.
         if (brain!=null) brain.close();
         if (speaker!=null) speaker.end();
+        if (focus!=null) focus.quiet();
         if (tutorVoice!=null) tutorVoice.away(true);
         stopped=true;
         lifecycleHandler.postDelayed(releaseIdleEngines,ENGINE_IDLE_DELAY);
@@ -443,8 +448,9 @@ public final class MainActivity extends Activity {
 
         view.addJavascriptInterface(new LocalFiles(), "LanceFiles");
         view.addJavascriptInterface(new Notifier(this), "LanceNotify");
+        if (focus==null) focus=new SoundFocus(this);
         if (voice!=null) voice.close();
-        voice=new EnglishVoice(this,script->{
+        voice=new EnglishVoice(this,focus,script->{
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
         });
         view.addJavascriptInterface(voice,"LanceVoice");
@@ -459,7 +465,7 @@ public final class MainActivity extends Activity {
         view.addJavascriptInterface(brain,"LanceCall");
         CallWidget.offer(this,brain.able());
         if (speaker!=null) speaker.end();
-        speaker=new CallSpeaker(this,script->{
+        speaker=new CallSpeaker(this,focus,script->{
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
         });
         view.addJavascriptInterface(speaker,"LanceSpeaker");
@@ -655,6 +661,11 @@ public final class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,FrameLayout.LayoutParams.MATCH_PARENT));
     }
 
+    private void reopen() {
+        reload = false;
+        if (!isFinishing() && !isDestroyed()) recreate();
+    }
+
     private void recoverFromRendererExit(WebView view, RenderProcessGoneDetail detail) {
         FrameLayout root = (FrameLayout) view.getParent();
         if (root != null) root.removeView(view);
@@ -671,6 +682,19 @@ public final class MainActivity extends Activity {
         if (root == null || isFinishing() || isDestroyed()) return;
         android.util.Log.w("LanceCerto", "Renderizador WebView encerrado, crash=" + detail.didCrash());
         FaultLog.screen(this,detail.didCrash());
+        // Whoever was talking has nobody on the other side now, and the program of the call holds a gigabyte: often what Android lacked.
+        if (brain != null) brain.close();
+        if (speaker != null) speaker.end();
+        // It comes back alone. Only when it falls again at once does it wait for a tap, or it could go round for ever.
+        long now = SystemClock.elapsedRealtime();
+        boolean again = screenFell > 0 && now - screenFell < 60_000L;
+        screenFell = now;
+        if (!again) {
+            // Out of sight it waits for the person: a page opened back there would take the memory again.
+            if (stopped) reload = true;
+            else root.post(this::reopen);
+            return;
+        }
 
         LinearLayout recovery = new LinearLayout(this);
         recovery.setOrientation(LinearLayout.VERTICAL);
@@ -1149,6 +1173,7 @@ public final class MainActivity extends Activity {
         if (online != null) { online.close(); online = null; }
         if (voice != null) { voice.close(); voice = null; }
         if (speaker != null) { speaker.end(); speaker = null; }
+        if (focus != null) { focus.quiet(); focus = null; }
         if (tutorVoice != null) { tutorVoice.close(); tutorVoice = null; }
         if (packs != null) { packs.close(); packs = null; }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {

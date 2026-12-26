@@ -21,10 +21,6 @@ final class UpdateTransfer {
         void report(long bytes,long total);
     }
 
-    static boolean hasSpace(long usable,long size) {
-        return size>0 && size<=UpdateManifest.MAX_APK && usable>=size+RESERVE;
-    }
-
     static void copy(InputStream source, OutputStream destination, long limit, boolean exact,
                      Progress transfer, MessageDigest digest) throws IOException {
         if (limit<0 || limit>MAX_FILE) throw new IOException("Limite inválido.");

@@ -206,6 +206,7 @@ dialog::backdrop{background:#0008}
 .bot-levels{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .bot-levels button{min-height:44px;font-size:.83rem;padding:5px}
 #startConfigured{width:100%;margin-top:7px}
+.setup-side{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.setup-side select{flex:0 1 190px;min-width:0}
 #startConfigured:disabled{opacity:.52}
 #timePreview{font-size:.88rem;padding:8px 0 2px}
 #studyPanel{padding:10px 12px;border-radius:12px;background:var(--card)}
@@ -638,7 +639,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 <p id="boardOrientation" class="sr-only"></p>
 <div id="boardStatus" class="sr-only" role="status"></div><div id="boardEvaluationStatus" class="sr-only" role="status"></div>
 <div id="livePlayerTop" class="live-player-strip" hidden></div><div id="playerTop" class="player-strip" hidden><span class="playerdot3" aria-hidden="true"></span><div class="player-identity"><strong></strong><small></small><div class="player-captures" role="group" hidden></div></div><div id="clockTop" class="clock" role="timer" hidden><time></time></div></div>
-<div id="curriculumSession" class="sessionline" hidden><span class="eyebrow" id="curriculumSessionStage"></span><span id="curriculumSessionTurn"></span><span id="learningCompletion" class="learning-completion" hidden><span aria-hidden="true">✓</span><strong id="learningCompletionText"></strong></span></div><div id="reviewSession" class="sessionline" hidden><span class="eyebrow" id="reviewSessionText"></span><span id="reviewSessionPosition"></span></div><div id="puzzleBoardHeader" hidden></div><div id="studyPositionHeading" hidden></div><div id="boardFrame"><div id="boardEvaluation" role="img" tabindex="-1" hidden><div class="evaluation-white"></div><span id="boardEvaluationNumber" aria-hidden="true"></span></div><div class="wrap"><div id="board" role="grid" aria-label="Tabuleiro de xadrez" data-ui-label="Tabuleiro de xadrez" aria-describedby="boardOrientation boardHelp"></div><svg id="arr" viewBox="0 0 8 8" aria-hidden="true" preserveAspectRatio="none"><g id="ag"></g></svg><div id="ov"></div><div id="learningResultOverlay" hidden><section aria-labelledby="learningResultTitle"><span class="learning-result-mark" aria-hidden="true">✓</span><strong id="learningResultTitle"></strong><p id="learningResultDetail"></p><button id="learningResultClose" type="button" data-ui-text="Ver tabuleiro">Ver tabuleiro</button></section></div></div></div>
+<div id="curriculumSession" class="sessionline" hidden><span class="eyebrow" id="curriculumSessionStage"></span><span id="curriculumSessionTurn"></span><span id="learningCompletion" class="learning-completion" hidden><span aria-hidden="true">✓</span><strong id="learningCompletionText"></strong></span></div><div id="reviewSession" class="sessionline" hidden><span class="eyebrow" id="reviewSessionText"></span><span id="reviewSessionPosition"></span></div><div id="puzzleBoardHeader" hidden></div><div id="studyPositionHeading" hidden></div><div id="boardFrame"><div id="boardEvaluation" role="img" tabindex="-1" hidden><div class="evaluation-white"></div><span id="boardEvaluationNumber" aria-hidden="true"></span></div><div class="wrap"><div id="board" role="grid" aria-label="Tabuleiro de xadrez" data-ui-label="Tabuleiro de xadrez" aria-describedby="boardOrientation boardHelp"></div><svg id="arr" viewBox="0 0 8 8" aria-hidden="true" preserveAspectRatio="none"><g id="ag"></g></svg><div id="ov"></div><div id="learningResultOverlay" hidden><section aria-labelledby="learningResultTitle"><span class="learning-result-mark" aria-hidden="true">✓</span><strong id="learningResultTitle"></strong><p id="learningResultDetail"></p><button id="learningResultNext" class="primary" type="button" hidden></button><button id="learningResultClose" type="button" data-ui-text="Ver tabuleiro">Ver tabuleiro</button></section></div></div></div>
 <div id="livePlayerBottom" class="live-player-strip" hidden></div><div id="playerBottom" class="player-strip" hidden><span class="playerdot3" aria-hidden="true"></span><div class="player-identity"><strong></strong><small></small><div class="player-captures" role="group" hidden></div></div><div id="clockBottom" class="clock" role="timer" hidden><time></time></div></div>
 <div id="bookFocusSteps" class="booknav3" hidden></div>
 <div id="reviewTop" class="gamecontrols" hidden><button type="button" data-review-step="start" aria-label="Primeiro lance" data-ui-label="Primeiro lance">|‹</button><button type="button" data-review-step="previous" aria-label="Lance anterior" data-ui-label="Lance anterior"><span aria-hidden="true">‹</span> <span data-ui-text="Anterior">Anterior</span></button><button type="button" data-review-step="next" aria-label="Próximo lance" data-ui-label="Próximo lance"><span data-ui-text="Próximo">Próximo</span> <span aria-hidden="true">›</span></button><button type="button" data-review-step="end" aria-label="Último lance" data-ui-label="Último lance">›|</button></div>
@@ -648,7 +649,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 <button id="cancelPremove" type="button" hidden></button>
 <div id="liveBoardTools" class="boardtools" hidden></div>
 <button id="focusBoard" hidden aria-pressed="false">Modo concentração</button></section>
-<div id="sidePanel"><section id="liveControls" hidden></section><section id="arenaControls" hidden></section><section id="roomControls" data-pt-content hidden></section><section id="learnActivity" data-pt-content hidden></section><div id="match" class="match"></div><section id="examPanel" aria-live="polite" hidden></section><p id="gameResultSummary" role="status" hidden></p><div class="row" id="resultActions" hidden><button id="inspectResult" aria-pressed="false">Ver tabuleiro</button><button id="openResultReview" data-ui-text="Revisar partida">Revisar partida</button></div><section id="tutorAfter" class="tutor-after-match" aria-live="polite" hidden></section><div class="row" id="gameTools" hidden><button id="flipGame" data-ui-text="Inverter tabuleiro">Inverter tabuleiro</button><button id="newOptions" data-ui-text="Nova partida">Nova partida</button><button id="returnExam" hidden data-ui-text="Voltar à abertura">Voltar à abertura</button><button id="returnLibrary" hidden data-ui-text="Voltar à leitura">Voltar à leitura</button><button id="abandonGame" hidden data-ui-text="Abandonar partida">Abandonar partida</button></div>
+<div id="sidePanel"><section id="liveControls" hidden></section><section id="arenaControls" hidden></section><section id="roomControls" data-pt-content hidden></section><section id="learnActivity" data-pt-content hidden></section><div id="match" class="match"></div><section id="examPanel" aria-live="polite" hidden></section><p id="gameResultSummary" role="status" hidden></p><div class="row" id="resultActions" hidden><button id="inspectResult" aria-pressed="false">Ver tabuleiro</button><button id="openResultReview" data-ui-text="Revisar partida">Revisar partida</button><button type="button" id="playAgain" data-ui-text="Jogar de novo" hidden>Jogar de novo</button></div><section id="tutorAfter" class="tutor-after-match" aria-live="polite" hidden></section><div class="row" id="gameTools" hidden><button id="flipGame" data-ui-text="Inverter tabuleiro">Inverter tabuleiro</button><button id="newOptions" data-ui-text="Nova partida">Nova partida</button><button id="returnExam" hidden data-ui-text="Voltar à abertura">Voltar à abertura</button><button id="returnLibrary" hidden data-ui-text="Voltar à leitura">Voltar à leitura</button><button id="abandonGame" hidden data-ui-text="Abandonar partida">Abandonar partida</button></div>
 <div class="row" id="tools"><button id="back" data-ui-text="Voltar">Voltar</button><button id="pen" data-ui-text="Setas">Setas</button><button id="lessonHint" data-ui-text="Dica">Dica</button><button id="next" data-ui-text="Próximo">Próximo</button></div><div id="rv"><header class="review-intro"><div class="eyebrow" data-ui-text="Revisão pós-partida">Revisão pós-partida</div><h2 data-ui-text="Entenda suas decisões">Entenda suas decisões</h2><p id="reviewPosition"></p></header><div class="tabs" id="reviewPhases"><button id="engineReview" data-ui-text="Revisão do tutor">Revisão do tutor</button><button id="selfReview" data-ui-text="Minha análise">Minha análise</button></div>
 <div class="row action-grid" id="reviewActions"><button id="tut" data-ui-text="Tutor">Tutor</button><button id="br"></button></div>
 <div class="row" id="bm"><button data-b="2p" class="on" data-ui-text="Jogar os dois lados">Jogar os dois lados</button><button data-b="bot" data-ui-text="Bot responde">Bot responde</button></div>
@@ -3626,6 +3627,7 @@ if (typeof define !== 'undefined')
 <script src="core/history-store.js"></script>
 <script src="core/history.js"></script>
 <script src="core/data.js"></script>
+<script src="core/account-people.js"></script>
 <script src="core/touch-press.js"></script>
 <script src="core/focus-keys.js"></script>
 <script src="core/app-windows.js"></script>
@@ -3805,7 +3807,7 @@ function formatPawnScore(cp,maximumFractionDigits=1){
   return (cp/100).toLocaleString(uiLanguage,{signDisplay:"exceptZero",minimumFractionDigits:1,maximumFractionDigits});
 }
 function summary(){let A=["w","b"].map(side=>R.an.filter((j,k)=>recordTurn(R.g,k)===side&&Number.isFinite(j.acc))),acc=["w","b"].map(side=>{const value=accuracyOf(ratedMoves(R.g,side,R.an));return value===null?"-":value.toFixed(0)+"%";});
-return"<b>"+uiText("Resumo da partida")+"</b><table class='sm'><tr><th></th><th>"+uiText("Brancas")+"</th><th>"+uiText("Pretas")+"</th></tr><tr><td>🎯 "+uiText("Precisão")+"</td><td>"+acc[0]+"</td><td>"+acc[1]+"</td></tr>"+CL.map((c,ci)=>"<tr><td>"+c[0]+" "+uiText(c[1])+"</td>"+A.map(a=>"<td>"+a.filter(j=>moveClass(j)===ci).length+"</td>").join("")+"</tr>").join("")+"</table><small>"+uiText("Use ▶ para ver lance a lance. Ligue o 🎓 Tutor para ver as explicações.")+"</small>"}
+return"<b>"+uiText("Resumo da partida")+"</b><table class='sm'><tr><th></th><th>"+uiText("Brancas")+"</th><th>"+uiText("Pretas")+"</th></tr><tr><td>🎯 "+uiText("Precisão")+"</td><td>"+acc[0]+"</td><td>"+acc[1]+"</td></tr>"+CL.map((c,ci)=>"<tr><td>"+c[0]+" "+uiText(c[1])+"</td>"+A.map(a=>"<td>"+a.filter(j=>moveClass(j)===ci).length+"</td>").join("")+"</tr>").join("")+"</table><small>"+uiText(R?.tutor?"Use ▶ para ver lance a lance.":"Use ▶ para ver lance a lance. Ligue o 🎓 Tutor para ver as explicações.")+"</small>"}
 let KEY="",SIDE="b",view="lib",CO=null,TK=0;
 const OPENING_DIFFICULTIES={beginner:"Iniciante",intermediate:"Intermediário",advanced:"Avançado"};
 const openingFilters={search:"",side:"",difficulty:""};
@@ -3860,6 +3862,9 @@ function renderOpeningResults() {
       .filter(number=>number>=0);
     return variants.length?[{opening,index,variants}]:[];
   });
+  // What was already started comes first, then the easier ones: a beginner does not start by the hardest.
+  const levels=Object.keys(OPENING_DIFFICULTIES), started=opening=>Number(pct(opening.id+":base")>0);
+  results.sort((a,b)=>started(b.opening)-started(a.opening)||levels.indexOf(a.opening.difficulty)-levels.indexOf(b.opening.difficulty)||a.index-b.index);
   $("#openingResultCount").textContent=uiText(results.length===0?"Nenhuma abertura corresponde aos filtros.":
     results.length===1?"1 abertura encontrada":"{count} aberturas encontradas",{count:results.length});
   $("#openingResults").innerHTML=results.map(({opening,index,variants})=>{
@@ -4369,24 +4374,27 @@ function finishMatch(winner,reason,detail="") {
   msg(Number.isFinite(delta)?uiText("Rating")+" "+RT.me+" ("+(delta>=0?"+":"")+delta+").":uiText("Partida encerrada."));
   draw();
 }
+// Against the app the result speaks to the person; two people on one device read the colour.
+const resultTitle=()=>uiText(outcome.w&&botMode()&&outcome.reason!=="Abandono"?outcome.w===BS.c?"Você venceu":"Você perdeu":outcome.headline);
 function renderResult() {
   const visible=tab==="jogar"&&matchOpen&&Boolean(outcome);
   $("#resultActions").hidden=!visible;
   $("#inspectResult").textContent=uiText(resultCovered?"Ver tabuleiro":"Mostrar resultado");
   $("#inspectResult").setAttribute("aria-pressed",String(visible&&!resultCovered));
   $("#openResultReview").hidden=!visible||!gameSaved||!H[0]?.mv.length;
+  $("#playAgain").hidden=!visible||!canPlayAgain();
   renderAfterMatch();
   const delta=visible&&H[0]?.finish===outcome?H[0].dl:undefined;
   const resultSummary=$("#gameResultSummary");
   resultSummary.hidden=!visible;
-  const summary=visible?[uiText(outcome.headline),uiText(outcome.reason),outcome.detail?uiText(outcome.detail):"",coach.on?coach.summary():"",
+  const summary=visible?[resultTitle(),uiText(outcome.reason),outcome.detail?uiText(outcome.detail):"",coach.on?coach.summary():"",
     Number.isFinite(delta)?uiText("Rating")+" "+RT.me+" ("+(delta>=0?"+":"")+delta+")":""].filter(Boolean).join(" · "):"";
   if(resultSummary.textContent!==summary) resultSummary.textContent=summary;
   const overlay=$("#ov");
   overlay.classList.toggle("has-result",visible&&resultCovered);
   overlay.innerHTML=visible&&resultCovered?'<div class="result-card">'+
     '<span class="result-mark" aria-hidden="true">'+(outcome.w?"♚":"½")+'</span>'+
-    '<strong>'+escapeHTML(uiText(outcome.headline))+'</strong><span>'+escapeHTML(uiText(outcome.reason))+'</span>'+
+    '<strong>'+escapeHTML(resultTitle())+'</strong><span>'+escapeHTML(uiText(outcome.reason))+'</span>'+
     (outcome.detail?'<small>'+escapeHTML(uiText(outcome.detail))+'</small>':"")+
     (Number.isFinite(delta)?'<small>'+uiText("Rating")+' '+RT.me+' ('+(delta>=0?'+':'')+delta+')</small>':"")+'</div>':"";
 }
@@ -4404,14 +4412,23 @@ function learningCompletionInfo() {
   if(studio?.curriculum&&studio.done&&!studio.error&&!studio.nextDefense&&!["example","contrast","visualize"].includes(studio.stage))return {title:"Exercício resolvido",detail:g.in_checkmate()?"Xeque-mate":""};
   return null;
 }
-let learningResultOwner=null,learningResultDismissed=false;
+let learningResultOwner=null,learningResultDismissed=false,learningResultShown=0;
+// The card offers the same way forward as the panel under the board, that a phone shows only after scrolling.
+const learningNext=()=>$("#learnActivity").querySelector("#nextPuzzle,#curriculumContinue,#guideNext");
+function renderLearningNext() {
+  const button=$("#learningResultNext"),next=learningNext(),covered=!$("#learningResultOverlay").hidden;
+  button.hidden=!covered||!next;
+  if(button.hidden)return;
+  if(button.textContent!==next.textContent)button.textContent=next.textContent;
+  if(document.activeElement===$("#learningResultClose"))button.focus({preventScroll:true});
+}
 function renderLearningCompletion() {
   const info=learningCompletionInfo(),node=$("#learningCompletion"),overlay=$("#learningResultOverlay");
   const owner=info?(puzzle||studio):null;
   if(owner!==learningResultOwner){learningResultOwner=owner;learningResultDismissed=false;}
   const covered=Boolean(info&&!learningResultDismissed),wasCovered=!overlay.hidden;
   overlay.hidden=!covered;$("#board").inert=covered;
-  if(covered&&!wasCovered)$("#learningResultClose").focus({preventScroll:true});
+  if(covered&&!wasCovered){learningResultShown=performance.now();$("#learningResultClose").focus({preventScroll:true});}
   node.hidden=!info||covered;
   $("#curriculumSessionTurn").hidden=Boolean(info);
   $("#learningResultTitle").textContent=info?uiText(info.title):"";
@@ -4419,6 +4436,7 @@ function renderLearningCompletion() {
   $("#learningResultDetail").hidden=!info?.detail;
   const text=info?[uiText(info.title),info.detail&&uiText(info.detail)].filter(Boolean).join(" · "):"";
   if($("#learningCompletionText").textContent!==text)$("#learningCompletionText").textContent=text;
+  renderLearningNext();
 }
 function dismissLearningResult(){
   if($("#learningResultOverlay").hidden)return;
@@ -4426,6 +4444,8 @@ function dismissLearningResult(){
   $("#board [tabindex='0']")?.focus({preventScroll:true});
 }
 $("#learningResultClose").onclick=dismissLearningResult;
+// The second tap of a hurried move falls on this card: it does not skip the result.
+$("#learningResultNext").onclick=()=>{if(performance.now()-learningResultShown>=350)learningNext()?.click();};
 $("#learningResultOverlay").addEventListener("keydown",event=>{
   if(event.key==="Escape"){event.preventDefault();event.stopPropagation();dismissLearningResult();}
 });
@@ -4598,7 +4618,7 @@ function renderSetupTimes() {
   if (choice==="fixed"&&!bot) {
     const tiers=[...new Set(BOT_LEVELS.map(entry=>entry.tier))];
     panel.innerHTML=header(uiText("Escolha o bot"))+'<p class="setup-context">'+uiText(setup.coached?"O tutor avisa quando um lance perde uma peça ou permite mate, e deixa você voltar. Sem relógio e sem rating.":"O rating indica a dificuldade estimada.")+'</p>'+
-      tiers.map(tier=>'<section class="bot-tier"><h3>'+uiText(tier)+'</h3><div class="bot-levels action-grid">'+
+      (setup.coached?pieceSideField():"")+tiers.map(tier=>'<section class="bot-tier"><h3>'+uiText(tier)+'</h3><div class="bot-levels action-grid">'+
         BOT_LEVELS.filter(entry=>entry.tier===tier).map(entry=>'<button type="button" data-level="'+entry.id+
           '"><span>'+entry.name+'</span><strong>'+entry.rating+'</strong></button>').join("")+'</div></section>').join("");
     panel.querySelectorAll("[data-level]").forEach(button=>button.onclick=()=>{
@@ -4611,8 +4631,10 @@ function renderSetupTimes() {
       (choice==="mirror"?'<p class="setup-context">'+uiText("O Maia considera {positions} posições recorrentes de {side} em {games} partidas. Este modo é experimental e não altera o rating.",
         {positions:profile.preferences.size,side:uiText(profile.side==="w"?"brancas":"pretas"),games:profile.games})+'</p>':"")+
       (choice==="bot"?'<p class="setup-context">'+uiText("Rating local do bot adaptativo")+': '+RT.me+'.</p>':"")+
-      playPaceGrid()+'<details class="setup-categories" open><summary>'+uiText("Categorias de ritmo")+'</summary><div class="setup-options action-grid">'+TIME_CONTROLS.map((g,i)=>'<button type="button" data-group="'+i+'"><strong>'+uiText(g.name)+'</strong><span>'+uiText(g.detail)+'</span></button>').join("")+'</div></details>';
+      (choice==="bot"||choice==="fixed"?pieceSideField():"")+playPaceGrid()+'<details class="setup-categories" open><summary>'+uiText("Categorias de ritmo")+'</summary><div class="setup-options action-grid">'+TIME_CONTROLS.map((g,i)=>'<button type="button" data-group="'+i+'"><strong>'+uiText(g.name)+'</strong><span>'+uiText(g.detail)+'</span></button>').join("")+'</div></details>';
     panel.querySelectorAll("[data-direct-group]").forEach(button=>button.onclick=()=>{
+      const chosen=TIME_CONTROLS[button.dataset.directGroup].options[button.dataset.directOption];
+      if (!chosen[0]) return startConfiguredGame(chosen); // nothing more to choose
       setup.group=Number(button.dataset.directGroup);setup.time=Number(button.dataset.directOption);
       setupTimes();$("#setupHeading").focus({preventScroll:true});
     });
@@ -4650,6 +4672,7 @@ function renderSetupTimes() {
     $("#startConfigured").onclick=()=>{if (setup.time!==null) startConfiguredGame(g.options[setup.time])};
     preview();
   }
+  bindPieceSide(panel);
   windowBack($("#setupBack"));
   $("#setupBack").onclick=()=>{
     if(!playSetupBackAvailable())return;
@@ -4664,6 +4687,14 @@ function renderSetupTimes() {
 }
 function minutesText(min) {
   return Math.floor(min)+" min"+(min%1?" 30 s":"");
+}
+/* The same opponent and the same time, once more. The colour changes by itself, unless the person chose one. */
+let lastGame=null;
+const canPlayAgain=()=>Boolean(lastGame)&&!exam&&!studyReturn&&mode===lastGame.setup.mode;
+function playAgain() {
+  if (!canPlayAgain()||!outcome) return;
+  const {setup:chosen,option}=lastGame;
+  gameOptions();closePlayConfigDialog();setup={...chosen};void startConfiguredGame(option);
 }
 async function startConfiguredGame(option) {
   if (openMatch.blocks(()=>startConfiguredGame(option))) return;
@@ -4682,6 +4713,7 @@ async function startConfiguredGame(option) {
     if (TK!==token||setup!==selection||setup.mode!=="fixed"||
         setup.bot!==bot||setup.group!==group||setup.time!==time) return;
   }
+  lastGame={setup:{...setup},option};
   mode=setup.mode;
   if (mode==="fixed") activeLevel=setup.bot;
   timeChoice=option.slice(0,2);
@@ -4721,7 +4753,7 @@ function newGame(training=null,position=null) {
     const games=fixed?H.filter(x=>x.variant==="fixed"&&x.r!=="Inacabada").length:RT.n;
     const profile=mode==="mirror"?setup.profile:null;
     BS={br:fixed?activeLevel.rating:Math.round(RT.form??RT.me),
-      c:position?.turn()||(mode==="diagnostic"?"w":profile?(profile.side==="w"?"b":"w"):exam?.color||(games%2?"b":"w")),engine:"",profile};
+      c:position?.turn()||(mode==="diagnostic"?"w":profile?(profile.side==="w"?"b":"w"):exam?.color||pieceSide||(games%2?"b":"w")),engine:"",profile};
     flip=BS.c==="b";
   } else flip=false;
   keyboardSquare=flip?"e7":"e2";
@@ -4864,6 +4896,11 @@ function confirmExit(action) {
   $("#cancelLeave").focus();
 }
 function againstBot() { return tab==="jogar" && botMode(); }
+// The screens where a piece may leave its square: the tap and the drag ask the same question.
+function boardAnswers() {
+  return Boolean(tab==="jogar" || tab==="arena" || tab==="online" || tab==="broadcast"&&broadcast.branch || tab==="rev"&&(R.br||R.exercise) ||
+    tab==="aprender"&&(puzzle||studio&&!studio.done||master?.exercise&&!master.exercise.answered||master?.branch||libraryAsk()||isOpeningStudy()&&view==="lesson"&&ph==="pratica"&&i<L.length));
+}
 function tap(s) {
   refusalNote.clear();
   if (tab==="aprender"&&(studio?.stage==="visualize"||studio?.matePreview||studio?.diagnostic&&(studio.needsRefresh||studio.probe&&studio.done))) return;
@@ -4891,9 +4928,7 @@ function tap(s) {
     }
     return draw();
   }
-  if (lock || g.game_over() || againstBot() && g.turn()!==BS.c) return;
-  if (!(tab==="jogar" || tab==="arena" || tab==="online" || tab==="broadcast"&&broadcast.branch || tab==="rev"&&(R.br||R.exercise) ||
-       tab==="aprender"&&(puzzle||studio&&!studio.done||master?.exercise&&!master.exercise.answered||master?.branch||libraryAsk()||isOpeningStudy()&&view==="lesson"&&ph==="pratica"&&i<L.length))) return;
+  if (lock || g.game_over() || againstBot() && g.turn()!==BS.c || !boardAnswers()) return;
   const moves=sel?g.moves({square:sel,verbose:true}).filter(m=>m.to===s):[];
   if (moves.length) {
     if (moves.length===1 || tab==="aprender"&&!puzzle&&!studio&&!master?.branch) return submitMove(moves[0]);
@@ -5102,6 +5137,7 @@ function botOpponent(game) {
 function historyTitle(game) {
   if (game.variant==="pgn") return Array.isArray(game.players)?game.players.join(" × "):uiText("Partida importada");
   if (game.variant==="lan") return uiText("Rede local");
+  if (game.variant==="online") return uiText("Online");
   if (game.variant==="diagnostic") return uiText("Partida diagnóstica");
   if (game.variant==="arena") return uiText("Arena")+" · Maia"+(Number.isFinite(game.bot)?" "+game.bot:"");
   if (game.variant==="prova") return [uiText("Prova"),game.opening,game.openingPassed&&uiText("Aprovada")].filter(Boolean).join(" · ");
@@ -5115,7 +5151,9 @@ function historyDetails(game) {
   const date=uiLanguage!=="pt-BR"&&stamp!==null?
     new Date(stamp).toLocaleString(uiLanguage,game.variant==="pgn"?{dateStyle:"short"}:{dateStyle:"short",timeStyle:"short"}):
     uiText(game.d||"Data não informada");
-  const result=uiText(game.r);
+  const mine=historyColor(game), won={"Brancas venceram":"w","Pretas venceram":"b"}[game.r];
+  // Who looks for a game thinks of winning and losing, not of a colour.
+  const result=uiText(mine&&won?won===mine?"Você venceu":"Você perdeu":game.r);
   const reason=game.finish?.reason;
   const moves=Math.ceil(game.mv.length/2);
   const delta=Number.isFinite(game.dl)?(game.dl>=0?"+":"")+game.dl+" rating":"";
@@ -5129,6 +5167,19 @@ let historyPage=0;
 let historyPageGames=[];
 let historyRender=0;
 let historySearch="",historyFilter="all";
+const historyFiltering=()=>Boolean(historySearch.trim())||historyFilter!=="all";
+function historyMatches(game) {
+  const text=[historyTitle(game),historyDetails(game),...(Array.isArray(game.players)?game.players:[]),...(Array.isArray(game.eco)?game.eco:[])].join(" ");
+  if (!compactSearchText(text).includes(compactSearchText(historySearch).trim())) return false;
+  return historyFilter==="favorite"?Boolean(game.fav):historyFilter==="all"||validAnalysis(game)===(historyFilter==="reviewed");
+}
+// More games than one page: the search looks at all of them, not only at the ones on the screen.
+async function readHistoryMatches(page) {
+  await loadBasicHistory();
+  if (historyFilter==="reviewed"||historyFilter==="pending") await loadHistoryAnalyses();
+  const found=H.filter(historyMatches), selected=Math.max(0,Math.min(page,Math.ceil(found.length/HISTORY_PAGE_SIZE)-1)), start=selected*HISTORY_PAGE_SIZE;
+  return {total:found.length,page:selected,games:found.slice(start,start+HISTORY_PAGE_SIZE)};
+}
 async function hist() {
   const render=++historyRender;
   const panel=$("#hl");
@@ -5136,11 +5187,14 @@ async function hist() {
   if (!panel.querySelector(".history-item")&&!basicHistoryReady) {
     panel.innerHTML='<p role="status">'+uiText("Carregando partidas salvas…")+'</p>';
   }
-  let page;
-  try { page=await readHistoryPage(historyPage); }
+  let page, all=0;
+  try {
+    page=await readHistoryPage(historyPage); all=page.total;
+    if (all>HISTORY_PAGE_SIZE&&historyFiltering()) page=await readHistoryMatches(historyPage);
+  }
   catch (_) {
     if (render===historyRender&&tab==="hist") {
-      renderAnalysisReadFailure(panel,hist,"Não foi possível abrir esta página do histórico.");
+      renderAnalysisReadFailure(panel,hist,"Não foi possível abrir esta página do histórico. Tente de novo.");
     }
     return;
   }
@@ -5163,34 +5217,52 @@ async function hist() {
     '<button type="button" id="historyNext"'+(historyPage===lastPage?' disabled':'')+'>'+uiText("Próxima página")+'</button>'+
     '<form id="historyJump"><label>'+uiText("Página")+' <input name="number" type="number" required min="1" max="'+
     (lastPage+1)+'" value="'+(historyPage+1)+'"></label><button type="submit">'+uiText("Ir")+'</button></form></div>';
-  panel.innerHTML='<div class="history-heading"><p>'+uiText("Suas partidas, guardadas neste aparelho.")+'</p><div class="history-bring"><button id="historyOnline" type="button">'+learnIcon("download")+uiText("Buscar minhas partidas")+'</button><button id="historyImport" type="button">'+learnIcon("download")+uiText("Importar PGN")+'</button></div><input id="historyImportFile" type="file" accept=".pgn,application/x-chess-pgn,text/plain" hidden><p id="historyImportStatus" role="status"></p></div>'+(total?"":'<section class="settings-card history-first"><h2>'+uiText("Nenhuma partida ainda")+'</h2><p>'+uiText("Jogue a primeira. Ela aparece aqui, com a análise.")+'</p><button type="button" class="primary" id="historyPlay">'+uiText("Jogar")+'</button></section>')+'<div class="history-overview"'+(total?"":" hidden")+'>'+(basicHistoryReady?localStats():
+  // At the end of the list, the next page is right there.
+  const ending=lastPage===0?"":'<div class="history-pages history-pages-end"><button type="button" data-history-step="-1"'+(historyPage===0?" disabled":"")+'>'+uiText("Página anterior")+'</button>'+
+    '<button type="button" data-history-step="1"'+(historyPage===lastPage?" disabled":"")+'>'+uiText("Próxima página")+'</button></div>';
+  panel.innerHTML='<div class="history-heading"><p>'+uiText(accountSync.on()?"Suas partidas, guardadas na sua conta.":"Suas partidas, guardadas neste aparelho.")+'</p><div class="history-bring"><button id="historyOnline" type="button">'+learnIcon("download")+uiText("Buscar minhas partidas")+'</button><button id="historyImport" type="button">'+learnIcon("download")+uiText("Importar PGN")+'</button></div><input id="historyImportFile" type="file" accept=".pgn,application/x-chess-pgn,text/plain" hidden><p id="historyImportStatus" role="status"></p></div>'+(total?"":'<section class="settings-card history-first"><h2>'+uiText("Nenhuma partida ainda")+'</h2><p>'+uiText("Jogue a primeira. Ela aparece aqui, com a análise.")+'</p><button type="button" class="primary" id="historyPlay">'+uiText("Jogar")+'</button></section>')+'<div class="history-overview"'+(total?"":" hidden")+'>'+(basicHistoryReady?localStats():
     '<section class="settings-card"><h2>'+uiText("Evolução local")+'</h2><button type="button" id="historyLoadStats">'+
     uiText("Ver estatísticas")+'</button><p role="status" id="historyStatsStatus"></p></section>')+(analysesReady?profileHTML():
     '<section class="profile"><button type="button" id="historyLoadProfile">'+uiText("Ver análise dos meus erros")+
-    '</button><p role="status" id="scan"></p></section>')+'</div><section class="history-archive"'+(total?"":" hidden")+' aria-labelledby="historyArchiveTitle"><h2 id="historyArchiveTitle">'+uiText("Partidas")+' <small>'+total+'</small></h2>'+
-    '<div class="history-filters"><label for="historySearch">'+uiText("Pesquisar nesta página")+'<input id="historySearch" type="search" placeholder="'+uiText("Adversário, abertura…")+'"></label><label for="historyFilter">'+uiText("Filtrar nesta página")+'<select id="historyFilter"><option value="all">'+uiText("Todos")+'</option><option value="reviewed">'+uiText("Revisadas")+'</option><option value="pending">'+uiText("Análise pendente")+'</option><option value="favorite">'+uiText("Favoritos")+'</option></select></label></div><p id="historyFilterStatus" role="status"></p>'+pagination+'<div class="history-list">'+games.map((x,index)=>{
+    '</button><p role="status" id="scan"></p></section>')+'</div><section class="history-archive"'+(all?"":" hidden")+' aria-labelledby="historyArchiveTitle"><h2 id="historyArchiveTitle">'+uiText("Partidas")+' <small>'+all+'</small></h2>'+
+    '<div class="history-filters"><label for="historySearch">'+uiText("Pesquisar partidas")+'<input id="historySearch" type="search" placeholder="'+uiText("Adversário, abertura…")+'"></label><label for="historyFilter">'+uiText("Mostrar")+'<select id="historyFilter"><option value="all">'+uiText("Todos")+'</option><option value="reviewed">'+uiText("Revisadas")+'</option><option value="pending">'+uiText("Análise pendente")+'</option><option value="favorite">'+uiText("Favoritos")+'</option></select></label></div><p id="historyFilterStatus" role="status"></p>'+pagination+'<div class="history-list">'+games.map((x,index)=>{
     return '<article class="it history-item"><div class="history-entry"><div class="history-entry-head"><button class="history-open task"><span class="taskicon">'+learnIcon("history")+'</span><span class="tasktext"><strong>'+
     escapeHTML(historyTitle(x))+'</strong><span>'+escapeHTML(historyDetails(x))+'</span></span>'+learnIcon("chevron",true)+'</button><button class="st" type="button" aria-label="'+uiText("Favorito")+'" aria-pressed="'+Boolean(x.fav)+'">'+(x.fav?"⭐":"☆")+'</button></div>'+
     (x.m!=="bot"?'<label class="history-color">'+uiText("Minha cor")+' <select aria-label="'+uiText("Minha cor")+'">'+
     ['','w','b'].map((c,i)=>'<option value="'+c+'"'+((x.mine||"")===c?' selected':'')+'>'+uiText(["Indefinida","Brancas","Pretas"][i])+'</option>').join("")+'</select></label>':"")+
     '<div class="history-actions"><button type="button" class="pgnExport" data-history="'+index+'">'+uiText("Exportar PGN")+'</button>'+
-    '<button type="button" data-delete-history="'+index+'">'+uiText("Excluir partida")+'</button></div></div></article>';
-  }).join("")+'</div></section>';
+    '<button type="button" data-delete-history="'+index+'" aria-label="'+uiText("Excluir partida")+'">'+uiText("Excluir")+'</button></div></div></article>';
+  }).join("")+'</div>'+ending+'</section>';
   const search=$("#historySearch"),filter=$("#historyFilter");
   search.value=historySearch;filter.value=historyFilter;
   const applyHistoryFilter=()=>{
     historySearch=search.value;historyFilter=filter.value;
-    const term=historySearch.trim().toLocaleLowerCase(uiLanguage);
     let shown=0;
     panel.querySelectorAll(".history-item").forEach((row,index)=>{
-      const game=games[index], reviewed=validAnalysis(game);
-      const match=[historyTitle(game),historyDetails(game),...(Array.isArray(game.players)?game.players:[]),...(Array.isArray(game.eco)?game.eco:[])].join(" ").toLocaleLowerCase(uiLanguage).includes(term);
-      row.hidden=!match||historyFilter==="reviewed"&&!reviewed||historyFilter==="pending"&&reviewed||historyFilter==="favorite"&&!game.fav;
+      row.hidden=!historyMatches(games[index]);
       if(!row.hidden)shown++;
     });
-    $("#historyFilterStatus").textContent=games.length?uiText("{shown} de {total} partidas nesta página",{shown,total:games.length}):uiText("Nenhuma partida salva.");
+    $("#historyFilterStatus").textContent=!all?uiText("Nenhuma partida salva."):all<=HISTORY_PAGE_SIZE?uiText("{shown} de {total} partidas",{shown,total:all}):
+      total?uiText("{shown} de {total} partidas",{shown:total,total:all}):uiText("Nenhuma partida encontrada.");
   };
-  search.oninput=filter.onchange=applyHistoryFilter;
+  let typing=0;
+  const searchHistory=()=>{
+    if (all<=HISTORY_PAGE_SIZE) return applyHistoryFilter();
+    historySearch=search.value;historyFilter=filter.value;historyPage=0;
+    clearTimeout(typing);
+    typing=setTimeout(async()=>{
+      if (tab!=="hist"||!panel.contains(search)) return;
+      const focused=[search,filter].find(field=>field===document.activeElement);
+      $("#historyFilterStatus").textContent=uiText("Procurando…");
+      await hist();
+      // What was typed while the list was being read is not lost.
+      const next=$("#historySearch");
+      if (tab!=="hist"||!next||next===search) return;
+      if (focused) $("#"+focused.id).focus({preventScroll:true});
+      if (search.value!==next.value) {next.value=search.value;next.dispatchEvent(new Event("input"));}
+    },300);
+  };
+  search.oninput=filter.onchange=searchHistory;
   applyHistoryFilter();
   if($("#historyPlay"))$("#historyPlay").onclick=()=>openShellDestination("jogar");
   $("#historyOnline").onclick=event=>openOnlineGames(event.currentTarget);
@@ -5229,6 +5301,7 @@ async function hist() {
     };
     $("#historyPrevious").onclick=()=>navigate(historyPage-1);
     $("#historyNext").onclick=()=>navigate(historyPage+1);
+    panel.querySelectorAll("[data-history-step]").forEach(button=>button.onclick=()=>navigate(historyPage+Number(button.dataset.historyStep)));
     $("#historyJump").onsubmit=event=>{
       event.preventDefault();
       navigate(event.currentTarget.elements.number.valueAsNumber-1);
@@ -5288,7 +5361,7 @@ $("#hl").addEventListener("click",event=>{
   dialog.setAttribute("aria-describedby","historyDeleteScope");
   dialog.innerHTML='<h2 id="historyDeleteTitle">'+uiText("Excluir esta partida?")+'</h2><p>'+
     escapeHTML(historyTitle(game))+'<br>'+escapeHTML(historyDetails(game))+'</p>'+
-    '<p id="historyDeleteScope"><strong>'+uiText("A exclusão vale para o histórico deste aparelho.")+'</strong> '+uiText("Cópias de segurança anteriores podem conter a partida.")+'</p>'+
+    '<p id="historyDeleteScope"><strong>'+uiText(accountSync.on()?"Ela sai da sua conta e de todos os seus aparelhos.":"A exclusão vale para o histórico deste aparelho.")+'</strong> '+uiText("Cópias de segurança anteriores podem conter a partida.")+'</p>'+
     '<p role="status" id="historyDeleteStatus"></p><form class="local-restore-actions">'+
     '<button type="button" id="historyDeleteCancel" autofocus>'+uiText("Cancelar")+'</button>'+
     '<button type="submit" id="historyDeleteConfirm" class="local-restore-confirm">'+uiText("Excluir partida")+'</button></form>';
@@ -5383,7 +5456,7 @@ function showStudy(n) {
     " · "+uiText(g.turn()==="w"?"Brancas jogam.":"Pretas jogam."))+
     '</p><label for="studyNote">'+uiText(final?"O que eu treinaria para a próxima partida?":
     "Que lance eu escolheria e por quê?")+'</label>'+
-    '<textarea id="studyNote" rows="3" maxlength="600" placeholder="'+uiText(final?"Anote um ponto para treinar.":"Compare dois lances e pense na melhor resposta do adversário.")+'"></textarea>'+
+    '<textarea id="studyNote" rows="3" maxlength="2000" placeholder="'+uiText(final?"Anote um ponto para treinar.":"Compare dois lances e pense na melhor resposta do adversário.")+'"></textarea>'+
     '<p id="studySaved" role="status">'+(note?uiText("Anotação salva."):"")+'</p>'+
     '<button id="studyNotebook">'+uiText("Salvar no caderno")+'</button>'+
     (annotated.length?'<p><strong>'+uiText("Posições anotadas")+'</strong></p><div class="annotation-list">'+
@@ -5769,8 +5842,10 @@ function start(p) {
   msg(uiText(p==="ver"?"Veja a sequência e o objetivo de cada lance.":"Tente lembrar o lance antes de pedir uma dica."));
   autoWhite();
 }
+let lessonExamReady=false;
 function finishLesson() {
   const progress=openingProgress(KEY),next=Math.min(2,progress.pr+1);
+  lessonExamReady=next>=2;
   msg(uiText("Prática concluída.")+" "+uiText(next>=2?"Você pode fazer a Prova.":"Repita a linha antes da Prova."));
   saveOpeningPractice("pr");draw();
 }
@@ -5892,7 +5967,7 @@ function savePrefs(control=document.activeElement,came=false) {
 function showSettingsSaveState(control=null) {
   const description=$("#appearanceSaveInfo"),notice=$("#preferencesSaveStatus"),shortcut=$("#quickPlaySaveStatus");
   if (!description||!notice||!shortcut) return;
-  const info=preferencesUnsaved?uiText("As alterações valem só nesta sessão."):uiText("As escolhas são aplicadas imediatamente e salvas neste aparelho.");
+  const info=preferencesUnsaved?uiText("As alterações valem só nesta sessão."):uiText(accountSync.on()?"As escolhas valem na hora. Tema, tabuleiro e peças acompanham a sua conta.":"As escolhas são aplicadas imediatamente e salvas neste aparelho.");
   if(description.textContent!==info)description.textContent=info;
   // A shortcut write must never relocate a warning from another control.
   if(preferencesUnsaved&&control){
@@ -6130,7 +6205,7 @@ function bindSettingsHelp() {
     output.value="";
     if (!open) { if(restore) preview.focus(); return; }
     // Only the four displayed choices. No account, free text, logs, device or game data.
-    const labels=[["language","Idioma"],["appearance","Modo de tela"],["textSize","Tamanho do texto"],["performance","Perfil do Stockfish"]];
+    const labels=[["language","Idioma"],["appearance","Modo de tela"],["textSize","Tamanho do texto"],["performance","Força da análise"]];
     output.value=["LanceMate",...labels.map(([key,label])=>{
       const option=$("#settings select[data-pref="+key+"]").selectedOptions[0];
       return uiText(label)+" · "+option.textContent;
@@ -6181,9 +6256,9 @@ function showSettings() {
     '<section class="settings-group" data-only="english" aria-labelledby="settingsEnglish"><h2 id="settingsEnglish" tabindex="-1">'+uiText("Inglês")+'</h2><div id="settingsVoicesEnglish"></div><div id="settingsEnglishBody"></div></section>'+
     '<section class="settings-group" data-only="chess" aria-labelledby="settingsPlay"><h2 id="settingsPlay" tabindex="-1">'+uiText("Jogo")+'</h2>'+
     '<section class="settings-card"><h2>'+uiText("Desempenho")+'</h2>'+
-    plain("performance","Perfil do Stockfish",Object.entries(PERFORMANCE_PROFILES)
+    plain("performance","Força da análise",Object.entries(PERFORMANCE_PROFILES)
       .map(([id,profile])=>opt(id,uiText(profile.label),"performance")).join(""))+
-    '<p>'+uiText("O perfil leve poupa memória e limita o processamento. O máximo amplia a busca e pode demorar mais.")+'</p></section>'+
+    '<p>'+uiText("Vale para as análises do tutor. Leve é mais rápido e gasta menos bateria. Máximo procura mais fundo e demora mais.")+'</p></section>'+
     '<section class="settings-card"><h2>'+uiText("Tutor")+'</h2>'+
     plain("tutorVoice","Como o tutor explica",TUTOR_VOICE_NAMES.map(([id,label])=>opt(id,uiText(label),"tutorVoice")).join(""))+
     plain("autoAnalysis","Análise automática das partidas",opt("on",uiText("Ativado"),"autoAnalysis")+opt("off",uiText("Desativado"),"autoAnalysis"))+
@@ -6333,10 +6408,10 @@ function ui() {
   $("#competitionHeading").hidden=!competition;
   const heading=$("#ttl");
   if (competition) {
-    $("#competitionEyebrow").textContent=uiText(tab==="arena"?"Modalidade · Arena":"Acompanhar xadrez");
-    $("#competitionLead").textContent=uiText(tab==="arena"?
-      "Jogue em vários tabuleiros ao mesmo tempo, cada um com sua posição e seu relógio.":
-      "Veja partidas profissionais e explore as posições sem interferir no jogo.");
+    if (tab==="broadcast") {
+      $("#competitionEyebrow").textContent=uiText("Acompanhar xadrez");
+      $("#competitionLead").textContent=uiText("Veja partidas profissionais e explore as posições sem interferir no jogo.");
+    }
     if (heading.parentElement!==$("#competitionTitle")) $("#competitionEyebrow").after(heading);
   } else if (heading.parentElement!==$("#appMain")) $("#appMain").prepend(heading);
   screenBack();
@@ -6401,7 +6476,7 @@ function ui() {
   }
   $("#lib").hidden=!learn||learnSection!=="openings"||lesson||activity;
   $("#playSetup").hidden=!playTab||playing; $("#match").hidden=!playing;
-  $("#gameTools").hidden=!playing; $("#flipGame").hidden=!playing||mode!=="2p"&&(!boardFlat.fits()||Boolean(outcome));
+  $("#gameTools").hidden=!playing; $("#flipGame").hidden=!playing||mode!=="2p"&&Boolean(outcome);
   const arrowButton=$("#pen"), arrowGroup=$(playing?"#gameTools":review?"#reviewTools":"#tools");
   if (arrowButton.parentElement!==arrowGroup) arrowGroup.prepend(arrowButton);
   $("#rv").hidden=!review; $("#hl").hidden=tab!=="hist";
@@ -6409,19 +6484,23 @@ function ui() {
   if (boardUndrawn&&!$(".board-column").hidden) {boardUndrawn=false;drawSquares($("#board"));}
   $("#msg").hidden=!(lesson||activity||review||playing||live||simultaneous||online)||playing&&Boolean(outcome)||Boolean(roomGame);
   $("#back").hidden=!lesson;
-  $("#next").hidden=!lesson||ph!=="ver"||i>=L.length;
+  // The end of a line leads to the next step, instead of leaving only "back".
+  const lineEnd=lesson&&i>=L.length, forward=$("#next"), forwardText=!lineEnd?"Próximo":ph==="ver"?"Praticar":lessonExamReady?"Fazer a Prova":"Repetir a linha";
+  forward.hidden=!lesson||!["ver","pratica"].includes(ph)||ph==="pratica"&&!lineEnd;
+  forward.classList.toggle("primary",Boolean(lineEnd));
+  if(forward.dataset.uiText!==forwardText||forward.textContent!==uiText(forwardText)){forward.dataset.uiText=forwardText;forward.textContent=uiText(forwardText);}
   $("#lessonHint").hidden=!lesson||ph!=="pratica"||i>=L.length;
   $("#msg").lang=playing||live||review||lesson||simultaneous||online&&sharedStudy.active||learn&&(master||puzzle||localizedStudio)?uiLanguage:"pt-BR";
   const title=learn&&isOpeningStudy()&&view!=="lib"&&CO?CO:null;
   const titlePassage=title&&!title.personal?openingPassage(title.nome):null;
   $("#ttl").lang=titlePassage?.lang??uiLanguage;
-  $("#ttl").textContent=titlePassage?.text??title?.nome??uiText(learn?(puzzle?"Puzzles":master?"Partida comentada":LEARN_SECTIONS[learnSection]?.[0]||"Aprender"):playTab?"Jogar":review?"Revisão da partida":tab==="admin"?adminView?.title||"Administração":tab==="more"?"Mais":tab==="help"?helpTitle():tab==="analysis"?"Analisar":tab==="achievements"?"Conquistas":tab==="community"?"Comunidade":tab==="profile"?"Meu perfil":tab==="config"?settingsPages.title():tab==="broadcast"?"Transmissões":tab==="arena"?"Arena":tab==="online"?onlineRoom.accountView?"Conta":"Jogar online":"Histórico");
+  $("#ttl").textContent=titlePassage?.text??title?.nome??uiText(learn?(puzzle?"Puzzles":master?"Partida comentada":LEARN_SECTIONS[learnSection]?.[0]||"Aprender"):playTab?"Jogar":review?"Revisão da partida":tab==="admin"?adminView?.title||"Administração":tab==="more"?"Mais":tab==="help"?helpTitle():tab==="analysis"?"Analisar":tab==="achievements"?"Conquistas":tab==="community"?"Comunidade":tab==="profile"?"Meu perfil":tab==="config"?settingsPages.title():tab==="broadcast"?"Transmissões":tab==="arena"?"Arena":tab==="online"?onlineRoom.accountView?"Conta":onlineRoom.lan?"Rede local":"Jogar online":"Histórico");
   const e=R?.exercise;
   const self=review&&R.self&&!R.br&&!e;
   $("#ml").hidden=!review||R?.br||e||self;
   $("#reviewTop").hidden=!review||Boolean(e)||Boolean(R?.br);
   $("#bm").hidden=!review||!R?.br;
-  $("#tut").hidden=Boolean(e)||self;
+  $("#tut").hidden=Boolean(e)||self||!R?.an&&!R?.br; // before the analysis there is nothing to explain
   $("#br").hidden=self;
   $("#reviewPhases").hidden=!review||Boolean(e)||Boolean(R?.br);
   $("#studyPanel").hidden=!self;
@@ -6450,7 +6529,7 @@ function ui() {
   $("#returnLibrary").hidden=!playing||!studyReturn;
   clockRows(roomGame);
   renderGameScore(playing||Boolean(roomGame));
-  if (tab==="arena") heading.textContent=uiText("Arena de treinamento");
+  if (tab==="arena") arenaHeading();
   $("#appHeaderTitle").textContent=heading.textContent;
   appShell.sync();
   renderFocusView(playing||roomGame?"game":review?"review":learn&&master?"book":learn&&studio?.curriculum?"curriculum":learn&&studio?.diagnostic?"diagnostic":learn&&puzzle?"puzzle":learn&&studio?.study?"endgame":learn&&studio?.editor?"editor":learn&&studio?.notebook?"notebook":learn&&studio&&learnSection==="lab"&&!studio.notebook?"lab":lesson?"opening":boardFlat.route(simultaneous,live),roomGame);
@@ -6489,7 +6568,7 @@ $("#vl").onclick=()=>{
   $("#openingsBack")?.focus();
 };
 $$("#phases button").forEach(b=>b.onclick=()=>start(b.dataset.p));
-$("#next").onclick=step; $("#back").onclick=back; $("#lessonHint").onclick=lessonHint;
+$("#next").onclick=()=>i<L.length?step():start(ph==="pratica"&&lessonExamReady?"prova":"pratica"); $("#back").onclick=back; $("#lessonHint").onclick=lessonHint;
 $("#pen").onclick=()=>{
   pen=!pen; pf=null;
   if (!pen) arrows=arrows.filter(a=>a[2]!=="#E0A526");
@@ -6519,6 +6598,7 @@ window.lanceNativeBack=()=>{
   if (closeFocusMenu()) return true;
   if (tab==="english") return appShell.back();
   if (["arena","live"].includes(document.body.dataset.focusView)) {$(document.body.dataset.focusView==="live"?"#liveBack":"#arenaPauseBack")?.click();return true;}
+  if (tab==="jogar"&&matchOpen&&$("#focusBoard").getAttribute("aria-pressed")==="true"&&!$("#focusBoard").hidden) {$("#focusBoard").click();return true;} // out of the concentration first
   if (tab==="jogar"&&studyReturn) {confirmExit(returnLibrary);return true;}
   if (tab==="jogar"&&matchOpen) {confirmExit(exam?returnToExam:gameOptions);return true;}
   if (tab==="rev"&&R?.exercise) {endExercise();return true;}
@@ -6582,6 +6662,7 @@ window.addEventListener("pageshow",event=>{
 });
 $("#flipGame").onclick=()=>{flip=!flip; sel=null; draw()};
 $("#inspectResult").onclick=()=>{resultCovered=!resultCovered; renderResult()};
+$("#playAgain").onclick=playAgain;
 $("#openResultReview").onclick=()=>{if (gameSaved && H[0]?.finish===outcome && H[0].mv.length) openG(0)};
 document.addEventListener("visibilitychange",()=>{if (document.hidden) openMatch.pause(); else {openMatch.unpause(); tickClock();}});
 $("#reviewTop").querySelectorAll("[data-review-step]").forEach(button=>button.onclick=()=>{
@@ -6692,6 +6773,7 @@ function selectTab(next,{account=false,community=false,searchOnline=false,fromWe
   else if (tab==="achievements") {renderAchievements();draw();}
   else if (tab==="community") {renderCommunity();draw();}
   else {$("#hl").replaceChildren();hist();draw()}
+  if (tab==="jogar") friendInvites.watch();
   $("#appMain").scrollTop=0;
   if(tab!=="achievements")void recognitionMaybeCelebrate();
 }
@@ -6712,7 +6794,7 @@ function openShellDestination(destination,part) {
     if (destination==="admin") {void openMobileAdmin();return;}
     if (destination==="library"||destination==="lab") {
       contextualRecord("aprender:"+(destination==="library"?"masters":"lab"));
-      contextualRun(()=>{selectTab("aprender");openLearn(destination==="library"?"masters":"lab");});
+      contextualRun(()=>{selectTab("aprender");destination==="library"?openLearn("masters"):openLab();});
     } else if (destination==="english") {
       selectTab("english");if(part)appShell.show(part);syncShellNavigation();return;
     } else selectTab(destination);
@@ -6758,7 +6840,7 @@ const LEARN_SECTIONS = {
   notebook:["Caderno de estudos","Guarde posições, anotações e dúvidas para estudar com o tutor."],
   repertoire:["Meu repertório","Treine linhas próprias e importe ou exporte PGN."],
   openings:["Aberturas","Aprenda saídas e defesas e aplique a linha em uma partida."],
-  puzzles:["Puzzles","Encontre a sequência de mate e acompanhe cada lance."],
+  puzzles:["Puzzles","Ache o melhor lance: táticas por nível e por tema."],
   collections:["Coleções","Instale puzzles e partidas comentadas para usar offline."],
   masters:["Biblioteca","Livros para ler do começo ao fim e partidas clássicas comentadas."],
   book:["Livros",""],
@@ -6884,13 +6966,15 @@ function renderLearnMenu() {
 function puzzleTier(rating) {
   return rating<1100?"beginner":rating<1600?"intermediate":"advanced";
 }
+// The name of the tactic is half of the answer: before the end it is told only to who chose to train it.
+const puzzleThemeTold=activity=>activity.done||(activity.theme||"mate")==="mate"||puzzleTheme!=="all"||Boolean(activity.trainingTheme)&&activity.trainingTheme!=="all";
 function startPuzzle(data) {
   puzzle?.verification?.abort();
   TK++; i=0; lock=false; sel=null; pen=false; pf=null; arrows=[]; hint=null; AN=null;
   g=new Chess(data.fen); flip=g.turn()==="b";
   puzzle={...data, studyAuthority:playerStudy.capture(),node:data.tree, marks:Array(data.total).fill("pending"), index:0, solution:null, done:false};
   const theme=data.theme||"mate";
-  learningMessage(uiText(puzzleIsMate(puzzle)?"Encontre o primeiro lance.":PUZZLE_THEMES[theme][1]));
+  learningMessage(uiText(puzzleIsMate(puzzle)?"Encontre o primeiro lance.":puzzleThemeTold(puzzle)?PUZZLE_THEMES[theme][1]:"Olhe xeques, capturas e ameaças dos dois lados."));
   draw(); $("#appMain").scrollTop=0;
   $("#puzzleBoardHeader h2")?.focus({preventScroll:true});
 }
@@ -6900,7 +6984,7 @@ const PUZZLE_STATUS = {
 };
 function puzzlePanel() {
   const {rating,total,marks,solution,done,id,review,theme="mate",themes,saving,saveIssue}=puzzle;
-  const title=theme==="mate"?uiText("Mate em {count}",{count:total}):uiText(PUZZLE_THEMES[theme][0]);
+  const title=theme==="mate"?uiText("Mate em {count}",{count:total}):uiText(puzzleThemeTold(puzzle)?PUZZLE_THEMES[theme][0]:"Ache o melhor lance");
   const dots=marks.map((mark,index)=>
     '<span class="puzzle-dot '+mark+'" role="img" aria-label="'+uiText("Lance {index}, {status}",{index:index+1,status:uiText(PUZZLE_STATUS[mark])})+'">'+
       ({pending:"",correct:"✓",retry:"×",revealed:"·"}[mark])+'</span>').join("");
@@ -6966,7 +7050,7 @@ async function puzzleMove(m) {
     const active=puzzle, token=TK, controller=new AbortController();
     active.verification=controller;
     lock=true;
-    learningMessage(mate?"Verificando se a alternativa mantém o mate…":"Comparando a alternativa com a solução cadastrada…");
+    learningMessage(mate?"Verificando se a alternativa mantém o mate…":"Conferindo o seu lance…");
     draw();
     const history=g.history(), fen=g.fen();
     const variation=mate?await verifyPuzzleMate(active.fen,history,fen,m,remaining-1,controller.signal):
@@ -6982,7 +7066,7 @@ async function puzzleMove(m) {
       return applyPuzzleMove(code);
     }
     if (!variation) {
-      const notice=uiText("A verificação ficou inconclusiva. Tente outro lance ou"), reveal=uiText("veja a solução cadastrada");
+      const notice=uiText("Não deu para confirmar esse lance, e ele não conta como erro. Tente outro ou"), reveal=uiText("veja a solução");
       msg(notice+' <button id="revealPuzzle">'+reveal+'</button>.',true,{text:notice+" "+reveal+".",lang:uiLanguage});
       $("#revealPuzzle").onclick=revealPuzzleMove;
       draw(); return;
@@ -6991,7 +7075,7 @@ async function puzzleMove(m) {
   if (mark==="pending") {
     puzzle.marks[current]="retry";
     learningMessage(mate?uiText("Esse lance não confirmou o mate em {count}. Tente mais uma vez.",{count:puzzle.marks.length-current}):
-      uiText("A análise encontrou um resultado inferior ao da solução cadastrada.")+" "+uiText(PUZZLE_THEMES[puzzle.theme][1]),true);
+      uiText("Há um lance melhor.")+" "+uiText(puzzleThemeTold(puzzle)?PUZZLE_THEMES[puzzle.theme][1]:"Olhe xeques, capturas e ameaças dos dois lados."),true);
     void explainPuzzleMistake(puzzle,g.fen(),m);
   } else return revealPuzzleMove();
   draw();
@@ -7358,6 +7442,7 @@ const historyReady = loadHistory().then(async loaded=>{
   window.lanceStartup?.ready();
   workspaceLayout.apply();
   void openMatch.start();
+  accountPeople.tell();
   autoAnalysis.start(6000);
   void roomRestoreSession().finally(()=>{notifications.start();appUpdates.start();void appFaults.start();});
   // Optional collections must not delay the usable local shell.
@@ -7367,7 +7452,14 @@ const historyReady = loadHistory().then(async loaded=>{
   window.lanceStartup?.fail();
 });
 if (!window.LanceFiles && "serviceWorker" in navigator && location.protocol!=="file:") {
-  navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Cache offline",error.message));
+  navigator.serviceWorker.register("./sw.js").then(appUpdates.site).catch(error=>console.warn("Cache offline",error.message));
+  // Short of space, a browser throws away what a site kept unless the site asked it not to. Asked once there is something to lose.
+  // Firefox would put a question on the screen that few can answer, so there it is not asked.
+  if (navigator.storage?.persist&&!navigator.userAgent.includes("Firefox/")) {
+    const keep=()=>navigator.storage.persisted().then(kept=>kept||navigator.storage.persist()).catch(()=>{});
+    window.addEventListener("study-day",keep);
+    if (studyDays.own()) void keep();
+  }
 }
 </script>
 </body></html>

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { handleStudy, studyActions } from "./study.mjs";
 import { createClient } from "@supabase/supabase-js";
-import { applyAction, GameConflict, clockAt } from "./game.mjs";
+import { applyAction, forgotten, GameConflict, clockAt } from "./game.mjs";
 import { handleContributions } from "./contributions.mjs";
 import { handleDeleteAccount } from "./delete-account.mjs";
 
@@ -59,7 +59,17 @@ async function readBody(request:Request,limit:number) {
   }
 }
 
+/* Every request counts for the monthly limit of the provider, refused ones too. One in twenty writes down twenty, after the answer,
+   and never delays or breaks it. Without proposal 049 nothing is written. */
+const COUNTED=20;
+function countCall() {
+  if (Math.random()*COUNTED>=1) return;
+  const writing=admin.rpc("lance_count_calls",{amount:COUNTED}).then(()=>{},()=>{});
+  (globalThis as {EdgeRuntime?:{waitUntil(work:PromiseLike<unknown>):void}}).EdgeRuntime?.waitUntil(writing);
+}
+
 Deno.serve(async request=>{
+  if (request.method!=="OPTIONS") countCall(); // the provider does not charge the question the browser asks before
   const origin=request.headers.get("Origin")||"";
   const headers: Record<string,string>={"Cache-Control":"no-store","Vary":"Origin"};
   if (origins.includes(origin)) {
@@ -201,6 +211,15 @@ Deno.serve(async request=>{
     return await admin.from("private_rooms").update(changes)
       .eq("code",room.code).eq("revision",room.revision).select().maybeSingle();
   };
+  // An account keeps four open rooms. The forgotten ones only counted as open because nobody looked at them again.
+  if (["create","simulCreate"].includes(action.type)) {
+    const {data:open}=await admin.from("private_rooms").select("*")
+      .or("white_id.eq."+user.id+",black_id.eq."+user.id).in("status",["waiting","playing"]).limit(20);
+    if ((open?.length??0)>=4) for (const room of open!) {
+      const closed=forgotten(room,now);
+      if (closed) await saveRoom(room,closed);
+    }
+  }
   if (action.type==="simulCreate"||action.type==="simulState") {
     const create=action.type==="simulCreate";
     if (create&&!Array.isArray(action.boards)) return json({error:"Tabuleiros inválidos."},400);

@@ -554,7 +554,7 @@ function labPresentation(panel) {
 function labPanel() {
   const panel=$("#learnActivity");
   if(studio.labDemo)return labPresentation(panel);
-  panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><div class="eyebrow">'+uiText("Ferramentas de análise")+'</div><h2 tabindex="-1">'+uiText("Laboratório")+'</h2><p class="lede">'+uiText("Jogue pelos dois lados para explorar a posição.")+'</p></header><section class="fen-card"><label for="studioFen">'+uiText("Posição FEN")+'</label><textarea id="studioFen" rows="2" spellcheck="false" autocapitalize="none"></textarea><p id="labFenStatus" role="status"></p><div class="action-grid"><button class="primary" id="studioLoad">'+uiText("Carregar posição")+'</button><button id="studioEditor">'+uiText("Editar tabuleiro")+'</button></div></section><section class="fen-card"><h3>'+uiText("Ferramentas")+'</h3><div class="action-grid"><button id="studioReset">'+uiText("Recomeçar")+'</button><button id="studioFlip" aria-pressed="'+flip+'">'+uiText("Inverter tabuleiro")+'</button><button id="studioNotebook">'+uiText("Salvar no caderno")+'</button></div></section>'+
+  panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><div class="eyebrow">'+uiText("Ferramentas de análise")+'</div><h2 tabindex="-1">'+uiText("Laboratório")+'</h2><p class="lede">'+uiText("Jogue pelos dois lados para explorar a posição.")+'</p></header><section class="fen-card"><label for="studioFen">'+uiText("Posição FEN")+'</label><textarea id="studioFen" rows="2" spellcheck="false" autocapitalize="none"></textarea><p id="labFenStatus" role="status"></p><div class="action-grid"><button class="primary" id="studioLoad">'+uiText("Carregar posição")+'</button><button id="studioEditor">'+uiText("Editar tabuleiro")+'</button></div></section><section class="fen-card"><h3>'+uiText("Ferramentas")+'</h3><div class="action-grid"><button id="labUndo">'+uiText("Voltar um lance")+'</button><button id="studioReset">'+uiText("Recomeçar")+'</button><button id="studioFlip" aria-pressed="'+flip+'">'+uiText("Inverter tabuleiro")+'</button><button id="studioNotebook">'+uiText("Salvar no caderno")+'</button></div></section>'+
     (!window.LanceDesktopEngine?'<section class="fen-card"><h3>'+uiText("Análise da posição")+'</h3><div class="action-grid"><button id="labAnalyze">'+uiText("Analisar com Lite")+'</button><button id="labCancelAnalysis" hidden>'+uiText("Cancelar")+'</button></div><p role="status" id="labAnalysisStatus"></p></section>':"")+
     '<button type="button" class="learn-back" id="studioBack" hidden>'+uiText("Voltar")+'</button></article>';
   const field=$("#studioFen");field.value=studio.fenDraft??g.fen();
@@ -578,9 +578,16 @@ function labPanel() {
     $("#fenWorkspaceHeading h2")?.focus({preventScroll:true});
   };
   field.oninput=()=>{studio.fenDraft=field.value;field.removeAttribute("aria-invalid");$("#labFenStatus").textContent="";};
-  $("#studioLoad").onclick=()=>{try{openStudio(null,validateLabFen(field.value).fen());$("#studioFen").focus({preventScroll:true});}catch(error){$("#labFenStatus").textContent=errorText(error);field.setAttribute("aria-invalid","true");field.setAttribute("aria-describedby","labFenStatus");field.focus();}};
+  $("#studioLoad").onclick=()=>{try{openStudio(null,validateLabFen(field.value).fen());$("#fenWorkspaceHeading h2")?.focus({preventScroll:true});}catch(error){$("#labFenStatus").textContent=errorText(error);field.setAttribute("aria-invalid","true");field.setAttribute("aria-describedby","labFenStatus");field.focus();}};
   $("#studioEditor").onclick=beginEditor;
-  $("#studioBack").onclick=()=>{openLearn(learnSection);$("#openStudio")?.focus({preventScroll:true});};
+  // The laboratory is a board: its back leaves it, instead of stopping at a screen with one button.
+  $("#studioBack").onclick=()=>{openLearn(learnSection);$("#learnHome")?.click();};
+  $("#labUndo").disabled=$("#studioReset").disabled=!g.history().length;
+  $("#labUndo").onclick=()=>{
+    if(!g.undo())return;
+    sel=null;pf=null;arrows=[];hint=null;AN=null;cancelLabAnalysis();delete studio.fenDraft;st();draw();
+    ($("#labUndo").disabled?$("#studioFlip"):$("#labUndo")).focus({preventScroll:true});
+  };
   $("#studioReset").onclick=()=>{openStudio(null,studio.fen);$("#studioReset").focus({preventScroll:true});};
   $("#studioFlip").onclick=()=>{flip=!flip;sel=null;draw();$("#studioFlip").focus({preventScroll:true});};
   $("#studioNotebook").onclick=()=>editNotebook(null,g.fen());
@@ -599,6 +606,7 @@ function openStudio(study=null,fen=new Chess().fen(),notebook=null) {
   draw(); $("main").scrollTop=0;
   if (notebook) $("#studyPositionHeading h2, #learnActivity h2")?.focus({preventScroll:true});
 }
+function openLab() {openLearn("lab");$("#openStudio").click();}
 function studioPanel() {
   if (studio.editor) return renderEditor($("#learnActivity"));
   if (studio.curriculum) return curriculumPanel();
@@ -680,7 +688,7 @@ async function bindDesktopAnalysis(panel,activity) {
       try {
         if (action==="install") {
           const result=await engine.install(uiLanguage);
-          text=uiText(result.ok?"Stockfish completo instalado.":result.cancelled?"Operação cancelada.":"Não foi possível instalar o motor.");
+          text=uiText(result.ok?"Stockfish completo instalado.":result.cancelled?"Operação cancelada.":"Não foi possível instalar o motor. Confira a internet e o espaço e tente de novo.");
         } else {
           let result=action==="native"?await evalDesktopFen(fen):await evalFen(fen,"deep");
           if (!result&&action==="native"&&activity===studio&&g.fen()===fen) result=await evalFen(fen,"deep");
@@ -744,5 +752,5 @@ function learnMore(menu,section) {
     const study=STUDIES.find(item=>item.id===button.dataset.study);
     void openGuide("ending",study.id);
   });
-  if ($("#openStudio")) $("#openStudio").onclick=()=>{openStudio();$("#studioFen")?.focus({preventScroll:true});};
+  if ($("#openStudio")) $("#openStudio").onclick=()=>{openStudio();$("#fenWorkspaceHeading h2")?.focus({preventScroll:true});}; // never the text field: it would open the keyboard
 }

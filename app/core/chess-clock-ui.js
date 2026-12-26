@@ -82,8 +82,8 @@ const physicalClockPanel = (() => {
     fieldset.innerHTML = '<legend></legend><div class="clock-fields"></div>';
     fieldset.querySelector("legend").textContent = uiText("Período {number}", { number });
     const fields = [
-      ["white", "Brancas (s)", white, 1, 35999],
-      ["black", "Pretas (s)", black, 1, 35999],
+      ["white", "Brancas (min)", white / 60, .01, 599],
+      ["black", "Pretas (min)", black / 60, .01, 599],
       ["extra", "Adicional por lance (s)", extra, 0, 600],
       ["moves", "Lances para o próximo período", moves || 40, 1, 999]
     ];
@@ -93,7 +93,7 @@ const physicalClockPanel = (() => {
       caption.dataset.uiText = text;
       caption.textContent = uiText(text);
       const input = document.createElement("input");
-      Object.assign(input, { name, type: "number", min, max, value, required: true });
+      Object.assign(input, { name, type: "number", min, max, value, required: true, step: ["white", "black"].includes(name) ? "any" : 1 });
       label.append(caption, input);
       fieldset.querySelector(".clock-fields").append(label);
     }
@@ -222,7 +222,7 @@ const physicalClockPanel = (() => {
       const value = name => node.querySelector('[name="' + name + '"]').valueAsNumber;
       const count = node.querySelector('[name="moves"]');
       return {
-        time: [value("white") * 1000, value("black") * 1000], extra: mode.value === "fixed" ? 0 : value("extra") * 1000,
+        time: ["white", "black"].map(name => Math.round(value(name) * 60) * 1000), extra: mode.value === "fixed" ? 0 : value("extra") * 1000,
         moves: count.disabled ? 0 : count.valueAsNumber
       };
     });

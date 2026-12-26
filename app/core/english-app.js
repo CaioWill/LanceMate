@@ -38,7 +38,7 @@ const itemUnit=x=>x.k==="card"?unitOf(x.id):x.k==="story"?x.u:ofPhrase(x.id);
 /* o que os erros e os cartões de hoje precisam ter carregado */
 const unitsOf=p=>[ofPhrase(D.M.pts[p]?.ev[0]?.id),isW(p)?unitOf(p.slice(2)):K[p]?.u];
 const dueUnits=()=>[...T.due(D.M,now()).slice(0,8).flatMap(unitsOf),...T.owed(D.M,now()).slice(0,6).map(ofPhrase),...X.dueCards(IDS()).map(unitOf)];
-const extras=()=>Object.keys(D.extra),mores=()=>Object.keys(D.cards).filter(id=>MW.has(MW.setOf(id))),IDS=()=>[...IDX.flatMap(u=>u.words),...extras(),...mores()],L=()=>B.units.find(u=>u.id===D.unit),words=()=>IDX.find(u=>u.id===D.unit).words;
+const extras=()=>Object.keys(D.extra).filter(id=>!X.card(id).off),mores=()=>Object.keys(D.cards).filter(id=>!X.card(id).off&&MW.has(MW.setOf(id))),IDS=()=>[...IDX.flatMap(u=>u.words),...extras(),...mores()],L=()=>B.units.find(u=>u.id===D.unit),words=()=>IDX.find(u=>u.id===D.unit).words;
 /* palavra do curso, ou palavra que o aluno mandou de uma história: sem desenho, com a frase no lugar */
 const own=id=>{const x=D.extra[id];return x&&{id,x:1,en:x.en,pt:x.pt,col:"",care:"",syn:[],re:new RegExp("\\b"+x.form.replace(/[^\w' -]/g,"")+"\\b"),s:{model:x.s[0],pt:x.s[1]}};};
 /* nome curto para as listas: corta na vírgula de fora dos parênteses; se outra palavra tem o mesmo nome, mostra o sentido inteiro */
@@ -161,7 +161,7 @@ function focus(){
   if(step<6)return {h:step?"Continuar a regra":"Entender a regra",why:"Primeiro você tenta. Depois descobre, entende e confere.",b:"Abrir",art:"agree",go:()=>{view={k:"teoria"};}};
   if(s<all&&s<5+doneIn("A"))return {h:"Mais palavras",why:`Você já viu ${s} de ${all}.`,b:"Abrir cartões",art:fresh,go:()=>startCards(moreCards())};
   const n=newOnes()[0],past=k=>!n||n.serie>=k,u=L();
-  if(voice&&past("C")&&doneOf(ears(u))<ears(u).length)return {h:"Ouvir",why:"Frases curtas em voz alta. Dá para ouvir devagar.",b:"Ouvir",art:"listen",go:listen};
+  if(voice&&!quiet()&&past("C")&&doneOf(ears(u))<ears(u).length)return {h:"Ouvir",why:"Frases curtas em voz alta. Dá para ouvir devagar.",b:"Ouvir",art:"listen",go:listen};
   if(past("E")&&doneOf(reads(u))<reads(u).length)return {h:"Ler uma história",why:`“${u.T.title}”. Toque em qualquer palavra para ver o que ela quer dizer.`,b:"Ler",art:u.T.art,go:()=>act.ler()};
   if(n&&canShort())return {h:"Encurtar esta unidade",why:"Você acertou as últimas 15 de primeira. Prove a regra em poucas frases, e o resto fica livre. Se errar, volta o caminho completo.",b:"Provar a regra",art:"contract",go:()=>act.shorten(),alt:["Fazer todas as frases","full"]};
   if(n){const z=short(),m=newOnes().length;return {h:"Escrever frases",why:z?`Você foi muito bem até aqui. ${m===1?"Falta 1 frase":`Faltam ${m} frases`} para concluir. As outras são livres.`:`${serName(n.serie)}: ${20-newOnes(n.serie).length} de 20 prontas. O que você errar volta na mesma sessão.`,b:"Escrever",art:"contract",go:()=>z?act.prove():series(n.serie)};}
@@ -310,7 +310,8 @@ const unitBar=u=>`<div class="en-head"><button class="en-un" data-a="units" aria
 const wordTile=id=>{const o=X.card(id),w=word(id);return `<button class="en-mini" data-a="open" data-w="${id}">${art(id,1)}<span><span ${o.lv?'lang="en"':""}>${esc(o.lv||!w?enOf(id):nameOf(w))}</span><span class="en-dots" role="img" aria-label="nível ${Math.min(4,o.lv)} de 4">${[1,2,3,4].map(i=>`<i class="${o.lv>=i?"on":""}"></i>`).join("")}</span></span></button>`;};
 /* a ligação: opcional, só onde o aparelho aguenta. O curso guarda em que unidades a pessoa já conversou e a frase que ela pode melhorar */
 /* Aprender tem dois lados, como no xadrez: o percurso das unidades e o que se faz fora de ordem */
-let learn="path",phrases=false;/* phrases: as cinco séries de frases abertas na lista da unidade */
+/* saiu do app para ver um episódio há pouco: volta no lado em que está o "Continuar" dele */
+let learn=Date.now()-(D.watch?.ts||0)<6*36e5?"explore":"path",phrases=false;/* phrases: as cinco séries de frases abertas na lista da unidade */
 const LEARN=()=>seg("learn",[["path","Percurso"],["explore","Explorar"]],learn,"Seções").replace("en-seg","en-seg en-tabs");
 /* uma linha das telas de menu: desenho, nome, uma frase curta. Sem ação, é só leitura */
 const line=(i,t,s,a="",x="")=>a?`<button class="en-step" data-a="${a}" ${x}><span class="en-ring"><span>${ic(i)}</span></span><b>${t}</b><span class="en-sm">${s}</span>${ic("go")}</button>`:`<div class="en-step"><span class="en-ring"><span>${ic(i)}</span></span><b>${t}</b><span class="en-sm">${s}</span></div>`;
@@ -432,21 +433,23 @@ const picks=(x,a)=>`<div class="en-opts en-list" lang="en">${order(x).map(i=>opt
 const order=x=>{let h=7;for(const c of x.id+x.o[0])h=(h*31+c.charCodeAt(0))>>>0;return x.o.map((_,i)=>[(h=(h*1103515245+12345)>>>0),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);};
 /* resultado de uma escolha: certa mostra a frase; errada mostra a escolhida e a certa, com a diferença marcada */
 const chose=(ok,o,x)=>ok?result({k:"good",h:praise(x.n),show:said1(esc(o.right),o.pt),...x}):result({k:"bad",h:"Quase lá!",show:pairs([["Você escolheu",o.wrong?mark(o.resp,o.right,"u"):tap(mark(o.resp,o.right,"u"))],["O certo",tap(mark(o.right,o.resp),o.pt),"en-right"]])+TIP,...x});
+/* sem fone, no ônibus ou na aula: por uma hora o curso segue com o resto. O que já foi ouvido está guardado, e o que falta espera. */
+const cant=()=>`<button class="en-link" data-a="semsom">Não posso ouvir agora</button>`,quiet=()=>{const left=D.quiet-now();return left>0&&left<=36e5;};
 function hear(Z,it){
   if(!voice)return noVoice();
   const x=part(it.id),f=Z.fb;
   /* trecho: a pergunta é sobre o sentido, e o texto só aparece depois */
   if(x.say){
     if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a]},{n:Z.i,why:md(x.why),say:x.say,more:`<p class="en-sm" lang="en">${tap(esc(x.q))}</p><p class="en-trecho" lang="en">${tap(esc(x.say),x.pt)}</p><p class="en-sm">${esc(x.pt)}</p>${f.ok?"":'<p class="en-sm">Este ponto volta na revisão.</p>'}`});
-    return [`<div class="en-cx"><p class="en-sm">Ouça o trecho e responda</p><h1 class="en-pt" lang="en">${tap(esc(x.q))}</h1></div>${player(x.say)}${picks(x,"hear")}`,check1()];
+    return [`<div class="en-cx"><p class="en-sm">Ouça o trecho e responda</p><h1 class="en-pt" lang="en">${tap(esc(x.q))}</h1></div>${player(x.say)}${picks(x,"hear")}${cant()}`,check1()];
   }
   if(f)return chose(f.ok,{resp:x.o[f.pick],right:x.o[x.a],pt:x.pt},{n:Z.i,why:f.ok?esc(x.pt):md(x.why),say:x.o[0],more:f.ok?para(md(x.why),"en-sm"):`<p class="en-sm">${esc(x.pt)}</p><p class="en-sm">Este ponto volta na revisão.</p>`});
-  return [`${top("Ouça e escolha","O que foi dito?")}${player(x.o[0])}${picks(x,"hear")}`,check1()];
+  return [`${top("Ouça e escolha","O que foi dito?")}${player(x.o[0])}${picks(x,"hear")}${cant()}`,check1()];
 }
 function dictation(Z,it){
   if(!voice)return noVoice();
   const s=BY[it.id],f=Z.fb,t=T.natural(s.model),good=f&&(f.state==="certa"||f.state==="detalhe");
-  if(!f||Z.st!=="fb")return [`${top(it.again?"Mais uma vez":"Ouça quantas vezes quiser","Escreva o que ouvir")}${player(t)}<textarea class="en-input" id="ans" rows="1" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="O que você ouviu" placeholder="Escreva aqui">${esc(draft)}</textarea>${wide("dunno","Não sei","ask")}`,go("check","Conferir")];
+  if(!f||Z.st!=="fb")return [`${top(it.again?"Mais uma vez":"Ouça quantas vezes quiser","Escreva o que ouvir")}${player(t)}<textarea class="en-input" id="ans" rows="1" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="O que você ouviu" placeholder="Escreva aqui">${esc(draft)}</textarea>${wide("dunno","Não sei","ask")}${cant()}`,go("check","Conferir")];
   /* na primeira vez, só o lugar do que faltou; no fim, a frase inteira com o que faltou marcado */
   const lost=f.heard?f.heard.filter(w=>!w.ok).length:0,line=(f.heard||[]).map(({w,ok})=>ok?esc(w):f.end?`<mark>${esc(w)}</mark>`:`<span class="en-blank" style="width:${Math.max(2,Math.min(9,w.length))}ch"><span class="en-sr" lang="pt-BR">faltou uma palavra</span></span>`).join(" ");
   const som=s.som?para(md(s.som)):"",plan=f.plan?.length?`<p class="en-sm">${f.plan.map(esc).join(" ")}</p>`:"";
@@ -486,7 +489,7 @@ function story(u,Z){
   const body=s.text.map(par=>`<p>${par.map(([en])=>{n++;const i=n;let k=-1;return `<span class="${pick?.[0]===i?"en-sent":""}">${chunks(en).map(c=>{if(c.x!==undefined)return esc(c.x);k++;return `<span class="en-w ${s.news.some(([w])=>w===c.w.toLowerCase()||w===T.form(c.w.toLowerCase())?.b)?"en-new":""} ${pick?.[0]===i&&pick[1]===k?"on":""}" role="button" tabindex="${i+k?-1:0}" data-a="word" data-s="${i}" data-k="${k}">${esc(c.w)}</span>`;}).join("")}</span>`;}).join(" ")}${voice?`<button class="en-round livro-ouvir" data-a="say" data-x="${esc(par.map(([en])=>en.replace(/_/g,"")).join(" "))}" aria-label="Ouvir este parágrafo">${ic("ear")}</button>`:""}</p>`).join("");
   let foot=view?.k==="historia"?go("unread","Voltar à pergunta"):go("next","Ir para as perguntas");
   if(pick){
-    const [en,pt]=all[pick[0]],raw=chunks(en).filter(c=>c.w)[pick[1]].w,m=meaning(raw,u),id=m.id||"x:"+m.en,has=m.id?X.card(m.id).lv>0:Boolean(D.extra[id]),name=/^nome /.test(m.pt)||SMALL.has(m.en);
+    const [en,pt]=all[pick[0]],raw=chunks(en).filter(c=>c.w)[pick[1]].w,m=meaning(raw,u),id=m.id||"x:"+m.en,has=m.id?X.card(m.id).lv>0:Boolean(D.extra[id])&&!X.card(id).off,name=/^nome /.test(m.pt)||SMALL.has(m.en);
     foot=gloss(esc(/^nome /.test(m.pt)?raw:m.en),esc(m.pt),`${m.more?`<p class="en-sm">${md(m.more)}</p>`:""}<p class="en-sm">${esc(pt)}</p>`,raw,"unword",name?"":has?1:`data-a="keep" data-w="${esc(id)}"`)+foot;
   }
   return [`<div class="en-card">${ART.svg(s.art,"")}</div>${top("Toque em uma palavra para ver o que é",esc(s.title),"",1)}${newWords(s.news)}<div class="en-story" lang="en" role="group" aria-label="História">${body}</div>`,foot,pick?"en-pickfoot":"",0];
@@ -518,7 +521,7 @@ function phrase(Z,it){
   if(it.k==="gap"){const [w,a,b]=hole(it);return [`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt en-hole" lang="en">${tap(`${esc(w.slice(0,a).join(" "))} <b class="en-gap"><span class="en-sr" lang="pt-BR">lacuna</span></b> ${esc(w.slice(b+1).join(" "))}`,s.pt)}</h1><p class="en-mut">${esc(s.pt)}</p></div><input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="O que falta na frase" placeholder="${b>a?`Escreva as ${b-a+1} palavras`:"Escreva a palavra"}" value="${esc(draft)}">${wide("dunno","Não sei","ask")}`,go("check","Conferir")];}
   let field;
   if(mode==="escolher"){const l=choices(s);field=`<div class="en-opts en-list" lang="en" role="group" aria-label="Escolha a frase em inglês">${l.map(x=>opt("chosen","i",x.id,esc(x.model))).join("")}</div>`;}
-  else if(mode==="montar"){Z.tiles=Z.tiles||tiles(s);const u=Z.put||(Z.put=[]);field=`<div class="en-tiles en-drop" lang="en" role="group" aria-label="Sua frase">${u.map((k,i)=>`<button data-a="untile" data-i="${i}">${esc(Z.tiles[k])}</button>`).join("")||'<span class="en-mut" lang="pt-BR">Toque nas palavras, na ordem</span>'}</div><div class="en-tiles" lang="en" role="group" aria-label="Palavras para usar">${Z.tiles.map((w,i)=>`<button data-a="tile" data-i="${i}" ${u.includes(i)?'class="used" disabled aria-hidden="true"':""}>${esc(w)}</button>`).join("")}</div>`;}
+  else if(mode==="montar"){Z.tiles=Z.tiles||tiles(s);const u=Z.put||(Z.put=[]);field=`<div class="en-tiles en-drop" lang="en" role="group" aria-label="Sua frase">${u.map((k,i)=>`<button data-a="untile" data-i="${i}">${esc(Z.tiles[k])}</button>`).join("")||'<span class="en-mut" lang="pt-BR">Toque nas palavras ou arraste, na ordem</span>'}</div><div class="en-tiles" lang="en" role="group" aria-label="Palavras para usar">${Z.tiles.map((w,i)=>`<button data-a="tile" data-i="${i}" ${u.includes(i)?'class="used" disabled aria-hidden="true"':""}>${esc(w)}</button>`).join("")}</div>`;}
   else field=`<textarea class="en-input" id="ans" rows="1" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Sua frase em inglês" placeholder="Escreva aqui">${esc(draft||(fix&&!Z.try?it.old:""))}</textarea>`;
   const sw=it.q?wide("reread","Ver a história","page"):fix?"":`<div class="en-seg" role="group" aria-label="Como responder">${[...(canPick(it,s)?[["escolher","check","Escolher"]]:[]),["montar","tiles","Montar"],["escrever","pen","Escrever"],...(voice&&!canPick(it,s)?[["ouvir","ear","Ditado"]]:[])].map(([k,i,n])=>`<button data-a="mode" data-m="${k}" aria-pressed="${mode===k}">${ic(i)}${n}</button>`).join("")}</div>`;
   const hp=Z.hint||0,more=!it.q&&hp<3&&mode!=="escolher"||!it.q&&!hp&&s.w.length;
@@ -597,7 +600,9 @@ function unitWords(){
   const l=words(),due=X.dueCards(l).length;
   return [`${top(esc(L().title),"Palavras desta unidade")}<p class="en-mut">${seen()>=l.length?`As ${l.length} já foram vistas.`:`Você já viu ${seen()} de ${l.length}.`} Toque em uma para ver o cartão.</p><div class="en-grid">${l.map(wordTile).join("")}</div>`,seen()<l.length?go("newwords","Aprender palavras novas"):due?go("cards","Rever os cartões de hoje"):go("exit","Voltar à unidade"),"",seen()/l.length];
 }
-const openCard=()=>{const w=word(view.w),o=X.card(w.id);return [whole(w,`${w.care&&w.alt?`<p class="en-sm">${md(w.care)}</p>`:""}${w.col&&!noArt(w)?`<p class="en-sm">Combina com: <i lang="en">${esc(w.col)}</i></p>`:""}${o.lv?`<p class="en-sm">Nível ${Math.min(4,o.lv)} de 4. Volta ${when(o.due)}.</p>`:""}`),go("close","Fechar")];};
+const openCard=()=>{const w=word(view.w),o=X.card(w.id);return [whole(w,`${w.care&&w.alt?`<p class="en-sm">${md(w.care)}</p>`:""}${w.col&&!noArt(w)?`<p class="en-sm">Combina com: <i lang="en">${esc(w.col)}</i></p>`:""}${o.lv?`<p class="en-sm">Nível ${Math.min(4,o.lv)} de 4. Volta ${when(o.due)}.</p>`:""}`)+(o.lv&&removable(w.id)?`<button class="en-btn en-wide" data-a="drop" data-w="${w.id}">Tirar dos meus cartões</button>`:view.was?`<p class="en-sm" role="status">Fora dos seus cartões.</p><button class="en-btn en-wide" data-a="undrop" data-w="${w.id}">Colocar de volta</button>`:""),go("close","Fechar")];};
+/* a palavra que a pessoa guardou por conta própria pode sair; a das unidades por onde ela já passou faz parte do curso */
+const removable=id=>{const u=IDX.findIndex(x=>x.words.includes(id));return u<0||u>IDX.findIndex(x=>x.id===D.unit)&&!IDX[u].words.some(w=>w!==id&&X.card(w).lv);};
 
 /* ---------- primeira vez e teste de nível ---------- */
 const firstTime=()=>`<div class="en-page en-first"><div class="en-card">${ART.svg("fourfriends","")}</div><div class="en-cx"><h1>Por onde começar?</h1><p class="en-mut">Nada fica trancado. Você troca de unidade quando quiser.</p></div><div class="en-starts">${[["zero","learn","Nunca estudei","Do zero, com desenhos."],["pouco","book","Sei um pouco","Frases do dia a dia."],["teste","tutor","Descobrir meu nível","Até 8 perguntas."]].map(([m,i,t,d])=>`<button class="en-pick" data-a="start" data-m="${m}"><span class="en-startic">${ic(i)}</span><span><b>${t}</b><span class="en-sm">${d}</span></span>${ic("go")}</button>`).join("")}</div></div>`;
@@ -706,7 +711,7 @@ const pause=()=>{view=D.ses?{k:"menu"}:null;};
 const toList=()=>{if(view?.k!=="cartao"||!view.list)return false;view=view.list;return true;};
 /* Livro e série: carregar o texto, desenhos e guardar palavra nos cartões */
 const shelf={load:l=>Promise.all(l.map(src=>script(src,true))),art:(id,label)=>ART.svg(id,label),cover:id=>`<span class="en-cover" data-c="${id}">${ART.has(id)?ART.svg(id,""):""}</span>`,
-  before:u=>IDX.findIndex(x=>x.id===D.unit)<IDX.findIndex(x=>x.id===u),cardId:en=>{const id=en.replace(/ /g,"-");return unitOf(id)?id:"x:"+en;},known:id=>id.startsWith("x:")?Boolean(D.extra[id]):X.card(id).lv>0,
+  before:u=>IDX.findIndex(x=>x.id===D.unit)<IDX.findIndex(x=>x.id===u),cardId:en=>{const id=en.replace(/ /g,"-");return unitOf(id)?id:"x:"+en;},known:id=>id.startsWith("x:")?Boolean(D.extra[id])&&!X.card(id).off:X.card(id).lv>0,
   keep:(w,s,pt)=>{const c=w.en.replace(/ /g,"-"),id=unitOf(c)?c:"x:"+w.en;if(id.startsWith("x:"))D.extra[id]={en:w.en,pt,form:w.w.replace(/[’']s$/,""),s:[s.en,s.pt]};if(!X.card(id).lv)X.grade(id,true);}};
 /* Livro (english-book.js): recebe daqui só o que usa */
 const BK=window.EnglishBook.attach({D:()=>D,studied:()=>studied(),ic,esc,md,go,picks,check:check1,chose,wide,top,gloss,newWords,opt,voice:()=>voice,save:()=>save(),view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
@@ -800,6 +805,7 @@ const act={
   ler:()=>script("english-gloss.js").then(read),hear:b=>{const x=part(D.ses.items[D.ses.i].id);choose(+b.dataset.i,x.o[+b.dataset.i],x.o[x.a]);},ask:b=>{const x=part(D.ses.items[D.ses.i].id);choose(+b.dataset.i,`${x.q} ${x.o[+b.dataset.i]}`,x.o[x.a]);},
   word:b=>{(view?.k==="historia"?view:D.ses).pick=[+b.dataset.s,+b.dataset.k];},unword:()=>{(view?.k==="historia"?view:D.ses).pick=null;},reread:()=>script("english-gloss.js").then(()=>{view={k:"historia"};}),unread:()=>{view=null;},
   keep:b=>{const id=b.dataset.w;if(id.startsWith("x:")){const u=storyUnit(),[s,k]=(view?.k==="historia"?view:D.ses).pick,[en,pt]=u.T.text.flat()[s],raw=chunks(en).filter(c=>c.w)[k].w,m=meaning(raw,u);D.extra[id]={en:m.en,pt:m.pt,form:raw,s:[plain(en),pt]};}if(!X.card(id).lv)X.grade(id,true);},
+  drop:b=>{view.was=X.drop(b.dataset.w);},undrop:b=>{X.undrop(b.dataset.w,view.was);delete view.was;},
   cards:()=>startCards(),cardmode:b=>{D.cardMode=b.dataset.m;},filter:b=>{D.filter=b.dataset.m;return loadAll(dueUnits());},group:b=>{const u=b.dataset.u;D.open=(D.open||D.unit)===u?"-":u;return D.open==="-"?null:load(u);},
   open:b=>{const w=b.dataset.w;return load(unitOf(w)).then(()=>{view={k:"cartao",w,list:/^(palavras|mais|assunto)$/.test(view?.k)?{...view,at:$(".en-main").scrollTop}:null};});},close:()=>{if(!toList())pause();},
   units:()=>{sheet="unidades";},unit:b=>{if(b.dataset.u===D.unit){sheet="";D.tab="aprender";return;}return openUnit(b.dataset.u);},
@@ -816,7 +822,7 @@ const act={
     const know=it.again?[]:T.wrongChoice(D.M,s,x,now(),new Set(IDX.flatMap(u=>u.words)));know.forEach(p=>tally(Z,p,0));if(it.k==="new")day().nv++;else if(it.day)day().rv++;if(!it.again){Z.items.push({k:"again",id:s.id,again:1});Z.res.push({id:s.id,ok:false,p:[]});}
     Z.fb={state:"errada",means:/^resposta curta/.test(x.nota)?"":x.pt,resp:x.model,right:s.model,causes:[],end:true,teach:know.map(p=>isW(p)?`<i lang="en">${esc(T.cap(enOf(p.slice(2))))}</i> é “${esc(word(p.slice(2))?.pt||"")}”.`:`<b>${esc(ptName(p))}.</b> ${md(ptRule(p,T.explain(D.M,p)))}`).join(" "),plan:[it.again?"":"Esta frase volta no fim, e de novo amanhã."].filter(Boolean)};Z.st="fb";
   },
-  mode:b=>{const it=D.ses.items[D.ses.i];if(it.m)it.m=b.dataset.m;else if(easyU(D.unit))D.modes[D.unit]=b.dataset.m;else D.mode=b.dataset.m;Object.assign(D.ses,{put:null,tiles:null});draft="";},tile:b=>{D.ses.put.push(+b.dataset.i);},untile:b=>{D.ses.put.splice(+b.dataset.i,1);},
+  semsom:()=>{D.quiet=now()+36e5;D.ses=view=null;note("Tudo bem. Por uma hora, o próximo passo não vai ser de ouvir.");},mode:b=>{const it=D.ses.items[D.ses.i];if(it.m)it.m=b.dataset.m;else if(easyU(D.unit))D.modes[D.unit]=b.dataset.m;else D.mode=b.dataset.m;Object.assign(D.ses,{put:null,tiles:null});draft="";},tile:b=>{D.ses.put.push(+b.dataset.i);},untile:b=>{D.ses.put.splice(+b.dataset.i,1);},
   freecheck:()=>{const Z=D.ses,x=freeOf(Z.items[Z.i]),v=($("#ans")?.value||"").trim();if(v.split(/\s+/).length<3)return;draft="";Z.fb={free:T.free(v,x),resp:v};Z.st="fb";(D.free=D.free||{})[x.unit]=v;D.M.done[x.id]={ok:true,ts:now(),times:(D.M.done[x.id]?.times||0)+1};},
   freeagain:()=>{const Z=D.ses;draft=Z.fb.resp;Z.fb=null;Z.st="ask";},freeskip:next,
   skipask:skipAsk,hint:()=>{D.ses.hint=(D.ses.hint||0)+1;},dunno:()=>{const Z=D.ses,it=Z.items[Z.i],dit=it.k==="dit",know=it.again||dit?[]:T.dunno(D.M,BY[it.id],now(),it.p);know.forEach(p=>tally(Z,p,0));if(!it.again&&it.k==="new")day().nv++;else if(it.day)day().rv++;if(!it.again){Z.items.push({k:it.k==="dit"?"dit":"again",id:it.id,p:it.p,again:1});Z.res.push({id:it.id,ok:false,p:[]});}Z.fb={state:"nao-reconhecida",dunno:1,right:BY[it.id].model,causes:[],resp:"",end:true,teach:know.map(p=>`<b>${esc(ptName(p))}.</b> ${md(ptRule(p,T.explain(D.M,p)))}`).join(" "),plan:[it.again?"":dit?"Esta frase volta no fim.":"Esta frase volta no fim, e de novo amanhã."].filter(Boolean)};Z.st="fb";},
@@ -832,8 +838,7 @@ const act={
   unsheet:()=>{sheet="";},
   
   ...F.act,
-  /* o número do recomeço viaja: sem ele, o outro aparelho traria tudo de volta */
-  reset:()=>{const n=D.M.vida?.n||0;X.data=D=X.blank();D.M.vida={n:n+1,at:now()};save();return start();},again:()=>start()
+  reset:()=>{if(!X.restart())return;D=X.data;save();return start();},undoreset:()=>{const done=X.undo();D=X.data;if(done)save();return start();},again:()=>start()
 };
 /* ---------- voz: a escolhida em Configurações (core/voices.js); sem ela, a do Android pela ponte ou a do navegador ---------- */
 const VOZ=window.LanceVoice,OWN=()=>SHELL?.voices?.on()?SHELL.voices:null;
@@ -905,7 +910,7 @@ function select(b){
 }
 document.addEventListener("click",e=>{
   if(e.target.matches?.("dialog.en-sheet"))return run("unsheet");
-  const b=e.target.closest("[data-a]");if(!b||b.disabled||swiped&&b.matches(".en-flip"))return;
+  const b=e.target.closest("[data-a]");if(!b||b.disabled||swiped&&b.matches(".en-flip,[data-a=tile],[data-a=untile]"))return;
   if(b.dataset.a==="relatar"){keepDraft();return tellProblem();}                      // por cima da tela: não apaga o que foi escrito nem corta o som
   if(b.dataset.a==="som")return SD.toggle();
   if(b.dataset.a==="olhar")return look(b);
@@ -951,6 +956,23 @@ const drop=e=>{
   c.style.transition="";c.style.transform="";c.dataset.side="";
 };
 document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop);
+/* montar a frase arrastando: do banco para dentro dela, de um lugar para outro, ou para fora. Tocar continua valendo. */
+let tile=null;
+const inner=()=>document.querySelector(".en-drop"),place=(x,y)=>{
+  const box=inner()?.getBoundingClientRect();if(!box||x<box.left-16||x>box.right+16||y<box.top-24||y>box.bottom+16)return -1;
+  const l=[...inner().querySelectorAll("button")].filter(b=>b!==tile.b),k=l.findIndex(b=>{const r=b.getBoundingClientRect();return y<r.top-4||y<=r.bottom+4&&x<r.left+r.width/2;});return k<0?l.length:k;
+},marks=k=>{const l=[...inner()?.querySelectorAll("button")||[]].filter(b=>b!==tile?.b);l.forEach((b,i)=>{b.classList.toggle("antes",i===k);b.classList.toggle("depois",k===l.length&&i===k-1);});};
+document.addEventListener("pointerdown",e=>{const b=e.target.closest?.(".en-tiles [data-a=tile],.en-tiles [data-a=untile]");tile=b&&!b.disabled&&e.isPrimary&&!e.button&&!busy&&D.ses?.put?{b,x:e.clientX,y:e.clientY,i:+b.dataset.i,put:b.dataset.a==="untile"}:null;});
+document.addEventListener("pointermove",e=>{if(!tile)return;const x=e.clientX-tile.x,y=e.clientY-tile.y;if(!tile.on&&Math.hypot(x,y)<10)return;tile.on=true;tile.b.classList.add("leva");tile.b.style.transform=`translate(${x}px,${y}px)`;marks(place(e.clientX,e.clientY));});
+const lay=e=>{
+  if(!tile?.on){tile=null;return;}
+  const {b,i,put}=tile,k=e.type==="pointerup"?place(e.clientX,e.clientY):null,Z=D.ses;marks(-2);tile=null;b.classList.remove("leva");b.style.transform="";
+  swiped=true;setTimeout(()=>{swiped=false;},60);
+  if(k===null||!Z?.put||!b.isConnected||!put&&k<0)return;
+  const [v]=put?Z.put.splice(i,1):[i];if(k>=0)Z.put.splice(k,0,v);
+  SD.play("toque");save();render();
+};
+document.addEventListener("pointerup",lay);document.addEventListener("pointercancel",lay);
 /* botão voltar do Android: fecha a folha, sai do exercício, volta para Aprender; só então deixa sair do app */
 window.lanceNativeBack=()=>{
   if(SD.close(true)||LK.close())return true;
@@ -975,7 +997,7 @@ function start(){
   wire();render();means();
   return loadAll([D.unit,...(D.ses?.items||[]).map(itemUnit)]).then(()=>D.ses?.items.some(x=>x.k==="story"||x.q)?script("english-gloss.js"):0).then(()=>{gone();if(L())render();voices();const more=[...new Set(dueUnits())].filter(id=>exists(id)&&!loaded(id));return more.length?loadAll(more).then(()=>{if(!D.ses||view?.k==="menu")render();}).catch(()=>{}):0;},()=>{failed="start";render();});
 }
-const SET=window.EnglishSettings.attach({D:()=>D,addVoice:draw=>SHELL.voices.add(draw),save:()=>{save();render();},voice:()=>voice,canSpeak:()=>F.can(),spoken:()=>F.ready(),calls:()=>canCall()?SHELL.calls:null,text:(...t)=>SHELL.text(...t),reset:()=>run("reset"),speech:()=>{D.ses&&pause();run("falapacote");SHELL.open("english");}});
+const SET=window.EnglishSettings.attach({D:()=>D,addVoice:draw=>SHELL.voices.add(draw),save:()=>{save();render();},voice:()=>voice,canSpeak:()=>F.can(),spoken:()=>F.ready(),calls:()=>canCall()?SHELL.calls:null,text:(...t)=>SHELL.text(...t),reset:()=>{const was=X.data;run("reset");return X.data!==was;},before:()=>X.before(),undo:()=>run("undoreset"),speech:()=>{D.ses&&pause();run("falapacote");SHELL.open("english");}});
 /* o que o app pede ao curso */
 window.EnglishCourse={
   /* From the widget of the phone: a free call, with the person already chosen. Without a phone that can call, the course just opens. */
@@ -984,7 +1006,7 @@ window.EnglishCourse={
   back:()=>window.lanceNativeBack(),
   visible:on=>{if(!on){keepDraft();hush();F.at(false);if(D.ses&&view?.k!=="menu"){if(D.ses.st==="end")D.ses=null;pause();render();}else if(view?.k==="serie")render();save();}else if(L()&&!sheet&&(!D.ses||view?.k==="menu"))render();},
   busy:()=>Boolean(D.ses&&view?.k!=="menu"||view?.k==="livro"||view?.k==="serie"||view?.k==="estudo"||F.busy()),
-  freeze:()=>{keepDraft();save();frozen=true;},
+  freeze:(keep=true)=>{if(keep){keepDraft();save();}frozen=true;},
   /* O que veio de outro aparelho entra aqui, na memória, sem recarregar a página. No meio de qualquer coisa, nada entra: quem pede tenta depois. */
   quiet:()=>!frozen&&!sheet&&!window.EnglishCourse.busy()&&!(view&&view.k!=="menu"),
   own:()=>{if(!frozen)keepDraft();return D;},

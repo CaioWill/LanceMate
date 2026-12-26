@@ -11,8 +11,12 @@ const appUpdates=(()=>{
 
   // "Atualizar" on its own is also the button that reads a list again, which is another word in English.
   const word=text=>text==="Atualizar"&&uiLanguage==="en"?"Update":uiText(text);
+  // The signed text of a release is in Portuguese. In another language it is not shown: the first opening tells the news in the language of the person.
   const KINDS={
-    offer:s=>({title:uiText("Chegou a versão {version}",s),text:uiText("Você usa a {installed}. São {mb} MB, e nada do que você salvou se perde.",s),yes:"Atualizar",no:"Agora não",logo:true,notes:s.notes}),
+    offer:s=>{
+      const read=uiLanguage==="pt-BR", text=uiText("Você usa a {installed}. São {mb} MB, e nada do que você salvou se perde.",s);
+      return {title:uiText("Chegou a versão {version}",s),text:read?text:text+" "+uiText("Ao abrir a versão nova, o app conta o que mudou."),yes:"Atualizar",no:"Agora não",logo:true,notes:read?s.notes:""};
+    },
     checking:()=>({icon:"find",title:uiText("Procurando atualizações"),text:uiText("Só um momento."),no:"Cancelar"}),
     downloading:s=>({title:uiText("Baixando a versão {version}",s),text:uiText("Pode usar outro app enquanto baixa."),no:"Cancelar",logo:true,locked:true,progress:true}),
     ready:()=>({icon:"ok",title:uiText("Tudo pronto"),text:uiText("O Android vai pedir para você confirmar. Toque em “Atualizar” na tela dele."),yes:"Instalar",no:"Depois"}),
@@ -105,8 +109,52 @@ const appUpdates=(()=>{
     return here;
   }
 
+  /* ---------- the app in the browser ---------- */
+  /* A new version waits, whole, while this page goes on with its own files. It comes in when the person touches the notice, or alone when the page
+     is out of sight; never in the middle of a game, a lesson or a window. */
+  function site(registration) {
+    const HOUR=3600000;let looked=Date.now(), told=null, changing=false;
+    // What is being read aloud, and what was typed and not sent, are also the person's.
+    const typed=()=>[...document.querySelectorAll("textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])")].some(field=>field.offsetParent&&field.value!==field.defaultValue);
+    const quiet=()=>window.lanceUpdateSafe()&&!window.speechSynthesis?.speaking&&!typed();
+    // why: the person touched the notice, so what keeps the new version waiting is said.
+    const later=body=>{told=null;appNotice.show({id:"siteNotice",title:uiText("A versão nova espera"),body:uiText(body),icon:"down"});};
+    function change(why) {
+      if (!registration.waiting) return;
+      if (!quiet()) {if (why===true) later("Termine o que está fazendo ou escrevendo. O aviso volta depois.");return;}
+      const {port1,port2}=new MessageChannel();
+      port1.onmessage=({data})=>{if (data===false) {changing=false;if (why===true) later("Feche as outras abas do LanceMate. O aviso volta depois.");}};
+      changing=true;registration.waiting.postMessage("lancemate-change-version",[port2]);
+    }
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if (changing&&quiet()) location.reload();});
+    function ready() {
+      if (!registration.waiting||!navigator.serviceWorker.controller) return;
+      if (document.hidden) return change();
+      if (told===registration.waiting) return;
+      told=registration.waiting;
+      const tell=()=>appNotice.show({id:"siteNotice",title:uiText("Versão nova pronta"),body:uiText("Toque para abrir. Nada do que você salvou se perde."),icon:"down",act:()=>change(true),waited:()=>setTimeout(tell,5000)});
+      tell();
+    }
+    const follow=worker=>worker?.addEventListener("statechange",()=>{if (worker.state==="installed") ready();});
+    registration.addEventListener("updatefound",()=>follow(registration.installing));follow(registration.installing);
+    document.addEventListener("visibilitychange",()=>{
+      ready();
+      if (document.hidden||Date.now()-looked<HOUR&&Date.now()>=looked) return;
+      looked=Date.now();registration.update().catch(()=>{});
+    });
+    ready();
+  }
+
+  Object.assign(UI_MESSAGES,{
+    "A versão nova espera":["The new version is waiting","La versión nueva espera"],
+    "Termine o que está fazendo ou escrevendo. O aviso volta depois.":["Finish what you are doing or writing. The notice comes back later.","Termina lo que estás haciendo o escribiendo. El aviso vuelve después."],
+    "Feche as outras abas do LanceMate. O aviso volta depois.":["Close the other LanceMate tabs. The notice comes back later.","Cierra las otras pestañas de LanceMate. El aviso vuelve después."],
+    "Versão nova pronta":["New version ready","Versión nueva lista"],
+    "Toque para abrir. Nada do que você salvou se perde.":["Tap to open it. Nothing you saved is lost.","Toca para abrirla. No se pierde nada de lo que guardaste."],
+    "Ao abrir a versão nova, o app conta o que mudou.":["When you open the new version, the app tells you what changed.","Al abrir la versión nueva, la app te cuenta qué cambió."]
+  });
   window.lanceUpdateWindow=draw;
   window.lanceUpdateProgress=progress;
   window.lanceUpdateWindowClose=hide;
-  return Object.freeze({draw,progress,hide,start,showNews,get open() {return Boolean(now);}});
+  return Object.freeze({draw,progress,hide,start,showNews,site,get open() {return Boolean(now);}});
 })();

@@ -24,8 +24,8 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 }
 @media(max-height:700px) and (orientation:portrait) {
  body[data-focus-view="endgame"] #appMain:has(.guide-work) .board-column { max-width:min(100%,45dvh); }
- body[data-focus-view="endgame"] #appMain:has(.guide-work) .unit-intro h2 { font-size:18px; margin:2px 0; }
- body[data-focus-view="endgame"] #appMain:has(.guide-work) .sessionline { min-height:0; margin-bottom:2px; font-size:12px; }
+ body[data-focus-view="endgame"] #appMain:has(.guide-work) .unit-intro h2 { font-size:1.125rem; margin:2px 0; }
+ body[data-focus-view="endgame"] #appMain:has(.guide-work) .sessionline { min-height:0; margin-bottom:2px; font-size:.75rem; }
 }
 /* Back, title and "!" share the first row; the text of the opening comes below, in one column. */
 #appMain:not(.workspace) .opening-detail { grid-template-columns:minmax(48px,1fr) minmax(0,auto) minmax(48px,1fr); }
@@ -34,48 +34,48 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 .opening-intro > p:first-child { margin:0 0 12px; line-height:1.5; }
 .opening-catalog #openingGuide { width:100%; min-height:48px; margin:4px 0; background:var(--accent); color:var(--onaccent); }
 #appMain:has(#lib:not([hidden]) .opening-detail h1) > #ttl { display:none; }
-.opening-catalog .opening-guide-note { margin:4px 0 16px; color:var(--muted); font-size:14px; }
+.opening-catalog .opening-guide-note { margin:4px 0 16px; color:var(--muted); font-size:.875rem; }
 
 /* Lessons */
 .lesson-path { border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 24px; }
-.lesson-progress { display:flex; align-items:center; gap:12px; font-size:14px; color:var(--muted); }
+.lesson-progress { display:flex; align-items:center; gap:12px; font-size:.875rem; color:var(--muted); }
 .lesson-progress progress { flex:1; min-width:60px; height:8px; accent-color:var(--accent); }
 .lesson-next { display:grid; gap:6px; margin:14px 0 0; }
-.lesson-next strong { font-size:19px; line-height:1.3; }
+.lesson-next strong { font-size:1.1875rem; line-height:1.3; }
 .lesson-next .primary { justify-self:start; min-height:44px; margin-top:6px; }
-.lesson-group > h2 { font-size:20px; margin:26px 0 4px; }
+.lesson-group > h2 { font-size:1.25rem; margin:26px 0 4px; }
 .curriculum-catalog details.curriculum-unit { padding:0; }
 .curriculum-unit summary { display:flex; align-items:center; gap:12px; min-height:56px; padding:10px 0; cursor:pointer; list-style:none; }
 .curriculum-unit summary::-webkit-details-marker { display:none; }
-.lesson-number { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:1px solid var(--line); font-size:14px; font-weight:700; color:var(--muted); }
+.lesson-number { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:1px solid var(--line); font-size:.875rem; font-weight:700; color:var(--muted); }
 .curriculum-unit:is([data-state=due],[data-state=waiting],[data-state=done]) .lesson-number { background:var(--accent); border-color:var(--accent); color:var(--onaccent); }
 .lesson-name { flex:1; display:grid; gap:2px; min-width:0; }
-.curriculum-catalog .lesson-name h3 { margin:0; font-size:16px; line-height:1.35; }
-.lesson-name span { font-size:13px; color:var(--muted); }
+.curriculum-catalog .lesson-name h3 { margin:0; font-size:1rem; line-height:1.35; }
+.lesson-name span { font-size:.8125rem; color:var(--muted); }
 .curriculum-unit > p { margin:4px 0 12px; }
 .curriculum-unit > .action-grid { margin:0 0 18px; }
 @media (max-width:900px) { .lesson-next .primary { justify-self:stretch; } }
 
 /* Books */
-.book-note { text-align:start; margin:0 0 10px; color:var(--muted); font-size:14px; }
+.book-note { text-align:start; margin:0 0 10px; color:var(--muted); font-size:.875rem; }
 .book-number { font-weight:700; color:var(--muted); }
 .library-catalog .library-books .tasktext > span { font-weight:400; }
 
 /* The tutor's path inside Meu plano */
 .tutor-path summary { min-height:44px; cursor:pointer; }
 .tutor-path summary > div { display:grid; gap:4px; min-width:0; }
-.tutor-path summary h3 { margin:0; font-size:18px; }
-.tutor-path summary span { color:var(--muted); font-size:14px; font-weight:400; }
+.tutor-path summary h3 { margin:0; font-size:1.125rem; }
+.tutor-path summary span { color:var(--muted); font-size:.875rem; font-weight:400; }
 .tutor-path p { margin:10px 0; overflow-wrap:anywhere; }
 .tutor-path .tutor-why { border-left:3px solid var(--accent); padding-left:14px; }
 .tutor-steps { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:4px; }
 .tutor-steps li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:12px; align-items:center; min-height:56px; padding:6px 0; }
 .tutor-steps li + li { border-top:1px solid var(--line); }
-.tutor-step-mark { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); font-size:14px; color:var(--muted); }
+.tutor-step-mark { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); font-size:.875rem; color:var(--muted); }
 .tutor-steps [data-state="now"] .tutor-step-mark { background:var(--accent); border-color:var(--accent); color:var(--onaccent); }
 .tutor-steps [data-state="done"] .tutor-step-mark { border-color:var(--accent); color:var(--text); }
 .tutor-step-text { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
-.tutor-step-text > span { color:var(--muted); font-size:14px; }
+.tutor-step-text > span { color:var(--muted); font-size:.875rem; }
 @media(max-width:430px) {
  .tutor-steps [data-state="now"] { grid-template-columns:28px minmax(0,1fr); }
  .tutor-steps [data-state="now"] button { grid-column:1 / -1; }
@@ -85,18 +85,18 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 .tutor-plan .tutor-plan-card h2 { font-size:clamp(22px,2.6vw,30px); }
 .tutor-plan .tutor-plan-card .primary { width:100%; min-height:48px; }
 .tutor-plan .tutor-plan-card .quiet { width:100%; min-height:44px; margin-top:8px; }
-.auto-analysis { color:var(--muted); font-size:14px; margin:10px 0; }
+.auto-analysis { color:var(--muted); font-size:.875rem; margin:10px 0; }
 .tutor-section > summary { min-height:44px; cursor:pointer; }
 .tutor-section > summary > div { display:grid; gap:2px; min-width:0; }
-.tutor-section > summary h2 { margin:0; font-size:18px; }
-.tutor-section > summary span { color:var(--muted); font-size:14px; }
+.tutor-section > summary h2 { margin:0; font-size:1.125rem; }
+.tutor-section > summary span { color:var(--muted); font-size:.875rem; }
 .tutor-section-body > .settings-card { border:0; border-top:1px solid var(--line); border-radius:0; padding:14px 0; margin:0; background:transparent; }
 .tutor-section-body #trainingMinutes { max-width:100%; }
 .tutor-event p { overflow-wrap:anywhere; }
 .tutor-skill[data-state="work"] { border-left:3px solid var(--accent); padding-left:12px; }
 /* After a game */
 .tutor-after-match { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
-.tutor-after-match h2 { font-size:17px; margin:0 0 6px; }
+.tutor-after-match h2 { font-size:1.0625rem; margin:0 0 6px; }
 .tutor-after { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:10px; text-align:start; }
 .tutor-after li { display:grid; gap:6px; }
 .tutor-after li + li { border-top:1px solid var(--line); padding-top:10px; }
@@ -116,7 +116,7 @@ body[data-focus-view="review"] #msg .bb #reviewStudy { width:100%; }
 #tutorDemoEnd { grid-column:1 / -1; }
 .tutor-reminder { border-left:3px solid var(--accent); padding:2px 0 2px 12px; margin:0 0 14px; text-align:start; }
 .tutor-reminder p { margin:0; }
-.tutor-reminder .quiet { min-height:44px; padding:0; background:transparent; border:0; color:var(--muted); font-size:14px; }
+.tutor-reminder .quiet { min-height:44px; padding:0; background:transparent; border:0; color:var(--muted); font-size:.875rem; }
 #coachDialog { max-width:min(420px,calc(100vw - 32px)); }
 #coachDialog .leave-actions { display:grid; gap:8px; }
 #coachDialog p { margin-bottom:16px; }
@@ -125,5 +125,5 @@ body[data-focus-view="review"] #msg .bb #reviewStudy { width:100%; }
 body:is([data-focus-view="puzzle"],[data-focus-view="endgame"]) #msg .bb.err { color:var(--text); }
 body:is([data-focus-view="puzzle"],[data-focus-view="endgame"]) #msg:has(.bb.err) { border-left-color:var(--danger); }
 .tutor-plan .tutor-plan-card .primary { justify-content:center; text-align:center; }
-#learnMenu .tutor-plan-card p { text-align:justify; text-align-last:start; hyphens:auto; }
+#learnMenu .tutor-plan-card p { text-align:start; text-align-last:start; }
 @container tutor-page (width < 26rem) { .tutor-plan .tutor-plan-card p { text-align:start; } }

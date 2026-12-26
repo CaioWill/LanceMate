@@ -439,7 +439,6 @@ async function openingTranslations(p) {
       await p.locator('[data-pref=language]').selectOption('es');
       await goToAppTab(p,"aprender");
       await openLearnSection(p,"lab");
-      await p.locator('#openStudio').click();
       await p.locator('#studioEditor').click();
       await p.locator('#learnActivity details summary').click();
       assert(await p.locator('#learnActivity').evaluate(panel=>panel.scrollWidth<=panel.clientWidth+1),

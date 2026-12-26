@@ -60,6 +60,8 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(ur
         const {texts,...rest}=seen;assert.deepEqual(rest,{inside:true,reach:true,wide:true,bad:[],axe:[],focus:"H2",news:true,safe:true},where+" "+state.kind);
         if (language!=="pt-BR") for (const text of texts) assert(!/ção|você|Baix|Não|Agora|Fechar/.test(text)||text===state.text,where+" "+text);
         if (language==="en"&&state.kind==="offer") assert(texts.includes("Update"));
+        // The signed notes are in Portuguese: nobody else gets a list in a language they did not choose.
+        if (state.kind==="offer") assert.equal(await p.locator(WINDOW+" .app-update-news").count(),language==="pt-BR"?1:0,where);
         if (photos) await p.screenshot({path:photos+"/atualizar-"+id+"-"+width+"-"+theme+".png"});
       }
       /* another window takes the place of the last one, and that is not an answer */

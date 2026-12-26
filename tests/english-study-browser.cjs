@@ -38,6 +38,10 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     await tap("estudopasso",'[data-p="antes"]');await h1("Palavras para acompanhar");const n=await p.locator(".estudo-palavras li").count();assert(n>=8);assert.deepEqual((await D()).cards||{},started.cards||{},"nada vira cartão sozinho");
     const left=await p.locator("[data-a=estudoguarda][data-i]").count();await tap("estudoguarda","[data-i]");assert.equal(await p.locator("[data-a=estudoguarda][data-i]").count(),left-1);await tap("estudoguarda",":not([data-i])");await p.locator(".en-have").waitFor();
     let d=await D();assert.equal(Object.keys(d.cards).length,left);for(const x of Object.values(d.extra)){assert(x.s[0].includes(x.form),x.en);assert.doesNotMatch(x.pt,/\*/);}ok("palavras viram cartão só pelo botão");
+    /* o celular fecha o app enquanto a pessoa assiste: ao voltar, um toque leva ao mesmo lugar; quem saiu porque quis abre no percurso */
+    await tap("estudopasso",'[data-p="durante"]');await h1("Enquanto assiste");await p.reload();await tap("estudovolta");await h1("Enquanto assiste");
+    assert.equal(await back(),true);await h1("Friends");assert.equal(await p.locator("#enNext").innerText(),"Continuar");await p.reload();await p.locator("[data-a=learn][data-m=path][aria-pressed=true]").waitFor();
+    await tap("learn","[data-m=explore]");await tap("estudovolta");await h1("Enquanto assiste");await back();await tap("estudopasso",'[data-p="antes"]');ok("volta de onde parou");
     /* 3. durante, a busca fora do app, perguntas certas e uma errada, ponto e fim */
     await tap("estudopasso",'[data-p="durante"]');await h1("Enquanto assiste");assert.equal(await p.locator("[data-m=spotify]").count(),0);await tap("estudofora","[data-m=youtube]");await p.app.waitForFunction(()=>asked.length===1);const [[place,text]]=await t.asked();assert.equal(place,"youtube");assert.match(text,/Friends/);
     await p.app.evaluate(()=>{window.noApp=1;});await tap("estudofora","[data-m=youtube]");await p.locator("[role=status]",{hasText:"Não deu para abrir"}).waitFor();

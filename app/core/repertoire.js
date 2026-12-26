@@ -91,7 +91,7 @@ function launchRepertoire(group,line) {
 function renderRepertoire(menu) {
   const authority=playerStudy.capture(),groups=repertoireItems();
   const heading=document.createElement("header");heading.className="learnhead repertoire-head";
-  heading.innerHTML='<div><div class="eyebrow">'+uiText("Formação individual")+'</div><h1>'+uiText("Meu repertório")+'</h1><p class="lede">'+uiText("Organize linhas pessoais e pratique suas variantes.")+" "+uiText("Fica guardado neste aparelho.")+'</p></div>';
+  heading.innerHTML='<div><div class="eyebrow">'+uiText("Formação individual")+'</div><h1>'+uiText("Meu repertório")+'</h1><p class="lede">'+uiText("Organize linhas pessoais e pratique suas variantes.")+" "+uiText(accountSync.on()?"Fica guardado na sua conta.":"Fica guardado neste aparelho.")+'</p></div>';
   const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
   const group=groups.find(item=>item.id===repertoireGroup);
   if (!group) { renderRepertoireGroups(menu,authority,groups); return; }
@@ -155,11 +155,15 @@ function renderRepertoire(menu) {
     event.preventDefault();
     repertoireChange(async()=>{
       const title=form.elements.title.value.trim();
-      const moves=repertoireMoves(form.elements.line.value.trim(),group.color);
-      if (!editing&&group.lines.length>=REPERTOIRE_LIMIT) throw Error("Este repertório já tem 30 linhas.");
+      const text=form.elements.line.value.trim(), moves=repertoireMoves(text,group.color);
+      // A variation written between parentheses is studied too: it enters as a line of its own.
+      const known=new Set(group.lines.map(item=>item.moves.join(" ")));
+      const more=text.includes("(")?pgnReader.lines(text).slice(1).filter(tokens=>tokens.length>(group.color==="b"?1:0)).map(tokens=>repertoireMoves(tokens.join(" "),group.color)).filter(item=>!known.has(item.join(" "))):[];
+      if (group.lines.length+more.length+(editing?0:1)>REPERTOIRE_LIMIT) throw Error("Este repertório já tem 30 linhas.");
+      const extra=more.map((item,index)=>({id:repertoireId(),title:(title.slice(0,64)+" · "+(index+2)).trim(),moves:item}));
       const same=editing&&editing.moves.join(" ")===moves.join(" ");
       const line={id:same?editing.id:repertoireId(),title,moves};
-      await replaceRepertoire(group,editing?group.lines.map(item=>item===editing?line:item):[...group.lines,line],authority,groups);
+      await replaceRepertoire(group,editing?[...group.lines.map(item=>item===editing?line:item),...extra]:[...group.lines,line,...extra],authority,groups);
       repertoireEdit=null;
     });
   };
@@ -200,4 +204,5 @@ function renderRepertoireGroups(menu,authority=playerStudy.capture(),groups=repe
       repertoireGroup=group.id;
     });
   };
+  portableStudyDoor(menu,"repertoire");
 }

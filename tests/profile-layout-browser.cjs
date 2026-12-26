@@ -41,7 +41,7 @@ assert.match(await profile.locator("#profileRatings").textContent(),/1482/);asse
 // With an account, every way to go is a row of a list: drawing, name and arrow, as in Settings.
 assert.deepEqual(await profile.evaluate(e=>[...e.querySelectorAll(".app-rows")].map(list=>{const box=list.getBoundingClientRect();return [...list.children].map(row=>{const r=row.getBoundingClientRect();return row.querySelector(".settings-icon svg")&&row.querySelector(".settings-go")&&r.height>=56&&box.width-r.width<=2?row.id:"?"+row.id;});})),[["profileEdit","profilePrivacy","profileAccount"],["profileTraining","profileCurriculum","profileAchievements","profileHistory"]]);await axe("signed-in");
 await profile.locator("#profilePrivacy").click();assert(await p.locator("dialog[open] .account-delete").isVisible());await p.locator("dialog[open] [data-social-close]").click();
-failure=true;await p.evaluate(()=>selectTab("profile"));await p.waitForFunction(()=>document.querySelector("#profileRatingsStatus").textContent===uiText("Não foi possível consultar os ratings."));
+failure=true;await p.evaluate(()=>selectTab("profile"));await p.waitForFunction(()=>document.querySelector("#profileRatingsStatus").textContent===uiText("Não foi possível consultar os ratings. Tente de novo daqui a pouco."));
 assert.equal(await profile.locator("#profileRatings dl").count(),0);await geometry();await axe("unavailable");
 await p.evaluate(async()=>{onlineRoom.session=null;await playerStudy.ensure();selectTab("profile")});assert.deepEqual((await geometry()).bars,[[1,20],[1,6]]);
 assert.deepEqual(errors,[]);console.log("PASS profile",width,height,theme,language);

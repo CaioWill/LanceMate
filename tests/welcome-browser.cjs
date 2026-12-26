@@ -132,6 +132,13 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     assert.equal(signupRequests,1);
     assert.equal(await applicant.evaluate(()=>Boolean(onlineRoom.session)),false);
     await registration.close();
+    // O toque sempre abre o app: nem uma mudança durante a gravação nem um armazenamento que não responde prendem a pessoa aqui.
+    for (const [button,hinder] of [["#welcomeSkip","TK++"],["[data-welcome-path=beginner]","TK++"],["#welcomeSkip","hang"]]) {
+      const stuck=await fresh();await stuck.locator("#welcomeOffline").click();await stuck.locator(button).waitFor();
+      await stuck.evaluate(([button,hinder])=>{if (hinder==="hang") historyStore.studyTransaction=()=>new Promise(()=>{});document.querySelector(button).click();if (hinder==="TK++") TK++;},[button,hinder]);
+      await stuck.locator("#welcomePanel").waitFor({state:"hidden",timeout:6000});assert.equal(await stuck.evaluate(()=>localStorage.getItem("lcFirstAccess")?.includes("done")??true),true);
+      await stuck.context().close();
+    }
     console.log("Primeiro acesso: offline, caminhos existentes, instalação atualizada, conta privada, recuperação voluntária e cadastro simulado sob autorização.");
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

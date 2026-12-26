@@ -64,6 +64,14 @@ final class PackStoreTest {
             check(store.ready("p") && all.last==store.total("p") && Arrays.equals(big,Files.readAllBytes(store.file("p","grande").toPath())),"whole and identical");
             net.asked.clear(); store.download("p",new Stop());
             check(net.asked.isEmpty(),"a pack that is ready is not downloaded again");
+            store.check("p",new Stop());
+            check(store.ready("p"),"read again, a good file stays");
+            File good=store.file("p","grande"); byte[] spoiled=big.clone(); spoiled[9]^=1; Files.write(good.toPath(),spoiled);
+            store.check("p",new Stop());
+            check(!store.ready("p") && store.got("p")==small.length,"changed on the disk with the same size, it goes away and the others stay");
+            store.download("p",new Stop());
+            check(net.asked.size()==1 || net.asked.get(0)==0,"and only that one is downloaded again");
+            check(Arrays.equals(big,Files.readAllBytes(store.file("p","grande").toPath())),"identical once more");
             check(store.file("p","../p/grande")==null && store.file("p","grande.parte")==null && store.file("q","grande")==null && !store.known("q"),"only the files of the list");
             store.erase("p");
             check(store.got("p")==0 && !new File(root,"p").exists(),"erased");

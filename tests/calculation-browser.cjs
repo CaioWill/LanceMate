@@ -46,6 +46,16 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await submit.click();
     await page.waitForFunction(pattern=>new RegExp(pattern).test(document.querySelector("#mateVisualizationStatus").textContent),"Cálculo correto");
     assert.equal(await page.evaluate(()=>g.fen()),initial);
+    // The same answer, written the way the board shows it; and the person has where to go next.
+    assert(await page.locator("#mateVisualizationNext").isVisible());
+    await first.fill("Tg7");await branches.fill("Rh6 Dg6#\nrh4 dh2");
+    assert(await page.locator("#mateVisualizationNext").isHidden());
+    await submit.click();
+    await page.waitForFunction(()=>/Cálculo correto/.test(document.querySelector("#mateVisualizationStatus").textContent));
+    assert.deepEqual(await page.evaluate(()=>{const c=new Chess();return ["Cf3","g1f3","Nf3","cf3","e4","e5","Rf3"].map(t=>writtenMove(c,t)?.san??null);}),["Nf3","Nf3","Nf3","Nf3","e4",null,null]);
+    await page.locator("#mateVisualizationNext").click();
+    assert.equal(await page.evaluate(()=>studio.stage),"practice");
+    await page.evaluate(()=>openCurriculumStage(studio.curriculum,"visualize"));
     const observation=(await progress()).visualization;
     assert.equal(observation.firstCorrect,false);
     assert(Number.isFinite(observation.solvedAt));

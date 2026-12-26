@@ -11,6 +11,7 @@ export const lanAssets = new Set([
   "/core/board-editor.js",
   "/core/broadcast.js",
   "/core/account-merge.js",
+  "/core/account-people.js",
   "/core/account-sync.js",
   "/core/admin-panel.css",
   "/core/admin-panel.js",

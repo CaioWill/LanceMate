@@ -23,7 +23,7 @@ function recognitionRemember(data,key){
 function rewardOwned(reward){
   try{
     const cache=JSON.parse(localStorage.getItem("lcRewards")),session=onlineRoom.session;
-    const key=session?(session.userId&&onlineRoom.config?onlineRoom.config.url+"|"+session.userId:""):RECOGNITION_DEVICE;
+    const key=session?(session.userId&&onlineRoom.config?onlineRoom.config.url+"|"+session.userId:""):recognitionDevice();
     return Boolean(key&&cache?.key===key&&cache.rewards.includes(reward));
   }catch(_){return false}
 }
@@ -63,8 +63,8 @@ function recognitionScope(){
 }
 /* Without an account the achievements stay on this device, in a ledger of their own that says nothing about who played.
    An account that is open but could not be checked is not "without an account". */
-const RECOGNITION_DEVICE="device";
-const recognitionOnDevice=()=>onlineRoom.lan?null:{device:true,session:null,config:null,generation:recognitionGeneration,key:RECOGNITION_DEVICE};
+const recognitionDevice=()=>"device"+(accountPeople.here()?"|"+accountPeople.here():""); // each person of this device with a ledger of their own
+const recognitionOnDevice=()=>onlineRoom.lan?null:{device:true,session:null,config:null,generation:recognitionGeneration,key:recognitionDevice()};
 function recognitionPlace(){
   return recognitionScope()||(onlineRoom.session?null:recognitionOnDevice());
 }
@@ -229,9 +229,9 @@ function recognitionJoin(data,copy){
 async function recognitionDeviceCopy(){
   const db=await recognitionOpen();
   const saved=await new Promise((resolve,reject)=>{
-    const r=db.transaction("accounts").objectStore("accounts").get(RECOGNITION_DEVICE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+    const r=db.transaction("accounts").objectStore("accounts").get(recognitionDevice());r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
   });
-  return saved?.events?.length?recognitionCopy(recognitionValidate(saved,RECOGNITION_DEVICE)):null;
+  return saved?.events?.length?recognitionCopy(recognitionValidate(saved,recognitionDevice())):null;
 }
 const recognitionAdds=(data,copy)=>{const joined=structuredClone(data);recognitionJoin(joined,copy);return JSON.stringify(recognitionCopy(joined))!==JSON.stringify(recognitionCopy(data));};
 function recognitionUUID(){

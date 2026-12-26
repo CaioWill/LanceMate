@@ -74,7 +74,7 @@ public final class DaysWidget extends AppWidgetProvider {
         midnight(context, DaysWidget.class, false);
     }
 
-    /** Once a day, a little after midnight, when the phone is awake anyway. */
+    /** Once a day, a little after midnight, when the phone is awake anyway, even with power saving on. */
     static void midnight(Context context, Class<?> widget, boolean wanted) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent alarm = PendingIntent.getBroadcast(context, 3, new Intent(context, widget).setAction(MIDNIGHT),
@@ -84,7 +84,7 @@ public final class DaysWidget extends AppWidgetProvider {
             return;
         }
         ZoneId zone = ZoneId.systemDefault();
-        alarms.set(AlarmManager.RTC, LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() + 5000, alarm);
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() + 5000, alarm);
     }
 
     private static RemoteViews draw(Context context, Bundle options) {

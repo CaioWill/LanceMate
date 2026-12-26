@@ -468,7 +468,7 @@ function createAdminPanel(root,options) {
     async content(){try{return {count:Number(await rpc("content_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async faults(){try{return {count:Number(await rpc("faults_waiting"))||0};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async staff(){await fill("staff");const count=rows("staff").length;return {line:count?count===1?t("1 pessoa"):t("{n} pessoas",{n:count}):t("Só você, por enquanto")};},
-    async capacity(){try{const state=capacityState(await rpc("capacity"));return {line:t(state.word),alarm:state.level>=3};}catch(error){if(missing(error))return {line:t("Medição ainda não ligada")};throw error;}},
+    async capacity(){try{const data=await rpc("capacity"),state=capacityState(data);return {line:t(state.word),alarm:state.level>=3,unread:data.unread>0};}catch(error){if(missing(error))return {line:t("Medição ainda não ligada")};throw error;}},
     async support(){try{const [{raised},{requests}]=await Promise.all([rpc("support"),rpc("sponsors")]),line=t("{money} este mês",{money:reais(raised)});return {raised,seals:requests.length,line:requests.length?line+" · "+t(requests.length===1?"1 pedido de selo":"{n} pedidos de selo",{n:requests.length}):line};}catch(error){if(missing(error))return {line:t("Ainda não ligado")};throw error;}},
     async tests(){return {line:t(await options.tests.hint()?"O app foi atualizado. Vale um teste rápido.":"Confira se tudo funciona neste aparelho")};},
     async audit(){return {line:t("O que a equipe fez")};}
@@ -489,10 +489,10 @@ function createAdminPanel(root,options) {
     }));
     const total=()=>{
       if(result.size<areas.length)return;
-      const done=[...result.values()],waiting=done.reduce((sum,item)=>sum+(item.count||0)+(item.alarm?1:0),0);
+      const done=[...result.values()],waiting=done.reduce((sum,item)=>sum+(item.count||0)+(item.alarm||item.unread?1:0),0);
       phrase.textContent=waiting?waiting===1?t("1 coisa espera por você"):t("{n} coisas esperam por você",{n:waiting}):done.some(item=>item.error)?t("Não deu para conferir tudo"):t("Tudo em dia");
       options.numbers?.({content:result.get("content")?.count,ideas:result.get("contributions")?.count,seals:result.get("support")?.seals,money:result.get("support")?.raised});
-      if(!done.some(item=>item.error))options.pending?.(done.reduce((sum,item)=>sum+(item.count||0),0));
+      if(!done.some(item=>item.error))options.pending?.(done.reduce((sum,item)=>sum+(item.count||0)+(item.unread?1:0),0));
     };
     const check=async id=>{
       const {line,count,row}=lines.get(id);row.nextElementSibling?.matches(".adm-retry")&&row.nextElementSibling.remove();

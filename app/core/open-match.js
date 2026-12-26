@@ -5,6 +5,8 @@
 "use strict";
 Object.assign(UI_MESSAGES,{
   "Partida em andamento":["Game in progress","Partida en curso"],
+  "Partida online aberta":["Online game open","Partida en línea abierta"],
+  "O relógio dela não para enquanto você está fora.":["Its clock does not stop while you are away.","Su reloj no se detiene mientras no estás."],
   "Continuar partida":["Continue game","Continuar partida"],
   "Contra {name}":["Against {name}","Contra {name}"],
   "Lance {number}":["Move {number}","Jugada {number}"],
@@ -37,12 +39,15 @@ const openMatch=(()=>{
   const stamp=()=>moment=Math.max(Date.now(),moment+1);
   const second=text=>{const at=moment;queue=queue.then(async()=>{const db=await base();await new Promise((done,fail)=>{const work=db.transaction("match","readwrite");
     work.objectStore("match").put({at,text},"open");work.oncomplete=done;work.onabort=()=>fail(work.error);});if(text!==null&&at===moment)failed=false;}).catch(()=>{});return queue;};
-  const write=value=>{const text=JSON.stringify({...value,at:stamp()},pack);try{localStorage.setItem(KEY,text);failed=false;}catch(_){failed=true;}void second(text);};
+  const write=value=>{const text=JSON.stringify({...value,at:stamp(),person:accountPeople.here()},pack);try{localStorage.setItem(KEY,text);failed=false;}catch(_){failed=true;}void second(text);};
   const erase=()=>{stamp();try{localStorage.removeItem(KEY);}catch(_){}void second(null);};
   async function newest(){
     const quick=localStorage.getItem(KEY);
     let kept;try{const db=await base();kept=await new Promise((done,fail)=>{const ask=db.transaction("match").objectStore("match").get("open");ask.onsuccess=()=>done(ask.result);ask.onerror=()=>fail(ask.error);});}catch(_){}
     if(!kept)return parse(quick);
+    // The second copy may be of another person of this device.
+    let whose="";try{whose=JSON.parse(kept.text)?.person??"";}catch(_){}
+    if(kept.text!==null&&whose!==accountPeople.here())return parse(quick);
     moment=Math.max(moment,Number(kept.at)||0);
     let at=-1;if(quick!==null)try{at=JSON.parse(quick).at;if(!Number.isFinite(at))at=Infinity;}catch(_){at=Infinity;}
     return parse(at>kept.at?quick:kept.text);
@@ -193,17 +198,20 @@ const openMatch=(()=>{
   function place(){
     let card=$("#openMatch");
     const host=tab==="jogar"&&!matchOpen?$("#playSetup"):tab==="aprender"&&learnSection==="home"&&!puzzle&&!master&&!studio?$("#learnMenu"):null;
-    if(!host||host.hidden||document.body.dataset.entry||!waiting&&!notice){card?.remove();return;}
-    const state=[waiting?.id,waiting?.moves.length,notice,uiLanguage,host.id].join();
+    if(!host||host.hidden||document.body.dataset.entry||!waiting&&!notice&&!roomWaits()){card?.remove();return;}
+    const online=roomWaits(); // its clock runs at the server: it comes before a game that waits
+    const state=[online,waiting?.id,waiting?.moves.length,notice,uiLanguage,host.id].join();
     if(card?.dataset.state===state&&card.nextElementSibling===host)return;
     if(!card){card=document.createElement("section");card.id="openMatch";card.setAttribute("aria-labelledby","openMatchTitle");}
     card.dataset.state=state;
-    card.innerHTML=waiting?'<h2 id="openMatchTitle">'+uiText("Partida em andamento")+'</h2><p>'+escapeHTML(summary(waiting))+'</p>'+
+    card.innerHTML=online?'<h2 id="openMatchTitle">'+uiText("Partida online aberta")+'</h2><p>'+uiText("O relógio dela não para enquanto você está fora.")+'</p>'+
+      '<div class="open-match-actions"><button type="button" class="primary" data-open-match="online">'+uiText("Voltar à partida")+'</button></div>':waiting?'<h2 id="openMatchTitle">'+uiText("Partida em andamento")+'</h2><p>'+escapeHTML(summary(waiting))+'</p>'+
       (clocks(waiting)?'<p class="open-match-clock"><strong>'+clocks(waiting)+'</strong><span>'+uiText("O relógio fica parado até você continuar.")+'</span></p>':"")+
       '<div class="open-match-actions"><button type="button" class="primary" data-open-match="resume">'+uiText("Continuar partida")+'</button><button type="button" data-open-match="abandon">'+uiText("Abandonar")+'</button></div>':
       '<p id="openMatchTitle" role="status">'+uiText(notice)+'</p><div class="open-match-actions"><button type="button" data-open-match="dismiss">'+uiText("Entendi")+'</button></div>';
     card.onclick=event=>{
       const choice=event.target.closest("[data-open-match]")?.dataset.openMatch;
+      if(choice==="online")selectTab("online",{network:"online"});
       if(choice==="resume")resume();
       if(choice==="dismiss"){notice="";place();}
       if(choice==="abandon"){

@@ -101,6 +101,7 @@ for(const [a,b] of Object.entries(ERR)){const r=uma(a);if(r?.depois!==b)nao(a,"v
 ok(CERTAS.length+" frases certas em paz, "+Object.keys(ERR).length+" erros consertados");
 
 // 5. o aparelho aguenta ou não, e por quê
+if(A.ligando({memLivre:3000,memTotal:7435})||!/pouca memória/.test(A.ligando({memLivre:1500,memTotal:5704}))||!/pouca memória/.test(A.ligando({memLivre:900,memTotal:5704}))||!/bateria/.test(A.ligando({memLivre:3000,bateria:9})))nao("aviso antes de ligar");
 const bom={android:36,arm64:true,dotprod:true,memTotal:7435,memLivre:3645,espaco:58000,quente:false,economia:false,bateria:80};
 for(const [nome,muda,nota,quer] of [["A35",{},1.02,"sim"],["Android 9",{android:28},1,"não"],["4 GB",{memTotal:3700},1,"não"],["6 GB rápido",{memTotal:5700,memLivre:2300},1.4,"sim"],["lento",{},.4,"não"],["tablet com economia",{memTotal:5704,memLivre:1450,economia:true},.55,"sim"],["lento pela economia",{economia:true},.4,"ainda não"],["sem dotprod",{dotprod:false},1,"não"],["sem espaço",{espaco:900},1,"ainda não"],["muita coisa aberta",{memLivre:1000},1,"ainda não"],["quente",{quente:true},1,"ainda não"],["bateria",{bateria:9},1,"ainda não"],["na tomada",{bateria:9,carregando:true},1,"sim"],["sem informação",{memLivre:undefined,espaco:undefined,bateria:undefined},1,"sim"]]){
   const r=A.avalia({...bom,...muda},nota);if(r.resposta!==quer||(quer!=="sim"&&!r.motivos.length))nao(nome,r);}

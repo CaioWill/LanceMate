@@ -74,6 +74,20 @@ destination.joinpath("index.html").write_text(template, encoding="utf-8")
 destination.joinpath(".nojekyll").touch()
 shutil.copytree(source/"assets", destination/"assets")
 shutil.copytree(root/"app", destination/"app")
+# In the browser the app can go to the home screen and open in its own window. On an iPhone that is the only way to have it, and
+# Safari counts what the home screen app keeps apart from the sites it may clean up. The Android and computer apps do not need this.
+page = destination/"app/index.html"
+text = page.read_text(encoding="utf-8")
+mark = '<link rel="icon" href="./raw/lancemate-monogram.svg" type="image/svg+xml">'
+if text.count(mark) != 1:
+    raise SystemExit("O endereço do ícone mudou em app/index.html. Nada foi montado.")
+page.write_text(text.replace(mark, mark + '\n<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="../assets/icon-180.png">'
+    '<meta name="apple-mobile-web-app-title" content="LanceMate"><meta name="theme-color" content="#172123">'), encoding="utf-8")
+(destination/"app/app.webmanifest").write_text(json.dumps({
+    "id": "./", "start_url": "./", "scope": "./", "name": "LanceMate", "short_name": "LanceMate", "lang": "pt-BR",
+    "description": "Xadrez e inglês, grátis e sem anúncio.", "display": "standalone", "background_color": "#172123", "theme_color": "#172123",
+    "icons": [{"src": f"../assets/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": "any"} for size in (192, 512)]
+        + [{"src": "../assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, ensure_ascii=False), encoding="utf-8")
 if online:
     (destination/"app/raw/online.json").write_text(online, encoding="utf-8")
 for release, pack in packs.items():

@@ -22,6 +22,7 @@ function renderPlayHub(hub,mode) {
   const rows=PLAY_HUB_ROWS.map(([id,icon,name,detail])=>{
     const selected=id===(setup.coached?"coached":current);
     if(id==="online"&&roomWaits())detail="Partida em andamento";
+    else if(id==="online"&&friendInvites.first())return friendInvites.row(id,learnIcon(icon),uiText(name),learnIcon("chevron",true));
     const attribute=id==="online"||id==="lan"?"data-network":"data-m";
     return '<button type="button" class="playrow'+(selected?' selected':'')+'" '+attribute+'="'+id+
       '" aria-pressed="'+selected+'"><span class="taskicon">'+learnIcon(icon)+'</span><span><strong>'+(id==="bot"?escapeHTML(modeTitle(id,true)):uiText(name))+'</strong><small>'+
@@ -29,7 +30,7 @@ function renderPlayHub(hub,mode) {
   });
   const tools=PLAY_HUB_TOOLS.map(([id,icon,name,detail])=>
     '<button type="button" id="'+id+'" class="task"><span class="taskicon">'+learnIcon(icon)+
-    '</span><span class="tasktext"><strong id="'+id+'Name">'+uiText(name)+'</strong> <span id="'+id+'Detail">'+uiText(id==="playOpenArena"&&arenaWaits()||detail)+'</span></span>'+
+    '</span><span class="tasktext"><strong id="'+id+'Name">'+uiText(name)+'</strong> <span id="'+id+'Detail">'+uiText(id==="playOpenArena"&&arenaWaits()||id==="playOpenTournaments"&&arenaWaits(true)||detail)+'</span></span>'+
     learnIcon("chevron",true)+'</button>');
   hub.innerHTML='<div class="playhead"><div class="eyebrow">'+uiText("Sala de jogo")+'</div>'+
     '<h1 class="play-title" tabindex="-1">'+uiText("Jogar")+'</h1><p class="lede">'+uiText("Escolha como quer jogar.")+'</p></div>'+
@@ -48,7 +49,7 @@ function renderPlayHub(hub,mode) {
 
 /* The room stays as it was left. It is made again only when something it shows has changed. */
 let playHubKept=null;
-const playHubKey=()=>[uiLanguage,H,H.length,H[0]?.an,historyWrites,analysesReady,journeySample?.games,RT.me,modeTitle("bot",true),roomWaits(),arenaWaits(),JSON.stringify(prefs)];
+const playHubKey=()=>[uiLanguage,H,H.length,H[0]?.an,historyWrites,analysesReady,journeySample?.games,RT.me,modeTitle("bot",true),roomWaits(),friendInvites.key(),arenaWaits()+arenaWaits(true),JSON.stringify(prefs)];
 function playHubReady(hub) {
   if (!playHubKept||hub.firstElementChild!==playHubKept.head||!$("#mirrorAvailability").hidden||playHubKept.changed()) return false;
   const key=playHubKey();
@@ -96,14 +97,21 @@ const setupHead=(title,context="")=>'<div class="setup-head"><h2 id="setupHeadin
 function bindNetworkSetup(panel,mode) {
   const local=mode==="lan", waits=!local&&roomWaits();
   panel.innerHTML=setupHead(uiText(local?"Rede local":waits?"Partida em andamento":"Jogar online"))+'<p class="setup-context">'+
-    uiText(waits?"O relógio da partida continua correndo.":local?"Para jogar no mesmo Wi‑Fi, um computador roda o servidor do LanceMate. Abra no navegador o endereço que ele mostrar.":"Escolha um ritmo e procure um adversário.")+
+    uiText(waits?"O relógio da partida continua correndo.":local?"Para jogar no mesmo Wi‑Fi, um computador roda o servidor do LanceMate. Abra no navegador o endereço que ele mostrar.":"Procure um adversário ou jogue com alguém que você conhece.")+
     '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":waits?"Voltar à partida":"Buscar adversário online")+'</button>'+
-    (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText("Convites e salas")+'</button>')+'</div>';
+    (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText(friendInvites.first()?"Ver convite":"Convites e salas")+'</button>')+'</div>';
   windowBack($("#setupBack"));
   $("#networkSetupOpen").onclick=()=>{if(local) selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});else {selectTab("online",{network:"online",searchOnline:true,networkTrigger:"networkSetupOpen"});$("#ttl").focus({preventScroll:true});}};
   if($("#networkSetupRooms")) $("#networkSetupRooms").onclick=()=>selectTab("online",{network:"online",networkTrigger:"networkSetupRooms"});
   $("#setupBack").onclick=()=>{if(!playSetupBackAvailable())return;resetSetup();$('#playSetup [data-network="'+mode+'"]').focus({preventScroll:true});};
 }
+
+/* The colour of the pieces against the app: one each time, or always the one the person asked for, until the app is closed. */
+let pieceSide="";
+const pieceSideField=()=>'<label class="setup-side"><span>'+uiText("Suas peças")+'</span><select id="setupSide">'+[["","Uma cor de cada vez"],["w","Brancas"],["b","Pretas"]].map(([value,name])=>
+  '<option value="'+value+'"'+(value===pieceSide?" selected":"")+'>'+uiText(name)+'</option>').join("")+'</select></label>';
+function bindPieceSide(panel) {const field=panel.querySelector("#setupSide");if (field) field.onchange=()=>{pieceSide=field.value;};}
+Object.assign(UI_MESSAGES,{"Suas peças":["Your pieces","Tus piezas"],"Uma cor de cada vez":["Alternate colors","Un color cada vez"]});
 
 /* Shared clock description; no change to clock or rating rules. */
 function pacePreviewText(choice,minutes,inc) {

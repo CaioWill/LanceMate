@@ -66,10 +66,10 @@ async function syncRecovery() {
 
 /* Back to how the device was before the first joining of that day. Of the games, only what the joinings did is undone: what was played since stays.
    What is here now takes the place of the recovery, so the same button brings it back. Syncing turns off on this device. */
-async function undoSyncDay({values,study,games},revision) {
+async function undoSyncDay({kind,values,study,games},revision) {
   const {entries}=await savedHistory({includeAnalysis:true}), id=AccountMerge.gameId, now=entries.map(({game})=>game);
   const born=new Set(games.added), row=playerStudy.row(), copy=value=>JSON.parse(JSON.stringify(value));
-  const back={day:"",at:Date.now(),values:Object.fromEntries(Object.keys(values).map(key=>[key,readSaved(key,null)])),
+  const back={...(kind?{kind}:{}),day:kind?new Date().toDateString():"",at:Date.now(),values:Object.fromEntries(Object.keys(values).map(key=>[key,readSaved(key,null)])),
     study:row?copy({curriculum:row.value.curriculum,plan:row.value.plan}):null,games:{added:games.removed.map(id),removed:now.filter(game=>born.has(id(game))),changed:{}}};
   const list=now.filter(game=>!born.has(id(game))).map(game=>{
     const old=games.changed[id(game)];

@@ -2,6 +2,46 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.3.2 — 2026-12-26
+
+### Adicionado
+
+- **Duas pessoas no mesmo aparelho.** Cada conta tem o seu progresso, e o app troca sozinho quando a outra pessoa entra.
+- **Voltar atrás.** Restaurar um backup, começar o inglês do zero e tirar uma palavra dos Cartões agora podem ser desfeitos.
+- **Jogar com amigos ficou mais fácil.** O convite aparece em Jogar com o nome e o ritmo, dá para escolher ritmo e cor antes de convidar, e o código pode ser enviado ou copiado.
+- **Partida online no Histórico.** Ela entra sozinha, e o fim da partida tem "Revisar partida".
+- **Contra o app:** escolher a cor, jogar de novo e virar o tabuleiro.
+- **Arrastar** vale para as peças em todos os tabuleiros e para as palavras em "Montar a frase".
+- **O site pode ir para a tela de início do celular,** e a Ajuda explica como.
+- **Um estudo recebido em arquivo** pode ser guardado no Caderno ou no Repertório, com o crédito de quem fez.
+
+### Alterado
+
+- **O próximo passo aparece logo** no fim de cada aula, problema e etapa de abertura.
+- **A letra grande vale em mais telas:** Aprender, Explorar, Jogar, Mais e Conquistas.
+- **As mensagens de falha dizem o que fazer.**
+- **A partida online e a sincronização gastam muito menos do servidor.**
+- **A música de outro app abaixa quando a voz fala** e pausa na ligação e no microfone, no Android.
+
+### Corrigido
+
+- **Quem fecha o app no meio de uma partida online ou simultânea encontra o caminho de volta.** O relógio dela continua correndo no servidor.
+- **O app avisa quando é preciso entrar de novo na conta.** Antes, a sincronização parava sem dizer.
+- **Sair da conta manda antes o que faltava.** Sem internet, o app pergunta.
+- **O que a pessoa escreveu não some:** o Caderno pergunta antes de descartar, e a nota é gravada ao sair do app.
+- **Atualização e pacotes continuam de onde pararam** quando a internet cai, sem passar do Wi-Fi para os dados do celular.
+- **Uma partida estragada não impede mais restaurar o backup inteiro.**
+- **PGN:** comentários, variantes e nomes vão e voltam, e a mesma partida não entra duas vezes. No repertório, a variante entre parênteses vira linha própria.
+- **O lembrete chega no horário** com a economia de energia do Android ligada.
+- **A ligação em inglês usa menos memória** e avisa quando falta.
+- **Problemas:** um lance claramente pior conta como erro, e o tema só aparece no fim.
+- **Torneios:** o tabuleiro cabe inteiro na tela, no celular e no tablet, com um nome só do começo ao fim.
+- **Claro e escuro** também mudam durante a partida.
+- **A primeira tela** abre o app no toque também num aparelho lento.
+- **A pergunta "Guardar seu progresso na conta?"** não abre mais no meio de uma partida.
+- **Transmissões:** cada rodada mostra quando começa, e o que está ao vivo vem primeiro.
+- **Estudos de posição e cálculo** usam as letras das peças no idioma do app.
+
 ## v1.3.1 — 2026-12-25
 
 ### Alterado

@@ -52,7 +52,7 @@ final class OnlinePolicyTest {
         for (String inner : new String[]{"_record","_token","_link","_linked","_look","_keep"}) require(!config.permits(OnlinePolicy.SUPPORT+inner,"") && !config.permits(OnlinePolicy.SUPPORT+inner,jwt));
         require(config.permits(OnlinePolicy.SUPPORT_CONNECT,jwt) && !config.permits(OnlinePolicy.SUPPORT_CONNECT,"") && !config.permits(OnlinePolicy.SUPPORT_CONNECT+"/abc",jwt) && !config.permits(admin+"support_connect",jwt));
         require(OnlinePolicy.requestLimit(admin+"support_save")==12*1024);
-        for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE,OnlinePolicy.SYNC_VERSIONS})
+        for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE,OnlinePolicy.SYNC_VERSIONS,OnlinePolicy.WAITING,OnlinePolicy.LOOK})
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?x=1",jwt) && OnlinePolicy.method(path).equals("POST"));
         for (String inner : new String[]{"","_ask","_cancel","_show"})
             require(config.permits(OnlinePolicy.SPONSOR+inner,jwt) && !config.permits(OnlinePolicy.SPONSOR+inner,"") && !config.permits(OnlinePolicy.SPONSOR+inner+"?x=1",jwt) && OnlinePolicy.method(OnlinePolicy.SPONSOR+inner).equals("POST"));

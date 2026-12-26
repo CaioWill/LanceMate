@@ -176,7 +176,7 @@ function renderLearningHome(menu) {
     menu.querySelectorAll("[data-learn-mode]").forEach(button=>button.onclick=async()=>{
       if(!await playerStudy.selectMode(button.dataset.learnMode,studyAuthority)||!button.isConnected)return;learnMode=button.dataset.learnMode;renderLearningHome(menu);menu.querySelector('.tabs [aria-pressed="true"]').focus({preventScroll:true});
     });
-    menu.querySelectorAll("[data-section]").forEach(button=>button.onclick=()=>openLearn(button.dataset.section));
+    menu.querySelectorAll("[data-section]").forEach(button=>button.onclick=()=>button.dataset.section==="lab"?openLab():openLearn(button.dataset.section));
     menu.querySelectorAll('[data-learn-action="plan"]').forEach(button=>button.onclick=()=>openLearn("training"));
     menu.querySelectorAll('[data-learn-action="evidence"]').forEach(button=>button.onclick=()=>{
       openLearn("training");const token=TK;

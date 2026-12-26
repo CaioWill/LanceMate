@@ -11,11 +11,12 @@ import {readFile} from "node:fs/promises";
 import {register} from "node:module";
 import {PGlite} from "@electric-sql/pglite";
 import {ana,bia,carla,init} from "./db-fixture.mjs";
+import {ROOM_PROPOSALS,announcer,tables} from "./local-rooms.mjs";
 
 const PEOPLE={ana,bia,carla};
-export async function startAccountServer({port=0,without=[],origins=[]}={}) {
+export async function startAccountServer({port=0,without=[],origins=[],rooms=false}={}) {
   const db=new PGlite();await init(db);
-  for (const name of ["032_english_progress","037_local_awards","047_study_days","048_sync_updates"]) if (!without.includes(name.slice(0,3)))
+  for (const name of ["032_english_progress","037_local_awards","047_study_days","048_sync_updates",...rooms?ROOM_PROPOSALS:[]]) if (!without.includes(name.slice(0,3)))
     await db.exec(await readFile(new URL("./supabase/optional/"+name+".sql",import.meta.url),"utf8"));
   const as=(role,id,sql,values)=>db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claim.sub',$1,true)",[id??""]);await tx.exec("set local role "+role);return tx.query(sql,values);});
   const userOf=token=>{const id=Buffer.from(String(token).split(".")[1]??"","base64url").toString();return Object.values(PEOPLE).includes(id)?id:null;};
@@ -27,7 +28,7 @@ export async function startAccountServer({port=0,without=[],origins=[]}={}) {
       try {return {data:(await as("service_role",null,"select public."+name+"("+keys.map((k,i)=>k+"=>$"+(i+1)).join(",")+") v",Object.values(args))).rows[0].v,error:null};}
       catch (error) {return {data:null,error:{code:error.code,message:error.message}};}
     },
-    from() {throw new Error("o servidor de testes só faz a sincronização");}
+    from:rooms?tables((sql,values)=>as("service_role",null,sql,values)):()=>{throw new Error("o servidor de testes só faz a sincronização");}
   };
   // A função de verdade, com o que o Deno e o pacote do Supabase dariam a ela.
   let handler;globalThis.__testClient=()=>client;
@@ -35,10 +36,10 @@ export async function startAccountServer({port=0,without=[],origins=[]}={}) {
   register("data:text/javascript,"+encodeURIComponent('export async function resolve(name,context,next){if(name==="@supabase/supabase-js")return {url:"data:text/javascript,export const createClient=(...a)=>globalThis.__testClient(...a)",shortCircuit:true};return next(name,context);}'));
   await import("./supabase/functions/rooms/index.ts?"+Math.random());
 
-  const state={off:false,lose:0,slow:0,before:null},spent={},sockets=new Set(),log=[];
+  const state={off:false,limit:false,lose:0,slow:0,before:null},spent={},sockets=new Set(),log=[];
   const count=(id,what,n=1)=>{const x=spent[id??"sem conta"]??={};x[what]=(x[what]??0)+n;};
   const versions=async()=>new Map(without.includes("048")?[]:(await db.query("select * from public.sync_updates")).rows.map(row=>[row.player_id,row]));
-  let known=await versions();
+  let known=await versions();const games=rooms?announcer(db,sockets):null;await games?.();
   async function tell() {
     const now=await versions();
     for (const [id,row] of now) if (JSON.stringify(row)!==JSON.stringify(known.get(id))) for (const socket of sockets) for (const [topic,filters] of socket.topics)
@@ -56,6 +57,8 @@ export async function startAccountServer({port=0,without=[],origins=[]}={}) {
       if (url.pathname==="/__controle") {Object.assign(state,JSON.parse(body.toString()));if (state.off) for (const socket of sockets) socket.end();return answer(200,{...state,before:null});}
       if (request.method==="OPTIONS") return answer(204,null);
       if (state.off) return request.socket.destroy();
+      // O limite do plano acabou: o Supabase responde 402 a tudo, sem chegar ao banco.
+      if (state.limit) {state.refused=(state.refused??0)+1;return answer(402,{message:"exceed_egress_quota"});}
       if (state.slow) await new Promise(ok=>setTimeout(ok,state.slow));
       const token=request.headers.authorization?.slice(7),id=token?userOf(token):null;
       if (url.pathname==="/auth/v1/token") {
@@ -76,8 +79,19 @@ export async function startAccountServer({port=0,without=[],origins=[]}={}) {
         const {rows}=await as(id?"authenticated":"anon",id,"select * from public.sync_updates"),asked=(url.searchParams.get("select")??"*").split(",");
         count(id,"leituras");count(id,"bytes baixados",answer(200,rows.map(row=>asked[0]==="*"?row:Object.fromEntries(asked.map(k=>[k,row[k]])))));return;
       }
+      if (rooms&&/^\/rest\/v1\/rpc\/lance_(look|waiting)$/.test(url.pathname)) {
+        if (!id) return answer(401,{code:"42501",message:"permission denied"});
+        const args=JSON.parse(body.toString()||"{}"),keys=Object.keys(args),call=url.pathname.split("/").at(-1);if (keys.some(k=>!/^[a-z_]+$/.test(k))) return answer(400,{});
+        const {rows}=await as("authenticated",id,"select public."+call+"("+keys.map((k,i)=>k+"=>$"+(i+1))+") v",Object.values(args));count(id,"leituras");await games();return answer(200,rows[0]?.v??null);
+      }
       if (url.pathname==="/functions/v1/rooms") {
         const action=JSON.parse(body.toString()||"{}");
+        if (rooms&&url.searchParams.get("sync")!=="1") {
+          const result=await handler(new Request("http://local"+request.url,{method:"POST",headers:{...(request.headers.origin?{Origin:origin}:{}),Authorization:"Bearer "+token,"Content-Type":"application/json"},body})),text=await result.text();
+          count(id,"chamadas");log.push({at:Date.now(),person:Object.keys(PEOPLE).find(k=>PEOPLE[k]===id),type:action.type,status:result.status});await games();
+          if (state.loseRoom>0&&result.ok&&action.type==="move") {state.loseRoom--;return request.socket.destroy();}
+          response.writeHead(result.status,{...cors,"Content-Type":"application/json","Content-Length":Buffer.byteLength(text)});return response.end(text);
+        }
         if (url.searchParams.get("sync")!=="1") return action.type==="matchState"?answer(200,{queue:"idle"}):answer(404,{});
         if (/Write|Put|Commit|Delete/.test(action.type)&&state.before) {const work=state.before;state.before=null;await work();}
         const result=await handler(new Request("http://local"+request.url,{method:"POST",headers:{...(request.headers.origin?{Origin:origin}:{}),Authorization:"Bearer "+token,"Content-Type":"application/json"},body}));
@@ -87,7 +101,8 @@ export async function startAccountServer({port=0,without=[],origins=[]}={}) {
         response.writeHead(result.status,{...cors,"Content-Type":"application/json","Content-Length":Buffer.byteLength(text)});return response.end(text);
       }
       return answer(404,{});
-    } catch (error) {if (process.env.LANCE_SERVER_LOG) console.error(error);if (!response.headersSent) answer(500,{error:String(error.message)});}
+    } catch (error) {if (error.code==="42883") return answer(404,{code:"PGRST202",message:"not found"}); // uma proposta que este servidor não tem
+      if (process.env.LANCE_SERVER_LOG) console.error(error);if (!response.headersSent) answer(500,{error:String(error.message)});}
   });
   // O tempo real do Supabase, só o que o app usa: entrar em um assunto, a batida do coração e o aviso de linha mudada.
   server.on("upgrade",(request,socket)=>{

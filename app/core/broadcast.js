@@ -45,9 +45,10 @@ async function fetchBroadcastTourList() {
     const active=asList(results.active), future=asList(results.upcoming), past=asList(results.past?.currentPageResults);
     const unique=new Map();
     for (const [items,kind] of [[active,"Em andamento"],[future,"Próximos"],[past,"Encerrados"]]) {
-      for (const row of items) if (id8(row.tour?.id)&&!unique.has(row.tour.id)) unique.set(row.tour.id,{...row.tour,kind});
+      for (const row of items) if (id8(row.tour?.id)&&!unique.has(row.tour.id)) unique.set(row.tour.id,{...row.tour,kind:kind==="Em andamento"&&row.tour.dates?.[0]>Date.now()?"Próximos":kind,next:row.round});
     }
-    broadcast.tours=[...unique.values()];
+    // Who opens this wants to watch now: what is being played comes first.
+    broadcast.tours=[...unique.values()].sort((a,b)=>Boolean(b.next?.ongoing)-Boolean(a.next?.ongoing));
     broadcast.last=broadcast.catalogLast=new Date();
   } catch (error) {
     if (run===broadcast.epoch) broadcast.error=errorKey(error,"As transmissões não abriram. Confira a internet e tente de novo.");
@@ -72,6 +73,7 @@ async function openBroadcastTour(id) {
 }
 function parseBroadcastPGN(pgn) {
   return pgn.trim().split(/\n\s*\n(?=\[Event\s)/).flatMap((source,n)=>{
+    if (!source.trim()) return []; // a round that did not begin comes empty
     const c=new Chess();
     if (!c.load_pgn(source.trim())) return [];
     const headers=c.header(), moves=c.history();
@@ -289,6 +291,15 @@ function renderBroadcastEvaluation() {
 function broadcastGameName(game) {
   return [game.headers.White,game.headers.Black].filter(Boolean).join(" × ")||uiText("Partida sem identificação");
 }
+/* When a round is: being played, over, or the day and the hour it begins. */
+function broadcastWhen(round,label="Começa {when}") {
+  if (!round) return "";
+  if (round.finished) return uiText("Encerrada");
+  if (round.ongoing) return uiText("Ao vivo agora");
+  if (!Number.isFinite(round.startsAt)) return "";
+  const when=new Date(round.startsAt).toLocaleString(uiLanguage,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  return round.startsAt>Date.now()?uiText(label,{when}):when;
+}
 function broadcastGameRows(games) { return catalogGameRows(games); }
 function broadcastMoveGrid(game,index) {
   const moves=game.moves.map((move,i)=>{
@@ -415,7 +426,7 @@ function catalogGameRows(games) {
 function renderBroadcastCatalog(panel) {
   const {tour,round,games,error,loading}=broadcast;
   const focus=panel.contains(document.activeElement)?document.activeElement:null;
-  const rounds=Array.isArray(tour?.rounds)?tour.rounds.filter(item=>id8(item.id)):[];
+  const rounds=Array.isArray(tour?.rounds)?tour.rounds.filter(item=>id8(item.id)).sort((a,b)=>Boolean(b.ongoing)-Boolean(a.ongoing)):[];
   const events=broadcast.tours;
   const hasRows=round?games.length:tour?rounds.length:events.length;
   const button=(id,label,primary=false)=>'<button type="button" id="'+id+'" class="'+(primary?"primary":"secondary")+'">'+uiText(label)+'</button>';
@@ -428,7 +439,7 @@ function renderBroadcastCatalog(panel) {
     panel.innerHTML=heading(round.name,tour?.tour?.name||"")+status+
       '<div class="action-grid live-catalog-actions">'+button("liveUpdate","Atualizar",true)+button("liveBackRound","Voltar às rodadas")+'</div>'+
       '<section class="panel live-catalog-section" aria-labelledby="liveGamesTitle"><h3 id="liveGamesTitle">'+uiText("Partidas")+
-      '</h3><div class="live-catalog-rows">'+catalogGameRows(games)+'</div>'+(!games.length?empty("Nenhuma partida disponível nesta rodada."):"")+'</section>';
+      '</h3><div class="live-catalog-rows">'+catalogGameRows(games)+'</div>'+(!games.length?round.startsAt>Date.now()?empty("Esta rodada ainda não começou.")+(loading||error?"":'<p class="live-catalog-empty">'+escapeHTML(broadcastWhen(round))+"</p>"):empty("Nenhuma partida disponível nesta rodada."):"")+'</section>';
     $("#liveUpdate").disabled=loading;
     $("#liveUpdate").onclick=()=>fetchBroadcastRound(round,true);
     $("#liveBackRound").onclick=()=>{stopBroadcast();broadcast.round=null;broadcast.error="";broadcast.last=null;broadcastUpdate();panel.querySelector('[data-live-round="'+round.id+'"]')?.focus();};
@@ -438,7 +449,7 @@ function renderBroadcastCatalog(panel) {
     panel.innerHTML=heading(tour.tour?.name||uiText("Campeonato"),tour.tour?.info?.players||"")+status+
       '<div class="action-grid live-catalog-actions">'+(retry?button("liveRetryTour","Tentar novamente",true):"")+button("liveBackList","Voltar aos campeonatos")+'</div>'+
       '<section class="panel live-catalog-section" aria-labelledby="liveRoundsTitle"><h3 id="liveRoundsTitle">'+uiText("Rodadas")+
-      '</h3><div class="live-catalog-rows">'+rounds.map(item=>catalogTask(item.id,"round","clock",item.name,item.finished?uiText("Encerrada"):"")).join("")+
+      '</h3><div class="live-catalog-rows">'+rounds.map(item=>catalogTask(item.id,"round","clock",item.name,broadcastWhen(item))).join("")+
       '</div>'+(!rounds.length?empty("Nenhuma rodada disponível neste campeonato."):"")+'</section>';
     if(retry) $("#liveRetryTour").onclick=()=>openBroadcastTour(broadcast.tourId);
     $("#liveBackList").onclick=()=>{const id=broadcast.tourId;stopBroadcast();broadcast.tour=null;broadcast.tourId=null;broadcast.error="";broadcast.last=broadcast.catalogLast;broadcastUpdate();if(id8(id))panel.querySelector('[data-live-tour="'+id+'"]')?.focus();};
@@ -454,7 +465,7 @@ function renderBroadcastCatalog(panel) {
         const items=events.filter(item=>item.kind===kind);
         return '<section class="panel live-catalog-section" aria-labelledby="liveCategory'+i+'"><div class="live-category-heading"><h2 id="liveCategory'+i+'">'+uiText(kind)+'</h2>'+
           (items.length||!loading&&!error?'<span class="live-count">'+items.length+'</span>':"")+'</div><div class="live-catalog-rows">'+
-          items.map(item=>catalogTask(item.id,"tour","globe",item.name,item.info?.players||"")).join("")+'</div>'+
+          items.map(item=>catalogTask(item.id,"tour","globe",item.name,item.kind==="Encerrados"?item.info?.players||"":broadcastWhen(item.next,"Próxima rodada: {when}"))).join("")+'</div>'+
           (!items.length?empty("Nenhum campeonato retornado nesta seção."):"")+'</section>';
       }).join("")+'</div>';
     $("#liveReload").disabled=loading;

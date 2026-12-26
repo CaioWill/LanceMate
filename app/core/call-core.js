@@ -318,7 +318,7 @@ Topic of today: ${T.tema}. If your friend goes far from it, answer in a few word
    const tempo=agora()-S.inicio;
    if(S.voltas>=maxVoltas||tempo>maxMs){const x0=await gera(t,"React to your friend in one short, warm sentence. Do not ask anything.",{pergunta:false,aoFalar}),adeus=/\b(bye|goodbye)\b/i.test(x0)?"":`${pega(S.cuidado>0?"fechaCuidado":"fecha")} Bye!`,x=(x0+" "+adeus).trim();if(adeus&&aoFalar)aoFalar(adeus);const tem=/\b(bye|goodbye|see you|talk (to you )?(soon|later))\b/i.test(x);if(!tem&&aoFalar)aoFalar("Bye!");return acaba(tem?x:`${x} Bye!`,"despedida","terminou");}
    if(triste(t)&&/\b(died|dead|death|funeral|cancer|divorc\w*|sad|depressed|(feel\w*|felt|am|i'm|im|so|very|always|all) alone|lonely|lost my|cry|crying|miss|heart hurts?|hurts? (me|inside)|scared|broke up|(?<!by )accident)\b/i.test(t))S.cuidado=4;else if(S.cuidado>0)S.cuidado--;
-   const caiu=x=>{if(!/Bye!$/.test(x)){const y=pega("some");if(aoFalar)aoFalar(y);x+=" "+y;}return acaba(x,"caiu","a IA parou");};
+   const caiu=x=>{if(!/Bye!$/.test(x)){const y=pega("some");if(aoFalar)aoFalar(y);x+=" "+y;}return acaba(x,"caiu","caiu");};
    let nota="";
    if(palavras(t).length<=2)nota="Your friend gave a very short answer. Be friendly and ask something easy to answer.";
    if(S.luto)nota=`Your friend's ${S.luto.quem||"loved one"} died and is not alive anymore. Be soft and calm. Talk about ${S.luto.ele} only in the past. Ask for a good memory, or how your friend feels. No jokes, no advice, no new topic.`;
@@ -332,7 +332,7 @@ Topic of today: ${T.tema}. If your friend goes far from it, answer in a few word
    if((S.quedas||0)>=2)return caiu(x);
    return fala(x,"conversa");
   },
-  desliga(){if(S.fase!=="fim"){S.fase="fim";S.fim="a pessoa desligou";}},
+  desliga(porque="a pessoa desligou"){if(S.fase!=="fim"){S.fase="fim";S.fim=porque;}},
   /* depois da chamada: até três fatos para lembrar, só se a pessoa disse mesmo aquilo */
   async lembra(){
    const dela=S.log.filter(x=>x.quem==="pessoa"&&x.tipo==="conversa").map(x=>x.texto);if(dela.length<2)return [];

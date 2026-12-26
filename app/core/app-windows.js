@@ -10,6 +10,9 @@ function windowBack(button,head=button.parentElement) {
   return button;
 }
 Object.assign(UI_MESSAGES,{
+  "Descartar o que você escreveu?":["Discard what you wrote?","¿Descartar lo que escribiste?"],
+  "O texto novo ainda não foi salvo.":["The new text has not been saved yet.","El texto nuevo aún no se guardó."],
+  "Descartar":["Discard","Descartar"],"Continuar escrevendo":["Keep writing","Seguir escribiendo"],
   "Conquistas indisponíveis agora":["Achievements unavailable right now","Logros no disponibles ahora"],
   "Transmissões indisponíveis agora":["Broadcasts unavailable right now","Transmisiones no disponibles ahora"],
   "Voltar para Mais":["Back to More","Volver a Más"]
@@ -160,6 +163,19 @@ const appWindows=(()=>{
     });
   }
 
+  /* A window where the person writes: leaving with something new in it asks first. Gives back the way out for its own buttons. */
+  function keepTyped(dialog,form,busy=()=>false) {
+    const read=()=>[...form.elements].map(field=>field.value??"").join("\u0000"), first=read();
+    const leave=async()=>{
+      if (busy()) return;
+      if (read()===first||await ask({title:"Descartar o que você escreveu?",text:"O texto novo ainda não foi salvo.",yes:"Descartar",no:"Continuar escrevendo"})&&dialog.open) dialog.close();
+    };
+    dialog.oncancel=event=>{if (event.target!==dialog) return;event.preventDefault();void leave();};
+    return leave;
+  }
+  // A field that saves when it is left also saves when the app is.
+  document.addEventListener("visibilitychange",()=>{const field=document.activeElement;if (document.hidden&&field?.matches("#studyNote,#libraryNote")) field.dispatchEvent(new Event("change"));});
+
   /* The same picture, words and buttons on a screen, for when something is not available: never only a sentence, always a way to go on. */
   function notice(host,{icon="away",title,text,buttons}) {
     const box=document.createElement("section");box.className="page-notice";host.append(box);
@@ -169,6 +185,6 @@ const appWindows=(()=>{
     return box;
   }
 
-  return Object.freeze({open,choose,nameOf,say,ask,notice,ICONS});
+  return Object.freeze({open,choose,nameOf,say,ask,keepTyped,notice,ICONS});
 })();
 const appAsk=window.appFaultsAsk=appWindows.ask; // app-faults.js asks once whether it may tell the team about failures

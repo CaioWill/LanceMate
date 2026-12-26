@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+// No answer, or no room left in the server: the same for every address, so saying it does not tell who has an account.
+const recoveryUnreachable=error=>error?.status===402?"O servidor chegou ao limite por agora. O que é deste aparelho continua funcionando.":
+  error?.status?"":"Não deu para falar com o servidor. Confira a internet e tente de novo.";
 function openPasswordRecovery() {
   if (!onlineRoom.config?.emailRecovery||onlineRoom.session||onlineRoom.pending) return;
   stopGoogleAccount();
@@ -31,12 +34,18 @@ function openPasswordRecovery() {
     form.setAttribute("aria-busy","true");
     say("Enviando…");
     if(emailSendAllowed(config,"recovery",email)){
-      rememberEmailSend(config,"recovery",email);
+      let trouble="";
       try {
         await roomFetch("/auth/v1/recover",{email},AbortSignal.timeout(12000),undefined,false,config);
-      } catch (_) {
-        // Always show the same result for an email request.
+      } catch (error) {
+        // Every other refusal shows the same result: it could tell that the address has an account.
+        trouble=recoveryUnreachable(error);
       }
+      if (trouble) {
+        if (stillOpen()) {address.readOnly=false;submit.disabled=false;form.removeAttribute("aria-busy");say(trouble,true);}
+        return;
+      }
+      rememberEmailSend(config,"recovery",email);
     }
     if (!stillOpen()) return;
     say("");
@@ -61,9 +70,11 @@ function openPasswordRecovery() {
       if(!emailSendAllowed(config,"recovery",email)){
         say("Aguarde um minuto antes de solicitar outro código.",true);return;
       }
-      rememberEmailSend(config,"recovery",email);
       squares.clear();lock(true);say("Enviando…");
-      try{await roomFetch("/auth/v1/recover",{email},AbortSignal.timeout(12000),undefined,false,config);}catch(_){}
+      let trouble="";
+      try{await roomFetch("/auth/v1/recover",{email},AbortSignal.timeout(12000),undefined,false,config);}catch(error){trouble=recoveryUnreachable(error);}
+      if(!trouble)rememberEmailSend(config,"recovery",email);
+      if(stillOpen()&&trouble){lock(false);say(trouble,true);return;}
       if(stillOpen()){lock(false);say("Se este e-mail tem conta, os 6 números chegam em instantes.");code.focus();}
     };
     code.focus();
@@ -85,7 +96,7 @@ function openPasswordRecovery() {
       const newPassword=password.value,token=code.value;
       password.value=confirm.value="";squares.clear();password.dispatchEvent(new Event("input"));
       say("Verificando…");
-      let recoverySession, changed=false;
+      let recoverySession, changed=false, missed=false;
       try {
         const result=await roomFetch("/auth/v1/verify",{email,token,type:"recovery"},AbortSignal.timeout(12000),undefined,false,config);
         recoverySession=roomSession(result);
@@ -94,8 +105,11 @@ function openPasswordRecovery() {
         const updated=await roomFetch("/auth/v1/user",{password:newPassword},AbortSignal.timeout(12000),recoverySession.token,false,config);
         if(updated?.id!==recoverySession.userId)throw new Error("Identidade inesperada");
         changed=true;
-      } catch (_) {
-        if (stillOpen()) {reset.dataset.state="wrong";say("Não deu para trocar a senha. Confira os números, peça outro código ou use uma senha diferente.",true);}
+      } catch (error) {
+        const trouble=recoverySession?"":recoveryUnreachable(error);
+        // Nothing was refused: what was typed goes back, and one tap tries again.
+        if (stillOpen()&&trouble) {missed=true;code.value=token;code.dispatchEvent(new Event("input"));password.value=confirm.value=newPassword;password.dispatchEvent(new Event("input"));say(trouble,true);}
+        else if (stillOpen()) {reset.dataset.state="wrong";say("Não deu para trocar a senha. Confira os números, peça outro código ou use uma senha diferente.",true);}
       } finally {
         if (recoverySession) await revokeAuthGrant(recoverySession,config);
         if(stillOpen()){
@@ -109,7 +123,7 @@ function openPasswordRecovery() {
               }
             },{once:true});
             modal.close();
-          }else code.focus();
+          }else if(!missed)code.focus();
         }
       }
     };

@@ -303,6 +303,19 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
       onlineRoom.session=keep.session;window.roomAuthorized=keep.ask;window.roomFetch=keep.send;return {...result,known:log.some(item=>item==="invite0")};});
     assert.deepEqual(closed.first,[1,true,true,true],"one code is enough");assert.equal(closed.text,true);assert.deepEqual(closed.off,[false,true],"switched off, it only pauses");assert.deepEqual(closed.again,[true,1]);
     assert.deepEqual(closed.out,["",false,["/rest/v1/rpc/lance_notice_forget",{code:"ab".repeat(32)},null]],"signing out cancels the code");assert.deepEqual(closed.old,[2,false,""],"a server without the proposal is asked once");assert.equal(closed.known,true);
+    // Invitations with the app open: the database is asked, and the server function only when something is new.
+    const spent=await page.evaluate(async()=>{
+      const bridge=window.LanceNotify,keep={session:onlineRoom.session,ask:window.roomAuthorized,now:Date.now},wait=()=>new Promise(done=>setTimeout(done,20));delete window.LanceNotify;
+      let ahead=3600000,answer={invites:0,invite_mark:"a",contacts:0,contact_mark:"a"},asked=[];Date.now=()=>keep.now()+ahead;
+      window.roomAuthorized=async path=>{asked.push(path.split("/").at(-1));if(path.startsWith("/functions"))return {invites:[{code:"CONV"+ahead,username:"bia"}],contacts:[]};if(!answer)throw Object.assign(new Error("x"),{status:404});return answer;};
+      const rounds=async times=>{asked=[];for(let i=0;i<times;i++){ahead+=200000;document.dispatchEvent(new Event("visibilitychange"));await wait();}return asked.join();};
+      onlineRoom.session={token:"a.b.c",userId:"00000000-0000-4000-8000-000000000009"};
+      const result={};result.quiet=await rounds(3);
+      answer={...answer,invites:1,invite_mark:"b"};const before=notifications.list().length;result.fresh=await rounds(3);result.told=notifications.list().length-before;
+      answer={...answer,invite_mark:"c"};result.other=await rounds(2);
+      answer=null;result.old=await rounds(2);
+      onlineRoom.session=keep.session;window.roomAuthorized=keep.ask;Date.now=keep.now;window.LanceNotify=bridge;return result;});
+    assert.deepEqual(spent,{quiet:"lance_waiting,lance_waiting,lance_waiting",fresh:"lance_waiting,rooms,lance_waiting,lance_waiting",told:1,other:"lance_waiting,rooms,lance_waiting",old:"lance_waiting,rooms,rooms"});
     await openSettings(page,"settingsNotify");
     // In the browser the test is also a real notice.
     await page.evaluate(()=>{delete window.LanceNotify;window.systemNotices.length=0;});

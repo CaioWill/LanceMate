@@ -176,6 +176,12 @@ Ficam em `supabase/optional`, fora das migrações automáticas, cada uma com o 
 
 `supabase/optional/047_study_days.sql` é uma **proposta não aplicada**. Ela guarda na conta só as datas em que a pessoa fez uma lição, para a sequência de dias ficar igual em dois aparelhos, até 256 KiB por conta. Sem ela, "Dias de estudo" não aparece na janela Sincronização. A volta atrás está em `047_study_days.down.sql`. `node --test study-days.test.mjs` confere no banco local.
 
+`supabase/optional/048_sync_updates.sql` guarda, por conta, só o número da versão de cada cópia, para o outro aparelho saber o que mudou sem baixar nada. A volta apaga só esses números.
+
+`supabase/optional/049_calls_count.sql` é uma **proposta não aplicada**. Com ela, o painel de capacidade mede sozinho os pedidos à função `rooms` e as contas ativas dos últimos 30 dias, que antes eram digitados. A função conta por amostra (um pedido em vinte grava vinte) e guarda só um número por dia. Precisa da 027.
+
+`supabase/optional/050_waiting_invites.sql` é uma **proposta não aplicada**. Com o app aberto, saber se chegou convite deixa de gastar uma chamada da função `rooms` a cada 3 minutos: a pergunta vai ao banco, que responde só quantidades, e a lista só é pedida quando há algo novo. Sem ela, o app continua como antes, mas pergunta a cada 30 minutos com a página fora da vista. `050_waiting_invites.down.sql` desfaz.
+
 `supabase/optional/037_local_awards.sql` é uma **proposta não aplicada**. Ela faz o mesmo com as conquistas conferidas pelo aparelho, até 128 KiB por conta. Sem ela, "Conquistas" não aparece na janela Sincronização. A volta atrás está em `037_local_awards.down.sql`. `node --test online/local-awards.test.mjs` confere num banco local.
 
 `supabase/optional/034_match_strength.sql` troca só a função da fila: a busca começa por quem tem até 150 pontos de diferença naquele ritmo, aceita 300 depois de 10 segundos, 600 depois de 20 e qualquer força depois de 30. Quem espera procura de novo a cada consulta. `node --test online/match-strength.test.mjs` confere num banco local.

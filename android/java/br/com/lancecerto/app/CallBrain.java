@@ -92,8 +92,9 @@ final class CallBrain {
         key=text.toString();
         ProcessBuilder builder=new ProcessBuilder(Arrays.asList(new File(programs,"libllama-server.so").getPath(),
             "-m",model.getPath(),"--host","127.0.0.1","--port",String.valueOf(port),
-            // Without -cram 0 the memory grows with every answer.
-            "-t","3","-tb","4","-c","3072","-np","1","-ctxcp","3","-cram","0","-lm","none","--no-webui"));
+            // Without -cram 0 the memory grows with every answer. The model is read from the file as it is needed: what Android
+            // can drop and read again does not have to be squeezed into the compressed memory, which made each answer take 20 s.
+            "-t","3","-tb","4","-c","3072","-np","1","-ctxcp","3","-cram","0","-ub","128","-b","512","--no-webui"));
         builder.environment().put("LD_LIBRARY_PATH",programs.getPath());
         builder.environment().put("LLAMA_API_KEY",key);
         builder.environment().put("HOME",home.getPath());

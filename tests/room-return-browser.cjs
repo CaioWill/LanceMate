@@ -8,8 +8,9 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
     const {context,page,errors}=await signedApp(browser,openWorkspace,base,adminServer()),asked=[];
-    let answer="playing";
+    let answer="playing",looks=null;
     const room=status=>({code,side:"b",status,revision:3,turn:"b",moves:["e2e4"],clock:{w:600000,b:590000},players:null,...(status==="over"&&{result:"1-0",reason:"Tempo esgotado"})});
+    await context.route("https://testlance.supabase.co/rest/v1/rpc/lance_look",route=>looks?route.fulfill({json:looks}):route.fulfill({status:404,json:{}})); // a server without the 051
     await context.route("https://testlance.supabase.co/functions/v1/rooms*",route=>{
       const action=route.request().postDataJSON()||{};
       if(!["state","join","matchState","matchmake"].includes(action.type))return route.fulfill({json:{}});
@@ -27,7 +28,10 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890
     assert.equal(await page.evaluate(()=>onlineRoom.room?.status),"playing");
 
     // Fechou no meio: Jogar mostra que há partida, e Online abre nela, na posição e na cor certas.
-    await reopen();assert.match(await row(),/Partida em andamento/);await page.evaluate(()=>selectTab("online"));
+    await reopen();assert.match(await row(),/Partida em andamento/);
+    // O relógio corre no servidor: as duas telas de começo dizem no alto que há partida, com o caminho de volta.
+    for(const place of ["aprender","jogar"]){await page.evaluate(place=>selectTab(place),place);assert.match(await page.locator("#openMatch").innerText(),/Partida online aberta/);}
+    await page.locator('[data-open-match="online"]').click();
     await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual(await page.evaluate(()=>[onlineRoom.room.code,onlineRoom.room.side,onlineRoom.position.history(),flip]),[code,"b",["e4"],true]);
     assert.deepEqual(asked,["state:true"]);
     // Sem internet ao abrir: o código continua guardado e a volta funciona depois.
@@ -53,6 +57,13 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890
       answer="gone";await page.evaluate(saved=>localStorage.setItem("lcRoom",saved),saved);await reopen();await page.evaluate(()=>selectTab("online"));await page.locator("#matchFind").waitFor();
       assert.deepEqual([asked.at(-1),await page.evaluate(()=>onlineRoom.error),await page.evaluate(()=>roomRemembered())],["matchState","",""],saved);
     }
+    // O convite do amigo aparece onde a pessoa joga, com o ritmo, e aceita-se ali mesmo.
+    looks={queue:"idle",invites:[{code,username:"bia_t",increment_ms:2000},{code:"x",username:"<b>"}],requests:2};answer="playing";
+    await reopen();await page.waitForFunction(()=>/@bia_t · Blitz 3\+2/.test(document.querySelector('#playSetup [data-network="online"]')?.innerText));
+    await page.locator('#playSetup [data-network="online"]').click();await page.locator("#networkSetupRooms").click();
+    assert.deepEqual(await page.locator(".lobby-invite strong").allTextContents(),["Convite de @bia_t · Blitz 3+2","2 pedidos de amizade"]);
+    await page.locator(".lobby-invite button",{hasText:"Entrar"}).click();await page.waitForFunction(()=>onlineRoom.room);assert.equal(asked.at(-1),"join:true");
+    looks=null;await page.evaluate(()=>{roomRemember("");});await reopen();await page.evaluate(()=>selectTab("online"));await page.waitForFunction(()=>!onlineRoom.pending);
     // Sair da conta esquece a sala.
     answer="playing";await page.evaluate(code=>roomSend({type:"join",revision:0,code}),code);assert.equal(await page.evaluate(()=>roomRemembered()),code);await page.evaluate(()=>roomLogout());assert.equal(await page.evaluate(()=>localStorage.getItem("lcRoom")),null);
     assert.deepEqual(errors,[]);await context.close();

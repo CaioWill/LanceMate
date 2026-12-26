@@ -3,7 +3,8 @@
    Entram fatos que o Android dá de graça e um teste de 2 segundos feito na hora. Nada sai do aparelho. */
 "use strict";
 (function(root){
-const PRECISA={android:29,memTotal:5500,memLivre:1300,espaco:2600,nota:.5,bateria:15};
+const PRECISA={android:29,memTotal:5500,memLivre:1300,espaco:2600,nota:.5,bateria:15,ligando:1800};
+/* ligando: em 25/12/2026, no tablet de 6 GB, a IA e a página ocuparam 1,8 GB. Com menos do que isso livre a ligação abre, mas cada resposta levou uns 14 s */
 /* .55 a .6 foi um tablet de 6 GB com a economia de energia ligada: seis ligações inteiras, resposta em 1,5 a 3 s */
 /* nota: 1 = igual a um Galaxy A35 (o aparelho em que a chamada foi medida). fatos em MB. */
 function avalia(f,nota){
@@ -30,5 +31,7 @@ async function mede(fios=4,ms=900){const u=URL.createObjectURL(new Blob([PASSO],
  const soma=k=>r.reduce((a,x)=>a+x[k],0);return {conta:soma("conta"),mem:soma("mem")};}
 const A35={conta:1.5,mem:15};/* medido no A35 em 23/12/2026: 1,47 a 1,88 e 14,9 a 15,7 */
 const nota=m=>Math.min(m.conta/A35.conta,m.mem/A35.mem);
-root.Aguenta={avalia,mede,nota,A35,PRECISA};if(typeof module!=="undefined")module.exports=root.Aguenta;
+/* antes de ligar, com o pacote já no aparelho: um aviso, que não impede */
+const ligando=f=>{const r=avalia(f).motivos[0];if(f.memLivre&&f.memLivre<PRECISA.ligando&&(!r||f.memLivre<PRECISA.memLivre))return "O aparelho está com pouca memória livre, e a resposta pode demorar. Feche outros aplicativos para ajudar.";return r||"";};
+root.Aguenta={avalia,ligando,mede,nota,A35,PRECISA};if(typeof module!=="undefined")module.exports=root.Aguenta;
 })(typeof window!=="undefined"?window:globalThis);

@@ -292,7 +292,14 @@ function curriculumPanel() {
     (activity.error?"Esta tentativa não resolveu a posição. Reveja o exemplo antes de continuar.":"Você resolveu esta posição. Um acerto não comprova retenção ou domínio."):
     (activity.error?"Esta revisão não resolveu a posição. Reveja o exemplo e retorne quando a revisão estiver disponível.":"Você resolveu esta posição de revisão. Isso não comprova domínio em outras posições.")):"";
   $("#learnActivity").innerHTML='<article class="curriculum-lesson '+(reading?"unit-reader":"unit-practice")+'"><header class="unit-intro"><div class="eyebrow">'+uiText("Aula")+' · '+escapeHTML(phase)+'</div><h2 tabindex="-1">'+
-    escapeHTML(lessonText(lesson.title))+'</h2><p class="lede">'+escapeHTML(lessonText(lesson.objective))+'</p></header><div class="curriculum-phase" aria-label="'+escapeHTML(uiText("Etapas de aprendizagem"))+'">'+
+    escapeHTML(lessonText(lesson.title))+'</h2><p class="lede"'+(stage==="example"&&!activity.step?"":" hidden")+'>'+escapeHTML(lessonText(lesson.objective))+'</p></header>'+
+    // The way forward stays right under what the tutor says, inside the first screen of a phone.
+    '<div class="sessioncta action-grid">'+(stage==="example"?'<button id="curriculumPrevious" '+(activity.step===0?'disabled':'')+'>'+uiText("Lance anterior")+'</button>':"")+
+    (action?'<button class="primary" id="curriculumContinue">'+uiText(action[0])+'</button>':"")+
+    (assessmentDone&&activity.error?'<button id="curriculumRevisit">'+uiText("Rever exemplo explicado")+'</button>':"")+
+    (activity.mateCounterexample&&!activity.matePreview&&!activity.done?'<button type="button" id="curriculumCounterexample">'+uiText("Ver defesa no tabuleiro")+'</button>':"")+
+    (activity.returnToReview?'<button id="curriculumReturn">'+uiText(activity.returnLabel)+'</button>':"")+'</div>'+
+    '<div class="curriculum-phase" aria-label="'+escapeHTML(uiText("Etapas de aprendizagem"))+'">'+
     [["example","Aprender"],["practice","Praticar"],["transfer","Aplicar"],["recall","Revisar"]].map(([key,name])=>{const current=key===stage||key==="example"&&reading||key==="practice"&&["personal","visualize"].includes(stage);return '<span'+(current?' aria-current="step"':'')+'>'+uiText(name)+'</span>'}).join("")+'</div><h3 class="curriculum-stage-title">'+escapeHTML(label)+'</h3>'+(step?'<p class="small curriculum-step">'+escapeHTML(step)+'</p>':"")+
     (activity.defenseTotal?'<div class="calculation-defense"><span>'+uiText("Defesa {index} de {total}",{index:activity.defenseTotal-activity.defenses.length,total:activity.defenseTotal})+'</span><progress max="'+activity.defenseTotal+'" value="'+(activity.defenseTotal-activity.defenses.length-Number(!activity.done))+'" aria-label="'+escapeHTML(uiText("Defesas examinadas"))+'"></progress></div>':"")+
     (completed?'<p class="insight">' +uiText("Prática, aplicação e revisão são registros distintos; não são uma medida de rating ou domínio definitivo.")+'</p>':"")+
@@ -300,11 +307,7 @@ function curriculumPanel() {
       (stage==="transfer"&&typeof recorded.transfer==="boolean"?'<p class="small">'+escapeHTML(uiText(recorded.transfer?"Aplicação inicial correta.":"A primeira aplicação não resolveu o exercício."))+'</p>':"")+
       (nextReview?'<p id="curriculumReviewStatus">'+escapeHTML(nextReview)+'</p>':""):"")+
     (activity.attemptIssue?'<p role="status" id="curriculumSaveStatus">'+escapeHTML(uiText(activity.attemptIssue))+'</p>':"")+
-    '<div class="sessioncta action-grid">'+(stage==="example"?'<button id="curriculumPrevious" '+(activity.step===0?'disabled':'')+'>'+uiText("Lance anterior")+'</button>':"")+
-    (action?'<button class="primary" id="curriculumContinue">'+uiText(action[0])+'</button>':"")+
-    (assessmentDone&&activity.error?'<button id="curriculumRevisit">'+uiText("Rever exemplo explicado")+'</button>':"")+
-    (activity.mateCounterexample&&!activity.matePreview&&!activity.done?'<button type="button" id="curriculumCounterexample">'+uiText("Ver defesa no tabuleiro")+'</button>':"")+
-    (activity.returnToReview?'<button id="curriculumReturn">'+uiText(activity.returnLabel)+'</button>':"")+'</div></article>';
+    '</article>';
   if ($("#curriculumPrevious")) $("#curriculumPrevious").onclick=()=>exampleStep(-1,"#curriculumPrevious");
   if (action) $("#curriculumContinue").onclick=action[1];
   if ($("#curriculumRevisit")) $("#curriculumRevisit").onclick=()=>advance("example");
@@ -316,15 +319,24 @@ function curriculumPanel() {
   $("#curriculumSession").hidden=false;
 }
 
+// What a person writes for a move: "g1f3", or the move as the board shows it, "Cf3" or "Nf3", with or without x, + and #.
+function writtenMove(position,text) {
+  const bare=value=>value.replace(/[x:+#=!?-]/g,"").replace(/^0{2,3}$/,zeros=>"O".repeat(zeros.length)),said=bare(text);
+  const forms=position.moves({verbose:true}).map(move=>[move,[moveCode(move),bare(localizedNotation(move.san)),bare(move.san)]]);
+  for(const form of [0,1,2]) {const exact=forms.find(([,ways])=>ways[form]===said);if(exact)return exact[0];}
+  const loose=forms.filter(([,ways])=>ways.slice(0,2).some(way=>way.toLowerCase()===said.toLowerCase()));
+  return loose.length===1?loose[0][0]:undefined;
+}
 function evaluateMateVisualization(position,first,lines) {
-  const legalFrom=code=>position.moves({verbose:true}).find(move=>moveCode(move)===code);
+  const legalFrom=text=>writtenMove(position,text);
   const candidate=legalFrom(first);
   if (!candidate) return "A primeira jogada é ilegal.";
   position.move(candidate);
   const replies=position.game_over()?[]:position.moves({verbose:true});
   if (!replies.length) return "A partida termina na primeira jogada. Procure um mate em dois.";
   const remaining=new Map(replies.map(reply=>[moveCode(reply),reply]));
-  for (const [reply,answer] of lines) {
+  for (const [written,answer] of lines) {
+    const answered=legalFrom(written),reply=answered&&moveCode(answered);
     if (!remaining.has(reply)) return "Uma resposta adversária é ilegal ou foi repetida.";
     position.move(remaining.get(reply));
     const mate=legalFrom(answer);
@@ -341,24 +353,25 @@ function renderMateVisualization(panel,lesson) {
   const draft=studio.visualizationDraft??={first:"",lines:"",status:"",kind:""};
   panel.insertAdjacentHTML("beforeend",'<form id="mateVisualization" class="study-tools settings-card calculation-form"><div class="eyebrow">'+uiText("Cálculo sem mover peças")+'</div><p class="insight">'+uiText("Registre o candidato e todas as respostas legais antes de conferir o cálculo.")+'</p>'+
     '<label for="mateCandidate">'+uiText("Primeiro lance")+'</label>'+
-    '<input id="mateCandidate" name="first" required maxlength="5" autocomplete="off" autocapitalize="none" spellcheck="false">'+
+    '<input id="mateCandidate" name="first" required maxlength="8" autocomplete="off" autocapitalize="none" spellcheck="false">'+
     '<label for="mateVariants">'+uiText("Respostas do adversário e mates")+'</label>'+
     '<textarea id="mateVariants" name="lines" rows="4" maxlength="2048" required autocapitalize="none" spellcheck="false" aria-describedby="mateNotation"></textarea>'+
-    '<p id="mateNotation">'+uiText("Use origem e destino, como e2e4. Em cada linha, escreva a resposta adversária, um espaço e o mate.")+'</p>'+
+    '<p id="mateNotation">'+uiText("Escreva como Cf3 ou g1f3. Em cada linha: a resposta do adversário, um espaço e o mate.")+'</p>'+
     '<button type="submit" class="primary">'+uiText("Conferir cálculo")+'</button>'+
-    '<p role="status" id="mateVisualizationStatus"></p></form>');
-  const form=$("#mateVisualization"), output=$("#mateVisualizationStatus");
+    '<p role="status" id="mateVisualizationStatus"></p><button type="button" id="mateVisualizationNext" hidden>'+uiText("Praticar")+'</button></form>');
+  const form=$("#mateVisualization"), output=$("#mateVisualizationStatus"), next=$("#mateVisualizationNext"), send=form.querySelector("[type=submit]");
+  const lessonNow=studio;
+  next.onclick=()=>openCurriculumStage(lessonNow.curriculum,"practice",lessonNow.returnToReview,lessonNow.returnLabel,null,lessonNow.fromPlan);
   form.elements.first.value=draft.first;form.elements.lines.value=draft.lines;
-  const showStatus=(message,kind)=>{draft.status=message;draft.kind=kind;output.textContent=message?uiText(message):"";output.dataset.kind=kind;};
+  const showStatus=(message,kind)=>{draft.status=message;draft.kind=kind;output.textContent=message?uiText(message):"";output.dataset.kind=kind;next.hidden=kind!=="success";next.classList.toggle("primary",!next.hidden);send.classList.toggle("primary",next.hidden);};
   showStatus(draft.status,draft.kind);
   form.oninput=()=>{draft.first=form.elements.first.value;draft.lines=form.elements.lines.value;showStatus("","");};
   form.onsubmit=async event=>{
     event.preventDefault();
     const form=event.currentTarget;
-    const first=form.elements.first.value.trim().toLowerCase();
-    const lines=form.elements.lines.value.trim().toLowerCase().split(/\r?\n/).filter(line=>line.trim()).map(line=>line.trim().split(/\s+/));
-    const coordinate=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
-    if (!coordinate.test(first)||!lines.length||lines.some(line=>line.length!==2||line.some(code=>!coordinate.test(code)))) {
+    const first=form.elements.first.value.trim();
+    const lines=form.elements.lines.value.trim().split(/\r?\n/).filter(line=>line.trim()).map(line=>line.trim().split(/\s+/));
+    if (!first||!lines.length||lines.some(line=>line.length!==2)) {
       showStatus("Confira o formato da primeira jogada e das variantes.","error");
       return;
     }
@@ -375,7 +388,7 @@ function renderMateVisualization(panel,lesson) {
     }finally{activity.saving=false;}
     studyDays.done("chess");
     if(!error)recognitionLesson(MATE_CALCULATION_ID,"visualization",progress,now);
-    if(studio===activity&&form.isConnected)showStatus(error||"Cálculo correto contra todas as defesas.",error?"error":"success");
+    if(studio===activity&&form.isConnected){showStatus(error||"Cálculo correto contra todas as defesas.",error?"error":"success");(next.hidden?output:next).scrollIntoView({block:"nearest"});}
   };
 }
 

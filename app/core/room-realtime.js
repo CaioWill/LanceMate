@@ -44,6 +44,13 @@ function roomRealtimeTarget(state) {
   }};
 }
 
+// What the line announced and the answer to one's own move already brought is not news.
+function roomRealtimeNews() {
+  const line=roomRealtime;
+  if (line?.dirty&&line.news&&!line.accepts(line.news)) line.dirty=false;
+  return line?.dirty===true;
+}
+
 function roomRealtimeUpdate() {
   const state=onlineRoom;
   const token=state.session?.token;
@@ -65,7 +72,7 @@ function roomRealtimeUpdate() {
     roomRealtimeRetry={subscription,until:performance.now()+30000};
     return;
   }
-  const connection={socket,subscription,topic,token,ready:false,dirty:false,heartbeat:0,deadline:0};
+  const connection={socket,subscription,topic,token,accepts,news:null,ready:false,dirty:false,heartbeat:0,deadline:0};
   roomRealtime=connection;
   let counter=1, outstanding="";
   const send=(topic,event,payload,ref)=>socket.send(JSON.stringify({topic,event,payload,ref}));
@@ -108,9 +115,13 @@ function roomRealtimeUpdate() {
       clearTimeout(connection.deadline);
       connection.ready=true;
       connection.dirty=true;
+      connection.news=null;
     } else if (message.event==="postgres_changes"&&connection.ready) {
       // Treat replication as an invalidation. The Edge Function returns the authoritative state.
-      if (!accepts(message.payload?.data?.record)) return;
+      const record=message.payload?.data?.record;
+      if (!accepts(record)) return;
+      // Something still to be asked for another reason stays asked.
+      connection.news=connection.dirty?null:record;
       connection.dirty=true;
     } else return;
     schedule();

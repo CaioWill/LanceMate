@@ -40,11 +40,11 @@ assert.deepEqual([...new Set(missing)],[],"visible errors without translation");
 for(const file of core){const seen=new Map();read(file).split("\n").forEach((line,index)=>{const match=/^\s{2}"((?:[^"\\]|\\.)+)":\s*\[/.exec(line);if(!match)return;if(seen.has(match[1]))repeated.push(file+": "+match[1]);seen.set(match[1],index);});}
 assert.deepEqual(repeated,[],"repeated keys");
 // The function that chooses the sentence.
-const context=vm.createContext({UI_MESSAGES:{"O arquivo contém dados inválidos.":["The file contains invalid data.","x"],"Não foi possível concluir a operação.":["Could not complete the operation.","x"],"Conhecido.":["Known.","x"]},uiLanguage:"en"});
+const context=vm.createContext({UI_MESSAGES:{"O arquivo contém dados inválidos.":["The file contains invalid data.","x"],"Não foi possível concluir a operação.":["Could not complete the operation.","x"],"Tente de novo.":["Try again.","x"],"Conhecido.":["Known.","x"]},uiLanguage:"en"});
 const i18n=read("app/core/i18n.js"),from=i18n.indexOf("function uiText("),to=i18n.indexOf("function applyUILanguage(");
 vm.runInContext(i18n.slice(from,to)+";globalThis.pick=errorText;globalThis.shown=shownError;",context);
 const pick=error=>context.pick(error);
-assert.equal(pick(new Error("Conhecido.")),"Known.");assert.equal(pick(new TypeError("x is not a function")),"Could not complete the operation.");
-assert.equal(pick(null),"Could not complete the operation.");assert.equal(pick(vm.runInContext("new SyntaxError('x')",context)),"The file contains invalid data.");
+assert.equal(pick(new Error("Conhecido.")),"Known.");assert.equal(pick(new TypeError("x is not a function")),"Could not complete the operation. Try again.","never a dead end");
+assert.equal(pick(null),"Could not complete the operation. Try again.");assert.equal(pick(vm.runInContext("new SyntaxError('x')",context)),"The file contains invalid data.");
 assert.equal(pick(context.shown("Lance {n}",{n:3})),"Lance 3");
 console.log("Mensagens de erro: nenhuma visível sem tradução, nenhuma chave repetida e nenhum texto interno na tela.");

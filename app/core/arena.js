@@ -147,7 +147,7 @@ function arenaStart({count,rating,time,color,auto,format,tournament,duration,boa
   clearInterval(arena.timer);
   arena.timer=setInterval(arenaTick,200);
   arenaKeep();
-  arenaDraw(); arenaPump();
+  arenaDraw(); arenaPump();$("#appMain").scrollTop=0; // from the end of a long form to the board
 }
 function arenaScoreRound(session) {
   if (!session?.cup||session.cup.scored||session.replays||!session.boards.every(board=>board.end)) return;
@@ -216,7 +216,7 @@ async function arenaStop() {
   const session=arena.session;
   if (!session) return;
   if (session.boards.some(board=>!board.end)) {
-    if (!await appAsk({title:"Encerrar a Arena?",text:"As partidas abertas param aqui.",yes:"Encerrar",no:"Continuar jogando"})||arena.session!==session) return;
+    if (!await appAsk({title:session.cup?"Encerrar o torneio?":"Encerrar a Arena?",text:"As partidas abertas param aqui.",yes:"Encerrar",no:"Continuar jogando"})||arena.session!==session) return;
   }
   arena.report={games:session.archive.concat(arenaRoundReport(session)),points:session.format==="timed"?session.points:null,cup:session.cup};
   arena.session=null;
@@ -234,10 +234,10 @@ const arenaPick=(source,keys)=>Object.fromEntries(keys.filter(key=>source[key]!=
 const arenaOver=({cup,format,timedFinished,boards})=>cup?cup.finished:format==="timed"?timedFinished:
   format==="survival"?Boolean(boards[0].end&&!boards[0].end.startsWith("Vitória")):boards.every(board=>board.end);
 // What the Play screen says of the session that waits in the Arena; empty without one.
-function arenaWaits() {
+function arenaWaits(cup=false) {
   try {
     const session=arena.session||JSON.parse(localStorage.getItem(ARENA_KEY));
-    return session?arenaOver(session)?"Resultados finais":"Sessão em andamento":"";
+    return session&&Boolean(session.cup)===cup?arenaOver(session)?"Resultados finais":"Sessão em andamento":"";
   } catch (_) {return "";}
 }
 function arenaKeep() {
@@ -402,8 +402,8 @@ function arenaSelectedHTML(session,board) {
   const pairing=board.players?arenaName(board.players.w)+" × "+arenaName(board.players.b):
     arenaColor(board.human)+" · Maia "+(board.rating??session.rating);
   return '<section class="panel arena-active" aria-labelledby="arenaActiveTitle"><div class="eyebrow">'+uiText("Tabuleiro ativo")+'</div>'+
-    '<h3 id="arenaActiveTitle">'+uiText("Tabuleiro {number}",{number:index+1})+' / '+session.boards.length+'</h3>'+
-    '<p class="arena-pairing">'+escapeHTML(pairing)+' · '+escapeHTML(timeLabel(board.time,true))+'</p>'+
+    (session.boards.length===1?'<h3 id="arenaActiveTitle">'+escapeHTML(pairing)+'</h3>'+(board.time?.[0]?'<p class="arena-pairing">'+escapeHTML(timeLabel(board.time,true))+'</p>':""):
+      '<h3 id="arenaActiveTitle">'+uiText("Tabuleiro {number}",{number:index+1})+' / '+session.boards.length+'</h3><p class="arena-pairing">'+escapeHTML(pairing)+' · '+escapeHTML(timeLabel(board.time,true))+'</p>')+
     '<p id="arenaActiveStatus" class="arena-active-status" role="status">'+escapeHTML(arenaBoardStatus(board))+'</p>'+
     arenaClockHTML(index,"arenaActiveClock")+'</section>';
 }
@@ -412,11 +412,10 @@ function arenaControls() {
   const session=arena.session;
   const grid=$("#arenaBoards");
   if (!session) {
-    grid.replaceChildren();
+    grid.replaceChildren();grid.classList.remove("arena-one");
     arenaSetup();
     return;
   }
-  if(session.cup) { $("#ttl").textContent=uiText("Torneios"); $("#competitionEyebrow").textContent=uiText("Competição"); $("#competitionLead").textContent=uiText("Formatos de competição, rodadas e classificação."); }
   const selected=session.boards[arena.selected];
   const counts=session.boards.reduce((count,board)=>{
     if (board.end?.startsWith("Vitória")) count.wins++;
@@ -429,15 +428,18 @@ function arenaControls() {
   const finished=arenaOver(session);
   const area=$("#arenaControls");
   const focus=area.contains(document.activeElement)||grid.contains(document.activeElement)?document.activeElement:null;
+  // With one board there is nothing to choose: its picture would only push the real board out of the screen of a phone.
+  const single=session.boards.length===1,active=arenaSelectedHTML(session,selected);
+  grid.classList.toggle("arena-one",single);
   const individualOpen=grid.querySelector("details")?.open;
   const configFocus=focus?.matches("summary")&&grid.contains(focus);
-  area.innerHTML=(session.cup?arenaStandings(session):timed?
+  area.innerHTML=(single?active:"")+(session.cup?arenaStandings(session):timed?
     '<h2>'+uiText("Arena por tempo")+'</h2><p>'+uiText("{points} pontos · {completed} partidas concluídas",{
       points:session.points,completed:session.completed})+' · <span id="arenaRemaining"></span></p>':survival?
     '<h2>'+uiText("Sobrevivência")+'</h2><p>'+uiText("Rodada {round} · Maia em {rating}",{
       round:session.streak+1,rating:session.rating})+'</p>':
     '<h2>'+uiText("Simultânea")+'</h2><p>'+uiText("{wins} vitórias · {losses} derrotas · {draws} empates",counts)+'</p>')+
-    arenaSelectedHTML(session,selected)+
+    (single?"":active)+
     '<div class="action-grid arena-session-actions">'+(!selected.end&&selected.error?'<button id="arenaRetry">'+uiText("Tentar Maia novamente")+'</button>':"")+
     (survival&&selected.end?.startsWith("Vitória")?'<button id="arenaNext" class="on">'+uiText("Próximo adversário")+'</button>':"")+
     (timed&&selected.end&&!session.timedFinished?'<button id="arenaTimedNext" class="on">'+uiText("Jogar outra partida")+'</button>':"")+
@@ -445,7 +447,7 @@ function arenaControls() {
       '<button id="arenaRound" class="on">'+uiText(session.replays?"Jogar desempate":"Próxima rodada")+'</button>':"")+
     (!finished?'<button id="arenaPauseBack" class="secondary">'+uiText("Pausar e voltar")+'</button>':"")+
     '<button id="arenaStop" class="secondary">'+uiText("Encerrar sessão")+'</button></div>'+
-    (!finished?'<p class="arena-pause-note">'+uiText("Ao voltar à Arena, a sessão será retomada.")+'</p>':"")+
+    (!finished?'<p class="arena-pause-note">'+uiText("Ao voltar, você continua de onde parou.")+'</p>':"")+
     (finished?arenaReportHTML({games:session.archive.concat(arenaRoundReport(session)),points:timed?session.points:null},"arenaFinalReport"):"");
   const summaryFormat=TOURNAMENT_FORMATS[session.format]||
     ({timed:"Arena por tempo",survival:"Sobrevivência",simultaneous:"Simultânea"})[session.format];
@@ -488,6 +490,14 @@ function arenaControls() {
   else if(configFocus) grid.querySelector("summary")?.focus({preventScroll:true});
   else if (focus?.id) (document.getElementById(focus.id)||$("#arenaStop"))?.focus({preventScroll:true});
   arenaClocks();
+}
+
+/* One name for the screen, from the setup to the last round, whoever draws it. */
+function arenaHeading() {
+  const cup=arena.session?Boolean(arena.session.cup):Boolean(TOURNAMENT_FORMATS[$("#arenaFormat")?.value]);
+  $("#ttl").textContent=$("#appHeaderTitle").textContent=uiText(cup?"Torneios":"Arena");
+  $("#competitionEyebrow").textContent=uiText(cup?"Competição":"Modalidade · Arena");
+  $("#competitionLead").textContent=uiText(cup?"Formatos de competição, rodadas e classificação.":"Jogue em vários tabuleiros ao mesmo tempo, cada um com sua posição e seu relógio.");
 }
 
 function arenaBoardStatus(board) {
@@ -571,7 +581,7 @@ function arenaStandings(session) {
 }
 function tournamentFormatCards() {
   const descriptions={swiss:"Emparelhamento por pontuação, com rodadas configuráveis.",robin:"Cada participante enfrenta todos os demais uma vez.",knockout:"Eliminação por confronto; empates têm nova partida."};
-  return '<section id="tournamentFormats" class="tournament-formats" hidden aria-labelledby="tournamentFormatsTitle"><h2 id="tournamentFormatsTitle">'+uiText("Torneios")+'</h2><div class="action-grid tournament-format-grid">'+
+  return '<section id="tournamentFormats" class="tournament-formats" hidden aria-label="'+uiText("Torneios")+'"><div class="action-grid tournament-format-grid">'+
     Object.entries(TOURNAMENT_FORMATS).map(([id,label])=>'<button type="button" data-cup-format="'+id+'" aria-pressed="false"><strong>'+uiText(label)+'</strong> <span>'+uiText(descriptions[id])+'</span></button>').join("")+'</div></section>';
 }
 function arenaSetup() {
@@ -674,9 +684,7 @@ function arenaSetup() {
     $("#arenaFormat").closest("label").hidden=cup;
     $("#tournamentFormats").querySelectorAll("[data-cup-format]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.cupFormat===format)));
     $("#arenaSetupHeading").textContent=uiText(cup?"Configuração do torneio":"Configuração da Arena");
-    $("#ttl").textContent=uiText(cup?"Torneios":"Arena");
-    $("#competitionEyebrow").textContent=uiText(cup?"Competição":"Modalidade · Arena");
-    $("#competitionLead").textContent=uiText(cup?"Formatos de competição, rodadas e classificação.":"Jogue em vários tabuleiros ao mesmo tempo, cada um com sua posição e seu relógio.");
+    arenaHeading();
     $("#arenaCountRow").hidden=survival||timed;
     $("#arenaDurationRow").hidden=!timed;
     $("#arenaCountLabel").textContent=uiText(cup?"Participantes":"Tabuleiros");

@@ -73,10 +73,14 @@ function finishWelcomeAuth() {
   return true;
 }
 
+/* The choice is kept, but the door opens anyway: a slow or failing storage cannot leave the person on the first screen.
+   False only when somebody already went through it. */
+async function welcomeChoice(path,limit=1500) {
+  await Promise.race([playerStudy.chooseInitialPath(path).catch(()=>false),new Promise(done=>setTimeout(done,limit))]);
+  return welcomeStage==="paths"&&tab==="aprender";
+}
 async function openWelcomePath(path) {
-  const token=playerIdentity.capture();
-  await playerStudy.chooseInitialPath(path);
-  if(!playerIdentity.deviceCurrent(token))return;
+  if(!await welcomeChoice(path))return;
   dismissWelcome();
   // The first book starts with the names of the squares and how each piece moves.
   if (path==="beginner") openBook(BOOKS[0].id);
@@ -144,9 +148,7 @@ function renderWelcome() {
     $("#welcomeHeading").focus();
   };
   if ($("#welcomeSkip")) $("#welcomeSkip").onclick=async()=>{
-    const token=playerIdentity.capture();
-    await playerStudy.chooseInitialPath("later");
-    if(!playerIdentity.deviceCurrent(token))return;
+    if(!await welcomeChoice("later",250))return;
     dismissWelcome();
     draw();
     shellPageHeading().focus({preventScroll:true});

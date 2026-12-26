@@ -30,11 +30,12 @@ const cases={
   async "outra conta não recebe nada sem pergunta, e voltar não duplica"(x){
     const {device,enter,leave,play,answer,calm,view,server}=x,a=await device("celular",phone);
     await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);const before=await view(a);
-    await leave(a);await enter(a,"bia");await answer(a,"Este progresso é seu?","Não juntar");await a.waitForTimeout(1500);
+    // Outra conta entra: o que estava aqui fica guardado para quem é dono, e ela começa do que é dela.
+    const swap=async who=>{const again=a.waitForEvent("load",{timeout:20000});await enter(a,who);await again;await a.waitForFunction(()=>typeof historyReady!=="undefined"&&onlineRoom.session);await a.evaluate(()=>historyReady);};
+    await leave(a);await swap("bia");await a.waitForTimeout(3000);assert.equal((await view(a)).games.length,0,"a outra conta viu o que não é dela");
     assert.deepEqual((await server.db.query("select player_id from public.account_sync")).rows.map(r=>r.player_id),[server.people.ana],"nada foi para a outra conta");
-    await play(a,["d4"]);await a.waitForTimeout(4000);assert.equal((await server.db.query("select count(*)::int n from public.account_sync")).rows[0].n,1,"nem depois de jogar");
-    assert.match(await a.evaluate(()=>accountSync.says()),/Desligada/);
-    await leave(a);await enter(a);await calm(a);const after=await view(a);assert.equal(after.games.length,before.games.length+1);assert.equal(after.rating[0],2,"o rating não soma de novo");
+    await play(a,["d4"]);await calm(a);assert.equal((await server.db.query("select count(*)::int n from public.account_sync")).rows[0].n,2,"o que ela jogou vai para a dela");
+    await leave(a);await swap("ana");await calm(a);const after=await view(a);assert.equal(after.games.length,before.games.length);assert.equal(after.rating[0],before.rating[0],"o rating não soma de novo");
   },
   async "conta nova nos dois aparelhos vazios: o primeiro a guardar chega no outro sem reabrir"(x){
     const {device,enter,play,answer,calm,until,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);await enter(b);await enter(a);await until(b,()=>accountSync.state().line,null,"escutando");
@@ -154,7 +155,8 @@ const cases={
   }
   // Cada história no seu processo, com o seu servidor e os seus aparelhos: três por vez.
   const names=Object.keys(cases);let failed=0;
-  const one=async()=>{for(let n;(n=names.shift());)failed+=await new Promise(ok=>spawn(process.execPath,[...process.execArgv,__filename,n],{stdio:"inherit"}).on("exit",code=>ok(code?1:0)));};
+  // Somar dentro do await perderia a conta das outras filas, e uma falha sairia como PASS.
+  const one=async()=>{for(let n;(n=names.shift());){const bad=await new Promise(ok=>spawn(process.execPath,[...process.execArgv,__filename,n],{stdio:"inherit"}).on("exit",code=>ok(code?1:0)));failed+=bad;}};
   await Promise.all([one(),one(),one()]);
   if(failed)process.exit(1);console.log("PASS sync-browser");
 })();

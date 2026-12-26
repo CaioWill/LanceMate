@@ -4,8 +4,8 @@
    was closed, and keeps a file only when its SHA-256 is right. The Android and computer apps download from GitHub
    Releases, whose answers a page cannot read; the browser downloads from the website. */
 const appPacks=(()=>{
-  const LIST=window.LancePackList, SITE="https://caiowill.github.io/LanceMate/", PIECE=1<<20;
-  const info={}, watchers=new Set(), asked={};
+  const LIST=window.LancePackList, SITE="https://caiowill.github.io/LanceMate/", PIECE=1<<20, TRIES=4;
+  const info={}, watchers=new Set(), asked={}, fell=new Map(), from={};
   const total=id=>LIST[id].files.reduce((sum,file)=>sum+file[1],0);
   const native=()=>window.LancePacks||window.LanceDesktopPacks||null;
   function tell(id,change) {
@@ -27,7 +27,7 @@ const appPacks=(()=>{
   async function start(id) {
     if (!state(id).known) await refresh(id);
     if (info[id].running||info[id].ready) return;
-    tell(id,{running:true,error:""});
+    from[id]=mobile();fell.delete(id);tell(id,{running:true,error:""});
     try {
       if (native()) await ask("start",id);
       else {await web.start(id,got=>tell(id,{got}));tell(id,{...await web.state(id),running:false});}
@@ -41,12 +41,19 @@ const appPacks=(()=>{
     if (!LIST[id]) return;state(id);
     if (what==="progress") tell(id,{got:value,running:true});
     else if (what==="done") tell(id,{ready:true,got:total(id),running:false,error:""});
-    else tell(id,{running:false,error:what==="error"?value:""});
+    else {if (what==="error"&&value==="network") fell.set(id,from[id]);tell(id,{running:false,error:what==="error"?value:""});}
   }
+  /* What the network stopped goes on alone when it comes back. A pack is large: what began on Wi-Fi never goes on over mobile data,
+     and a phone whose browser does not say which one it is waits for the person. */
+  const mobile=()=>{const net=navigator.connection;return net?.type==="cellular"||net?.saveData?"yes":!net?.type&&matchMedia("(pointer:coarse)").matches?"unknown":"";};
+  const alone=new Set(); // going on by itself, nobody asked again
+  const again=()=>{if (navigator.onLine!==false) for (const [id,began] of [...fell]) if (began==="yes"||!mobile()) {alone.add(id);void start(id).finally(()=>alone.delete(id));}};
+  window.addEventListener("online",again);
+  navigator.connection?.addEventListener?.("change",again); // from mobile data to Wi-Fi the device was online all along
   const kind=error=>["absent","damaged","paused"].includes(error?.message)?error.message==="paused"?"":error.message:error?.name==="QuotaExceededError"||error?.message==="room"?"room":"network";
-  async function pause(id) {if (native()) await ask("pause",id); else web.pause(id);tell(id,{running:false});}
+  async function pause(id) {fell.delete(id);if (native()) await ask("pause",id); else web.pause(id);tell(id,{running:false});}
   /* The person saw the message and left: the next visit starts clean. */
-  const dismiss=id=>{if (state(id).error) tell(id,{error:""});};
+  const dismiss=id=>{fell.delete(id);if (alone.has(id)) void pause(id);if (state(id).error) tell(id,{error:""});};
   async function erase(id) {await pause(id);await (native()?ask("erase",id):web.erase(id));tell(id,{ready:false,got:0,running:false,error:""});}
   async function read(id,file) {
     if (!native()) return web.read(id,file);
@@ -109,12 +116,25 @@ const appPacks=(()=>{
       await store("readwrite",box=>{if (good) box.put(whole.buffer,name(id,file));return box.delete(pieces(id,file));});
       if (!good) throw new Error("damaged");
     }
+    /* The network fell: it tries again alone, and while it moves on it may be cut as many times as it takes. The same rule of the apps. */
+    async function insist(id,file,signal,progress) {
+      for (let tries=0,best=PIECE*await waiting(id,file[0]);;) {
+        try {return await download(id,file,signal,progress);} catch(error) {
+          if (signal.aborted||kind(error)!=="network") throw error;
+          const got=PIECE*await waiting(id,file[0]);
+          tries=got>best?1:tries+1;best=Math.max(best,got);
+          if (tries>=TRIES) throw error;
+          await new Promise(done=>{const timer=setTimeout(done,250<<tries);signal.addEventListener("abort",()=>{clearTimeout(timer);done();},{once:true});});
+          if (signal.aborted) throw new Error("paused");
+        }
+      }
+    }
     async function start(id,progress) {
       if (!LIST[id].site) throw new Error("absent");
       const control=running[id]=new AbortController();let before=0;
       try {
         for (const file of LIST[id].files) {
-          if (!await has(id,file[0])) await download(id,file,control.signal,at=>running[id]===control&&progress(before+at));
+          if (!await has(id,file[0])) await insist(id,file,control.signal,at=>running[id]===control&&progress(before+at));
           before+=file[1];
         }
       } catch(error) {throw control.signal.aborted?new Error("paused"):error;}

@@ -95,7 +95,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Copiar dados entre aparelhos | `sync.js` | fora do app | Usa a conta de verdade. No computador: `sync-browser` |
 | Dias seguidos de estudo | `study-days.js` `study-days-view.js` | automático | `analysis.profile` abre o cartão; a conta dos dias: `study-days` e `study-days-browser`, no computador |
 | Widgets da tela inicial | `home-widgets.js` `DaysWidget.java` `DaysPlan.java` `AdminWidget.java` `AdminMoney.java` `PuzzleWidget.java` `BoardPlan.java` `CallWidget.java` `CallWidgetPick.java` `CallPlan.java` | fora do app | Pôr o widget na tela inicial e tocar; na ligação, escolher o personagem e trocar depois. A conta do dia e o que cabe em cada tamanho: `DaysPlanTest` e `CallPlanTest`, no computador |
-| Sincronizar dois aparelhos sozinho | `account-sync.js`, `account-merge.js`, `sync.js` | fora do app | Usa a conta de verdade. No computador: `account-merge`, `account-merge-stories` e `account-sync-browser` |
+| Sincronizar dois aparelhos sozinho | `account-sync.js`, `account-people.js`, `account-merge.js`, `sync.js` | fora do app | Usa a conta de verdade. No computador: `account-merge`, `account-merge-stories` e `account-sync-browser` |
 | Juntar o inglês de dois aparelhos | `english-merge.js`, `sync-course.js` | fora do app | Usa a conta de verdade. No computador: `english-merge`, `sync-course`, `sync-course-browser` e `english-sync-browser` |
 | Entrar na conta | `auth-forms.js` `account-session.js` `google-account.js` `password-recovery.js` `identity-context.js` | automático | `account.screen`; entrar de verdade não é testado para não mexer na conta |
 | Resposta do servidor | `server` | automático | `account.server` usa a confirmação já feita ao abrir a Administração |
@@ -126,6 +126,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Mensagens de erro e leitura de PGN | `error-messages.js` `pgn-reader.js` | automático | `data.pgn` |
 | Peças e tabuleiro próprios | `own-look.js` | automático | `look.own` |
 | Som e vibração | `settingsPlay` | à mão | O app não ouve nem sente |
+| Música de outro app enquanto a voz fala | `SoundFocus.java` | à mão | Com música tocando, ouvir uma frase: ela abaixa e volta. Na ligação e no microfone, pausa e volta |
 | Conta e dados nas configurações | `settingsAccount` | automático | `look.screens` `data.backup` |
 | Janela, voltar, girar, teclado | `MainActivity.java` | à mão | Dependem do aparelho |
 | Ligação com o servidor no Android | `NativeOnline.java` `OnlinePolicy.java` `SessionVault.java` `GoogleOAuthPolicy.java` | fora do app | Guardam a conta de verdade, que o teste não toca. No computador: `tests/java` |

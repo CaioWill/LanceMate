@@ -22,16 +22,16 @@ const take=(text,name)=>{const at=text.search(new RegExp("^(async )?function "+n
       roomBoard:data=>({room:data}),roomPosition:({room})=>{state.room=room;state.connected=true;},
       roomAuthorized:(path,request,signal)=>new Promise((yes,no)=>{sent.push({request,yes});signal.addEventListener("abort",()=>no(Object.assign(new Error("x"),{name:"AbortError"})));})});
     const code=read("core/rooms.js"),helpers=[...code.matchAll(/^const (ROOM_LOOKS|roomBusy)=.*$/gm)].map(m=>m[0]).join("\n");
-    vm.runInContext([helpers,...["roomStopLooking","roomCanMove","roomSend","roomLogout"].filter(name=>code.includes("function "+name+"(")).map(name=>take(code,name))].join("\n"),c);
-    c.roomSend({type:"state"});assert.equal(c.roomCanMove(),true,"the board answers while the app asks for news");
+    vm.runInContext([helpers,"let roomLeaving=false,roomLookMissing=true;",...["roomStopLooking","roomCanMove","roomLook","roomSend","roomLogout","leaveAccount"].filter(name=>code.includes("function "+name+"(")).map(name=>take(code,name))].join("\n"),c);
+    c.roomSend({type:"state"});assert.equal(c.roomCanMove(),true,"the board answers while the app asks for news");await wait();
     c.roomSend({type:"move",uci:"e2e4"});assert.deepEqual(sent.map(x=>x.request.type),["state","move"],"the move goes out");
     assert.equal(c.roomCanMove(),false,"one move at a time");c.roomSend({type:"move",uci:"d2d4"});c.roomSend({type:"state"});assert.equal(sent.length,2,"nothing passes in front of a move");
     sent[0].yes(room(4,"w"));await wait();assert.equal(state.pending,true);assert.equal(state.error,"");
     sent[1].yes(room(5,"b"));await wait();assert.equal(state.room.revision,5);assert.equal(state.pending,false);assert.equal(state.error,"");
     // Going back to a room by its code is not just asking: nothing cuts it.
-    c.roomSend({type:"state",code:"c"});c.roomSend({type:"matchmake"});assert.equal(sent.length,3);
+    c.roomSend({type:"state",code:"c"});await wait();c.roomSend({type:"matchmake"});assert.equal(sent.length,3);
     // Signing out in the middle of a question leaves nothing stuck: the next person can sign in.
-    Object.assign(c,{stopGoogleAccount(){},accountSession:{signOut(){}},roomRealtimeClose(){},roomRemember(){},roomFetch:async()=>{},AbortSignal});
+    Object.assign(c,{stopGoogleAccount(){},accountSession:{signOut(){}},roomRealtimeClose(){},roomRemember(){},roomFetch:async()=>{},AbortSignal,accountSync:{key:()=>null,mine:()=>false}});
     await c.roomLogout();await wait();assert.equal(state.pending,false,"signed out, nothing pending");assert.equal(state.error,"");
   }
   console.log("Funções da página: fim da variante traduzido, um relógio só nas salas e nenhum lance perdido durante a consulta.");

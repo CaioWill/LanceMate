@@ -298,7 +298,11 @@ final class Notifier {
         edit.commit();
     }
 
-    /** One alarm for the earliest reminder. An inexact alarm may slip by most of a day, so it has a short window. */
+    /**
+     * Two alarms for the earliest reminder. The first has a short window, because an inexact one may slip by most of a day.
+     * With power saving on, Android holds that one until power saving ends, which may be never: the second is let through.
+     * Whichever comes first shows the reminder and arms both again.
+     */
     private static void arm(Context context) {
         SharedPreferences saved = stored(context);
         long at = 0;
@@ -307,8 +311,15 @@ final class Notifier {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent alarm = PendingIntent.getBroadcast(context, 1, new Intent(context, NotifyReceiver.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (at == 0) alarms.cancel(alarm);
-        else alarms.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60 * 1000L, alarm);
+        PendingIntent saving = PendingIntent.getBroadcast(context, 4, new Intent(context, NotifyReceiver.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (at == 0) {
+            alarms.cancel(alarm);
+            alarms.cancel(saving);
+            return;
+        }
+        alarms.setWindow(AlarmManager.RTC_WAKEUP, at, 10 * 60 * 1000L, alarm);
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, saving);
     }
 
     /** After a restart, an app update or a change of clock or time zone. */

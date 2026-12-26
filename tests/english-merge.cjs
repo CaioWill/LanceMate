@@ -77,4 +77,7 @@ assert.deepEqual(merge(store.blank(),{v:2,M:{done:{"9.A1":[1,55,2]}},cards:{w:{l
   for(const [id,c] of Object.entries(ahead.cards)){assert.equal(fixed.cards[id].lv,c.lv);assert.equal(fixed.cards[id].n,c.n);}assert.equal(Object.keys(fixed.M.done).length,Object.keys(ahead.M.done).length,"frase feita sumiu");
   const soon=Object.values(fixed.cards).filter(c=>c.due<=today).length;assert(soon<Object.keys(fixed.cards).length*.7,"voltou tudo de uma vez: "+soon);
   assert.equal(far(merge(copy(right),copy(ahead))),0,"a conta trouxe a data errada de volta");clock=real;}
+// tirada dos cartões em um aparelho: some no outro, na mesma ordem ou na contrária, e só volta se a palavra foi estudada depois
+{const one={v:2,cards:{w:{lv:3,due:9,n:4,err:1,last:50}}},off={v:2,cards:{w:{lv:0,due:0,n:0,err:0,last:60,off:60}}},later={v:2,cards:{w:{lv:1,due:9,n:1,err:0,last:70}}},of=(a,b)=>merge(copy(a),copy(pack(b,Infinity))).cards.w;
+  for(const [a,b] of [[one,off],[off,one]])assert.equal(of(a,b).lv,0,"a palavra tirada voltou");for(const [a,b] of [[later,off],[off,later]])assert.equal(of(a,b).lv,1,"a palavra estudada depois sumiu");}
 console.log("ok junção do inglês: 40 separações, três aparelhos, dado estragado; cópia comum "+Math.round(worst/1024)+" KiB; curso inteiro ("+ids.length+" frases, "+words.length+" palavras) "+Math.round(whole/1024)+" KiB, enviado com "+Math.round(size(sent)/1024)+" KiB");

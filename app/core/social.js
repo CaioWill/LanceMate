@@ -62,7 +62,7 @@ async function socialSend(action,modal,suffix="",onError=null) {
     return data;
   } catch (error) {
     if (modal.open&&onlineRoom.session===session) {
-      status.textContent=uiText(error.name==="AbortError"?"A consulta demorou demais.":errorKey(error));
+      status.textContent=uiText(error.name==="AbortError"?"A consulta demorou demais.":error instanceof TypeError?"Conexão interrompida.":errorKey(error));
       status.setAttribute("data-wrong","");
       status.scrollIntoView({block:"nearest"});
       onError?.(error);
@@ -163,7 +163,7 @@ function renderSocial(modal,data,background) {
   const initialized=!!body.querySelector(".social-profile");
   if (!initialized) body.innerHTML='<header class="profile-summary"><span class="profile-avatar" aria-hidden="true"></span>'+
     '<div><h3 class="profile-name"></h3><p class="profile-visibility"></p></div></header>'+
-    '<section class="social-section"><h3>'+uiText("Perfil social")+'</h3><form class="social-profile"><label>'+uiText("Nome de usuário")+'<input name="username" pattern="[A-Za-z0-9_]{3,24}" required maxlength="24" autocomplete="off"></label>'+
+    '<section class="social-section"><h3>'+uiText("Perfil social")+'</h3><form class="social-profile"><label>'+uiText("Nome de usuário")+'<input name="username" pattern="[A-Za-z0-9_]{3,24}" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" title="'+uiText("De 3 a 24 letras sem acento, números ou sublinhado.")+'"><small>'+uiText("De 3 a 24 letras sem acento, números ou sublinhado.")+'</small></label>'+
     '<label>'+uiText("Avatar")+'<select name="avatar">'+Object.entries(SOCIAL_ICONS).map(([id,icon])=>'<option value="'+id+'">'+icon+'</option>').join("")+'</select></label>'+
     '<label><input type="checkbox" name="discoverable"> '+uiText("Aparecer na procura e receber solicitações")+'</label>'+
     '<button class="social-primary">'+uiText("Salvar perfil")+'</button></form></section>'+
@@ -200,25 +200,30 @@ function renderSocial(modal,data,background) {
     change({type:"profileSave",username:form.username.value,avatar:form.avatar.value,discoverable:form.discoverable.checked});
   };
   if (!initialized) {
-    const form=body.querySelector(".social-find");
+    const form=body.querySelector(".social-find");let near=false;
     const find=playerFind({input:form.elements.username,list:form.querySelector(".social-found"),note:form.querySelector(".social-find-note"),
-      words:{none:uiText("Ninguém com esse nome."),one:uiText("1 pessoa encontrada."),many:count=>uiText("{count} pessoas encontradas.",{count}),
+      words:{get none(){return uiText(near?"Já está nos seus contatos.":"Ninguém com esse nome.");},one:uiText("1 pessoa encontrada."),many:count=>uiText("{count} pessoas encontradas.",{count}),
         fail:error=>error.name==="AbortError"?"":uiText(errorKey(error))},
       check:value=>/^[a-z0-9_]{1,24}$/.test(value)?"":uiText("Use só letras, números e sublinhado."),
       search:async name=>{
         const {players}=await roomAuthorized("/functions/v1/rooms",{type:"playerFind",name},AbortSignal.timeout(12000),onlineRoom.session,true);
-        return Array.isArray(players)?players:[];
+        // Who is already below, among the contacts, does not appear twice.
+        const others=(Array.isArray(players)?players:[]).filter(player=>!modal.socialContacts.includes(player.username));
+        near=Boolean(players?.length)&&!others.length;
+        return others;
       },
       row:player=>{
         const item=document.createElement("div");item.className="social-record social-match";
         const act=(label,type)=>{const button=socialControl(label,async()=>{await change({type,username:player.username});await find();});button.className="social-primary";button.setAttribute("aria-label",uiText(label)+" @"+player.username);return button;};
-        item.append(socialIdentity(player));
+        item.dataset.player=player.username;item.append(socialIdentity(player));
         if (!player.state) item.append(act("Adicionar","friendRequest"));
         else if (player.state==="received") item.append(act("Aceitar","friendAccept"));
         return item;
       }});
     form.onsubmit=event=>{event.preventDefault();find();};
   }
+  modal.socialContacts=visible.map(player=>player.username);
+  for (const item of body.querySelectorAll(".social-match")) if (modal.socialContacts.includes(item.dataset.player)) item.remove();
   const contacts=body.querySelector(".social-contacts");
   contacts.replaceChildren();
   if (!visible.length) contacts.append(socialEmpty("Nenhum contato ou solicitação."));
@@ -229,12 +234,8 @@ function renderSocial(modal,data,background) {
     const row=document.createElement("div");
     row.className="action-grid";
     if (player.state==="received") row.append(socialControl("Aceitar",()=>change({type:"friendAccept",username:player.username})));
-    if (player.state==="friend") row.append(socialControl("Convidar",()=>{
-      const {speed,side}=onlineRoom.lobby;
-      modal.close();
-      roomSend({type:"friendInvite",username:player.username,speed,side});
-    }));
-    row.append(socialControl(player.state==="friend"?"Remover":"Cancelar solicitação",()=>
+    if (player.state==="friend") row.append(socialControl("Convidar",()=>inviteFriend(player.username)));
+    row.append(socialControl(player.state==="friend"?"Remover":player.state==="received"?"Recusar":"Cancelar solicitação",()=>
       change({type:"friendRemove",username:player.username})));
     row.append(socialControl("Bloquear",async()=>{
       if (await appAsk({title:"Bloquear este jogador?",text:"Vocês também deixam de ser contatos.",yes:"Bloquear"})&&modal.open) change({type:"playerBlock",username:player.username});
@@ -245,7 +246,11 @@ function renderSocial(modal,data,background) {
   }
   const inviteList=body.querySelector(".social-invites");
   inviteList.replaceChildren();
-  if (!invites.length) inviteList.append(socialEmpty("Nenhum convite de partida."));
+  const requests=pending-invites.length;
+  if (requests) {
+    const line=socialEmpty("");line.textContent=requests===1?uiText("1 pedido de amizade espera em Contatos."):uiText("{count} pedidos de amizade esperam em Contatos.",{count:requests});
+    inviteList.append(line);
+  } else if (!invites.length) inviteList.append(socialEmpty("Nenhum convite de partida."));
   for (const invite of invites) {
     const item=document.createElement("div");item.className="social-record";
     const title=document.createElement("strong");
@@ -271,6 +276,70 @@ function renderSocial(modal,data,background) {
   }
   if (!initialized) body.append(socialControl("Atualizar notificações",()=>refreshSocial(modal)));
 }
+
+/* The invitation says how the game is before it leaves: time and colour. */
+function inviteFriend(username) {
+  const modal=openSocialDialog("Convidar para jogar"), {speed,side}=onlineRoom.lobby;
+  modal.classList.add("social-b32","social-compact");
+  modal.querySelector(".social-content").innerHTML='<form class="social-invite"><p><strong>@'+escapeHTML(username)+'</strong></p><label>'+uiText("Ritmo")+'<select name="speed">'+
+    Object.entries(ONLINE_PACES).map(([id,label])=>'<option value="'+id+'">'+uiText(label)+' · '+ONLINE_CLOCKS[id]+'</option>').join("")+'</select></label>'+
+    '<label>'+uiText("Minha cor")+'<select name="side"><option value="w">'+uiText("Brancas")+'</option><option value="b">'+uiText("Pretas")+'</option></select></label>'+
+    '<button class="social-primary">'+uiText("Enviar convite")+'</button></form>';
+  const form=modal.querySelector("form");
+  form.elements.speed.value=speed;form.elements.side.value=side;
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const chosen={speed:form.elements.speed.value,side:form.elements.side.value};
+    modal.close();
+    roomSend({type:"friendInvite",username,...chosen});
+  };
+}
+
+/* An invitation of a friend shows where the person plays, not only inside the contacts. The look goes to the database, which has no limit of calls. */
+const friendInvites=(()=>{
+  let list=[],requests=0,owner="",timer=0,asked=-Infinity;
+  const place=()=>tab==="online"&&!onlineRoom.room&&!onlineRoom.queued&&!onlineRoom.accountView&&!onlineRoom.simulSetup&&!sharedStudy.active?"lobby":tab==="jogar"&&!matchOpen?"home":"";
+  const mine=()=>owner===(onlineRoom.session?.userId||"")&&!onlineRoom.lan;
+  const label=invite=>uiText("Convite de {name}",{name:"@"+invite.username})+(invite.pace?" · "+uiText(ONLINE_PACES[invite.pace])+" "+ONLINE_CLOCKS[invite.pace]:"");
+  function show() {
+    const box=$("#lobbyInvites");if (!box) return;
+    box.replaceChildren();if (!mine()) return;
+    const card=(text,...buttons)=>{
+      const item=document.createElement("section"),title=document.createElement("strong"),row=document.createElement("div");
+      item.className="auth-surface lobby-invite";title.textContent=text;row.className="action-grid";row.append(...buttons);item.append(title,row);box.append(item);
+    };
+    for (const invite of list) {
+      const enter=socialControl("Entrar",()=>{list=list.filter(item=>item!==invite);roomSend({type:"join",revision:0,code:invite.code});});enter.className="auth-primary";
+      card(label(invite),enter,socialControl("Recusar",async event=>{
+        event.target.disabled=true;
+        try {await roomAuthorized("/functions/v1/rooms",{type:"inviteDecline",code:invite.code},AbortSignal.timeout(12000),onlineRoom.session,true);list=list.filter(item=>item!==invite);show();}
+        catch (_) {event.target.disabled=false;}
+      }));
+    }
+    if (requests) card(requests===1?uiText("1 pedido de amizade"):uiText("{count} pedidos de amizade",{count:requests}),socialControl("Abrir",()=>openSocial()));
+  }
+  async function look() {
+    clearTimeout(timer);
+    const where=place(),session=onlineRoom.session,wait=asked+3000-performance.now(); // going in and out does not ask each time
+    if (!where||!session?.userId||onlineRoom.lan||roomLookMissing||document.hidden||!navigator.onLine) return;
+    if (wait>0&&mine()) {timer=setTimeout(look,wait);return;}
+    asked=performance.now();
+    try {
+      const seen=await roomAuthorized("/rest/v1/rpc/lance_look",{},AbortSignal.timeout(12000),session);
+      if (onlineRoom.session!==session||seen?.queue!=="idle") return;
+      const before=key();owner=session.userId;
+      list=(Array.isArray(seen.invites)?seen.invites:[]).filter(item=>/^[0-9a-f]{24}$/.test(item?.code)&&/^[a-z0-9_]{3,24}$/.test(item.username)).slice(0,5)
+        .map(item=>({code:item.code,username:item.username,pace:roomPace(item)}));
+      requests=Number.isSafeInteger(seen.requests)&&seen.requests>0?seen.requests:0;
+      if (before!==key()) {show();if (tab==="jogar"&&!matchOpen&&!setup.mode) setupTimes();}
+    } catch (error) {if (error.status===404) {roomLookMissing=true;return;}}
+    if (place()) timer=setTimeout(look,place()==="lobby"?12000:30000);
+  }
+  const key=()=>mine()?JSON.stringify([list,requests]):"";
+  document.addEventListener("visibilitychange",()=>{if (!document.hidden) void look();});
+  return {place:show,watch:()=>void look(),key,first:()=>mine()?list[0]:undefined,
+    row:(id,icon,name,end)=>'<button type="button" class="playrow" data-network="'+id+'" aria-pressed="false"><span class="taskicon">'+icon+'</span><span><strong>'+name+'</strong><small>'+escapeHTML(label(list[0]))+'</small></span>'+end+'</button>'};
+})();
 
 /* Picture, name and what the person is to the player, the same in the contacts and in the search. */
 function socialIdentity(player) {
@@ -358,6 +427,7 @@ function openAccountPrivacy() {
 }
 
 function accountDeleted() {
+  accountSync.orphan(accountSync.key());
   void accountSession.signOut();
   roomPause();
   Object.assign(onlineRoom,{session:null,room:null,position:null,queued:false,connected:false,

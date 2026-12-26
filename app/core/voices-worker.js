@@ -11,6 +11,7 @@ async function load({engine,weights,tokenizer,config}){
   await init({module_or_path:await plain(engine)});
   // duration_delta .3: um pouco mais de calma em cada palavra, que se entende melhor
   model=await Model.load(new Uint8Array(weights),new Uint8Array(tokenizer),new Uint8Array(config),"q8","en",undefined,["duration_delta=0.3"],"cpu");
+  weights.transfer?.(0);   // o motor já tem a cópia dele: 64 MB voltam para o aparelho na hora
   return model.sample_rate();
 }
 async function voice({name,data}){known.set(name,model.add_voice(new Uint8Array(data)));await model.flush();}

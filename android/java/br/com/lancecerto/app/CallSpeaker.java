@@ -22,6 +22,7 @@ final class CallSpeaker {
     // The browser inside the app also looks for a way out when a device arrives; the choice of the person comes after it.
     private static final long SETTLE=500;
     private final AudioManager audio;
+    private final SoundFocus focus;
     private final Consumer<String> page;
     private final Handler main=new Handler(Looper.getMainLooper());
     private boolean open, touched, before, sco;
@@ -41,7 +42,8 @@ final class CallSpeaker {
         @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {later();}
     };
 
-    CallSpeaker(Context context,Consumer<String> page) {
+    CallSpeaker(Context context,SoundFocus focus,Consumer<String> page) {
+        this.focus=focus;
         audio=(AudioManager)context.getSystemService(Context.AUDIO_SERVICE);
         this.page=page;
     }
@@ -119,6 +121,7 @@ final class CallSpeaker {
             open=true;
             if (Build.VERSION.SDK_INT<Build.VERSION_CODES.S) before=audio.isSpeakerphoneOn();
             audio.registerAudioDeviceCallback(devices,main);
+            focus.call(true);
         }
         loud="loud".equals(chosen)?Boolean.TRUE:"ear".equals(chosen)?Boolean.FALSE:null;
         apply();
@@ -133,6 +136,13 @@ final class CallSpeaker {
         return state();
     }
 
+    /** A voice of the page started or finished; the microphone of an exercise opened or closed. */
+    @JavascriptInterface
+    public void talk(boolean on) {focus.voice(on);}
+
+    @JavascriptInterface
+    public void listen(boolean on) {focus.listening(on);}
+
     /** Hung up, dropped, left the screen or left the app: the sound goes back to how it was. */
     @JavascriptInterface
     public synchronized void end() {
@@ -140,6 +150,7 @@ final class CallSpeaker {
         open=false;
         main.removeCallbacks(again);
         audio.unregisterAudioDeviceCallback(devices);
+        focus.call(false);
         if (touched) giveBack();
         loud=null;
     }

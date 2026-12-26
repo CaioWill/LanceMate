@@ -28,6 +28,7 @@ final class EnglishVoice {
     private static final String SLOW = "voz-devagar";
     private boolean measuring;
     private static final String SAMPLE = "She walks to work every day.";
+    private final SoundFocus focus;
     private TextToSpeech engine;       // criado só quando um dos cursos pede
     private boolean started;           // o motor respondeu
     private boolean wantsEnglish;
@@ -40,7 +41,8 @@ final class EnglishVoice {
     private final Map<String,Voice> cast = new TreeMap<>();
     private boolean acting;            // a última fala usou a voz ou o tom de um personagem
 
-    EnglishVoice(Context context, Consumer<String> page) {
+    EnglishVoice(Context context, SoundFocus focus, Consumer<String> page) {
+        this.focus = focus;
         this.context = context.getApplicationContext();
         this.page = page;
     }
@@ -214,9 +216,13 @@ final class EnglishVoice {
     }
 
     private final UtteranceProgressListener progress = new UtteranceProgressListener() {
-        @Override public void onStart(String id) { }
+        // The measurement of the voice makes no sound.
+        private void heard(String id, boolean on) { if (id != null && !id.startsWith("voz-")) focus.voice(on); }
+        @Override public void onStart(String id) { heard(id, true); }
+        @Override public void onStop(String id, boolean interrupted) { heard(id, false); }
         @Override public void onError(String id) { onDone(id); }
         @Override public void onDone(String id) {
+            heard(id, false);
             main.post(() -> {
                 if ((READING + reading).equals(id)) ended(true);
                 else if (SLOW.equals(id)) measured();

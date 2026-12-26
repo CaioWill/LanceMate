@@ -54,7 +54,7 @@ async function googleWait(attempt,task) {
   catch (error) {throw late||!error?.status&&!navigator.onLine?Object.assign(new Error("Sem resposta"),{silent:true}):error;}
   finally {clearTimeout(timer);}
 }
-const googleFailure=error=>error?.silent?"Não deu para falar com o servidor. Confira a internet e tente de novo.":"Não foi possível concluir a autenticação com Google.";
+const googleFailure=error=>error?.silent?"Não deu para falar com o servidor. Confira a internet e tente de novo.":"Não foi possível entrar com o Google. Tente de novo, ou entre com e-mail e senha.";
 async function googleRead(attempt,path,token) {
   const {url,key}=attempt.config,signal=attempt.controller.signal;
   const headers={apikey:key};

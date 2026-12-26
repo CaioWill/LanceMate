@@ -80,6 +80,13 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     await p.locator("#ans").fill(due);await p.locator("#enNext").click();assert.match(await text(),/volta em 3 dias|volta amanhã|volta em \d+ dias/);
     await p.locator("[data-a=exit]").click();
 
+    // a palavra guardada pode sair dos cartões, e voltar como estava; a da unidade de agora não, porque a lição a traria de novo
+    {const w=lesson[0],lv=id=>p.evaluate(id=>EnglishStore.card(id).lv,id),find=async en=>{await p.locator("[data-a=tab][data-t=cartoes]").click();await p.locator("#enFind").fill(en);await p.locator(".en-foundrow").first().click();await p.locator("[data-a=close]").waitFor();};
+      await find(w.en);const was=await lv(w.id);assert(was>0);await p.locator("[data-a=drop]").click();assert.match(await text(),/Fora dos seus cartões/);assert.equal(await lv(w.id),0);
+      await p.locator("[data-a=undrop]").click();assert.equal(await lv(w.id),was);await p.locator("[data-a=drop]").click();await p.locator("[data-a=close]").click();await p.locator("#enFind").fill("");
+      await p.locator("[data-a=filter][data-m=hoje]").click();assert(!(await text()).includes(w.pt),"a palavra tirada continua na revisão");
+      const own=await p.evaluate(()=>{const id=EnglishIndex.find(u=>u.id===EnglishStore.data.unit).words[0];EnglishStore.grade(id,true);return id.replace(/-/g," ");});await find(own);assert.equal(await p.locator("[data-a=drop]").count(),0);await p.locator("[data-a=close]").click();await p.locator("#enFind").fill("");}
+
     // no celular, o campo sobe ao receber o toque, e o primeiro resultado fica à vista, com e sem o teclado aberto e sem o menu por cima
     for(const size of [{width:384,height:832},{width:384,height:450}]){
       await p.app.setViewportSize(size);await p.locator("[data-a=tab][data-t=aprender]").click();await p.locator("[data-a=tab][data-t=cartoes]").click();

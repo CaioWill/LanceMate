@@ -74,6 +74,22 @@ const ok=t=>console.log("ok "+t);
     assert.equal((await at()).n,it.n+1);await tap(p,"next");it=await at();await choose(p,`[data-a=chosen][data-i="${it.id}"]`);assert.match(await h(p),CERTA);
     let e=await D(p);e.ses.i=0;e.ses.st="ask";e.ses.fb=null;e.ses.items=[{k:"new",id:"c1.B1"},{k:"new",id:"c1.C1"}];await seed(p,e);await p.reload();await p.locator(".en-hero").waitFor();await tap(p,"focus");
     assert(await p.locator("[data-a=tile]").count()>=4,"a série B do Começo é de montar");
+    { // arrastar: do banco para a frase, no meio de duas, trocar de lugar e tirar; com o mouse e com o dedo. Tocar continua valendo
+      const words=()=>p.locator("[data-a=untile]").allTextContents(),bank=p.locator("[data-a=tile]"),names=await bank.allTextContents(),middle=async(l,part=.5)=>{const r=await l.boundingBox();return [r.x+r.width*part,r.y+r.height/2];};
+      const page=p.context().pages()[0],wire=await p.context().newCDPSession(page);
+      const drag={async mouse(from,to) {await page.mouse.move(...from);await page.mouse.down();await page.mouse.move((from[0]+to[0])/2,(from[1]+to[1])/2);await page.mouse.move(...to);await page.mouse.up();},
+        async dedo(from,to) {const go=(type,at)=>wire.send("Input.dispatchTouchEvent",{type,touchPoints:at?[{x:at[0],y:at[1]}]:[]});await go("touchStart",from);await go("touchMove",[(from[0]+to[0])/2,(from[1]+to[1])/2]);await go("touchMove",to);await go("touchEnd");}};
+      for (const way of ["mouse","dedo"]) {
+        const move=async(from,to)=>{await drag[way](from,to);await p.waitForTimeout(150);};
+        await move(await middle(bank.nth(0)),await middle(p.locator(".en-drop")));assert.deepEqual(await words(),[names[0]],way+": do banco");
+        await bank.nth(1).click();assert.deepEqual(await words(),[names[0],names[1]],"tocar põe no fim");
+        await move(await middle(bank.nth(2)),await middle(p.locator("[data-a=untile]").nth(1),.2));assert.deepEqual(await words(),[names[0],names[2],names[1]],way+": no meio");
+        await move(await middle(p.locator("[data-a=untile]").nth(2)),await middle(p.locator("[data-a=untile]").nth(0),.2));assert.deepEqual(await words(),[names[1],names[0],names[2]],way+": trocar de lugar");
+        await move(await middle(p.locator("[data-a=untile]").nth(1)),[200,60]);assert.deepEqual(await words(),[names[1],names[2]],way+": tirar arrastando");
+        await move(await middle(bank.nth(0)),[200,60]);assert.deepEqual(await words(),[names[1],names[2]],way+": solta fora não entra");
+        for (let n=0;n<2;n++) await p.locator("[data-a=untile]").first().click();assert.deepEqual(await words(),[],"tocar tira");
+      }
+    }
     await tap(p,"mode","[data-m=escrever]");await p.locator("#ans").waitFor();assert.equal((await D(p)).modes.c1,"escrever");assert.notEqual((await D(p)).mode,"montar");
     ok("Começo: escolher, montar e escrever");
     await seed(p,{v:2});await p.reload();await p.locator(".en-hero").waitFor();

@@ -22,6 +22,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.FilterInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
@@ -32,9 +33,9 @@ import java.security.MessageDigest;
 import java.security.PublicKey;
 import java.security.cert.CertificateFactory;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.IntConsumer;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -69,10 +70,11 @@ final class AndroidUpdates {
     AndroidUpdates(MainActivity activity) {
         this(activity,activity);
         File[] old = activity.getCacheDir().listFiles((dir,name) ->
-                name.matches("(?:verified|lance-download)-[A-Za-z0-9-]+\\.apk"));
+                name.matches("(?:verified|lance-download)-[A-Za-z0-9-]+\\.apk(?:\\.parte)?"));
         if (old == null) return;
-        long cutoff = System.currentTimeMillis()-UpdateTiming.DAY;
-        for (File file : old) if (file.lastModified() < cutoff) file.delete();
+        // Half a download waits longer: "not now" is worth a day, and it goes on from where it stopped.
+        long now = System.currentTimeMillis();
+        for (File file : old) if (file.lastModified() < now-UpdateTiming.DAY*(file.getName().endsWith(".parte")?7:1)) file.delete();
     }
 
     private AndroidUpdates(Context context, MainActivity activity) {
@@ -392,62 +394,60 @@ final class AndroidUpdates {
     private void startDownload(UpdateManifest release) {
         if (!requireRelease(release)) return;
         if (transfer!=null) return;
-        if (!UpdateTransfer.hasSpace(activity.getCacheDir().getUsableSpace(),release.size)) {
-            show(text(R.string.update_space)); return;
-        }
         Transfer task=begin(release);
         new Thread(()->{
-            File draft=null, accepted=null;
+            File file=null;
             try {
                 UpdateManifest authorized=revalidate(release,task);
-                draft=File.createTempFile("lance-download-",".apk",activity.getCacheDir());
-                MessageDigest digest=MessageDigest.getInstance("SHA-256");
-                URL url=UpdateManifest.assetUrl(repository,release.tag(),release.apk);
-                HttpsURLConnection connection=connect(url,task);
-                try (InputStream source=connection.getInputStream(); OutputStream output=Files.newOutputStream(draft.toPath())) {
-                    long reported=connection.getContentLengthLong();
-                    if (reported>=0 && reported!=release.size) throw new IOException("Tamanho não corresponde.");
-                    copy(source,output,release.size,true,task,digest);
-                } finally { connection.disconnect(); }
-
-                // Authenticate the exact bytes before asking Android to parse the archive.
-                String sha256=UpdateManifest.hex(digest.digest());
-                if (!release.hash.equals(sha256) || release.size!=draft.length()) {
-                    throw new GeneralSecurityException("Integridade do APK inválida.");
-                }
-                PackageInfo archive=activity.getPackageManager().getPackageArchiveInfo(draft.getPath(),signingFlags());
+                file=fetch(release,task);
+                PackageInfo archive=activity.getPackageManager().getPackageArchiveInfo(file.getPath(),signingFlags());
                 PackageInfo current=installed();
                 if (archive == null || !release.matchesApk(archive.packageName,code(archive),archive.versionName,
-                        draft.length(),sha256) || !Arrays.equals(signer(archive),signer(current))
+                        file.length(),release.hash) || !Arrays.equals(signer(archive),signer(current))
                         || code(archive)<=code(current)) {
                     throw new GeneralSecurityException("APK incompatível.");
                 }
-                accepted=new File(activity.getCacheDir(),"verified-"+UUID.randomUUID()+".apk");
-                Files.move(draft.toPath(),accepted.toPath());
-                File verified=accepted;
+                File verified=file;
                 finish(task,()->{
-                    discardReady();
+                    if (!verified.equals(ready)) discardReady();
                     ready=verified;
                     readyRelease=authorized;
                     readyAt=SystemClock.elapsedRealtime();
                     installWanted=true;
                     // Behind another app, the window waits for the return.
                     if (activity.onScreen()) offerReady();
-                },verified);
-                accepted=null;
+                });
             } catch (NewerRelease newer) {
                 finish(task,()->{discardReady();recordStatus(release.channel,"available");offer(newer.release);});
             } catch (SuspendedRelease suspended) {
                 finish(task,()->{discardReady();recordStatus(release.channel,"suspended");show(text(R.string.update_suspended));});
             } catch (AccessDenied denied) {
                 finish(task,()->{recordStatus(release.channel,"unavailable");showRetry(text(R.string.update_access_denied),release.channel);});
+            } catch (PackStore.NoRoom full) {
+                finish(task,()->show(text(R.string.update_space)));
             } catch (IOException | GeneralSecurityException | PackageManager.NameNotFoundException | RuntimeException failure) {
+                if (file!=null) file.delete(); // whole, and not what it should be
                 finish(task,()->{recordStatus(release.channel,"unavailable"); showRetry("download",text(R.string.download_failure),()->download(release),release.channel);});
-            } finally {
-                if (draft!=null) draft.delete();
-                if (accepted!=null) accepted.delete();
             }
         },"lance-update-apk").start();
+    }
+
+    /** The file of this release, whole and with the right SHA-256. It goes on from where it stopped: after the network fell,
+     *  after a cancel and after the app was closed. What is already here is not downloaded again, only checked. */
+    private File fetch(UpdateManifest release, Transfer task) throws IOException {
+        File folder=activity.getCacheDir();
+        String name="verified-"+release.hash.substring(0,36)+".apk", pack=folder.getName();
+        PackStore store=new PackStore(folder.getParentFile(),
+                Collections.singletonMap(pack,Collections.singletonList(new PackStore.Item(name,release.size,release.hash))),
+                (same,file,from)->{
+                    HttpsURLConnection connection=connect(UpdateManifest.assetUrl(repository,release.tag(),release.apk),task,from);
+                    return new FilterInputStream(connection.getInputStream()) {
+                        @Override public void close() throws IOException { try { super.close(); } finally { connection.disconnect(); } }
+                    };
+                },1000);
+        store.check(pack,task);
+        store.download(pack,task);
+        return store.file(pack,name);
     }
 
     private void install() {
@@ -711,14 +711,9 @@ final class AndroidUpdates {
         closeWindow();
     }
 
-    private void finish(Transfer task, Runnable finished) { finish(task,finished,null); }
-
-    private void finish(Transfer task, Runnable finished, File onCancel) {
+    private void finish(Transfer task, Runnable finished) {
         activity.runOnUiThread(()->{
-            if (transfer!=task || activity.isFinishing() || activity.isDestroyed()) {
-                if (onCancel!=null) onCancel.delete();
-                return;
-            }
+            if (transfer!=task || activity.isFinishing() || activity.isDestroyed()) return;
             transfer=null;
             if (task==automaticCheck) automaticCheck=null;
             else closeWindow();
@@ -782,25 +777,27 @@ final class AndroidUpdates {
     }
 
     private static byte[] readRemote(URL url, Transfer task) throws IOException {
-        HttpsURLConnection connection=connect(url,task);
+        HttpsURLConnection connection=connect(url,task,0);
         try (InputStream input=connection.getInputStream(); ByteArrayOutputStream output=new ByteArrayOutputStream()) {
             copy(input,output,UpdateManifest.MAX_MANIFEST,false,task,null);
             return output.toByteArray();
         } finally { connection.disconnect(); }
     }
 
-    private static HttpsURLConnection connect(URL url, Transfer task) throws IOException {
+    private static HttpsURLConnection connect(URL url, Transfer task, long from) throws IOException {
         for (int redirects=0; redirects<4; redirects++) {
             task.check();
             if (!UpdateManifest.allowedDownload(url)) throw new IOException("Origem de download inválida.");
             HttpsURLConnection connection=(HttpsURLConnection)url.openConnection();
             task.connection=connection;
             prepare(connection);
+            if (from>0) connection.setRequestProperty("Range","bytes="+from+"-");
             boolean keep=false;
             try {
                 task.check();
                 int status=connection.getResponseCode();
-                if (status==200) { keep=true; return connection; }
+                if (from>0 && (status==200 || status==416)) throw new PackStore.Whole();
+                if (status==(from>0?206:200)) { keep=true; return connection; }
                 if (status==401 || status==403 || status==429) throw new AccessDenied();
                 if (status==404) throw new MissingRelease();
                 String location=connection.getHeaderField("Location");
@@ -844,7 +841,8 @@ final class AndroidUpdates {
         private int lastProgress;
         private final long ended=SystemClock.elapsedRealtime()+600000;
         @Override public void check() throws IOException {
-            if (cancelled || SystemClock.elapsedRealtime()>ended) throw new IOException("Consulta interrompida.");
+            // A slow network takes as long as it needs: a download that stopped moving ends by the time limit of the connection.
+            if (cancelled || !downloading && SystemClock.elapsedRealtime()>ended) throw new IOException("Consulta interrompida.");
         }
         @Override public void report(long bytes,long total) {
             if (progress==null||total<=0) return;

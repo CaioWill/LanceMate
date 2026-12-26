@@ -40,7 +40,7 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  };
  if(await p.locator("#historyLoadProfile").count())await p.locator("#historyLoadProfile").click();
  await p.locator("#hl .history-explanation").waitFor();
- assert.equal(await p.locator("#hl .history-explanation").evaluate(e=>getComputedStyle(e).textAlign),width<=600?"start":"justify");
+ assert.equal(await p.locator("#hl .history-explanation").evaluate(e=>getComputedStyle(e).textAlign),"start");
  await expanded("#hl");await axe("expanded");
  await p.evaluate(()=>selectTab("profile"));await p.locator("#profileStats .stats-breakdown").first().waitFor();
  await expanded("#profileStats");await axe("profile-expanded","#playerProfile");

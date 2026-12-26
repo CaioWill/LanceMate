@@ -146,12 +146,12 @@ function refreshPlayerProfile() {
     $("#playerName").append(socialBadge(profile?.badge));
     $("#playerVisibility").textContent=uiText(profile?.discoverable?
       "Aparece na procura de jogadores.":"Não aparece na procura de jogadores.");
-  }).catch(error=>{if (current()) $("#playerVisibility").textContent=uiText(error?.status?"Não foi possível consultar o perfil.":
+  }).catch(error=>{if (current()) $("#playerVisibility").textContent=uiText(error?.status?"Não foi possível consultar o perfil. Tente de novo daqui a pouco.":
     "Sem conexão. Sua conta continua conectada neste aparelho.");});
   const ratings=request("ratingSummary").then(data=>{
     if (!current()) return;
     $("#profileRatingsStatus").textContent="";
     $("#profileRatings").replaceChildren(onlineRatingsList(data));
-  }).catch(()=>{if (current()) $("#profileRatingsStatus").textContent=uiText("Não foi possível consultar os ratings.");});
+  }).catch(()=>{if (current()) $("#profileRatingsStatus").textContent=uiText("Não foi possível consultar os ratings. Tente de novo daqui a pouco.");});
   void Promise.allSettled([identity,ratings]).finally(()=>clearTimeout(timeout));
 }

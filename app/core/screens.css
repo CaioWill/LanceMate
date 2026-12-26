@@ -69,6 +69,8 @@ body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:n
 }
 .study-catalog .tabs button{ overflow-wrap:normal; }
 .journey-home .startband h2,.tutor-plan .startband h2 { text-wrap:balance; }
+/* The words reach the same edge as the buttons under them. */
+#appMain .startband p { max-width:none; }
 #appMain :is(.curriculum-unit,.task,.guide-path) :is(h2,strong,.primary),#appMain .guide-path > .primary { text-wrap:balance; }
 #appMain [data-collection] .row > button { border:1px solid var(--line); border-radius:7px; background:var(--raised); }
 #hl .history-first { display:grid; gap:12px; margin-bottom:16px; text-align:center; }

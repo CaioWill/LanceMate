@@ -237,7 +237,7 @@ const accountEntry=(()=>{
     trouble:()=>{
       const [title,text]={none:["Conta indisponível agora","Não deu para abrir o serviço de contas. O resto do app continua funcionando."],
         closed:["Contas novas estão fechadas agora","Quem já tem conta entra normalmente. O resto do app funciona sem ela."],
-        busy:["Muita gente criando conta agora","Espere um pouco e tente de novo."],offline:["Sem resposta do servidor","Confira a internet e tente de novo."]}[problem];
+        busy:["Muita gente criando conta agora","Espere um pouco e tente de novo."],limit:["Conta indisponível agora","O servidor chegou ao limite por agora. O que é deste aparelho continua funcionando."],offline:["Sem resposta do servidor","Confira a internet e tente de novo."]}[problem];
       return page("trouble",title,words(text)+(email&&problem!=="closed"?" "+words("Seu e-mail continua escrito."):""),
         (problem==="closed"?button("entrySignIn","Entrar","auth-primary"):"")+button("entryRetry","Tentar de novo",problem==="closed"?"":"auth-primary")+button("entryLeave","Continuar sem conta")+status());
     },
@@ -315,7 +315,7 @@ const accountEntry=(()=>{
         if (!present()) return;
         busy(root,false);squares.clear();clock();
         if (answer==="sent") say("Enviamos outro código. Vale só o mais novo.",false);
-        else say(answer==="offline"?"Não deu para falar com o servidor. Confira a internet e tente de novo.":"Muitas tentativas. Espere um pouco e tente de novo.");
+        else say(answer==="limit"?"O servidor chegou ao limite por agora. O que é deste aparelho continua funcionando.":answer==="offline"?"Não deu para falar com o servidor. Confira a internet e tente de novo.":"Muitas tentativas. Espere um pouco e tente de novo.");
         squares.code.focus();
       };
       form.onsubmit=async event=>{
@@ -334,7 +334,7 @@ const accountEntry=(()=>{
         busy(root,false);clock();
         // Without an answer the code may still be right: it stays written.
         if (answer==="wrong") {squares.clear();form.dataset.state="wrong";say("Código errado ou vencido. Confira os números ou peça outro.");}
-        else {form.dataset.state="";say(answer==="busy"?"Muitas tentativas. Espere um pouco e tente de novo.":"Não deu para falar com o servidor. Confira a internet e tente de novo.");}
+        else {form.dataset.state="";say(answer==="limit"?"O servidor chegou ao limite por agora. O que é deste aparelho continua funcionando.":answer==="busy"?"Muitas tentativas. Espere um pouco e tente de novo.":"Não deu para falar com o servidor. Confira a internet e tente de novo.");}
         squares.code.focus();
       };
     },
@@ -354,7 +354,7 @@ const accountEntry=(()=>{
         } catch (error) {
           if (!present()) return;
           busy(root,false);
-          say(/já está em uso/.test(error.message)?"Este apelido já é de outra pessoa. Tente outro.":"Não deu para falar com o servidor. Confira a internet e tente de novo.");
+          say(/já está em uso/.test(error.message)?"Este apelido já é de outra pessoa. Tente outro.":error.status===402?error.message:"Não deu para falar com o servidor. Confira a internet e tente de novo.");
           input.focus();
         }
       };

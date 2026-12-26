@@ -145,7 +145,7 @@ const VIEWS=[
     await page.evaluate(()=>{document.querySelector("#insideButton")?.remove();openShellDestination("analysis");});
     await page.evaluate(()=>{window.taps=[];const real=tap;window.tap=s=>{taps.push(s);return real(s);};
       const board=document.querySelector("#board");board.innerHTML='<button class="sq" data-square="e2" style="position:fixed;left:100px;top:300px;width:44px;height:44px;z-index:99"><span class="pc w">P</span></button>';
-      board.dataset.dragSide="w";window.localDragSide=()=>"w";document.body.append(board);board.hidden=false;board.style.display="block";
+      board.dataset.dragSide="w";window.boardDragSide=()=>"w";document.body.append(board);board.hidden=false;board.style.display="block";
       board.querySelector(".sq").onclick=()=>{taps.push("e2");};});
     await t.touchAt(122,322);check("board, plain tap",await page.evaluate(()=>taps.splice(0)),["e2"]);
     await t.touchAt(116,322,{path:[[6,0],[12,3]]});check("board, trembling tap",await page.evaluate(()=>taps.splice(0)),["e2"]);

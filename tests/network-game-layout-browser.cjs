@@ -36,7 +36,7 @@ if(process.env.LANCE_NETWORK_METRICS&&[1080,1280].includes(width)&&['pt-BR','es'
  console.log('METRICS',width,height,theme,language,JSON.stringify({state:currentState,...m}));
  if(process.env.EVIDENCE)await p.screenshot({path:process.env.EVIDENCE+'/'+currentState+'-'+width+'-'+theme+'-'+language+'.png'});
 }if(width>=760&&width>height)assert(m.bottom<=height+1,JSON.stringify(m));};
-await state('lan');await geometry();assert.equal(await p.locator('#roomCode').inputValue(),'1234567890abcdef12345678');assert.equal(await p.locator('#playerBottom .player-captures .pc').count(),1);
+await state('lan');await geometry();assert.equal(await p.locator('#roomCode').count(),0);assert.equal(await p.locator('#playerBottom .player-captures .pc').count(),1);
 if(!await p.evaluate(()=>boardFlat.on))await p.locator('#gameScore summary').click();assert.deepEqual(await p.locator('#gameScore tbody td').allTextContents(),['e4','d5','exd5','']);assert.equal(await p.locator('#gameScore tbody button').count(),0);
 await state('online');await geometry();assert.equal(await p.locator('#roomCode').count(),0);assert.equal(await p.locator('#roomBlock').count(),1);
 await p.locator('#board [data-square=g1]').click();await p.locator('#board [data-square=f3]').click();assert(await p.locator('#cancelPremove').isVisible());await p.locator('#cancelPremove').click();assert.equal(await p.evaluate(()=>premove),null);
@@ -64,7 +64,7 @@ if(width===1280){
    },threshold+delta);
    const {w,b}=metrics;
    if(delta<0)assert(b.every(x=>Math.abs(x.w-w)<=1),JSON.stringify({state:'threshold',size,delta,...metrics}));
-   else assert(Math.abs(b[0].w-b[1].w)<=1&&Math.abs(b[0].h-b[1].h)<=1&&Math.abs(b[0].y-b[1].y)<=1&&Math.abs(b[4].w-w)<=1,JSON.stringify({state:'threshold',size,delta,...metrics}));
+   else assert(Math.abs(b[0].w-b[1].w)<=1&&Math.abs(b[0].h-b[1].h)<=1&&Math.abs(b[0].y-b[1].y)<=1&&b.length===4&&Math.abs(b[2].y-b[3].y)<=1&&Math.abs(b[2].w-b[3].w)<=1,JSON.stringify({state:'threshold',size,delta,...metrics}));
    assert(b.every(x=>x.h>=43.99));
    await group.evaluate(g=>{g.style.removeProperty('width');g.style.removeProperty('max-width')});
    console.log('PASS threshold',width,theme,language,size,threshold+delta);

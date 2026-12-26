@@ -13,6 +13,12 @@ try {
 function positionStudyText(values) {
   return values[uiLanguage==="en"?1:uiLanguage==="es"?2:0];
 }
+// The source writes every move in English; the player reads them with the letters of the rest of the app.
+const POSITION_STUDY_MOVE=/(?<![\p{L}\d])(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|(?:[a-h]x)?[a-h][18]=[QRBN])(?![\p{L}\d])/gu;
+function positionStudyProse(values) {
+  return positionStudyText(values).replace(POSITION_STUDY_MOVE,localizedNotation);
+}
+const positionStudyLine=moves=>moves.map(localizedNotation).join(" ");
 
 function positionStudyList() {
   return positionStudyState.area==="all"?POSITION_STUDIES:POSITION_STUDIES.filter(item=>item.area===positionStudyState.area);
@@ -74,18 +80,19 @@ function renderPositionStudies(menu) {
   article.className="study-reading";
   article.innerHTML='<label class="study-reading-area">'+uiText("Tema")+' <select id="studyArea"><option value="all">'+escapeHTML(uiText("Todos os temas"))+'</option>'+
     Object.entries(POSITION_AREAS).map(([key,names])=>'<option value="'+key+'">'+escapeHTML(positionStudyText(names))+'</option>').join("")+'</select></label>'+
-    '<h2 id="studyTitle" tabindex="-1">'+escapeHTML(positionStudyText(study.title))+'</h2>'+
+    '<h2 id="studyTitle" tabindex="-1">'+escapeHTML(positionStudyProse(study.title))+'</h2>'+
     '<p class="study-reading-count">'+escapeHTML(uiText("Estudo {current} de {total}",{current:index+1,total:list.length}))+' · '+escapeHTML(uiText(turn))+'</p>'+
     '<div id="studyBoardSlot"></div>'+
-    (study.given?'<p class="study-reading-given">'+escapeHTML(uiText("Sequência a considerar"))+': <strong>'+escapeHTML(study.given.join(" "))+'</strong></p>':"")+
-    '<p class="study-reading-text">'+escapeHTML(positionStudyText(study.question))+'</p>'+
+    // Right under the board: whoever steps through a line has to see the pieces move.
+    (positionStudyState.revealed&&study.lines.length?'<div class="study-reading-steps"><div class="study-reading-lines" role="group" aria-label="'+escapeHTML(uiText("Linhas para ver no tabuleiro"))+'">'+
+        study.lines.map((line,i)=>'<button type="button" data-study-line="'+i+'" aria-pressed="'+(i===positionStudyState.line)+'">'+escapeHTML(positionStudyLine(line))+'</button>').join("")+'</div>'+
+        '<div class="row"><button type="button" data-study-ply="-1">'+uiText("Lance anterior")+'</button><button type="button" data-study-ply="1">'+uiText("Próximo lance")+'</button></div>'+
+        '<p class="sr-only" role="status" id="studyMoveStatus"></p></div>':"")+
+    (study.given?'<p class="study-reading-given">'+escapeHTML(uiText("Sequência a considerar"))+': <strong>'+escapeHTML(positionStudyLine(study.given))+'</strong></p>':"")+
+    '<p class="study-reading-text">'+escapeHTML(positionStudyProse(study.question))+'</p>'+
     (positionStudyState.revealed?
       '<section class="study-reading-answer" aria-labelledby="studyAnswerTitle"><h3 id="studyAnswerTitle" tabindex="-1">'+uiText("Explicação")+'</h3>'+
-      '<p class="study-reading-text">'+escapeHTML(positionStudyText(study.reason))+'</p>'+
-      (study.lines.length?'<div class="study-reading-lines" role="group" aria-label="'+escapeHTML(uiText("Linhas para ver no tabuleiro"))+'">'+
-        study.lines.map((line,i)=>'<button type="button" data-study-line="'+i+'" aria-pressed="'+(i===positionStudyState.line)+'">'+escapeHTML(line.join(" "))+'</button>').join("")+'</div>'+
-        '<div class="row"><button type="button" data-study-ply="-1">'+uiText("Lance anterior")+'</button><button type="button" data-study-ply="1">'+uiText("Próximo lance")+'</button></div>'+
-        '<p class="sr-only" role="status" id="studyMoveStatus"></p>':"")+'</section>':
+      '<p class="study-reading-text">'+escapeHTML(positionStudyProse(study.reason))+'</p></section>':
       '<button type="button" class="primary" id="studyReveal">'+uiText("Ver explicação")+'</button>')+
     '<div class="row"><button type="button" id="studyPrevious">'+uiText("Estudo anterior")+'</button><button type="button" id="studyNext">'+uiText("Próximo estudo")+'</button></div>'+
     '<p class="learn-credit">'+uiText("Material original do LanceMate")+' · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>';
@@ -102,7 +109,7 @@ function renderPositionStudies(menu) {
     article.querySelector("#studyBoardSlot").replaceChildren(positionStudyBoard(study));
     moveState();
     const line=study.lines[positionStudyState.line]||[];
-    article.querySelector("#studyMoveStatus").textContent=positionStudyState.ply?line.slice(0,positionStudyState.ply).join(" "):uiText("Posição inicial");
+    article.querySelector("#studyMoveStatus").textContent=positionStudyState.ply?positionStudyLine(line.slice(0,positionStudyState.ply)):uiText("Posição inicial");
   };
   if (positionStudyState.revealed&&study.lines.length) moveState();
   const open=(area,id,focus)=>{
@@ -132,6 +139,7 @@ function renderPositionStudies(menu) {
   article.querySelectorAll("[data-study-ply]").forEach(button=>button.onclick=()=>{
     positionStudyState.ply+=Number(button.dataset.studyPly);
     redrawBoard();
+    article.querySelector(".study-board").scrollIntoView({block:"nearest"});
     if (button.disabled) article.querySelector("[data-study-ply]:not(:disabled)")?.focus();
   });
 }

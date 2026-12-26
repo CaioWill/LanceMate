@@ -3,7 +3,7 @@
  * Android follows the plan sent here (reminders and quiet hours) and, with proposal 031 on the server, asks from
  * time to time how many invitations wait. There is no push service. */
 const notifications=(()=>{
-  const PREFS_KEY="lcNotify",LIST_KEY="lcNotices",LIMIT=50,SOCIAL_EVERY=180000,REMINDER_WINDOW=2*3600000,REVIEW_TIME="18:00",PLAN_EVERY=600000;
+  const PREFS_KEY="lcNotify",LIST_KEY="lcNotices",LIMIT=50,SOCIAL_EVERY=180000,HIDDEN_EVERY=1800000,REMINDER_WINDOW=2*3600000,REVIEW_TIME="18:00",PLAN_EVERY=600000;
   const CATEGORIES={
     invite:["Convites","Convites de partida e de contato"],
     match:["Partidas","Sua vez e adversário encontrado"],
@@ -33,7 +33,7 @@ const notifications=(()=>{
   const DEFAULTS=Object.freeze({system:false,studyAt:"",quiet:true,quietFrom:"22:00",quietTo:"08:00",details:false,
     categories:Object.freeze(Object.fromEntries(Object.keys(CATEGORIES).map(id=>[id,true])))});
   const clock=/^([01]\d|2[0-3]):[0-5]\d$/;
-  let lastSocial=0,socialBusy=false,started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
+  let lastSocial=0,lastList=0,socialBusy=false,noWaiting=false,seenWaiting="",started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
 
   function settings() {
     const saved=readSaved(PREFS_KEY,{}),value=record(saved)?saved:{};
@@ -431,18 +431,36 @@ const notifications=(()=>{
     if(now>=at&&now-at<REMINDER_WINDOW)
       notify("study",{key:"study:"+day(now),recordOnly:androidShows("study",value)});
   }
+  // Who has just studied knows it: the notice is for who comes back.
+  const studying=now=>Object.values(studyDays.own()?.days??{}).some(entry=>entry[2]&&Math.abs(now/60000-entry[2])<30);
   function checkReviews(now=new Date()) {
+    if(studying(now.getTime()))return;
     let count=0;
     try {count=duePuzzles(true).length+curriculumReviewDue().length+guideDueList().length+englishDueTimes().filter(due=>due<=now.getTime()).length;} catch (_) {return;}
     const told=window.LanceNotify?.shown?.("review");
     if(count)notify("review",{key:reviewKey(now),params:{count},recordOnly:Boolean(told)&&day(new Date(told))===day(now)});
   }
+  // Whole numbers and marks, from proposal 050; anything else is as if the server did not have it.
+  const waitingMark=(answer,user)=>record(answer)&&[answer.invites,answer.contacts].every(count=>Number.isSafeInteger(count)&&count>=0)?
+    [user,answer.invites,answer.invite_mark,answer.contacts,answer.contact_mark].join(" "):"";
+  /* The list of invitations is a call of the server function, and the month has a limited number of them. So the database is asked first,
+     which does not count there, and the list comes only when something is new. A page out of sight, with nowhere to tell, does not ask. */
   async function checkSocial() {
-    const session=onlineRoom.session;
+    const session=onlineRoom.session,value=settings();
     if(!session||onlineRoom.lan||!navigator.onLine||socialBusy||Date.now()-lastSocial<SOCIAL_EVERY||
-       !settings().categories.invite)return;
+       !value.categories.invite||document.hidden&&!value.system)return;
     socialBusy=true;lastSocial=Date.now();
     try {
+      let mark="";
+      if(!noWaiting)try {
+        const waiting=await roomAuthorized("/rest/v1/rpc/lance_waiting",{},AbortSignal.timeout(12000),session);
+        if(onlineRoom.session!==session)return;
+        mark=waitingMark(waiting,session.userId);
+        if(mark&&!waiting.invites&&!waiting.contacts)for(const kind of ["invite","contact"])window.LanceNotify?.accountKnown?.(kind,0);
+        if(mark&&(mark===seenWaiting||!waiting.invites&&!waiting.contacts)){seenWaiting=mark;return;}
+      } catch (error) {if(error.status!==404)throw error;noWaiting=true;}
+      if(!mark&&document.hidden&&Date.now()-lastList<HIDDEN_EVERY)return;
+      lastList=Date.now();
       const data=await roomAuthorized("/functions/v1/rooms",{type:"socialState"},AbortSignal.timeout(12000),session,true);
       if(onlineRoom.session!==session)return;
       for(const invite of Array.isArray(data?.invites)?data.invites:[])
@@ -451,6 +469,7 @@ const notifications=(()=>{
         if(contact.state==="received")notify("contact",{key:"contact:"+contact.username,params:{name:"@"+contact.username}});
       window.LanceNotify?.accountKnown?.("invite",data?.invites?.length||0);
       window.LanceNotify?.accountKnown?.("contact",(data?.contacts||[]).filter(contact=>contact.state==="received").length);
+      seenWaiting=mark;
     } catch (_) {
       // The next round tries again; a failed check is not an event.
     } finally {socialBusy=false;}

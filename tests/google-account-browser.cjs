@@ -102,6 +102,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
         const {type}=request.postDataJSON();assert.match(type,/Read$/,"nada deste aparelho podia ir: "+type);
         return send(type==="syncRead"?{revision:0,payload:{}}:{revision:0,progress:null});
       }
+      if (url.pathname==="/rest/v1/rpc/lance_waiting") {assert.equal(request.headers().authorization,"Bearer local.oauth.signature");return send({invites:0,invite_mark:"",contacts:0,contact_mark:""});}
       if (url.pathname==="/functions/v1/rooms") {
         assert.equal(request.headers().authorization,"Bearer local.oauth.signature");
         const action=request.postDataJSON();
@@ -120,7 +121,9 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       // Whoever signs in is asked for once in the team; nobody was called here.
       if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(url.pathname)) return send([]);
       if (request.url().endsWith("/rest/v1/rpc/lance_my_measures")) return route.fulfill({status:404,json:{}});
-      throw new Error("Rota de teste inesperada");
+      // A server without the 051: the glance falls back to the function.
+      if (url.pathname==="/rest/v1/rpc/lance_look") return route.fulfill({status:404,headers:cors,json:{}});
+      throw new Error("Rota de teste inesperada: "+url.pathname);
     });
     await ctx.route("https://accounts.google.com/**",route=>returnToApp(route,linkCallback));
     const page=await ctx.newPage();
@@ -150,7 +153,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.locator("#roomGoogleLink").waitFor();
     await page.evaluate(()=>{window.sessionBeforeGoogle=onlineRoom.session;});
     await page.locator("#roomGoogleLink").click();
-    await page.getByText("Não foi possível concluir a autenticação com Google.",{exact:true}).waitFor();
+    await page.getByText("Não foi possível entrar com o Google. Tente de novo, ou entre com e-mail e senha.",{exact:true}).waitFor();
     assert.deepEqual(await page.evaluate(()=>[onlineRoom.session.userId,onlineRoom.session.token]),[owner,linkToken]);
     wrongIdentity=false;
     await page.locator("#roomGoogleLink").click();
@@ -171,7 +174,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     for (const [error,said,sentence] of [["access_denied","lance_signup_closed","Contas novas estão fechadas agora"],
       ["server_error","lance_signup_busy","Muita gente criando conta agora"],
       ["server_error","database error on committing or rolling back transaction: ERROR: lance_account_exists (SQLSTATE 42501)","Este e-mail já tem conta. Entre com e-mail e senha e depois vincule o Google em Conta."],
-      ["access_denied","The user denied the request","Autenticação Google cancelada."],["server_error","<b>outro</b>","Não foi possível concluir a autenticação com Google."]]) {
+      ["access_denied","The user denied the request","Autenticação Google cancelada."],["server_error","<b>outro</b>","Não foi possível entrar com o Google. Tente de novo, ou entre com e-mail e senha."]]) {
       refusal=[error,said];
       await page.locator("#roomGoogle").click();
       // Closed or too many: nothing to correct, so it is a screen of its own, with a way back to "Entrar".
@@ -276,7 +279,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     assert.equal(await leaving.evaluate(()=>googleAttempt==null),true,"sem escrever EXCLUIR, nada começa");
     await leaving.locator(".account-delete [name=confirmation]").fill("EXCLUIR");
     await confirmGoogle.click();
-    await leaving.locator(".social-status").getByText("Não foi possível concluir a autenticação com Google.",{exact:true}).waitFor();
+    await leaving.locator(".social-status").getByText("Não foi possível entrar com o Google. Tente de novo, ou entre com e-mail e senha.",{exact:true}).waitFor();
     assert.deepEqual(deletions,[],"outra conta Google não chega ao servidor");
     strangerProof=false;
     await confirmGoogle.click();

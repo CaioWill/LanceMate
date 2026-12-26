@@ -54,6 +54,15 @@ function timedLoss(room, now) {
   const draw=cannotMateOnTime(chess,recipient);
   return result({...room,white_ms:clock.w,black_ms:clock.b},draw?"1/2-1/2":winner(recipient),"tempo");
 }
+const DAY=86400000;
+/* A room nobody came back to: the time ran out with both away, or an invitation nobody answered for a day.
+   Returns it closed, or null when it still counts. The boards of a simul close with their simul. */
+export function forgotten(room, now) {
+  const closed=timedLoss(room,now);
+  if (closed!==room) return {...closed,revision:room.revision+1};
+  return room.status==="waiting"&&!room.simul_id&&now-Date.parse(room.created_at)>DAY?
+    {...result(room,null,"Convite cancelado"),revision:room.revision+1}:null;
+}
 export function applyAction(room, user, action, now) {
   if (!Number.isSafeInteger(now)||!action||typeof action.type!=="string") throw new GameConflict("Ação inválida.");
   if (action.type==="join") {

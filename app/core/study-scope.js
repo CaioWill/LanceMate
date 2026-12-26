@@ -255,7 +255,7 @@ const playerStudy=(()=>{
   });
  }
  window.addEventListener("storage",e=>{if(e.key===signal)joinedElsewhere(e.newValue);if(e.key===null||e.key===signal||e.key===RESTORE_MARKER)changed();});
- return Object.freeze({capture,available,plan,chooseInitialPath,curriculum,reading,row:()=>visible(playerIdentity.capture())?.row,put,saveCurriculum,bindPlan,configure,selectMode,refresh,changed,backup,prepareBackupRestore,applyBackupRestore,notify,ensure,personalCurrent,returnAllowed,bindPersonalDialog,authorizeOutput});
+ return Object.freeze({capture,available,plan,chooseInitialPath,curriculum,reading,row:()=>visible(playerIdentity.capture())?.row,put,saveCurriculum,bindPlan,configure,selectMode,refresh,changed,backup,blank:token=>empty(owner(token)),prepareBackupRestore,applyBackupRestore,notify,ensure,personalCurrent,returnAllowed,bindPersonalDialog,authorizeOutput});
 })();
 /* Two records of the same study made into one. Nothing is added up, so joining twice gives the same: what only one side has is kept,
    and of what both have stays the one that went further. */

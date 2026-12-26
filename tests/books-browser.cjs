@@ -70,6 +70,12 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
     await page.evaluate(()=>openBook(BOOKS[3].id)); await check("book");
     await page.evaluate(()=>openGuide("book","clear-strategy/weak-pawns",{card:2})); await check("chapter");
   }
+  // Who never played finishes the first book and goes straight to a first game, with the tutor and no clock.
+  await page.setViewportSize({width:320,height:640});
+  await page.evaluate(()=>{applyUILanguage("pt-BR");openBook(BOOKS[0].id);});assert.equal(await page.locator("#firstGame").count(),0,"only at the end of the book");
+  await page.evaluate(async()=>{const owner=playerStudy.capture();for (const chapter of BOOKS[0].chapters) guideStore(guideKey("book",bookChapterId(BOOKS[0],chapter)),{doneAt:Date.now(),lastAt:Date.now(),box:0,due:Date.now()+2*DAY},owner);await guideQueue;openBook(BOOKS[0].id);});
+  await page.locator("#firstGame").click();await page.waitForFunction(()=>matchOpen);
+  assert.deepEqual(await page.evaluate(()=>[mode,activeLevel.id,coach.active(),timeChoice[0]]),["fixed","bia",true,0]);
   assert.deepEqual(errors,[]);
   await browser.close();
   console.log("books-browser OK");

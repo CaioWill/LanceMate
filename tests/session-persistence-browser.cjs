@@ -168,6 +168,10 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     await signedIn();
     await assert.rejects(page.evaluate(()=>roomRefreshSession(onlineRoom.session)));
     await page.waitForFunction(()=>accountSession.read().then(grant=>!grant));
+    // The person is told wherever they are, and one tap leads to the sign-in: before, the progress stopped going to the account in silence.
+    await page.evaluate(()=>{welcomeStage="";selectTab("aprender");renderWelcome();onlineRoom.session.expiresAt=0;return roomResumeSession();});
+    await page.locator("#sessionOver").getByText("Entre de novo na sua conta").click();
+    await page.locator("#roomLogin").waitFor();assert.equal(await page.evaluate(()=>onlineRoom.session),null);
     await close();
     await start();
     await signedOut();

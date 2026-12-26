@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const ONLINE_PACES={bullet:"Bullet",blitz:"Blitz",rapid:"Rápida",classic:"Clássica"};
+// A private room and an invitation of a friend come without the name of the pace: its increment tells it, as the rematch does at the server.
+const roomPace=room=>room.pace||{0:"rapid",1000:"bullet",2000:"blitz",15000:"classic"}[room.increment_ms];
 const ONLINE_CLOCKS={bullet:"1+1",blitz:"3+2",rapid:"10+0",classic:"30+15"};
 const savedOnlineLobby=readSaved("lcOnlineLobby",{});
 let roomSessionValue=null,lanSessionValue=null;
@@ -53,7 +55,7 @@ async function roomFetch(path, data, signal, token, details=false, config=online
     await fetch(url+path,{method:path==="/auth/v1/user"?"PUT":"POST",headers,body,
       signal,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
   if (!response.ok) {
-    const error=new Error(({401:"Sua sessão expirou. Entre novamente.",403:"Esta origem não está autorizada.",
+    const error=new Error(({402:"O servidor chegou ao limite por agora. O que é deste aparelho continua funcionando.",401:"Sua sessão expirou. Entre novamente.",403:"Esta origem não está autorizada.",
       404:"Sala indisponível.",409:"A ação não foi aceita. Confira a posição atual.",
       429:"Limite temporário. Aguarde um pouco."})[response.status]||"O serviço está indisponível.");
     const database=path.startsWith("/rest/v1/rpc/"); // its own codes say what happened
@@ -65,7 +67,7 @@ async function roomFetch(path, data, signal, token, details=false, config=online
       const reason=/^lance_signup_[a-z]+$/.test(failure?.msg??"")?failure.msg:failure?.error_code;
       if (typeof reason==="string"&&/^[a-z_]{1,60}$/.test(reason)) error.code=reason;
     } else if (details&&(response.status===400||response.status===409||
-        (response.status===429&&path==="/functions/v1/rooms?community=1"))) {
+        (response.status===429&&path.startsWith("/functions/v1/rooms")))) { // a limit of the person: the server says which one
       const body=await response.json().catch(()=>null);
       if (typeof body?.error==="string"&&body.error.length<=180) error.message=body.error;
       if (Number.isSafeInteger(body?.seconds)) error.seconds=body.seconds;
@@ -192,6 +194,20 @@ async function roomAuthorized(path,data,signal,session,details=false) {
     const result=await roomFetch(path,data,signal,session.token,details,config); checkSession(); return result;
   }
 }
+// The form of a received invitation, from the internet or from the same network.
+function bindRoomInvite() {
+  const input=$("#roomInput");
+  input.value=onlineRoom.inviteDraft;
+  // The whole message of the invitation may be pasted: the code is taken out of it.
+  input.oninput=()=>{
+    const found=/(?:^|[^0-9a-f])([0-9a-f]{24})(?![0-9a-f])/i.exec(input.value);
+    if (found&&found[1]!==input.value) input.value=found[1].toLowerCase();
+    input.setCustomValidity("");
+    onlineRoom.inviteDraft=input.value;
+  };
+  input.oninvalid=()=>input.setCustomValidity(uiText(input.value?"Este não é o código inteiro do convite. Cole a mensagem de novo.":"Cole aqui o código ou a mensagem do convite."));
+  $("#roomJoin").onsubmit=event=>{event.preventDefault();roomSend({type:"join",revision:0,code:input.value});};
+}
 /* The room of a game by invitation is only found by its code, so the code waits here until the game ends: Android may end the app in
    the middle, and the clock on the server goes on. A room of the local network lives as long as this window. */
 const roomShelf=()=>onlineRoom.lan?[sessionStorage,"lcLanRoom"]:[localStorage,"lcRoom"];
@@ -211,6 +227,8 @@ async function roomReturn() {
   const state=onlineRoom, epoch=state.epoch, code=roomRemembered();
   if (!code) return false;
   await roomSend({type:"state",code});
+  // One board of a simul of this person brings all of them back.
+  if (state.epoch===epoch&&!state.simultaneous&&state.room?.simul_board&&state.room.side===state.room.simul_side) await roomSend({type:"simulState"});
   return state.epoch!==epoch||Boolean(state.room||roomRemembered());
 }
 async function roomEnter() {
@@ -231,10 +249,28 @@ function roomPause() {
   clearTimeout(onlineRoom.poll);
   clearInterval(onlineRoom.tick);
   roomRealtimeClose();
+  // Who comes back to play finds the place to look for a game, not the one that is over. It stays in the history.
+  if (!onlineRoom.lan&&!onlineRoom.simultaneous&&onlineRoom.room?.status==="over") onlineRoom.room=onlineRoom.position=null;
 }
+let roomLeaving=false;
 async function roomLogout() {
+  const key=accountSync.key();
+  await leaveAccount();
+  if (key) await accountSync.signedOut(key).catch(error=>console.warn("sync",error.message));
+}
+async function leaveAccount() {
   const session=onlineRoom.session;
-  if (!session) return;
+  if (!session||roomLeaving) return;
+  // What the account does not have yet goes first; when it cannot go, the person is told before leaving.
+  if (typeof accountSync!=="undefined"&&accountSync.mine()) {
+    roomLeaving=true;
+    try {
+      const sent=await accountSync.settle();
+      if (onlineRoom.session!==session) return;
+      if (!sent&&!await appAsk({title:"Sair agora?",yes:"Sair",no:"Ficar",text:"Parte do que você fez ainda não foi para a sua conta. Fica guardada neste aparelho e vai quando você entrar de novo nele."})) return;
+      if (onlineRoom.session!==session) return;
+    } finally {roomLeaving=false;}
+  }
   stopGoogleAccount();
   onlineRoom.searchIntent=false;
   const epoch=++onlineRoom.epoch, config=onlineRoom.config;
@@ -390,36 +426,77 @@ function roomPosition(board) {
   g=position;
   flip=data.side==="b";
   if (!sameBoard) { sel=null;hint=null;arrows=[];AN=null; }
-  if (onlineRoom.lan&&data.status==="over") saveLanMatch(data,position);
+  if (data.status==="over") void saveRoomMatch(data,position);
 }
 function roomSchedule() {
   clearTimeout(onlineRoom.poll);
   if (sharedStudy.active) return;
   roomRealtimeUpdate();
   if (tab!=="online"||!onlineRoom.session) return;
+  friendInvites.watch();
   const realtime=roomRealtime;
   if (realtime?.topic==="realtime:lance-social") return;
-  if (realtime?.dirty) {
+  if (roomRealtimeNews()) {
     const type=onlineRoom.queued?"matchState":onlineRoom.simultaneous?"simulState":"state";
     onlineRoom.poll=setTimeout(()=>roomSend({type}),200);
     return;
   }
-  const fallback=realtime?.ready&&onlineRoom.connected?12000:0;
-  if (onlineRoom.queued) onlineRoom.poll=setTimeout(()=>roomSend({type:"matchState"}),fallback||6000);
+  // The line tells every change at once; this only covers a line that died in silence. The queue has to be asked often: each
+  // question widens the strength it accepts, and the server forgets who stops asking for 45 seconds.
+  const live=realtime?.ready&&onlineRoom.connected, fallback=live?(document.hidden?60000:30000):0;
+  if (onlineRoom.queued) onlineRoom.poll=setTimeout(()=>roomSend({type:"matchState"}),live?(roomLookMissing?25000:12000):6000);
   else if (onlineRoom.simultaneous) {
     if (onlineRoom.simultaneous.some(board=>board.room.status!=="over")) {
-      onlineRoom.poll=setTimeout(()=>roomSend({type:"simulState"}),fallback||(onlineRoom.connected?4000:8500));
+      onlineRoom.poll=setTimeout(()=>roomSend({type:"simulState"}),roomUntilFlag(fallback||(onlineRoom.connected?4000:8500)));
     }
   }
   else if (onlineRoom.room&&onlineRoom.room.status!=="over") {
     const delay=onlineRoom.lan?(onlineRoom.connected?1800:3000):fallback||(onlineRoom.connected?5500:8500);
-    onlineRoom.poll=setTimeout(()=>roomSend({type:"state"}),delay);
+    onlineRoom.poll=setTimeout(()=>roomSend({type:"state"}),roomUntilFlag(delay));
   } else if (onlineRoom.room?.result&&onlineRoom.room.rematch!=="unavailable"&&performance.now()<onlineRoom.rematchUntil) {
     onlineRoom.poll=setTimeout(()=>roomSend({type:"state"}),6500);
   } else if (!onlineRoom.room&&!onlineRoom.connected&&!onlineRoom.accountView&&!onlineRoom.simulSetup&&roomWaits()) {
     onlineRoom.poll=setTimeout(roomEnter,5500); // its clock goes on at the server: keep trying without being asked
   }
 }
+// When a clock reaches zero the server is asked at once: it is how the fall of someone who left shows up. The one whose time
+// ended asks first, so that the two do not judge the same game at the same instant.
+function roomUntilFlag(delay) {
+  if (!onlineRoom.connected||onlineRoom.lan) return delay;
+  const boards=onlineRoom.simultaneous||[onlineRoom];
+  return Math.min(delay,...boards.filter(board=>board.room?.status==="playing").map(board=>
+    Math.max(500,roomTime(board.room.turn,board)+(board.room.turn===board.room.side?300:1500))));
+}
+// Looking goes straight to the database, which has no monthly limit of calls. Null: only the function can answer this one.
+let roomLookMissing=false;
+async function roomLook(action,signal,session) {
+  const mine=onlineRoom.room;
+  if (roomLookMissing||onlineRoom.lan||action.code||action.type==="simulState"||action.type==="state"&&!mine) return null;
+  let seen;
+  try {seen=await roomAuthorized("/rest/v1/rpc/lance_look",action.type==="state"?{room:mine.code}:{},signal,session);}
+  catch (error) {
+    if (error.status!==404) throw error;
+    roomLookMissing=true; // a server without the 051
+    return null;
+  }
+  if (action.type==="matchState") return seen?.queue==="waiting"||seen?.queue==="idle"?seen:null;
+  const row=seen?.room;
+  if (!row||row.code!==mine.code||row.status!==mine.status) return null; // names, ratings and the end of a game come from the function
+  if (row.status==="over") return ["none","sent","received","unavailable"].includes(seen.rematch)?{...mine,rematch:seen.rematch}:null;
+  if (row.status==="playing"&&!mine.players) return null;
+  const clock={w:row.white_ms,b:row.black_ms};
+  if (row.status==="playing") {
+    clock[row.turn]=Math.max(0,clock[row.turn]-Math.max(0,seen.server_now-row.turn_since));
+    if (!clock[row.turn]) return null;
+  }
+  return {...row,side:seen.side,occupied:seen.occupied,server_now:seen.server_now,clock};
+}
+document.addEventListener("visibilitychange",()=>{
+  // Back to the game: what happened meanwhile shows at once, without waiting for the slow turn.
+  if (document.hidden||tab!=="online"||sharedStudy.active||onlineRoom.accountView||!onlineRoom.session) return;
+  if (onlineRoom.queued) void roomSend({type:"matchState"});
+  else if (!onlineRoom.simultaneous&&onlineRoom.room&&onlineRoom.room.status!=="over") void roomSend({type:"state"});
+});
 // Asking for news by itself, every few seconds. What the person does goes first: it cuts the question and brings the news with it.
 const ROOM_LOOKS=["state","matchState","simulState"];
 const roomBusy=()=>onlineRoom.pending&&!onlineRoom.looking;
@@ -434,7 +511,7 @@ async function roomSend(action) {
   if (roomRealtime) roomRealtime.dirty=false;
   clearTimeout(state.poll);
   const epoch=state.epoch, controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
+  const timeout=setTimeout(()=>controller.abort(),state.lan?5000:12000); // the computer of the house answers at once
   state.request=controller;
   state.pending=true;
   state.looking=look;
@@ -445,9 +522,11 @@ async function roomSend(action) {
       details:!state.room?.players||state.room.status==="waiting",...action};
     if(state.lan&&!state.lanReady)throw new Error("Rede local indisponível.");
     const data=state.lan?await lanFetch(request,controller.signal,state.session.token):
-      await roomAuthorized("/functions/v1/rooms",request,controller.signal,state.session,
-        action.type==="matchmake"||action.type.startsWith("rematch")||action.type.startsWith("simul")||action.type==="state"&&Boolean(action.code));
+      look&&await roomLook(action,controller.signal,state.session)||await roomAuthorized("/functions/v1/rooms",request,controller.signal,state.session,
+        ["matchmake","create","join"].includes(action.type)||action.type.startsWith("rematch")||action.type.startsWith("simul")||action.type==="state"&&Boolean(action.code));
     if (!current()) return;
+    // The queue still remembers a game that is over: who only came to play again does not see it once more.
+    if (action.type==="matchState"&&data.status==="over"&&!state.queued) data.queue="idle";
     if (data.queue==="waiting"||data.queue==="idle") {
       const wasQueued=state.queued;
       state.queued=data.queue==="waiting";
@@ -522,7 +601,7 @@ function roomPlayerName(room,color) {
   return uiText(room.status==="waiting"?"Aguardando jogador":"Adversário");
 }
 function roomReason(reason) {
-  if (uiLanguage==="pt-BR") return reason||"Sala encerrada.";
+  if (uiLanguage==="pt-BR") return reason==="tempo"?"tempo esgotado":reason||"Sala encerrada.";
   return uiText(Object.hasOwn(ROOM_REASONS,reason)?ROOM_REASONS[reason]:reason||"Sala encerrada.");
 }
 function roomTime(side,{room,received}=onlineRoom) {
@@ -578,7 +657,7 @@ async function roomLogin(form) {
     if (finishWelcomeAuth()||finishProfileAuth()||finishCommunityAuth()) return;
   } catch (error) {
     if (active()) onlineRoom.error=error.status===400 ?
-      "Confira o e-mail e a senha de uma conta já cadastrada." : "Não foi possível entrar agora.";
+      "Confira o e-mail e a senha de uma conta já cadastrada." : "Não foi possível entrar agora. Confira a internet e tente de novo.";
   } finally {
     clearTimeout(timeout);
     if (onlineRoom.request===controller) onlineRoom.pending=false;
@@ -625,22 +704,24 @@ function renderOnlineLobby(target,alert,buttonBack) {
   const option=(name,value,checked,label,detail="")=>'<label class="online-choice">'+
     '<input class="sr-only" type="radio" name="'+name+'" value="'+value+'"'+(checked?" checked":"")+'>'+
     '<span><strong>'+uiText(label)+'</strong>'+(detail?'<small>'+detail+'</small>':"")+'</span></label>';
-  target.innerHTML='<div class="online-lobby"><header class="lobby-heading"><div class="eyebrow">'+uiText("Sala de jogo")+'</div><h2 id="onlineLobbyHeading" tabindex="-1">'+uiText("Encontrar partida")+'</h2><p class="lede">'+uiText("Escolha o ritmo e a modalidade da partida online.")+'</p></header><section class="auth-surface lobby-match" aria-labelledby="lobbyMatchHeading">'+
-    '<h3 id="lobbyMatchHeading">'+uiText("Nova partida")+'</h3>'+
+  target.innerHTML='<div class="online-lobby"><div id="lobbyInvites"></div><section class="auth-surface lobby-match" aria-labelledby="onlineLobbyHeading">'+
+    '<h2 id="onlineLobbyHeading" tabindex="-1">'+uiText("Nova partida")+'</h2>'+
     '<fieldset><legend>'+uiText("Ritmo")+'</legend><div class="online-paces">'+Object.entries(ONLINE_PACES).map(([id,label])=>
       option("onlinePace",id,id===speed,label,ONLINE_CLOCKS[id])).join("")+'</div></fieldset>'+
     '<fieldset><legend>'+uiText("Modalidade")+'</legend><div class="online-modes">'+
       option("onlineMode","casual",!competitive,"Casual")+option("onlineMode","ranked",competitive,"Competitiva")+'</div></fieldset>'+
     '<p class="lobby-selection" id="lobbySelection" role="status">'+escapeHTML(lobbySelectionText())+'</p><p class="lobby-hint" id="lobbyRatingHint">'+uiText(competitive?"Rating competitivo por ritmo, calculado pelo servidor.":"Partida sem alteração do rating competitivo.")+'</p>'+
-    '<button type="button" id="matchFind" class="auth-primary">'+uiText("Buscar adversário")+'</button>'+alert+'</section>'+
+    '<button type="button" id="matchFind" class="auth-primary">'+uiText("Buscar adversário")+'</button>'+alert+(state.error==="Crie um perfil antes de entrar na fila competitiva."?'<button type="button" id="matchProfile">'+uiText("Criar perfil")+'</button>':"")+'</section>'+
     '<details class="auth-surface online-private" id="roomOptions"'+(state.privateOptions?" open":"")+'><summary>'+uiText("Salas e convites")+'</summary>'+
     '<div class="online-secondary"><div class="lobby-private-grid"><section class="lobby-private-card"><h3>'+uiText("Criar sala")+'</h3><p class="lobby-hint">'+uiText("Salas privadas são casuais e usam o ritmo selecionado acima.")+'</p><p class="lobby-selection" id="privatePace">'+escapeHTML(uiText(ONLINE_PACES[speed])+" · "+ONLINE_CLOCKS[speed])+'</p><label>'+uiText("Cor")+' <select id="roomSide"><option value="w">'+uiText("Brancas")+
       '</option><option value="b">'+uiText("Pretas")+'</option></select></label>'+
     '<button type="button" id="roomCreate">'+uiText("Criar sala privada casual")+'</button></section>'+
     '<form id="roomJoin" class="lobby-private-card"><h3>'+uiText("Entrar por convite")+'</h3><label>'+uiText("Código")+
-      '<input id="roomInput" maxlength="24" pattern="[0-9a-f]{24}" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><button>'+uiText("Entrar")+'</button></form></div>'+
+      '<input id="roomInput" pattern="[0-9a-f]{24}" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><button>'+uiText("Entrar")+'</button></form></div>'+
     '<div class="action-grid"><button id="roomSimul">'+uiText("Simultânea online")+'</button><button id="roomStudy">'+uiText("Salas de estudo")+'</button></div></div></details>'+
     '<section class="auth-surface lobby-account"><h3>'+uiText("Conta e dados")+'</h3><div class="action-grid"><button id="roomRatings">'+uiText("Meus ratings")+'</button>'+accountActions()+'</div></section><div class="action-grid">'+buttonBack+'</div></div>';
+  friendInvites.place();
+  if ($("#matchProfile")) $("#matchProfile").onclick=()=>{state.error="";void openSocial();};
   const privateOptions=$("#roomOptions");
   privateOptions.ontoggle=()=>{if (privateOptions.isConnected) state.privateOptions=privateOptions.open;};
   target.querySelectorAll("[name=onlinePace],[name=onlineMode]").forEach(input=>input.onchange=()=>{
@@ -651,13 +732,11 @@ function renderOnlineLobby(target,alert,buttonBack) {
     $("#lobbyRatingHint").textContent=uiText(state.lobby.competitive?"Rating competitivo por ritmo, calculado pelo servidor.":"Partida sem alteração do rating competitivo.");
     $("#privatePace").textContent=uiText(ONLINE_PACES[state.lobby.speed])+" · "+ONLINE_CLOCKS[state.lobby.speed];
   });
-  $("#roomInput").value=state.inviteDraft;
-  $("#roomInput").oninput=event=>{state.inviteDraft=event.target.value;};
+  bindRoomInvite();
   $("#roomSide").value=side;
   $("#roomSide").onchange=event=>{state.lobby.side=event.target.value;};
   $("#matchFind").onclick=startMatchSearch;
   $("#roomCreate").onclick=()=>roomSend({type:"create",speed:state.lobby.speed,side:state.lobby.side});
-  $("#roomJoin").onsubmit=event=>{event.preventDefault();roomSend({type:"join",revision:0,code:$("#roomInput").value});};
   $("#roomSimul").onclick=()=>{state.simulSetup=true;roomRender();};
   $("#roomStudy").onclick=startSharedStudies;
   $("#roomRatings").onclick=openRatings;
@@ -676,6 +755,10 @@ function roomRender() {
   if (room&&state.position) { g=state.position; flip=room.side==="b"; }
   draw();
   const target=$(room?"#roomControls":"#roomArea");
+  // Another screen starts at its top: a game opened from the end of the lobby would show only half of the board.
+  const shown=room?state.simultaneous?"simultaneous":room.code:state.queued?"queue":state.simulSetup?"setup":state.accountView?"account":"lobby";
+  const opened=state.shown!==shown;
+  if (opened) {state.shown=shown;$("#appMain").scrollTop=0;}
   const focused=(room||target.querySelector(".online-lobby"))&&target.contains(document.activeElement)?document.activeElement:null;
   $(room?"#roomArea":"#roomControls").replaceChildren();
   const buttonBack='<button type="button" id="roomBack">'+
@@ -684,7 +767,7 @@ function roomRender() {
   if (!room&&accountEntry.active()) return accountEntry.render(target);
   const alert='<p id="roomStatus" role="status">'+escapeHTML(uiText(state.error))+'</p>';
   if (room) {
-    const status=room.status==="over"?(room.result?uiText("Resultado {result}",{result:room.result})+" · ":"")+roomReason(room.reason):
+    const status=room.status==="over"?(room.result?uiText(room.result==="1/2-1/2"?"Empate":(room.result==="1-0")===(room.side==="w")?"Você venceu":"Você perdeu")+" · ":"")+roomReason(room.reason):
       uiText(!state.connected?"Reconectando…":room.status==="waiting"?"Aguardando o outro participante.":
         room.turn===room.side?"Sua vez.":"Vez do adversário.")+(state.connected&&room.status==="playing"&&g.in_check()?" "+uiText("Xeque!"):"");
     target.innerHTML='<div class="game-state3" id="roomGameState" tabindex="-1" role="status">'+
@@ -693,21 +776,35 @@ function roomRender() {
       '<p class="room-connection" data-connected="'+state.connected+'">'+uiText(state.connected?"Conectado ao servidor":"Conexão indisponível")+'</p>'+
       (room.status==="playing"&&room.draw_offer?'<p class="room-notice">'+uiText(room.draw_offer===room.side?"Oferta de empate enviada.":"O adversário ofereceu empate.")+'</p>':"")+
       ratingResult(room)+alert+
-      (!room.matchmaking&&!room.friend_only?'<label class="room-invite-field" for="roomCode">'+uiText("Código do convite")+
-      '<input id="roomCode" readonly spellcheck="false" value="'+room.code+'"></label>':"")+
+      (room.status==="waiting"&&!room.matchmaking&&!room.friend_only?'<label class="room-invite-field" for="roomCode">'+uiText("Código do convite")+
+      '<input id="roomCode" readonly spellcheck="false" value="'+room.code+'"></label><div class="room-action-group">'+
+      (!state.lan&&shareSender()?'<button type="button" id="roomInviteSend" class="auth-primary">'+uiText("Enviar convite")+'</button>':"")+
+      '<button type="button" id="roomInviteCopy">'+uiText("Copiar código")+'</button></div><p id="roomInviteStatus" role="status"></p>':"")+
+      (room.status==="over"&&!state.simultaneous?'<section class="room-end">'+rematchControls(room)+'<div class="room-action-group">'+
+        (!state.lan&&room.matchmaking?'<button id="roomNextOpponent" class="auth-primary">'+uiText("Buscar outro adversário")+'</button>':"")+
+        (savedRoomMatch(room.code)?'<button id="roomReview">'+uiText("Revisar partida")+'</button>':"")+
+        '<button id="roomExit">'+uiText("Fechar sala")+'</button></div></section>':"")+
       '<div class="game-actions3 room-action-group">'+(room.status==="playing"?
       (room.draw_offer&&room.draw_offer!==room.side?
         '<button class="auth-primary" data-room-action="accept">'+uiText("Aceitar empate")+'</button><button data-room-action="decline">'+uiText("Recusar empate")+'</button>':
         '<button data-room-action="offer"'+(room.draw_offer?' disabled':'')+'>'+uiText("Oferecer empate")+'</button>')+
         '<button data-room-action="resign">'+uiText("Desistir")+'</button>':room.status==="waiting"?'<button data-room-action="cancel">'+uiText("Cancelar convite")+'</button>':"")+
-      '<button id="roomRefresh"'+(roomBusy()?' disabled':'')+'>'+uiText("Atualizar")+'</button>'+buttonBack+'</div>'+
+      // With the line up the news come by themselves.
+      (state.connected?"":'<button id="roomRefresh"'+(roomBusy()?' disabled':'')+'>'+uiText("Tentar de novo")+'</button>')+buttonBack+'</div>'+
       (room.status==="playing"?'<p class="room-navigation-note">'+uiText("Voltar não encerra a partida. O relógio oficial continua no servidor.")+'</p>':"")+
-      (room.status==="over"&&!state.simultaneous?'<section class="room-end">'+rematchControls(room)+'<div class="room-action-group">'+
-        (!state.lan&&room.matchmaking?'<button id="roomNextOpponent" class="auth-primary">'+uiText("Buscar outro adversário")+'</button>':"")+
-        '<button id="roomExit">'+uiText("Fechar sala")+'</button></div></section>':"")+
       (!state.lan&&(room.occupied===undefined||room.occupied.w&&room.occupied.b)&&(room.status==="playing"||room.status==="over"&&Boolean(room.result))?
-        '<div class="room-action-group room-safety"><button id="roomBlock">'+uiText("Bloquear jogador")+'</button><button id="roomReport">'+uiText("Denunciar jogador")+'</button></div>':"");
-    if ($("#roomCode")) $("#roomCode").onclick=event=>event.target.select();
+        '<div class="room-action-group room-safety"><button id="roomBlock" aria-label="'+uiText("Bloquear jogador")+'">'+uiText("Bloquear")+'</button><button id="roomReport" aria-label="'+uiText("Denunciar jogador")+'">'+uiText("Denunciar")+'</button></div>':"");
+    if ($("#roomCode")) {
+      // Who makes a room wants to send its code: it cannot open below the end of the screen.
+      if (opened) $("#roomInviteStatus").scrollIntoView({block:"nearest"});
+      const told=text=>{const place=$("#roomInviteStatus");if (place) place.textContent=uiText(text);};
+      $("#roomCode").onclick=event=>event.target.select();
+      $("#roomInviteCopy").onclick=async()=>told(await shareCopy(room.code,target)?"Código copiado.":"Não foi possível copiar. Toque no código para selecionar.");
+      if ($("#roomInviteSend")) $("#roomInviteSend").onclick=async()=>{
+        try {await shareSender()(uiText("Jogue xadrez comigo no LanceMate: em Jogar online, abra Salas e convites e cole o código {code}.",{code:room.code}));}
+        catch (error) {if (error?.name!=="AbortError") told("Não foi possível abrir o envio. Copie o código.");}
+      };
+    }
     target.querySelectorAll("[data-room-action]").forEach(button=>{
       if (roomBusy()||!state.connected) button.disabled=true;
       button.onclick=async()=>{
@@ -720,9 +817,10 @@ function roomRender() {
         roomSend({type:button.dataset.roomAction});
       };
     });
-    $("#roomRefresh").onclick=()=>roomSend({type:state.simultaneous?"simulState":"state"});
+    if ($("#roomRefresh")) $("#roomRefresh").onclick=()=>roomSend({type:state.simultaneous?"simulState":"state"});
     if ($("#roomBlock")) $("#roomBlock").onclick=()=>blockOpponent(room);
     if ($("#roomReport")) $("#roomReport").onclick=()=>reportOpponent(room);
+    if ($("#roomReview")) $("#roomReview").onclick=()=>{const game=savedRoomMatch(room.code);if (game) {roomPause();openHistoryGame(game);}};
     if ($("#roomExit")) {
       const closeRoom=()=>{
         if (roomBusy()) return;
@@ -766,7 +864,7 @@ function roomRender() {
     measuresNotice(target.querySelector(".account-hub-groups"));
     if ($("#roomGoogleLink")) bindGoogleCancel($("#roomGoogleLink"));
   } else if (state.queued) {
-    target.innerHTML='<div class="online-lobby lobby-queue"><section class="auth-surface online-queue"><div class="eyebrow">'+uiText("Sala de jogo")+'</div><h2 id="queueHeading" tabindex="-1">'+uiText("Buscando adversário")+'</h2>'+
+    target.innerHTML='<div class="online-lobby lobby-queue"><section class="auth-surface online-queue"><h2 id="queueHeading" tabindex="-1">'+uiText("Buscando adversário")+'</h2>'+
       '<p class="lobby-selection">'+uiText("Seleção neste dispositivo")+": "+escapeHTML(lobbySelectionText())+'</p><div class="queue-state" data-connected="'+state.connected+'" role="status"><span class="queue-indicator" aria-hidden="true"></span><span>'+uiText(!state.connected?"Reconectando…":"Aguardando um jogador no mesmo ritmo.")+'</span></div>'+
       '<p class="lobby-hint">'+uiText("Procuramos primeiro alguém de força parecida. Se demorar, a busca abre para todos.")+'</p>'+
       alert+'<div class="action-grid"><button id="matchCancel">'+uiText("Cancelar busca")+'</button>'+buttonBack+'</div><p class="lobby-hint">'+uiText("Voltar não cancela a busca. Use Cancelar busca para sair da fila.")+'</p></section></div>';
@@ -807,6 +905,8 @@ function simulSelect(boards,advance) {
   const selected=Math.max(0,boards.findIndex(entry=>entry.room.code===state.room?.code));
   const ordered=[...boards.slice(selected),...boards.slice(0,selected)];
   state.simultaneous=boards;
+  // The clocks go on at the server: while one board is open, the app remembers it, as it does with a single game.
+  roomRemember((boards.find(({room})=>room.status==="playing")||boards.find(({room})=>room.status!=="over"))?.room.code||"");
   roomPosition(advance&&state.simulAuto?ordered.find(simulReady)||boards[selected]:boards[selected]);
 }
 
@@ -823,7 +923,7 @@ function simulReceive(data,initial) {
   const boards=data.map(roomBoard), former=onlineRoom.simultaneous||[];
   const newTurn=boards.some(board=>simulReady(board)&&
     !former.some(old=>old.room.code===board.room.code&&simulReady(old)));
-  roomRemember("");
+  for (const {room,position} of boards) if (room.status==="over") void saveRoomMatch(room,position);
   simulSelect(boards,initial||newTurn);
 }
 
@@ -985,7 +1085,21 @@ async function roomRestoreSession() {
   if(typeof recognitionRememberGrant==="function")recognitionRememberGrant(session);
   onlineRoom.session=session;
   roomAccountRedraw();
+  openMatch.refresh();
   await roomResumeSession();
+  friendInvites.watch();
+}
+/* The server refused the stored sign-in: the password changed, or it was ended from another device. The person is told once, wherever
+   they are; in a room, the room itself says it. */
+function roomSessionOver(session) {
+  if (onlineRoom.session!==session||onlineRoom.room||onlineRoom.queued||onlineRoom.simultaneous) return;
+  onlineRoom.session=null;onlineRoom.error="Sua sessão expirou. Entre novamente.";
+  roomAccountRedraw();
+  // In the middle of a game or a lesson it waits for the end.
+  const tell=()=>{if (onlineRoom.session||tab==="online"||onlineRoom.lan) return;
+    appNotice.show({id:"sessionOver",icon:"person",stay:true,title:uiText("Entre de novo na sua conta"),
+      body:uiText("O que você faz fica neste aparelho e vai para a conta quando você entrar."),act:()=>selectTab("online",{account:true}),waited:()=>setTimeout(tell,5000)});};
+  tell();
 }
 async function roomResumeSession() {
   const session=onlineRoom.session;
@@ -993,11 +1107,20 @@ async function roomResumeSession() {
   try {await roomRefreshSession(session);}
   catch (error) {
     if (error.status!==401||onlineRoom.session!==session) return;
-    onlineRoom.session=null;onlineRoom.error=errorKey(error);
+    roomSessionOver(session);
   }
   roomAccountRedraw();
 }
-window.addEventListener("online",()=>void roomResumeSession());
+// The phone tells at once when the network goes and comes back: the screen says so without waiting for a question to fail.
+const roomLive=()=>tab==="online"&&!sharedStudy.active&&onlineRoom.session&&(onlineRoom.queued||onlineRoom.room&&onlineRoom.room.status!=="over");
+window.addEventListener("offline",()=>{
+  if (onlineRoom.lan||!roomLive()||!onlineRoom.connected) return;
+  onlineRoom.connected=false;roomRender();
+});
+window.addEventListener("online",async()=>{
+  await roomResumeSession();
+  if (!onlineRoom.lan&&roomLive()&&!onlineRoom.connected) void roomSend({type:onlineRoom.queued?"matchState":onlineRoom.simultaneous?"simulState":"state"});
+});
 accountSession.onSignedOut(()=>{
   if (onlineRoom.lan||!onlineRoom.session) return;
   roomPause();

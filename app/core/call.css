@@ -46,7 +46,7 @@
 .lig-pe:has(>[data-q]){max-width:560px}.lig .ouvir{bottom:6px}
 .lig-rola:has(>.lig-num){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-content:start;max-width:680px}.lig-rola:has(>.lig-num)>*{grid-column:1/-1;margin-top:10px}.lig-rola:has(>.lig-num)>:is(h1,h1+.m){grid-column:2;margin:0}.lig-rola:has(>.lig-num)>h1{align-self:end}.lig-rola:has(>.lig-num)>h1+.m{align-self:start}.lig-rola:has(>.lig-num)>.lig-mini{grid-column:1;grid-row:1/span 2;width:96px;height:96px;margin:0}}
 @media(prefers-reduced-motion:reduce){.lig .pontos u{animation:none!important}.cara .ir{transition:none}}
-.lig-ck p b{flex:none}
+.lig-ck p b{flex:none}.lig-aperto{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-weight:700}.lig-aperto .lig-i{color:var(--red);flex:none}
 @media(max-width:350px){.lig-folha{padding-inline:8px}.lig-botoes{grid-template-columns:1fr 1fr 74px 1fr 1fr;gap:0}.lig .bt{font-size:.72rem}.lig .mic{width:66px;height:66px}}
 /* letra do sistema aumentada (--big é quanto passou de 100%): os nomes dos botões crescem só até caber, e o microfone cede lugar */
 .lig .bt{font-size:calc(var(--base,.8125rem) - var(--big)*.4)}.lig-folha{padding-inline:clamp(8px,18px - var(--big)*10,18px)}.lig-botoes{grid-template-columns:1fr 1fr clamp(74px,84px - var(--big)*10,84px) 1fr 1fr;gap:clamp(0px,2px - var(--big),2px)}.lig .mic{width:clamp(66px,76px - var(--big)*10,76px);height:clamp(66px,76px - var(--big)*10,76px)}

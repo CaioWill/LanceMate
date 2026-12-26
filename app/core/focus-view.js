@@ -76,15 +76,21 @@ function positionStudyHeading(slot){
  }
  slot.hidden=!slot.childElementCount;
 }
-function localDragSide(){
-  if(!gameInProgress()||pen)return "";
-  if(againstBot()&&g.turn()!==BS.c)return premoveContext()?.side||"";
-  return lock?"":g.turn();
+/* Whose pieces follow the finger now, on every board: the same screens and moments in which tap() moves a piece. */
+function boardDragSide(){
+  if(pen||tab==="jogar"&&!gameInProgress())return "";
+  const waiting=premoveContext();
+  if(waiting&&g.turn()!==waiting.side)return waiting.side;
+  if(lock||g.game_over()||againstBot()&&g.turn()!==BS.c||!boardAnswers())return "";
+  if(tab==="online"&&(sharedStudy.active?sharedStudy.arrow||!studyCanMove():!roomCanMove()))return "";
+  if(tab==="arena"&&!arenaReady(arena.session?.boards[arena.selected]))return "";
+  if(tab==="aprender"&&(puzzle?.done||studio&&(studio.editor||studio.stage==="visualize"||studio.matePreview||studio.diagnostic&&(studio.needsRefresh||studio.probe&&studio.done))))return "";
+  return g.turn();
 }
 
 // A drag previews the existing piece. Only a drop on this same position
 // may reach tap(), which still owns move checks, clocks and promotion.
-function bindLocalBoardDrag(board){
+function bindBoardDrag(board){
   let drag=null,skipClick=false;
   function clear(){
     if(!drag)return;
@@ -102,7 +108,7 @@ function bindLocalBoardDrag(board){
     if(!event.isPrimary||event.button!==0)return;
     const source=event.target.closest(".sq[data-square]"),icon=source?.querySelector(".pc");
     const side=board.dataset.dragSide;
-    if(!side||!icon?.classList.contains(side)||side!==localDragSide())return;
+    if(!side||!icon?.classList.contains(side)||side!==boardDragSide())return;
     source.setPointerCapture(event.pointerId);
     drag={source,icon,side,id:event.pointerId,x:event.clientX,y:event.clientY,flip,token:TK,fen:g.fen(),moving:false,left:false};
   });
@@ -129,7 +135,7 @@ function bindLocalBoardDrag(board){
     if(!start.moving)return;
     skipClick=true;
     if(!start.icon.isConnected||TK!==start.token||flip!==start.flip||g.fen()!==start.fen||
-       start.side!==localDragSide()||document.querySelector("dialog[open]"))return;
+       start.side!==boardDragSide()||document.querySelector("dialog[open]"))return;
     const end=document.elementFromPoint(event.clientX,event.clientY)?.closest(".sq[data-square]");
     if(!end||!board.contains(end))return;
     if(end===start.source){
@@ -200,7 +206,7 @@ function renderFocusView(route,room) {
   gameHeader.hidden=route!=="game";
   const localGame=route==="game"&&!room;
   transverseHeading(gameHeader,localGame);
-  const side=localGame?localDragSide():"";
+  const side=boardDragSide();
   if(side)$("#board").dataset.dragSide=side;
   else delete $("#board").dataset.dragSide;
   $("#bookFocusLine").hidden=route!=="book";
@@ -212,7 +218,7 @@ function renderFocusView(route,room) {
     if (gameHeader.parentElement!==parent) parent.prepend(gameHeader);
     $("#gameFocusTitle").textContent=room?roomTitle(room):uiText(exam?"Prova de abertura":
       studyReturn?"Treino da Biblioteca":mode==="diagnostic"?"Partida diagnóstica":"Partida normal");
-    $("#gameFocusPace").textContent=room?(ONLINE_CLOCKS[room.pace]?.replace("+"," + ")||""):mode==="diagnostic"?uiText("Ritmo nominal")+" "+timeLabel(timeChoice,true):timeLabel(timeChoice,true);
+    $("#gameFocusPace").textContent=room?(ONLINE_CLOCKS[roomPace(room)]?.replace("+"," + ")||""):mode==="diagnostic"?uiText("Ritmo nominal")+" "+timeLabel(timeChoice,true):timeLabel(timeChoice,true);
     const slot=$("#gameFocusHeader .focus-menu-slot");
     if (workspaceOptions.parentElement!==slot) slot.append(workspaceOptions);
   } else if (route==="review") {
@@ -220,7 +226,7 @@ function renderFocusView(route,room) {
     $("#reviewFocusContext").textContent=uiText("Análise");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="arena"||route==="live") {
-    $("#reviewFocusTitle").textContent=route==="arena"?$("#arenaActiveTitle")?.textContent||uiText("Arena de treinamento"):"";
+    $("#reviewFocusTitle").textContent=route==="arena"?$("#arenaActiveTitle")?.textContent||uiText("Arena"):"";
     $("#reviewFocusContext").textContent="";
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="notebook") {
@@ -264,7 +270,7 @@ function renderFocusView(route,room) {
 }
 
 function bindFocusView() {
-  bindLocalBoardDrag($("#board"));
+  bindBoardDrag($("#board"));
   const backIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
   for (const id of ["#gameFocusBack","#reviewFocusBack"]) {
     $(id).innerHTML=backIcon+'<span data-ui-text="Voltar">'+uiText("Voltar")+'</span>';

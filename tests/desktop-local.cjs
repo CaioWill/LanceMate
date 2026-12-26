@@ -68,7 +68,6 @@ const {installStockfish,stockfishPath}=require("../desktop/stockfish-package.cjs
     if (process.env.LANCE_STOCKFISH_ARCHIVE||process.env.LANCE_STOCKFISH_ONLINE==="1") {
       await page.locator('[data-t="aprender"]').click();
       await openLearnSection(page,"lab");
-      await page.locator("#openStudio").click();
       const analysis=page.locator("#desktopAnalysis");
       await analysis.getByRole("button",{name:"Baixar Stockfish completo"}).waitFor();
       await runtime.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:0});});

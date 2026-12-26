@@ -85,6 +85,11 @@ const FAKE=`const off=new Set();self.onmessage=({data})=>{const {id,type}=data;i
     /* falar */
     for(const slow of [0,1,2]){const [how,sounds]=await say(e,"One two three.",slow);assert.equal(how,"fim");assert(sounds>0);}
     await e.evaluate(()=>{LanceVoices.say("One two three four five six seven.");LanceVoices.stop();});ok("normal, devagar e bem devagar");
+    // Music of another app: it goes down when the voice starts and comes back when it ends or is stopped.
+    await e.evaluate(()=>{window.__vez=[];window.LanceSpeaker={...window.LanceSpeaker,talk:on=>window.__vez.push(on)};});await say(e,"One two three.");
+    let turns=await e.evaluate(()=>window.__vez.splice(0));assert.equal(turns[0],true);assert.equal(turns.at(-1),false);
+    await e.evaluate(()=>{window.__tocou.length=0;LanceVoices.say("One two three four five six seven.");});await e.waitForFunction(()=>window.__vez.length);await e.evaluate(()=>LanceVoices.stop());
+    turns=await e.evaluate(()=>window.__vez);assert.equal(turns.at(-1),false);ok("a música de outro app abaixa enquanto a voz fala");
     if(!REAL){assert.equal((await say(e,"I don’t know."))[0],"fim","a aspa curva dos livros chega reta ao motor");
       /* parada no meio, a frase não fica guardada pela metade: na outra vez toca inteira (6 pedaços de 0,2 s) */
       const long=await e.evaluate(async()=>{LanceVoices.say("Esta demora.");await new Promise(r=>setTimeout(r,150));LanceVoices.stop();await new Promise(r=>setTimeout(r,100));const t=performance.now();await new Promise(end=>LanceVoices.say("Esta demora.",{end}));return performance.now()-t;});

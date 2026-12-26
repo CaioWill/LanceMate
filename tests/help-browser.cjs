@@ -11,15 +11,16 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.e
 const PROMISE={
   home:["aprender",()=>learnSection==="home"],plan:["aprender",()=>learnSection==="training"],lessons:["aprender",()=>learnSection==="curriculum"],
   encyclopedia:["aprender",()=>learnSection==="encyclopedia"],puzzles:["aprender",()=>learnSection==="puzzles"],notebook:["aprender",()=>learnSection==="notebook"],
+  firstBook:["aprender",()=>learnSection==="book"&&openBookId===BOOKS[0].id],
   library:["aprender",()=>learnSection==="masters"],lab:["aprender",()=>learnSection==="lab"],play:["jogar",()=>!$("#playSetup").hidden],history:["hist",()=>!$("#hl").hidden],
   clock:["help",()=>document.querySelector("#physicalClock[open],dialog[open]")!==null],
   english:["english",()=>appShell.part()==="aprender"],englishExplore:["english",()=>appShell.part()==="aprender"&&Boolean(document.querySelector("#englishFrame")?.contentDocument?.querySelector("[data-m=explore][aria-pressed=true]"))],cards:["english",()=>appShell.part()==="cartoes"],tutor:["english",()=>appShell.part()==="tutor"],
   look:["config","settingsLook"],chess:["config","settingsPlay"],englishSettings:["config","settingsEnglish"],notices:["config","settingsNotify"],access:["config","settingsAccess"],data:["config","settingsAccount"],
   account:["online",()=>onlineRoom.accountView],share:["help",()=>document.querySelector("#shareApp[open]")!==null],support:["help",()=>document.querySelector("dialog.app-support[open]")!==null],team:["help",()=>document.querySelector("#helpTeamSheet[open]")!==null]
 };
-const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celular","phone"],["bakup","backup"],["é de graça?","price"],["notificacao nao chega","noNotice"],["jogar com amigo","online two"],["letra pequena","text"],
+const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celular","phone"],["bakup","backup"],["é de graça?","price"],["notificacao nao chega","noNotice"],["iphone","install"],["instalar no computador","install"],["jogar com amigo","online two"],["letra pequena","text"],
   ["modo escuro","dark"],["não entendeu o que eu falei","understood"],["pode estar certa","maybe"],["travou","crash"],["importar lichess","import"],["por que voltou","review"],["microfone","speech"],["meu progresso sumiu","gone"],
-  ["dark mode","dark"],["change phone","phone"],["no sound","sound"],["cambiar de móvil","phone"],["sin internet","offline"],["começar do zero no inglês","reset"]];
+  ["dark mode","dark"],["change phone","phone"],["no sound","sound"],["cambiar de móvil","phone"],["sin internet","offline"],["começar do zero no inglês","reset"]],SEARCH_ALL=[["apagar conta","deleteAccount"],["dois irmãos no mesmo tablet","people"],["meu filho usa o mesmo celular","people"],["share the tablet with my sister","people"],["revanche","onlineOn"],["sala","onlineOn"],["ligação caiu","callFell"],["esqueci minha senha","password"]];
 
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
@@ -81,6 +82,11 @@ const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celula
         await input.fill(query);
         const first=await page.locator("[data-help]").evaluateAll(list=>list.map(item=>item.dataset.help)).then(list=>list[0]);
         assert.ok(expected.split(" ").includes(first),where+" “"+query+"” found "+first+", not "+expected);
+      }
+      if (course==="chess") {
+        // The questions that exist only with an account or with the call, which this server does not have.
+        const firsts=await page.evaluate(list=>list.map(([query])=>helpSearch(query,HELP_ITEMS.filter(item=>item.id!=="online"))[0]?.id),SEARCH_ALL);
+        assert.deepEqual(firsts,SEARCH_ALL.map(([,id])=>id),where);
       }
       await input.fill("sem som");await tidy("search");await shot("busca");
       assert.equal(await page.locator('[data-help][aria-expanded="true"]').count(),1,where+" the first answer opens by itself");

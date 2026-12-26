@@ -84,7 +84,7 @@ function studySchedule() {
   clearTimeout(state.timer);
   roomRealtimeUpdate();
   if (state.room&&!state.room.closed) {
-    const delay=roomRealtime?.dirty?200:state.error?8000:roomRealtime?.ready?12000:5000;
+    const delay=roomRealtimeNews()?200:state.error?8000:roomRealtime?.ready?(document.hidden?60000:30000):5000;
     state.timer=setTimeout(()=>studyRequest({type:"studyState",code:state.room.code},true),delay);
   }
 }

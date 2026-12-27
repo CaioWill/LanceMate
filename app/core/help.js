@@ -23,6 +23,7 @@ const HELP_TEXT={
   teamCare:["A página é pública. Não escreva nome completo, telefone nem senha.","The page is public. Do not write your full name, phone number or password.","La página es pública. No escribas tu nombre completo, teléfono ni contraseña."],
   teamCopy:["Copiar endereço","Copy address","Copiar dirección"],teamOpen:["Abrir a página","Open the page","Abrir la página"],teamCommunity:["Enviar pela Comunidade","Send through the Community","Enviar por la Comunidad"],
   copied:["Endereço copiado. Agora é só colar no navegador.","Address copied. Now paste it into the browser.","Dirección copiada. Ahora pégala en el navegador."],
+  notOpened:["Não deu para abrir. Copie o endereço e cole no navegador.","It could not be opened. Copy the address and paste it into the browser.","No se pudo abrir. Copia la dirección y pégala en el navegador."],
   notCopied:["Não foi possível copiar. O endereço está escrito acima.","It could not be copied. The address is written above.","No se pudo copiar. La dirección está escrita arriba."]
 };
 const helpText=(key,values={})=>lessonText(HELP_TEXT[key]).replace(/\{(\w+)\}/g,(match,name)=>values[name]??match);
@@ -393,13 +394,14 @@ function helpTeam() {
   document.getElementById("helpTeamSheet")?.remove();
   const dialog=document.createElement("dialog"),account=HELP_WHEN.account();
   dialog.id="helpTeamSheet";dialog.lang=uiLanguage;dialog.setAttribute("aria-labelledby","helpTeamTitle");
-  dialog.innerHTML='<div class="share-head"><button type="button" id="helpTeamBack">'+uiText("Voltar")+'</button><h2 id="helpTeamTitle">'+helpText("team")+'</h2></div><div class="help-team"><p>'+helpText("teamWay")+'</p><p class="help-address">'+HELP_TEAM.replace("https://","").replaceAll("/","/<wbr>")+'</p><p class="help-care">'+helpText("teamCare")+'</p></div>'+
+  dialog.innerHTML='<div class="share-head"><button type="button" id="helpTeamBack">'+uiText("Voltar")+'</button><h2 id="helpTeamTitle">'+helpText("team")+'</h2></div><div class="help-team"><p>'+helpText("teamWay")+'</p><p class="help-address"><a id="helpTeamLink" target="_blank" rel="noopener noreferrer" href="'+HELP_TEAM+'">'+HELP_TEAM.replace("https://","").replaceAll("/","/<wbr>")+'</a></p><p class="help-care">'+helpText("teamCare")+'</p></div>'+
     '<div class="help-team-actions">'+(account?'<button type="button" id="helpCommunity">'+helpText("teamCommunity")+'</button>':"")+(window.LanceFiles?"":'<a class="primary" id="helpTeamOpen" target="_blank" rel="noopener noreferrer" href="'+HELP_TEAM+'">'+helpText("teamOpen")+'</a>')+
     '<button type="button" id="helpTeamCopy"'+(window.LanceFiles?' class="primary"':"")+'>'+helpText("teamCopy")+'</button></div><p id="helpTeamStatus" role="status"></p>';
   windowBack(dialog.querySelector("#helpTeamBack"));document.body.append(dialog);
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   dialog.querySelector("#helpTeamBack").onclick=()=>dialog.close();
   if (account) dialog.querySelector("#helpCommunity").onclick=()=>{dialog.close();openShellDestination("community");};
+  for (const link of dialog.querySelectorAll("#helpTeamLink,#helpTeamOpen")) bindOutsidePage(link,"team",failed=>{if (dialog.open) dialog.querySelector("#helpTeamStatus").textContent=failed?helpText("notOpened"):"";});
   dialog.querySelector("#helpTeamCopy").onclick=async()=>{const copied=await shareCopy(HELP_TEAM,dialog);if (dialog.open) dialog.querySelector("#helpTeamStatus").textContent=helpText(copied?"copied":"notCopied");};
   dialog.showModal();
 }

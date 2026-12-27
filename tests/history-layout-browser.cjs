@@ -47,6 +47,14 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  await openHistory(p);await p.locator("#historyFilterStatus").waitFor();
 
  await p.locator("#statsPeriod").selectOption("30");assert.deepEqual(await p.locator("#hl .stats-outcome strong").allTextContents(),["1","1","0"]);await p.locator("#statsPeriod").selectOption("all");
+ // The star is one drawing of the app: only the outline, or filled in the favorite. Its box is as tall as the game, and the two buttons under it are equal.
+ const cards=await p.evaluate(()=>[...document.querySelectorAll(".history-item")].map(item=>{
+   const box=node=>node.getBoundingClientRect(),star=item.querySelector(".st"),mark=star.querySelector("svg.icon"),open=box(item.querySelector(".history-open")),at=box(star),ink=mark&&box(mark),[one,two]=[...item.querySelectorAll(".history-actions button")].map(box),entry=box(item.querySelector(".history-entry"));
+   const text=item.querySelector(".tasktext"),area=box(text),dots=[...text.querySelectorAll(".history-line i")].filter(dot=>dot.checkVisibility()).map(dot=>{const d=box(dot),fact=dot.parentElement,row=[...fact.parentElement.children].filter(other=>other!==fact&&Math.abs(box(other).top-box(fact).top)<4);return innerWidth>560||row.length>0||d.right<=area.left+1;});
+   return {star:star.textContent===""&&Math.abs(at.width-44)<=1&&Math.abs(at.height-open.height)<=1&&at.height>=44,mark:Boolean(ink)&&Math.abs(ink.left+ink.width/2-at.left-at.width/2)<=1&&Math.abs(ink.top+ink.height/2-at.top-at.height/2)<=1,filled:(getComputedStyle(mark??star).fill!=="none")===(star.getAttribute("aria-pressed")==="true"),
+     pair:Math.abs(one.width-two.width)<=1&&Math.abs((one.left-entry.left)-(entry.right-two.right))<=1&&one.height===two.height,dots:dots.every(Boolean),lines:text.querySelectorAll(".history-line").length===3};
+ }));
+ assert.equal(cards.length,3);for(const card of cards)assert.deepEqual(card,{star:true,mark:true,filled:true,pair:true,dots:true,lines:true},[width,theme,language].join(" "));
  await p.locator("#historySearch").fill("Beta");assert.equal(await p.locator(".history-item:visible").count(),1);await axe("search");await p.locator("#historySearch").fill("");
  await p.locator("#historyFilter").selectOption("favorite");assert.equal(await p.locator(".history-item:visible").count(),1);assert.match(await p.locator(".history-item:visible").textContent(),/Gamma/);await p.locator(".history-item:visible .st").click();assert.equal(await p.locator(".history-item:visible").count(),0);await p.locator("#historyFilter").selectOption("all");
  await p.locator("#historyImportFile").setInputFiles({name:"fixture.pgn",mimeType:"application/x-chess-pgn",buffer:Buffer.from('[Event "Fixture"]\n[White "Ana"]\n[Black "Bia"]\n[Result "1-0"]\n\n1. e4 e5 1-0')});

@@ -130,7 +130,9 @@ html[data-board-flat] body[data-focus-view] #appMain #sidePanel .lede { color:va
 
 /* Quiet, last thing to read */
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #boardDescription { order:6; margin:0; padding:0; border:0; background:none; }
-html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #boardDescription > summary { min-height:44px; padding:0; border:0; background:none; color:var(--muted); font-size:calc(14px*var(--fontScale,1)); font-weight:500; justify-content:flex-start; gap:6px; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #boardDescription > summary { min-height:44px; padding:0 4px; border:0; background:none; color:var(--muted); font-size:calc(14px*var(--fontScale,1)); font-weight:500; justify-content:flex-start; gap:6px; }
+/* Open, it keeps the same place: here the description has no padding for the heading to step into. */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #boardDescription[open] > summary { margin-inline:0; width:100%; }
 
 /* Progress sits just above the buttons */
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.guide-parts,.curriculum-phase,.diagnostic-progress) { order:7; margin-top:auto!important; }
@@ -167,6 +169,9 @@ html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel > #rv {
 html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #reviewPhases { margin:0; }
 html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #reviewPhases button { min-height:44px; padding:4px; font-size:calc(14px*var(--fontScale,1)); }
 html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #msg { order:0!important; }
+/* The speaker floats here too: the buttons and the table reach both edges of the panel. */
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #msg .tu { display:block; }
+html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel #msg .av { float:right; margin:-6px 0 0 8px; }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #reviewTools { padding:0; border:0; }
 html[data-board-flat] body[data-focus-view] #appMain #gameTools > #pen { order:0; }
 html[data-board-flat] body[data-focus-view] #appMain #gameTools > #flipGame { order:1; }

@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const quickPlayLayout=readSaved("lcQuickPlayLayout",null);
 const quickPlayPositions={};
+let quickPlayDropped=""; // the screen where the person has just put the button: there it stays put until the page scrolls
 for (const orientation of ["portrait","landscape"]) {
   const point=quickPlayLayout?.positions?.[orientation];
   if (Array.isArray(point)&&point.length===2&&point.every(value=>Number.isFinite(value)&&value>=0&&value<=1)) {
     quickPlayPositions[orientation]=[point[0]<.5?0:1,point[1]];
   }
 }
-let quickPlayStyle=quickPlayLayout?.style==="normal"?"normal":"floating";
+let quickPlayStyle=["normal","none"].includes(quickPlayLayout?.style)?quickPlayLayout.style:"floating"; // "none": the person wants no shortcut
 let quickPlayFrame=0,quickPlayDrag=null,quickPlayDragged=false,quickPlayAllowed=false,quickConventionalAllowed=false,quickPlaySnap=null;
 const quickPlayOrientation=matchMedia("(orientation: landscape)");
 const quickPlayCorner=()=>quickPlayOrientation.matches?"landscape":"portrait";
@@ -79,9 +80,11 @@ function clearQuickPlay(point,bounds) {
   return point;
 }
 // What the button would hide: a control, a picture or written text. Blank paper does not count.
-function quickPlayCovers() {
-  const button=$("#quickPlay"),main=$("#appMain"),r=button.getBoundingClientRect(),seen=new Set(),step=(r.width-2)/4;
+function quickPlayCovers(r=$("#quickPlay").getBoundingClientRect()) {
+  const main=$("#appMain"),seen=new Set(),step=(r.width-2)/4;
   const meets=box=>box.width>0&&box.left<r.right-2&&box.right>r.left+2&&box.top<r.bottom-2&&box.bottom>r.top+2;
+  // A progress bar is thinner than the distance between the points below: it is measured by its place.
+  if ([...main.querySelectorAll("progress")].some(bar=>meets(bar.getBoundingClientRect()))) return true;
   for (let x=0;x<5;x++) for (let y=0;y<5;y++) for (const element of document.elementsFromPoint(r.left+1+x*step,r.top+1+y*step)) {
     if (seen.has(element)||element===main||!main.contains(element)) continue;
     seen.add(element);
@@ -92,6 +95,16 @@ function quickPlayCovers() {
     }
   }
   return false;
+}
+// The nearest place on the same side, up or down, where it hides nothing. The place the person chose stays saved.
+function freeQuickPlay(point,bounds) {
+  const button=$("#quickPlay"),{width,height}=button.getBoundingClientRect(),room=4,reach=2.5*height;
+  const left=bounds.left+bounds.width*point[0],home=bounds.top+bounds.height*point[1];
+  const free=top=>!quickPlayCovers(new DOMRect(left-room,top-room,width+2*room,height+2*room));
+  if (free(home)) return point;
+  for (let step=8;step<=reach;step+=8) for (const top of [home-step,home+step])
+    if (top>=bounds.top&&top<=bounds.top+bounds.height&&free(top)) return [point[0],(top-bounds.top)/bounds.height];
+  return null;
 }
 // A real overlay: anchor to a lateral edge, without reserving page space.
 function placeQuickPlay(animate=false) {
@@ -104,10 +117,15 @@ function placeQuickPlay(animate=false) {
   const visible=bounds.fits&&!(window.visualViewport&&window.visualViewport.height<innerHeight-80);
   button.style.visibility=visible?"":"hidden";
   if(!visible) return;
-  paintQuickPlay(clearQuickPlay([point[0]<.5?0:1,point[1]],bounds),bounds);
+  const chosen=Boolean(quickPlayPositions[quickPlayCorner()]),place=clearQuickPlay([point[0]<.5?0:1,point[1]],bounds);
+  paintQuickPlay(place,bounds);
   // The menu also has "Play", so in its usual corner the button only shows where it hides nothing.
-  // Whoever dragged it somewhere chose that place, and keeps it there.
-  if(!quickPlayPositions[quickPlayCorner()]&&quickPlayCovers()) {button.style.visibility="hidden";return;}
+  // Whoever dragged it somewhere chose that place. On Learn and on Play it stays there; on the others, made of lists and
+  // settings, it steps aside just enough, on the same side, and goes back as soon as that place is free.
+  const keeps=chosen&&(tab==="aprender"||tab==="jogar"||quickPlayDropped===tab);
+  const free=keeps?place:chosen?freeQuickPlay(place,bounds):quickPlayCovers()?null:place;
+  if(!free) {button.style.visibility="hidden";return;}
+  if(free!==place) paintQuickPlay(free,bounds);
   if(animate&&!calmMotion()) {
     const next=button.getBoundingClientRect();
     const dx=previous.left-next.left,dy=previous.top-next.top;
@@ -154,11 +172,13 @@ function syncQuickPlayPosition() {
 }
 function bindQuickPlaySettings() {
   const style=$("#quickPlayStyle"), position=$("#quickPlayPosition");
-  style.value=quickPlayStyle;
-  style.onchange=()=>{quickPlayStyle=style.value;saveQuickPlayLayout();refreshQuickPlayVisibility();};
+  // The saved position stays: it is there again when the shortcut comes back.
+  const places=()=>{position.closest("label").hidden=$("#quickPlayReset").hidden=quickPlayStyle==="none";};
+  style.value=quickPlayStyle;places();
+  style.onchange=()=>{quickPlayStyle=style.value;saveQuickPlayLayout();places();refreshQuickPlayVisibility();};
   position.onchange=()=>{
     if (position.value==="custom") return;
-    quickPlayPositions[quickPlayCorner()]=position.value.split(",").map(Number);
+    quickPlayPositions[quickPlayCorner()]=position.value.split(",").map(Number);quickPlayDropped=tab;
     saveQuickPlayLayout();scheduleQuickPlayPlacement();
   };
   $("#quickPlayReset").onclick=()=>{
@@ -201,7 +221,7 @@ function bindQuickPlay() {
     quickPlayDrag=null;
     button.classList.remove("dragging");
     if (event.type==="pointerup"&&drag.point) {
-      quickPlayPositions[drag.orientation]=[drag.point[0]<.5?0:1,drag.point[1]];
+      quickPlayPositions[drag.orientation]=[drag.point[0]<.5?0:1,drag.point[1]];quickPlayDropped=tab;
       saveQuickPlayLayout();
       if (tab==="config") syncQuickPlayPosition();
     }
@@ -220,7 +240,7 @@ function bindQuickPlay() {
     confirmExit(quickPlay);
   };
   window.addEventListener("resize",scheduleQuickPlayPlacement);
-  document.addEventListener("scroll",settle,{capture:true,passive:true});
+  document.addEventListener("scroll",()=>{quickPlayDropped="";settle();},{capture:true,passive:true});
   new MutationObserver(records=>{
     if(records.some(r=>r.target.matches?.("dialog")||r.target===document.body&&r.attributeName==="data-entry")) refreshQuickPlayVisibility();
   }).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open","data-entry"]});

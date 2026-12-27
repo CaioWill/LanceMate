@@ -645,7 +645,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 <div id="reviewTop" class="gamecontrols" hidden><button type="button" data-review-step="start" aria-label="Primeiro lance" data-ui-label="Primeiro lance">|‹</button><button type="button" data-review-step="previous" aria-label="Lance anterior" data-ui-label="Lance anterior"><span aria-hidden="true">‹</span> <span data-ui-text="Anterior">Anterior</span></button><button type="button" data-review-step="next" aria-label="Próximo lance" data-ui-label="Próximo lance"><span data-ui-text="Próximo">Próximo</span> <span aria-hidden="true">›</span></button><button type="button" data-review-step="end" aria-label="Último lance" data-ui-label="Último lance">›|</button></div>
 <div id="reviewTools" class="action-grid" hidden><button id="reviewFlip" type="button" data-ui-text="Inverter tabuleiro">Inverter tabuleiro</button></div>
 <details id="reviewChart" class="evalchart" hidden><summary data-ui-text="Gráfico de avaliação">Gráfico de avaliação</summary><div id="reviewChartBody"></div></details>
-<details id="boardDescription"><summary data-ui-text="Descrição da posição">Descrição da posição</summary><div class="position-reading"><section class="position-reading-status"><h4 data-ui-text="Situação da posição">Situação da posição</h4><p id="boardDescriptionStatus"></p></section><div class="position-reading-sides"><section><h4 data-ui-text="Brancas">Brancas</h4><p id="boardDescriptionWhite"></p></section><section><h4 data-ui-text="Pretas">Pretas</h4><p id="boardDescriptionBlack"></p></section></div><section id="boardDescriptionAnnotations" hidden><h4 data-ui-text="Setas e dicas">Setas e dicas</h4><p id="boardDescriptionArrows"></p></section></div></details>
+<details id="boardDescription"><summary data-ui-text="Descrição da posição">Descrição da posição</summary><div class="position-reading"><section class="position-reading-status"><h4 data-ui-text="Situação da posição">Situação da posição</h4><p id="boardDescriptionStatus"></p></section><div class="position-reading-sides"><section><h4 data-ui-text="Brancas">Brancas</h4><div id="boardDescriptionWhite"></div></section><section><h4 data-ui-text="Pretas">Pretas</h4><div id="boardDescriptionBlack"></div></section></div><section id="boardDescriptionAnnotations" hidden><h4 data-ui-text="Setas e dicas">Setas e dicas</h4><p id="boardDescriptionArrows"></p></section></div></details>
 <button id="cancelPremove" type="button" hidden></button>
 <div id="liveBoardTools" class="boardtools" hidden></div>
 <button id="focusBoard" hidden aria-pressed="false">Modo concentração</button></section>
@@ -3807,7 +3807,8 @@ function formatPawnScore(cp,maximumFractionDigits=1){
   return (cp/100).toLocaleString(uiLanguage,{signDisplay:"exceptZero",minimumFractionDigits:1,maximumFractionDigits});
 }
 function summary(){let A=["w","b"].map(side=>R.an.filter((j,k)=>recordTurn(R.g,k)===side&&Number.isFinite(j.acc))),acc=["w","b"].map(side=>{const value=accuracyOf(ratedMoves(R.g,side,R.an));return value===null?"-":value.toFixed(0)+"%";});
-return"<b>"+uiText("Resumo da partida")+"</b><table class='sm'><tr><th></th><th>"+uiText("Brancas")+"</th><th>"+uiText("Pretas")+"</th></tr><tr><td>🎯 "+uiText("Precisão")+"</td><td>"+acc[0]+"</td><td>"+acc[1]+"</td></tr>"+CL.map((c,ci)=>"<tr><td>"+c[0]+" "+uiText(c[1])+"</td>"+A.map(a=>"<td>"+a.filter(j=>moveClass(j)===ci).length+"</td>").join("")+"</tr>").join("")+"</table><small>"+uiText(R?.tutor?"Use ▶ para ver lance a lance.":"Use ▶ para ver lance a lance. Ligue o 🎓 Tutor para ver as explicações.")+"</small>"}
+// The two longest words may break in the middle: in a narrow card with large text they pushed the numbers out.
+return"<b>"+uiText("Resumo da partida")+"</b><table class='sm'><tr><th></th><th>"+uiText("Brancas")+"</th><th>"+uiText("Pretas")+"</th></tr><tr><td>🎯 "+uiText("Precisão")+"</td><td>"+acc[0]+"</td><td>"+acc[1]+"</td></tr>"+CL.map((c,ci)=>"<tr><td>"+c[0]+" "+uiText(c[1]).replace(/^(Oportu|Impreci)(?=nid|si)/,"$1\u00ad")+"</td>"+A.map(a=>"<td>"+a.filter(j=>moveClass(j)===ci).length+"</td>").join("")+"</tr>").join("")+"</table><small>"+uiText(R?.tutor?"Use ▶ para ver lance a lance.":"Use ▶ para ver lance a lance. Ligue o 🎓 Tutor para ver as explicações.")+"</small>"}
 let KEY="",SIDE="b",view="lib",CO=null,TK=0;
 const OPENING_DIFFICULTIES={beginner:"Iniciante",intermediate:"Intermediário",advanced:"Avançado"};
 const openingFilters={search:"",side:"",difficulty:""};
@@ -3959,6 +3960,7 @@ function back(){if(lock||!openingLessonActive())return;sel=null;if(ph==="ver"){i
 let fu=isOpp(0)?1:0;if(i<=fu)return;g.undo();i--;while(isOpp(i)&&i>fu){g.undo();i--}let h=mv(L[i][0]);hint=h?[h[0],h[1],"#1F9D55"]:null;msg(uiText("Voltou. Sua vez: siga a seta verde."));draw()}
 let keyboardSquare="e2", concentration=false;
 const SQUARE_KEYS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+const PIECE_GROUPS={k:["Rei","Reis"],q:["Dama","Damas"],r:["Torre","Torres"],b:["Bispo","Bispos"],n:["Cavalo","Cavalos"],p:["Peão","Peões"]};
 const PIECE_NAMES={k:"rei",q:"dama",r:"torre",b:"bispo",n:"cavalo",p:"peão"};
 const boardCells=[];
 
@@ -4046,17 +4048,16 @@ function renderBoardDescription(editor,status) {
   for (let r=0;r<8;r++) {
     for (let c=0;c<8;c++) {
       const square="abcdefgh"[c]+(8-r), piece=editor?editor.squares[square]:g.get(square);
-      if (piece) pieceLists[piece.color][piece.type].push(uiText("{piece} em {square}",{piece:uiText(PIECE_NAMES[piece.type]),square}));
+      if (piece) pieceLists[piece.color][piece.type].push(square);
     }
   }
   for(const [color,id] of [["w","boardDescriptionWhite"],["b","boardDescriptionBlack"]]){
     const node=$("#"+id);node.replaceChildren();
-    for(const group of Object.values(pieceLists[color])){
-      if(!group.length)continue;
-      const row=document.createElement("span");row.className="position-piece-group";row.textContent=group.join(", ")+".";
-      node.append(row,document.createTextNode(" "));
-    }
-    if(!node.children.length)node.textContent=uiText("nenhuma peça");
+    // The name of each kind once, and its squares in columns, from the a-file to the h-file. The comma is only heard.
+    const rows=Object.entries(pieceLists[color]).filter(([,squares])=>squares.length).map(([type,squares])=>
+      '<div class="position-piece-group"><dt>'+uiText(PIECE_GROUPS[type][Number(squares.length>1)])+'</dt><dd>'+
+      squares.sort().map((square,index)=>'<span>'+square+'<span class="sr-only">'+(index<squares.length-1?", ":".")+'</span></span>').join("")+'</dd></div>');
+    node.innerHTML=rows.length?'<dl>'+rows.join("")+'</dl>':'<p>'+uiText("nenhuma peça")+'</p>';
   }
   const markers=[...arrows.map(([from,to])=>from===to?uiText("Marca em {square}.",{square:from}):uiText("Seta de {from} para {to}.",{from,to})),
     hint?hint[0]===hint[1]?uiText("Marca em {square}.",{square:hint[0]}):uiText("Dica de {from} para {to}.",{from:hint[0],to:hint[1]}):""]
@@ -5146,7 +5147,10 @@ function historyTitle(game) {
   if (game.m==="bot") return botOpponent(game);
   return uiText("Dois jogadores");
 }
-function historyDetails(game) {
+function historyDetails(game) {return historyFacts(game).flat().join(" · ");}
+// First how it ended, then when, then what is in it. Each piece stays whole when the line breaks.
+const historyFactsHTML=game=>historyFacts(game).map(line=>'<span class="history-line">'+line.map((fact,index)=>'<span>'+(index?'<i> · </i>':'')+escapeHTML(fact)+'</span>').join("")+'</span>').join('<i class="history-join"> · </i>');
+function historyFacts(game) {
   const stamp=matchDate(game);
   const date=uiLanguage!=="pt-BR"&&stamp!==null?
     new Date(stamp).toLocaleString(uiLanguage,game.variant==="pgn"?{dateStyle:"short"}:{dateStyle:"short",timeStyle:"short"}):
@@ -5157,10 +5161,10 @@ function historyDetails(game) {
   const reason=game.finish?.reason;
   const moves=Math.ceil(game.mv.length/2);
   const delta=Number.isFinite(game.dl)?(game.dl>=0?"+":"")+game.dl+" rating":"";
-  return [date,reason&&game.r!=="Abandono"?
-    uiText("{result} por {reason}",{result,reason:uiText(reason).toLocaleLowerCase(uiLanguage)}):result,
-    game.time&&uiText(game.time),moves===1?uiText("1 lance"):uiText("{count} lances",{count:moves}),
-    validAnalysis(game)&&uiText("revisada"),delta].filter(Boolean).join(" · ");
+  return [[reason&&game.r!=="Abandono"?
+    uiText("{result} por {reason}",{result,reason:uiText(reason).toLocaleLowerCase(uiLanguage)}):result],
+    [date,game.time&&uiText(game.time)],[moves===1?uiText("1 lance"):uiText("{count} lances",{count:moves}),
+    validAnalysis(game)&&uiText("revisada"),delta]].map(line=>line.filter(Boolean));
 }
 const HISTORY_PAGE_SIZE=50;
 let historyPage=0;
@@ -5227,7 +5231,7 @@ async function hist() {
     '</button><p role="status" id="scan"></p></section>')+'</div><section class="history-archive"'+(all?"":" hidden")+' aria-labelledby="historyArchiveTitle"><h2 id="historyArchiveTitle">'+uiText("Partidas")+' <small>'+all+'</small></h2>'+
     '<div class="history-filters"><label for="historySearch">'+uiText("Pesquisar partidas")+'<input id="historySearch" type="search" placeholder="'+uiText("Adversário, abertura…")+'"></label><label for="historyFilter">'+uiText("Mostrar")+'<select id="historyFilter"><option value="all">'+uiText("Todos")+'</option><option value="reviewed">'+uiText("Revisadas")+'</option><option value="pending">'+uiText("Análise pendente")+'</option><option value="favorite">'+uiText("Favoritos")+'</option></select></label></div><p id="historyFilterStatus" role="status"></p>'+pagination+'<div class="history-list">'+games.map((x,index)=>{
     return '<article class="it history-item"><div class="history-entry"><div class="history-entry-head"><button class="history-open task"><span class="taskicon">'+learnIcon("history")+'</span><span class="tasktext"><strong>'+
-    escapeHTML(historyTitle(x))+'</strong><span>'+escapeHTML(historyDetails(x))+'</span></span>'+learnIcon("chevron",true)+'</button><button class="st" type="button" aria-label="'+uiText("Favorito")+'" aria-pressed="'+Boolean(x.fav)+'">'+(x.fav?"⭐":"☆")+'</button></div>'+
+    escapeHTML(historyTitle(x))+'</strong>'+historyFactsHTML(x)+'</span>'+learnIcon("chevron",true)+'</button><button class="st" type="button" aria-label="'+uiText("Favorito")+'" aria-pressed="'+Boolean(x.fav)+'">'+learnIcon("star")+'</button></div>'+
     (x.m!=="bot"?'<label class="history-color">'+uiText("Minha cor")+' <select aria-label="'+uiText("Minha cor")+'">'+
     ['','w','b'].map((c,i)=>'<option value="'+c+'"'+((x.mine||"")===c?' selected':'')+'>'+uiText(["Indefinida","Brancas","Pretas"][i])+'</option>').join("")+'</select></label>':"")+
     '<div class="history-actions"><button type="button" class="pgnExport" data-history="'+index+'">'+uiText("Exportar PGN")+'</button>'+
@@ -5286,7 +5290,6 @@ async function hist() {
     favorite.onclick=()=>{
       updateHistoryGame(game,{fav:game.fav^1}).catch(()=>{});
       favorite.setAttribute("aria-pressed",String(Boolean(game.fav)));
-      favorite.textContent=game.fav?"⭐":"☆";
       applyHistoryFilter();
       if(row.hidden)filter.focus({preventScroll:true});
     };
@@ -5553,7 +5556,7 @@ function renderAnalysisControls() {
   const status=$("#analysisStatus");
   if (R.loading) {
     if (!$("#analysisProgress")) {
-      status.innerHTML='<p id="analysisProgress">'+uiText("Preparando Stockfish 19…")+'</p><button id="stopAnalysis">'+uiText("Cancelar análise")+'</button>';
+      status.innerHTML='<div class="analysis-running"><p id="analysisProgress">'+uiText("Preparando Stockfish 19…")+'</p><button id="stopAnalysis">'+uiText("Cancelar análise")+'</button></div>';
       $("#stopAnalysis").onclick=()=>{cancelReviewAnalysis();R.error="Análise cancelada.";show();};
     }
     return;
@@ -5717,7 +5720,20 @@ function show() {
     $('[data-review-ply="'+ply+'"]')?.focus({preventScroll:true});
   });
   draw();
+  followReviewMove(n);
 }
+// The list goes along with the move being read. Drawn again on the same move, as when the analysis advances, it stays where the person left it.
+let reviewMoveShown=null;
+function followReviewMove(ply) {
+  const list=$("#ml"), row=list.querySelector(".cur"), last=reviewMoveShown;
+  if (!list.clientHeight) {reviewMoveShown=null;return;}
+  reviewMoveShown={game:R.g,ply};
+  if (last?.game===R.g&&last.ply===ply) return;
+  if (!row) {list.scrollTop=0;return;}
+  const box=list.getBoundingClientRect(), at=row.getBoundingClientRect();
+  if (at.top<box.top||at.bottom>box.bottom) list.scrollTop+=at.top-box.top-(box.height-at.height)/2;
+}
+$("#reviewMoves").addEventListener("toggle",()=>{if (tab==="rev"&&R) followReviewMove(R.idx);});
 // A move touched in the list is seen on the board, even when the board had scrolled away.
 function showBoardAgain() {
   const main=$("#appMain"), box=$("#board").getBoundingClientRect(), area=main.getBoundingClientRect();
@@ -6189,8 +6205,8 @@ function settingsHelpMarkup() {
     '<textarea id="settingsTechText" rows="5" readonly aria-label="'+uiText("Detalhes técnicos")+'"></textarea>'+
     '<div class="settings-action-grid">'+button("settingsTechCopy","Copiar resumo")+button("settingsTechClose","Fechar")+'</div>'+
     '<p role="status" id="settingsTechStatus"></p></div></section>'+
-    '<details class="theme-credits"><summary>'+uiText("Créditos das peças")+'</summary>'+
-    '<p lang="pt-BR">Cburnett por Colin M. L. Burnett (GPL v2 ou posterior). Chessnut por Alexis Luengas (Apache 2.0). Arquivos SVG do projeto Lichess.</p><p>'+uiText("Curso de inglês: frases, histórias e desenhos próprios do LanceMate, com licença CC BY-SA 4.0.")+'</p><p>'+uiText("Vozes em português: Supertonic 3, © 2026 Supertone Inc., com licença BigScience Open RAIL-M e regras de uso. O projeto sherpa-onnx (Apache 2.0) converteu os arquivos para 8 bits. São vozes geradas por computador.")+'</p></details>'+'</section>';
+    '<details class="theme-credits"><summary>'+uiText("Créditos e licenças")+'</summary>'+
+    '<p>'+uiText("Cburnett por Colin M. L. Burnett (GPL v2 ou posterior). Chessnut por Alexis Luengas (Apache 2.0). Arquivos SVG do projeto Lichess.")+'</p><p>'+uiText("Curso de inglês: frases, histórias e desenhos próprios do LanceMate, com licença CC BY-SA 4.0.")+'</p><p>'+uiText("Vozes em português: Supertonic 3, © 2026 Supertone Inc., com licença BigScience Open RAIL-M e regras de uso. O projeto sherpa-onnx (Apache 2.0) converteu os arquivos para 8 bits. São vozes geradas por computador.")+'</p></details>'+'</section>';
 }
 function bindSettingsHelp() {
   $("#settingsHelpOpen").onclick=()=>openShellDestination("help");
@@ -6279,7 +6295,7 @@ function showSettings() {
     plain("sound","Sons das jogadas",opt("on",uiText("Ativado"),"sound")+opt("off",uiText("Desativado"),"sound"))+
     '<button type="button" class="settings-action" id="gameDefaults">'+uiText("Restaurar padrões de jogo")+'</button></section>'+
     '<section class="settings-card settings-shortcut"><h2>'+uiText("Atalho de partida")+'</h2><p id="quickPlaySaveStatus" class="settings-save-warning" role="status" hidden></p><div class="settings-subgroup settings-preferences">'+
-    '<label>'+settingsLabel("quickPlayStyle","Estilo da partida rápida")+'<select id="quickPlayStyle"><option value="normal">'+uiText("Convencional")+'</option><option value="floating">'+uiText("Flutuante")+'</option></select></label>'+
+    '<label>'+settingsLabel("quickPlayStyle","Estilo da partida rápida")+'<select id="quickPlayStyle"><option value="normal">'+uiText("Convencional")+'</option><option value="floating">'+uiText("Flutuante")+'</option><option value="none">'+uiText("Nenhum")+'</option></select></label>'+
     '<label>'+settingsLabel("quickPlayPosition","Posição do botão flutuante")+'<select id="quickPlayPosition">'+
     [["0,0","Superior esquerdo"],["1,0","Superior direito"],["0,1","Inferior esquerdo"],["1,1","Inferior direito"],["custom","Posição personalizada"]]
       .map(([value,label])=>'<option value="'+value+'"'+(value==="custom"?' disabled':'')+'>'+uiText(label)+'</option>').join("")+

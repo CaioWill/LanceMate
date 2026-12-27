@@ -97,11 +97,24 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 /* After a game */
 .tutor-after-match { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
 .tutor-after-match h2 { font-size:1.0625rem; margin:0 0 6px; }
-.tutor-after { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:10px; text-align:start; }
-.tutor-after li { display:grid; gap:6px; }
-.tutor-after li + li { border-top:1px solid var(--line); padding-top:10px; }
+/* Plain blocks, not a grid: only the first lines give way to the speaker, and what is under it uses the whole card. */
+.tutor-after { list-style:none; margin:0 0 12px; padding:0; text-align:start; }
+.tutor-after li + li { border-top:1px solid var(--line); padding-top:10px; margin-top:10px; }
 .tutor-after p { margin:2px 0 0; overflow-wrap:anywhere; }
-.tutor-after button { min-height:44px; width:100%; }
+.tutor-after button { min-height:44px; width:100%; margin:10px 0 0; clear:both; }
+/* The three positions to see again: one row each, all of the same width. */
+body[data-focus-view="review"] #msg .bb .annotation-list { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:6px 0 12px; }
+body[data-focus-view="review"] #msg .bb .annotation-list button { width:100%; min-height:44px; margin:0; text-align:start; background:transparent; color:var(--text); border:1px solid var(--line); }
+/* The numbers end on the same edge as the buttons, under the end of their heading. */
+body[data-focus-view="review"] #msg .bb table.sm { table-layout:auto; font-variant-numeric:tabular-nums; }
+body[data-focus-view="review"] #msg .bb table.sm :is(td,th):nth-child(n+2) { text-align:end; text-align-last:end; white-space:nowrap; padding-inline:6px 0; }
+body[data-focus-view="review"] #msg .bb table.sm :is(td,th):first-child { padding-inline-start:0; width:100%; }
+/* What the tutor explains has two straight edges, with the last line at the start. */
+body[data-focus-view="review"] #msg { container:tutor-card / inline-size; }
+body[data-focus-view="review"] #appMain#appMain #msg .bb :is(.tutor-after p,.reading-prose > p,.reading-prose .tutor-why) { text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:break-word; }
+@container tutor-card (min-width:18em) {
+  body[data-focus-view="review"] #msg .bb table.sm :is(td,th):nth-child(n+2) { min-width:4.6em; }
+}
 /* In the review */
 .tutor-see { margin:12px 0; }
 .tutor-see .primary { grid-column:1 / -1; }

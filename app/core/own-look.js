@@ -183,7 +183,7 @@ const ownLook=(()=>{
     source:(set,slot)=>(typeof set==="object"?set:look?.pieces)?.[slot]||null};
 })();
 Object.assign(UI_MESSAGES,{
-  "Rei":["King","Rey"],"Peão":["Pawn","Peón"],"Usar":["Use","Usar"],
+  "Rei":["King","Rey"],"Reis":["Kings","Reyes"],"Damas":["Queens","Damas"],"Torres":["Rooks","Torres"],"Bispos":["Bishops","Alfiles"],"Cavalos":["Knights","Caballos"],"Peões":["Pawns","Peones"],"Peão":["Pawn","Peón"],"Usar":["Use","Usar"],
   "Minhas peças":["My pieces","Mis piezas"],"Meu tabuleiro":["My board","Mi tablero"],
   "Criar minhas peças":["Make my own pieces","Crear mis piezas"],"Mudar minhas peças":["Change my pieces","Cambiar mis piezas"],
   "Criar meu tabuleiro":["Make my own board","Crear mi tablero"],"Mudar meu tabuleiro":["Change my board","Cambiar mi tablero"],

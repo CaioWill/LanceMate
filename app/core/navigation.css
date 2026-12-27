@@ -717,6 +717,7 @@ body[data-focus-view="review"] #rv { border:0; padding:0; border-radius:0; backg
 body[data-focus-view="review"] .review-intro h2 { font-size:1.6875rem; line-height:1.2; margin:6px 0 8px; }
 body[data-focus-view="review"] .review-intro p { color:var(--muted); margin:0 0 12px; }
 body[data-focus-view="review"] #reviewPhases { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 16px; }
+body[data-focus-view="review"] #reviewTop { align-items:stretch; }
 body[data-focus-view="review"] #reviewPhases button { min-height:44px; white-space:normal; overflow-wrap:anywhere; padding:8px 4px; border:0; border-bottom:2px solid transparent; border-radius:0; }
 body[data-focus-view="review"] #reviewPhases button.on { border-bottom-color:var(--accent); }
 body[data-focus-view="review"] #reviewTop { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px; gap:8px; border:0; padding:8px 0 4px; }
@@ -732,6 +733,9 @@ body[data-focus-view="review"] .review-engine-status { border-left:3px solid var
 body[data-focus-view="review"] .review-engine-status h3 { font-size:1.25rem; line-height:1.2; margin:6px 0; overflow-wrap:anywhere; }
 body[data-focus-view="review"] .review-engine-status p { margin:6px 0 0; color:var(--muted); }
 body[data-focus-view="review"] #analysisStatus select { width:100%; min-height:44px; margin:5px 0 8px; }
+/* While it reads, the way to stop sits under "Jogar daqui", with the same width. */
+body[data-focus-view="review"] .analysis-running { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:center; }
+body[data-focus-view="review"] .analysis-running :is(p,button) { margin:0; min-width:0; text-wrap:balance; }
 body[data-focus-view="review"] #analysisStatus .primary { background:var(--accent); color:var(--onaccent); }
 body[data-focus-view="review"] #reviewMoves { margin-top:16px; border-top:1px solid var(--line); }
 body[data-focus-view="review"] #reviewMoves summary,body[data-focus-view="review"] #reviewChart summary { min-height:44px; padding:10px 0; cursor:pointer; font-weight:650; }
@@ -2188,10 +2192,30 @@ body[data-workspace-menu="open"] #appNav button[data-t] span { text-align:start;
 #hl .history-entry-head { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:8px; align-items:stretch; }
 #hl .history-open { display:flex; gap:12px; align-items:center; padding:10px 8px; border:1px solid transparent; border-radius:7px; min-width:0; text-align:start; }
 #hl .history-open .tasktext { flex:1; min-width:0; overflow-wrap:anywhere; }
-#hl .history-open .tasktext span { display:block; color:var(--muted); font-weight:400; line-height:1.4; }
-#hl .history-open:is(:focus-visible:where([data-keys] *),:active) { border-color:var(--line); border-radius:7px; background:var(--raised); }
-@media (hover:hover) and (pointer:fine) { #hl .history-open:hover { border-color:var(--line); border-radius:7px; background:var(--raised); } }
-#hl .history-entry-head .st { width:44px; min-height:44px; border:1px solid var(--line); border-radius:7px; padding:0; color:var(--text); }
+#hl .history-open .tasktext span { color:var(--muted); font-weight:400; line-height:1.4; }
+#hl .history-open strong { text-wrap:balance; }
+/* The dot lives in a strip to the left of the text, which is not shown: a line that breaks never starts or ends in a dot. */
+#hl .history-open .history-line { display:flex; flex-wrap:wrap; margin-inline-start:-.72em; clip-path:inset(0 0 0 .72em); font-size:.8125rem; }
+#hl .history-open .history-join + .history-line { margin-top:0; }
+#hl .history-open strong + .history-line,#hl .history-open strong + .history-line span { color:var(--text); }
+#hl .history-open .history-line > span { display:block; margin:0; font-size:inherit; }
+#hl .history-open .history-line > span:first-child { margin-inline-start:.72em; }
+#hl .history-open .history-line i { display:inline-block; width:.72em; text-align:center; font-size:inherit; }
+#hl .history-open i { font-style:normal; font-weight:400; color:var(--muted); font-size:.8125rem; }
+#hl .history-open .history-join { display:none; }
+/* With room, everything goes back to one line. */
+@media(min-width:561px) {
+ #hl .history-open :is(.history-line,.history-line > span,.history-line i,.history-join) { display:inline; }
+ #hl .history-open .history-line,#hl .history-open .history-line > span:first-child { margin-inline-start:0; clip-path:none; }
+}
+/* The shared line under a task is not for this list: the whole game already ends in one. */
+#hl .history-list .history-open.task { border-color:transparent; }
+#hl .history-list .history-open.task:is(:focus-visible:where([data-keys] *),:active) { border-color:var(--line); border-radius:7px; background:var(--raised); }
+@media (hover:hover) and (pointer:fine) { #hl .history-list .history-open.task:hover { border-color:var(--line); border-radius:7px; background:var(--raised); } }
+#hl .history-entry-head .st { width:44px; min-height:44px; border:1px solid var(--line); border-radius:7px; padding:0; color:var(--text); display:grid; place-items:center; }
+/* One drawing for both: only the outline, or filled when it is a favorite. */
+#hl .history-entry-head .st .icon { width:1.4rem; height:1.4rem; }
+#hl .history-entry-head .st[aria-pressed="true"] .icon { fill:currentColor; }
 #hl .history-color { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:center; }
 #hl .history-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 #hl .history-actions button,#hl .history-pages button,#hl .history-heading button { border:1px solid var(--line); border-radius:7px; padding:8px; margin:0; white-space:normal; }
@@ -2927,8 +2951,17 @@ body :is(#appMain,#physicalClock) details:not(#mobileAdmin details) > summary sv
 #boardDescription .position-reading-status { background:var(--raised); border-radius:6px; padding:10px; }
 #boardDescription .position-reading-sides { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
 #boardDescription .position-reading-sides section { border:1px solid var(--line); padding:10px; border-radius:6px; }
-#boardDescription .position-piece-group { display:block; }
-#boardDescription .position-piece-group + .position-piece-group { margin-block-start:4px; }
+#boardDescription .position-reading-sides section { container:position-side / inline-size; }
+#boardDescription dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:6px 16px; margin:0; line-height:1.55; }
+#boardDescription .position-piece-group { display:contents; }
+#boardDescription dt { color:var(--muted); }
+#boardDescription dd { margin:0; display:grid; grid-template-columns:repeat(3,2.55em) max-content; font-variant-numeric:tabular-nums; }
+#boardDescription dd > span { position:relative; display:flex; justify-content:space-between; white-space:nowrap; }
+#boardDescription dd > span:not(:nth-child(4n),:last-child)::after { content:"·"; content:"·" / ""; margin-inline:.55em; color:var(--muted); }
+@container position-side (max-width:15em) {
+ #boardDescription dd { grid-template-columns:2.55em max-content; }
+ #boardDescription dd > span:nth-child(2n)::after { content:none; }
+}
 #boardDescriptionAnnotations:not([hidden]) { border-top:1px solid var(--line); padding-top:10px; }
 @container position-reading (min-width:430px) {
  #boardDescription .position-reading-sides { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -3475,7 +3508,9 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 #shareApp::backdrop { background:#0009; }
 #shareApp h2 { margin:12px 0; text-align:center; }
 #shareApp p { margin:8px 0 0; text-align:center; text-align-last:center; }
-#shareApp .share-qr { position:static; inset:auto; display:block; aspect-ratio:1; width:min(260px,100%); margin:auto; border-radius:6px; }
+#shareApp .share-open { display:block; width:min(260px,100%); margin:auto; border-radius:6px; -webkit-tap-highlight-color:transparent; }
+#shareApp .share-open:is(:focus-visible,:active) { outline:3px solid var(--accent); outline-offset:3px; }
+#shareApp .share-qr { position:static; inset:auto; display:block; aspect-ratio:1; width:100%; border-radius:6px; }
 #shareApp .share-address { color:var(--muted); font-size:.92em; overflow-wrap:anywhere; user-select:all; }
 #shareApp button { min-width:0; min-height:48px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--text); font:inherit; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
 #shareApp .primary { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:700; }
@@ -3547,3 +3582,20 @@ body[data-english-first] #appNav [data-part] { display:none!important; }
 /* Same network: one button per card, as wide as the card. */
 #roomArea .lan-card > button { width:100%; min-height:44px; margin-top:12px; border:1px solid var(--line); border-radius:8px; }
 #roomArea .lan-card > button.primary { border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
+
+/* 1.3.3: configurações, administração e ajuda. */
+/* Explanations have two straight edges and a natural last line, at any width; titles, labels, buttons and short notices do not. */
+#appMain #settings :is(.settings-card > p,#settingsTech > p,.settings-subgroup > p,.local-data-group p,.local-data-description,.theme-credits > p):not([role="status"]) {
+ text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:break-word;
+}
+/* Only the choices of Play: the touch answers with the colour of the theme, not with the blue of the system. */
+#settings [aria-labelledby=settingsPlay] select { -webkit-tap-highlight-color:transparent; }
+#settings [aria-labelledby=settingsPlay] select:enabled:active { background:var(--raised); border-color:var(--accent); }
+/* The line between the two halves of the shortcut has the same room above and below as the others. */
+#settings .settings-shortcut .settings-subgroup + .settings-subgroup { margin-top:20px; padding-top:0; }
+#settings .theme-credits > p { margin:0 0 10px; line-height:1.5; }
+/* The drawing of the voice and the arrow keep the same distance from the two sides. */
+#settings .voice-lines .voice-line { grid-template-columns:44px minmax(0,1fr) 16px; gap:12px; padding-inline:12px; }
+/* With no shortcut chosen there is no position to choose. */
+#settings .settings-shortcut [hidden] { display:none; }
+#settings .settings-shortcut .settings-subgroup:has(> #quickPlayReset[hidden]) + .settings-subgroup { margin-top:10px; }

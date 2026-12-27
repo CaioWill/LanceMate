@@ -64,6 +64,7 @@ public final class MainActivity extends Activity {
     private static final String APP_PATH = "/assets/index.html";
     private static final String SUPPORT_URL = "https://livepix.gg/lancemate";
     private static final String SPONSORS_URL = "https://github.com/sponsors/CaioWill";
+    private static final String TEAM_URL = "https://github.com/CaioWill/LanceMate/issues";
     private static final String APP_URL = "https://" + APP_HOST + APP_PATH;
     private static final String ENGLISH_PATH = "/assets/raw/english.html";
     private static final String ENGLISH_URL = "https://" + APP_HOST + ENGLISH_PATH;
@@ -986,6 +987,18 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openSponsors() {
             return openOutside(SPONSORS_URL);
+        }
+
+        /** The public page to talk to the team. */
+        @JavascriptInterface
+        public boolean openTeam() {
+            return openOutside(TEAM_URL);
+        }
+
+        /** The site of the app, the same address of the QR code. */
+        @JavascriptInterface
+        public boolean openSite() {
+            return openOutside(ShareText.ADDRESS);
         }
 
         /** A search on YouTube or Spotify, for the study with series and songs. The address is written in OutsideSearch. */

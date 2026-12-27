@@ -14,9 +14,11 @@ const active=async expected=>{const x=await p.locator("#appNav [aria-current=pag
 const safe=async()=>{await settle();const m=await p.evaluate(()=>{
  const r=e=>e.getBoundingClientRect(),q=id=>document.querySelector(id),fab=r(q("#quickPlay")),nav=r(q("#appNav")),header=r(q("#appHeader")),bounds=quickPlayBounds();
  const overlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
- return {visible:!q("#quickPlay").hidden&&getComputedStyle(q("#quickPlay")).visibility!=="hidden",size:[fab.width,fab.height],radius:getComputedStyle(q("#quickPlay")).borderRadius,
+ return {visible:!q("#quickPlay").hidden&&getComputedStyle(q("#quickPlay")).visibility!=="hidden",covers:tab!=="aprender"&&tab!=="jogar"&&quickPlayDropped!==tab&&quickPlayCovers(),noRoom:(()=>{
+  // Outside Learn and Play it may leave until the next scroll, only when nowhere near is free.
+  const point=quickPlayPositions[quickPlayCorner()];return tab!=="aprender"&&tab!=="jogar"&&!q("#quickPlay").hidden&&Boolean(point)&&freeQuickPlay(clearQuickPlay(point,bounds),bounds)===null;})(),size:[fab.width,fab.height],radius:getComputedStyle(q("#quickPlay")).borderRadius,
  shellCollision:overlap(fab,header)||overlap(fab,nav),edge:Math.min(Math.abs(fab.left-bounds.left),Math.abs(fab.left-bounds.left-bounds.width)),inside:fab.top>=bounds.top-1&&fab.top<=bounds.top+bounds.height+1,noDock:!q("#quickDock")&&!document.body.classList.contains("quick-docked"),overflow:document.documentElement.scrollWidth-innerWidth,navOverflow:Math.max(0,...[...q("#appNav").querySelectorAll("button,button svg,button span")].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()).flatMap(b=>[b.right-nav.right,nav.left-b.left]))};
-});assert(m.visible&&m.size.every(v=>v===56)&&m.radius==="50%"&&!m.shellCollision&&m.edge<=1&&m.inside&&m.noDock&&m.overflow<=1&&m.navOverflow<=1,JSON.stringify(m));return m;};
+});assert((m.visible?!m.covers:m.noRoom)&&m.size.every(v=>v===56)&&m.radius==="50%"&&!m.shellCollision&&m.edge<=1&&m.inside&&m.noDock&&m.overflow<=1&&m.navOverflow<=1,JSON.stringify(m));return m;};
 
 await active("aprender");await safe();
 const originalLayout=await p.evaluate(()=>JSON.stringify(quickPlayPositions));

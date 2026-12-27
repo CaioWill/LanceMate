@@ -25,6 +25,7 @@ const said=Buffer.from(Array.from({length:number(4,8)},(_,index)=>number(12+inde
 assert.equal(said,url);
 assert.match(url,/^https:\/\/[\w.-]+\/[\w-]+\/$/,"the address of the site, never of a file or a version");
 assert.ok(read("android/java/br/com/lancecerto/app/ShareText.java").includes('"'+url+'"'),"Android sends the same address");
+assert.ok(read("desktop/main.cjs").includes('SITE="'+url+'"')&&/openSite\(\) \{\s*return openOutside\(ShareText\.ADDRESS\);/.test(read("android/java/br/com/lancecerto/app/MainActivity.java")),"a touch on the code opens the same address");
 // One place only: the site and the app read it from share.js.
 for(const file of ["app/index.html","website/index.html","website/assets/site.js"])assert.ok(!read(file).includes(url),file+" writes the address again");
 assert.ok(!/fetch\(|XMLHttpRequest|https?:\/\/(?!caiowill\.github\.io)/.test(source),"no outside service");

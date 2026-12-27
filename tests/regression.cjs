@@ -234,10 +234,11 @@ async function openingTranslations(p) {
       await p.locator('#next').press('Enter');
       await p.getByText('Descrição da posição',{exact:true}).click();
       // B35.6.5 separates the color heading from the piece groups.
-      await p.locator('#boardDescriptionWhite').getByText('rei em e1.',{exact:true}).waitFor();
+      await p.locator('#boardDescriptionWhite .position-piece-group').first().waitFor();
       assert.equal(await p.locator('#boardDescriptionWhite').locator('..').getByRole('heading').innerText(),'Brancas');
       assert.equal(await p.locator('#boardDescriptionBlack').locator('..').getByRole('heading').innerText(),'Pretas');
-      assert.match(await p.locator('#boardDescriptionWhite').textContent(),/rei em e1/);
+      assert.equal(await p.locator('#boardDescriptionWhite .position-piece-group').first().textContent(),'Reie1.');
+      assert.equal(await p.locator('#boardDescriptionWhite .position-piece-group').last().textContent(),'Peõesa2, b2, c2, d2, e4, f2, g2, h2.');
       assert.match(await p.locator('#boardDescriptionArrows').textContent(),/Dica de e2 para e4|Seta de e2 para e4/);
       await p.getByText('Descrição da posição',{exact:true}).click();
       await goToAppTab(p,"aprender");

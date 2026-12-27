@@ -132,8 +132,8 @@ async function registerPacks() {
 }
 
 // The page to support the project, in the person's browser. The address is written here, and the app page cannot change it.
-const SUPPORT="https://livepix.gg/lancemate",SPONSORS="https://github.com/sponsors/CaioWill";
-function registerSupport() {for (const [name,address] of [["support:open",SUPPORT],["support:card",SPONSORS]]) ipcMain.handle(name,async event=>{ownPage(event);await shell.openExternal(address);});}
+const SUPPORT="https://livepix.gg/lancemate",SPONSORS="https://github.com/sponsors/CaioWill",TEAM="https://github.com/CaioWill/LanceMate/issues",SITE="https://caiowill.github.io/LanceMate/";
+function registerSupport() {for (const [name,address] of [["support:open",SUPPORT],["support:card",SPONSORS],["support:team",TEAM],["support:site",SITE]]) ipcMain.handle(name,async event=>{ownPage(event);await shell.openExternal(address);return true;});}
 
 // A search on YouTube or Spotify, in the person's browser. The page sends only the place and the words.
 const {searchAddress}=require("./outside-search.cjs");

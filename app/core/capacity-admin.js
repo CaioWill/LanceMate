@@ -19,7 +19,7 @@ const CAP_TEXT={
  growth_bytes:["Reserva para crescimento","Growth reserve","Reserva para crecimiento"],
  disclaimer:["Estimativa de armazenamento, não de jogadores simultâneos. Dados parciais, índices, tráfego e recursos compartilhados exigem validação.","Storage estimate, not concurrent players. Partial data, indexes, traffic and shared resources require validation.","Estimación de almacenamiento, no de jugadores simultáneos. Datos parciales, índices, tráfico y recursos compartidos requieren validación."],
  simultaneous:["Usuários simultâneos: não medidos. Conexões Realtime não equivalem a pessoas.","Concurrent users: not measured. Realtime connections are not people.","Usuarios simultáneos: sin medición. Las conexiones Realtime no equivalen a personas."],
- forecast:["Previsão de esgotamento indisponível: histórico insuficiente.","Exhaustion forecast unavailable: insufficient history.","Previsión de agotamiento no disponible: historial insuficiente."],
+ forecast:["Sem previsão de esgotamento: falta histórico.","No exhaustion forecast: not enough history.","Sin previsión de agotamiento: falta historial."],
  channel:["Entrega: central do proprietário com o painel aberto. Sem entrega em segundo plano configurada.","Delivery: owner alert center while the panel is open. Background delivery is not configured.","Entrega: centro del propietario con el panel abierto. Sin entrega en segundo plano configurada."],
  alerts:["Central de alertas","Alert center","Centro de alertas"],
  unread:["Não lidos","Unread","Sin leer"],
@@ -35,6 +35,8 @@ const CAP_TEXT={
  general:["Estado geral","Overall status","Estado general"],
  critical_count:["Críticos ou esgotados","Critical or exhausted","Críticos o agotados"],
  unknown_count:["Sem medição atual","Without current measurement","Sin medición actual"],
+ count_of:["{n} de {total}","{n} of {total}","{n} de {total}"],
+ unknown_note:["Sem medição não quer dizer zero: o consumo desses itens não é conhecido agora.","No measurement does not mean zero: the usage of these items is not known right now.","Sin medición no quiere decir cero: el consumo de esos elementos no se conoce ahora."],
  latest:["Últimos 50 registros; ocorrências agrupadas em 15 minutos.","Last 50 records; occurrences grouped within 15 minutes.","Últimos 50 registros; incidencias agrupadas en 15 minutos."],
  none:["Nenhum alerta registrado.","No recorded alerts.","No hay alertas registradas."],
  read:["Marcar como lido","Mark as read","Marcar como leído"],
@@ -146,7 +148,7 @@ function renderCapacityAdmin(root,data,options={}){
  const date=v=>v&&Number.isFinite(new Date(v).getTime())?new Date(v).toLocaleString(locale):"—";
  const levels=["normal","attention","warning","critical","exhausted"];
  const button=(key,fn)=>{const b=el("button",t(key));b.type="button";b.onclick=fn;return b;};
- const card=(heading)=>{const x=el("article");x.className="settings-card capacity-card";x.append(el("h3",heading));return x;};
+ const card=(heading)=>{const x=el("article");x.className="settings-card capacity-card";if(heading)x.append(el("h3",heading));return x;};
  const group=(className,...nodes)=>{const box=el("div");box.className=className;box.append(...nodes);return box;};
  const disclosure=(label,className,...nodes)=>{const d=el("details");d.className=className;d.append(el("summary",t(label)),group("capacity-detail-body",...nodes));return d;};
  const fields=(form,defs)=>{
@@ -168,10 +170,15 @@ function renderCapacityAdmin(root,data,options={}){
  if(options.simulated)root.append(el("p",t("simulation")));
  root.append(button("refresh",options.refresh||(()=>{})));
  const current=data.resources.filter(r=>r.availability==="fresh");
- const general=el("p",t("general")+": "+t("critical_count")+" "+num(current.filter(r=>r.level>=3).length)+" · "+t("warning")+" "+num(current.filter(r=>r.level===2).length)+" · "+t("unknown_count")+" "+num(data.resources.length-current.length));
- general.className="capacity-overview";root.append(general);
+ // Nothing measured is a dash, never a zero.
+ const missing=data.resources.length-current.length,counted=test=>current.length?num(current.filter(test).length):"—",general=card(t("general"));
+ general.classList.add("capacity-overview");
+ general.append(group("capacity-values",line("critical_count",counted(r=>r.level>=3)),line("warning",counted(r=>r.level===2)),
+  line("unknown_count",t("count_of").replace("{n}",num(missing)).replace("{total}",num(data.resources.length)))));
+ if(missing)general.append(el("p",t("unknown_note")));
+ root.append(general);
  root.append(disclosure("help_title","capacity-explanation",el("p",t("help_body"))));
- const estimate=card(t("estimate"));estimate.classList.add("capacity-estimate");
+ const estimate=card();estimate.setAttribute("aria-label",t("estimate"));estimate.classList.add("capacity-estimate");
  const headline=line("additional",num(data.estimate.additional));headline.classList.add("capacity-primary");
  estimate.append(headline,el("p",t("disclaimer")),
  group("capacity-values",line("registered",num(data.estimate.registered)),line("headroom",num(data.estimate.headroom,"bytes")),line("reserve_bytes",num(data.settings.reserve_bytes,"bytes"))),
@@ -179,15 +186,11 @@ function renderCapacityAdmin(root,data,options={}){
  disclosure("details_estimate","capacity-technical",line("existing_gap",num(data.estimate.existing_gap,"bytes")),line("denominator",num(data.estimate.denominator,"bytes")),
  line("owner_limit",num(data.settings.owner_limit)),line("player_budget",num(data.settings.player_budget,"bytes")),line("pending_bytes",num(data.settings.pending_bytes,"bytes")),line("growth_bytes",num(data.settings.growth_bytes,"bytes"))));
  root.append(disclosure("estimate","capacity-section",estimate));
- const center=card(t("alerts"));center.classList.add("capacity-alert-center");
- const title=center.firstElementChild;title.className="capacity-alert-title";
- const ns="http://www.w3.org/2000/svg",bell=document.createElementNS(ns,"svg");
- bell.setAttribute("viewBox","0 0 24 24");bell.setAttribute("aria-hidden","true");bell.setAttribute("focusable","false");
- const path=document.createElementNS(ns,"path");path.setAttribute("d","M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4");
- bell.append(path);title.prepend(bell);
+ // The name is on the button that opens it: inside, the card goes straight to what matters.
+ const center=card();center.setAttribute("aria-label",t("alerts"));center.classList.add("capacity-alert-center");
  const unread=data.alerts.filter(a=>!a.read),read=data.alerts.filter(a=>a.read);
  const count=line("unread_total",num(data.unread));count.classList.add("capacity-alert-count");
- const header=group("capacity-alert-header",title,count);center.prepend(header);
+ center.append(count);
  const help=disclosure("alert_help","capacity-alert-help",el("p",t("channel")),el("p",t("latest")));
  center.append(help);
  if(data.unread>0&&options.read){
@@ -195,7 +198,7 @@ function renderCapacityAdmin(root,data,options={}){
   center.append(group("capacity-alert-toolbar",el("p",t("read_note")),all));
  }else if(data.alerts.length)center.append(el("p",t("read_note")));
  if(!data.alerts.length&&data.unread===0)center.append(el("p",t("none")));
- const loaded=el("h4",t("unread_loaded")+": "+num(unread.length));loaded.className="capacity-alert-section-title";center.append(loaded);
+ if(data.unread>0||data.alerts.length){const loaded=el("h4",t("unread_loaded")+": "+num(unread.length));loaded.className="capacity-alert-section-title";center.append(loaded);}
  if(data.unread>unread.length)center.append(el("p",t("older_unread")));
  if(!unread.length&&data.alerts.length)center.append(el("p",t("no_unread")));
  const unreadGroup=group("capacity-alert-list capacity-alert-unread"),historyGroup=group("capacity-alert-list capacity-alert-read");

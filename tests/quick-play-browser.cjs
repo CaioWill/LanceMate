@@ -120,6 +120,27 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     assert.deepEqual(await page.evaluate(()=>[mode,matchOpen,timeChoice]),["2p",true,[3,2]]);
     await floating.waitFor({state:"hidden"});
     await normal.waitFor({state:"hidden"});
+    // "None": no shortcut on any screen, scrolling, turning or opening again; the place is kept for when it comes back.
+    const none=await context.newPage();await openWorkspace(none,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");
+    await none.evaluate(()=>{quickPlayPositions.portrait=[0,.5];quickPlayStyle="floating";saveQuickPlayLayout();});
+    await openSettings(none,"settingsPlay");await none.locator("#quickPlayStyle").selectOption("none");
+    assert.deepEqual(await none.evaluate(()=>[...document.querySelectorAll("#quickPlayStyle option")].map(option=>option.value)),["normal","floating","none"]);
+    for (const reopened of [false,true]) {
+      if (reopened) {await none.reload();await none.waitForFunction(()=>typeof selectTab==="function"&&!document.body.dataset.entry);}
+      for (const [width,height] of [[390,850],[850,390]]) {
+        await none.setViewportSize({width,height});
+        for (const place of ["aprender","jogar","hist","config","more"]) {
+          await none.evaluate(place=>selectTab(place),place);await none.evaluate(()=>{document.querySelector("#appMain").scrollTop=200;});await none.waitForTimeout(160);
+          for (const id of ["quickPlay","quickPlayConventional","quickConventional"]) assert.equal(await none.locator("#"+id).isVisible(),false,[reopened,width,place,id].join(" "));
+        }
+      }
+    }
+    await none.setViewportSize({width:390,height:850});await openSettings(none,"settingsPlay");
+    assert.equal(await none.locator("#quickPlayStyle").inputValue(),"none");
+    for (const id of ["quickPlayPosition","quickPlayReset"]) assert.equal(await none.locator("#"+id).isVisible(),false,id);
+    await none.locator("#quickPlayStyle").selectOption("floating");assert.equal(await none.locator("#quickPlayPosition").isVisible(),true);
+    assert.deepEqual(await none.evaluate(()=>readSaved("lcQuickPlayLayout",{})),{style:"floating",positions:{portrait:[0,.5]}});
+    await none.evaluate(()=>selectTab("aprender"));await none.locator("#quickPlay").waitFor();await none.close();
     const landing=await context.newPage();
     await landing.route("**/raw/online.json",route=>route.fulfill({json:{
       url:"https://testlance.supabase.co",publishableKey:"sb_publishable_test_only_0000000000000"

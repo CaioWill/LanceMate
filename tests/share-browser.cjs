@@ -55,6 +55,17 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",address="https:/
       assert.equal(await page.evaluate(()=>window.lanceNativeBack()),true);
       await sheet.waitFor({state:"detached"});
       assert.equal(await page.evaluate(()=>document.activeElement?.id),"moreShare",where+" focus comes back");
+      // The code is also a link to the same address: a common one in the browser; on Android and on the desktop the app opens it.
+      await page.evaluate(()=>openShare());
+      const code=sheet.locator("#shareOpen");
+      assert.deepEqual(await code.evaluate(link=>[link.href,link.target,link.rel,link.onclick,link.getAttribute("aria-label").includes(link.href)]),[address,"_blank","noopener noreferrer",null,true],where);
+      await page.keyboard.press("Escape");await sheet.waitFor({state:"detached"});
+      for (const bridge of ["LanceFiles","LanceDesktopSupport"]) for (const answer of [true,false]) {
+        await page.evaluate(([bridge,answer])=>{window.opened=0;const open=()=>{window.opened++;return answer;};window[bridge]=bridge==="LanceFiles"?{openSite:open}:{site:async()=>open()};openShare();},[bridge,answer]);
+        await code.click();await code.focus();await page.keyboard.press("Enter");await page.waitForTimeout(40);
+        assert.equal(await page.evaluate(()=>window.opened),2,where+" "+bridge);assert.equal(Boolean(await sheet.locator("#shareStatus").textContent()),!answer,where+" "+bridge);
+        await page.keyboard.press("Escape");await sheet.waitFor({state:"detached"});await page.evaluate(bridge=>{delete window[bridge];},bridge);
+      }
       // In the Android app: the bridge sends one text with the address; an app without the bridge keeps the code and the copy.
       await page.evaluate(()=>{window.LanceFiles={share(text){window.sentByAndroid=text;return true;}};openShare();});
       await sheet.locator("#shareSend").click();

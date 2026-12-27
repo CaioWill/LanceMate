@@ -122,6 +122,19 @@ const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celula
         await page.locator("#settingsHelpOpen").click();assert.equal(await page.evaluate("tab"),"help");
         await page.locator("#helpTeam").click();await shot("equipe");
         assert.ok((await page.locator(".help-address").textContent()).includes("github.com/CaioWill/LanceMate"));
+        const link=page.locator("#helpTeamLink");assert.equal(await link.getAttribute("href"),"https://github.com/CaioWill/LanceMate/issues");assert.ok((await link.boundingBox()).height>=44,where);
+        for (const answer of [true,false]) { // as on Android: the app opens the address, by touch and by the keyboard
+          await page.evaluate(answer=>{window.opened=0;window.LanceFiles={...window.LanceFiles,openTeam:()=>{window.opened++;return answer;}};helpTeam();},answer);
+          await page.locator("#helpTeamLink").click();await page.locator("#helpTeamLink").focus();await page.keyboard.press("Enter");
+          assert.equal(await page.evaluate(()=>window.opened),2);assert.equal(Boolean(await page.locator("#helpTeamStatus").textContent()),!answer,where);
+        }
+        await page.evaluate(()=>{delete window.LanceFiles;});
+        for (const answer of [true,false]) { // as on the computer: the address and the button go the same way
+          await page.evaluate(answer=>{window.opened=0;window.LanceDesktopSupport={team:async()=>{window.opened++;if (!answer) throw new Error("no");return true;}};helpTeam();},answer);
+          for (const id of ["helpTeamLink","helpTeamOpen"]) {await page.locator("#helpTeamStatus").evaluate(node=>{node.textContent="";});await page.locator("#"+id).click();await page.waitForTimeout(40);assert.equal(Boolean(await page.locator("#helpTeamStatus").textContent()),!answer,where+" "+id);}
+          assert.equal(await page.evaluate(()=>window.opened),2);
+        }
+        await page.evaluate(()=>{delete window.LanceDesktopSupport;});
         await page.locator("#helpTeamBack").click();
       }
       // Names of screens inside the answers exist in the dictionary, so they are the ones the person sees.

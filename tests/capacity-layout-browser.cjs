@@ -40,7 +40,7 @@ try{for(const mode of ["desktop","mobile"]){
   const panel=p.locator("#fixture");
   assert.equal(await panel.locator(".capacity-section[open]").count(),1); // only the unread alerts
   await panel.locator(".capacity-section:not([open])>summary").evaluateAll(nodes=>nodes.forEach(node=>node.click()));
-  assert.equal(await panel.locator(".capacity-card").count(),18);
+  assert.equal(await panel.locator(".capacity-card").count(),19);
   assert.equal(await panel.locator(".capacity-grid progress").count(),7);
   assert.equal(await panel.locator(".capacity-alert progress").count(),2);
   assert.equal(await panel.locator(".capacity-state[data-availability=unknown]").count(),3);

@@ -2,6 +2,30 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.3.3 — 2026-12-26
+
+### Adicionado
+
+- **Atalho de partida "Nenhum".** Em Configurações, Jogo, dá para tirar os dois atalhos. A posição escolhida fica guardada.
+- **O QR Code de Compartilhar abre o site** no toque ou pelo teclado. A câmera continua lendo o código.
+- **O endereço de Fale com a equipe abre a página** direto do app.
+
+### Alterado
+
+- **Histórico:** o resultado vem primeiro, e a estrela dos favoritos é um desenho do app, em contorno ou cheia.
+- **Descrição da posição:** cada tipo de peça aparece uma vez, com as casas em colunas.
+- **Revisão da partida:** o cartão do tutor tem as duas margens iguais, e os botões e as posições para rever têm a mesma largura.
+- **As explicações** têm as duas margens alinhadas.
+
+### Corrigido
+
+- **No Histórico e em Configurações, o botão flutuante de partida rápida não cobre mais outros botões.** Ele vai para um lugar livre ou some até a próxima rolagem.
+- **A lista de lances acompanha o lance atual** e fica parada enquanto a análise avança.
+- **O resumo da partida não passa mais da borda** no celular pequeno com letra muito grande.
+- **Com o aparelho deitado, o título Descrição da posição não aparece mais cortado.**
+- **No Histórico, o rating não fica mais sozinho** em outra linha.
+- **No programa de computador, "Abrir a página"** em Fale com a equipe agora abre o site.
+
 ## v1.3.2 — 2026-12-26
 
 ### Adicionado

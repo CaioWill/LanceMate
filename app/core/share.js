@@ -18,12 +18,22 @@ async function shareCopy(text,dialog) {
   area.value=text;area.readOnly=true;area.className="share-copy";dialog.append(area);area.select();
   try {return document.execCommand("copy");} catch (_) {return false;} finally {area.remove();}
 }
+// The page never leaves by itself on Android and on the desktop: each one opens the address it has written inside.
+const OUTSIDE_PAGES={team:"openTeam",site:"openSite"};
+function bindOutsidePage(link,name,failed) {
+  if (!window.LanceFiles&&!window.LanceDesktopSupport) return; // in the browser it is a common link
+  link.onclick=async event=>{
+    event.preventDefault();failed(false);
+    try {if ((window.LanceFiles?window.LanceFiles[OUTSIDE_PAGES[name]]?.():await window.LanceDesktopSupport[name]?.())!==true) throw new Error();}
+    catch (_) {failed(true);}
+  };
+}
 function openShare() {
   document.getElementById("shareApp")?.remove();
   const dialog=document.createElement("dialog"),send=shareSender();
   dialog.id="shareApp";dialog.lang=uiLanguage;dialog.setAttribute("aria-labelledby","shareTitle");
   dialog.innerHTML='<div class="share-head"><button type="button" id="shareBack">'+uiText("Voltar")+'</button><h2 id="shareTitle">'+uiText("Compartilhar")+'</h2></div>'+
-    '<div class="share-code">'+shareQR()+'<p>'+uiText("Aponte a câmera do outro celular.")+'</p><p class="share-address">'+SHARE_URL+'</p></div>'+
+    '<div class="share-code"><a class="share-open" id="shareOpen" target="_blank" rel="noopener noreferrer" href="'+SHARE_URL+'" aria-label="'+escapeHTML(uiText("QR code: abrir {address} no navegador",{address:SHARE_URL}))+'">'+shareQR()+'</a><p>'+uiText("Aponte a câmera do outro celular ou toque no código para abrir o site.")+'</p><p class="share-address">'+SHARE_URL+'</p></div>'+
     '<div class="share-actions">'+(send?'<button type="button" id="shareSend" class="primary">'+uiText("Enviar link")+'</button>':"")+
     '<button type="button" id="shareCopy">'+uiText("Copiar link")+'</button></div><p id="shareStatus" role="status"></p>';
   windowBack(dialog.querySelector("#shareBack"));
@@ -31,6 +41,7 @@ function openShare() {
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   const status=dialog.querySelector("#shareStatus");
   dialog.querySelector("#shareBack").onclick=()=>dialog.close();
+  bindOutsidePage(dialog.querySelector("#shareOpen"),"site",failed=>{if (dialog.open) status.textContent=failed?uiText("Não deu para abrir. Copie o link e cole no navegador."):"";});
   dialog.querySelector("#shareSend")?.addEventListener("click",async()=>{
     status.textContent="";
     try {await send(uiText("LanceMate: aprenda e jogue xadrez, grátis e sem anúncio."));}
@@ -48,7 +59,9 @@ Object.assign(UI_MESSAGES,{
   "Compartilhar o LanceMate":["Share LanceMate","Compartir LanceMate"],
   "Link e QR code":["Link and QR code","Enlace y código QR"],
   "QR code do endereço {address}":["QR code for the address {address}","Código QR de la dirección {address}"],
-  "Aponte a câmera do outro celular.":["Point the other phone’s camera here.","Apunta con la cámara del otro celular."],
+  "Aponte a câmera do outro celular ou toque no código para abrir o site.":["Point the other phone’s camera here, or tap the code to open the site.","Apunta con la cámara del otro celular o toca el código para abrir el sitio."],
+  "QR code: abrir {address} no navegador":["QR code: open {address} in the browser","Código QR: abrir {address} en el navegador"],
+  "Não deu para abrir. Copie o link e cole no navegador.":["It could not be opened. Copy the link and paste it into the browser.","No se pudo abrir. Copia el enlace y pégalo en el navegador."],
   "Enviar link":["Send link","Enviar enlace"],
   "Copiar link":["Copy link","Copiar enlace"],
   "Link copiado.":["Link copied.","Enlace copiado."],

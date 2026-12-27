@@ -64,6 +64,33 @@ const {openWorkspace}=require("./navigation-helpers.cjs");
     await page.evaluate(()=>{document.querySelector("#learnMenu").style.paddingTop="";});
     assert.deepEqual([alone.beside,alone.free,alone.aside,alone.gone,alone.back],[true,true,true,true,true],JSON.stringify(alone));
     assert(moved,"the button never had to step aside: the test is not looking at the right place");
+    // Settings and history: a button the person put in a corner never lies over a control, and the chosen place stays saved.
+    let lists=0, shown=0;
+    for (const [width,height] of [[320,640],[384,832],[832,384],[800,1280]]) for (const size of ["normal","extra"]) for (const area of ["settingsPlay","settingsAccount","hist"]) {
+      await page.setViewportSize({width,height});
+      const seen=await page.evaluate(async({size,area})=>{
+        prefs.language="pt-BR";prefs.textSize=size;applyPrefs();quickPlayPositions.portrait=quickPlayPositions.landscape=[1,1];
+        if (area==="hist") {if(!H.length)for(let i=0;i<6;i++){const g=new Chess();for(const move of ["e4","e5","Nf3","Nc6"])g.move(move);H.unshift({d:"18/12/2026",playedAt:Date.now()-i*9e7,m:"bot",bot:"maia",r:"Brancas venceram",mv:g.history(),t:[10,0],rt:20,c:"w",end:"checkmate"});}selectTab("hist");await hist();}
+        else {selectTab("config");settingsPages.open(area);const card=document.querySelector("#syncRecoveryCard");if(card)card.hidden=false;}
+        await new Promise(done=>setTimeout(done,150));
+        const main=document.querySelector("#appMain"),button=document.querySelector("#quickPlay"),out=[],end=main.scrollHeight-main.clientHeight;
+        for (let top=0;;top+=61) {main.scrollTop=top;await new Promise(requestAnimationFrame);placeQuickPlay();const visible=!button.hidden&&button.style.visibility!=="hidden";out.push({top,visible,covers:visible&&quickPlayCovers()});if(top>=end)break;}
+        return {out,saved:JSON.stringify(quickPlayPositions)};
+      },{size,area});
+      for (const stop of seen.out) {assert(!stop.covers,"over a control: "+JSON.stringify({width,height,size,area,...stop}));lists++;shown+=stop.visible;}
+      assert.equal(seen.saved,'{"portrait":[1,1],"landscape":[1,1]}');
+    }
+    assert(shown>lists/5,"the button is almost never there: "+shown+" of "+lists);
+    // Just dropped, it stays where the finger left it until the page scrolls.
+    await page.setViewportSize({width:384,height:832});
+    await page.evaluate(()=>{prefs.textSize="normal";applyPrefs();selectTab("config");settingsPages.open("settingsPlay");quickPlayPositions.portrait=[1,1];document.querySelector("#appMain").scrollTop=0;});
+    await page.waitForTimeout(300);
+    const held=await page.locator("#quickPlay").boundingBox(),target=await page.locator("#settings select:visible").first().boundingBox();
+    await page.mouse.move(held.x+28,held.y+28);await page.mouse.down();await page.mouse.move(340,target.y+20,{steps:5});await page.mouse.up();await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(()=>[document.querySelector("#quickPlay").style.visibility,quickPlayCovers()]),["",true]);
+    await page.evaluate(()=>{document.querySelector("#appMain").scrollTop=30;});await page.waitForTimeout(350);
+    assert(await page.evaluate(()=>document.querySelector("#quickPlay").style.visibility==="hidden"||!quickPlayCovers()));
+    await page.evaluate(()=>{quickPlayPositions.portrait=quickPlayPositions.landscape=[1,1];selectTab("aprender");});
     // While it is out of the way, both still work.
     await page.setViewportSize({width:844,height:390});
     await page.evaluate(()=>{prefs.language="pt-BR";prefs.textSize="normal";applyPrefs();openLearn("home");document.querySelector("#learnMenu .content-report-action").scrollIntoView({block:"end"});});

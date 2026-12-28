@@ -4085,7 +4085,8 @@ function boardOnScreen() {
 let boardUndrawn=false;
 function draw() {
   playerStudy.refresh();
-  if(recognitionNotice&&!recognitionSafeForNotice())recognitionClearNotice();
+  if(recognitionNotice&&!recognitionPlaceForNotice())recognitionClearNotice();
+  refusalNote.keep();
   const board=$("#board"), focused=board.contains(document.activeElement);
   renderPremove();
   boardUndrawn=!boardOnScreen();
@@ -6775,7 +6776,7 @@ function selectTab(next,{account=false,community=false,newMatch=false,fromWelcom
   if (tab==="broadcast") stopBroadcast();
   cancelReviewAnalysis();
   leaveGame(); TK++; lock=false; deviceVoice.stop();
-  recognitionClearNotice();
+  recognitionClearNotice();refusalNote.clear();
   tab=next; pen=false; pf=null; sel=null; hint=null; arrows=[];
   welcomeAuth=next==="online"&&account&&fromWelcome;
   profileAuth=false;
@@ -6888,7 +6889,7 @@ function openLearn(section) {
   if (section!=="home") mainScreens.leave();
   contextualRecord("aprender:"+section);
   contextualActivityOrigin=null;
-  recognitionClearNotice();
+  recognitionClearNotice();refusalNote.clear();
   cancelLabAnalysis();
   puzzle?.verification?.abort();
   TK++; lock=false; sel=null; pen=false; pf=null; arrows=[]; hint=null; AN=null;

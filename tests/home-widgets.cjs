@@ -53,6 +53,23 @@ function open(bridge){
     const people=Object.keys(require("../app/core/call-people.js").P),java=n=>fs.readFileSync(path.join(__dirname,"../android/java/br/com/lancecerto/app/"+n),"utf8");
     assert.deepEqual(JSON.parse("["+java("CallPlan.java").match(/PEOPLE = Arrays\.asList\(([^)]*)\)/)[1]+"]"),people);
     for(const id of people){assert.match(java("CallWidget.java"),new RegExp("R\\.drawable\\.call_"+id+"\\b"));assert.match("widgetcall"+id,/^[a-z]{1,16}$/,"it has to pass in Notifier.tapped");}
+    // The blink and the smile: one of each for everybody, turned by the launcher alone, in the three layouts, over the face and in its place.
+    const res=n=>fs.readFileSync(path.join(__dirname,"../android/res/"+n),"utf8"),widget=java("CallWidget.java");
+    for(const id of people)for(const look of ["blink","smile"]){
+      assert.ok(widget.includes(id==="maya"?"default: return R.drawable.call_maya_"+look+";":'case "'+id+'": return R.drawable.call_'+id+"_"+look+";"),id+" "+look);
+      const inset=res("drawable/call_"+id+"_"+look+".xml");assert.ok(inset.includes("@drawable/call_"+id+"_"+look+"_part"));
+      const [left,top,right,bottom]=["Left","Top","Right","Bottom"].map(side=>parseFloat(inset.match(new RegExp("inset"+side+'="([0-9.]+)%"'))[1]));
+      assert.ok(left>25&&right>25&&top>20&&bottom>45&&left+right<80&&top+bottom<95,id+" "+look+": only the eyes");
+      assert.ok(fs.statSync(path.join(__dirname,"../android/res/drawable-nodpi/call_"+id+"_"+look+"_part.webp")).size<8192,"light");
+    }
+    for(const name of ["widget_call","widget_call_wide","widget_call_row"]){
+      const layout=res("layout/"+name+".xml"),place=layout.match(/<ImageView android:id="@\+id\/face"[^>]*>/)[0],flips=[...layout.matchAll(/<ViewFlipper android:id="@\+id\/(\w+)"[^]*?<\/ViewFlipper>/g)];
+      assert.deepEqual(flips.map(f=>f[1]).sort(),["blinks","smiles"],name);
+      for(const [whole] of flips){assert.match(whole,/android:autoStart="true"/);assert.match(whole,/noHideDescendants/,"nothing new is read aloud");assert.doesNotMatch(whole,/onClick|clickable/,"the touch stays with the widget");
+        for(const attribute of ["layout_width","layout_height","layout_marginStart","layout_gravity"]){const get=t=>t.match(new RegExp("android:"+attribute+'="([^"]*)"'))?.[1];assert.equal(get(whole.split(">")[0]),get(place),name+" "+attribute);}}
+    }
+    assert.match(widget,/ANIMATOR_DURATION_SCALE/,"who turned animations off gets the still picture");assert.doesNotMatch(widget,/AlarmManager|JobScheduler|startService|PowerManager/);
+    assert.match(res("xml/widget_call.xml"),/updatePeriodMillis="0"/);
     assert.match(java("Notifier.java"),/notice\.matches\("\[a-z\]\{1,16\}"\)/);
     require("node:child_process").execFileSync(process.execPath,[path.join(__dirname,"../tools/call-art/widget.cjs"),"--conferir"],{stdio:["ignore","ignore","inherit"]});
   }

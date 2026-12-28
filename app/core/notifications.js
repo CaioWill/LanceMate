@@ -79,33 +79,51 @@ const notifications=(()=>{
   // Android tells about this category by itself, on its own bar.
   const androidShows=(category,value)=>Boolean(window.LanceNotify)&&value.system&&permission()==="granted"&&
     !androidState().blocked?.includes(category);
-  // recordOnly: the system already told the player, so it only enters the list.
+  // What can be told outside the app now: turned on, allowed, and not turned off on Android for this kind.
+  const reaches=(category,value)=>value.system&&permission()==="granted"&&!(window.LanceNotify&&androidState().blocked?.includes(category));
+  // It could not be told outside: it waits for the person to come back.
+  function hold(id) {const data=store(),own=data.items.find(item=>item.id===id);if(own&&!own.read){own.held=true;save(data);}}
+  function outside(item,value) {
+    if(reaches(TYPES[item.type].category,value))void deliver(item,value).then(told=>{if(!told&&!item.passing)hold(item.id);});
+    else if(!item.passing)hold(item.id);
+  }
+  // recordOnly: the system already told the player, so it only enters the list. hiddenOnly: it is about now (a turn, a rival found);
+  // who comes back sees it on the board, so it never waits.
   function notify(type,{key,params,hiddenOnly=false,recordOnly=false}={}) {
     const definition=TYPES[type],value=settings();
     if(!definition||!value.categories[definition.category])return false;
     if(hiddenOnly&&!document.hidden)return false;
     const data=store(),id=key||type+":"+Date.now();
     if(data.keys.includes(id))return false;
-    const item={id,type,at:Date.now(),read:false,params:params||{}};
+    const item={id,type,at:Date.now(),read:false,params:params||{},...(hiddenOnly?{passing:true}:{})};
     const quiet=!recordOnly&&quietAt(new Date(),value),waitsOnAndroid=quiet&&androidShows(definition.category,value);
     // Nothing is lost inside the quiet hours: it waits for the end, here or on Android.
     const waits=!recordOnly&&!quiet&&!document.hidden&&busy();
     if(quiet&&!waitsOnAndroid||waits)item.held=true;
     data.keys.push(id);data.items.unshift(item);save(data);
     if(recordOnly)return true;
-    if(quiet){if(waitsOnAndroid)void deliver(item,value);return true;}
-    if(document.hidden){if(value.system)void deliver(item,value);}
+    if(quiet){if(waitsOnAndroid&&!hiddenOnly)void deliver(item,value);return true;}
+    if(document.hidden)outside(item,value);
     else if(!waits)showBanner(item,value);
     return true;
   }
 
   function releaseHeld() {
     const data=store(),value=settings(),waiting=data.items.filter(item=>item.held&&!item.read);
-    if(!waiting.length||quietAt(new Date(),value)||!document.hidden&&busy())return;
-    for(const item of data.items)delete item.held;
-    save(data);
-    if(document.hidden){if(value.system)for(const item of waiting)void deliver(item,value);}
-    else showBanner(waiting[0],value);
+    if(!waiting.length||quietAt(new Date(),value))return;
+    if(document.hidden){
+      // What cannot be told outside keeps waiting: nobody saw it.
+      const ready=waiting.filter(item=>reaches(TYPES[item.type].category,value));
+      if(!ready.length)return;
+      for(const item of ready)delete item.held;
+      save(data);for(const item of ready)outside(item,value);
+      return;
+    }
+    if(busy()||appNotice.on)return;
+    // One at a time, the newest first, and one for each kind: the others of that kind are in the list.
+    const next=waiting.find(item=>!item.passing);
+    for(const item of waiting)if(item.passing||item.type===next?.type)delete item.held;
+    save(data);if(next)showBanner(next,value);
   }
 
   function androidState() {
@@ -125,16 +143,16 @@ const notifications=(()=>{
     return Notification.requestPermission();
   }
   async function deliver(item,value) {
-    if(permission()!=="granted")return;
+    if(permission()!=="granted")return false;
     const {title,body,open}=describe(item,value);
-    if(window.LanceNotify){window.LanceNotify.post(item.type,TYPES[item.type].category,title,body);return;}
+    if(window.LanceNotify){window.LanceNotify.post(item.type,TYPES[item.type].category,title,body);return true;}
     const options={body,tag:item.type,icon:"./raw/lancemate-monogram.svg",data:{open}};
     try {
       const worker=await navigator.serviceWorker?.getRegistration();
-      if(worker){await worker.showNotification(title,options);return;}
+      if(worker){await worker.showNotification(title,options);return true;}
       const notice=new Notification(title,options);
-      notice.onclick=()=>{window.focus();openDestination(open);};
-    } catch (_) {}
+      notice.onclick=()=>{window.focus();openDestination(open);};return true;
+    } catch (_) {return false;}
   }
 
   function openDestination(open) {

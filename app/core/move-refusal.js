@@ -57,15 +57,21 @@ function moveRefusal(position,from,to=null) {
   return pzCap(pzAt(piece.type,from))+pzText(" está sem saída agora: outras peças fecham o caminho."," has nowhere to go now: other pieces block the way."," no tiene salida ahora: otras piezas cierran el camino.");
 }
 /* The answer never covers the board: under it, over the player strip; beside it when the screen is short and wide; above it if there is no room.
-   Nothing moves to make room, and it leaves with the next touch. */
+   Nothing moves to make room, and it leaves with the next touch. It is about one position of one activity: when either changes,
+   or the board leaves the screen, it goes too (draw, selectTab and openLearn ask). */
 const refusalNote={
-  timer:0,
-  clear() {clearTimeout(this.timer);document.getElementById("moveRefusal")?.remove();},
+  timer:0, about:null, gone:()=>refusalNote.clear(),
+  clear() {
+    clearTimeout(this.timer);this.about=null;document.getElementById("moveRefusal")?.remove();
+    removeEventListener("scroll",this.gone,true);removeEventListener("resize",this.gone);
+  },
+  keep() {if (this.about&&(this.about.token!==TK||this.about.tab!==tab||!boardOnScreen()||this.about.fen!==g.fen())) this.clear();},
   show(from,to=null) {
     this.clear();
     const text=moveRefusal(g,from,to), board=$("#board"), holder=board?.closest("#appMain");
     if (!text||!holder) return;
     const note=document.createElement("p");
+    this.about={token:TK,tab,fen:g.fen()};
     note.id="moveRefusal"; note.setAttribute("role","status"); note.textContent=text;
     holder.append(note);
     const area=board.getBoundingClientRect(), nav=document.getElementById("appNav")?.getBoundingClientRect();
@@ -81,6 +87,6 @@ const refusalNote={
     else if (side>=220) {note.dataset.place="side";put(area.right+2*gap,Math.max(area.top,gap),Math.min(side,360));}
     else {note.dataset.place="above";put(area.left,Math.max(gap,area.top-gap-tall),area.width);}
     this.timer=setTimeout(()=>this.clear(),8000);
-    addEventListener("scroll",()=>this.clear(),{capture:true,once:true,passive:true});
+    addEventListener("scroll",this.gone,{capture:true,passive:true});addEventListener("resize",this.gone);
   }
 };

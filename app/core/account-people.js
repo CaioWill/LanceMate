@@ -67,7 +67,8 @@ const accountPeople=(()=>{
   /* Everything of this device was replaced (another person, a backup, the return of one): this page opens again, and so does every other
      tab, which still has the old progress on the screen and would write it over the new one. */
   const was=here();
-  function opened() {try {localStorage.setItem(CHANGED,random());} catch (_) {} location.reload();}
+  function tellTabs() {try {localStorage.setItem(CHANGED,random());} catch (_) {}}
+  function opened() {tellTabs();location.reload();}
   let late=0;
   addEventListener("storage",event=>{
     if (event.key===CHANGED&&event.newValue) {appShell.freeze(false);location.reload();return;}
@@ -93,5 +94,5 @@ const accountPeople=(()=>{
     "Só faça isso se os dois forem seus. Depois de juntar, não dá para separar.":["Only do this if both are yours. Once joined, they cannot be separated.","Hazlo solo si los dos son tuyos. Una vez unidos, no se pueden separar."],
     "Primeiro o seu progresso precisa estar todo na conta. Confira a internet e tente de novo.":["First, all your progress has to be in the account. Check the internet and try again.","Primero, todo tu progreso tiene que estar en la cuenta. Revisa internet e inténtalo de nuevo."]
   });
-  return Object.freeze({here,has,others,turn,joining,joined,tell,opened});
+  return Object.freeze({here,has,others,turn,joining,joined,tell,tellTabs,opened});
 })();

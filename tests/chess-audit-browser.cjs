@@ -310,6 +310,15 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
       await tapMove(page,"e2");await tapMove(page,"e2");
     }
     await page.setViewportSize(before);
+    // It is about one position of one exercise: leaving by any way takes it along, and it does not come back.
+    await page.setViewportSize({width:384,height:832});await page.evaluate(()=>{prefs.textSize="normal";applyPrefs();});
+    const lesson=(id,fen)=>page.evaluate(([id,fen])=>startPuzzle({id,fen,rating:600,total:1,tree:{a1a8:null},theme:"mate",themes:["mate"]}),[id,fen]);
+    for(const [name,leave] of [["Android back",()=>window.lanceNativeBack()],["browser back",()=>history.back()],["home",()=>openLearn("home")],["another tab",()=>selectTab("jogar")],["another exercise",()=>startPuzzle({id:"r18b",fen:"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",rating:600,total:1,tree:{d1d8:null},theme:"mate",themes:["mate"]})]]){
+      await page.evaluate(()=>{selectTab("aprender");openLearn("training");});await lesson("r18a","6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1");await page.waitForTimeout(450);
+      await page.evaluate(()=>{tap("f2");tap("f5");});assert.equal(await note.count(),1,name+": told");
+      await page.evaluate(leave);
+      for(const wait of [250,900]){await page.waitForTimeout(wait);assert.equal(await page.evaluate(()=>document.querySelector("#moveRefusal")?.checkVisibility()??false),false,name+": it went away");}
+    }
   });
   await check("R19",async page=>{
     const got=await page.evaluate(async()=>{

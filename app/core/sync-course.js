@@ -64,7 +64,17 @@ const syncCourse=(()=>{
       return data.events.length?recognitionCopy(data):null;
     },
     account:copy=>record(copy)&&copy.schema===1?copy:null,
-    same:(a,b)=>Boolean(a&&b)&&sameSync(a,b),
+    /* A device from before the levels sends the medals back without what comes after the goal. It goes to the account again when there is
+       something new, not as an answer: with two versions open, one would undo the other without end. */
+    sent:"",
+    levels:copy=>JSON.stringify(copy.awards.map(({id,more,best})=>more||best?[id,more,best]:0).filter(Boolean)),
+    told(copy) {awards.sent=awards.levels(copy);},
+    same(a,b) {
+      if (!a||!b) return false;
+      if (sameSync(a,b)) return true;
+      const bare=copy=>({...copy,awards:copy.awards.map(({id,version,date})=>({id,version,date}))});
+      return awards.levels(b)==="[]"&&awards.levels(a)===awards.sent&&sameSync(bare(a),bare(b));
+    },
     async join(copy) {
       const account=awards.account(copy), scope=recognitionScope();
       if (!scope) throw new Error("Não deu certo agora. O que está neste aparelho continua aqui.");

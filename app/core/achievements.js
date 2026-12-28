@@ -1,5 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Recognition data is read only from the scoped, verified local ledger.
+Object.assign(UI_MESSAGES,{
+  "Prata":["Silver","Plata"],"Ouro":["Gold","Oro"],
+  "Nível da medalha":["Medal level","Nivel de la medalla"],
+  "{count} de {total} para {level}":["{count} of {total} to {level}","{count} de {total} para {level}"],
+  "Falta 1.":["1 to go.","Falta 1."],"Faltam {count}.":["{count} to go.","Faltan {count}."],
+  "Nível máximo. Você chegou a {count}.":["Top level. You reached {count}.","Nivel máximo. Llegaste a {count}."],
+  "Nível máximo":["Top level","Nivel máximo"],
+  "Você tem este metal desde antes dos níveis. Ele fica.":["You have had this metal since before the levels. It stays.","Tienes este metal desde antes de los niveles. Se queda."],
+  "Próxima marca":["Next mark","Próxima marca"],
+  "Sua medalha evoluiu":["Your medal went up","Tu medalla subió de nivel"],
+  "Sua medalha agora é {level}":["Your medal is now {level}","Tu medalla ahora es de {level}"],
+  "Ver {name}":["See {name}","Ver {name}"]
+});
+const RECOGNITION_METAL_NAMES=["Bronze","Prata","Ouro"];
 const ACHIEVEMENT_FILTERS={all:"Todas",earned:"Concluídas",progress:"Em progresso",open:"Em aberto",future:"Futuras"};
 const ACHIEVEMENT_GROUPS=[["participation","Participação"],["learning","Aprendizagem"],["competition","Competição"],["community","Comunidade"],["english","Inglês"]];
 // The course that is open comes first.
@@ -8,9 +22,9 @@ let achievementFilter="all",achievementCategory="all",achievementSection="catalo
 function recognitionResetPresentation(){achievementFilter="all";achievementCategory="all";achievementSection="catalog"}
 function recognitionLabel(labels){return labels[uiLanguage==="en"?1:uiLanguage==="es"?2:0]}
 function recognitionEscape(s){return escapeHTML(s)}
-function recognitionArt(id,size=64){return '<img src="./raw/achievement-art/'+id+'.svg" alt="" width="'+size+'" height="'+size+'">'}
+function recognitionArt(id,size=64,level=1){return '<img src="./raw/achievement-art/'+id+(level>1?"-"+RECOGNITION_METALS[level-1]:"")+'.svg" alt="" width="'+size+'" height="'+size+'">'}
 /* A mesma medalha, sem cor e com cadeado, enquanto não foi ganha. O texto ao lado já diz o estado. */
-function recognitionMedal(id,earned){return '<span class="achievement-medal'+(earned?"":" locked")+'">'+recognitionArt(id)+(earned?"":'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8.700 11V8.900a3.300 3.300 0 0 1 6.600 0V11M7.300 11h9.400v6.200H7.300z"/></svg>')+'</span>'}
+function recognitionMedal(id,earned,level=1,size=64){return '<span class="achievement-medal'+(earned?"":" locked")+'">'+recognitionArt(id,size,level)+(earned?"":'<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8.700 11V8.900a3.300 3.300 0 0 1 6.600 0V11M7.300 11h9.400v6.200H7.300z"/></svg>')+'</span>'}
 /* The thank you of who supports the project (thanks in the catalogue): no reward, outside the total and never something left to do. Who does
    not have one sees it only while there is a way to support. */
 const recognitionThanksOpen=()=>SUPPORT_OUTSIDE&&readSaved("lcSupport",null)?.shown!==false;
@@ -33,6 +47,39 @@ function recognitionRewardStatus(data,reward){
 const recognitionWaits=()=>recognitionPlace()?.device?"Pede uma conta":"Depende do servidor";
 function recognitionHeader(){
   return '<div class="achievement-heading"><p>'+uiText("Celebre seu progresso.")+'</p><button type="button" id="achievementsBack">'+uiText("Voltar")+'</button></div>';
+}
+/* As the days of the week in the profile: columns of one width. The rows are filled evenly, so four are 4 or 2 and 2, never 3 and 1. */
+const recognitionRows=count=>[2,3,4,5,7,8].map(most=>"--in-"+most+":"+Math.ceil(count/Math.ceil(count/most))).join(";");
+/* The medal and its way: what it has now, the metals it passes through and what is missing for the next one. Everything comes from the ledger. */
+function recognitionProgress(item,data){
+  const count=recognitionCount(item,data),level=recognitionLevel(item,data),kept=level>recognitionStep(item.id,count||0);
+  const goal=item.levels?.[level];
+  return {count,level,kept,goal,next:goal?uiText(RECOGNITION_METAL_NAMES[level]):""};
+}
+function recognitionWay({count,goal,next},name){
+  const missing=goal-count;
+  return '<progress max="'+goal+'" value="'+Math.min(count,goal)+'" aria-label="'+recognitionEscape(name)+'"></progress><p class="achievement-way-count"><strong>'+uiText("{count} de {total} para {level}",{count:count.toLocaleString(uiLanguage),total:goal.toLocaleString(uiLanguage),level:next})+'</strong> '+
+    uiText(missing===1?"Falta 1.":"Faltam {count}.",{count:missing.toLocaleString(uiLanguage)})+'</p>';
+}
+function openRecognitionMedal(view,id){
+  const item=RECOGNITION_CATALOG.find(a=>a.id===id),data=view.data,grant=recognitionAwards(data).find(a=>a.id===id);
+  if(!item||!grant)return;
+  const name=recognitionLabel(item.title),state=recognitionProgress(item,data),{count,level,kept,goal}=state;
+  const steps=item.levels?'<ol class="achievement-steps" aria-label="'+uiText("Nível da medalha")+'">'+item.levels.map((mark,index)=>'<li'+(index===level-1?' aria-current="step"':"")+'>'+recognitionMedal(id,index<level,index+1,48)+
+    '<strong>'+uiText(RECOGNITION_METAL_NAMES[index])+'</strong><span>'+mark.toLocaleString(uiLanguage)+'</span></li>').join("")+'</ol>':"";
+  const after=item.next&&RECOGNITION_CATALOG.find(a=>a.id===item.next),reached=after&&recognitionAwards(data).some(a=>a.id===after.id);
+  let way="";
+  if(item.levels)way=goal?recognitionWay(state,name):'<p class="achievement-way-count"><strong>'+(!kept?uiText("Nível máximo. Você chegou a {count}.",{count:count.toLocaleString(uiLanguage)}):uiText("Nível máximo"))+'</strong></p>';
+  else if(after&&!reached&&recognitionKnown(after,recognitionServer()))way='<h3>'+uiText("Próxima marca")+'</h3>'+recognitionWay({count:recognitionCount(after,data),goal:after.goal,next:recognitionLabel(after.title)},recognitionLabel(after.title));
+  const box=appWindows.open({title:name,className:"app-medal"}),date=new Date(grant.date).toLocaleDateString(uiLanguage);
+  box.dialog.lang=uiLanguage;
+  box.body.innerHTML='<div class="achievement-now">'+recognitionArt(id,112,level)+(level?'<strong>'+uiText(RECOGNITION_METAL_NAMES[level-1])+'</strong>':"")+'<span>'+recognitionEscape(recognitionLabel(item.category))+' · '+
+      uiText(item.thanks?"Recebida em {date}. Fica para sempre e não conta no total.":item.authority==="local"?"Concluída · data local {date}":"Concluída · {date}",{date})+'</span></div>'+
+    steps+(way?'<section class="achievement-way">'+way+(kept?'<p>'+uiText("Você tem este metal desde antes dos níveis. Ele fica.")+'</p>':"")+'</section>':"")+
+    '<p class="achievement-what">'+recognitionEscape(recognitionLabel(item.description))+'</p>'+
+    (item.reward?'<p class="recognition-reward"><strong>'+uiText("Recompensa")+'</strong> '+recognitionEscape(recognitionReward(item.reward))+' · '+uiText(recognitionRewardStatus(data,item.reward))+'</p>':"")+
+    '<div class="app-window-buttons"><button type="button" class="main">'+uiText("Fechar")+'</button></div>';
+  const shut=box.body.querySelector(".app-window-buttons button");shut.onclick=()=>box.close();shut.focus({preventScroll:true});
 }
 function recognitionBindBack(){
   const back=document.querySelector("#achievementsPage #achievementsBack");
@@ -79,7 +126,10 @@ function recognitionPaint(view){
   const server=recognitionServer(),awards=recognitionAwards(data),available=RECOGNITION_CATALOG.filter(a=>recognitionKnown(a,server)),mine=available.filter(a=>awards.some(x=>x.id===a.id)),total=available.filter(a=>!a.thanks).length,earned=mine.filter(a=>!a.thanks);
   panel.innerHTML=recognitionHeader()+
     '<section class="auth-surface achievement-hero"><div class="achievement-hero-copy"><div class="achievement-overline">'+uiText("Sua coleção")+'</div><h2 class="achievement-overview">'+uiText("{count} de {total} conquistas",{count:earned.length,total})+'</h2><progress max="'+total+'" value="'+earned.length+'" aria-label="'+uiText("Conquistas")+'"></progress><p>'+uiText(view.scope.device?"Sem conta, suas conquistas ficam só neste aparelho. As de partidas online e da comunidade pedem uma conta.":"As conquistas de estudo e de partidas no aparelho ficam aqui. As de partidas online e da comunidade ficam na sua conta.")+'</p></div>'+
-    (mine.length?'<div class="achievement-hero-badges" aria-hidden="true">'+mine.map(a=>'<span class="achievement-hero-medal">'+recognitionArt(a.id,56)+'</span>').join("")+'</div>':"")+'</section>'+
+    (mine.length?'<div class="achievement-hero-badges" role="group" aria-label="'+uiText("Medalhas")+'" style="'+recognitionRows(mine.length)+'">'+mine.map(a=>{
+      const level=recognitionLevel(a,data),name=recognitionLabel(a.title)+(level?", "+uiText(RECOGNITION_METAL_NAMES[level-1]):"");
+      return '<button type="button" class="achievement-hero-medal" data-recognition-medal="'+a.id+'" aria-haspopup="dialog" aria-label="'+recognitionEscape(uiText("Ver {name}",{name}))+'">'+recognitionArt(a.id,56,level)+'</button>';
+    }).join("")+'</div>':"")+'</section>'+
     '<div class="achievement-segments" role="group" aria-label="'+uiText("Conquistas")+'"><button type="button" id="recognitionCatalog" aria-pressed="'+(achievementSection==="catalog")+'">'+uiText("Catálogo")+'</button><button type="button" id="recognitionCollection" aria-pressed="'+(achievementSection==="collection")+'">'+uiText("Coleção e vitrine")+'</button></div>'+
     (view.device&&recognitionAdds(data,view.device)?'<section class="auth-surface recognition-preference"><p>'+uiText("Este aparelho tem conquistas feitas sem conta.")+'</p><button type="button" id="recognitionJoin">'+uiText("Juntar à minha conta")+'</button></section>':"")+
     '<section class="auth-surface recognition-preference"><label><input type="checkbox" id="recognitionCelebrate"'+(data.celebrate?" checked":"")+'>'+uiText("Celebrar novas conquistas")+'</label><p role="status" id="recognitionStatus"></p></section>'+
@@ -96,6 +146,8 @@ function recognitionPaint(view){
       panel.querySelector(category?'[data-achievement-category="'+category+'"]':'[data-achievement-filter="'+filter+'"]')?.focus({preventScroll:true});
     };
   }
+  // The same medal, in the row on top and on its card.
+  for(const button of panel.querySelectorAll("[data-recognition-medal],[data-recognition-open]"))button.onclick=()=>openRecognitionMedal(view,button.dataset.recognitionMedal||button.dataset.recognitionOpen);
   if($("#recognitionJoin"))$("#recognitionJoin").onclick=()=>void recognitionPreference(view,"recognitionCatalog",state=>recognitionJoin(state,view.device));
   $("#recognitionCelebrate").onchange=e=>{const checked=e.target.checked;void recognitionPreference(view,"recognitionCelebrate",state=>{
     state.celebrate=checked;if(!checked)state.awards.forEach(a=>a.seen=true);
@@ -137,7 +189,7 @@ async function recognitionPreference(view,focusId,change){
 function recognitionCatalogMarkup(data){
   const server=recognitionServer(),awards=recognitionAwards(data),course=courseFacts();
   const items=RECOGNITION_CATALOG.map(item=>({...item,known:recognitionKnown(item,server),
-    count:item.course?course?.[item.id]??0:item.authority==="local"?data.events.filter(e=>e.criteria.includes(item.id)).length:server?.counts[item.id]??null,
+    count:recognitionCount(item,data,course,server),
     grant:awards.find(a=>a.id===item.id)})).filter(item=>!item.thanks||item.grant||item.known&&recognitionThanksOpen());
   const future=items.some(a=>!a.known);if(!future&&achievementFilter==="future")achievementFilter="all";
   const visible=items.filter(a=>(achievementCategory==="all"||a.group===achievementCategory)&&
@@ -154,13 +206,14 @@ function recognitionCatalogMarkup(data){
     }).join(""):'<p role="status">'+uiText("Nenhuma conquista nesta seleção.")+'</p>');
 }
 function achievementCard(item,data){
-  const {id,authority,goal,count,grant,known}=item,title=recognitionEscape(recognitionLabel(item.title));
-  const status=item.thanks?(grant?"Recebida":"Opcional"):grant?"Concluída":known?(count?"Em progresso":"Disponível"):recognitionWaits();
-  return '<article class="auth-surface achievement-card'+(grant?' earned':known&&count?' in-progress':'')+'" data-achievement="'+id+'"><div class="achievement-card-head">'+recognitionMedal(id,Boolean(grant))+'<div><div class="achievement-overline">'+recognitionEscape(recognitionLabel(item.category))+'</div><h3>'+title+'</h3><span class="achievement-state">'+uiText(status)+'</span></div></div>'+
+  const {id,authority,goal,count,grant,known}=item,title=recognitionEscape(recognitionLabel(item.title)),state=recognitionProgress(item,data),{level}=state;
+  const status=item.thanks?(grant?"Recebida":"Opcional"):grant?(level?RECOGNITION_METAL_NAMES[level-1]:"Concluída"):known?(count?"Em progresso":"Disponível"):recognitionWaits();
+  return '<article class="auth-surface achievement-card'+(grant?' earned':known&&count?' in-progress':'')+'" data-achievement="'+id+'"><div class="achievement-card-head">'+(grant?'<button type="button" class="achievement-card-medal" data-recognition-open="'+id+'" aria-haspopup="dialog" aria-label="'+recognitionEscape(uiText("Ver {name}",{name:recognitionLabel(item.title)}))+'">'+recognitionMedal(id,true,level)+'</button>':recognitionMedal(id,false,level))+'<div><div class="achievement-overline">'+recognitionEscape(recognitionLabel(item.category))+'</div><h3>'+title+'</h3><span class="achievement-state">'+uiText(status)+'</span></div></div>'+
     '<p class="achievement-criterion">'+recognitionEscape(recognitionLabel(item.description))+'</p>'+
     (item.thanks?'<p class="recognition-reward">'+uiText(grant?"Recebida em {date}. Fica para sempre e não conta no total.":"Não conta no total de conquistas.",grant?{date:new Date(grant.date).toLocaleDateString(uiLanguage)}:{})+'</p></article>':
     (item.reward?'<p class="recognition-reward"><strong>'+uiText("Recompensa")+'</strong> '+recognitionEscape(recognitionReward(item.reward))+' · '+uiText(recognitionRewardStatus(data,item.reward))+'</p>':"")+
-    (known?'<div class="achievement-card-progress"><div class="achievement-progresslabel"><span>'+uiText("Progresso")+'</span></div><progress max="'+goal+'" value="'+(grant?goal:Math.min(count,goal))+'" aria-label="'+title+'"></progress><small>'+ (grant?uiText(authority==="local"?"Concluída · data local {date}":"Concluída · {date}",{date:new Date(grant.date).toLocaleDateString(uiLanguage)}):uiText("{count} de {total}",{count:Math.min(count,goal),total:goal}))+'</small></div>':
+    (grant&&state.goal&&known?'<div class="achievement-card-progress"><div class="achievement-progresslabel"><span>'+uiText("Progresso")+'</span></div>'+recognitionWay(state,recognitionLabel(item.title))+'<small>'+uiText(authority==="local"?"Concluída · data local {date}":"Concluída · {date}",{date:new Date(grant.date).toLocaleDateString(uiLanguage)})+'</small></div>':
+    known?'<div class="achievement-card-progress"><div class="achievement-progresslabel"><span>'+uiText("Progresso")+'</span></div><progress max="'+goal+'" value="'+(grant?goal:Math.min(count,goal))+'" aria-label="'+title+'"></progress><small>'+ (grant?uiText(authority==="local"?"Concluída · data local {date}":"Concluída · {date}",{date:new Date(grant.date).toLocaleDateString(uiLanguage)}):uiText("{count} de {total}",{count:Math.min(count,goal),total:goal}))+'</small></div>':
       '<p class="recognition-future">'+uiText(recognitionPlace()?.device?"Partidas online e sugestões só contam com uma conta.":"Quem confere é o servidor. O progresso aparece quando houver internet.")+'</p>')+'</article>');
 }
 function recognitionCollectionMarkup(data){
@@ -174,25 +227,28 @@ function recognitionCollectionMarkup(data){
     '<div class="recognition-showcase-preview"><div class="recognition-avatar">'+(data.frame?'<img class="recognition-frame" src="./raw/recognition-rewards/frames/'+data.frame+'.svg" alt="">':"")+
     '<img src="'+(data.avatar?'./raw/recognition-rewards/avatars/'+data.avatar+'.svg':'./raw/lancemate-monogram.svg')+'" alt="" width="64" height="64"></div>'+
     (data.title?'<strong class="recognition-showcase-title">'+recognitionEscape(recognitionReward("title:"+data.title))+'</strong>':"")+
-    '<div class="recognition-showcase-medals">'+(data.showcase.map(id=>recognitionArt(id,48)).join("")||'<p>'+uiText("Escolha até três medalhas conquistadas.")+'</p>')+'</div></div>'+
+    '<div class="recognition-showcase-medals">'+(data.showcase.map(id=>recognitionArt(id,48,recognitionLevel(RECOGNITION_CATALOG.find(a=>a.id===id),data))).join("")||'<p>'+uiText("Escolha até três medalhas conquistadas.")+'</p>')+'</div></div>'+
     '<h3>'+uiText("Avatares")+'</h3>'+choices("avatar",["dama","cavalo","torre"])+'<h3>'+uiText("Molduras")+'</h3>'+choices("frame",["bronze","folha","aurora"])+
     '<h3>'+uiText("Títulos")+'</h3>'+choices("title",["estudioso","explorador"])+
-    '<h3>'+uiText("Medalhas")+'</h3>'+(earned.length?'<div class="achievement-segments">'+earned.map(a=>'<button type="button" id="showcase-'+a.id+'" data-recognition-showcase="'+a.id+'" aria-pressed="'+data.showcase.includes(a.id)+'">'+recognitionArt(a.id,40)+'<span>'+recognitionEscape(recognitionLabel(a.title))+'</span></button>').join("")+'</div>':'<p>'+uiText("Nenhuma conquista nesta seleção.")+'</p>')+'</section>'+
+    '<h3>'+uiText("Medalhas")+'</h3>'+(earned.length?'<div class="achievement-segments">'+earned.map(a=>'<button type="button" id="showcase-'+a.id+'" data-recognition-showcase="'+a.id+'" aria-pressed="'+data.showcase.includes(a.id)+'">'+recognitionArt(a.id,40,recognitionLevel(a,data))+'<span>'+recognitionEscape(recognitionLabel(a.title))+'</span></button>').join("")+'</div>':'<p>'+uiText("Nenhuma conquista nesta seleção.")+'</p>')+'</section>'+
     '<section class="auth-surface recognition-reward-list"><h2>'+uiText("Recompensas cosméticas")+'</h2><p>'+uiText("Itens convencionais continuam livres. Recompensas não concedem vantagens competitivas ou permissões.")+'</p><div class="recognition-reward-grid">'+rewards.map(reward=>{
       const status=recognitionRewardStatus(data,reward);
       const how=status==="Bloqueada"?RECOGNITION_CATALOG.filter(a=>a.reward===reward&&recognitionKnown(a,server)).map(a=>recognitionLabel(a.title)).join(" · "):"";
       return '<div><strong>'+recognitionEscape(recognitionReward(reward))+'</strong><small>'+uiText(status)+(how?": "+recognitionEscape(how):"")+'</small></div>';
     }).join("")+'</div><button type="button" id="recognitionAppearance">'+uiText("Abrir aparência")+'</button></section>';
 }
-function renderRecognitionNotice(awards,scope){
-  if(!recognitionCurrent(scope)||!recognitionSafeForNotice())return;
+/* A medal that went up is told as such, with its metal: the same medal, not another one. */
+async function renderRecognitionNotice(awards,scope){
+  const data=await recognitionTransaction(scope).catch(()=>recognitionEmpty(scope.key));
+  if(!recognitionCurrent(scope)||!recognitionPlaceForNotice())return;
   recognitionClearNotice();
-  const items=awards.map(a=>RECOGNITION_CATALOG.find(i=>i.id===a.id)).filter(Boolean);
+  const items=awards.map(a=>RECOGNITION_CATALOG.find(i=>i.id===a.id)).filter(Boolean).map(item=>({...item,level:recognitionLevel(item,data)}));
   if(!items.length)return;
+  const rose=items.every(item=>item.level>1);
   const body=document.createElement("span"),picture=document.createElement("span");
-  body.innerHTML=items.slice(0,3).map(item=>'<span class="recognition-notice-item">'+recognitionEscape(recognitionLabel(item.title))+'</span>').join("")+(items.length>3?'<span>'+uiText("e mais {count}",{count:items.length-3})+'</span>':"");
-  picture.innerHTML=recognitionArt(items[0].id,44);
-  const notice=appNotice.show({id:"recognitionNotice",title:uiText(items.length>1?"Novas conquistas":"Nova conquista"),body,picture,
+  body.innerHTML=items.slice(0,3).map(item=>'<span class="recognition-notice-item">'+recognitionEscape(recognitionLabel(item.title))+(item.level>1?" · "+uiText(RECOGNITION_METAL_NAMES[item.level-1]):"")+'</span>').join("")+(items.length>3?'<span>'+uiText("e mais {count}",{count:items.length-3})+'</span>':"");
+  picture.innerHTML=recognitionArt(items[0].id,44,items[0].level);
+  const notice=appNotice.show({id:"recognitionNotice",title:rose?items.length>1?uiText("Sua medalha evoluiu"):uiText("Sua medalha agora é {level}",{level:uiText(RECOGNITION_METAL_NAMES[items[0].level-1])}):uiText(items.length>1?"Novas conquistas":"Nova conquista"),body,picture,
     act(){achievementSection="collection";if(tab==="achievements")renderAchievements();else selectTab("achievements");},
     gone(){recognitionNotice=null;void recognitionMaybeCelebrate();},waited(){recognitionNotice=null;}});
   recognitionNotice={remove:()=>appNotice.drop(other=>other===notice)};recognitionWatchExpiry(scope);

@@ -11,14 +11,15 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
 /**
- * One person of the English call on the home screen. The face is a picture that comes with the app: nothing moves, nothing
- * wakes the phone. The tap only opens the screen of that person; the call starts with another tap, inside the app.
+ * One person of the English call on the home screen. The face is a picture that comes with the app, with a blink and a soft
+ * smile over it. The launcher turns them by itself while it is on the screen (ViewFlipper): no alarm, no service, and the app stays asleep. The tap only opens the screen of that person; the call starts with another tap, inside the app.
  */
 public final class CallWidget extends AppWidgetProvider {
     /** Only where the call can exist. A phone that cannot call does not see it in the list of widgets. */
@@ -80,6 +81,33 @@ public final class CallWidget extends AppWidgetProvider {
         }
     }
 
+    private static int blink(String person) {
+        switch (person) {
+            case "kai": return R.drawable.call_kai_blink;
+            case "zoe": return R.drawable.call_zoe_blink;
+            case "finn": return R.drawable.call_finn_blink;
+            case "clari": return R.drawable.call_clari_blink;
+            case "diego": return R.drawable.call_diego_blink;
+            default: return R.drawable.call_maya_blink;
+        }
+    }
+
+    private static int smile(String person) {
+        switch (person) {
+            case "kai": return R.drawable.call_kai_smile;
+            case "zoe": return R.drawable.call_zoe_smile;
+            case "finn": return R.drawable.call_finn_smile;
+            case "clari": return R.drawable.call_clari_smile;
+            case "diego": return R.drawable.call_diego_smile;
+            default: return R.drawable.call_maya_smile;
+        }
+    }
+
+    /** Who asked Android for no animations gets the still picture. */
+    private static boolean still(Context context) {
+        return Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0;
+    }
+
     /** The plain colour of the drawing, which goes on to the edges of the widget. */
     static int back(String person) {
         switch (person) {
@@ -132,6 +160,15 @@ public final class CallWidget extends AppWidgetProvider {
         RemoteViews view = new RemoteViews(context.getPackageName(),
                 plan.beside ? R.layout.widget_call_row : plan.wide ? R.layout.widget_call_wide : R.layout.widget_call);
         view.setImageViewResource(R.id.face, face(person));
+        int moving = still(context) ? View.GONE : View.VISIBLE;
+        view.setViewVisibility(R.id.blinks, moving);
+        view.setViewVisibility(R.id.smiles, moving);
+        view.setImageViewResource(R.id.smile, smile(person));
+        view.setImageViewResource(R.id.blink, blink(person));
+        view.setImageViewResource(R.id.blink_again, blink(person));
+        // Each one at their own pace (JEITO, in call-faces.js), so two in the same screen soon part.
+        view.setInt(R.id.blinks, "setFlipInterval", CallPlan.blinks(person));
+        view.setInt(R.id.smiles, "setFlipInterval", CallPlan.smiles(person));
         view.setInt(R.id.back, "setColorFilter", context.getColor(back(person)));
         view.setTextViewText(R.id.name, name);
         view.setTextViewTextSize(R.id.name, TypedValue.COMPLEX_UNIT_DIP, 19 * letter * plan.shrink);

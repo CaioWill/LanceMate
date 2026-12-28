@@ -259,7 +259,7 @@ window.lanceDeviceCases=(()=>{
     },
     async "files.pictures"() {
       for(const set of ["atelier","geometrico"])for(const color of "wb")for(const piece of "kqrbnp")await picture("./raw/"+set+"-"+color+piece+".svg");
-      for(const item of RECOGNITION_CATALOG)await picture("./raw/achievement-art/"+item.id+".svg");
+      for(const item of RECOGNITION_CATALOG)for(const metal of item.levels?["","-silver","-gold"]:[""])await picture("./raw/achievement-art/"+item.id+metal+".svg");
       await picture("./raw/lancemate-monogram.svg");
       await document.fonts.ready;
       need([...document.fonts].every(font=>font.status!=="error"),"letters of the app");

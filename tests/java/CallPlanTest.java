@@ -40,6 +40,14 @@ public final class CallPlanTest {
             check(plan.shrink > 0 && plan.shrink <= 1, "name");
         }
         check(CallPlan.known("clari").equals("clari") && CallPlan.known("noor").equals("maya") && CallPlan.known("").equals("maya") && CallPlan.known(null).equals("maya"), "people");
+        // Everybody blinks and smiles, each at their own pace, and never so often that the home screen is always drawing.
+        java.util.Set<Integer> paces = new java.util.HashSet<>();
+        for (String person : CallPlan.PEOPLE) {
+            if (CallPlan.blinks(person) < 5000 || CallPlan.blinks(person) > 9000 || CallPlan.smiles(person) < 3000 || CallPlan.smiles(person) > 6000)
+                throw new AssertionError(person);
+            paces.add(CallPlan.blinks(person));
+        }
+        if (paces.size() != CallPlan.PEOPLE.size() || CallPlan.blinks("nobody") != CallPlan.blinks(CallPlan.known("nobody"))) throw new AssertionError(paces);
         System.out.println("Call widget: sizes and people");
     }
 }

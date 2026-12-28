@@ -46,8 +46,10 @@ try{
  assert.deepEqual(await total(),[0,45],"giving completes nothing");assert.match(await card("patrocinador").textContent(),/Recebida em 24\/12\/2026/);assert.equal(await panel.locator(".achievement-hero-medal").count(),2);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("lcRewards")).rewards.length),0,"no reward");
  await panel.locator("#recognitionCollection").click();assert.equal(await panel.locator(".recognition-reward-list").getByText(/undefined|Apoiador/).count(),0);assert.equal(await panel.locator("#showcase-apoiador").count(),1);await panel.locator("#recognitionCatalog").click();
  state.recognition=null;await p.evaluate(()=>{localStorage.removeItem("lcServerAwards");recognitionClearNotice();});await again();assert.equal(await thanks.count(),0,"a server without it shows nothing");pass("thank you of who supports");
- // A tournament counts when the person played it to the end, and only once.
- assert.equal(await p.evaluate(()=>recognitionTournament(1790000000000)),true);assert.deepEqual(await count(),["torneio"]);assert.equal(await p.evaluate(()=>recognitionTournament(1790000000001)),false);
+ // A tournament counts when the person played it to the end, each one once. The second adds to the same medal, and brings no other.
+ assert.equal(await p.evaluate(()=>recognitionTournament(1790000000000)),true);assert.deepEqual(await count(),["torneio"]);const cups=()=>p.evaluate(async()=>{const data=await recognitionTransaction(recognitionScope());return [recognitionTold(data,"torneio"),data.awards.filter(award=>award.id==="torneio").length];});
+ assert.deepEqual(await cups(),[1,1]);assert.equal(await p.evaluate(()=>recognitionTournament(1790000000000)),false,"the same one");assert.deepEqual(await cups(),[1,1]);
+ assert.equal(await p.evaluate(()=>recognitionTournament(1790000000001)),true);assert.deepEqual(await cups(),[2,1]);assert.equal(await p.evaluate(()=>recognitionTournament(1790000000001)),false,"the same one, again");assert.deepEqual(await cups(),[2,1]);
  await p.evaluate(async()=>{await recognitionTransaction(recognitionScope(),data=>{data.events=[];data.awards=[];return {changed:true,result:null}})});pass("tournament");
  await realLocalMatch(p);await checkEarned(["primeiro"]);assert.equal(await p.locator("#recognitionNotice").count(),0);pass("actual match and protected result");
  await openRecognition(p);await p.locator("#recognitionNotice").waitFor();

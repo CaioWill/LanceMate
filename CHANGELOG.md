@@ -2,6 +2,20 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.3.5 — 2026-12-28
+
+### Adicionado
+
+- **Medalhas que sobem de nível.** Em 29 conquistas, a mesma medalha vai de Bronze a Prata e Ouro, e a contagem continua depois da primeira. O que você já ganhou fica como está.
+- **Toque numa medalha** para ver o nível, o progresso e quanto falta.
+- **O widget da ligação pisca e sorri.** Os seis personagens se mexem de leve na tela inicial do Android. Com as animações do Android desligadas, o rosto fica parado.
+
+### Corrigido
+
+- **O aviso de lance que não pode sai junto com a lição**, por qualquer caminho.
+- **Avisos com o app em segundo plano:** o que o sistema não pôde mostrar espera você voltar, aparece uma vez e fica tempo suficiente para ler.
+- **Duas abas no mesmo navegador:** quando outra pessoa entra na conta dela, a segunda aba também mostra o progresso que chegou, em vez de ficar vazia.
+
 ## v1.3.4 — 2026-12-27
 
 ### Adicionado

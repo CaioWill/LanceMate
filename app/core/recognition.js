@@ -16,6 +16,36 @@ const RECOGNITION_SPEEDS=Object.freeze({bullet:["1+0","2+1"],blitz:["3+2","3+0",
 const RECOGNITION_OPENINGS=Object.freeze({siciliana:["e4","c5"],italiana:["e4","e5","Nf3","Nc6","Bc4"],francesa:["e4","e6"]});
 function recognitionSpeed(time){return Object.keys(RECOGNITION_SPEEDS).find(id=>RECOGNITION_SPEEDS[id].includes(time))||""}
 function recognitionOpening(moves){return Object.keys(RECOGNITION_OPENINGS).find(id=>RECOGNITION_OPENINGS[id].every((move,i)=>moves[i]===move))||""}
+/* The levels. The ledger keeps the facts up to the goal, as always. What comes after it is kept inside the award, in short: more has the
+   facts of what is counted here, and best is the count of the course at the last level. A version from before the levels, or the server,
+   finds nothing strange: it only does not carry these two. */
+const recognitionShort=(id,criterion)=>id.startsWith("task:"+criterion+":")?id.slice(criterion.length+6):id.slice(0,17);
+const recognitionTop=id=>RECOGNITION_LEVELS[id]?.at(-1)??RECOGNITION_RULES[id]?.goal??0;
+const recognitionFacts=(data,id)=>data.events.filter(e=>e.criteria.includes(id));
+const recognitionTold=(data,id)=>recognitionFacts(data,id).length+(data.awards.find(a=>a.id===id)?.more?.length||0);
+const recognitionStep=(id,count)=>RECOGNITION_LEVELS[id]?RECOGNITION_LEVELS[id].filter(goal=>count>=goal).length:0;
+const recognitionKept=(id,date)=>date<RECOGNITION_LEVELS_SINCE?RECOGNITION_METALS.indexOf(RECOGNITION_CATALOG.find(item=>item.id===id)?.was)+1:0;
+// Whether the metal people see changes from one count to the other.
+const recognitionRose=(id,date,before,after)=>recognitionStep(id,after)>Math.max(1,recognitionStep(id,before),recognitionKept(id,date));
+// One more fact after the goal. Answers whether the medal went up with it.
+function recognitionMore(data,id,fact){
+  const award=data.awards.find(a=>a.id===id),short=recognitionShort(fact,id),before=recognitionTold(data,id);
+  if(!award||!RECOGNITION_LEVELS[id]||before>=recognitionTop(id)||award.more?.includes(short)||recognitionFacts(data,id).some(e=>recognitionShort(e.id,id)===short))return null;
+  award.more=[...(award.more||[]),short].sort();
+  return recognitionRose(id,award.date,before,before+1);
+}
+// How many, whoever counts: the ledger, the course or the server. Null when it cannot be known now.
+function recognitionCount(item,data,course=item.course?courseFacts():null,server=recognitionServer()){
+  if(item.course)return Math.max(course?.[item.id]??0,data.awards.find(a=>a.id===item.id)?.best??0);
+  if(item.authority==="local")return recognitionTold(data,item.id);
+  return server?.counts[item.id]===undefined?null:Math.max(server.counts[item.id],server.best?.[item.id]??0);
+}
+// 0 without the medal; 1, 2 or 3 in a medal with levels.
+function recognitionLevel(item,data,count=recognitionCount(item,data)){
+  const grant=recognitionAwards(data).find(a=>a.id===item.id);
+  if(!grant||!item.levels)return 0;
+  return Math.max(1,recognitionStep(item.id,count||0),recognitionKept(item.id,grant.date));
+}
 // Last unlocks read from the ledger, so a cosmetic stays selectable offline. Cosmetic only; never an authority.
 function recognitionRemember(data,key){
   try{localStorage.setItem("lcRewards",JSON.stringify({key,rewards:RECOGNITION_CATALOG.filter(a=>recognitionAwards(data,key).some(x=>x.id===a.id)).flatMap(a=>a.reward??[])}))}catch(_){}
@@ -42,8 +72,11 @@ async function recognitionAsk(scope){
   const before=recognitionServer(scope.key)?.awards||[],wanted=RECOGNITION_CATALOG.filter(a=>a.authority==="server");
   const awards=wanted.filter(a=>Number.isFinite(Date.parse(answer.awards[a.id]))).map(a=>({id:a.id,date:Date.parse(answer.awards[a.id])}));
   const counts=Object.fromEntries(wanted.map(a=>[a.id,answer.counts[a.id]]).filter(([,n])=>Number.isSafeInteger(n)&&n>=0));
-  try{localStorage.setItem(RECOGNITION_SERVER,JSON.stringify({key:scope.key,badge:answer.badge||"",counts,awards}))}catch(_){}
-  return awards.filter(a=>!before.some(x=>x.id===a.id));
+  // A game erased from the server takes no level away here.
+  const last=recognitionServer(scope.key),best=Object.fromEntries(Object.keys(counts).map(id=>[id,Math.max(counts[id],last?.best?.[id]??0,last?.counts?.[id]??0)]));
+  const up=({id,date})=>last&&recognitionRose(id,date,Math.max(last.best?.[id]??0,last.counts?.[id]??0),best[id]??0);
+  try{localStorage.setItem(RECOGNITION_SERVER,JSON.stringify({key:scope.key,badge:answer.badge||"",counts,best,awards}))}catch(_){}
+  return awards.filter(a=>!before.some(x=>x.id===a.id)||up(a));
 }
 const recognitionIssued=new WeakMap(),recognitionDenied=new WeakSet();
 let recognitionGeneration=0,recognitionExpiry=0,recognitionDB=null,recognitionGame=null,recognitionView=null,recognitionNotice=null,recognitionPending=false,recognitionPresenting=false;
@@ -151,7 +184,10 @@ function recognitionValidate(data,key){
   if(new Set(data.events.map(e=>e.id)).size!==data.events.length)throw new Error("Recognition duplicate event");
   for(const a of data.awards){
     const rule=RECOGNITION_RULES[a?.id];
+    const room=recognitionTop(a?.id)-(rule?.goal??0);
     if(!rule||a.version!==rule.version||typeof a.seen!=="boolean"||!Number.isFinite(a.date)||
+      a.more!==undefined&&(!Array.isArray(a.more)||rule.source==="course"||a.more.length>room||new Set(a.more).size!==a.more.length||a.more.some(id=>typeof id!=="string"||!/^[A-Za-z0-9_.:\/-]{1,160}$/.test(id)))||
+      a.best!==undefined&&(rule.source!=="course"||!Number.isSafeInteger(a.best)||a.best<1)||
       data.events.filter(e=>e.criteria.includes(a.id)).length<rule.goal)throw new Error("Recognition award invalid");
   }
   if(new Set(data.awards.map(a=>a.id)).size!==data.awards.length)throw new Error("Recognition duplicate award");
@@ -201,7 +237,7 @@ const recognitionOrder=(a,b)=>a.date-b.date||(a.id<b.id?-1:a.id>b.id?1:0);
 const recognitionCriteria=(...lists)=>Object.keys(RECOGNITION_RULES).filter(id=>lists.some(list=>list.includes(id)));
 function recognitionCopy(data){
   return {schema:1,events:data.events.map(e=>({...e,criteria:recognitionCriteria(e.criteria)})).sort(recognitionOrder),
-    awards:data.awards.map(({id,version,date})=>({id,version,date})).sort(recognitionOrder)};
+    awards:data.awards.map(({id,version,date,more,best})=>({id,version,date,...(more?.length?{more}:{}),...(best?{best}:{})})).sort(recognitionOrder)};
 }
 // Every fact of both, once, and the awards they add up to: the same result whichever device joins first.
 function recognitionJoin(data,copy){
@@ -211,9 +247,10 @@ function recognitionJoin(data,copy){
     const same=facts.get(event.id);
     facts.set(event.id,same?{...same,criteria:recognitionCriteria(same.criteria,event.criteria)}:event);
   }
-  const events=[];
+  const events=[],after={};
   for(const event of facts.values()){
     const criteria=event.criteria.filter(id=>(count[id]||0)<RECOGNITION_RULES[id].goal);
+    for(const id of event.criteria)if(!criteria.includes(id)&&RECOGNITION_LEVELS[id])(after[id]??=[]).push(recognitionShort(event.id,id));
     for(const id of criteria)count[id]=(count[id]||0)+1;
     if(criteria.length)events.push({...event,criteria});
   }
@@ -221,7 +258,17 @@ function recognitionJoin(data,copy){
     const mine=data.awards.find(a=>a.id===id),theirs=other.awards.find(a=>a.id===id);
     const date=mine||theirs?Math.min(mine?.date??Infinity,theirs?.date??Infinity):events.filter(e=>e.criteria.includes(id)).at(-1).date;
     // What the other device already celebrated is not news here; what only the two together complete is.
-    return {id,version:RECOGNITION_RULES[id].version,date,seen:mine?mine.seen:theirs?true:!data.celebrate};
+    const award={id,version:RECOGNITION_RULES[id].version,date,seen:mine?mine.seen:theirs?true:!data.celebrate};
+    if(!RECOGNITION_LEVELS[id])return award;
+    const own=events.filter(e=>e.criteria.includes(id)).map(e=>recognitionShort(e.id,id)),room=recognitionTop(id)-RECOGNITION_RULES[id].goal;
+    const more=RECOGNITION_RULES[id].source==="course"?[]:[...new Set([...(after[id]||[]),...(mine?.more||[]),...(theirs?.more||[])])].filter(fact=>!own.includes(fact)).sort().slice(0,room);
+    if(more.length)award.more=more;
+    const best=Math.max(mine?.best??0,theirs?.best??0);
+    if(best)award.best=best;
+    // A level that only the two together reach is news here; one the other device already had is not.
+    const told=(from,list)=>from?recognitionFacts(list,id).length+(from.more?.length||0):0;
+    if(mine?.seen&&data.celebrate&&!best&&recognitionRose(id,date,Math.max(told(mine,data),told(theirs,other)),own.length+more.length))award.seen=false;
+    return award;
   });
   data.events=events;data.awards=awards;
 }
@@ -265,9 +312,15 @@ async function recognitionFinish(capture,criteria,conditions){
     const date=Date.now(),{source,id}=capture,scope=checked?capture.scope:recognitionOnDevice();
     const result=await recognitionTransaction(scope,data=>{
       if(data.events.some(e=>e.id===id))return {changed:false,result:false};
-      const relevant=criteria.filter(c=>RECOGNITION_RULES[c]?.source===source&&
-        data.events.filter(e=>e.criteria.includes(c)).length<RECOGNITION_RULES[c].goal);
-      if(!relevant.length)return {changed:false,result:false};
+      const own=criteria.filter(c=>RECOGNITION_RULES[c]?.source===source);
+      const relevant=own.filter(c=>recognitionFacts(data,c).length<RECOGNITION_RULES[c].goal);
+      let grew=false;
+      for(const c of own)if(!relevant.includes(c)){
+        const up=recognitionMore(data,c,id);
+        if(up!==null)grew=true;
+        if(up)data.awards.find(a=>a.id===c).seen=!data.celebrate;
+      }
+      if(!relevant.length)return {changed:grew,result:grew};
       data.events.push({id,source,criteria:relevant,version:1,authority:"local",state:"confirmed-local",date,conditions,provenance:RECOGNITION_PROOFS[scope.device?1:0],dependencies:RECOGNITION_DEPENDENCIES[source].split(",")});
       for(const c of relevant){
         if(!data.awards.some(a=>a.id===c)&&data.events.filter(e=>e.criteria.includes(c)).length>=RECOGNITION_RULES[c].goal)
@@ -328,8 +381,10 @@ function recognitionSavedGame(x){
   return {capture:record.capture,criteria,conditions};
 }
 
-function recognitionSafeForNotice(){
-  if(typeof tab==="undefined"||document.hidden||document.querySelector("dialog[open]")||seasonalProtected())return false;
+// There is a place for the notice; what is already on the screen stays there while the app is out of sight.
+const recognitionSafeForNotice=()=>!document.hidden&&recognitionPlaceForNotice();
+function recognitionPlaceForNotice(){
+  if(typeof tab==="undefined"||document.querySelector("dialog[open]")||seasonalProtected())return false;
   return ["achievements","profile","config","more","community","analysis","hist"].includes(tab)||
     tab==="english"&&!appShell.full()&&!appShell.busy()||tab==="jogar"&&!matchOpen||tab==="aprender"&&learnSection==="home"&&!puzzle&&!master&&!studio;
 }
@@ -353,7 +408,7 @@ async function recognitionMaybeCelebrate(){
       return {changed:true,result:data.celebrate?pending:[]};
     });
     if(awards===null)return;
-    if(!recognitionCurrent(scope)||!recognitionSafeForNotice()||tab!==destination)return;
+    if(!recognitionCurrent(scope)||!recognitionPlaceForNotice()||tab!==destination)return;
     recognitionPending=false;
     if(awards.length&&typeof renderRecognitionNotice==="function")renderRecognitionNotice(awards,scope);
   }catch(_){}

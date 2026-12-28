@@ -30,14 +30,32 @@ function englishFacts() {
 }
 // The days in a row are of the two courses: the longest row ever counts, so a day without a lesson takes no medal away.
 const courseFacts=()=>{const {best}=studyDays.state();return {...englishFacts(),"dias-semana":best,"dias-mes":best,"dias-cem":best,"dias-ano":best};};
+async function recognitionRise(scope,id,count,tell=true) {
+  const up=await recognitionTransaction(scope,data=>{
+    const award=data.awards.find(award=>award.id===id);
+    if (!award||count<=(award.best??0)) return {changed:false,result:false};
+    const rose=recognitionRose(id,award.date,award.best??0,count);
+    award.best=count;if (tell&&rose) award.seen=!data.celebrate;
+    return {changed:true,result:true};
+  });
+  if (!up) return;
+  if (typeof syncTouch==="function") syncTouch("awards");
+  if (tell&&recognitionCurrent(scope)) {recognitionPending=true;if (tab==="achievements") renderAchievements();else recognitionMaybeCelebrate();}
+}
 async function recognitionCourse() {
   try {
     const facts=courseFacts();
     for (const item of RECOGNITION_CATALOG) if (item.course&&facts[item.id]>=item.goal) {
       const scope=recognitionPlace()||recognitionOnDevice();if (!scope) return;
-      if ((await recognitionTransaction(scope)).awards.some(award=>award.id===item.id)) continue;
+      const award=(await recognitionTransaction(scope)).awards.find(award=>award.id===item.id), count=facts[item.id];
+      if (award) {
+        // The medal went up: the count of now stays with it, so the level does not depend on the course staying on this device.
+        if (recognitionStep(item.id,count)>recognitionStep(item.id,award.best??item.goal)) await recognitionRise(scope,item.id,count);
+        continue;
+      }
       const capture=recognitionBegin("course","course:"+item.id);recognitionTouch(capture);
-      await recognitionFinish(capture,[item.id],{count:facts[item.id]});
+      // Finished at once with more than the first goal: it is one notice, already in its level.
+      if (await recognitionFinish(capture,[item.id],{count})&&recognitionStep(item.id,count)>1) await recognitionRise(recognitionPlace()||scope,item.id,count,false);
     }
   } catch(_) {/* An achievement never interrupts the course. */}
 }

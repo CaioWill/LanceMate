@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Original catalogue, localized; mock progress intentionally omitted.
+/* goal: what gives the medal. levels: the same medal goes on from bronze to silver and gold, and the first one is always the goal.
+   was: the metal it was drawn in before the levels existed; who has it from then keeps at least that one.
+   next: a medal of one event, or a mark that already has the following ones: the window tells how far the next is. */
 const RECOGNITION_CATALOG=[
   {
     "id": "fundamentos",
@@ -64,6 +67,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 15, 50],
     "authority": "local",
     "reward": "board:crepusculo"
   },
@@ -108,6 +112,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 2,
+    "levels": [2, 10, 30],
+    "was": "silver",
     "authority": "local",
     "reward": "title:estudioso"
   },
@@ -130,6 +136,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 15, 50],
     "authority": "local",
     "reward": "avatar:torre"
   },
@@ -152,6 +159,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 10, 25],
+    "was": "silver",
     "authority": "local",
     "reward": "palette:aurora"
   },
@@ -174,6 +183,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 2,
+    "levels": [2, 4, 6],
+    "was": "silver",
     "authority": "local",
     "reward": "frame:aurora"
   },
@@ -196,6 +207,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "community",
     "goal": 1,
+    "next": "legado",
     "authority": "server",
     "reward": "emblem:comunidade"
   },
@@ -218,6 +230,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "community",
     "goal": 1,
+    "levels": [1, 3, 10],
+    "was": "silver",
     "authority": "server",
     "reward": "frame:bronze"
   },
@@ -240,6 +254,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 1,
+    "next": "veterano",
     "authority": "local",
     "reward": "avatar:dama"
   },
@@ -262,6 +277,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 50,
+    "levels": [50, 100, 250],
+    "was": "gold",
     "authority": "local",
     "reward": "frame:bronze"
   },
@@ -284,6 +301,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 1,
+    "levels": [1, 10, 30],
     "authority": "local",
     "reward": "avatar:cavalo"
   },
@@ -306,6 +324,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "competition",
     "goal": 5,
+    "levels": [5, 25, 100],
     "authority": "server",
     "reward": "frame:aurora"
   },
@@ -328,6 +347,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "competition",
     "goal": 3,
+    "levels": [3, 15, 50],
+    "was": "silver",
     "authority": "server",
     "reward": "title:explorador"
   },
@@ -350,6 +371,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 5,
+    "levels": [5, 25, 100],
     "authority": "local",
     "reward": "avatar:torre"
   },
@@ -372,6 +394,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 5,
+    "levels": [5, 25, 100],
     "authority": "local",
     "reward": "board:crepusculo"
   },
@@ -394,6 +417,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 5,
+    "levels": [5, 25, 100],
     "authority": "local",
     "reward": "frame:aurora"
   },
@@ -416,6 +440,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 3,
+    "levels": [3, 10, 30],
+    "was": "silver",
     "authority": "local",
     "reward": "palette:aurora"
   },
@@ -438,6 +464,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 5,
+    "levels": [5, 20, 50],
     "authority": "local",
     "reward": "pieces:geometrico"
   },
@@ -460,6 +487,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 10, 25],
+    "was": "silver",
     "authority": "local",
     "reward": "title:explorador"
   },
@@ -482,6 +511,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 5,
+    "levels": [5, 20, 50],
     "authority": "local",
     "reward": "title:estudioso"
   },
@@ -504,6 +534,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 5,
+    "levels": [5, 20, 50],
     "authority": "local",
     "reward": "board:pinho"
   },
@@ -526,6 +557,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 6, 10],
+    "was": "silver",
     "authority": "local",
     "reward": "avatar:cavalo"
   },
@@ -548,6 +581,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 6, 8],
+    "was": "silver",
     "authority": "local",
     "reward": "palette:aurora"
   },
@@ -570,6 +605,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 4, 6],
+    "was": "silver",
     "authority": "local",
     "reward": "title:estudioso"
   },
@@ -592,6 +629,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "learning",
     "goal": 3,
+    "levels": [3, 8, 15],
+    "was": "gold",
     "authority": "local",
     "reward": "frame:aurora"
   },
@@ -636,6 +675,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "competition",
     "goal": 1,
+    "levels": [1, 5, 15],
+    "was": "silver",
     "authority": "local",
     "reward": "emblem:comunidade"
   },
@@ -746,6 +787,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 1,
+    "next": "en-meio",
     "authority": "local",
     "course": true,
     "reward": "frame:folha"
@@ -769,6 +811,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 7,
+    "levels": [7, 30, 100],
+    "was": "silver",
     "authority": "local",
     "course": true,
     "reward": "palette:aurora"
@@ -792,6 +836,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 500,
+    "levels": [500, 1500, 3000],
+    "was": "gold",
     "authority": "local",
     "course": true,
     "reward": "title:estudioso"
@@ -815,6 +861,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 200,
+    "levels": [200, 600, 1200],
+    "was": "silver",
     "authority": "local",
     "course": true,
     "reward": "avatar:torre"
@@ -838,6 +886,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 1,
+    "levels": [1, 2, 3],
+    "was": "silver",
     "authority": "local",
     "course": true,
     "reward": "frame:bronze"
@@ -884,6 +934,8 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 30,
+    "levels": [30, 100, 300],
+    "was": "silver",
     "authority": "local",
     "course": true,
     "reward": "avatar:dama"
@@ -907,6 +959,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 1,
+    "levels": [1, 10, 30],
     "authority": "local",
     "course": true,
     "reward": "avatar:cavalo"
@@ -930,6 +983,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "english",
     "goal": 29,
+    "next": "en-completo",
     "authority": "local",
     "course": true,
     "reward": "board:pinho"
@@ -976,6 +1030,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 7,
+    "next": "dias-mes",
     "authority": "local",
     "course": true
   },
@@ -998,6 +1053,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 30,
+    "next": "dias-cem",
     "authority": "local",
     "course": true
   },
@@ -1020,6 +1076,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "participation",
     "goal": 100,
+    "next": "dias-ano",
     "authority": "local",
     "course": true
   },
@@ -1046,3 +1103,6 @@ const RECOGNITION_CATALOG=[
     "course": true
   }
 ];
+const RECOGNITION_METALS=["bronze","silver","gold"],RECOGNITION_LEVELS=Object.freeze(Object.fromEntries(RECOGNITION_CATALOG.filter(item=>item.levels).map(item=>[item.id,item.levels])));
+// The day the levels arrived. The date comes with the award, so every device answers the same.
+const RECOGNITION_LEVELS_SINCE=Date.UTC(2026,11,29,3);

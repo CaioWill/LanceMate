@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- The closed eyes come and go in less than a fifth of a second and stay out until the next turn. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:fillAfter="true" android:interpolator="@android:interpolator/linear">
+    <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="50" />
+    <alpha android:fromAlpha="1" android:toAlpha="0" android:startOffset="110" android:duration="60" />
+</set>

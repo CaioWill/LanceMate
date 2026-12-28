@@ -32,6 +32,15 @@ final class CallPlan {
                 : Math.min(1, Math.min((width - 16) / name, Math.max(18, height * .3f) / tall)); // the drawing keeps most of a small one
     }
 
+    /** Milliseconds between two turns: a blink in two of every three, a smile in one of every six. */
+    static int blinks(String person) {
+        return new int[]{6200, 6500, 5800, 7000, 7400, 6000}[PEOPLE.indexOf(known(person))];
+    }
+
+    static int smiles(String person) {
+        return new int[]{4100, 3900, 4400, 4200, 3700, 4500}[PEOPLE.indexOf(known(person))];
+    }
+
     static String known(String person) {
         return PEOPLE.contains(person) ? person : PEOPLE.get(0);
     }

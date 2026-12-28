@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- tools/call-art/widget.cjs -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_maya_smile_part" android:insetLeft="34.2188%" android:insetTop="37.0313%" android:insetRight="34.0625%" android:insetBottom="51.875%" />

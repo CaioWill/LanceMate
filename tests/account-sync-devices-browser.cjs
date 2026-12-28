@@ -164,7 +164,9 @@ const cases={
     const old=await t.context.newPage();old.on("pageerror",e=>o.errors.push("aba velha: "+e.message));await old.goto(process.env.LANCE_TEST_URL);await old.waitForFunction(()=>typeof historyReady!=="undefined"&&onlineRoom.session);
     await old.evaluate(async()=>{await historyReady;window.old=1;openShellDestination("english");await new Promise(ok=>appShell.whenReady(ok));const store=document.querySelector("#englishFrame").contentWindow.EnglishStore;store.data.began=true;store.data.M.done["1.A9"]={ok:true,ts:Date.now(),times:1};});
     await t.signOut();const born=await t.born();await t.signIn("bia");await t.page.waitForFunction(born=>window.born!==born,born,{timeout:20000});await t.sees("o da bia",x=>x.games.join()==="da bia");
-    await old.waitForFunction(()=>!window.old&&typeof historyReady!=="undefined"&&onlineRoom.session,null,{timeout:8000});await old.evaluate(()=>historyReady);
+    await old.waitForFunction(()=>!window.old&&typeof historyReady!=="undefined"&&onlineRoom.session,null,{timeout:8000});await old.evaluate(()=>historyReady).catch(()=>{});
+    // O progresso da Bia chega da conta depois de a aba abrir: a aba tem de se atualizar sozinha, nos mesmos 8 s.
+    await old.waitForFunction(()=>!window.old&&typeof historyReady!=="undefined"&&onlineRoom.session&&H.length,null,{timeout:8000}).catch(()=>{});
     assert.deepEqual(await old.evaluate(()=>H.map(x=>x.opponent)),["da bia"],"a aba velha continuou com a ana");
     await old.evaluate(()=>addHistoryGame({d:"25/12/2026",playedAt:Date.now(),m:"bot",variant:"bot",r:"Empate",mv:["e4","e5"],fav:0,c:"w",opponent:"na outra aba da bia",dl:1,ratingAfter:{...RT}}));
     await c.sees("a partida da outra aba",x=>x.games.includes("na outra aba da bia"));await t.reopen();await wait(3000);const x=await t.has();assert(!x.games.some(g=>/ana$/.test(g)),"misturou: "+x.games);assert.deepEqual(x.english,["1.A2"],"o inglês da ana foi para a bia");

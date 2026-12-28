@@ -188,3 +188,31 @@ select:not([multiple]) {
 .study-days-week [data-today]:not([data-done]) i { border:2px dashed var(--accent); }
 .study-days-week .icon { position:static; width:56%; height:56%; fill:none; stroke:currentColor; stroke-width:3; }
 @media(min-width:600px) { .study-days-week { flex:0 0 392px; } }
+
+/* One medal of the collection: what it is now, the three metals it passes through, and what is missing. */
+.app-medal .app-window-body { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:2px 20px 20px; text-align:center; }
+.app-medal .app-window-body :is(p,span,strong,li) { hyphens:none; }
+.app-medal .app-window-body p { margin:0; max-width:none; font-size:calc(15px*var(--fontScale,1)); line-height:1.45; color:var(--muted); text-align:center; text-align-last:center; text-wrap:balance; }
+.app-medal .achievement-now { display:grid; justify-items:center; gap:2px; }
+.app-medal .achievement-now img { width:112px; height:112px; margin-bottom:4px; }
+.app-medal .achievement-now strong { font-size:calc(20px*var(--fontScale,1)); line-height:1.25; color:var(--text); }
+.app-medal .achievement-now span { font-size:calc(14px*var(--fontScale,1)); line-height:1.4; color:var(--muted); text-wrap:balance; }
+.app-medal .achievement-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:12px 4px; list-style:none; border:1px solid var(--line); border-radius:12px; }
+.app-medal .achievement-steps li { display:grid; justify-items:center; gap:2px; min-width:0; margin:0; font-size:calc(14px*var(--fontScale,1)); line-height:1.3; color:var(--muted); }
+.app-medal .achievement-steps strong { font-weight:600; color:var(--muted); }
+.app-medal .achievement-steps [aria-current] strong { color:var(--text); font-weight:750; text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:3px; text-underline-offset:4px; }
+.app-medal .achievement-steps strong { margin-bottom:3px; }
+.app-medal .achievement-medal { position:relative; display:block; width:48px; height:48px; margin-bottom:4px; }
+.app-medal .achievement-medal img { display:block; width:48px; height:48px; }
+.app-medal .achievement-medal.locked img { filter:grayscale(1) contrast(.8); opacity:.5; }
+.app-medal .achievement-medal svg { position:absolute; inset:auto -5px -2px auto; margin:0; width:22px; height:22px; }
+.app-medal .achievement-medal circle { fill:var(--panel); stroke:var(--line); stroke-width:1.5; }
+.app-medal .achievement-medal path { fill:none; stroke:var(--text); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+.app-medal .achievement-way { display:grid; gap:8px; }
+.app-medal .achievement-way h3 { margin:0; font-size:calc(15px*var(--fontScale,1)); color:var(--text); text-align:center; }
+.app-medal .achievement-way strong { color:var(--text); }
+.app-medal progress { display:block; width:100%; height:8px; appearance:none; border:0; border-radius:4px; background:var(--raised); overflow:hidden; }
+.app-medal progress::-webkit-progress-bar { background:var(--raised); border-radius:4px; }
+.app-medal progress::-webkit-progress-value { background:var(--accent); border-radius:4px; }
+.app-medal progress::-moz-progress-bar { background:var(--accent); border-radius:4px; }
+@media(max-height:430px) { .app-medal .achievement-now img { width:64px; height:64px; } }

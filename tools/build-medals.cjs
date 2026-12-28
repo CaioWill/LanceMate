@@ -3,6 +3,8 @@
    The rule of the family:
    - Canvas 64×64. A disc of metal, a field of enamel, one symbol in relief and two ribbon tails below. Light from the top left.
    - Metal and outline say the effort: bronze is a plain disc, silver is scalloped, gold is a sun with points. Colour is never the only sign.
+   - A medal with levels (levels in recognition-catalog.js) is drawn in the three metals, id.svg, id-silver.svg and id-gold.svg; the metal below is
+     only of the ones without levels.
    - Enamel and ribbon say the group: learning green, participation blue, competition wine, community purple, English orange.
    - One symbol, filled, ivory, inside a circle of 15 around the centre. Details are cut in the dark enamel, 1.4 or wider. Gold only for one accent.
    - No text except one or two letters or digits drawn as shapes. Locked medals use the same file; the page takes the colour away. */
@@ -88,6 +90,10 @@ function medal([metal,group,ivory,cut="",gold=""]){
 module.exports={MEDALS,medal};
 if(require.main===module){
   const out=process.argv[2]||path.join(__dirname,"../app/raw/achievement-art");
-  for(const [id,item] of Object.entries(MEDALS))fs.writeFileSync(path.join(out,id+".svg"),medal(item));
-  console.log(Object.keys(MEDALS).length+" medals");
+  const levels=new Function(fs.readFileSync(path.join(__dirname,"../app/core/recognition-catalog.js"),"utf8")+";return RECOGNITION_LEVELS;")();
+  let count=0;
+  for(const [id,[metal,...rest]] of Object.entries(MEDALS))for(const now of levels[id]?["bronze","silver","gold"]:[metal]){
+    fs.writeFileSync(path.join(out,id+(levels[id]&&now!=="bronze"?"-"+now:"")+".svg"),medal([now,...rest]));count++;
+  }
+  console.log(count+" medals");
 }

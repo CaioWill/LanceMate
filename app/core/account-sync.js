@@ -291,7 +291,10 @@ const accountSync=(()=>{
       crowded||=got.full;
       if (!same(who)||!mine()) return;
       try {
-        if (open) await land(got,from);
+        if (open) {
+          const came=await land(got,from), first=begun===who.key;begun="";
+          if (came&&first) accountPeople.tellTabs(); // the other tabs opened again before it arrived, and would stay empty
+        }
         else {
           if (got.changed.length) hold();
           keep(now=>{now.times=got.hold.times;now.rates=got.hold.rates;});
@@ -340,7 +343,7 @@ const accountSync=(()=>{
       try {result=await ask(who,{type:id+"Write",revision:at.revision,progress:send},60000);}
       catch (error) {if (CHANGED.test(error.message)) continue;throw error;}
       if (result?.revision!==at.revision+1) {if (result?.revision!==at.revision) throw new Error("O serviço retornou uma cópia inválida.");}
-      base.lines[id]={revision:result.revision,copy:plain(send),read:result.revision};
+      base.lines[id]={revision:result.revision,copy:plain(send),read:result.revision};source.told?.(send);
       await saveLine(id);return;
     }
     throw new Error("busy");
@@ -451,6 +454,7 @@ const accountSync=(()=>{
 
   /* ---------- when ---------- */
   const broken={}; // twice wrong, it waits for the next opening of the app
+  let begun=""; // the account that has just come in here: its progress is still on the way
   let vacant=""; // the account that had nothing, on a device that has nothing
   let timer=0, first=0, running=null, more=false, looking=true, told=null, fails=0, until=0, status="", why="", done=0, person=null;
   function plan(wait,look=false) {
@@ -488,7 +492,7 @@ const accountSync=(()=>{
       if (state().fresh) {
         // Someone who has just come in, with nothing here and nothing there: an empty copy would make their other device ask whose it is.
         if (!worked(await snapshot())) {const numbers=await versions(who);if (numbers&&!Object.values(numbers).some(Boolean)) {vacant=who.key;return "blank";}}
-        keep(now=>{delete now.fresh;});
+        keep(now=>{delete now.fresh;});begun=who.key;
       }
       await opened;
       await remembered(who.key);

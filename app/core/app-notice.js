@@ -105,7 +105,8 @@ const appNotice=(()=>{
     queue=queue.filter(notice=>!which(notice));
     if (shown()&&which(current.notice)) {const here=current;off(here);here.node.remove();if (queue.length) setTimeout(next,60);}
   }
-  document.addEventListener("visibilitychange",()=>{if (shown()) (document.hidden?pause:resume)(current,"hidden");});
+  // Who comes back has the whole time to read it.
+  document.addEventListener("visibilitychange",()=>{if (!shown()) return;if (document.hidden) pause(current,"hidden");else {current.left=TIME;resume(current,"hidden");}});
 
   return Object.freeze({show,giveWay,drop,get on() {return Boolean(shown());},waitWhile(rule) {busy=rule;}});
 })();

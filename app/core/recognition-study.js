@@ -25,7 +25,8 @@ async function recognitionTask(criterion,key,kind) {
     const scope=recognitionPlace()||recognitionOnDevice(),id="task:"+criterion+":"+key;
     if(!scope||!/^[a-z0-9:_./-]{1,160}$/i.test(criterion+":"+key))return false;
     const data=await recognitionTransaction(scope);
-    if(data.awards.some(award=>award.id===criterion)||data.events.some(event=>event.id===id))return false;
+    if(recognitionTold(data,criterion)>=recognitionTop(criterion)||data.events.some(event=>event.id===id)||
+      data.awards.find(award=>award.id===criterion)?.more?.includes(recognitionShort(id,criterion)))return false;
     const capture=recognitionBegin("study-task",id);
     recognitionTouch(capture);
     return await recognitionFinish(capture,[criterion],{correct:true,kind});

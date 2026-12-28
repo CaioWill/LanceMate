@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/lancemate_icon_chess_dark" />
+    <foreground android:drawable="@drawable/lancemate_monogram_chess_dark" />
+    <monochrome android:drawable="@drawable/lancemate_monochrome" />
+</adaptive-icon>

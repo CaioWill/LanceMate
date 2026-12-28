@@ -7,7 +7,7 @@ html[data-startup] {background:var(--bg,#f5f3ed);color:var(--text,#1d302b)}
 @media(prefers-color-scheme:dark){html[data-startup]:not([data-theme]){background:#171f20;color:#edf0e7}}
 html[data-startup][data-theme="dark"]{background:var(--bg,#171f20);color:var(--text,#edf0e7);color-scheme:dark}
 html[data-startup] body > :not(#startupScreen):not(script):not(style){visibility:hidden!important}
-#startupScreen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));box-sizing:border-box;background:var(--bg,inherit);color:var(--text,inherit);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center}
+#startupScreen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:max(20px,env(safe-area-inset-top)) max(20px,var(--edge-right,env(safe-area-inset-right,0px))) max(20px,env(safe-area-inset-bottom)) max(20px,var(--edge-left,env(safe-area-inset-left,0px)));box-sizing:border-box;background:var(--bg,inherit);color:var(--text,inherit);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center}
 #startupScreen[hidden]{display:none!important}
 #startupScreen .startup-content{width:min(100%,28rem);display:grid;justify-items:center;gap:12px;min-width:0}
 #startupScreen .startup-mark{display:block;width:clamp(64px,18vmin,104px);height:auto;aspect-ratio:1;border-radius:16%;object-fit:contain}
@@ -206,7 +206,7 @@ dialog::backdrop{background:#0008}
 .bot-levels{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .bot-levels button{min-height:44px;font-size:.83rem;padding:5px}
 #startConfigured{width:100%;margin-top:7px}
-.setup-side{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.setup-side select{flex:0 1 190px;min-width:0}
+.setup-side{container-type:inline-size;margin:4px 0}
 #startConfigured:disabled{opacity:.52}
 #timePreview{font-size:.88rem;padding:8px 0 2px}
 #studyPanel{padding:10px 12px;border-radius:12px;background:var(--card)}
@@ -247,8 +247,8 @@ nav .on{color:var(--pri)}
 nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 #settingsNav svg,#quickPlay svg{position:static;inset:auto;width:24px;height:24px}
 #quickPlayBounds{position:fixed;pointer-events:none;visibility:hidden;
-  inset:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
-    calc(var(--nav-height) + env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px))}
+  inset:max(12px,env(safe-area-inset-top,0px)) max(12px,var(--edge-right,env(safe-area-inset-right,0px)))
+    calc(var(--nav-height) + env(safe-area-inset-bottom,0px) + 12px) max(12px,var(--edge-left,env(safe-area-inset-left,0px)))}
 #quickPlay[hidden],#quickConventional[hidden],#quickPlayConventional[hidden]{display:none}
 .setup-options button{border-radius:8px}
 .setup-options button:is(:focus-visible,:active):not(.on),#appNav button:is(:focus-visible,:active):not(.on){
@@ -262,7 +262,7 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 .learn-home .setup-options{align-content:start}
 .learn-home [aria-labelledby="learnPathHeading"] .setup-options button{border-inline-start:3px solid var(--pri)}
 @media(min-width:680px){.learn-home #learnExploreHeading+.setup-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#appNav{gap:3px;padding:3px max(4px,env(safe-area-inset-right,0px)) 3px max(4px,env(safe-area-inset-left,0px));overflow:auto}
+#appNav{gap:3px;padding:3px max(4px,var(--edge-right,env(safe-area-inset-right,0px))) 3px max(4px,var(--edge-left,env(safe-area-inset-left,0px)));overflow:auto}
 #appNav button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
   flex:1 1 0;min-width:44px;min-height:44px;padding:3px 4px;border:0;border-radius:8px;font-size:clamp(.7rem,2.8vw,.87rem);line-height:1.15}
 #appNav button.on{background:color-mix(in srgb,var(--card),var(--pri) 14%);color:var(--ink);box-shadow:inset 0 -2px var(--pri)}
@@ -296,9 +296,9 @@ nav #settingsNav{flex:0 0 52px;font-size:1.5rem;display:grid;place-items:center}
 .bot-levels strong{font-variant-numeric:tabular-nums;color:var(--pri)}
 .settings-card{background:var(--card);border-radius:14px;padding:12px;margin:8px 0 13px}
 .settings-card h2{margin:0 0 7px;font-size:1.06rem}
-.settings-card label{display:grid;grid-template-columns:minmax(6rem,1fr) minmax(0,1.25fr);gap:8px;align-items:center;
+.settings-card label,.setup-side label{display:grid;grid-template-columns:minmax(6rem,1fr) minmax(0,1.25fr);gap:8px;align-items:center;
   font-size:.9rem;padding:5px 0;font-weight:700}
-.settings-card input,.settings-card select{width:100%;min-height:42px;padding:4px 8px;
+.settings-card input,.settings-card select,.setup-side select{width:100%;min-height:42px;padding:4px 8px;
   font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:8px}
 #repLine textarea{width:100%;min-height:5rem;resize:vertical;padding:6px 8px;font:inherit;color:var(--ink);
   background:var(--bg);border:1px solid var(--edge);border-radius:8px}
@@ -600,6 +600,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
       <button id="physicalClockRemove" type="button" data-ui-text="Remover último período">Remover último período</button>
       <button type="submit" class="on" data-ui-text="Preparar relógio">Preparar relógio</button>
     </div>
+    <button id="physicalClockPrevious" type="button" class="clock-log-open" data-ui-text="Lances e tempos da última partida" hidden>Lances e tempos da última partida</button>
     <small class="clock-instruction" data-ui-text="O relógio continua em segundo plano. Ao fechar este painel, ele pausa.">O relógio continua em segundo plano. Ao fechar este painel, ele pausa.</small>
     <small class="clock-instruction" data-ui-text="Conclua seu lance no tabuleiro físico e toque no relógio da sua cor.">Conclua seu lance no tabuleiro físico e toque no relógio da sua cor.</small>
   </form>
@@ -615,6 +616,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
         <button id="physicalClockReset" type="button" data-ui-text="Reiniciar">Reiniciar</button>
         <button id="physicalClockConfigure" type="button" data-ui-text="Configurar">Configurar</button>
       </div>
+      <button id="physicalClockSummary" type="button" class="clock-log-open" data-ui-text="Lances e tempos" hidden>Lances e tempos</button>
       <details id="physicalClockAdjustPanel" hidden>
         <summary data-ui-text="Ajustar tempo (segundos)">Ajustar tempo (segundos)</summary>
         <form id="physicalClockAdjust" hidden>
@@ -631,7 +633,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
   </section>
 </dialog>
 
-<section id="morePage" hidden><div class="shell-tasks explorelist"><button class="task" id="moreLibrary" data-only="chess" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9" y="4" width="5" height="16" rx="1"/><path d="m16 5 4-1 3 15-4 1z"/></svg></span><span class="tasktext"><strong data-ui-text="Biblioteca">Biblioteca</strong><span data-ui-text="Partidas comentadas">Partidas comentadas</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreProfile" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="tasktext"><strong data-ui-text="Meu perfil">Meu perfil</strong><span data-ui-text="Estatísticas e privacidade">Estatísticas e privacidade</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreAchievements" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8m-4-9 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></span><span class="tasktext"><strong data-ui-text="Conquistas">Conquistas</strong><span data-ui-text="Seu progresso">Seu progresso</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreNotices" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></span><span class="tasktext"><strong data-ui-text="Notificações">Notificações</strong><span data-ui-text="Avisos neste aparelho">Avisos neste aparelho</span></span><span class="notice-count" data-notice-count hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreCommunity" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H9l-6 4zM7 8h10M7 12h7"/></svg></span><span class="tasktext"><strong data-ui-text="Comunidade">Comunidade</strong><span data-ui-text="Contribuições">Contribuições</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreShare" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></span><span class="tasktext"><strong data-ui-text="Compartilhar o LanceMate">Compartilhar o LanceMate</strong><span data-ui-text="Link e QR code">Link e QR code</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreSupport" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/></svg></span><span class="tasktext"><strong data-ui-text="Apoiar o LanceMate">Apoiar o LanceMate</strong><span data-ui-text="Ajude a manter o app grátis">Ajude a manter o app grátis</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreReports" hidden type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.500h.01"/></svg></span><span class="tasktext"><strong data-ui-text="Meus relatos">Meus relatos</strong><span data-ui-text="Problemas que você contou">Problemas que você contou</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreSettings" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3 4 0 1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/></svg></span><span class="tasktext"><strong data-ui-text="Configurações">Configurações</strong><span data-ui-text="Aparência, conta e acessibilidade">Aparência, conta e acessibilidade</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreHelp" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 17h.01"/></svg></span><span class="tasktext"><strong data-ui-text="Ajuda">Ajuda</strong><span data-ui-text="Dúvidas e respostas">Dúvidas e respostas</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreAdmin" hidden type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.700-3.200 8-7.500 9.500-4.300-1.500-7.500-4.800-7.500-9.500V6zM8.800 12l2.300 2.300 4.200-4.400"/></svg></span><span class="tasktext"><strong data-ui-text="Administração">Administração</strong><span data-ui-text="Denúncias, sugestões e equipe">Denúncias, sugestões e equipe</span></span><b class="notice-count" role="img" data-admin-count hidden></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></section><section id="analysisHub" hidden><div class="shell-tasks explorelist"><button class="task" id="analysisHistory" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8V3m0 5h5M12 7v5l4 2"/></svg></span><span class="tasktext"><strong data-ui-text="Histórico de partidas">Histórico de partidas</strong><span data-ui-text="Reveja suas decisões">Reveja suas decisões</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="analysisLab" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l4-6 4 3 6-8"/></svg></span><span class="tasktext"><strong data-ui-text="Laboratório">Laboratório</strong><span data-ui-text="Explore uma posição">Explore uma posição</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></section><section id="helpPage" hidden></section><section id="communityPage" hidden></section><section id="mobileAdmin" hidden></section><section id="settings" hidden></section><section id="playerProfile" class="player-profile" hidden></section><section id="achievementsPage" class="achievement-page" hidden></section><div id="hl"></div><section id="liveArea" hidden></section><section id="arenaArea" hidden></section><section id="roomArea" data-pt-content hidden></section><section id="learnMenu"></section><div id="lib"></div>
+<section id="morePage" hidden><div class="shell-tasks explorelist"><button class="task" id="moreLibrary" data-only="chess" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9" y="4" width="5" height="16" rx="1"/><path d="m16 5 4-1 3 15-4 1z"/></svg></span><span class="tasktext"><strong data-ui-text="Biblioteca">Biblioteca</strong><span data-ui-text="Partidas comentadas">Partidas comentadas</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreProfile" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="tasktext"><strong data-ui-text="Meu perfil">Meu perfil</strong><span data-ui-text="Estatísticas e privacidade">Estatísticas e privacidade</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreAchievements" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8m-4-9 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></span><span class="tasktext"><strong data-ui-text="Conquistas">Conquistas</strong><span data-ui-text="Seu progresso">Seu progresso</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreNotices" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></span><span class="tasktext"><strong data-ui-text="Notificações">Notificações</strong><span data-ui-text="Avisos neste aparelho">Avisos neste aparelho</span></span><span class="notice-count" data-notice-count hidden></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreCommunity" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H9l-6 4zM7 8h10M7 12h7"/></svg></span><span class="tasktext"><strong data-ui-text="Comunidade">Comunidade</strong><span data-ui-text="Contribuições">Contribuições</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreShare" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg></span><span class="tasktext"><strong data-ui-text="Compartilhar o LanceMate">Compartilhar o LanceMate</strong><span data-ui-text="Link e QR code">Link e QR code</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreSupport" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/></svg></span><span class="tasktext"><strong data-ui-text="Apoiar o LanceMate">Apoiar o LanceMate</strong><span data-ui-text="Ajude a manter o app grátis">Ajude a manter o app grátis</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreReports" hidden type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.500h.01"/></svg></span><span class="tasktext"><strong data-ui-text="Meus relatos">Meus relatos</strong><span data-ui-text="Problemas que você contou">Problemas que você contou</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreSettings" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3 4 0 1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/></svg></span><span class="tasktext"><strong data-ui-text="Configurações">Configurações</strong><span data-ui-text="Aparência, conta e acessibilidade">Aparência, conta e acessibilidade</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreHelp" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 17h.01"/></svg></span><span class="tasktext"><strong data-ui-text="Ajuda">Ajuda</strong><span data-ui-text="Dúvidas e respostas">Dúvidas e respostas</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="moreAdmin" hidden type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.700-3.200 8-7.500 9.500-4.300-1.500-7.500-4.800-7.500-9.500V6zM8.800 12l2.300 2.300 4.200-4.400"/></svg></span><span class="tasktext"><strong data-ui-text="Administração">Administração</strong><span data-ui-text="Denúncias, sugestões e equipe">Denúncias, sugestões e equipe</span></span><b class="notice-count" role="img" data-admin-count hidden></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></section><section id="analysisHub" hidden><div class="shell-tasks explorelist"><button class="task" id="analysisHistory" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-7L3 8V3m0 5h5M12 7v5l4 2"/></svg></span><span class="tasktext"><strong data-ui-text="Histórico de partidas">Histórico de partidas</strong><span data-ui-text="Reveja suas decisões">Reveja suas decisões</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="task" id="analysisLab" type="button"><span class="taskicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l4-6 4 3 6-8"/></svg></span><span class="tasktext"><strong data-ui-text="Analisar posição">Analisar posição</strong><span data-ui-text="Explore uma posição">Explore uma posição</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></section><section id="helpPage" hidden></section><section id="communityPage" hidden></section><section id="mobileAdmin" hidden></section><section id="settings" hidden></section><section id="playerProfile" class="player-profile" hidden></section><section id="achievementsPage" class="achievement-page" hidden></section><div id="hl"></div><section id="liveArea" hidden></section><section id="arenaArea" hidden></section><section id="roomArea" data-pt-content hidden></section><section id="learnMenu"></section><div id="lib"></div>
 <section id="arenaBoards" class="arena-grid arena-boards" aria-label="Tabuleiros" data-ui-label="Tabuleiros" hidden></section>
 <section class="board-column" aria-label="Tabuleiro e ferramentas" data-ui-label="Tabuleiro e ferramentas">
 <div id="bookFocusLine" class="bookline3" hidden></div>
@@ -3630,8 +3632,10 @@ if (typeof define !== 'undefined')
 <script src="core/account-people.js"></script>
 <script src="core/touch-press.js"></script>
 <script src="core/focus-keys.js"></script>
+<script src="core/window-outside.js"></script>
 <script src="core/app-windows.js"></script>
 <script src="core/app-notice.js"></script>
+<script src="core/screen-edges.js"></script>
 <script src="core/whats-new.js"></script>
 <script src="core/app-updates.js"></script>
 <script src="core/quick-play.js"></script>
@@ -3726,6 +3730,7 @@ if (typeof define !== 'undefined')
 <script src="core/achievements.js"></script>
 <script src="core/help.js"></script>
 <script src="core/settings-pages.js"></script>
+<script src="core/screen-edges-card.js"></script>
 <script src="core/error-messages.js"></script>
 <script src="core/pgn-reader.js"></script>
 <script src="core/seasonal.js"></script>
@@ -4108,7 +4113,7 @@ function drawSquares(board) {
   const readOnly=tab==="aprender"&&(studio?.stage==="visualize"||studio?.matePreview||studio?.diagnostic&&(studio.needsRefresh||studio.probe&&studio.done))||tab==="broadcast"&&!broadcast.branch;
   board.setAttribute("aria-readonly",String(readOnly));
   if (!boardCells.length) setupBoardGrid(board);
-  const targets=new Map((sel?g.moves({square:sel,verbose:true}):[]).map(move=>[move.to,move]));
+  const targets=new Map((sel&&!editor?g.moves({square:sel,verbose:true}):[]).map(move=>[move.to,move]));
   const last=editor?null:g.history({verbose:true}).at(-1);
   const checkedKing=!editor&&g.in_check()?pzKing(g,g.turn()):null;
   for (let r=0;r<8;r++) {
@@ -6182,6 +6187,7 @@ const SETTINGS_LABEL_ICONS={
   quickBot:'<rect x="5" y="7" width="14" height="13" rx="3"/><path d="M12 3v4M2 12v3m20-3v3M9 16h6"/><circle cx="9" cy="11" r=".8"/><circle cx="15" cy="11" r=".8"/>',
   quickTime:LEARN_ICONS.clock,
   language:LEARN_ICONS.globe,
+  pieceSide:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7h7M12 12h9M12 17h7"/>',
   navStyle:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="14" width="12" height="4" rx="2"/>',
   tutorVoice:'<path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5"/>',
   autoAnalysis:'<path d="M3 3v18h18M7 15l3-4 3 2 5-7"/>',
@@ -6268,7 +6274,7 @@ function showSettings() {
     '<p class="nav-style-note">'+uiText("Nesta largura o menu fica na lateral. A escolha vale para telas menores.")+'</p>'+
     '<hr class="theme-divider" aria-hidden="true">'+seasonalSettingsMarkup()+appearancePicker("palette")+'<p id="seasonalStatus" role="status" class="seasonal-status"></p></div>'+
     '<div class="appearance-section" data-only="chess"><h3>'+uiText("Tabuleiro e peças")+'</h3><div class="appearance-pickers">'+appearancePicker("board")+appearancePicker("pieces")+'</div></div>'+
-    '<dialog id="appearanceResetDialog" aria-labelledby="appearanceResetTitle"><h2 id="appearanceResetTitle">'+uiText("Restaurar aparência padrão?")+'</h2><p>'+uiText("Somente peças, tabuleiro, paleta, modo de tela e temas comemorativos serão restaurados. Seu progresso e demais preferências permanecem.")+'</p><div class="appearance-reset-actions"><button type="button" id="appearanceResetCancel" autofocus>'+uiText("Cancelar")+'</button><button type="button" class="primary" id="appearanceResetConfirm">'+uiText("Restaurar")+'</button></div></dialog></div></section>'+
+    '<dialog id="appearanceResetDialog" aria-labelledby="appearanceResetTitle"><h2 id="appearanceResetTitle">'+uiText("Restaurar aparência padrão?")+'</h2><p>'+uiText("Somente peças, tabuleiro, paleta, modo de tela e temas comemorativos serão restaurados. Seu progresso e demais preferências permanecem.")+'</p><div class="appearance-reset-actions"><button type="button" id="appearanceResetCancel" autofocus>'+uiText("Cancelar")+'</button><button type="button" class="primary" id="appearanceResetConfirm">'+uiText("Restaurar")+'</button></div></dialog></div>'+screenEdgesCard.markup()+'</section>'+
     '<section class="settings-group" data-only="english" aria-labelledby="settingsEnglish"><h2 id="settingsEnglish" tabindex="-1">'+uiText("Inglês")+'</h2><div id="settingsVoicesEnglish"></div><div id="settingsEnglishBody"></div></section>'+
     '<section class="settings-group" data-only="chess" aria-labelledby="settingsPlay"><h2 id="settingsPlay" tabindex="-1">'+uiText("Jogo")+'</h2>'+
     '<section class="settings-card"><h2>'+uiText("Desempenho")+'</h2>'+
@@ -6326,6 +6332,7 @@ function showSettings() {
   if(appShell.course()==="english")appShell.whenReady(english=>{const body=$("#settingsEnglishBody");if(body)english.settings(body);});
   notifications.bindSettings(panel);
   appFaults.bindSettings(panel);
+  screenEdgesCard.bind();
   workspaceLayout.bindSettings(panel);
   const openAccount=()=>{
     selectTab("online",{account:true});
@@ -6385,7 +6392,7 @@ function showSettings() {
 }
 function quickPlay() {
   if (prefs.quickMode==="online") {
-    selectTab("online",{searchOnline:true});
+    selectTab("online",{newMatch:true});
     $("#ttl").focus({preventScroll:true});
     return;
   }
@@ -6719,13 +6726,13 @@ function returnFromAccount() {
   if (profileAuth) return openPlayerProfile();
   const origin=onlineRoom.accountReturn;
   const next=origin?.tab||"config";
-  contextualRun(()=>{selectTab(next,{searchOnline:false,network:origin?.network||"online"});
+  contextualRun(()=>{selectTab(next,{network:origin?.network||"online"});
   if(next==="aprender"&&origin?.learnSection&&origin.learnSection!=="home") openLearn(origin.learnSection);});
   const control=origin?.focusId&&document.getElementById(origin.focusId);
   (control?.getClientRects().length?control:shellPageHeading())?.focus({preventScroll:true});
   if(origin) $("#appMain").scrollTop=origin.scrollTop;
 }
-function selectTab(next,{account=false,community=false,searchOnline=false,fromWelcome=false,network="online",networkTrigger=null}={}) {
+function selectTab(next,{account=false,community=false,newMatch=false,fromWelcome=false,network="online",networkTrigger=null}={}) {
   const previousNetwork=onlineRoom.lan?"lan":"online";
   if(next==="online"&&!roomTransport(!account&&network==="lan")){
     const dialog=openSocialDialog("Conexão indisponível");
@@ -6773,7 +6780,7 @@ function selectTab(next,{account=false,community=false,searchOnline=false,fromWe
   welcomeAuth=next==="online"&&account&&fromWelcome;
   profileAuth=false;
   onlineRoom.accountView=next==="online"&&account;
-  onlineRoom.searchIntent=next==="online"&&searchOnline&&!account;
+  onlineRoom.newMatch=next==="online"&&newMatch&&!account;
   $("#pen").classList.remove("on");
   if (tab==="aprender") {contextualRun(()=>openLearn("home"))}
   else if (tab==="jogar") {resetSetup();draw()}
@@ -6862,7 +6869,7 @@ const LEARN_SECTIONS = {
   book:["Livros",""],
   endings:["Finais","Pratique mates, promoção e técnicas de defesa num tabuleiro interativo."],
   encyclopedia:["Enciclopédia","Consulte regras e conceitos com exemplos."],
-  lab:["Laboratório","Abra uma posição e explore lances dos dois lados."],
+  lab:["Analisar posição","Monte uma posição e explore lances dos dois lados."],
   training:["Treino personalizado","Organize o estudo conforme seus resultados e o tempo disponível."]
 };
 const PUZZLE_LEVELS = [

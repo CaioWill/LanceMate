@@ -36,6 +36,12 @@ const appShell=(()=>{
     const theme=root.dataset.theme==="dark"||root.dataset.theme==="light"?root.dataset.theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
     for (const [key,value] of Object.entries({theme,textSize:root.dataset.textSize||"normal",lmPalette:root.dataset.lmPalette||"original",navStyle:root.dataset.navStyle||"floating",motion:root.dataset.motion||"auto",season:root.dataset.season||"",menu:side.matches?"side":"bottom"}))
       if (page.dataset[key]!==value) page.dataset[key]=value;
+    // The camera beside the page, with the device lying down: the course keeps its own column in the middle.
+    const rooms=root.hasAttribute("data-edges")?screenEdges.rooms():null;
+    for (const side of ["left","right"]) {
+      if (rooms) page.style.setProperty("--edge-"+side,(screenEdges.manual()?rooms[side]:Math.max(rooms.left,rooms.right))+"px");
+      else page.style.removeProperty("--edge-"+side);
+    }
   }
   function load() {
     if (frame) return;
@@ -123,6 +129,7 @@ const appShell=(()=>{
   // Theme, letters, palette and menu are chosen once, in the app, and reach the course as they change.
   new MutationObserver(look).observe(root,{attributes:true,attributeFilter:["data-theme","data-text-size","data-lm-palette","data-nav-style","data-season"]});
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",look);
+  screenEdges.watch(look);
   side.addEventListener("change",look);
   window.lanceVoiceReady=()=>frame?.contentWindow?.lanceVoiceReady?.();
   window.lanceVoiceDone=line=>frame?.contentWindow?.lanceVoiceDone?.(line); // Android speaks to the page, and the course waits inside it

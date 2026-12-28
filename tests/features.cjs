@@ -155,6 +155,7 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await goToAppTab(p,"aprender");
 
  await openLearnSection(p,"lab");
+ await p.locator("#labAdvanced").evaluate(node=>{node.open=true;});
  await p.locator("#studioFen").fill("7k/5Q2/6K1/8/8/8/8/8 w - - 0 1");
  await p.locator("#studioLoad").click();
  assert.match(await p.locator("#studioFen").inputValue(),/^7k\/5Q2/);
@@ -922,14 +923,15 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    await openSettings(p,"settingsAccess");
  }
  for (const [language,title,king,error,countError,epError] of [
-   ["en","Board editor","white king",/must have two kings/,/Enter a halfmove count/,/matches the side to move/],
-   ["es","Editor de tablero","rey de las blancas",/debe tener dos reyes/,/Introduce un contador/,/bando al que le toca jugar/]
+   ["en","Set up position","white king",/Both kings are missing/,/Enter a halfmove count/,/matches the side to move/],
+   ["es","Montar posición","rey de las blancas",/Faltan los dos reyes/,/Introduce un contador/,/bando al que le toca jugar/]
  ]) {
    await openSettingsSection(p,"settingsAccess");await p.locator('[data-pref="language"]').selectOption(language);
    await goToAppTab(p,"aprender");
    await openLearnSection(p,"lab");
    const placement="r3k2r/8/8/3pP3/8/8/8/R3K2R";
    const fen=placement+" w KQkq d6 0 42";
+   await p.locator("#labAdvanced").evaluate(node=>{node.open=true;});
    await p.locator("#studioFen").fill(fen);
    await p.locator("#studioLoad").click();
    await p.locator("#studioEditor").click();
@@ -941,6 +943,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    await p.locator("#editorApply").click();
    assert.match(await p.locator("#editorStatus").textContent(),error);
    await p.locator("#editorBack").click();
+   assert.match(await p.evaluate(()=>window.lanceQuestions.at(-1)),/Discard this position|Descartar la posición/); // answered by the helper of this suite
    await p.locator("#studioEditor").click();
    assert.equal(await p.locator("#editorFen").inputValue(),fen);
    await p.locator("#learnActivity details summary").click();
@@ -958,6 +961,7 @@ await require("./navigation-helpers.cjs").giveUpGame(p);
    await playSquare("e1","g1");
    assert.deepEqual(await p.evaluate(()=>[g.history()[0],g.fen().split(" ").slice(1)]),
      ["O-O",["b","kq","-","18","42"]]);
+   await p.locator("#labAdvanced").evaluate(node=>{node.open=true;});
    await p.locator("#studioFen").fill(fen);
    await p.locator("#studioLoad").click();
    await p.locator("#studioEditor").click();

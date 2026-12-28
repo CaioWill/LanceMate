@@ -19,16 +19,36 @@ function googleRandom(size) {
 function googleBase64(bytes) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
-function stopGoogleAccount() {
+function stopGoogleAccount(outcome="failed") {
   const attempt=googleAttempt;
   if (!attempt) return;
   googleAttempt=null;
   clearTimeout(attempt.timeout);
+  clearInterval(attempt.watch);
   attempt.controller.abort();
+  // The window closes by itself; if the browser does not let it, it has the words to say how it ended.
+  attempt.channel?.postMessage({type:"result",outcome});
   attempt.channel?.close();
+  closeGoogleWindow(attempt);
   if (attempt.native) window.LanceGoogle.cancel(attempt.flow);
   const cancel=$("#roomGoogleCancel");
   if (cancel) cancel.hidden=true;
+}
+function closeGoogleWindow(attempt) {try {attempt.window?.close();} catch (_) {}}
+/* In the middle of the window of the app, on the same screen, never larger than it. */
+function googleWindowPlace() {
+  const own=(size,limit)=>Math.min(size,limit||size), width=own(500,screen.availWidth), height=own(680,screen.availHeight);
+  const middle=(start,whole,size,first,limit)=>Math.round(Math.max(first,Math.min(start+(whole-size)/2,first+(limit||size)-size)));
+  return "popup=yes,width="+width+",height="+height+
+    ",left="+middle(window.screenX||0,window.outerWidth||width,width,screen.availLeft||0,screen.availWidth)+
+    ",top="+middle(window.screenY||0,window.outerHeight||height,height,screen.availTop||0,screen.availHeight);
+}
+/* While a page of the app is open, the window of Google knows there is one to go back to. */
+let googleHome=false;
+function holdGoogleHome() {
+  if (googleHome||!navigator.locks) return;
+  googleHome=true;
+  navigator.locks.request("lc-google-home",{mode:"shared"},()=>new Promise(()=>{})).catch(()=>{googleHome=false;});
 }
 function googleStatus(message,status=$("#roomStatus")) {
   if (status) status.textContent=uiText(message);
@@ -95,6 +115,9 @@ const GOOGLE_REFUSALS={
   cancelled:"Autenticação Google cancelada."
 };
 Object.assign(UI_MESSAGES,{
+  "O navegador bloqueou a janela do Google. Permita janelas para este site e toque de novo.":["The browser blocked the Google window. Allow pop-ups for this site and tap again.","El navegador bloqueó la ventana de Google. Permite las ventanas para este sitio y toca de nuevo."],
+  "A janela do Google foi fechada. Toque de novo para tentar outra vez.":["The Google window was closed. Tap again to retry.","La ventana de Google se cerró. Toca de nuevo para reintentarlo."],
+  "Se você fechou a janela do Google, toque de novo para tentar outra vez.":["If you closed the Google window, tap again to retry.","Si cerraste la ventana de Google, toca de nuevo para reintentarlo."],
   "Este e-mail já tem conta. Entre com e-mail e senha e depois vincule o Google em Conta.":["This email already has an account. Sign in with email and password, then link Google in Account.","Este correo ya tiene una cuenta. Entra con correo y contraseña y luego vincula Google en Cuenta."],
   "Contas novas estão fechadas agora. Quem já tem conta entra normalmente.":["New accounts are closed right now. If you already have one, sign in as usual.","Las cuentas nuevas están cerradas ahora. Si ya tienes una, entra como siempre."],
   "Muitas contas foram criadas agora há pouco. Tente de novo mais tarde.":["Many accounts were created just now. Try again later.","Se crearon muchas cuentas hace poco. Inténtalo más tarde."]
@@ -102,6 +125,8 @@ Object.assign(UI_MESSAGES,{
 async function finishGoogleAccount(attempt,code,reason) {
   if (attempt.exchangeStarted||googleAttempt!==attempt||onlineRoom.config!==attempt.config) return;
   attempt.exchangeStarted=true;
+  attempt.channel?.postMessage({type:"received"});
+  closeGoogleWindow(attempt);
   if (!code&&Object.hasOwn(GOOGLE_REFUSALS,reason??"")) {
     stopGoogleAccount();
     if (!attempt.session&&accountEntry.refused(reason)) return;
@@ -117,7 +142,7 @@ async function finishGoogleAccount(attempt,code,reason) {
     const valid=session.userId&&session.refreshToken&&session.googleLinked&&
       (!attempt.session||session.userId===attempt.session.userId);
     if (current&&valid&&attempt.onProof) {
-      stopGoogleAccount();
+      stopGoogleAccount("done");
       try {await attempt.onProof(session.token);}
       finally {void revokeAuthGrant(session,attempt.config);}
       return;
@@ -134,14 +159,11 @@ async function finishGoogleAccount(attempt,code,reason) {
     if (attempt.session) attempt.session.googleLinked=true;
     else onlineRoom.session=session;
     onlineRoom.error="";
-    stopGoogleAccount();
+    stopGoogleAccount("done");
     if (finishWelcomeAuth()||finishProfileAuth()||finishCommunityAuth()) return;
     roomRender();
     googleStatus(attempt.session?"Conta Google vinculada.":"Você entrou com Google.");
-    if (!onlineRoom.accountView) {
-      if (onlineRoom.searchIntent) void resumeMatchSearch();
-      else void roomEnter();
-    }
+    if (!onlineRoom.accountView) void roomEnter();
   } catch (error) {
     if (googleAttempt!==attempt) return;
     stopGoogleAccount();
@@ -162,15 +184,17 @@ async function startGoogleAuthorization(attempt,callback) {
     } else attempt.channel.postMessage({type:"navigate",url});
   } catch (error) {
     if (googleAttempt!==attempt) return;
-    attempt.channel?.postMessage({type:"failed"});
     stopGoogleAccount();
     googleStatus(googleFailure(error),attempt.status);
   }
 }
 function startGoogleAccount(link) {
-  if (!googleAccountAvailable()||onlineRoom.pending||googleAttempt) return;
+  if (!googleAccountAvailable()||onlineRoom.pending||googleAttempt?.exchangeStarted) return;
   const session=onlineRoom.session;
   if (link?(!session?.userId||session.googleLinked):Boolean(session)) return;
+  // A second touch brings back the window that is open; when there is none, it starts again.
+  if (googleAttempt&&!googleAttempt.native&&googleAttempt.window&&!googleAttempt.window.closed) {googleAttempt.window.focus();return;}
+  stopGoogleAccount();
   openGoogleAttempt();
 }
 // Signs in again, without replacing the session in use, to prove who is asking for something serious.
@@ -178,6 +202,18 @@ function proveGoogleAccount(onProof,status) {
   if (!googleAccountAvailable()||!onlineRoom.session?.googleLinked) return;
   stopGoogleAccount();
   openGoogleAttempt(onProof,status);
+}
+/* Before Google, a closed window is a fact. After, a browser may cut the link between the two and say "closed" of one that is open:
+   the attempt goes on being heard, and who is looking at this page is told how to start again. */
+function watchGoogleWindow(attempt) {
+  if (googleAttempt!==attempt||attempt.exchangeStarted||!attempt.window.closed) return;
+  if (!attempt.authorized) {
+    stopGoogleAccount();
+    googleStatus("A janela do Google foi fechada. Toque de novo para tentar outra vez.",attempt.status);
+  } else if (document.hasFocus()) {
+    clearInterval(attempt.watch);
+    googleStatus("Se você fechou a janela do Google, toque de novo para tentar outra vez.",attempt.status);
+  }
 }
 function openGoogleAttempt(onProof,status) {
   const session=onlineRoom.session;
@@ -204,7 +240,17 @@ function openGoogleAttempt(onProof,status) {
         startGoogleAuthorization(attempt,callback);
       }
     };
-    window.open(launcher.href,"_blank","noopener,noreferrer");
+    const season=document.documentElement.dataset.season;
+    if (season) launcher.searchParams.set("season",season);
+    holdGoogleHome();
+    // The handle only serves to bring the window forward and close it: the page there lets go of this one before leaving for Google.
+    attempt.window=window.open(launcher.href,"lanceGoogle",googleWindowPlace());
+    if (!attempt.window) {
+      stopGoogleAccount();
+      googleStatus("O navegador bloqueou a janela do Google. Permita janelas para este site e toque de novo.",status);
+      return;
+    }
+    attempt.watch=setInterval(()=>watchGoogleWindow(attempt),500);
   }
   if (!onProof) $("#roomGoogleCancel").hidden=false;
   googleStatus("Conclua a autenticação na janela do Google.",status);

@@ -10,7 +10,7 @@ html[data-board-flat] body[data-focus-view]:not([data-workspace-menu="open"]) #a
 html[data-board-flat] body[data-focus-view] #appMain.workspace {
   --board-size:var(--flat-board);
   display:grid!important; box-sizing:border-box; width:100%; max-width:none!important; height:100dvh; min-height:0; margin:0;
-  padding:var(--flat-pad) max(14px,env(safe-area-inset-right)) var(--flat-pad) max(14px,env(safe-area-inset-left))!important;
+  padding:var(--flat-pad) max(14px,var(--edge-right,env(safe-area-inset-right,0px))) var(--flat-pad) max(14px,var(--edge-left,env(safe-area-inset-left,0px)))!important;
   grid-template:"board back name menu" 44px "board side side side" minmax(0,1fr) "board steps steps steps" auto "board me me me" auto / auto 44px minmax(0,1fr) auto!important;
   gap:0!important; align-content:stretch!important; align-items:stretch!important; justify-content:stretch!important; overflow:hidden!important;
 }
@@ -141,12 +141,12 @@ html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #puzzleBoardHe
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel .puzzle-progress { margin:0; justify-content:flex-start; }
 
 /* The buttons of each study screen: one line, always at the foot */
-html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .fen-card:nth-of-type(3) .action-grid,.fen-editor > .fen-card:nth-of-type(2) > .action-grid):not([hidden]):not(:empty),
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):not([hidden]):not(:empty),
 html[data-board-flat] body[data-focus-view="review"] #appMain:has(#reviewTop[hidden]) #sidePanel #reviewActions:not([hidden]) {
   order:9!important; position:sticky; bottom:0; z-index:2; display:flex!important; flex-wrap:wrap; gap:8px; width:100%; margin:0!important; padding:8px 0 0!important; border:0; border-top:1px solid var(--line); background:var(--bg);
 }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel .sessioncta:empty { display:none!important; }
-html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .fen-card:nth-of-type(3) .action-grid,.fen-editor > .fen-card:nth-of-type(2) > .action-grid,#reviewActions) > button:not([hidden]) {
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid,#reviewActions) > button:not([hidden]) {
   flex:1 1 0!important; min-width:min-content!important; width:auto; min-height:44px; margin:0; padding:4px 6px; border-radius:11px; font-size:calc(14px*var(--fontScale,1)); font-weight:600; line-height:1.15; white-space:normal; overflow-wrap:break-word;
 }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.guide-goal,.puzzlework > .content-report-row,.diag4 > .small) { order:6; width:100%; padding:0; font-size:calc(14px*var(--fontScale,1)); }
@@ -157,8 +157,8 @@ html[data-board-flat] body[data-focus-view] #appMain #sidePanel #curriculumSessi
 /* Position lab and editor: no card inside the column */
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #fenWorkspaceHeading { display:none!important; }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel .fen-card { padding:0; border:0; background:none; box-shadow:none; }
-html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.fen-lab > .fen-card:nth-of-type(3),.fen-editor > .fen-card:nth-of-type(2)) { display:contents; }
-html[data-board-flat] body[data-focus-view] #appMain #sidePanel .fen-lab > .fen-card:nth-of-type(3) > h3 { display:none; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.fen-lab > .lab-analysis,.fen-editor > .editor-final) { display:contents; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel .fen-lab > .lab-analysis > h3 { display:none; }
 
 /* Review: the move being read, then the explanation */
 html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel .review-intro { display:none; }
@@ -239,7 +239,7 @@ html[data-board-flat] body[data-focus-view] #appMain #playerTop .flat-clock { wh
 }
 
 /* A tablet has room to spare: the same column, with larger words */
-html[data-board-flat="tablet"] body[data-focus-view] #appMain.workspace { padding-inline:max(16px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))!important; }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain.workspace { padding-inline:max(16px,var(--edge-left,env(safe-area-inset-left,0px))) max(20px,var(--edge-right,env(safe-area-inset-right,0px)))!important; }
 html[data-board-flat="tablet"] body[data-focus-view] #appMain #playerBottom { min-height:64px; padding-inline:16px!important; }
 html[data-board-flat="tablet"] body[data-focus-view] #appMain #playerBottom .clock time { font-size:calc(34px*var(--fontScale,1)); }
 html[data-board-flat="tablet"] body[data-focus-view] #appMain .player-identity strong,
@@ -287,3 +287,5 @@ html[data-board-flat] body[data-focus-view="live"] #appMain .live-score-panel { 
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-score-panel > p { margin:4px 0; font-size:calc(14px*var(--fontScale,1)); }
 html[data-board-flat] body[data-focus-view="live"] #appMain #sidePanel > #msg { order:3!important; }
 html[data-flat-following] body[data-focus-view="live"] #appMain :is(#liveReturn,.live-follow-status) { display:none!important; }
+/* What is missing in the position is said above the buttons that stay at the foot, never behind them. */
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel #editorStatus { scroll-margin-bottom:calc(76px*var(--fontScale,1)); }

@@ -80,7 +80,7 @@ public final class StartupCheck extends Instrumentation {
                 return;
             }
             Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.setClassName(getTargetContext().getPackageName(), "br.com.lancecerto.app.MainActivity");
+            intent.setClassName(getTargetContext().getPackageName(), "br.com.lancecerto.app.HomeActivity");
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             Activity app = startActivitySync(intent);
             AtomicReference<WebView> view = new AtomicReference<>();
@@ -866,7 +866,7 @@ public final class StartupCheck extends Instrumentation {
         } finally {
             UiAutomation ui=getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
             try (InputStream output=new ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(
-                    "am start -W -f 0x30000000 -n br.com.lancecerto.aprender/br.com.lancecerto.app.MainActivity"))) {
+                    "am start -W -f 0x30000000 -n br.com.lancecerto.aprender/br.com.lancecerto.app.HomeActivity"))) {
                 byte[] buffer=new byte[512];
                 while (output.read(buffer)!=-1) {}
             }
@@ -1516,7 +1516,7 @@ public final class StartupCheck extends Instrumentation {
             } finally {
                 UiAutomation ui=getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
                 try (InputStream output=new ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(
-                        "am start -W -f 0x30000000 -n br.com.lancecerto.restorecheck/br.com.lancecerto.app.MainActivity"))) {
+                        "am start -W -f 0x30000000 -n br.com.lancecerto.restorecheck/br.com.lancecerto.app.HomeActivity"))) {
                     byte[] buffer=new byte[512];
                     while (output.read(buffer)!=-1) {}
                 }

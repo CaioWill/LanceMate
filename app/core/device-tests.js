@@ -243,7 +243,7 @@ const deviceTests=(()=>{
     const reason=busy()||await resources();
     if(reason){view.status.textContent=uiText(reason);return;}
     const dialog=node("dialog"),stop=new AbortController(),text=prefsSeed();
-    dialog.className="device-test-dialog";dialog.setAttribute("aria-labelledby","deviceTestTitle");
+    dialog.className="device-test-dialog";dialog.dataset.outside="off";dialog.setAttribute("aria-labelledby","deviceTestTitle");
     const panel=node("section"),title=node("h2",uiText(MODES[mode]?.[0]||"Testar de novo")),now=node("p"),bar=node("progress"),count=node("p"),cancel=pressable("Parar teste",()=>{cancel.disabled=true;stop.abort("user");});
     title.id="deviceTestTitle";title.tabIndex=-1;now.setAttribute("role","status");bar.max=tests.length;bar.value=0;bar.setAttribute("aria-labelledby","deviceTestTitle");
     panel.className="device-test-panel";panel.append(title,node("p",uiText("O app está sendo usado sozinho numa área separada. Suas partidas e seu progresso não são usados.")),bar,count,now,cancel);
@@ -431,7 +431,7 @@ const deviceTests=(()=>{
     if(reason){adminView.status.textContent=uiText(reason);return;}
     const dialog=node("dialog"),banner=node("div"),label=node("strong",uiText("Modo de teste")),seed={};
     const session={...openFrame(seed),seed};
-    dialog.className="device-test-dialog device-test-newcomer";dialog.setAttribute("aria-label",uiText("O app como usuário novo"));
+    dialog.className="device-test-dialog device-test-newcomer";dialog.dataset.outside="off";dialog.setAttribute("aria-label",uiText("O app como usuário novo"));
     const leave=async()=>{session.frame.src="about:blank";await sleep(30);session.frame.remove();await sweep().catch(()=>{});localStorage.removeItem(RUNNING_KEY);running=null;dialog.close();dialog.remove();};
     banner.className="device-test-banner";banner.append(label,pressable("Sair do modo de teste",leave));
     dialog.append(banner,session.frame);document.body.append(dialog);

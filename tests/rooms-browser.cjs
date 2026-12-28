@@ -178,6 +178,9 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  }
  const white=await player("white"),black=await player("black");
  const logout=black.waitForResponse(response=>response.url()===host+"/auth/v1/logout?scope=local");
+ // Leaving the account is in the place of the account, not in the lobby.
+ assert.equal(await black.locator("#roomLogout").count(),0);
+ await black.evaluate(()=>selectTab("online",{account:true}));
  await black.locator("#roomLogout").click();
  await black.locator("#roomLogin").waitFor();
  assert.equal((await logout).status(),204);
@@ -185,23 +188,24 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  assert.equal(await white.evaluate(()=>!!onlineRoom.session),true);
  await black.locator('[data-t="jogar"]').click();
  await black.locator('[data-network="online"]').click(); await black.locator("#networkSetupOpen").click();
- await black.getByText("A busca começa após entrar.",{exact:true}).waitFor();
+ await black.getByText("Depois de entrar, você escolhe o ritmo e busca um adversário.",{exact:true}).waitFor();
  await black.locator('[name=email]').fill("black@example.org");
  await black.locator('[name=password]').fill("setup-test-only");
  await black.locator("#roomLogin button[type=submit]").click();
- await black.locator("#matchCancel").click();
  await black.locator("#matchFind").waitFor();
+ assert.equal(await black.locator("#matchCancel").count(),0);
  for (const page of [white,black]) {
    await page.locator("#roomOptions summary").click();
  }
  // The limit of the person comes with its reason: waiting would not solve it.
- full=true;await white.locator("#roomCreate").click();await white.getByText("Você já tem quatro salas abertas.").first().waitFor();
+ full=true;await white.locator("#roomOptions").evaluate(node=>{node.open=true;});await white.locator("#roomCreate").click();await white.getByText("Você já tem quatro salas abertas.").first().waitFor();
  await white.locator("#roomCreate").click();
  assert.equal(await white.locator("#roomCode").inputValue(),code);
  // O código tem de estar à vista, com um botão para copiar, e a mensagem inteira pode ser colada.
  await white.locator("#roomInviteCopy").click();
  await white.waitForFunction(()=>/copi/.test(document.querySelector("#roomInviteStatus")?.textContent));
  assert(await white.locator("#roomCode").evaluate(node=>{const box=node.getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight;}));
+ await black.locator("#roomOptions").evaluate(node=>{node.open=true;});
  await black.locator("#roomInput").fill("Jogue comigo: cole o código "+code.toUpperCase()+". https://example.org/");
  assert.equal(await black.locator("#roomInput").inputValue(),code);
  await white.waitForFunction(()=>roomRealtime?.ready&&!onlineRoom.pending);

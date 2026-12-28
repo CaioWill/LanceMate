@@ -15,6 +15,12 @@ contextBridge.exposeInMainWorld("LanceDesktopPacks",{
   listen:work=>{ipcRenderer.on("packs:event",(_event,...news)=>work(...news));}
 });
 contextBridge.exposeInMainWorld("LanceDesktopSupport",{open:()=>ipcRenderer.invoke("support:open"),card:()=>ipcRenderer.invoke("support:card"),team:()=>ipcRenderer.invoke("support:team"),site:()=>ipcRenderer.invoke("support:site")});
+contextBridge.exposeInMainWorld("LanceDesktopLan",{
+  state:()=>ipcRenderer.invoke("lan:state"),
+  start:address=>ipcRenderer.invoke("lan:start",address),
+  stop:()=>ipcRenderer.invoke("lan:stop"),
+  send:(address,token,body)=>ipcRenderer.invoke("lan:send",address,token,body)
+});
 contextBridge.exposeInMainWorld("LanceDesktopSearch",{open:(place,text)=>ipcRenderer.invoke("search:open",place,text)});
 contextBridge.exposeInMainWorld("LanceDesktopUpdates",{
   version:()=>ipcRenderer.invoke("updates:version"),

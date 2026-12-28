@@ -49,6 +49,8 @@ function refreshSeasonalAppearance(date=new Date()) {
    img.dataset.seasonBrand="";
    if(img.getAttribute("src")!==src)img.setAttribute("src",src);
  }
+ // The icon of the launcher wears what was chosen, not what is only being tried.
+ if(palettePreview===null&&seasonalPreview===null)try{window.LanceFiles?.brand?.(current.season?current.season+"-"+current.theme:"")}catch(_){}
  updateSeasonalStatus();
  const settings=document.getElementById("settings");
  if(settings?.querySelector('[data-appearance-open="palette"]'))updateAppearancePickers(settings);

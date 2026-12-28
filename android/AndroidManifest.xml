@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="br.com.lancecerto.aprender"
-    android:versionCode="92" android:versionName="1.3.3">
+    android:versionCode="93" android:versionName="1.3.4">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 14 recusa, com erro, uma tarefa que espera pela rede sem esta permissão. Ela não pede nada à pessoa. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -70,12 +70,8 @@
         <provider android:name="br.com.lancecerto.app.UpdateFileProvider"
             android:authorities="br.com.lancecerto.aprender.updates" android:exported="false"
             android:grantUriPermissions="true" />
-        <activity android:name="br.com.lancecerto.app.MainActivity"
+        <activity android:name="br.com.lancecerto.app.HomeActivity"
             android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenLayout|screenSize|smallestScreenSize|uiMode|fontScale|density|locale|layoutDirection">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -83,5 +79,87 @@
                 <data android:scheme="io.github.caiowill.lancemate" android:host="auth" android:path="/google" />
             </intent-filter>
         </activity>
+        <!-- The icons lead here and this leads to the app: Android closes whatever was opened by an icon that is switched off. -->
+        <activity android:name="br.com.lancecerto.app.DoorActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
+        <!-- The icon of the launcher, one for each look of the app: exactly one is on (LauncherIcon.java). The first keeps the name the
+             activity had until 1.3.3, so the icon people already have on the home screen stays. Never rename or remove one: whoever has it on would lose the way in. -->
+        <activity-alias android:name="br.com.lancecerto.app.MainActivity" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="true" android:icon="@drawable/ic_lancemate">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.chess_dark" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_chess_dark">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.chess_light" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_chess_light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.christmas_dark" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_christmas_dark">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.christmas_light" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_christmas_light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.halloween_dark" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_halloween_dark">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.halloween_light" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_halloween_light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.junina_dark" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_junina_dark">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.junina_light" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_junina_light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.newyear_dark" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_newyear_dark">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="br.com.lancecerto.app.icon.newyear_light" android:targetActivity="br.com.lancecerto.app.DoorActivity"
+            android:exported="true" android:enabled="false" android:icon="@drawable/ic_lancemate_newyear_light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

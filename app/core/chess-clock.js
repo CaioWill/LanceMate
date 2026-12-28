@@ -21,12 +21,16 @@ class ChessClock {
     this.started = false;
     this.anchor = null;
     this.elapsed = 0;
+    // What each move took, in the order they were made: White, Black, White… Only the time that ran for who was thinking,
+    // without pauses and without what the pace gives back. missed: moves of a clock kept by a version that did not write them.
+    this.log = [];
+    this.missed = 0;
   }
 
   // The clock on a table outlives the app: written with the time spent so far, read back paused. Away while running still counts.
   save(now) {
-    const { mode, periods, players, side, flag, started, running } = this;
-    return { mode, periods, players, side, flag, started, running, elapsed: this.used(now) };
+    const { mode, periods, players, side, flag, started, running, log, missed } = this;
+    return { mode, periods, players, side, flag, started, running, elapsed: this.used(now), log: [...log], missed };
   }
 
   static load(saved, away) {
@@ -37,6 +41,11 @@ class ChessClock {
     }
     clock.players = saved.players.map(({ bank, moves, period, periodMoves }) => ({ bank, moves, period, periodMoves }));
     Object.assign(clock, { side: saved.side, flag: saved.flag, started: Boolean(saved.started), elapsed: saved.elapsed + (saved.running ? away : 0) });
+    // The record is an extra: one that does not match the clock is left out, and the clock itself comes back.
+    const total = clock.players[0].moves + clock.players[1].moves, log = Array.isArray(saved.log) ? saved.log : [];
+    const fits = log.length <= total && log.every(time => Number.isFinite(time) && time >= 0);
+    clock.log = fits ? [...log] : [];
+    clock.missed = total - clock.log.length;
     if (saved.running && clock.view(0).time[clock.side] === 0) clock.flag = clock.side;
     return clock;
   }
@@ -64,6 +73,9 @@ class ChessClock {
   tick(now) {
     const view = this.view(now);
     if (this.running && view.time[this.side] === 0) {
+      // The turn that was running ended when the time did, not when somebody looked.
+      const { bank, period } = this.players[this.side];
+      this.elapsed = Math.min(this.used(now), bank + (this.mode === "delay" || this.mode === "bronstein" ? this.periods[period].extra : 0));
       this.flag = this.side;
       this.anchor = null;
     }
@@ -91,6 +103,7 @@ class ChessClock {
     const { extra, moves } = periods[player.period];
     const used = this.used(now);
     player.bank -= mode === "delay" || mode === "bronstein" ? Math.max(0, used - extra) : used;
+    this.log.push(Math.round(used));
     player.moves++;
     player.periodMoves++;
     if (moves && player.periodMoves === moves) {
@@ -103,6 +116,24 @@ class ChessClock {
     this.elapsed = 0;
     this.anchor = now;
     return true;
+  }
+
+  // {moves:[{number,times:[white,black]}], sides:[{moves,known,total,average,longest,at}], missed, flag, last}
+  summary() {
+    return ChessClock.summarize({ log: this.log, missed: this.missed, flag: this.flag, last: this.flag === null ? 0 : this.elapsed });
+  }
+
+  static summarize({ log, missed, flag, last }) {
+    const moves = [], sides = [0, 1].map(side => ({ moves: Math.floor((missed + log.length + 1 - side) / 2), known: 0, total: 0, average: 0, longest: 0, at: 0 }));
+    log.forEach((time, index) => {
+      const turn = missed + index, side = turn % 2, number = (turn - side) / 2 + 1, own = sides[side];
+      if (moves.at(-1)?.number !== number) moves.push({ number, times: [null, null] });
+      moves.at(-1).times[side] = time;
+      own.known++; own.total += time;
+      if (time > own.longest || !own.at) { own.longest = time; own.at = number; }
+    });
+    for (const side of sides) side.average = side.known ? side.total / side.known : 0;
+    return { moves, sides, missed, flag, last };
   }
 
   adjust(deltas) {

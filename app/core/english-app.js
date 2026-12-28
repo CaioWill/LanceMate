@@ -909,7 +909,6 @@ function select(b){
   const n=$("#enNext");if(n)n.disabled=false;save();
 }
 document.addEventListener("click",e=>{
-  if(e.target.matches?.("dialog.en-sheet"))return run("unsheet");
   const b=e.target.closest("[data-a]");if(!b||b.disabled||swiped&&b.matches(".en-flip,[data-a=tile],[data-a=untile]"))return;
   if(b.dataset.a==="relatar"){keepDraft();return tellProblem();}                      // por cima da tela: não apaga o que foi escrito nem corta o som
   if(b.dataset.a==="som")return SD.toggle();

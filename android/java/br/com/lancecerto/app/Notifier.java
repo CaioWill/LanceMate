@@ -440,7 +440,7 @@ final class Notifier {
         if (!manager.areNotificationsEnabled()) return;
         channels(context);
         PendingIntent open = PendingIntent.getActivity(context, id.hashCode(),
-                new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(NOTICE_EXTRA, id),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         // A locked screen that hides sensitive content shows only the title.

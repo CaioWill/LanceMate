@@ -57,7 +57,7 @@ const host="https://testlance.supabase.co",key="sb_publishable_test_only_0000000
       await page.locator('#roomLogin [name=email]').fill(name+"@example.org");
       await page.locator('#roomLogin [name=password]').fill("fixture-only");
       await page.locator("#roomLogin button[type=submit]").click();
-      await page.locator("#roomOptions summary").click();
+      await page.locator("#roomOptions[open]").waitFor(); // "Convites e salas" já abre nesta parte
       await page.locator("#roomStudy").click();
       await page.locator("#studyOnlineCreate button").waitFor();
       return page;

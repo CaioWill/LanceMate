@@ -22,7 +22,7 @@ const appWindows=(()=>{
   let count=0;
 
   /* A window: {title, label, className, closed()}. close(value) gives the value to closed; back, Esc, the area outside
-     and pulling it down give nothing. */
+     (window-outside.js) and pulling it down give nothing. */
   function open({title="",label=title,className="",closed=null,locked=false}={}) {
     const dialog=document.createElement("dialog"), grip=document.createElement("div"), body=document.createElement("div"), before=document.activeElement, id="appWindow"+(++count), at=performance.now();
     let result, over=false;
@@ -45,11 +45,6 @@ const appWindows=(()=>{
     dialog.addEventListener("click",event=>{if (event.detail>0&&performance.now()-at<DOUBLE) {event.preventDefault();event.stopImmediatePropagation();}},true);
     // A key still held from opening it does not press the first button.
     dialog.addEventListener("keydown",event=>{if (event.repeat&&(event.key==="Enter"||event.key===" ")) event.preventDefault();});
-    dialog.addEventListener("click",event=>{
-      if (event.target!==dialog||locked) return;
-      const box=dialog.getBoundingClientRect();
-      if (event.clientY<box.top||event.clientX<box.left||event.clientX>box.right||event.clientY>box.bottom) close();
-    });
     pull(dialog,grip,()=>{if (!locked) close();});
     document.body.append(dialog);dialog.showModal();
     return {dialog,body,close,get open() {return dialog.open;}};
@@ -163,12 +158,14 @@ const appWindows=(()=>{
     });
   }
 
+  const askDiscard=()=>ask({title:"Descartar o que você escreveu?",text:"O texto novo ainda não foi salvo.",yes:"Descartar",no:"Continuar escrevendo"});
+  window.appAskDiscard=askDiscard;
   /* A window where the person writes: leaving with something new in it asks first. Gives back the way out for its own buttons. */
   function keepTyped(dialog,form,busy=()=>false) {
     const read=()=>[...form.elements].map(field=>field.value??"").join("\u0000"), first=read();
     const leave=async()=>{
       if (busy()) return;
-      if (read()===first||await ask({title:"Descartar o que você escreveu?",text:"O texto novo ainda não foi salvo.",yes:"Descartar",no:"Continuar escrevendo"})&&dialog.open) dialog.close();
+      if (read()===first||await askDiscard()&&dialog.open) dialog.close();
     };
     dialog.oncancel=event=>{if (event.target!==dialog) return;event.preventDefault();void leave();};
     return leave;

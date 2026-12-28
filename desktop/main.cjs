@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-const {app, BrowserWindow, dialog, ipcMain, protocol, session, nativeTheme, shell}=require("electron");
+const {app, BrowserWindow, dialog, ipcMain, protocol, session, nativeTheme, shell, utilityProcess}=require("electron");
 const {createHash}=require("node:crypto");
 const fs=require("node:fs/promises");
 const {createReadStream}=require("node:fs");
@@ -9,6 +9,7 @@ const {installStockfish,stockfishPath}=require("./stockfish-package.cjs");
 const {analyzePosition}=require("./stockfish-native.cjs");
 const {RELEASES,checkRelease}=require("./update-check.cjs");
 const {packStore,readList}=require("./packs.cjs");
+const {lanHost}=require("./lan-host.cjs");
 
 const scheme="lance-certo";
 const entry=scheme+"://app/index.html";
@@ -139,6 +140,14 @@ function registerSupport() {for (const [name,address] of [["support:open",SUPPOR
 const {searchAddress}=require("./outside-search.cjs");
 function registerSearch() {ipcMain.handle("search:open",async (event,place,text)=>{ownPage(event);const address=searchAddress(place,text);if (!address) return false;await shell.openExternal(address);return true;});}
 
+// A game in the house: this computer opens the rooms only after a press, and closes them with the app.
+function registerLan() {
+  const lan=lanHost((...options)=>utilityProcess.fork(...options),app.isPackaged?path.join(app.getAppPath(),"online/lan.mjs"):path.resolve(__dirname,"../online/lan.mjs"));
+  const on=(name,work)=>ipcMain.handle("lan:"+name,(event,...args)=>{ownPage(event);return work(...args.map(value=>String(value??"")));});
+  on("state",lan.state);on("start",lan.start);on("stop",lan.stop);on("send",lan.send);
+  app.on("will-quit",()=>lan.stop());
+}
+
 function registerStockfish() {
   const engineDir=path.join(app.getPath("userData"),"engines");
   const supported=process.platform==="linux"&&process.arch==="x64";
@@ -224,6 +233,7 @@ if (!app.requestSingleInstanceLock()) {
     registerUpdates();
     registerSupport();
     registerSearch();
+    registerLan();
     await openWindow();
     app.on("activate",()=>{
       if (!BrowserWindow.getAllWindows().length) openWindow().catch(startupFailure);

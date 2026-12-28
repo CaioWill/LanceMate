@@ -428,7 +428,7 @@ const accountEntry=(()=>{
   function signIn(target) {
     const state=onlineRoom,ways=newAccount.ways();
     target.innerHTML='<div class="auth-shell entry-page" data-step="signin">'+top()+'<form id="roomLogin" class="entry-body"><h2 tabindex="-1">'+words(state.accountView?"Entrar":"Entrar para jogar online")+'</h2>'+
-      '<p class="entry-text">'+words(state.searchIntent?"A busca começa após entrar.":"Use a mesma conta em todos os seus aparelhos.")+'</p>'+
+      '<p class="entry-text">'+words(state.newMatch?"Depois de entrar, você escolhe o ritmo e busca um adversário.":"Use a mesma conta em todos os seus aparelhos.")+'</p>'+
       (googleAccountAvailable()?googleButton()+divider():"")+
       field("E-mail",'<input type="email" name="email" autocomplete="email" required>')+passwordFieldMarkup("Senha","password","current-password")+status()+
       '<button type="submit" class="entry-button auth-primary">'+words("Entrar")+'</button>'+

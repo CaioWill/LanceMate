@@ -1,12 +1,16 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light" data-season="">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
 <title>LanceMate · Google</title>
+<script src="./google-callback-look.js"></script>
+<link rel="stylesheet" href="../core/prototype-tokens.css">
+<link rel="stylesheet" href="./google-callback.css">
 <script src="./google-callback.js" defer></script>
 </head>
-<body><main><h1>LanceMate</h1><p id="googleCallbackStatus" role="status">Retorne à aba do LanceMate para continuar.</p></main></body>
+<body><main><img id="googleCallbackMark" src="./lancemate-monogram.svg" width="72" height="72" alt=""><h1>LanceMate</h1><p id="googleCallbackStatus" role="status">Volte ao LanceMate para continuar.</p><span id="googleCallbackWait" aria-hidden="true" hidden><i></i><i></i><i></i></span><button type="button" id="googleCallbackBack" hidden>Voltar ao LanceMate</button></main></body>
 </html>

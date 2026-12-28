@@ -58,6 +58,8 @@ O inglês abre dentro da página do app, sem recarregar nada. Uma tela do app nu
 | Notificações e lembrete de revisão dos dois cursos | `notifications.js`, `english-due.js` |
 | Ajuda | `help.js` |
 | Janela que sobe de baixo, a lista de todo `<select>` e a pergunta de sim ou não (`appAsk`) | `app-windows.js` |
+| Tocar fora fecha a janela de cima, em todas as janelas dos dois cursos | `window-outside.js` |
+| Laterais da tela deitada e a câmera: quanto se afasta de cada lado, automático ou escolhido em Configurações | `screen-edges.js` `screen-edges-card.js` |
 | Aviso que flutua no alto da tela, um por vez (`appNotice`) | `app-notice.js` |
 | Janelas da atualização no Android, desenhadas pela página, e o que mudou nesta versão | `app-updates.js` `whats-new.js` |
 | Botão “!” e “Meus relatos” | `content-report.js` |
@@ -93,5 +95,7 @@ Não há IA que conversa. O Stockfish mede o lance, `tutor-cause.js` procura no 
 ## Android, computador e servidor
 
 - **Android:** `MainActivity` abre a página numa origem interna, sem acesso a arquivos nem navegação para fora. As pontes nativas aceitam listas fechadas de endereços.
+- **Ícone do Android:** cada tema tem uma entrada no manifesto (`activity-alias`), e só uma fica ligada (`LauncherIcon.java`). A troca acontece quando o app sai da tela. As entradas abrem `DoorActivity`, que abre o app em uma tarefa própria: assim ele continua aberto quando a entrada muda. A entrada padrão mantém o nome `MainActivity`, que é o do ícone já instalado. Nunca renomeie nem remova uma entrada.
 - **Computador:** Electron com a página isolada do sistema.
+- **Rede local:** `online/lan.mjs` guarda as salas em um computador da casa. No programa do computador ele roda em um processo separado, só depois que a pessoa abre as salas (`desktop/lan-host.cjs`). O app do Android fala com ele por `NativeLan.java`, que só aceita endereço particular e só o caminho `/lan-api` (`LanPolicy.java`). A conta nunca passa por ali: a sessão da casa é outra.
 - **Servidor:** opcional. As regras das partidas online são conferidas no banco, não no celular. O código está em `online/supabase/`.

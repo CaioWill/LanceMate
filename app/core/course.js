@@ -33,8 +33,8 @@ if(button){
     sheet.innerHTML='<div><h2 id="courseSheetTitle" tabindex="-1">'+t("Seus cursos")+'</h2>'+
       COURSES.map(c=>'<button type="button" data-course="'+c.id+'"'+(c.id===now?' aria-current="true"':"")+'><span class="course-tile">'+c.tile+'</span><span><strong>'+t(c.name)+'</strong><small>'+t(c.text)+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true">'+(c.id===now?CHECK:GO)+'</svg></button>').join("")+'</div>';
     sheet.onclick=event=>{
-      const pick=event.target.closest("[data-course]");
-      if(!pick){if(event.target===sheet)sheet.close();return;}
+      const pick=event.target.closest("button[data-course]"); // the page itself carries data-course too
+      if(!pick)return;
       sheet.close();if(pick.dataset.course!==now)api.go(pick.dataset.course);
     };
     sheet.onclose=()=>{sheet.remove();button.setAttribute("aria-expanded","false");button.focus({preventScroll:true});};

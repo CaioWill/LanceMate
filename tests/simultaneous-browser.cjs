@@ -74,7 +74,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
       await page.locator('[name="email"]').fill(id+"@example.org");
       await page.locator('[name="password"]').fill("somente-teste");
       await page.locator("#roomLogin button[type=submit]").click();
-      if (!arena) await page.locator("#roomOptions summary").click();
+      if (!arena) await page.locator("#roomOptions[open]").waitFor(); // "Convites e salas" já abre nesta parte
       await page.locator(arena?"#simulForm":"#roomJoin").waitFor();
       if (language==="en") assert.equal(await page.locator('#simulForm h2').textContent(),'Online simul');
       if (language==="es") assert.equal(await page.locator('#simulForm h2').textContent(),'Simultánea en línea');

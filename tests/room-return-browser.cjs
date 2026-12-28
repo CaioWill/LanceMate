@@ -46,7 +46,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890
     await reopen();await page.locator('#playSetup [data-network="online"]').click();assert.match(await page.locator("#networkSetupOpen").innerText(),/Voltar à partida/);await page.locator("#networkSetupOpen").click();
     await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual(asked,["state:true"]);
     // O atalho de jogo rápido e a busca do salão, sem internet, também esperam por ela.
-    await reopen();await page.evaluate(()=>selectTab("online",{searchOnline:true}));await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual(asked,["state:true"]);
+    await reopen();await page.evaluate(()=>selectTab("online",{newMatch:true}));await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual(asked,["state:true"]);
     answer="offline";await reopen();await page.evaluate(()=>selectTab("online"));await page.waitForFunction(()=>onlineRoom.error&&!onlineRoom.pending);answer="playing";
     await page.locator("#matchFind").click();await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual([...new Set(asked)],["state:true"]);assert.equal(await page.evaluate(()=>roomRemembered()),code);
     // Acabou com o app fechado: mostra o resultado uma vez e não oferece mais.

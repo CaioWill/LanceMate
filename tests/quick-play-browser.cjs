@@ -153,10 +153,10 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await landing.locator('[data-t="jogar"]').click();
       await chooseQuickCorner(landing);
       await landing.locator("#"+id).press("Enter");
-      await landing.getByText("A busca começa após entrar.",{exact:true}).waitFor();
-      assert.deepEqual(await landing.evaluate(()=>[tab,matchOpen,onlineRoom.searchIntent]),["online",false,true]);
+      await landing.getByText("Depois de entrar, você escolhe o ritmo e busca um adversário.",{exact:true}).waitFor();
+      assert.deepEqual(await landing.evaluate(()=>[tab,matchOpen,onlineRoom.newMatch]),["online",false,true]);
       await landing.locator("#roomBack").click();
-      assert.equal(await landing.evaluate(()=>onlineRoom.searchIntent),false);
+      assert.equal(await landing.evaluate(()=>onlineRoom.newMatch),false);
     }
     await landing.locator('#appNav [data-t="jogar"]').click();
     await landing.locator('[data-m="bot"]').click();

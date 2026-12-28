@@ -2,6 +2,29 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.3.4 — 2026-12-27
+
+### Adicionado
+
+- **Jogar pela rede de casa no app.** Um computador com o LanceMate abre as salas e mostra o endereço. O celular e o tablet entram com ele, pelo mesmo Wi‑Fi, sem internet.
+- **O ícone do Android acompanha o tema.** Natal, Halloween, Ano-Novo, Dia do Xadrez e Festas juninas, no claro e no escuro. Ele troca quando você sai do app.
+- **Relógio presencial:** resumo com os lances e o tempo de cada lado.
+- **Tela deitada:** ajuste das laterais em Configurações, Aparência, com prévia.
+
+### Alterado
+
+- **Jogar online:** você escolhe o ritmo e o tipo de partida antes, e a busca só começa em Buscar adversário.
+- **Montar posição:** arraste qualquer peça para qualquer casa, tire, desfaça ou cancele. Laboratório agora se chama Analisar posição.
+- **Entrar com Google no site:** a janela abre no meio, segue o visual do app e se fecha sozinha.
+- **Suas peças** é um seletor igual aos de Configurações.
+- **Tela deitada:** o app usa as laterais, e só se afasta o que ficaria embaixo da câmera.
+
+### Corrigido
+
+- **Um toque fora fecha a janela de cima**, e o que você escreveu ou a partida aberta continuam protegidos.
+- **A tela online ficou mais limpa**, sem opções repetidas.
+- **Entrar com Google não trava mais** quando a janela é bloqueada, fechada ou demora.
+
 ## v1.3.3 — 2026-12-26
 
 ### Adicionado

@@ -62,7 +62,6 @@ const newAccount=(()=>{
     if (!onlineRoom.session) return;
     if (finishWelcomeAuth()||finishProfileAuth()||finishCommunityAuth()) return;
     if (onlineRoom.accountView) roomRender();
-    else if (onlineRoom.searchIntent) void resumeMatchSearch();
     else roomEnter();
   }
   return {ways,email,resend,confirm,arrive};

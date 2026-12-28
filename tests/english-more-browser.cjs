@@ -108,15 +108,19 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
 
     // as duas telas cabem em todo tamanho (15, 24 e 27 têm as palavras mais compridas), sem palavra cortada nem alvo pequeno
     for(const [width,height,size,theme] of [[320,640,"extra","dark"],[384,832,"normal","light"],[384,832,"large","light"],[384,832,"extra","light"],[844,390,"large","dark"],[800,1280,"normal","light"],[800,1280,"large","light"],[1280,800,"normal","light"],[1280,800,"extra","dark"]]){
-      await raw.setViewportSize({width,height});await p.evaluate(([size,theme])=>{document.documentElement.dataset.textSize=size;document.documentElement.dataset.theme=theme;},[size,theme]);
+      await raw.setViewportSize({width,height});
+      // a letra e o tema mudam no app, e a página do inglês os copia, como quando a pessoa escolhe em Configurações
+      for(const where of [raw,p])await where.evaluate(([size,theme])=>{document.documentElement.dataset.textSize=size;document.documentElement.dataset.theme=theme;},[size,theme]);
+      await p.waitForFunction(([size,theme])=>document.documentElement.dataset.textSize===size&&document.documentElement.dataset.theme===theme,[size,theme]);
       await p.locator("[data-a=tab][data-t=cartoes]").click().catch(()=>{});
       for(const step of ["mais","m3","m15","m24","m27"]){
         if(step!=="mais"&&step!=="m3")await p.locator("[data-a=exit]").click();
         await p.locator(step==="mais"?"[data-a=mais]":`.en-path [data-u=${step}]`).click();await p.locator(step==="mais"?".en-path":".en-names").waitFor();
         const r=await p.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll("button")].filter(b=>b.getClientRects().length&&b.getBoundingClientRect().height<44).length,
+          letter:document.documentElement.dataset.textSize,
           out:[...document.querySelectorAll(".en-main button")].filter(b=>b.scrollWidth>b.clientWidth+1).length,
           cut:[...document.querySelectorAll(".en-names .en-mini>span>span:first-child")].filter(e=>{const k=document.createTreeWalker(e,4);for(let n;n=k.nextNode();)for(const m of n.data.matchAll(/\p{L}+/gu)){const g=document.createRange();g.setStart(n,m.index);g.setEnd(n,m.index+m[0].length);const c=[...g.getClientRects()].filter(q=>q.width>1);if(c.length>1&&c.at(-1).top-c[0].top>4)return true;}return false;}).map(e=>e.textContent)}));
-        assert.deepEqual(r,{wide:0,small:0,out:0,cut:[]},`${width}×${height} ${size} ${step}`);
+        assert.deepEqual(r,{letter:size,wide:0,small:0,out:0,cut:[]},`${width}×${height} ${size} ${step}`);
       }
       await p.locator("[data-a=exit]").click();await p.locator("[data-a=exit]").click();
     }

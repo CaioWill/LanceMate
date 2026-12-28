@@ -18,6 +18,7 @@ public final class NotifyReceiver extends BroadcastReceiver {
         } else if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action)) {
             if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) Notifier.updated(context);
+            LauncherIcon.apply(context); // one entry on, always, also after an update or a restart in the middle
             Notifier.restore(context);
             DaysWidget.refresh(context);
             PuzzleWidget.refresh(context);

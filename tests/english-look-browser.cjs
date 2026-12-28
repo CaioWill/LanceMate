@@ -37,7 +37,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     assert.equal(await p.evaluate(()=>document.activeElement.textContent),"just","o foco volta para a palavra");
     await p.keyboard.press("ArrowRight");await p.keyboard.press("Enter");await win(p).waitFor();assert.match(await win(p).innerText(),/chegar em casa/);await p.locator("[data-look=close]").click();assert.equal(await win(p).count(),0);
     await tap(p,"work");assert.equal(await p.evaluate(()=>window.lanceNativeBack()),true);assert.equal(await win(p).count(),0);
-    await tap(p,"work");await p.app.mouse.click(195,12);assert.equal(await win(p).count(),0);assert.equal(await p.locator(".en-said").count(),1);
+    await tap(p,"work");await p.waitForTimeout(400);await p.app.mouse.click(195,12);assert.equal(await win(p).count(),0);assert.equal(await p.locator(".en-said").count(),1);
     /* guardar: a expressão inteira, na forma de dicionário, com a frase */
     await tap(p,"gotten home");await p.locator("[data-look=keep]").click();assert.ok(await p.locator("[data-look=keep]").isDisabled());assert.match(await win(p).innerText(),/Guardada nos seus cartões/);
     const x=await p.evaluate(()=>{const d=JSON.parse(localStorage.lcEnglish);return [d.extra["x:get home"],d.cards["x:get home"].lv];});assert.deepEqual(x,[{en:"get home",pt:"chegar em casa",form:"gotten home",s:[m,"Minha esposa acabou de chegar do trabalho."]},1]);

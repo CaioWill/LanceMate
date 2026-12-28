@@ -234,7 +234,7 @@ function renderFocusView(route,room) {
     $("#reviewFocusContext").textContent=uiText("Estudo pessoal");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="lab"||route==="editor") {
-    $("#reviewFocusTitle").textContent=uiText(route==="editor"?"Editor de tabuleiro":studio?.labDemo?"Demonstração":"Laboratório");
+    $("#reviewFocusTitle").textContent=uiText(route==="editor"?"Montar posição":studio?.labDemo?"Demonstração":"Analisar posição");
     $("#reviewFocusContext").textContent=uiText("Ferramentas de análise");
     $("#reviewFocusHeader .focus-menu-slot").append(workspaceOptions);
   } else if (route==="endgame") {
@@ -271,6 +271,7 @@ function renderFocusView(route,room) {
 
 function bindFocusView() {
   bindBoardDrag($("#board"));
+  bindEditorDrag($("#board"));
   const backIcon='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
   for (const id of ["#gameFocusBack","#reviewFocusBack"]) {
     $(id).innerHTML=backIcon+'<span data-ui-text="Voltar">'+uiText("Voltar")+'</span>';

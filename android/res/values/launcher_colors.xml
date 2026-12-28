@@ -1,0 +1,13 @@
+<resources>
+    <!-- One for each drawing of app/raw/seasonal-brand; tests/launcher-icon.cjs compares the two. -->
+    <color name="lancemate_icon_chess_dark">#203441</color>
+    <color name="lancemate_icon_chess_light">#E0E9ED</color>
+    <color name="lancemate_icon_christmas_dark">#34232B</color>
+    <color name="lancemate_icon_christmas_light">#F0E0E3</color>
+    <color name="lancemate_icon_halloween_dark">#2B2434</color>
+    <color name="lancemate_icon_halloween_light">#F0E5DB</color>
+    <color name="lancemate_icon_junina_dark">#342A25</color>
+    <color name="lancemate_icon_junina_light">#EEE5D6</color>
+    <color name="lancemate_icon_newyear_dark">#202E41</color>
+    <color name="lancemate_icon_newyear_light">#E7EAF0</color>
+</resources>

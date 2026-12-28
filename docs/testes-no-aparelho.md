@@ -27,7 +27,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Meu repertório | `repertoire` `repertoire.js` | automático | `learn.sections` abre a página; criar e treinar linhas: `regression` e `features`, no computador |
 | Coleções para baixar | `collections` `collections.js` | automático | `learn.sections` abre a página; instalar uma coleção: `collections-browser`, no computador |
 | Enciclopédia | `encyclopedia` | automático | `learn.sections` |
-| Laboratório e montar posição | `lab` `board-editor.js` | automático | `board.squares` `board.special` `board.editor` |
+| Analisar e montar posição | `lab` `board-editor.js` | automático | `board.squares` `board.special` `board.editor` |
 | Treino personalizado e tutor | `training` `tutor.js` `tutor-path.js` `tutor-memory.js` `tutor-cause.js` `tutor-voice.js` `tutor-board.js` `tutor-student.js` `auto-analysis.js` | automático | `tutor.advice` `tutor.explain` `tutor.coach` |
 | Avaliação de nível | `diagnostic.js` | fora do app | São muitas partidas curtas com o motor. No computador: `diagnostic-browser` |
 | Estudos por posição, autoria | `position-studies.js` | fora do app | Conferido no computador: `position-studies-browser` |
@@ -53,7 +53,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Linha em volta do botão | `focus-keys.js` | à mão | Só aparece com teclado físico: ligar um, apertar Tab e tocar na tela. No computador: `focus-line-browser` |
 | Sala online, sua vez | `online` `rooms.js` `room-realtime.js` `android-online.js` | fora do app | Precisa de duas pessoas e do servidor. No computador: `rooms-browser` |
 | Aviso ou suspensão da equipe | `online` `my-measures.js` | fora do app | Vem do servidor, depois de uma decisão da equipe. No computador, com banco local: `player-measures-browser` |
-| Rede local | `lan.js` | fora do app | Precisa de outro aparelho na mesma rede. No computador: `lan-browser` |
+| Rede local | `lan.js` `LanPolicy.java` `NativeLan.java` | fora do app | Precisa de outro aparelho na mesma rede. No computador: `lan-browser`, `lan-app-browser` e `tests/java` |
 | Transmissões | `broadcast` `broadcast.js` | fora do app | Vem de outro site. No computador: `broadcast-spectator-browser` |
 
 ## Inglês
@@ -113,6 +113,8 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Convites com o app fechado | `NoticeCheckJob.java` `AccountNotice.java` | fora do app | Depende do servidor e de o Android acordar o app. No computador: `notifications-browser`, `tools/test-update.sh` e `online/closed-notices.test.mjs` |
 | Ligação em inglês | `call-art.js` `call-better.js` `call-core.js` `call-ear-core.js` `call-ear-worker.js` `call-engine.js` `call-expression.js` `call-faces.js` `call-fits.js` `call-ideas.js` `call-people.js` `call-screen.js` `call-themes.js` `call.js` `CallRoute.java` `CallSpeaker.java` `CallBrain.java` | à mão | Pede o microfone, dois pacotes e alguém falando. Ligar para uma pessoa, responder por voz e por escrito, desligar, e ver se tudo fecha ao sair do app. No computador: `call` confere as respostas e `call-browser` a ligação inteira |
 | Janelas do app | `app-windows.js` | à mão | Configurações, tocar em Tamanho do texto: a lista sobe de baixo, a escolha vale na hora e o Voltar do Android fecha só a lista. No computador: `app-windows-browser` abre a lista de todo `<select>`, em três línguas |
+| Tocar fora fecha a janela | `window-outside.js` | à mão | Abrir uma janela do app e tocar no fundo escurecido: fecha só ela, e nada de baixo é acionado. Com texto escrito, ele pergunta antes. No computador: `window-outside-browser` |
+| Laterais da tela deitada | `screen-edges.js` `screen-edges-card.js` | à mão | Deitar o aparelho para os dois lados: a página usa a largura toda e só o que ficaria sob a câmera se afasta. O ajuste está em Configurações, Aparência, *Tela deitada*. No computador: `screen-edges-browser` imita a câmera dos dois lados |
 | Aviso flutuante | `app-notice.js` | à mão | Configurações, Avisos, *Mandar aviso*: ele aparece no alto sem empurrar a tela, a linha diminui e ele sai em seis segundos; arrastar para o lado fecha. No computador: `notifications-browser` |
 | Janelas da atualização | `app-updates.js` `whats-new.js` | à mão | Configurações, *Verificar atualizações*: a janela que aparece é a do app, e não a cinza do Android. No computador: `update-notice-browser` desenha as dez janelas |
 | Ajuda, dos dois cursos | `help` `help.js` | à mão | Abrir pelo Mais, procurar uma palavra e tocar no botão da resposta. No computador: `help-browser` abre as perguntas e os botões, nos três idiomas |
@@ -122,6 +124,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Já apoiei | `support.js` `supportThanks` | à mão | Pede conta. Conferir: pedir, desistir, e o selo aparece no nome depois de o dono confirmar na Administração; desligar no perfil tira o selo. No computador: `tests/support-thanks-browser.cjs` |
 | Botão de atualização | `config` `settingsHelp` | automático | `update.button` |
 | Instalar uma atualização | `AndroidUpdates.java` `UpdateCheckJob.java` `UpdateChannelPolicy.java` `UpdateFileProvider.java` `UpdateManifest.java` `UpdateTiming.java` `UpdateTransfer.java` | fora do app | Troca o próprio app que está testando. No computador: `tools/test-update.sh` |
+| Ícone por tema | `LauncherIcon.java` `DoorActivity.java` `HomeActivity.java` | fora do app | Escolher um tema em Configurações, Aparência, sair do app e olhar o ícone na lista de apps e na tela inicial. As cores e a entrada única: `launcher-icon` |
 | Idioma, tema, letra, peças, tabuleiro | `settingsLook` `settingsAccess` `i18n.js` `seasonal.js` | automático | `look.choices` `look.all` |
 | Mensagens de erro e leitura de PGN | `error-messages.js` `pgn-reader.js` | automático | `data.pgn` |
 | Peças e tabuleiro próprios | `own-look.js` | automático | `look.own` |

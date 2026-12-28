@@ -59,7 +59,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String APP_PATH = "/assets/index.html";
     private static final String SUPPORT_URL = "https://livepix.gg/lancemate";
@@ -87,6 +87,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private AndroidUpdates updates;
     private NativeOnline online;
+    private NativeLan lan;
     private EnglishVoice voice;
     private AppPacks packs;
     private CallBrain brain;
@@ -95,6 +96,7 @@ public final class MainActivity extends Activity {
     private CallSpeaker speaker;
     private SoundFocus focus;
     private TutorVoice tutorVoice;
+    private volatile String edges = "";   // read by the page when it opens
     private boolean englishOpen;   // the English course is on the screen
     private String googleFlow;
     private long googleExpiresAt;
@@ -217,6 +219,7 @@ public final class MainActivity extends Activity {
         if (speaker!=null) speaker.end();
         if (focus!=null) focus.quiet();
         if (tutorVoice!=null) tutorVoice.away(true);
+        LauncherIcon.apply(this);
         stopped=true;
         lifecycleHandler.postDelayed(releaseIdleEngines,ENGINE_IDLE_DELAY);
         super.onStop();
@@ -306,18 +309,45 @@ public final class MainActivity extends Activity {
 
     private void configureEdgeToEdge(FrameLayout root) {
         getWindow().setDecorFitsSystemWindows(false);
+        // Before Android 15 the system leaves a black strip beside the camera unless the window asks for it.
+        android.view.WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        getWindow().setAttributes(window);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout());
+            // Beside the page only the bars take room. The camera hides a small spot, not the whole height:
+            // the page draws up to the edge and is told where the spot is.
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
             // No inglês, o botão Conferir sobe com o teclado. O xadrez continua igual.
             int keyboard = englishOpen
                     ? insets.getInsets(WindowInsets.Type.ime()).bottom : 0;
-            view.setPadding(safe.left, safe.top, safe.right, Math.max(safe.bottom, keyboard));
+            view.setPadding(bars.left, safe.top, bars.right, Math.max(safe.bottom, keyboard));
+            tellEdges(insets, safe, bars);
             applySystemBarAppearance(view, isDarkMode());
             return WindowInsets.CONSUMED;
         });
         // The listener also applies the appearance if the controller is not ready yet.
         root.requestApplyInsets();
+    }
+
+    /** What the camera takes from each side of the page, and where it is, in the units of the page. */
+    private void tellEdges(WindowInsets insets, Insets safe, Insets bars) {
+        float unit = getResources().getDisplayMetrics().density;
+        StringBuilder spots = new StringBuilder();
+        android.view.DisplayCutout cutout = insets.getDisplayCutout();
+        if (cutout != null) for (android.graphics.Rect spot : cutout.getBoundingRects()) {
+            if (spot.isEmpty()) continue;
+            if (spots.length() > 0) spots.append(',');
+            spots.append(String.format(java.util.Locale.ROOT, "[%.1f,%.1f,%.1f,%.1f]", (spot.left - bars.left) / unit,
+                    (spot.top - safe.top) / unit, (spot.right - bars.left) / unit, (spot.bottom - safe.top) / unit));
+        }
+        String next = String.format(java.util.Locale.ROOT, "{\"left\":%.1f,\"right\":%.1f,\"spots\":[%s]}",
+                Math.max(0, safe.left - bars.left) / unit, Math.max(0, safe.right - bars.right) / unit, spots);
+        if (next.equals(edges)) return;
+        edges = next;
+        WebView view = web;
+        if (view != null) view.evaluateJavascript("window.lanceEdges?.(" + next + ")", null);
     }
 
     /** With the device lying down and a board on the screen, the status bar gives its height to the board.
@@ -475,6 +505,12 @@ public final class MainActivity extends Activity {
             if (web==view && !isFinishing() && !isDestroyed()) view.evaluateJavascript(script,null);
         });
         view.addJavascriptInterface(tutorVoice,"LanceTutorVoice");
+        lan=new NativeLan(this,(id,status,text)->view.post(()->{
+            if (web==view && !isFinishing() && !isDestroyed()) {
+                view.evaluateJavascript("window.lanceLanReady?.("+id+","+status+","+org.json.JSONObject.quote(text)+")",null);
+            }
+        }));
+        view.addJavascriptInterface(lan,"LanceLan");
         OnlinePolicy policy=NativeOnline.loadPolicy(getAssets());
         Map<String,String> documentHeaders=assetHeaders(policy);
         if (policy!=null) {
@@ -680,6 +716,7 @@ public final class MainActivity extends Activity {
         }
         web = null;
         if (online != null) { online.close(); online = null; }
+        if (lan != null) { lan.close(); lan = null; }
         if (root == null || isFinishing() || isDestroyed()) return;
         android.util.Log.w("LanceCerto", "Renderizador WebView encerrado, crash=" + detail.didCrash());
         FaultLog.screen(this,detail.didCrash());
@@ -889,6 +926,13 @@ public final class MainActivity extends Activity {
                 ((FrameLayout)web.getParent()).setBackgroundColor(color);
             });
         }
+
+        /** The room the camera takes beside the page. Empty before the first measure. */
+        @JavascriptInterface
+        public String edges() { return edges; }
+        /** The look on the screen, for the icon of the launcher: "christmas-light", or empty for the standard one. */
+        @JavascriptInterface
+        public void brand(String look) { LauncherIcon.want(MainActivity.this, look); }
 
         @JavascriptInterface
         public void englishOpen(boolean on) {
@@ -1184,6 +1228,7 @@ public final class MainActivity extends Activity {
         lifecycleHandler.removeCallbacks(releaseIdleEngines);
         if (updates != null) updates.close();
         if (online != null) { online.close(); online = null; }
+        if (lan != null) { lan.close(); lan = null; }
         if (voice != null) { voice.close(); voice = null; }
         if (speaker != null) { speaker.end(); speaker = null; }
         if (focus != null) { focus.quiet(); focus = null; }
@@ -1200,6 +1245,7 @@ public final class MainActivity extends Activity {
         if (web != null) {
             web.removeJavascriptInterface("LanceFiles");
             web.removeJavascriptInterface("LanceOnline");
+            web.removeJavascriptInterface("LanceLan");
             web.removeJavascriptInterface("LanceGoogle");
             FrameLayout parent = (FrameLayout) web.getParent();
             if (parent != null) parent.removeView(web);

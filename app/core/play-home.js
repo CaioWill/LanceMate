@@ -97,19 +97,19 @@ const setupHead=(title,context="")=>'<div class="setup-head"><h2 id="setupHeadin
 function bindNetworkSetup(panel,mode) {
   const local=mode==="lan", waits=!local&&roomWaits();
   panel.innerHTML=setupHead(uiText(local?"Rede local":waits?"Partida em andamento":"Jogar online"))+'<p class="setup-context">'+
-    uiText(waits?"O relógio da partida continua correndo.":local?"Para jogar no mesmo Wi‑Fi, um computador roda o servidor do LanceMate. Abra no navegador o endereço que ele mostrar.":"Procure um adversário ou jogue com alguém que você conhece.")+
-    '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":waits?"Voltar à partida":"Buscar adversário online")+'</button>'+
+    uiText(waits?"O relógio da partida continua correndo.":local?"Um computador da casa guarda as salas. Os dois jogam pelo mesmo Wi‑Fi, sem internet.":"Escolha o ritmo e busque um adversário, ou jogue com alguém que você conhece.")+
+    '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":waits?"Voltar à partida":"Escolher partida")+'</button>'+
     (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText(friendInvites.first()?"Ver convite":"Convites e salas")+'</button>')+'</div>';
   windowBack($("#setupBack"));
-  $("#networkSetupOpen").onclick=()=>{if(local) selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});else {selectTab("online",{network:"online",searchOnline:true,networkTrigger:"networkSetupOpen"});$("#ttl").focus({preventScroll:true});}};
-  if($("#networkSetupRooms")) $("#networkSetupRooms").onclick=()=>selectTab("online",{network:"online",networkTrigger:"networkSetupRooms"});
+  $("#networkSetupOpen").onclick=()=>{if(local) selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});else {selectTab("online",{network:"online",newMatch:true,networkTrigger:"networkSetupOpen"});$("#ttl").focus({preventScroll:true});}};
+  if($("#networkSetupRooms")) $("#networkSetupRooms").onclick=()=>{const kept=$("#roomOptions");if (kept) kept.open=true;onlineRoom.privateOptions=true;selectTab("online",{network:"online",networkTrigger:"networkSetupRooms"});};
   $("#setupBack").onclick=()=>{if(!playSetupBackAvailable())return;resetSetup();$('#playSetup [data-network="'+mode+'"]').focus({preventScroll:true});};
 }
 
 /* The colour of the pieces against the app: one each time, or always the one the person asked for, until the app is closed. */
 let pieceSide="";
-const pieceSideField=()=>'<label class="setup-side"><span>'+uiText("Suas peças")+'</span><select id="setupSide">'+[["","Uma cor de cada vez"],["w","Brancas"],["b","Pretas"]].map(([value,name])=>
-  '<option value="'+value+'"'+(value===pieceSide?" selected":"")+'>'+uiText(name)+'</option>').join("")+'</select></label>';
+const pieceSideField=()=>'<div class="setup-side"><label>'+settingsLabel("pieceSide","Suas peças")+'<select id="setupSide">'+[["","Uma cor de cada vez"],["w","Brancas"],["b","Pretas"]].map(([value,name])=>
+  '<option value="'+value+'"'+(value===pieceSide?" selected":"")+'>'+uiText(name)+'</option>').join("")+'</select></label></div>';
 function bindPieceSide(panel) {const field=panel.querySelector("#setupSide");if (field) field.onchange=()=>{pieceSide=field.value;};}
 Object.assign(UI_MESSAGES,{"Suas peças":["Your pieces","Tus piezas"],"Uma cor de cada vez":["Alternate colors","Un color cada vez"]});
 

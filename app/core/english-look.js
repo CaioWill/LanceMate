@@ -73,7 +73,7 @@ root.EnglishLook={split,cuts,attach(c){
     d.innerHTML=`<div><div class="en-lookhead">${c.voice()?`<button class="en-round en-hear" data-a="say" data-x="${esc(word)}" aria-label="Ouvir">${ic("sound")}</button>`:"<span></span>"}<h2 id="enLookT" lang="en" tabindex="-1">${esc(word)}</h2><button class="en-round" data-look="close" aria-label="Fechar">${ic("x")}</button></div>
       <div class="en-sense">${r.sure||r.name?'<p class="en-sm">Nesta frase</p>':""}${many?"":`<p class="en-pt2">${esc(r.pt)}</p>`}${r.why?`<p>${md(r.why)}</p>`:""}${!r.sure&&!r.name&&s.pt?`<p class="en-sm">Nesta frase, a tradução diz isso de outro jeito.</p>`:""}</div><div class="en-exs"></div><div class="en-keep"></div></div>`;
     document.body.append(d);d.addEventListener("cancel",e=>{e.preventDefault();close();});
-    d.addEventListener("click",e=>{const k=e.target===d?"close":e.target.closest("[data-look]")?.dataset.look;if(k==="close")close();else if(k==="keep"&&p.card){c.keep(p.card);const f=d.querySelector(".en-keep");f.innerHTML=keep(p.card,1);d.querySelector("h2").focus({preventScroll:true});}});
+    d.addEventListener("click",e=>{const k=e.target.closest("[data-look]")?.dataset.look;if(k==="close")close();else if(k==="keep"&&p.card){c.keep(p.card);const f=d.querySelector(".en-keep");f.innerHTML=keep(p.card,1);d.querySelector("h2").focus({preventScroll:true});}});
     d.showModal();d.querySelector("h2").focus({preventScroll:true});
     fill(d,p,many);
   }

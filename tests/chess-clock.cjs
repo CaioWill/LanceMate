@@ -94,3 +94,45 @@ test("a clock comes back paused after the app is closed, counting the time away 
   }
   assert.throws(() => ChessClock.load(saved, NaN));
 });
+
+test("every valid press writes one move with the time that ran for its player, without pauses or the time given back", () => {
+  for (const [mode, extra] of [["fixed", 0], ["fischer", 2000], ["bronstein", 3000], ["delay", 3000]]) {
+    const clock = new ChessClock(mode, [period(60000, 60000, extra, 2), period(30000, 30000, extra)]);
+    assert.equal(clock.press(0, 5), false);
+    clock.resume(0);
+    assert.equal(clock.press(1, 900), false);
+    assert(clock.press(0, 1500));
+    assert.equal(clock.press(0, 1600), false);
+    clock.pause(4000); clock.resume(900000); // 2500 before the pause
+    assert(clock.press(1, 901000));
+    clock.pause(901000); assert(clock.adjust([1000, -1000])); clock.resume(901000);
+    clock.press(0, 921000); clock.press(1, 921400); clock.press(0, 922000);
+    assert.deepEqual(clock.log, [1500, 3500, 20000, 400, 600], mode);
+    const { moves, sides } = clock.summary();
+    assert.deepEqual(moves, [{ number: 1, times: [1500, 3500] }, { number: 2, times: [20000, 400] }, { number: 3, times: [600, null] }], mode);
+    assert.deepEqual(sides.map(({ moves, total, longest, at }) => [moves, total, longest, at]), [[3, 22100, 20000, 2], [2, 3900, 3500, 1]], mode);
+    assert.deepEqual(sides.map(({ moves }) => moves), clock.players.map(({ moves }) => moves), mode);
+    assert.deepEqual(ChessClock.load(JSON.parse(JSON.stringify(clock.save(923000))), 5000).log, clock.log, mode);
+  }
+});
+
+test("the turn that runs out is not a move, and is told with what it really took", () => {
+  for (const [mode, took] of [["fixed", 5000], ["delay", 8000], ["bronstein", 8000]]) {
+    const clock = new ChessClock(mode, [period(5000, 5000, mode === "fixed" ? 0 : 3000)]);
+    clock.resume(0); clock.press(0, 1000); clock.tick(60000);
+    assert.deepEqual([clock.flag, clock.log, clock.summary().last, clock.summary().sides[1].moves], [1, [1000], took, 0], mode);
+    const back = ChessClock.load(clock.save(99999), 0);
+    assert.deepEqual([back.flag, back.summary()], [1, clock.summary()], mode);
+  }
+});
+
+test("a clock kept by an older version comes back whole, and says which moves have no time", () => {
+  const clock = new ChessClock("fixed", [period(60000, 60000)]);
+  clock.resume(0); clock.press(0, 1000); clock.press(1, 2000); clock.press(0, 3000);
+  const { log, missed, ...old } = clock.save(3500), back = ChessClock.load(old, 0);
+  assert.deepEqual([back.log, back.missed, back.view(0).time], [[], 3, clock.view(3500).time]);
+  back.resume(0); back.press(1, 700);
+  assert.deepEqual(back.summary().moves, [{ number: 2, times: [null, 1200] }]);
+  assert.deepEqual(back.summary().sides.map(side => side.moves), [2, 2]);
+  for (const bad of ["x", [1, "2"], [1, 2, 3, 4], [-1]]) assert.deepEqual([ChessClock.load({ ...clock.save(3500), log: bad }, 0).log, ChessClock.load({ ...clock.save(3500), log: bad }, 0).missed], [[], 3]);
+});

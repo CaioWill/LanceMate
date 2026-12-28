@@ -11,7 +11,7 @@ const onlineRoom={config:null,get session(){return this.lan?lanSessionValue:room
 },room:null,position:null,error:"",pending:false,looking:false,
   poll:0,tick:0,epoch:0,request:null,received:0,connected:false,queued:false,rematchUntil:0,
   simultaneous:null,simulSetup:false,simulAuto:true,simulOptions:[{side:"w",speed:"rapid"},{side:"b",speed:"rapid"}],
-  lan:false,lanReady:false,asked:false,networkOrigin:null,accountView:false,accountReturn:null,searchIntent:false,privateOptions:false,inviteDraft:"",
+  lan:false,lanReady:false,asked:false,networkOrigin:null,accountView:false,accountReturn:null,searching:false,newMatch:false,privateOptions:false,inviteDraft:"",
   lobby:{speed:Object.hasOwn(ONLINE_PACES,savedOnlineLobby.speed) ? savedOnlineLobby.speed : "rapid",
     side:"w",competitive:savedOnlineLobby.competitive===true}};
 
@@ -21,9 +21,13 @@ function saveOnlineLobby() {
   applyPrefs();
 }
 
+// Only the button of the lobby and "Buscar outro adversário" come here: opening a screen never joins the queue.
 function startMatchSearch() {
-  if (!onlineRoom.session||onlineRoom.lan||onlineRoom.accountView||roomBusy()) return;
-  if (roomWaits()) {onlineRoom.searchIntent=true;return resumeMatchSearch();}
+  if (!onlineRoom.session||onlineRoom.lan||onlineRoom.accountView||roomBusy()||onlineRoom.searching) return;
+  if (roomWaits()) {onlineRoom.searching=true;return resumeMatchSearch().finally(()=>{onlineRoom.searching=false;});}
+  return askForMatch();
+}
+function askForMatch() {
   const {speed,competitive}=onlineRoom.lobby;
   saveOnlineLobby();
   return roomSend({type:"matchmake",speed,competitive});
@@ -210,7 +214,7 @@ function bindRoomInvite() {
 }
 /* The room of a game by invitation is only found by its code, so the code waits here until the game ends: Android may end the app in
    the middle, and the clock on the server goes on. A room of the local network lives as long as this window. */
-const roomShelf=()=>onlineRoom.lan?[sessionStorage,"lcLanRoom"]:[localStorage,"lcRoom"];
+const roomShelf=()=>onlineRoom.lan?[lanRoad.shelf(),"lcLanRoom"]:[localStorage,"lcRoom"];
 function roomRemember(code) {
   try {
     const [shelf,key]=roomShelf();
@@ -239,7 +243,7 @@ async function roomEnter() {
 function roomPause() {
   accountEntry.forget();
   stopGoogleAccount();
-  onlineRoom.searchIntent=false;
+  onlineRoom.newMatch=false;
   clearPremove();
   if (sharedStudy.active) resetSharedStudy();
   closeSocialDialog();
@@ -272,7 +276,7 @@ async function leaveAccount() {
     } finally {roomLeaving=false;}
   }
   stopGoogleAccount();
-  onlineRoom.searchIntent=false;
+  onlineRoom.newMatch=false;
   const epoch=++onlineRoom.epoch, config=onlineRoom.config;
   // Forget the stored sign-in first, so closing the app now still signs out.
   void accountSession.signOut();
@@ -324,6 +328,7 @@ async function roomOpen() {
  if(state.lan)state.lanReady=false;
  roomRender();
  if(state.lan){
+  if(lanRoad.app)return void lanRoad.enter();
   if(location.protocol==="http:"&&!window.LanceFiles){
    try{
     const response=await fetch("./lan-api",{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(2000)});
@@ -348,9 +353,10 @@ async function roomOpen() {
   if (onlineRoom.accountView) {roomRender();return;}
   clearInterval(onlineRoom.tick); // the screen may open again without having closed
   onlineRoom.tick=setInterval(roomClocks,200);
-  if (onlineRoom.session&&onlineRoom.searchIntent&&!onlineRoom.lan) {
-    await resumeMatchSearch();
-    return;
+  // Who comes for a new match does not land on the one that already ended.
+  if (onlineRoom.newMatch&&!onlineRoom.lan&&!onlineRoom.simultaneous&&onlineRoom.room?.status==="over") {
+    onlineRoom.room=onlineRoom.position=null;
+    roomRemember("");
   }
   if (onlineRoom.simultaneous) roomSend({type:"simulState"});
   else if (onlineRoom.room) roomSend({type:"state"});
@@ -362,10 +368,15 @@ async function roomOpen() {
   else if (onlineRoom.session&&!onlineRoom.simulSetup) roomEnter();
   else roomRender();
 }
+/* The rooms of the house answered: the game that was open there comes back by itself. */
+async function roomEnterLan() {
+  clearInterval(onlineRoom.tick);onlineRoom.tick=setInterval(roomClocks,200);
+  const code=onlineRoom.room?.code||roomRemembered();
+  if (code) await roomSend({type:"state",code});else roomRender();
+}
+// The search was asked for with a game still remembered here: that game comes back, and only without one the search starts.
 async function resumeMatchSearch() {
   const state=onlineRoom, epoch=state.epoch;
-  if (!state.searchIntent||!state.session||state.lan||state.accountView) return;
-  state.searchIntent=false;
   if (state.simultaneous) return roomSend({type:"simulState"});
   if (state.room?.status==="playing"||state.room?.status==="waiting") return roomSend({type:"state"});
   if (!state.room&&await roomReturn()) return;
@@ -375,7 +386,7 @@ async function resumeMatchSearch() {
       (!state.room||state.room.status==="over")) {
     state.room=state.position=null;
     roomRemember("");
-    await startMatchSearch();
+    await askForMatch();
   }
 }
 function roomBoard(data) {
@@ -559,7 +570,8 @@ async function roomSend(action) {
       state.queued=false;
       if (state.lan) {
         roomRemember("");
-        try { sessionStorage.removeItem("lcLanToken"); } catch (_) {}
+        lanRoad.write(lanRoad.KEYS.token,"");
+        if (lanRoad.app) return void lanRoad.leave("O computador fechou as salas ou foi reiniciado. Conecte de novo.");
       }
     } else if (state.lan&&error.status===404) {
       if (action.type==="state") {state.room=state.position=null;roomRemember("");}
@@ -664,7 +676,6 @@ async function roomLogin(form) {
     if (epoch===onlineRoom.epoch&&config===onlineRoom.config) {
       onlineRoom.pending=false;
       if (onlineRoom.accountView) roomRender();
-      else if (onlineRoom.session&&onlineRoom.searchIntent) void resumeMatchSearch();
       else if (onlineRoom.session&&!onlineRoom.simulSetup) roomEnter();
       else roomRender();
     }
@@ -695,6 +706,9 @@ function bindAccountActions(target) {
     if (button) button.onclick=action;
   }
 }
+const LOBBY_RATED="Vale rating: vencer sobe e perder baixa o seu rating neste ritmo.", LOBBY_CASUAL="Não vale rating: o seu rating continua igual.";
+Object.assign(UI_MESSAGES,{[LOBBY_RATED]:["Rated: winning raises and losing lowers your rating at this pace.","Vale rating: ganar sube y perder baja tu rating en este ritmo."],
+  [LOBBY_CASUAL]:["Not rated: your rating stays the same.","No vale rating: tu rating sigue igual."]});
 function lobbySelectionText() {
   const {speed,competitive}=onlineRoom.lobby;
   return uiText(ONLINE_PACES[speed])+" · "+ONLINE_CLOCKS[speed].replace("+"," + ")+" · "+uiText(competitive?"Competitiva":"Casual");
@@ -710,7 +724,7 @@ function renderOnlineLobby(target,alert,buttonBack) {
       option("onlinePace",id,id===speed,label,ONLINE_CLOCKS[id])).join("")+'</div></fieldset>'+
     '<fieldset><legend>'+uiText("Modalidade")+'</legend><div class="online-modes">'+
       option("onlineMode","casual",!competitive,"Casual")+option("onlineMode","ranked",competitive,"Competitiva")+'</div></fieldset>'+
-    '<p class="lobby-selection" id="lobbySelection" role="status">'+escapeHTML(lobbySelectionText())+'</p><p class="lobby-hint" id="lobbyRatingHint">'+uiText(competitive?"Rating competitivo por ritmo, calculado pelo servidor.":"Partida sem alteração do rating competitivo.")+'</p>'+
+    '<p class="lobby-selection" id="lobbySelection" role="status">'+escapeHTML(lobbySelectionText())+'</p><p class="lobby-hint" id="lobbyRatingHint">'+uiText(competitive?LOBBY_RATED:LOBBY_CASUAL)+'</p>'+
     '<button type="button" id="matchFind" class="auth-primary">'+uiText("Buscar adversário")+'</button>'+alert+(state.error==="Crie um perfil antes de entrar na fila competitiva."?'<button type="button" id="matchProfile">'+uiText("Criar perfil")+'</button>':"")+'</section>'+
     '<details class="auth-surface online-private" id="roomOptions"'+(state.privateOptions?" open":"")+'><summary>'+uiText("Salas e convites")+'</summary>'+
     '<div class="online-secondary"><div class="lobby-private-grid"><section class="lobby-private-card"><h3>'+uiText("Criar sala")+'</h3><p class="lobby-hint">'+uiText("Salas privadas são casuais e usam o ritmo selecionado acima.")+'</p><p class="lobby-selection" id="privatePace">'+escapeHTML(uiText(ONLINE_PACES[speed])+" · "+ONLINE_CLOCKS[speed])+'</p><label>'+uiText("Cor")+' <select id="roomSide"><option value="w">'+uiText("Brancas")+
@@ -719,7 +733,7 @@ function renderOnlineLobby(target,alert,buttonBack) {
     '<form id="roomJoin" class="lobby-private-card"><h3>'+uiText("Entrar por convite")+'</h3><label>'+uiText("Código")+
       '<input id="roomInput" pattern="[0-9a-f]{24}" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><button>'+uiText("Entrar")+'</button></form></div>'+
     '<div class="action-grid"><button id="roomSimul">'+uiText("Simultânea online")+'</button><button id="roomStudy">'+uiText("Salas de estudo")+'</button></div></div></details>'+
-    '<section class="auth-surface lobby-account"><h3>'+uiText("Conta e dados")+'</h3><div class="action-grid"><button id="roomRatings">'+uiText("Meus ratings")+'</button>'+accountActions()+'</div></section><div class="action-grid">'+buttonBack+'</div></div>';
+    '<div class="action-grid lobby-more"><button type="button" id="roomRatings">'+uiText("Meus ratings")+'</button>'+accountActions(["roomSocial"])+'</div><div class="action-grid">'+buttonBack+'</div></div>';
   friendInvites.place();
   if ($("#matchProfile")) $("#matchProfile").onclick=()=>{state.error="";void openSocial();};
   const privateOptions=$("#roomOptions");
@@ -729,7 +743,7 @@ function renderOnlineLobby(target,alert,buttonBack) {
     else state.lobby.competitive=input.value==="ranked";
     saveOnlineLobby();
     $("#lobbySelection").textContent=lobbySelectionText();
-    $("#lobbyRatingHint").textContent=uiText(state.lobby.competitive?"Rating competitivo por ritmo, calculado pelo servidor.":"Partida sem alteração do rating competitivo.");
+    $("#lobbyRatingHint").textContent=uiText(state.lobby.competitive?LOBBY_RATED:LOBBY_CASUAL);
     $("#privatePace").textContent=uiText(ONLINE_PACES[state.lobby.speed])+" · "+ONLINE_CLOCKS[state.lobby.speed];
   });
   bindRoomInvite();
@@ -846,7 +860,8 @@ function roomRender() {
     roomClocks();
   } else if (state.lan&&!state.accountView) {
     if(state.lanReady)renderLanLobby(target,alert,buttonBack);
-    else target.innerHTML='<section class="settings-card"><p>'+uiText("Jogar na mesma rede Wi‑Fi não está disponível aqui.")+'</p>'+offlinePlay+'</section>'+buttonBack;
+    else if(lanRoad.app)lanRoad.door(target,buttonBack);
+    else target.innerHTML='<section class="settings-card"><p>'+uiText("O navegador não deixa o site conversar com a rede da casa. Use o app do Android ou do computador, ou abra aqui o endereço que o computador mostrar.")+'</p>'+offlinePlay+'</section>'+buttonBack;
   } else if (!state.config||state.accountView&&state.lan) {
     if (state.accountView) return accountEntry.unavailable(target);
     target.innerHTML='<section class="settings-card"><p>'+uiText("Jogar pela internet ainda não está disponível. Enquanto isso, jogue contra o app ou com alguém neste aparelho.")+'</p>'+offlinePlay+'</section>'+buttonBack;

@@ -514,7 +514,7 @@ function labPresentation(panel) {
     const prefix=ply%2===0?number+". ":i===0?number+"… ":"";
     return prefix+localizedNotation(move);
   }).join(" ");
-  panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><div class="eyebrow">'+uiText("Laboratório")+'</div>'+
+  panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><div class="eyebrow">'+uiText("Analisar posição")+'</div>'+
     '<h2 tabindex="-1">'+uiText("Demonstração")+'</h2><p class="lede">'+
     uiText(pen?"Marque a origem e o destino da seta.":"Jogue pelos dois lados ou use setas.")+'</p></header>'+
     '<section class="fen-card"><div class="action-grid">'+
@@ -551,12 +551,15 @@ function labPresentation(panel) {
     $("#studioDemo").focus();
   };
 }
+let labAdvancedOpen=false;
 function labPanel() {
   const panel=$("#learnActivity");
   if(studio.labDemo)return labPresentation(panel);
-  panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><div class="eyebrow">'+uiText("Ferramentas de análise")+'</div><h2 tabindex="-1">'+uiText("Laboratório")+'</h2><p class="lede">'+uiText("Jogue pelos dois lados para explorar a posição.")+'</p></header><section class="fen-card"><label for="studioFen">'+uiText("Posição FEN")+'</label><textarea id="studioFen" rows="2" spellcheck="false" autocapitalize="none"></textarea><p id="labFenStatus" role="status"></p><div class="action-grid"><button class="primary" id="studioLoad">'+uiText("Carregar posição")+'</button><button id="studioEditor">'+uiText("Editar tabuleiro")+'</button></div></section><section class="fen-card"><h3>'+uiText("Ferramentas")+'</h3><div class="action-grid"><button id="labUndo">'+uiText("Voltar um lance")+'</button><button id="studioReset">'+uiText("Recomeçar")+'</button><button id="studioFlip" aria-pressed="'+flip+'">'+uiText("Inverter tabuleiro")+'</button><button id="studioNotebook">'+uiText("Salvar no caderno")+'</button></div></section>'+
-    (!window.LanceDesktopEngine?'<section class="fen-card"><h3>'+uiText("Análise da posição")+'</h3><div class="action-grid"><button id="labAnalyze">'+uiText("Analisar com Lite")+'</button><button id="labCancelAnalysis" hidden>'+uiText("Cancelar")+'</button></div><p role="status" id="labAnalysisStatus"></p></section>':"")+
+  panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><h2 tabindex="-1">'+uiText("Analisar posição")+'</h2><p class="lede">'+uiText("Jogue pelos dois lados para explorar a posição.")+'</p></header><section class="fen-card"><button class="primary lab-build" id="studioEditor">'+uiText("Montar posição")+'</button><div class="action-grid"><button id="labUndo">'+uiText("Voltar um lance")+'</button><button id="studioReset">'+uiText("Recomeçar")+'</button><button id="studioFlip" aria-pressed="'+flip+'">'+uiText("Inverter tabuleiro")+'</button><button id="studioNotebook">'+uiText("Salvar no caderno")+'</button></div></section>'+
+    (!window.LanceDesktopEngine?'<section class="fen-card lab-analysis"><h3>'+uiText("Análise da posição")+'</h3><div class="action-grid"><button id="labAnalyze">'+uiText("Analisar com Lite")+'</button><button id="labCancelAnalysis" hidden>'+uiText("Cancelar")+'</button></div><p role="status" id="labAnalysisStatus"></p></section>':"")+
+    '<section class="fen-card"><details id="labAdvanced"><summary>'+uiText("Opções avançadas")+'</summary><label for="studioFen">'+uiText("Posição FEN")+'</label><textarea id="studioFen" rows="2" spellcheck="false" autocapitalize="none"></textarea><p id="labFenStatus" role="status"></p><button id="studioLoad">'+uiText("Carregar posição")+'</button></details></section>'+
     '<button type="button" class="learn-back" id="studioBack" hidden>'+uiText("Voltar")+'</button></article>';
+  const advanced=$("#labAdvanced");advanced.open=labAdvancedOpen;advanced.ontoggle=()=>{if(advanced.isConnected)labAdvancedOpen=advanced.open;};
   const field=$("#studioFen");field.value=studio.fenDraft??g.fen();
   const demo=document.createElement("button");
   demo.id="studioDemo";demo.type="button";demo.textContent=uiText("Demonstrar posição");
@@ -564,6 +567,7 @@ function labPanel() {
   demo.onclick=()=>{
     if(!demo.isConnected||tab!=="aprender"||learnSection!=="lab"||!studio||studio.editor||studio.notebook||studio.study)return;
     if(studio.desktopOperation||field.value.trim()!==g.fen()){
+      advanced.open=true;
       $("#labFenStatus").textContent=uiText(studio.desktopOperation?
         "Aguarde o fim da operação ou cancele antes de demonstrar.":"Carregue a posição editada antes de demonstrar.");
       $("#labFenStatus").scrollIntoView({block:"nearest"});
@@ -615,7 +619,7 @@ function studioPanel() {
   if (studio.notebook) return notebookPanel();
   if (learnSection==="lab") return labPanel();
   const notebook=studio.notebook;
-  const name=notebook?.title??uiText("Laboratório");
+  const name=notebook?.title??uiText("Analisar posição");
   $("#learnActivity").innerHTML='<button class="learn-back" id="studioBack">'+uiText("‹ Voltar")+'</button><h2 tabindex="-1">'+
     escapeHTML(name)+'</h2>'+
     '<div class="row"><button id="studioReset">'+uiText("Recomeçar")+'</button><button id="studioFlip">'+uiText("Inverter tabuleiro")+'</button></div>'+
@@ -629,7 +633,7 @@ function studioPanel() {
       '<p role="status" id="notebookAnalysisStatus">'+escapeHTML(
         studio.notebookAnalysis?.fen===g.fen()?studio.notebookAnalysis.text:"")+'</p></section>':"")+
     '<label for="studioFen">'+uiText("Posição FEN")+'</label><input id="studioFen" type="text">'+
-      '<button id="studioLoad">'+uiText("Carregar posição")+'</button><button id="studioEditor">'+uiText("Editar tabuleiro")+'</button>';
+      '<button id="studioLoad">'+uiText("Carregar posição")+'</button><button id="studioEditor">'+uiText("Montar posição")+'</button>';
   $("#studioBack").onclick=()=>openLearn(learnSection);
   $("#studioReset").onclick=()=>openStudio(null,studio.fen,studio.notebook);
   $("#studioFlip").onclick=()=>{flip=!flip;sel=null;draw();};
@@ -744,13 +748,14 @@ function learnMore(menu,section) {
   if (section==="endings"||section==="encyclopedia") studyCatalog(menu,section);
   if(section==="lab") {
     const heading=document.createElement("header");heading.className="learnhead lab-catalog-head";
-    heading.innerHTML='<div><div class="eyebrow">'+uiText("Ferramentas de análise")+'</div><h1>'+uiText("Laboratório")+'</h1><p class="lede">'+uiText("Monte uma posição, importe FEN ou limpe o tabuleiro.")+'</p></div>';
+    heading.innerHTML='<div><h1>'+uiText("Analisar posição")+'</h1><p class="lede">'+uiText("Monte uma posição ou jogue pelos dois lados.")+'</p></div>';
     const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
-    menu.insertAdjacentHTML("beforeend",'<section class="explorelist"><button class="task" id="openStudio"><span class="taskicon">'+learnIcon("board")+'</span><span class="tasktext"><strong>'+uiText("Abrir laboratório")+'</strong><span>'+uiText("Posição FEN")+' · '+uiText("Editor de tabuleiro")+'</span></span>'+learnIcon("chevron",true)+'</button></section>');
+    menu.insertAdjacentHTML("beforeend",'<section class="explorelist">'+[["openEditor","Montar posição","Arraste as peças para qualquer casa e analise."],["openStudio","Começar da posição inicial","Jogue pelos dois lados e peça a análise."]].map(([id,title,text])=>'<button class="task" id="'+id+'"><span class="taskicon">'+learnIcon("board")+'</span><span class="tasktext"><strong>'+uiText(title)+'</strong><span>'+uiText(text)+'</span></span>'+learnIcon("chevron",true)+'</button>').join("")+'</section>');
   }
   menu.querySelectorAll("[data-study]").forEach(button=>button.onclick=()=>{
     const study=STUDIES.find(item=>item.id===button.dataset.study);
     void openGuide("ending",study.id);
   });
+  if ($("#openEditor")) $("#openEditor").onclick=()=>{openStudio();beginEditor();};
   if ($("#openStudio")) $("#openStudio").onclick=()=>{openStudio();$("#fenWorkspaceHeading h2")?.focus({preventScroll:true});}; // never the text field: it would open the keyboard
 }

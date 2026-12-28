@@ -34,6 +34,26 @@ const physicalClockPanel = (() => {
   let previous = readTime();
   let hidden = document.hidden;
   let elapsed = 0;
+  let flaggedClock = null;
+  const summary = selector("Summary"), previousGame = selector("Previous");
+  const showPrevious = () => { previousGame.hidden = !last(); };
+  summary.onclick = previousGame.onclick = () => openSummary();
+
+  // The moves of the game that ended or was restarted stay here until the next one has moves of its own. Only on this device.
+  const LAST = "lcPhysicalClockLast", MOST = 1400;
+  function keepLast() {
+    if (!clock || clock.log.length + clock.missed === 0 || !clock.log.length) return;
+    const { log, missed, flag, elapsed } = clock;
+    try { localStorage.setItem(LAST, JSON.stringify({ at: Date.now(), log, missed, flag, last: flag === null ? 0 : elapsed })); } catch (_) {}
+  }
+  function last() {
+    try {
+      const { log, missed, flag, last } = JSON.parse(localStorage.getItem(LAST));
+      const time = value => Number.isFinite(value) && value >= 0;
+      if (Array.isArray(log) && log.length && log.length <= MOST && log.every(time) && Number.isInteger(missed) && missed >= 0 && [null, 0, 1].includes(flag) && time(last)) return { log, missed, flag, last };
+    } catch (_) {}
+    return null;
+  }
 
   const KEPT = "lcPhysicalClock";
   function keep() {
@@ -119,6 +139,63 @@ const physicalClockPanel = (() => {
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   }
 
+  // Exact, never rounded up as on the face: the tenth only where it says something.
+  function spent(ms) {
+    const tenths = Math.round(ms / 100), short = tenths < 600;
+    if (short) return uiText("{seconds} s", { seconds: (tenths / 10).toLocaleString(uiLanguage, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
+    const seconds = Math.round(ms / 1000);
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  }
+  const node = (tag, text, name) => { const made = document.createElement(tag); if (text !== undefined) made.textContent = text; if (name) made.className = name; return made; };
+
+  function openSummary() {
+    const current = clock?.log.length ? clock.summary() : null, kept = current ? null : last();
+    const data = current || kept && ChessClock.summarize(kept);
+    if (!data) return;
+    const { body, dialog: view } = appWindows.open({ title: uiText(current ? "Lances e tempos" : "Lances e tempos da última partida"), className: "clock-log" });
+    const cards = node("div", undefined, "clock-log-sides"), longest = Math.max(1, ...data.sides.map(side => side.longest));
+    data.sides.forEach((side, index) => {
+      const card = node("section"), heading = node("h3", uiText(sides[index])), list = node("dl");
+      card.dataset.side = index;
+      heading.prepend(node("i"));
+      card.append(heading, node("strong", String(side.moves), "clock-log-count"), node("span", uiText(side.moves === 1 ? "lance" : "lances"), "clock-log-unit"));
+      for (const [name, value] of [["Pensou", spent(side.total)], ["Média", spent(side.average)], ["Mais longo", spent(side.longest)]]) list.append(node("dt", uiText(name)), node("dd", side.known ? value : "–"));
+      card.append(list);
+      cards.append(card);
+    });
+    const table = node("table"), head = node("thead"), row = node("tr"), rows = node("tbody");
+    table.append(node("caption", uiText("Tempo de cada lance"), "sr-only"));
+    for (const name of ["Lance", ...sides]) { const cell = node("th", uiText(name)); cell.scope = "col"; row.append(cell); }
+    head.append(row);
+    for (const { number, times } of data.moves) {
+      const line = node("tr"), name = node("th", String(number));
+      name.scope = "row";
+      line.append(name);
+      times.forEach((time, side) => {
+        const cell = node("td", time === null ? "" : spent(time));
+        if (time !== null) {
+          cell.style.setProperty("--part", Math.round(time / longest * 100) + "%");
+          if (data.sides[side].at === number && data.sides[side].known > 1) cell.dataset.longest = "";
+        }
+        line.append(cell);
+      });
+      rows.append(line);
+    }
+    table.append(head, rows);
+    const notes = [];
+    if (data.flag !== null) notes.push(uiText("O tempo de {side} acabou no lance {number}, depois de {time}.", { side: uiText(sides[data.flag]).toLowerCase(), number: data.sides[data.flag].moves + 1, time: spent(data.last) }));
+    if (data.missed) notes.push(uiText("Os primeiros {count} lances foram feitos antes desta versão e não têm tempo anotado.", { count: data.missed }));
+    body.append(cards, ...notes.map(text => node("p", text, "clock-log-note")), table);
+    const back = node("button", "", "clock-log-back"), title = view.querySelector("h2"), bar = node("header");
+    back.type = "button";
+    title.before(bar);
+    bar.append(back, title);
+    windowBack(back, bar);
+    back.onclick = () => view.close();
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }
+
   function write(element, value) {
     if (element.textContent !== value) element.textContent = value;
   }
@@ -150,6 +227,8 @@ const physicalClockPanel = (() => {
     run.setAttribute("aria-label",uiText(clock.running ? "Pausar relógio" : clock.started ? "Retomar relógio" : "Iniciar pelas brancas"));
     write(run,uiText(clock.running?"Pausar":clock.started?"Retomar":"Iniciar"));
     reset.disabled = configure.disabled = clock.running;
+    // Between games and in a pause: nothing more to look at, or to touch by accident, while the clocks run.
+    summary.hidden = clock.running || !clock.log.length;
     adjust.hidden = adjustPanel.hidden = !clock.started || clock.running || flagged;
     if(adjustPanel.hidden) adjustPanel.open=false;
     if (clock.running && dialog.open && !document.hidden) {
@@ -158,7 +237,7 @@ const physicalClockPanel = (() => {
       clearInterval(timer);
       timer = null;
     }
-    if (flagged) { syncWakeLock(); keep(); }
+    if (flagged) { if (flaggedClock !== clock) { flaggedClock = clock; keepLast(); } syncWakeLock(); keep(); }
   }
 
   function syncWakeLock() {
@@ -251,10 +330,11 @@ const physicalClockPanel = (() => {
   // The clock keeps running behind the question; another one may have taken its place.
   const mayRestart = async () => {
     const asked = clock;
-    return !asked.started || await appAsk({ title: "Reiniciar o relógio?", text: "Os dois tempos voltam ao começo.", yes: "Reiniciar" }) && clock === asked;
+    return !asked.started || await appAsk({ title: "Reiniciar o relógio?", text: asked.log.length ? "Os dois tempos voltam ao começo. Os lances e tempos desta partida continuam em Configurar." : "Os dois tempos voltam ao começo.", yes: "Reiniciar" }) && clock === asked;
   };
   reset.onclick = async () => {
     if (!await mayRestart()) return;
+    keepLast();
     clock = new ChessClock(clock.mode, clock.periods);
     keep();
     paint();
@@ -262,7 +342,9 @@ const physicalClockPanel = (() => {
   };
   configure.onclick = async () => {
     if (!await mayRestart()) return;
+    keepLast();
     clock = null;
+    showPrevious();
     keep();
     setup.hidden = false;
     play.hidden = true;
@@ -285,6 +367,7 @@ const physicalClockPanel = (() => {
       [...periods.children].forEach((field, index) =>
         write(field.querySelector("legend"), uiText("Período {number}", { number: index + 1 })));
       if (!clock && (clock = kept())) { setup.hidden = true; play.hidden = false; }
+      showPrevious();
       showPlayLayout(Boolean(clock));
       dialog.showModal();
       paint();

@@ -147,7 +147,7 @@ public final class DaysWidget extends AppWidgetProvider {
     /** The same road as a tapped notice: the page decides the screen, and asks first when a game is open. */
     static PendingIntent open(Context context, String what) {
         return PendingIntent.getActivity(context, what.hashCode(),
-                new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                new Intent(context, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                         .putExtra(Notifier.NOTICE_EXTRA, what),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

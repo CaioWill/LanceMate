@@ -27,6 +27,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",host="https://tes
       await context.route(host+"/**",async route=>{
         const at=new URL(route.request().url()),name=at.pathname.split("/").pop(),body=route.request().postDataJSON()||{},known=RPC[name];
         if(at.pathname==="/auth/v1/token")return route.fulfill({json:{access_token:id,refresh_token:"r",expires_in:3600,user:{id}}});
+        if(body.type==="communityList"&&server.mine)return route.fulfill({json:{items:[server.mine]}});
         if(body.type==="communitySubmit"){server.sent.push(body);return route.fulfill({status:201,json:{id:(await as(id,"select public.lance_contribute($1,$2,$3,$4) id",[body.request,body.category,body.title,body.description]))[0].id}});}
         if(!known)return name.startsWith("lance_")?route.fulfill({status:404,json:{code:"PGRST202"}}):route.fulfill({json:body.type==="communityList"?{items:[]}:body.type==="matchState"?{queue:"idle"}:{ratings:[],profile:null,contacts:[],invites:[],blocked:[]}});
         if(name==="lance_vote"){server.votes.push(body.vote);assert.deepEqual(Object.keys(body).sort(),["target","vote"]);if(server.mode==="lost"){server.mode="ok";await as(id,known[0],known[1](body));return route.abort();}if(server.mode==="down")return route.abort();if(server.mode==="slow")await new Promise(done=>setTimeout(done,400));}
@@ -78,6 +79,28 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",host="https://tes
     await form.locator("[name=share]").uncheck();await form.locator("[type=submit]").click();await n.page.waitForFunction(()=>!document.querySelector("#communitySubmit"));assert.equal(n.server.sent.length,1);
     const kept=(await db.query("select id from lance_admin.contributions where title='Ideia z0rb0'")).rows[0].id;await assert.rejects(as(carla,"select public.lance_share_contribution($1,true)",[kept]),{code:"P0451"});
     assert.deepEqual(n.errors,[]);await n.context.close();console.log("PASS palavrão");
+    // A private suggestion is only shared after confirmation; both actions keep their text intact.
+    const author=await enter(carla,{width:390,height:844}),mine=author.page;
+    const suggestion=(await as(carla,"select public.lance_contribute($1,'idea',$2,$3) id",[randomUUID(),"Treino em dupla","Uma partida de treino com dois amigos."]))[0];
+    author.server.mine={...suggestion,category:"idea",title:"Treino em dupla",description:"Uma partida de treino com dois amigos.",state:"received",updated_at:"2026-12-29T12:00:00Z"};
+    await mine.locator('[data-community-tab="mine"]').click();
+    const action=mine.locator(".community-sharing button"),shared=async()=>Boolean((await as(carla,"select * from public.lance_my_shared()")).find(row=>row.id===suggestion.id)?.shared);
+    const fits=async label=>{
+      await action.filter({hasText:label}).waitFor();
+      assert.equal(await action.textContent(),label);
+      assert(await action.evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);
+        const rect=el.getBoundingClientRect();
+        return rect.width>=112&&rect.height>=44&&rect.right<=innerWidth&&el.scrollWidth<=el.clientWidth+1&&r.getClientRects().length===1;}));
+    };
+    await fits("Postar");
+    if(process.env.LANCE_WINDOW_PHOTOS)await mine.screenshot({path:path.join(process.env.LANCE_WINDOW_PHOTOS,"comunidade.png")});
+    await action.click();await mine.locator(".app-ask button:not(.main)").press("Enter");
+    assert.equal(await shared(),false);await fits("Postar");
+    await mine.setViewportSize({width:320,height:640});
+    await action.click();await mine.locator(".app-ask button.main").press("Enter");
+    await fits("Retirar");assert.equal(await shared(),true);
+    await action.click();await fits("Postar");assert.equal(await shared(),false);
+    assert.deepEqual(author.errors,[]);await author.context.close();console.log("PASS Postar, cancelar e retirar");
     // The tabs are the ones of Learn, line by line.
     const tabs=async(page,box)=>page.locator(box+" .learn-tabs4 button").evaluateAll(all=>all.filter(node=>node.offsetHeight).map(node=>{const s=getComputedStyle(node);return [s.backgroundColor,s.borderTopWidth,s.borderBottomWidth,s.borderBottomColor,s.boxShadow,s.borderRadius,s.fontSize,s.fontWeight,s.color,s.paddingInline,node.offsetHeight,getComputedStyle(node.parentElement).marginTop].join(" ");}));
     for(const one of [b,c]){const community=await tabs(one.page,"#communityPage");await one.page.evaluate(()=>{selectTab("aprender");openLearn("home");});assert.deepEqual(community,await tabs(one.page,".journey-home"));await one.page.evaluate(()=>selectTab("broadcast"));assert.deepEqual(await tabs(one.page,"#liveArea"),community);assert.deepEqual(one.errors,[]);await one.context.close();}

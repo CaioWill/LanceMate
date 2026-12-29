@@ -55,6 +55,15 @@ const measure=page=>page.evaluate(()=>{
         if (photos&&w===844) await page.screenshot({path:photos+"/laterais-"+name+"-"+where+".png"});
       }
     }
+    await page.evaluate(()=>screenEdges.set(48,12));
+    await turn(w,h,"left");
+    const centered=await measure(page);
+    assert.equal(centered.bar.w,64);assert.deepEqual(centered.covered,[]);
+    assert.equal(await page.evaluate(()=>screenEdges.rooms().left),48);
+    await turn(w,h,"baixo");
+    const corner=await measure(page);
+    assert(corner.bar.w>64);assert.deepEqual(corner.covered,[]);
+    await page.evaluate(()=>screenEdges.set(null,null));
     await turn(w,h,"none");await go(page,"jogar");
     // O toque fora do desenho, até a borda, também vale.
     await page.touchscreen.tap(w-3,(await measure(page)).buttons.find(b=>b.id==="more").y+20);assert.equal(await page.evaluate(()=>tab),"more");

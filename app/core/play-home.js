@@ -16,6 +16,16 @@ const PLAY_HUB_TOOLS=[
   ["openPhysicalClock","clock","Relógio presencial","Dois mostradores em tela cheia"]
 ];
 
+function playHistoryNotice(title,text) {
+  if (document.querySelector("#mirrorAvailability")) return;
+  const panel=appWindows.open({label:uiText(title),className:"app-say"});
+  const {words,row}=appWindows.say(panel.body,{title:uiText(title),text:uiText(text),
+    buttons:[{label:uiText("Fechar"),main:true,act:()=>panel.close()}]});
+  words.id="mirrorAvailability";
+  panel.dialog.setAttribute("aria-describedby",words.id);
+  row.firstElementChild.focus({preventScroll:true});
+}
+
 function renderPlayHub(hub,mode) {
   const current=mode??"bot";
   const rows=PLAY_HUB_ROWS.map(([id,icon,name,detail])=>{
@@ -34,7 +44,7 @@ function renderPlayHub(hub,mode) {
   hub.innerHTML='<div class="playhead"><div class="eyebrow">'+uiText("Sala de jogo")+'</div>'+
     '<h1 class="play-title" tabindex="-1">'+uiText("Jogar")+'</h1><p class="lede">'+uiText("Escolha como quer jogar.")+'</p></div>'+
     '<div class="playgrid"><div><section class="playchoice" aria-label="'+uiText("Nova partida")+'">'+rows.join("")+
-    '</section><p id="mirrorAvailability" role="status" hidden></p><section class="playextra" aria-labelledby="playLinksHeading">'+
+    '</section><section class="playextra" aria-labelledby="playLinksHeading">'+
     '<div class="sectionhead"><h2 id="playLinksHeading">'+uiText("Outras formas de jogar")+'</h2></div>'+
     tools.join("")+'</section></div>'+
     '<aside class="play-config" id="playConfig" aria-label="'+uiText("Nova partida")+'"></aside><dialog id="playConfigDialog" aria-labelledby="setupHeading"></dialog></div>';
@@ -52,7 +62,7 @@ function renderPlayHub(hub,mode) {
 let playHubKept=null;
 const playHubKey=()=>[uiLanguage,H,H.length,H[0]?.an,historyWrites,analysesReady,journeySample?.games,RT.me,modeTitle("bot",true),roomWaits(),onlineRoom.room?.status,friendInvites.key(),arenaWaits()+arenaWaits(true),JSON.stringify(prefs)];
 function playHubReady(hub) {
-  if (!playHubKept||hub.firstElementChild!==playHubKept.head||!$("#mirrorAvailability").hidden||playHubKept.changed()) return false;
+  if (!playHubKept||hub.firstElementChild!==playHubKept.head||playHubKept.changed()) return false;
   const key=playHubKey();
   return key.every((part,index)=>part===playHubKept.key[index]);
 }

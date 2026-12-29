@@ -65,7 +65,11 @@ const screenEdges=(()=>{
       const asked=on&&manual()?rooms()[side]:0;
       if (!on||!device[side]&&!asked) {for (const name of names) root.style.removeProperty(name);continue;}
       const top=spots.length?Math.min(...spots.map(spot=>spot[1]))-AIR:0, low=spots.length?innerHeight-Math.max(...spots.map(spot=>spot[3]))-AIR:0, middle=device[side]&&top>=GROUP&&low>=GROUP;
-      put(names[0],Math.max(0,(middle||!device[side]?asked:Math.max(asked,covered(side)))-INSET));
+      // A saved page margin includes the cutout depth. The left controls only occupy
+      // the ends (8 + 48 + 4 + 52 above, 8 + 48 + 4 + 48 below), never the middle.
+      const freeEnds=side==="left"&&middle&&top>=112&&low>=108;
+      const inset=freeEnds?0:side==="right"&&middle?asked:Math.max(asked,covered(side));
+      put(names[0],Math.max(0,inset-INSET));
       if (middle) {put(names[1],Math.floor(top));put(names[2],Math.floor(low));} else for (const name of names.slice(1)) root.style.removeProperty(name);
     }
     if (on!==now) root.toggleAttribute("data-rails",on);

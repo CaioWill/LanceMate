@@ -25,8 +25,8 @@ Object.assign(UI_MESSAGES,{
   "Mais sugestões":["More suggestions","Más sugerencias"],
   "Sua sugestão":["Your suggestion","Tu sugerencia"],
   "Esta sugestão mudou. A lista foi atualizada.":["This suggestion has changed. The list was updated.","Esta sugerencia cambió. La lista se actualizó."],
-  "Mostrar na Comunidade":["Show in the Community","Mostrar en la Comunidad"],
-  "Tirar da Comunidade":["Remove from the Community","Quitar de la Comunidad"],
+  "Postar":["Post","Publicar"],
+  "Retirar":["Unshare","Retirar"],
   "Só você e a equipe veem.":["Only you and the team can see it.","Solo la ven tú y el equipo."],
   "Esperando a equipe ler antes de aparecer na Comunidade.":["Waiting for the team to read it before it appears in the Community.","Esperando a que el equipo la lea antes de aparecer en la Comunidad."],
   "Na Comunidade.":["In the Community.","En la Comunidad."],
@@ -228,11 +228,11 @@ function communityShare(item,session,status) {
   const paint=()=>{
     const own=community.mine.get(item.id);
     words.textContent=!own?.shared?uiText("Só você e a equipe veem."):own.shown?uiText("Na Comunidade.")+" "+voteTotals(own):uiText("Esperando a equipe ler antes de aparecer na Comunidade.");
-    button.textContent=uiText(own?.shared?"Tirar da Comunidade":"Mostrar na Comunidade");
+    button.textContent=uiText(own?.shared?"Retirar":"Postar");
   };
   button.onclick=async()=>{
     const share=!community.mine.get(item.id)?.shared;
-    if (share&&!await appWindows.ask({title:"Mostrar esta sugestão na Comunidade?",text:"Quem tem conta vai ver a sugestão e os votos. O seu nome e a resposta da equipe não aparecem.",yes:"Mostrar na Comunidade"})) return;
+    if (share&&!await appWindows.ask({title:"Mostrar esta sugestão na Comunidade?",text:"Quem tem conta vai ver a sugestão e os votos. O seu nome e a resposta da equipe não aparecem.",yes:"Postar"})) return;
     if (button.disabled||onlineRoom.session!==session) return;
     button.disabled=true;status.textContent="";
     try {

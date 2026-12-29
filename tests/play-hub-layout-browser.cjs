@@ -23,7 +23,11 @@ await p.locator('#setupBack').click();await p.locator('#setupBack').click();if(w
 await p.locator('[data-m="2p"]').click();await geometry();await p.locator('[data-group="1"]').click();assert.equal(await p.locator('#startConfigured').isEnabled(),false);await p.locator('[data-time="3+2"]').click();await geometry();assert.match(await p.locator('#timePreview').textContent(),/3 min/);
 await p.locator('#startConfigured').click();assert.deepEqual(await p.evaluate(()=>[mode,matchOpen,timeChoice,clock.increment,clock.left.b]),['2p',true,[3,2],2000,180000]);
 await p.locator('#abandonGame').click();const abandon=await p.evaluate(()=>['#cancelLeave','#confirmLeave'].map(id=>{const r=document.querySelector(id).getBoundingClientRect();return [r.width,r.height]}));assert(Math.abs(abandon[0][0]-abandon[1][0])<=1&&Math.abs(abandon[0][1]-abandon[1][1])<=1);await p.locator('#cancelLeave').click();assert(await p.evaluate(()=>matchOpen&&!outcome));await p.locator('#abandonGame').click();await p.locator('#confirmLeave').click();
-await p.locator('[data-m=mirror]').click();await p.locator('#mirrorAvailability').waitFor();await geometry();assert.equal(await p.evaluate(()=>setup.mode),null);
+await p.locator('[data-m=mirror]').click();const notice=p.locator('dialog[open].app-say:has(#mirrorAvailability)');
+await notice.waitFor();
+assert(await notice.evaluate(d=>d.matches(':modal')&&d.contains(document.activeElement)&&d.scrollWidth<=d.clientWidth+1));
+await notice.locator('button.main').press('Enter');await notice.waitFor({state:'detached'});
+assert.equal(await p.evaluate(()=>document.activeElement.dataset.m),'mirror');await geometry();assert.equal(await p.evaluate(()=>setup.mode),null);
 // Online has no window in between: the row opens the screen and the way back returns to the row.
 await p.locator('[data-network=online]').click();assert.deepEqual(await p.evaluate(()=>[tab,onlineRoom.lan]),['online',false]);await p.evaluate(()=>window.lanceNativeBack());assert.deepEqual(await p.evaluate(()=>[tab,setup.mode,document.activeElement.dataset.network]),['jogar',null,'online']);await geometry();
 await p.locator('[data-network=lan]').click();await geometry();if(width<=1099){await p.evaluate(()=>window.lanceNativeBack());assert.equal(await p.evaluate(()=>setup.mode),null);}else{assert(await p.locator('#setupBack').isHidden());assert.equal(await p.evaluate(()=>dispatchPlaySetupBack()),false);assert.equal(await p.evaluate(()=>setup.mode),'lan');}

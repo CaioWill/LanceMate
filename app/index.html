@@ -4585,19 +4585,15 @@ function renderSetupTimes() {
       const token=TK;
       try { await loadBasicHistory(); }
       catch (_) {
-        if (button.isConnected) {
-          const notice=$("#mirrorAvailability");
-          notice.hidden=false;
-          notice.textContent=uiText("Não foi possível ler uma cópia completa do histórico salvo.");
+        if (TK===token&&button.isConnected) {
+          playHistoryNotice("Bot de repertório","Não foi possível ler uma cópia completa do histórico salvo.");
         }
         return;
       }
       if (TK!==token||!button.isConnected) return;
       setup.profile=historyOpeningProfile(H);
       if (!setup.profile) {
-        const notice=$("#mirrorAvailability");
-        notice.hidden=false;
-        notice.textContent=uiText("São necessárias cinco partidas concluídas contra bots, com pelo menos uma escolha de abertura repetida em três partidas ou mais.");
+        playHistoryNotice("Bot de repertório","São necessárias cinco partidas concluídas contra bots, com pelo menos uma escolha de abertura repetida em três partidas ou mais.");
         return;
       }
     }
@@ -4706,9 +4702,7 @@ async function startConfiguredGame(option) {
     catch (_) {
       if (tab==="jogar"&&TK===token) {
         resetSetup();
-        const notice=$("#mirrorAvailability");
-        notice.hidden=false;
-        notice.textContent=uiText("Não foi possível ler uma cópia completa do histórico salvo.");
+        playHistoryNotice("Bots fixos","Não foi possível ler uma cópia completa do histórico salvo.");
       }
       return;
     }

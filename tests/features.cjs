@@ -729,6 +729,8 @@ const address=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  await goToAppTab(p,"jogar");
  await p.locator('[data-m="mirror"]').click();
  await p.getByText(/São necessárias cinco partidas concluídas/).waitFor();
+ await p.locator("dialog[open].app-say button.main").press("Enter");
+ await p.locator("#mirrorAvailability").waitFor({state:"detached"});
  const profileTest=await p.evaluate(async()=>{
    const sequence=["d4","d5","Nf3","Nf6","Bf4","e6","e3","c5"];
    const fixture={m:"bot",variant:"bot",c:"w",r:"Empate",mv:sequence};

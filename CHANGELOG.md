@@ -2,6 +2,14 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.4.1 — 2026-12-29
+
+### Corrigido
+
+- Na aba Minhas da Comunidade, os botões Postar e Retirar têm espaço para o texto. A publicação continua pedindo confirmação.
+- O Bot de repertório explica em uma janela o que falta para jogar. Se o histórico não carregar, o aviso também aparece na tela.
+- Com o celular deitado, a barra esquerda aproveita o espaço acima e abaixo da câmera central, mesmo com margens personalizadas.
+
 ## v1.4.0 — 2026-12-29
 
 ### Adicionado

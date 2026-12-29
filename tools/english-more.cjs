@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Palavras mais usadas do inglês: lê os conjuntos em texto (01.txt, 02.txt…) e escreve app/raw/english-more-N.js, o índice deles e o da busca.
    Uma linha por palavra: id | português | pedaço | formas | nota | outros sentidos ; | frase em português | dica | respostas aceitas
-   Um conjunto por tema começa com a linha “# título: Comida”. Para refazer os textos a partir do app: node tools/english-more.cjs --textos PASTA
+   Um conjunto por tema começa com a linha “# título: Comida”; “# unidade: c2” diz em que unidade o tutor o oferece. O app só abre desenhos do conjunto que tem english-more-art-N.js: depois de criar um, rode este gerador. Para refazer os textos a partir do app: node tools/english-more.cjs --textos PASTA
    Uso: node tools/english-more.cjs PASTA [SAIDA] */
 "use strict";
 const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,"..");
@@ -43,11 +43,13 @@ function build(from,to=path.join(root,"app/raw")){
     const one=read(fs.readFileSync(path.join(from,file),"utf8"),file);bad.push(...one.bad);
     if(/[`\\]|\$\{/.test(one.lines.join("")))bad.push(`${file}: sinal que não cabe no arquivo`);
     const title=/^# título: (.+)$/m.exec(fs.readFileSync(path.join(from,file),"utf8"))?.[1];
-    sets.push([one.lines.length,one.words.slice(0,title?3:2).map(x=>x.replace(/-/g," ")).join(", "),...(title?[title]:[])]);
+    const unit=/^# unidade: (c?\d+)$/m.exec(fs.readFileSync(path.join(from,file),"utf8"))?.[1];
+    const art=fs.existsSync(path.join(to,`english-more-art-${i+1}.js`));
+    sets.push([one.lines.length,one.words.slice(0,title?3:2).map(x=>x.replace(/-/g," ")).join(", "),...(title||unit||art?[title||""]:[]),...(unit||art?[unit||""]:[]),...(art?[1]:[])]);
     out[`english-more-${i+1}.js`]=`/* SPDX-License-Identifier: CC-BY-SA-4.0 */\n/* Palavras mais usadas, conjunto ${i+1}. Gerado por tools/english-more.cjs. */\nEnglishMore.add("m${i+1}",\`\n${one.lines.join("\n")}\n\`);\n`;
   });
   if(bad.length)throw new Error(bad.join("\n"));
-  out["english-more-index.js"]=`/* SPDX-License-Identifier: CC-BY-SA-4.0 */\n/* Palavras mais usadas: quantas há em cada conjunto e as duas primeiras. Gerado por tools/english-more.cjs. */\nvar EnglishMoreSets=${JSON.stringify(sets)};\n`;
+  out["english-more-index.js"]=`/* SPDX-License-Identifier: CC-BY-SA-4.0 */\n/* Palavras mais usadas: quantas há em cada conjunto, as primeiras, o tema, a unidade e 1 se há desenhos. Gerado por tools/english-more.cjs. */\nvar EnglishMoreSets=${JSON.stringify(sets)};\n`;
   out["english-find-index.js"]=index(out);
   for(const old of fs.readdirSync(to))if(/^english-more-\d+\.js$/.test(old)&&!out[old])fs.unlinkSync(path.join(to,old));
   for(const [name,text] of Object.entries(out))fs.writeFileSync(path.join(to,name),text);
@@ -56,7 +58,7 @@ function build(from,to=path.join(root,"app/raw")){
 /* o caminho de volta: os conjuntos do app viram textos, para acrescentar outros sem perder nenhum */
 function texts(to,raw=path.join(root,"app/raw")){
   fs.mkdirSync(to,{recursive:true});const sets=new Function(fs.readFileSync(path.join(raw,"english-more-index.js"),"utf8")+";return EnglishMoreSets;")();
-  sets.forEach(([,,title],i)=>fs.writeFileSync(path.join(to,`${i+1}.txt`),(title?`# título: ${title}\n`:"")+fs.readFileSync(path.join(raw,`english-more-${i+1}.js`),"utf8").split("`")[1].trim()+"\n"));
+  sets.forEach(([,,title,unit],i)=>fs.writeFileSync(path.join(to,`${i+1}.txt`),(title?`# título: ${title}\n`:"")+(unit?`# unidade: ${unit}\n`:"")+fs.readFileSync(path.join(raw,`english-more-${i+1}.js`),"utf8").split("`")[1].trim()+"\n"));
   return sets.length;
 }
 module.exports={forms,read,build,index,texts};

@@ -88,3 +88,16 @@ dialog.entry-window[open] { display:grid; gap:12px; align-content:start; }
 @media(min-width:760px) and (max-height:820px) { .entry-page .entry-body { gap:12px; padding:22px 36px 18px; } .entry-art { width:64px; height:64px; border-radius:20px; } .entry-art svg { width:34px; height:34px; } }
 /* With the keyboard open, or on a small phone, the drawing gives way to the question. */
 @media(max-height:700px) and (max-width:759px),(max-height:480px) { .entry-art { display:none; } .entry-body { align-content:start; gap:11px; } }
+/* The way back of who already has an account (welcome.js). */
+.welcome-looking,.welcome-lost { display:grid; gap:14px; justify-items:center; }
+.welcome-looking progress { width:min(100%,16rem); height:6px; accent-color:var(--accent); }
+.welcome-lost p { margin:0; text-align:center; color:var(--shell-muted); }
+:is(.welcome-looking,.welcome-lost) .auth-alternative { min-height:48px; padding:10px 20px; border:1px solid var(--shell-line); border-radius:7px; background:transparent; color:var(--shell-text); font-weight:650; }
+/* Deleting the copy of the account stays apart from the switch. */
+.account-sync-dialog .sync-delete { border-top:1px solid var(--line); padding-top:4px; }
+.account-sync-dialog .sync-delete:not([open]) > :not(summary) { display:none; }
+.account-sync-dialog .sync-delete > summary { display:flex; align-items:center; justify-content:space-between; min-height:48px; list-style:none; cursor:pointer; color:var(--muted); font-weight:650; }
+.account-sync-dialog .sync-delete > summary::-webkit-details-marker { display:none; }
+.account-sync-dialog .sync-delete > summary::after { content:""; width:8px; height:8px; margin:-4px 6px 0; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.account-sync-dialog .sync-delete[open] > summary::after { margin-top:4px; transform:rotate(225deg); }
+.account-sync-dialog .sync-delete > .account-danger { width:100%; margin-top:12px; }

@@ -12,6 +12,26 @@ final class DaysPlan {
     final boolean today;
     final boolean[] week = new boolean[7];
 
+    enum Mood { START, OPEN, EVENING, LATE, DONE, RETURN }
+
+    Mood mood(int hour) {
+        if (today) return Mood.DONE;
+        if (run == 0) return best > 0 ? Mood.RETURN : Mood.START;
+        if (hour >= 22) return Mood.LATE;
+        return hour >= 19 ? Mood.EVENING : Mood.OPEN;
+    }
+
+    // One non-waking alarm. Never schedule a reminder for a day already studied.
+    java.time.ZonedDateTime nextChange(java.time.ZonedDateTime now) {
+        if (run > 0 && !today) {
+            for (int hour : new int[]{19, 22}) {
+                java.time.ZonedDateTime change = now.toLocalDate().atTime(hour, 0).atZone(now.getZone());
+                if (now.isBefore(change)) return change;
+            }
+        }
+        return now.toLocalDate().plusDays(1).atStartOfDay(now.getZone()).plusSeconds(5);
+    }
+
     /** last: the number of the last day with a lesson (days since 1970), or a negative number when there is none.
         mask: bit 0 is that day, bit 1 the day before it, until bit 6. */
     DaysPlan(long now, long last, int run, int best, int mask) {

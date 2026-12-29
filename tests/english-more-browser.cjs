@@ -13,22 +13,23 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     raw.on("pageerror",e=>errors.push(e.message));raw.on("request",r=>{const m=/english-more-\d+\.js/.exec(r.url());if(m)asked.push(m[0]);});
     await raw.addInitScript(()=>{if(!localStorage.lcCourse){localStorage.setItem("lcCourse",'"english"');localStorage.setItem("lcPrefs",JSON.stringify({appearance:"light",language:"pt-BR"}));}});
     const p=inCourse(raw);await p.goto(base+"raw/english.html");await p.locator("[data-a=start]").first().click();
-    const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")));
+    const saved=()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")));
     const text=()=>p.locator(".en-main").innerText();
     await p.locator("[data-a=tab][data-t=cartoes]").click();await p.locator("[data-a=mais]").waitFor();const {unit}=await saved();
-    assert.match(await p.locator("[data-a=mais]").innerText(),/1\.100 palavras que ainda não apareceram no curso, como banana e escova de dentes\./);
+    assert.match(await p.locator("[data-a=mais]").innerText(),/3\.550 palavras que ainda não apareceram no curso, como banana e escova de dentes\./);
     await p.locator("[data-a=mais]").click();await p.locator(".en-path").waitFor();
-    assert.equal(await p.locator("[data-a=maisum]").count(),45,"quarenta e quatro conjuntos e o botão de começar");
+    assert.equal(await p.locator("[data-a=maisum]").count(),143,"cento e quarenta e dois conjuntos e o botão de começar");
     // os temas do dia a dia vêm primeiro, com nome em português; os numerados continuam com o mesmo número
-    assert.deepEqual(await p.locator(".en-path b").evaluateAll(l=>l.slice(0,5).map(x=>x.textContent)),["Comida","Casa e escola","Corpo e bichos","Gente e jeitos","include, example…"]);
-    assert.deepEqual(await p.locator(".en-path b").evaluateAll(l=>l.slice(0,4).filter(x=>x.getClientRects().length>1||x.offsetHeight>30).map(x=>x.textContent)),[],"o nome do tema cabe em uma linha");
+    assert.deepEqual(await p.locator(".en-path b").evaluateAll(l=>l.slice(0,22).map(x=>x.textContent)),["Comida","Casa e escola","Corpo e bichos","Gente e jeitos","Natureza e cores","Corpo e dia a dia","Bichos","Cozinha e feira","Coisas de casa","Roupas","Cidade e campo","Transporte","Escola e escritório","Esporte e música","Gente e profissões","Ferramentas","Ações","Como é, como está","Palavrinhas úteis","Quando e quanto","Verbos do dia a dia","Ideias"]);
+    assert.equal(await p.locator(".en-path b").nth(102).textContent(),"include, example…","os numerados vêm depois dos 102 temas");
+    assert.deepEqual(await p.locator(".en-path b").evaluateAll(l=>l.slice(0,102).filter(x=>x.getClientRects().length>1||x.offsetHeight>30).map(x=>x.textContent)),[],"o nome do tema cabe em uma linha");
     assert.deepEqual(asked,[],"a lista não baixa nenhum conjunto");
     await p.locator(".en-path [data-u=m3]").click();await p.locator(".en-names").waitFor();
     assert.deepEqual(asked,["english-more-3.js"],"só o conjunto aberto é baixado");
-    assert.equal(await p.locator(".en-names .en-mini").count(),25);assert.equal(await p.locator(".en-names svg.art").count(),0);assert.match(await text(),/Palavras 51 a 75/);
+    assert.equal(await p.locator(".en-names .en-mini").count(),25);assert.equal(await p.locator(".en-names svg.art").count(),1,"no conjunto numerado, só a palavra que dá para mostrar tem desenho");assert.match(await text(),/Palavras 51 a 75/);
     await p.locator("[data-a=exit]").click();await p.locator(".en-path [data-u=m41]").click();await p.locator(".en-names").waitFor();assert.match(await text(),/Palavras do dia a dia/);assert.match(await text(),/Comida/);
     assert.deepEqual(asked.splice(1),["english-more-41.js"]);
-    // o tema tem desenho próprio, na lista e no cartão, com o pedaço em que a palavra costuma vir; o conjunto numerado continua sem
+    // o tema tem desenho próprio, na lista e no cartão, com o pedaço em que a palavra costuma vir; no numerado, só o que dá para mostrar
     assert.equal(await p.locator(".en-names .en-mini svg.art").count(),25,"os 25 desenhos do tema");
     await p.locator("[data-a=open]").first().click();assert.equal(await p.locator(".en-cardwrap svg.art").count(),1);assert.match(await text(),/Combina com: a ripe banana/);await p.locator("[data-a=close]").click();await p.locator("[data-a=exit]").click();await p.locator(".en-path [data-u=m3]").click();await p.locator(".en-names").waitFor();
 
@@ -42,7 +43,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     const lesson=await p.evaluate(()=>EnglishMore.words().filter(w=>w.unit==="m3").slice(0,5).map(w=>({id:w.id,en:w.en,pt:w.pt})));
     let wrong=lesson[1],missed=false,steps=0;
     for(;steps<80;steps++){
-      const now=await p.evaluate(()=>{const D=JSON.parse(localStorage.getItem("lcEnglish")),Z=D.ses;return Z&&{st:Z.st,id:Z.items[Z.i]?.id};});
+      const now=await p.evaluate(()=>{const D=JSON.parse(top.bigSaved.get("lcEnglish")),Z=D.ses;return Z&&{st:Z.st,id:Z.items[Z.i]?.id};});
       if(!now||now.st==="end")break;
       if(now.st==="ask"&&await p.locator("[data-a=opt]").count()){
         const w=lesson.find(w=>w.id===now.id);assert((await text()).includes(w.pt),"a escolha mostra o sentido");
@@ -71,12 +72,12 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     await p.locator("[data-a=exit]").click();
 
     // o que venceu entra em Cartões de hoje, junto dos outros, já com o nome em português carregado
-    await p.evaluate(()=>{const k="lcEnglish",D=JSON.parse(localStorage.getItem(k));for(const id in D.cards)if(id.startsWith("m3:"))Object.assign(D.cards[id],{lv:3,due:Date.now()-1000});D.ses=null;EnglishStore.data=D;localStorage.setItem(k,JSON.stringify(D));});
+    await p.evaluate(()=>{const k="lcEnglish",D=JSON.parse(top.bigSaved.get(k));for(const id in D.cards)if(id.startsWith("m3:"))Object.assign(D.cards[id],{lv:3,due:Date.now()-1000});D.ses=null;EnglishStore.data=D;top.bigSaved.set({[k]:JSON.stringify(D)});});
     await p.evaluate(()=>EnglishCourse.freeze());await p.reload();
     await p.locator("[data-a=tab][data-t=cartoes]").click();assert.match(await text(),/5 cartões para hoje/);
     await p.locator("[data-a=filter][data-m=hoje]").click();assert.match(await text(),/Palavras mais usadas\s+5 cartões/);
     await p.locator("[data-a=cards]").click();assert.match(await text(),/Complete a frase/);
-    const due=await p.evaluate(()=>{const Z=JSON.parse(localStorage.getItem("lcEnglish")).ses,w=EnglishMore.words().find(w=>w.id===Z.items[Z.i].id);return w.s.model.match(new RegExp(w.re.source,"i"))[0];});
+    const due=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,w=EnglishMore.words().find(w=>w.id===Z.items[Z.i].id);return w.s.model.match(new RegExp(w.re.source,"i"))[0];});
     await p.locator("#ans").fill(due);await p.locator("#enNext").click();assert.match(await text(),/volta em 3 dias|volta amanhã|volta em \d+ dias/);
     await p.locator("[data-a=exit]").click();
 
@@ -125,6 +126,6 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
       await p.locator("[data-a=exit]").click();await p.locator("[data-a=exit]").click();
     }
     assert.deepEqual(errors,[]);await context.close();
-    console.log("ok Palavras mais usadas: 40 conjuntos, um arquivo por vez; aprender, escolher, escrever, sair, voltar e rever");
+    console.log("ok Palavras mais usadas: 142 conjuntos, um arquivo por vez; aprender, escolher, escrever, sair, voltar e rever");
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

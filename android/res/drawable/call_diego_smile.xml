@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- tools/call-art/widget.cjs -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_diego_smile_part" android:insetLeft="34.8438%" android:insetTop="36.7188%" android:insetRight="35.3125%" android:insetBottom="52.0312%" />
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_diego_smile_part" android:insetLeft="39.2188%" android:insetTop="51.4063%" android:insetRight="39.2188%" android:insetBottom="38.125%" />

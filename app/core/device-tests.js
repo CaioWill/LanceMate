@@ -54,6 +54,7 @@ const deviceTests=(()=>{
     ["english.series","Série para ouvir em inglês","focal",3,"A série não abriu direito.",files],
     ["english.switch","Trocar entre xadrez e inglês","focal",6,"A troca de curso não funcionou ou perdeu progresso.",again],
     ["english.units-all","Todas as unidades e frases do inglês","full",40,"Uma das unidades do inglês não funcionou.",files],
+    ["english.words-all","Todas as palavras extras do inglês","full",30,"Um dos conjuntos de palavras não funcionou.",files],
     ["english.look-all","Telas do inglês em todos os visuais","full",20,"Há texto cortado ou botão fora da tela.",again],
     ["games.mate","Partida até o mate","quick",2,"A partida não terminou ou não foi salva.",space],
     ["games.resume","Continuar uma partida fechada","focal",3,"A partida não voltou como estava.",space],

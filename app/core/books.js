@@ -51,7 +51,7 @@ function renderBook(menu) {
   heading.className="learnhead study-catalog-head";
   heading.innerHTML='<div><div class="eyebrow">'+escapeHTML(uiText("Livro")+" "+(BOOKS.indexOf(book)+1)+" · "+uiText(ENDING_LEVELS[book.level]))+'</div><h1>'+escapeHTML(lessonText(book.title))+'</h1><p class="lede">'+escapeHTML(lessonText(book.subtitle))+'</p></div>';
   const back=menu.querySelector("#learnHome");
-  back.setAttribute("aria-label",uiText("Voltar à Biblioteca")); back.innerHTML=learnIcon("back",true);
+  learnBackIcon(back,"masters");
   back.onclick=()=>{if (!contextualBack()) contextualRun(()=>openLearn("masters"));};
   heading.prepend(back); menu.append(heading); placeQuickPlayConventional(heading);
   menu.insertAdjacentHTML("beforeend",'<section class="guide-path"><p>'+escapeHTML(uiText("{done} de {total} capítulos lidos",{done,total}))+'</p><progress max="'+total+'" value="'+done+'" aria-label="'+escapeHTML(uiText("Capítulos lidos"))+'"></progress>'+

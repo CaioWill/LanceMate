@@ -27,7 +27,7 @@ const screenEdgesCard=(()=>{
     return {near:near===null?base:Math.max(near,base),far:far??0,base};
   }
   function paint() {
-    const card=$("#settings .edge-card");
+    const card=document.querySelector("#settings .edge-card"); // the screen may turn before the main script of the page runs
     if (!card) return;
     const room=now(), manual=screenEdges.manual(), phone=card.querySelector(".edge-phone");
     for (const key of ["near","far"]) {
@@ -41,7 +41,7 @@ const screenEdgesCard=(()=>{
     card.querySelector("#edgeAuto").disabled=!manual;
   }
   function bind() {
-    const card=$("#settings .edge-card");
+    const card=document.querySelector("#settings .edge-card"); // the screen may turn before the main script of the page runs
     if (!card) return;
     const say=kept=>{paint();if (!kept) card.querySelector(".edge-state").textContent=uiText("Não foi possível salvar as preferências neste aparelho.");};
     card.querySelectorAll("[data-edge]").forEach(button=>button.onclick=()=>{

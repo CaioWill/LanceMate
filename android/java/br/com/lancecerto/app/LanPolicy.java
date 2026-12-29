@@ -36,6 +36,44 @@ final class LanPolicy {
                 + (token.isEmpty() ? "" : "Authorization: Bearer " + token + "\r\n") + "Connection: close\r\n\r\n";
     }
 
+    /** The names Android gives to Wi-Fi, cable and hotspot. The mobile network is rmnet or ccmni, and a VPN is tun. */
+    static boolean house(String network) { return network != null && network.matches("(wlan|swlan|ap|softap|eth|rndis|usb)[_a-z]*\\d*"); }
+
+    /** What a device asked of the rooms of this phone. status 0: a request for the page; 200: who is there; anything else is refused. */
+    static final class Asked {
+        final int status, length;
+        final String token;
+        Asked(int status, int length, String token) { this.status = status; this.length = length; this.token = token; }
+    }
+
+    static Asked asked(String head, String host) {
+        String[] lines = head.split("\r\n");
+        if (!lines[0].matches("(GET|POST) /lan-api HTTP/1\\.[01]")) return new Asked(404, 0, "");
+        boolean post = lines[0].startsWith("POST");
+        String where = null, origin = null, type = null, token = "";
+        int length = -1;
+        for (int index = 1; index < lines.length; index++) {
+            int colon = lines[index].indexOf(':');
+            if (colon < 1) return new Asked(400, 0, "");
+            String name = lines[index].substring(0, colon).toLowerCase(java.util.Locale.ROOT), value = lines[index].substring(colon + 1).trim();
+            switch (name) {
+                case "host": if (where != null) return new Asked(400, 0, ""); where = value; break;
+                case "origin": origin = value; break;
+                case "content-type": type = value; break;
+                case "transfer-encoding": return new Asked(400, 0, "");
+                case "content-length": if (length >= 0 || !value.matches("\\d{1,4}")) return new Asked(400, 0, ""); length = Integer.parseInt(value); break;
+                case "authorization": if (!value.matches("Bearer [0-9a-f]{48}")) return new Asked(401, 0, ""); token = value.substring(7); break;
+                default: break;
+            }
+        }
+        // A page of the internet that points a name of its own to this address is refused here.
+        if (!host.equals(where)) return new Asked(421, 0, "");
+        if (!post) return new Asked(200, 0, "");
+        if (!("http://" + host).equals(origin)) return new Asked(403, 0, "");
+        if (!"application/json".equals(type) || length < 2 || length > REQUEST) return new Asked(400, 0, "");
+        return new Asked(0, length, token);
+    }
+
     /** Status of an answer in JSON; 0 when it is not one. */
     static int status(String head) {
         String[] lines = head.split("\r\n");

@@ -22,6 +22,8 @@ jobs:
       - run: node --test tests/tournaments.cjs tests/chess-clock.cjs tests/desktop-update.cjs
       - run: node tests/position-studies.cjs
       - run: node tests/asset-lists.cjs
+      - run: node tests/course-path.cjs
+      - run: node tests/broadcast-live.cjs
       - run: node --test tests/launcher-icon.cjs
       - run: node tests/device-tests.cjs
       - run: node tests/error-messages.cjs

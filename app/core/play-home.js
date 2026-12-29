@@ -10,9 +10,8 @@ const PLAY_HUB_ROWS=[
   ["lan","wifi","Mesma rede","Duas pessoas no mesmo Wi‑Fi"]
 ];
 const PLAY_HUB_TOOLS=[
-  ["playOpenArena","board","Arena","Múltiplos tabuleiros"],
+  ["playOpenArena","board","Arena e simultâneas","Vários tabuleiros · bots ou pessoas"],
   ["playOpenTournaments","award","Torneios","Rodadas e classificação"],
-  ["playOpenSimultaneous","users","Simultâneas","Vários adversários"],
   ["playOpenLive","globe","Ao vivo","Partidas profissionais"],
   ["openPhysicalClock","clock","Relógio presencial","Dois mostradores em tela cheia"]
 ];
@@ -21,7 +20,7 @@ function renderPlayHub(hub,mode) {
   const current=mode??"bot";
   const rows=PLAY_HUB_ROWS.map(([id,icon,name,detail])=>{
     const selected=id===(setup.coached?"coached":current);
-    if(id==="online"&&roomWaits())detail="Partida em andamento";
+    if(id==="online"&&roomWaits())detail=onlineRoom.room?.status==="waiting"?"Sala esperando o outro jogador":"Partida em andamento";
     else if(id==="online"&&friendInvites.first())return friendInvites.row(id,learnIcon(icon),uiText(name),learnIcon("chevron",true));
     const attribute=id==="online"||id==="lan"?"data-network":"data-m";
     return '<button type="button" class="playrow'+(selected?' selected':'')+'" '+attribute+'="'+id+
@@ -41,6 +40,8 @@ function renderPlayHub(hub,mode) {
     '<aside class="play-config" id="playConfig" aria-label="'+uiText("Nova partida")+'"></aside><dialog id="playConfigDialog" aria-labelledby="setupHeading"></dialog></div>';
 
   hub.querySelectorAll("[data-network]").forEach(button=>button.onclick=()=>{
+    // One screen has everything to play online: looking for someone, inviting a friend and the rooms. Nothing in between.
+    if(button.dataset.network==="online"){resetSetup();selectTab("online",{network:"online",newMatch:true,networkTrigger:"online"});if(tab==="online")$("#ttl").focus({preventScroll:true});return;}
     Object.assign(setup,{mode:button.dataset.network,group:null,time:null,bot:null,profile:null});
     setupTimes();
     $("#setupHeading").focus();
@@ -49,7 +50,7 @@ function renderPlayHub(hub,mode) {
 
 /* The room stays as it was left. It is made again only when something it shows has changed. */
 let playHubKept=null;
-const playHubKey=()=>[uiLanguage,H,H.length,H[0]?.an,historyWrites,analysesReady,journeySample?.games,RT.me,modeTitle("bot",true),roomWaits(),friendInvites.key(),arenaWaits()+arenaWaits(true),JSON.stringify(prefs)];
+const playHubKey=()=>[uiLanguage,H,H.length,H[0]?.an,historyWrites,analysesReady,journeySample?.games,RT.me,modeTitle("bot",true),roomWaits(),onlineRoom.room?.status,friendInvites.key(),arenaWaits()+arenaWaits(true),JSON.stringify(prefs)];
 function playHubReady(hub) {
   if (!playHubKept||hub.firstElementChild!==playHubKept.head||!$("#mirrorAvailability").hidden||playHubKept.changed()) return false;
   const key=playHubKey();
@@ -94,16 +95,13 @@ function bindDefaultPaces(panel) {
 /* Every window of a new match starts the same way: the round arrow, the title and, below, what was already chosen. */
 const setupHead=(title,context="")=>'<div class="setup-head"><h2 id="setupHeading" tabindex="-1">'+title+'</h2><button type="button" class="setup-back" id="setupBack"></button></div>'+
   (context?'<p class="setup-context">'+context+'</p>':"");
-function bindNetworkSetup(panel,mode) {
-  const local=mode==="lan", waits=!local&&roomWaits();
-  panel.innerHTML=setupHead(uiText(local?"Rede local":waits?"Partida em andamento":"Jogar online"))+'<p class="setup-context">'+
-    uiText(waits?"O relógio da partida continua correndo.":local?"Um computador da casa guarda as salas. Os dois jogam pelo mesmo Wi‑Fi, sem internet.":"Escolha o ritmo e busque um adversário, ou jogue com alguém que você conhece.")+
-    '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText(local?"Abrir salas":waits?"Voltar à partida":"Escolher partida")+'</button>'+
-    (local||waits?'':'<button id="networkSetupRooms" type="button">'+uiText(friendInvites.first()?"Ver convite":"Convites e salas")+'</button>')+'</div>';
+function bindNetworkSetup(panel) {
+  panel.innerHTML=setupHead(uiText("Mesma rede"))+'<p class="setup-context">'+
+    uiText("Um dos dois aparelhos abre as salas, e pode ser um celular. Os dois jogam pelo mesmo Wi‑Fi, sem internet.")+
+    '</p><div class="action-grid network-actions"><button id="networkSetupOpen" type="button" class="primary">'+uiText("Abrir salas")+'</button></div>';
   windowBack($("#setupBack"));
-  $("#networkSetupOpen").onclick=()=>{if(local) selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});else {selectTab("online",{network:"online",newMatch:true,networkTrigger:"networkSetupOpen"});$("#ttl").focus({preventScroll:true});}};
-  if($("#networkSetupRooms")) $("#networkSetupRooms").onclick=()=>{const kept=$("#roomOptions");if (kept) kept.open=true;onlineRoom.privateOptions=true;selectTab("online",{network:"online",networkTrigger:"networkSetupRooms"});};
-  $("#setupBack").onclick=()=>{if(!playSetupBackAvailable())return;resetSetup();$('#playSetup [data-network="'+mode+'"]').focus({preventScroll:true});};
+  $("#networkSetupOpen").onclick=()=>selectTab("online",{network:"lan",networkTrigger:"networkSetupOpen"});
+  $("#setupBack").onclick=()=>{if(!playSetupBackAvailable())return;resetSetup();$('#playSetup [data-network="lan"]').focus({preventScroll:true});};
 }
 
 /* The colour of the pieces against the app: one each time, or always the one the person asked for, until the app is closed. */
@@ -116,13 +114,15 @@ Object.assign(UI_MESSAGES,{"Suas peças":["Your pieces","Tus piezas"],"Uma cor d
 /* Shared clock description; no change to clock or rating rules. */
 function pacePreviewText(choice,minutes,inc) {
   if(!minutes) return uiText("Sem relógio");
-  return uiText(choice==="2p"?"Cada jogador: {time}":"Seu relógio: {time}",{time:minutesText(choice==="2p"?minutes:minutes*1.5)})+
-    (inc?" · "+uiText("+{seconds} s por lance",{seconds:inc}):"")+
-    (choice==="2p"?"":" · "+uiText("Somente seu relógio; o tempo inicial é 50% maior. O incremento permanece igual."));
+  const more=inc?" · "+uiText("+{seconds} s por lance",{seconds:inc}):"";
+  if(choice==="2p") return uiText("Cada jogador: {time}",{time:minutesText(minutes)})+more;
+  return uiText("{pace} · você joga com {time}, incluindo o bônus",{pace:minutes+" + "+inc,time:minutesText(minutes*1.5)})+more;
 }
 // "10 + 0" starting at 15:00 looks like a mistake unless it is said where the time is chosen.
 const EXTRA_TIME_NOTE="Contra o app você ganha metade a mais: em 10 + 0, o seu relógio começa com 15 minutos.";
-Object.assign(UI_MESSAGES,{[EXTRA_TIME_NOTE]:["Against the app you get half as much again: in 10 + 0, your clock starts with 15 minutes.","Contra la app tienes la mitad más: en 10 + 0, tu reloj empieza con 15 minutos."],
+Object.assign(UI_MESSAGES,{"{pace} · você joga com {time}, incluindo o bônus":["{pace} · you play with {time}, bonus included","{pace} · juegas con {time}, bonificación incluida"],
+  "Arena e simultâneas":["Arena and simultaneous games","Arena y simultáneas"],"Vários tabuleiros · bots ou pessoas":["Several boards · bots or people","Varios tableros · bots o personas"],
+  [EXTRA_TIME_NOTE]:["Against the app you get half as much again: in 10 + 0, your clock starts with 15 minutes.","Contra la app tienes la mitad más: en 10 + 0, tu reloj empieza con 15 minutos."],
   "Começando agora? Escolha “Sem relógio” e pense com calma.":["Just starting? Choose “Untimed” and take your time.","¿Estás empezando? Elige “Sin reloj” y piensa con calma."]});
 function playPaceGrid() {
   const order=["1+0","2+1","3+2","3+0","5+0","5+3","10+0","10+5","15+10","30+0","30+20","0+0"];

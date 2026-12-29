@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- tools/call-art/widget.cjs -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_clari_smile_part" android:insetLeft="33.75%" android:insetTop="34.0625%" android:insetRight="34.0625%" android:insetBottom="55.625%" />
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_clari_smile_part" android:insetLeft="42.6563%" android:insetTop="47.1875%" android:insetRight="42.6563%" android:insetBottom="44.5313%" />

@@ -45,10 +45,14 @@ const damagedSaved=SAVED_JSON.filter(key=>{
   } catch (_) {return false;}
 });
 function readSaved(key,fallback) {
-  try { return JSON.parse(localStorage.getItem(key))??fallback; }
+  try { return JSON.parse(bigSaved.get(key))??fallback; }
   catch (_) { return fallback; }
 }
 function writeSaved(key,value) {
+  if (bigSaved.home(key)) {
+    if (!bigSaved.set({[key]:JSON.stringify(value)})) throw new DOMException("No room","QuotaExceededError");
+    return;
+  }
   localStorage.setItem(key,JSON.stringify(value));
 }
 function exportText(text, format) {
@@ -338,19 +342,22 @@ async function writeSavedValues(data, revision, recovery, scoped) {
   const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),
     byte=>byte.toString(16).padStart(2,"0")).join("");
   const previousMarker=restoreMarker();
-  const before=Object.fromEntries(Object.keys(after).map(key=>[key,localStorage.getItem(key)]));
+  await bigSaved.settled();
+  const before=Object.fromEntries(Object.keys(after).map(key=>[key,bigSaved.get(key)]));
   let prepared=false;
   try {
     const expected=revision??await store.revision();
-    await store.prepareRestore(expected,{id,before,after,previousMarker});
+    const [small,big]=bigSaved.split(after);
+      await store.prepareRestore(expected,{id,before:bigSaved.split(before)[0],after:small,previousMarker});
     prepared=true;
-    await store.replace(games,expected,{id,applyStudy:scoped?state=>playerStudy.applyBackupRestore(scoped,state):null,applySettings:(values, marker, workingMarker)=>{
+    await store.replace(games,expected,{id,applyStudy:scoped?state=>playerStudy.applyBackupRestore(scoped,state):null,applyBig:state=>bigSaved.apply(state,big),applySettings:(values, marker, workingMarker)=>{
       if ((scoped&&!playerStudy.personalCurrent(scoped.token)) || restoreMarker()!==previousMarker ||
-          Object.entries(before).some(([key,value])=>localStorage.getItem(key)!==value)) {
+          Object.entries(before).some(([key,value])=>bigSaved.get(key)!==value)) {
         throw new DOMException("Settings changed during restore", "InvalidStateError");
       }
       return applyRestoreSettings(values,marker,workingMarker);
     }},recovery);
+    await bigSaved.again();
     if(scoped){playerStudy.notify(scoped.auth.scope.key);await playerStudy.ensure();}
   } catch (error) {
     if (prepared) await store.recoverRestore(restoreMarker,applyRestoreSettings,id);
@@ -364,7 +371,7 @@ function restoreMarker() {
 }
 
 function applyRestoreSettings(values, marker, workingMarker) {
-  const changes=Object.entries(values).filter(([key,value])=>localStorage.getItem(key)!==value);
+  const changes=Object.entries(values).filter(([key,value])=>!bigSaved.home(key)&&localStorage.getItem(key)!==value);
   if (!changes.length&&restoreMarker()===marker) return false;
   if(typeof playerIdentity!=="undefined")playerIdentity.boundary();
   localStorage.setItem(RESTORE_MARKER,workingMarker);

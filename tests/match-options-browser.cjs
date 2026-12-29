@@ -11,7 +11,7 @@ const base=process.env.LANCE_TEST_URL,DIR=process.env.LANCE_ADMIN_REVIEW_DIR;
       const context=await browser.newContext({viewport:{width,height},serviceWorkers:"block",hasTouch:width<1000}),page=await context.newPage(),errors=[],name=width+"x"+height;
       page.on("pageerror",error=>errors.push(error.message));
       await openWorkspace(page,base);
-      const choose=async values=>{await page.evaluate(()=>{matchOpen=false;settingsPages.open("settingsPlay");});for(const [key,value] of Object.entries(values)){if(key==="motion")await page.evaluate(()=>settingsPages.open("settingsAccess"));await page.locator("[data-pref="+key+"]").selectOption(value);}};
+      const choose=async values=>{await page.evaluate(()=>{matchOpen=false;settingsPages.open("settingsPlay");});for(const [key,value] of Object.entries(values)){if(key==="motion")await page.evaluate(()=>settingsPages.open("settingsAccess"));const input=page.locator("[data-pref="+key+"]");if(value==="on"||value==="off"&&key!=="motion")await input.setChecked(value==="on");else await input.selectOption(value);}};
       const play=async()=>{await page.evaluate(()=>{selectTab("jogar");mode="bot";timeChoice=[0,0];const old=maiaMove;maiaMove=async(fen,moves)=>moves[0];newGame();for(const move of ["e4","d5","exd5"])g.move(move);maiaMove=old;draw();});await page.locator("#board .sq").first().waitFor();};
       const look=()=>page.evaluate(()=>{
         const board=document.querySelector("#board").getBoundingClientRect(),square=document.querySelector("#board .sq").getBoundingClientRect(),strips=[...document.querySelectorAll("#playerTop,#playerBottom")].map(node=>node.getBoundingClientRect());

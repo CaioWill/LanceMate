@@ -61,7 +61,7 @@ const STILL="*,*::before,*::after{transition:none!important;animation:none!impor
     await p.context().close();
   };
   const english=async tabs=>{
-    const p=await context(undefined,s=>{if(!localStorage.lcEnglish){localStorage.lcEnglish=s;localStorage.lcCourse='"english"';}},JSON.stringify({...studied(),began:true}));
+    const p=await context(undefined,s=>{if(!localStorage.t_ingles){localStorage.t_ingles=1;localStorage.lcEnglish=s;localStorage.lcCourse='"english"';}},JSON.stringify({...studied(),began:true}));
     await p.goto(URL_);const frame=async()=>{const h=await p.waitForSelector("#englishFrame",{state:"attached"}),f=await h.contentFrame();await f.locator(".en-main .en-page").waitFor();return f;};
     let f=await frame();await p.waitForFunction(()=>!document.documentElement.dataset.startup);
     const box=async b=>{const r=await b.boundingBox();if(!r)return false;await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);taps++;return true;};

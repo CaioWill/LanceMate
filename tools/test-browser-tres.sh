@@ -31,7 +31,7 @@ for name in "$@"; do
   esac
 done
 # Cada tela uma vez, e as de mais de 100 segundos primeiro, da mais longa para a mais curta: nenhuma fica sozinha no fim.
-long="english-layout-browser device-tests-browser english-series-browser english-study-browser hostile-backup-browser hostile-english-browser appearance-layout-browser
+long="english-layout-browser english-tutor-all-browser device-tests-browser english-series-browser english-study-browser hostile-backup-browser hostile-english-browser appearance-layout-browser
   tutor-path-complete-browser board-flat-browser english-book-browser call-browser english-reading-browser position-studies-browser
   tournament-layout-browser journey-browser regression"
 mapfile -t wanted < <(printf '%s\n' "${wanted[@]}" | awk -v long="$long" 'BEGIN{n=split(long,l," ");for(i=1;i<=n;i++)at[l[i]]=i} NF && !seen[$0]++ {print ($0 in at?at[$0]:999),$0}' | sort -s -n -k1,1 | cut -d' ' -f2)

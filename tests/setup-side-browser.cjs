@@ -15,7 +15,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.en
           return {same:[s.backgroundColor,s.color,s.border,s.borderRadius,s.fontSize,s.fontFamily,s.fontWeight,s.minHeight,s.padding,s.backgroundImage,l.fontSize,l.columnGap,l.paddingTop,l.paddingBottom,l.color,getComputedStyle(icon).stroke,getComputedStyle(icon).width],
             height:a.height,inside:a.left>=host.left-1&&a.right<=host.right+1&&b.left>=host.left-1&&copy.scrollWidth<=copy.clientWidth+1,apart:b.right<=a.left+1||b.bottom<=a.top+1};
         },selector);
-        const standard=await look('[data-pref="showCaptures"]');
+        const standard=await look('[data-pref="botDelay"]');
         for (const mode of ["bot","fixed","coached"]) {
           await page.evaluate(mode=>{selectTab("jogar");document.querySelector('#playSetup [data-m="'+mode+'"]').click();if(mode==="fixed")document.querySelector("#playConfig [data-level]").click();},mode);
           const own=await look("#setupSide"),name=[width,language,textSize,palette,mode].join(" ");
@@ -25,7 +25,12 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.en
       }
       // A escolha vale até fechar o app, o foco volta e o nome é lido.
       await page.evaluate(()=>{prefs.language="pt-BR";prefs.textSize="normal";applyPrefs();selectTab("jogar");document.querySelector('#playSetup [data-m="bot"]').click();});
-      const side=page.getByLabel("Suas peças");await side.focus();await page.keyboard.press("Enter");await page.locator(".app-choice [data-value=b]").click();
+      const side=page.getByLabel("Suas peças");await side.focus();await page.keyboard.press("Enter");
+      const choice=page.getByRole("dialog",{name:"Suas peças",exact:true});
+      await choice.waitFor();
+      await page.waitForTimeout(380); // A janela ignora o segundo toque de um toque duplo por 350 ms.
+      await choice.getByRole("option",{name:"Pretas",exact:true}).click();
+      await choice.waitFor({state:"detached"});
       assert.equal(await side.inputValue(),"b");assert.equal(await page.evaluate(()=>document.activeElement.id),"setupSide");
       assert.deepEqual(await side.locator("option").allTextContents(),["Uma cor de cada vez","Brancas","Pretas"]);
       await page.evaluate(()=>{selectTab("aprender");selectTab("jogar");document.querySelector('#playSetup [data-m="bot"]').click();});assert.equal(await side.inputValue(),"b");

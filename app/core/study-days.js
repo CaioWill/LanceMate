@@ -74,7 +74,7 @@ function hour(device,anchor,now){
 const pure={KEY,CLOCK,clean,join,add,seed,read,hour};
 if(typeof module==="object"&&module.exports){module.exports=pure;return;}
 
-const load=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch(_){return fallback;}};
+const load=(key,fallback=null)=>{try{return JSON.parse(root.bigSaved?root.bigSaved.get(key):localStorage.getItem(key))??fallback;}catch(_){return fallback;}};
 const store=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(_){return false;}};
 function clock(){
   let device=null;try{device=JSON.parse(root.LanceNotify?.studyClock?.()||"null");}catch(_){}

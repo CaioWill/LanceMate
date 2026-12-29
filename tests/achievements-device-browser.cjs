@@ -44,14 +44,14 @@ const course=()=>{
 
     // O curso guarda na janela dele; a do app ouve, confere e dá as que já foram feitas. As outras mostram o quanto falta.
     await page.evaluate(()=>new Promise(done=>{const frame=document.createElement("iframe");frame.src="raw/lancemate-monogram.svg";frame.id="fakeCourse";frame.onload=done;document.body.append(frame);}));
-    await page.evaluate(saved=>document.querySelector("#fakeCourse").contentWindow.localStorage.setItem("lcEnglish",JSON.stringify(saved)),course());
+    await page.evaluate(saved=>document.querySelector("#fakeCourse").contentWindow.parent.bigSaved.set({lcEnglish:JSON.stringify(saved)}),course());
     // Days from before the record come in when the app opens, syncs or restores a copy: the same call as those three.
     await page.evaluate(()=>studyDays.adopt());
     await until(["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);await open();
     assert.match(await card("en-meio").innerText(),/1 de 29/);assert.match(await card("en-frases").innerText(),/100 de 500/);assert.match(await card("en-palavras").innerText(),/1 de 200/);assert.match(await card("en-serie").innerText(),/2 de 6/);assert.match(await card("en-livro").innerText(),/Concluída/);
-    await panel.locator('[data-achievement-category="english"]').click();assert.equal(await panel.locator(".achievement-card").count(),10);await panel.locator('[data-achievement-category="all"]').click();
+    await panel.locator("#achievementCategory").selectOption("english");assert.equal(await panel.locator(".achievement-card").count(),10);await panel.locator("#achievementCategory").selectOption("all");
     // Progresso estragado ou de outra versão não derruba a tela.
-    for(const bad of ["{","null",'{"v":2,"M":null,"cards":[1],"book":3}','{"v":9}']){await page.evaluate(text=>localStorage.setItem("lcEnglish",text),bad);await open();}
+    for(const bad of ["{","null",'{"v":2,"M":null,"cards":[1],"book":3}','{"v":9}']){await page.evaluate(text=>top.bigSaved.set({lcEnglish:text}),bad);await open();}
     assert.deepEqual(await awards(),["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);
 
     // Com a conta aberta: começa vazia, oferece juntar, junta uma vez e não oferece de novo. O aparelho continua com as dele.

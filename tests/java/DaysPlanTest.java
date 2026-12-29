@@ -29,6 +29,21 @@ public final class DaysPlanTest {
         check(back.run == 3 && back.today && week(back).equals("0000111"), "a clock put back takes nothing away");
         check(week(new DaysPlan(20000, 20000, 2, 5, 0b1011011)).equals("1011011"), "gaps stay gaps");
         check(new DaysPlan(20000, 20000, 9, 4, 0).best == 9, "the record is never less than the row");
-        System.out.println("Widget dos dias: 10 situações conferidas.");
+        DaysPlan seven = new DaysPlan(20001, 20000, 7, 7, 127);
+        check(seven.run == 7 && seven.mood(18) == DaysPlan.Mood.OPEN, "still seven");
+        check(seven.mood(19) == DaysPlan.Mood.EVENING && seven.mood(21) == DaysPlan.Mood.EVENING, "evening");
+        check(seven.mood(22) == DaysPlan.Mood.LATE && seven.mood(23) == DaysPlan.Mood.LATE, "late");
+        check(none.mood(23) == DaysPlan.Mood.START && lost.mood(23) == DaysPlan.Mood.RETURN, "no pressure without a streak");
+        check(same.mood(23) == DaysPlan.Mood.DONE, "no warning after a lesson");
+        for (String zone : new String[]{"America/Bahia", "Europe/Paris", "Pacific/Auckland"}) {
+            java.time.ZonedDateTime t = java.time.LocalDate.of(2026, 3, 29).atStartOfDay(java.time.ZoneId.of(zone));
+            java.time.ZonedDateTime first = t.withHour(19), last = t.withHour(22), reset = t.plusDays(1).plusSeconds(5);
+            check(seven.nextChange(first.minusSeconds(1)).equals(first), zone + " first");
+            check(seven.nextChange(first).equals(last), zone + " last");
+            check(seven.nextChange(last).equals(reset), zone + " midnight");
+            check(seven.nextChange(reset.minusSeconds(6)).equals(reset), zone + " last second");
+            check(same.nextChange(t).equals(reset) && lost.nextChange(t).equals(reset), zone + " no evening");
+        }
+        System.out.println("Widget dos dias: sequência, noite, virada e fuso conferidos.");
     }
 }

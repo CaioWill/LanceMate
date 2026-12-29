@@ -60,7 +60,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       await saveCurriculumProgress("training-diagnostic-v1",{answers:["found"]});
     });
     await profile.locator("#profileHistory").click();
-    await page.locator("#statsPeriod").waitFor();
+    await page.locator("[data-history-fold=evolution] > summary").click();await page.locator("#statsPeriod").waitFor();
     assert.equal(await page.locator("#ttl").textContent(),"Histórico");
     await open();
     assert.match(await profile.locator("#playerStatsContent").textContent(),/1 vitória · 0 empates · 1 derrota em 2 partidas/);
@@ -89,7 +89,11 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       if (process.env.LANCE_PROFILE_REVIEW_DIR) await page.screenshot({path:process.env.LANCE_PROFILE_REVIEW_DIR+"/"+width+".png"});
     }
     await profile.locator("#profilePrivacy").click();
-    await page.getByRole("dialog",{name:"Privacidade da conta"}).waitFor();
+    const privacy=page.getByRole("dialog",{name:"Privacidade da conta"});await privacy.waitFor();
+    // Privacy is about choices; deleting is a separate step, and going back returns to the choices.
+    assert.equal(await privacy.locator("[name=password],[name=confirmation]").count(),0);
+    await privacy.locator("#privacyDelete").click();const leaving=page.getByRole("dialog",{name:"Excluir minha conta"});await leaving.locator("[name=confirmation]").waitFor();
+    await leaving.locator("[data-social-close]").click();await privacy.waitFor();
     assert.deepEqual(errors,[]);
     console.log("Meu perfil: dados locais e estado vazio, gráfico e diagnóstico reais, sessão Web e ratings da API.");
   } finally {await browser.close();}

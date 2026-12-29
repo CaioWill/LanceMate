@@ -5,13 +5,16 @@
 "use strict";
 Object.assign(UI_MESSAGES,{
   "Partida em andamento":["Game in progress","Partida en curso"],
+  "Sala esperando o outro jogador":["Room waiting for the other player","Sala esperando al otro jugador"],"Se a pessoa entrar, o app avisa você.":["If they join, the app tells you.","Si la persona entra, la app te avisa."],"Voltar à sala":["Back to the room","Volver a la sala"],
   "Partida online aberta":["Online game open","Partida en línea abierta"],
   "O relógio dela não para enquanto você está fora.":["Its clock does not stop while you are away.","Su reloj no se detiene mientras no estás."],
   "Continuar partida":["Continue game","Continuar partida"],
   "Contra {name}":["Against {name}","Contra {name}"],
   "Lance {number}":["Move {number}","Jugada {number}"],
   "O relógio fica parado até você continuar.":["The clock is stopped until you continue.","El reloj queda parado hasta que continúes."],
-  "Sair e continuar depois":["Leave and continue later","Salir y continuar después"],
+  "Continuar depois":["Continue later","Continuar después"],
+  "Sair da partida?":["Leave the game?","¿Salir de la partida?"],
+  "Você pode continuar depois: ela fica guardada com o relógio parado.":["You can continue later: it is kept with the clock stopped.","Puedes continuar después: queda guardada con el reloj parado."],
   "Se você abandonar, a partida conta como derrota e seu rating cai {points} pontos.":["If you abandon it, the game counts as a loss and your rating drops {points} points.","Si abandonas, la partida cuenta como derrota y tu rating baja {points} puntos."],
   "Se você abandonar, a partida conta como derrota e seu rating cai 1 ponto.":["If you abandon it, the game counts as a loss and your rating drops 1 point.","Si abandonas, la partida cuenta como derrota y tu rating baja 1 punto."],
   "Se você abandonar, esta partida conta como derrota.":["If you abandon it, this game counts as a loss.","Si abandonas, esta partida cuenta como derrota."],
@@ -131,7 +134,7 @@ const openMatch=(()=>{
     if(mode==="fixed")activeLevel=BOT_LEVELS.find(level=>level.id===record.level);
     g=validatedRecordMoves(record.moves);
     exam=record.exam??null;
-    TK++;sel=null;hint=null;arrows=[];lock=false;gameSaved=false;AN=null;pen=false;pf=null;matchOpen=true;$("#pen").classList.remove("on");$("#gameScore").open=false;
+    TK++;sel=null;hint=null;arrows=[];lock=false;gameSaved=false;AN=null;pen=false;pf=null;matchOpen=true;$("#pen").classList.remove("on");$("#gameScore").open=gameScoreOpens();
     BS=record.bs?{...record.bs}:BS;
     live=record.id;signature="";coach.on=record.coached===true;coach.warned=coach.back=0;
     recognitionResume(record.recognition,record.moves.length);
@@ -200,12 +203,13 @@ const openMatch=(()=>{
     const host=tab==="jogar"&&!matchOpen?$("#playSetup"):tab==="aprender"&&learnSection==="home"&&!puzzle&&!master&&!studio?$("#learnMenu"):null;
     if(!host||host.hidden||document.body.dataset.entry||!waiting&&!notice&&!roomWaits()){card?.remove();return;}
     const online=roomWaits(); // its clock runs at the server: it comes before a game that waits
-    const state=[online,waiting?.id,waiting?.moves.length,notice,uiLanguage,host.id].join();
+    const guest=online&&onlineRoom.room?.status==="waiting"; // nobody came in yet: no clock runs
+    const state=[online,guest,waiting?.id,waiting?.moves.length,notice,uiLanguage,host.id].join();
     if(card?.dataset.state===state&&card.nextElementSibling===host)return;
     if(!card){card=document.createElement("section");card.id="openMatch";card.setAttribute("aria-labelledby","openMatchTitle");}
     card.dataset.state=state;
-    card.innerHTML=online?'<h2 id="openMatchTitle">'+uiText("Partida online aberta")+'</h2><p>'+uiText("O relógio dela não para enquanto você está fora.")+'</p>'+
-      '<div class="open-match-actions"><button type="button" class="primary" data-open-match="online">'+uiText("Voltar à partida")+'</button></div>':waiting?'<h2 id="openMatchTitle">'+uiText("Partida em andamento")+'</h2><p>'+escapeHTML(summary(waiting))+'</p>'+
+    card.innerHTML=online?'<h2 id="openMatchTitle">'+uiText(guest?"Sala esperando o outro jogador":"Partida online aberta")+'</h2><p>'+uiText(guest?"Se a pessoa entrar, o app avisa você.":"O relógio dela não para enquanto você está fora.")+'</p>'+
+      '<div class="open-match-actions"><button type="button" class="primary" data-open-match="online">'+uiText(guest?"Voltar à sala":"Voltar à partida")+'</button></div>':waiting?'<h2 id="openMatchTitle">'+uiText("Partida em andamento")+'</h2><p>'+escapeHTML(summary(waiting))+'</p>'+
       (clocks(waiting)?'<p class="open-match-clock"><strong>'+clocks(waiting)+'</strong><span>'+uiText("O relógio fica parado até você continuar.")+'</span></p>':"")+
       '<div class="open-match-actions"><button type="button" class="primary" data-open-match="resume">'+uiText("Continuar partida")+'</button><button type="button" data-open-match="abandon">'+uiText("Abandonar")+'</button></div>':
       '<p id="openMatchTitle" role="status">'+uiText(notice)+'</p><div class="open-match-actions"><button type="button" data-open-match="dismiss">'+uiText("Entendi")+'</button></div>';
@@ -217,6 +221,7 @@ const openMatch=(()=>{
       if(choice==="abandon"){
         const dialog=$("#leaveDialog");if(dialog.open)return;
         const text=dialog.querySelector("p"),usual=text.textContent;text.textContent=uiText(consequence(waiting));
+        $("#leaveTitle").textContent=uiText("Abandonar a partida?");$("#pauseLeave").hidden=true;
         $("#confirmLeave").onclick=()=>{dialog.close();abandon();draw();$("#playSetup .play-title, #learnMenu h1")?.focus?.({preventScroll:true});};
         $("#cancelLeave").onclick=()=>dialog.close();
         dialog.addEventListener("close",()=>{text.textContent=usual;},{once:true});

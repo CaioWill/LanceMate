@@ -80,9 +80,15 @@ const {installStockfish,stockfishPath}=require("../desktop/stockfish-package.cjs
         await analysis.getByText("Stockfish completo instalado.").waitFor({timeout:120000});
       } else {
         await installStockfish(engineDir,{archive:process.env.LANCE_STOCKFISH_ARCHIVE});
-        await page.locator("#studioReset").click();
+        // Recomeçar só fica disponível depois do primeiro lance no laboratório.
+        const reset=page.locator("#studioReset");
+        assert.equal(await reset.isDisabled(),true);
+        for (const square of ["e2","e4"]) await page.locator('[data-square="'+square+'"]').click();
+        await reset.click();
+        assert.equal(await reset.isDisabled(),true);
+        assert.equal(await page.evaluate(()=>g.fen()===new Chess().fen()),true);
       }
-      await analysis.getByRole("button",{name:"Analisar com Stockfish completo"}).click();
+      await analysis.getByRole("button",{name:"Análise completa"}).click();
       await analysis.locator("#desktopEngineStatus").getByText(/Stockfish 19 completo/).waitFor();
       assert.deepEqual(await page.evaluate(async()=>{
         const fen=new Chess().fen();
@@ -92,7 +98,7 @@ const {installStockfish,stockfishPath}=require("../desktop/stockfish-package.cjs
         return [bad.ok,(await search).cancelled];
       }),[false,true]);
       await truncate(stockfishPath(engineDir),0);
-      await analysis.getByRole("button",{name:"Analisar com Stockfish completo"}).click();
+      await analysis.getByRole("button",{name:"Análise completa"}).click();
       await analysis.locator("#desktopEngineStatus").getByText(/Stockfish 19 Lite/).waitFor();
       console.log("Desktop Linux: opção completa offline, consentimento recusado, busca cancelada e retorno ao Lite com executável inválido.");
     }

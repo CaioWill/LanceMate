@@ -69,10 +69,10 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.e
     // Course: up with the count of the course, it stays when the course is not on this device, and tells once.
     await page.evaluate(()=>{window.titles=()=>[...document.querySelectorAll(".app-notice:not(.leaving)")].map(n=>n.querySelector("strong").textContent+" | "+n.querySelector(".app-notice-body").textContent);window.shut=()=>{appNotice.drop(()=>true);recognitionNotice=null;};
       window.now=async id=>{const data=await recognitionTransaction(recognitionPlace()),item=RECOGNITION_CATALOG.find(a=>a.id===id);return [recognitionCount(item,data),recognitionLevel(item,data),recognitionAwards(data).filter(a=>a.id===id).length];};
-      window.speak=n=>{localStorage.setItem("lcEnglish",JSON.stringify({v:2,calls:{u:Array.from({length:n},(_,i)=>"c"+i)}}));return recognitionCourse();};selectTab("profile");});
+      window.speak=n=>{bigSaved.set({lcEnglish:JSON.stringify({v:2,calls:{u:Array.from({length:n},(_,i)=>"c"+i)}})});return recognitionCourse();};selectTab("profile");});
     await page.evaluate(()=>speak(1));await notice("Nova conquista | Alô?");assert.deepEqual(await now("en-ligacao"),[1,1,1]);
     await page.evaluate(()=>speak(9));await quiet();await page.evaluate(()=>speak(10));await notice("Sua medalha agora é Prata | Alô? · Prata");await page.evaluate(()=>recognitionCourse());await quiet();
-    await page.evaluate(()=>localStorage.removeItem("lcEnglish"));assert.deepEqual(await now("en-ligacao"),[10,2,1]);
+    await page.evaluate(()=>top.bigSaved.set({lcEnglish:null}));assert.deepEqual(await now("en-ligacao"),[10,2,1]);
     // Celebrations off: the medal goes up in silence, also when they come back on.
     await page.evaluate(()=>recognitionTransaction(recognitionPlace(),data=>{data.celebrate=false;return {changed:true};}));await page.evaluate(()=>speak(30));assert.deepEqual(await now("en-ligacao"),[30,3,1]);await quiet();
     await page.evaluate(()=>recognitionTransaction(recognitionPlace(),data=>{data.celebrate=true;return {changed:true};}));await page.evaluate(()=>{recognitionPending=true;return recognitionMaybeCelebrate();});await quiet();
@@ -102,7 +102,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.e
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.recognitionOpen),"garfo");
 
     // Any number of medals: one width, even rows, the middle in the middle, and the window whole in every screen.
-    await page.evaluate(()=>localStorage.removeItem("lcEnglish"));
+    await page.evaluate(()=>top.bigSaved.set({lcEnglish:null}));
     const seed=n=>page.evaluate(async n=>{const ids=["primeiro","maia","garfo","blitz","classica","veterano","biblioteca","torneio","defesa","dias-semana","en-ligacao","en-dias"].slice(0,n),date=RECOGNITION_LEVELS_SINCE+1;
       await recognitionTransaction(recognitionPlace(),data=>{data.events=[];data.awards=[];data.showcase=[];
         for(const id of ids){const rule=RECOGNITION_RULES[id];for(let k=0;k<rule.goal;k++){const source=rule.source,key=(k+1+ids.indexOf(id)*256).toString(16).padStart(32,"0");

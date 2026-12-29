@@ -39,8 +39,11 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.locator('[data-tutor-tab="plan"]').click();
     await page.locator("#diagnosticStart").click();
     assert.match(await page.locator("#msg").textContent(),/roque curto/);
-    await page.locator("#diagnosticSkip").click();await page.waitForFunction(()=>!studio?.saving);
-    await next(page);
+    await page.locator("#diagnosticSkip").click();
+    // "I don't know yet" goes straight on, says where to see the solution and offers the rules.
+    await page.waitForFunction(()=>studio?.index===1&&!studio.saving);
+    assert.match(await page.locator("#learnActivity").textContent(),/Posição 1 pulada\. Você revê a solução no fim\./);
+    assert.equal(await page.locator("#diagnosticRules").count(),1);
     await move(page,"c3","e5");
     assert.equal(await page.evaluate(()=>g.in_check()),false);
     assert.deepEqual(await page.evaluate(()=>diagnosticAnswers()),["skipped","found"]);
@@ -64,6 +67,12 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await next(page);
     await move(page,"h6","h4");
     await next(page);
+    // A diagnosis just finished opens on the suggestion, with the focus there; the answers are one tap away.
+    await page.waitForFunction(()=>document.activeElement===document.querySelector("#tutorNext h2"));
+    assert.equal(await page.locator("#tutorDiagnosticAnswers").count(),1);
+    // Back from the answers, by the button of the device too, the suggestion still offers them.
+    await page.locator("#tutorDiagnosticAnswers").click();await page.waitForFunction(()=>studio?.review);
+    await page.evaluate(()=>window.lanceNativeBack());await page.locator("#tutorDiagnosticAnswers").waitFor();
     assert.match(await card.textContent(),/Comece a revisão por regras/);
     assert.match(await card.textContent(),/Regras: 1 de 2 resolvidas, 1 sem resposta/);
     assert.match(await card.textContent(),/Tática: 1 de 2 resolvidas, 0 sem resposta/);

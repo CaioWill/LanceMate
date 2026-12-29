@@ -94,7 +94,7 @@ const strings={
  "repository":["Ver no GitHub", "See it on GitHub", "Ver en GitHub"],
  "supporters":["Quem apoia", "Supporters", "Quienes apoyan"],
  "privacyH":["Seus dados", "Your data", "Tus datos"],
- "privacyP":["Partidas e progresso ficam no seu aparelho. O app não tem rastreador.", "Games and progress stay on your device. The app has no tracker.", "Las partidas y el progreso quedan en tu dispositivo. La app no tiene rastreador."],
+ "privacyP":["Sem conta, partidas e progresso ficam no seu aparelho. O app não tem rastreador.", "Without an account, games and progress stay on your device. The app has no tracker.", "Sin cuenta, las partidas y el progreso quedan en tu dispositivo. La app no tiene rastreador."],
  "privacyLink":["Privacidade", "Privacy", "Privacidad"],
  "faqLink":["Perguntas frequentes", "Common questions", "Preguntas frecuentes"],
  "news":["Novidades", "What is new", "Novedades"],

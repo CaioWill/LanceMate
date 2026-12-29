@@ -55,6 +55,7 @@
     <string name="notice_match">Partidas</string>
     <string name="notice_tournament">Torneos</string>
     <string name="notice_study">Estudios</string>
+    <string name="notice_follow">Jugadores seguidos</string>
     <string name="notice_review">Repasos</string>
     <string name="notice_update">Actualizaciones</string>
     <string name="notice_update_body">LanceMate %1$s está listo para instalar. Toca para abrir.</string>
@@ -67,8 +68,12 @@
     <plurals name="widget_days_row"><item quantity="one">día seguido</item><item quantity="other">días seguidos</item></plurals>
     <plurals name="widget_days_best"><item quantity="one">Récord: %1$d día</item><item quantity="other">Récord: %1$d días</item></plurals>
     <string name="widget_days_done">Hoy ya cuenta</string>
+    <string name="widget_days_evening">Aún hay tiempo de estudiar</string>
+    <string name="widget_days_late">Estudia antes de medianoche</string>
+    <string name="widget_days_act">Estudiar</string>
+    <plurals name="widget_days_short"><item quantity="one">día · hasta 0 h</item><item quantity="other">días · hasta 0 h</item></plurals>
     <string name="widget_days_open">Falta la lección</string>
-    <string name="widget_days_again">Vuelve cuando quieras</string>
+    <string name="widget_days_again">¿Volvemos a empezar?</string>
     <string name="widget_days_start">Empieza hoy</string>
     <string name="widget_go">Continuar</string>
     <string name="widget_call_name">Llamada en inglés</string>
@@ -76,8 +81,8 @@
     <string name="widget_call_go">Llamar</string>
     <string name="widget_call_line">Conversar en inglés</string>
     <string name="widget_call_say">Llamar a %1$s, en inglés</string>
-    <string name="widget_call_ask">¿Quién aparecerá en el widget?</string>
-    <string name="widget_call_ai">Son personajes con inteligencia artificial, no personas.</string>
+    <string name="widget_call_ask">¿Quién aparece en tus widgets?</string>
+    <string name="widget_call_ai">La elección vale para todos los widgets con personaje. Son personajes con inteligencia artificial, no personas.</string>
     <string name="widget_admin_name">Administración</string>
     <string name="widget_admin_about">Solo números: lo que espera al equipo</string>
     <string name="widget_admin_content">Avisos nuevos</string>

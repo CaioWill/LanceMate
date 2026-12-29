@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos das palavras do dia a dia: meio ambiente. O que está em coral é a palavra. As peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{at,c,flat,GOLD,ground,HILL,HOT,HOT2,INK,line,p,puff,r,sky,STONE,sun,tree,WALL,WOOD}=A.kit;
+const bg=(f=WALL)=>flat("M0 0H320V240H0z",f),el=(x,y,a,b,f,t=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${A.kit.S}${t?` transform="rotate(${t} ${x} ${y})"`:""}/>`,table=(w=WALL,y=178,f=WOOD)=>bg(w)+flat(`M0 ${y}H320V240H0z`,f)+line(`M0 ${y}H320`,INK,3);
+A.add({
+"m115:solar": sky()+sun(258,50,24)+ground(200)+line("M150 206V150",INK,12)+at(140,116,1.3,p("M-90 34-58-44H84L60 34z",HOT)+line("M-79 8H68M-68-18H76M-54 34-26-44M-14 34 8-44M24 34 42-44","#ffd9b8",4)+p("M-90 34-58-44H84L60 34z")),
+"m115:electricity": bg("#35505a")+p("M184 10 84 136H148L122 230 240 92H172L212 10z",HOT)+line("M60 60 40 48M56 100H32M264 130 288 142M266 60 288 44",GOLD,7),
+"m115:gas": table("#e4eee8")+at(160,128,1.4,r(-46,54,92,14,HOT2,3)+r(-44,-44,88,102,HOT,26)+p("M-24-44V-66H24V-44",HOT2)+r(-10,-58,20,16,STONE,2)+p("M0-18Q20 6 12 26 0 38-12 26-22 6 0-18z",GOLD)+p("M0 8Q8 18 4 26 0 30-4 26-8 18 0 8z","#fff3d0","")),
+"m115:wildfire": bg("#6b4a42")+[50,130,210,290].map((x,i)=>at(x,206,1,line("M0 0V-60",INK,10)+p("M0-150-34-40H34z",INK))).join("")+[[20,1],[90,1.3],[170,1.1],[246,1.35],[310,1]].map(([x,k])=>at(x,216,k,p("M0-92Q10-60 28-46 40-10 20 12H-20Q-42-8-28-40-18-30-12-30-14-64 0-92z",HOT)+p("M0-38Q16-18 10 4 0 12-10 4-16-18 0-38z",GOLD,""))).join("")+flat("M0 218H320V240H0z",INK),
+"m115:turbine": sky()+puff(60,60,.8)+ground(204)+p("M154 206 157 96H165L170 206z","#fff")+[0,120,240].map(a=>at(161,92,1.1,p("M-5 0Q-12-40 0-84 10-40 5 0z",HOT),a+20)).join("")+c(161,92,10,HOT2)+at(270,204,.5,p("M-6 0-3-110H5L8 0z","#fff")+[0,120,240].map(a=>at(1,-114,1.1,p("M-5 0Q-12-40 0-84 10-40 5 0z",HOT),a+70)).join("")),
+"m115:litter": sky()+tree(270,170,1.2)+flat("M0 164H320V240H0z","#8fbf74")+line("M0 164H320",INK,3)+at(70,200,1,r(-20,-26,34,46,HOT,3)+el(-3,-26,17,5,HOT2),64)+at(140,190,1,p("M-26 14Q-30-14-10-18 18-24 28 4 10 22-26 14z","#fff")+line("M-14 0 6-8 14 6",STONE,3))+at(206,204,1,p("M-12 22V-20L-6-28V-38H6V-28L12-20V22z",HOT),-70)+at(110,218,.8,p("M-20-10H20L14 18H-14z",HOT2),20)+at(256,212,.9,p("M-28 14Q-34-14-8-16 20-18 26 8L14 4Q0-6-12 0-16 12-28 14z",GOLD)),
+"m115:landfill": bg("#cfd3c4")+p("M-10 210Q40 90 120 84 170 40 230 96 300 130 330 210V250H-10z",HOT2)+[[60,170,.8],[110,130,.9],[170,100,.8],[220,150,1],[150,176,1],[270,180,.8],[90,206,.8]].map(([x,y,k],i)=>at(x,y,k,i%2?r(-18,-16,36,30,["#8dbccb",GOLD,STONE][i%3],3):p("M-22 18Q-30-14-8-20L-12-30H10L6-20Q30-14 22 18z",INK))).join("")+line("M40 50q8-10 16 0 8-10 16 0M240 40q8-10 16 0 8-10 16 0",INK,4),
+"m115:reservoir": sky()+p("M-10 110 60 40 130 110zM190 110 260 30 330 110z",HILL)+p("M-10 104H330V190H-10z",HOT)+line("M30 130H90M150 146H220M240 124H290","#ffc9b8",6)+p("M30 160H290L268 240H52z",STONE)+line("M30 160H290M100 164 108 240M160 164V240M220 164 212 240",INK,3)+p("M138 190H182V240H138z","#fff"),
+"m115:deforestation": sky()+flat("M0 160H320V240H0z","#c9a06a")+line("M0 160H320",INK,3)+tree(286,164,.9)+tree(250,162,.7)+[[50,184],[120,176],[90,214],[178,206],[236,196]].map(([x,y])=>at(x,y,1,p("M-18 14V-10H18V14Q0 22-18 14z",HOT2)+el(0,-10,18,7,"#ffd9b8")+el(0,-10,8,3,"none"))).join("")+line("M130 110 186 46",INK,11)+line("M130 110 186 46",WOOD,5)+p("M160 40 196 20 214 60 186 70z",STONE),
+});
+})(typeof window!=="undefined"?window:globalThis);

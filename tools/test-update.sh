@@ -9,6 +9,8 @@ sources=(android/java/br/com/lancecerto/app/UpdateManifest.java tests/java/Updat
   android/java/br/com/lancecerto/app/OnlinePolicy.java android/java/br/com/lancecerto/app/GoogleOAuthPolicy.java
   tests/java/OnlinePolicyTest.java
   android/java/br/com/lancecerto/app/LanPolicy.java tests/java/LanPolicyTest.java
+  android/java/br/com/lancecerto/app/LanHouse.java tests/java/LanHouseTest.java
+  android/java/br/com/lancecerto/app/BroadcastPolicy.java tests/java/BroadcastPolicyTest.java
   android/java/br/com/lancecerto/app/NoticePlan.java tests/java/NoticePlanTest.java
   android/java/br/com/lancecerto/app/AccountNotice.java tests/java/AccountNoticeTest.java
   android/java/br/com/lancecerto/app/ShareText.java tests/java/ShareTextTest.java
@@ -30,6 +32,8 @@ java -cp "$temp" br.com.lancecerto.app.UpdatePolicyTest
 
 java -cp "$temp" br.com.lancecerto.app.OnlinePolicyTest
 java -cp "$temp" br.com.lancecerto.app.LanPolicyTest
+java -cp "$temp" br.com.lancecerto.app.LanHouseTest
+java -cp "$temp" br.com.lancecerto.app.BroadcastPolicyTest
 java -cp "$temp" br.com.lancecerto.app.NoticePlanTest
 java -cp "$temp" br.com.lancecerto.app.AccountNoticeTest
 java -cp "$temp" br.com.lancecerto.app.ShareTextTest

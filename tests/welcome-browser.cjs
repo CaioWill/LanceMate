@@ -41,7 +41,7 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     assert(await page.locator("#welcomeHeading").evaluate(node=>document.activeElement===node));
     await page.reload();
     await paths.waitFor();
-    await paths.getByRole("button",{name:/Sou iniciante/}).click();
+    await paths.getByRole("button",{name:/Começar pelas regras/}).click();
     await page.waitForFunction(()=>learnSection==="book");
     assert.match(await page.locator("#learnMenu").textContent(),/Primeiros passos.*Cada casa tem um nome.*Peões não voltam/s);
     await page.reload();
@@ -107,7 +107,7 @@ const inEnglish=async page=>{await page.waitForFunction(()=>document.documentEle
     await signed.locator('#roomLogin [name=email]').fill("test@example.org");
     await signed.locator('#roomLogin [name=password]').fill("synthetic-password");
     await signed.locator('#roomLogin button[type=submit]').click();
-    await signed.locator("#welcomeRecover").waitFor();
+    await signed.waitForFunction(()=>onlineRoom.session&&tab==="aprender"&&document.querySelector("#welcomePanel").classList.contains("welcome-paths-panel"));
     assert.equal(await signed.evaluate(()=>onlineRoom.session?.userId),"10000000-0000-4000-8000-000000000001");
     // Public registration is tested only with synthetic responses; the private configuration is unchanged.
     const registration=await browser.newContext({serviceWorkers:"block"});

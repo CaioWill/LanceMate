@@ -16,7 +16,7 @@ const look=row=>{const bad=[],box=e=>{const g=document.createRange();g.selectNod
   try{
     for(const z of [100,130,170]){
       const c=await browser.newContext({viewport:{width:360,height:760},isMobile:true,hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});await c.addInitScript(zoom,z);
-      await c.addInitScript(()=>{localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};});
+      await c.addInitScript(()=>{localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};});
       const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>bad.push(z+"%: "+e.message));await p.goto(EN);let n=0;
       for(const [name,data,act,fresh] of STATES){if(!want.includes(name))continue;n++;assert(!fresh);const d=studied();d.began=true;data?.(d);
         await p.evaluate(s=>sessionStorage.setItem("seed",s),JSON.stringify(d));await p.reload();await p.locator(".en-hero").waitFor();await act?.(p);await p.evaluate(()=>document.fonts.ready);

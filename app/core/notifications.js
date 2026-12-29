@@ -3,24 +3,27 @@
  * Android follows the plan sent here (reminders and quiet hours) and, with proposal 031 on the server, asks from
  * time to time how many invitations wait. There is no push service. */
 const notifications=(()=>{
-  const PREFS_KEY="lcNotify",LIST_KEY="lcNotices",LIMIT=50,SOCIAL_EVERY=180000,HIDDEN_EVERY=1800000,REMINDER_WINDOW=2*3600000,REVIEW_TIME="18:00",PLAN_EVERY=600000;
+  const PREFS_KEY="lcNotify",LIST_KEY="lcNotices",LIMIT=50,SOCIAL_EVERY=180000,SOCIAL_NEAR=30000,HIDDEN_EVERY=1800000,REMINDER_WINDOW=2*3600000,REVIEW_TIME="18:00",PLAN_EVERY=600000;
   const CATEGORIES={
     invite:["Convites","Convites de partida e de contato"],
     match:["Partidas","Sua vez e adversário encontrado"],
     tournament:["Torneios","Rodadas encerradas na arena"],
+    follow:["Jogadores seguidos","Quando começa uma partida de quem você segue nas transmissões"],
     study:["Estudos","Lembrete no horário que você escolher"],
     review:["Revisões","Quando há algo para rever"],
     update:["Atualizações","Nova versão do aplicativo"]
   };
   // Notices that belong to the chess course; the settings of the English course do not show them.
-  const CHESS=new Set(["invite","match","tournament"]);
+  const CHESS=new Set(["invite","match","tournament","follow"]);
   const TYPES={
-    invite:{category:"invite",title:"Convite de partida",body:"Há um convite esperando sua resposta.",detail:"{name} convidou você para uma partida.",open:"social",account:true},
-    contact:{category:"invite",title:"Solicitação de contato",body:"Há uma solicitação esperando sua resposta.",detail:"{name} quer adicionar você aos contatos.",open:"social",account:true},
+    invite:{category:"invite",title:"Convite de partida",body:"Há um convite esperando sua resposta.",detail:"{name} convidou você para uma partida.",over:["Convite de partida encerrado","Este convite não espera mais resposta.","O convite de {name} não espera mais resposta."],open:"social",account:true},
+    contact:{category:"invite",title:"Solicitação de contato",body:"Há uma solicitação esperando sua resposta.",detail:"{name} quer adicionar você aos contatos.",over:["Solicitação de contato respondida","Esta solicitação não espera mais resposta.","A solicitação de {name} não espera mais resposta."],open:"social",account:true},
     turn:{category:"match",title:"Sua vez",body:"A partida online aguarda seu lance.",open:"online",account:true},
     matched:{category:"match",title:"Partida encontrada",body:"Um adversário entrou na sala.",open:"online",account:true},
     round:{category:"tournament",title:"Rodada encerrada",body:"A próxima rodada do torneio está pronta.",open:"arena"},
     champion:{category:"tournament",title:"Torneio concluído",body:"O torneio da arena terminou.",open:"arena"},
+    // Tournament players are public, and the notice says nothing without the name: it does not depend on the choice about names.
+    followed:{category:"follow",title:"Partida de quem você segue",body:"Um jogador que você segue está jogando agora.",headline:"Jogando agora: {name}",detail:"{about}",named:true,open:"followed"},
     study:{category:"study",title:"Horário de estudo",body:"Chegou o horário que você escolheu. Estude quando puder.",open:"study"},
     review:{category:"review",title:"Revisões disponíveis",body:"Há revisões prontas para quando você quiser.",detail:"Revisões prontas: {count}.",open:"review"},
     update:{category:"update",title:"Atualização disponível",body:"Uma nova versão pode ser instalada em Configurações.",open:"settingsAccount"},
@@ -33,7 +36,7 @@ const notifications=(()=>{
   const DEFAULTS=Object.freeze({system:false,studyAt:"",quiet:true,quietFrom:"22:00",quietTo:"08:00",details:false,
     categories:Object.freeze(Object.fromEntries(Object.keys(CATEGORIES).map(id=>[id,true])))});
   const clock=/^([01]\d|2[0-3]):[0-5]\d$/;
-  let lastSocial=0,lastList=0,socialBusy=false,noWaiting=false,seenWaiting="",started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
+  let lastSocial=0,lastList=0,socialBusy=false,socialAgain=false,socialFailed=false,noWaiting=false,seenWaiting="",started=false,planned="",plannedAt=0,codeBusy=false,noCode=false;
 
   function settings() {
     const saved=readSaved(PREFS_KEY,{}),value=record(saved)?saved:{};
@@ -47,6 +50,7 @@ const notifications=(()=>{
     const next={...settings(),...patch};
     try {writeSaved(PREFS_KEY,next);} catch (_) {return false;}
     schedule();void watchAccount();
+    document.dispatchEvent(new Event("lance-notices"));
     return true;
   }
   function store() {
@@ -69,11 +73,16 @@ const notifications=(()=>{
   }
   function describe(item,value=settings()) {
     const type=TYPES[item.type];
-    const detailed=value.details&&type.detail&&item.params&&Object.keys(item.params).length;
-    return {title:uiText(type.title),body:detailed?uiText(type.detail,item.params):uiText(type.body),open:type.open};
+    if(item.over&&type.over)return {title:uiText(type.over[0]),body:value.details&&item.params?.name?uiText(type.over[2],item.params):uiText(type.over[1]),open:type.open};
+    const detailed=(value.details||type.named)&&type.detail&&item.params&&Object.keys(item.params).length;
+    return {title:detailed&&type.headline?uiText(type.headline,item.params):uiText(type.title),body:detailed?uiText(type.detail,item.params):uiText(type.body),open:type.open};
   }
   // A game, a board, a book, an exercise of either course or an open window: the notice waits for the end of it.
-  const busy=()=>Boolean(exam)||playerIdentity.describe().competitive||Boolean(document.body.dataset.focusView||document.body.dataset.entry)||
+  // Who only watches a broadcast is not playing: another followed game may be told.
+  const watching=type=>type==="followed"&&tab==="broadcast"&&Boolean(broadcast.game)&&
+    !(matchOpen||onlineRoom.room||onlineRoom.queued||onlineRoom.pending||onlineRoom.simultaneous||arena.session||sharedStudy.active);
+  // The room that the person left waiting is what this notice is about: it does not hold it.
+  const busy=type=>Boolean(exam)||!watching(type)&&(type!=="matched"&&playerIdentity.describe().competitive||Boolean(document.body.dataset.focusView))||Boolean(document.body.dataset.entry)||
     appShell.full()||appShell.busy()||Boolean(document.querySelector("dialog[open]"));
 
   // Android tells about this category by itself, on its own bar.
@@ -81,36 +90,51 @@ const notifications=(()=>{
     !androidState().blocked?.includes(category);
   // What can be told outside the app now: turned on, allowed, and not turned off on Android for this kind.
   const reaches=(category,value)=>value.system&&permission()==="granted"&&!(window.LanceNotify&&androidState().blocked?.includes(category));
+  /* The same answer in words, for who shows the state of one kind: "on", "off" (it can be turned on), "blocked" by the system, or "unsupported". */
+  function reach(category,value=settings()) {
+    const state=permission();
+    return state==="unsupported"?state:state==="denied"||value.system&&window.LanceNotify&&androidState().blocked?.includes(category)?"blocked":reaches(category,value)?"on":"off";
+  }
+  /* Asked by a touch: turns on the notices outside the app, or opens the Android screen that is in the way. */
+  async function allow(category) {
+    if(reach(category)==="blocked"){window.LanceNotify?.openSettings(permission()==="denied"?"app":category);return false;}
+    const on=await requestPermission()==="granted";
+    if(on)configure({system:true});
+    return on;
+  }
   // It could not be told outside: it waits for the person to come back.
   function hold(id) {const data=store(),own=data.items.find(item=>item.id===id);if(own&&!own.read){own.held=true;save(data);}}
   function outside(item,value) {
     if(reaches(TYPES[item.type].category,value))void deliver(item,value).then(told=>{if(!told&&!item.passing)hold(item.id);});
     else if(!item.passing)hold(item.id);
   }
-  // recordOnly: the system already told the player, so it only enters the list. hiddenOnly: it is about now (a turn, a rival found);
+  // passing: it is only true for a while, so it is told now or stays in the list. recordOnly: the system already told the player, so it only enters the list. hiddenOnly: it is about now (a turn, a rival found);
   // who comes back sees it on the board, so it never waits.
-  function notify(type,{key,params,hiddenOnly=false,recordOnly=false}={}) {
+  function notify(type,{key,params,hiddenOnly=false,recordOnly=false,passing=hiddenOnly}={}) {
     const definition=TYPES[type],value=settings();
     if(!definition||!value.categories[definition.category])return false;
     if(hiddenOnly&&!document.hidden)return false;
     const data=store(),id=key||type+":"+Date.now();
     if(data.keys.includes(id))return false;
-    const item={id,type,at:Date.now(),read:false,params:params||{},...(hiddenOnly?{passing:true}:{})};
+    const item={id,type,at:Date.now(),read:false,params:params||{},...(passing?{passing:true}:{})};
     const quiet=!recordOnly&&quietAt(new Date(),value),waitsOnAndroid=quiet&&androidShows(definition.category,value);
     // Nothing is lost inside the quiet hours: it waits for the end, here or on Android.
-    const waits=!recordOnly&&!quiet&&!document.hidden&&busy();
+    const waits=!recordOnly&&!quiet&&!document.hidden&&busy(type);
     if(quiet&&!waitsOnAndroid||waits)item.held=true;
     data.keys.push(id);data.items.unshift(item);save(data);
     if(recordOnly)return true;
-    if(quiet){if(waitsOnAndroid&&!hiddenOnly)void deliver(item,value);return true;}
+    // A friend calling now is shown to who has the app open, also inside the quiet hours: the banner of the app has no sound.
+    if(quiet&&calling(item)&&!busy(type)){const own=store(),kept=own.items.find(other=>other.id===id);if(kept)delete kept.held;save(own);showBanner(item,value);return true;}
+    if(quiet){if(waitsOnAndroid&&!passing)void deliver(item,value);return true;}
     if(document.hidden)outside(item,value);
     else if(!waits)showBanner(item,value);
     return true;
   }
 
+  const calling=item=>["invite","matched"].includes(item.type)&&!document.hidden;
   function releaseHeld() {
-    const data=store(),value=settings(),waiting=data.items.filter(item=>item.held&&!item.read);
-    if(!waiting.length||quietAt(new Date(),value))return;
+    const data=store(),value=settings(),quiet=quietAt(new Date(),value),waiting=data.items.filter(item=>item.held&&!item.read&&(!quiet||calling(item)));
+    if(!waiting.length)return;
     if(document.hidden){
       // What cannot be told outside keeps waiting: nobody saw it.
       const ready=waiting.filter(item=>reaches(TYPES[item.type].category,value));
@@ -145,20 +169,41 @@ const notifications=(()=>{
   async function deliver(item,value) {
     if(permission()!=="granted")return false;
     const {title,body,open}=describe(item,value);
-    if(window.LanceNotify){window.LanceNotify.post(item.type,TYPES[item.type].category,title,body);return true;}
-    const options={body,tag:item.type,icon:"./raw/lancemate-monogram.svg",data:{open}};
+    const mark=markOf(item);
+    if(window.LanceNotify){window.LanceNotify.post(mark,TYPES[item.type].category,title,body);return true;}
+    const options={body,tag:mark,icon:"./raw/lancemate-monogram.svg",data:{open,mark}};
     try {
       const worker=await navigator.serviceWorker?.getRegistration();
       if(worker){await worker.showNotification(title,options);return true;}
       const notice=new Notification(title,options);
-      notice.onclick=()=>{window.focus();openDestination(open);};return true;
+      notice.onclick=()=>{window.focus();notice.close();openMark(mark);};return true;
     } catch (_) {return false;}
   }
 
-  function openDestination(open) {
+  /* How the system knows a notice. One of each kind, except the games of followed players: each game has its own, so one does
+     not take the place of another and the touch opens that game. */
+  const markOf=item=>item.type==="followed"&&/^[A-Za-z0-9]{8}$/.test(item.params?.game??"")?"followed."+item.params.game:item.type;
+  const TAPPED=/^([a-z]{1,16})(?:\.([A-Za-z0-9]{8}))?$/;
+  function openMark(mark) {
+    const [,type]=TAPPED.exec(String(mark??""))??[];
+    if(!type||!Object.hasOwn(TYPES,type))return false;
+    openDestination(TYPES[type].open,list().find(item=>markOf(item)===mark)??(mark===type?undefined:null));
+    return true;
+  }
+  async function dismiss(marks) {
+    if(!marks.length)return;
+    if(window.LanceNotify){for(const mark of marks)window.LanceNotify.dismiss?.(mark);return;}
+    try {
+      const worker=await navigator.serviceWorker?.getRegistration();
+      for(const notice of await worker?.getNotifications()||[])if(marks.includes(notice.tag))notice.close();
+    } catch (_) {}
+  }
+  // A tapped system notice only says its type: the newest one of that type is the one that was on the bar.
+  function openDestination(open,item=list().find(item=>TYPES[item.type].open===open)) {
     closeBanner();
     confirmExit(()=>{
-      if(open==="social"){
+      if(open==="followed"){if(item)read(item.id);void broadcastFollow.openNotice(item?.params);}
+      else if(open==="social"){
         selectTab("online",{account:true});
         if(onlineRoom.session&&!onlineRoom.lan)void openSocial();
       } else if(open==="study"||open==="review"){
@@ -175,10 +220,10 @@ const notifications=(()=>{
     });
   }
   const closeBanner=()=>appNotice.drop(notice=>notice.item);
-  const ICONS={team:"person",invite:"person",contact:"person",turn:"play",matched:"play",round:"cup",champion:"cup",study:"clock",review:"review",update:"down",damaged:"alert",refreshed:"check"};
+  const ICONS={team:"person",invite:"person",contact:"person",turn:"play",matched:"play",round:"cup",champion:"cup",followed:"play",study:"clock",review:"review",update:"down",damaged:"alert",refreshed:"check"};
   function showBanner(item,value,stay=false) {
     const {title,body,open}=describe(item,value);
-    appNotice.show({id:"noticeBanner",item,title,body,icon:ICONS[item.type],stay,act(){read(item.id);openDestination(open);},waited(){
+    appNotice.show({id:"noticeBanner",item,title,body,icon:ICONS[item.type],stay,act(){read(item.id);openDestination(open,item);},waited(){
       const data=store(),own=data.items.find(other=>other.id===item.id);
       if(own&&!own.read){own.held=true;save(data);}
     }});
@@ -188,8 +233,43 @@ const notifications=(()=>{
 
   function read(id) {
     const data=store();
-    for(const item of data.items)if((!id||item.id===id)&&!item.read){item.read=true;window.LanceNotify?.dismiss?.(item.type);}
-    save(data);
+    const marks=[];
+    for(const item of data.items)if((!id||item.id===id)&&!item.read){item.read=true;marks.push(markOf(item));}
+    save(data);void dismiss(marks);
+  }
+  // What a notice told is over: it stays in the list as read, and leaves the screen and the bar.
+  function gone(type,matches) {
+    const data=store(),newest=data.items.find(item=>item.type===type),marks=[];let changed=false;
+    for(const item of data.items)if(item.type===type&&!item.read&&matches(item.params)){item.read=true;delete item.held;changed=true;if(item===newest||markOf(item)!==type)marks.push(markOf(item));}
+    if(changed){save(data);void dismiss(marks);}
+    appNotice.drop(notice=>notice.item?.type===type&&matches(notice.item.params));
+  }
+  /* The invitations and requests that the server still has. What is not there any more was answered, cancelled or ended: it stops
+     counting and stays in the list in the past. The same person can ask again, so that key is free. */
+  function settle(type,still) {
+    const data=store(),marks=[];let changed=false;
+    for(const item of data.items)if(item.type===type&&!item.over&&!still(item.params??{})){
+      item.over=true;delete item.held;changed=true;if(!item.read){item.read=true;marks.push(markOf(item));}
+      if(type==="contact")data.keys=data.keys.filter(key=>key!==item.id);
+    }
+    if(!changed)return;
+    save(data);if(!data.items.some(item=>item.type===type&&!item.over&&!item.read))void dismiss(marks);
+    appNotice.drop(notice=>notice.item?.type===type&&!still(notice.item.params??{}));
+  }
+  // The person answered this one here.
+  const answered=code=>settle("invite",params=>params.code!==code);
+  // The answer of the server, whoever asked: the check here, the window of friends or the room of games.
+  function fromServer(data) {
+    if(!data)return;
+    const invites=Array.isArray(data.invites)?data.invites:null,contacts=Array.isArray(data.contacts)?data.contacts.filter(contact=>contact.state==="received"):null;
+    if(invites){
+      settle("invite",params=>invites.some(invite=>params.code?invite.code===params.code:"@"+invite.username===params.name));
+      for(const invite of invites)notify("invite",{key:"invite:"+invite.code,params:{name:"@"+invite.username,code:invite.code}});
+    }
+    if(contacts){
+      settle("contact",params=>contacts.some(contact=>"@"+contact.username===params.name));
+      for(const contact of contacts)notify("contact",{key:"contact:"+contact.username,params:{name:"@"+contact.username}});
+    }
   }
   function clear() {const data=store();data.items=[];save(data);}
   // Invites and match notices belong to the signed-in account.
@@ -220,23 +300,22 @@ const notifications=(()=>{
     finally {codeBusy=false;}
   }
   async function dismissAccountNotices() {
-    const types=Object.keys(TYPES).filter(type=>TYPES[type].account);
-    if(window.LanceNotify){for(const type of types)window.LanceNotify.dismiss?.(type);return;}
-    try {
-      const worker=await navigator.serviceWorker?.getRegistration();
-      for(const notice of await worker?.getNotifications()||[])if(types.includes(notice.tag))notice.close();
-    } catch (_) {}
+    await dismiss(Object.keys(TYPES).filter(type=>TYPES[type].account));
   }
   // A tapped system notice opens the screen it is about, also when it starts the app.
   function openTapped() {
     const type=window.LanceNotify?.takeOpen?.();
-    if(type&&Object.hasOwn(TYPES,type))openDestination(TYPES[type].open);
-    else if(type)homeWidgets.go(type);
+    if(type&&!openMark(type))homeWidgets.go(type);
   }
-  const DESTINATIONS=["social","online","arena","training","config","settingsAccount","settingsNotify","study","review"];
+  const DESTINATIONS=["social","online","arena","training","config","settingsAccount","settingsNotify","study","review","followed"];
 
   function badge() {
-    const count=unread();
+    const count=unread(),asked=settings().categories.invite,calls=type=>asked?list().filter(item=>item.type===type&&!item.over).length:0,invites=calls("invite"),contacts=calls("contact"),english=appShell.course()==="english";
+    // Who calls is seen from any page: a game on Jogar, a friend on Mais. The English course has no Jogar, so there both are on Mais.
+    for(const [node,total] of [[document.querySelector('[data-social-count="invite"]'),english?0:invites],[document.querySelector('[data-social-count="contact"]'),contacts+(english?invites:0)]]){
+      if(!node)continue;
+      node.hidden=!total;node.textContent=total>9?"9+":total?String(total):"";node.setAttribute("aria-label",uiText(total===1?"1 esperando resposta":"{count} esperando resposta",{count:total}));
+    }
     for(const node of document.querySelectorAll("[data-notice-count]")){
       node.hidden=!count;
       node.textContent=count>9?"9+":String(count);
@@ -260,7 +339,7 @@ const notifications=(()=>{
       time.dateTime=new Date(item.at).toISOString();
       time.textContent=new Date(item.at).toLocaleString(uiLanguage,{dateStyle:"short",timeStyle:"short"});
       row.append(heading,detail,time);
-      row.onclick=()=>{read(item.id);dialog.close();openDestination(open);};
+      row.onclick=()=>{read(item.id);dialog.close();openDestination(open,item);};
       body.append(row);
     }
     // What cannot be done now is not shown.
@@ -298,18 +377,18 @@ const notifications=(()=>{
     const value=settings();
     const select=(id,label,options,current)=>'<label><span>'+uiText(label)+'</span><select id="'+id+'">'+
       options.map(([v,text])=>'<option value="'+v+'"'+(v===current?" selected":"")+'>'+text+'</option>').join("")+'</select></label>';
-    const onOff=[["off",uiText("Desativado")],["on",uiText("Ativado")]];
+    const toggle=(id,label,on)=>'<label class="switch-row"><span>'+uiText(label)+'</span><input type="checkbox" role="switch" id="'+id+'"'+(on?" checked":"")+'></label>';
     return '<div class="settings-card settings-preferences notify-settings">'+
-      select("notifySystem","Avisos fora do aplicativo",onOff,value.system?"on":"off")+
+      toggle("notifySystem","Avisos fora do aplicativo",value.system)+
       '<p id="notifyStatus" role="status"></p><button type="button" class="settings-action" id="notifyFix" hidden></button>'+
       '<fieldset><legend>'+uiText("O que avisar")+'</legend>'+Object.entries(CATEGORIES).map(([id,[name,hint]])=>
         '<label class="notify-category"'+(CHESS.has(id)?' data-only="chess"':"")+'><input type="checkbox" data-notify="'+id+'"'+(value.categories[id]?" checked":"")+'>'+
         '<span><strong>'+uiText(name)+'</strong><small>'+uiText(hint)+'</small></span></label>').join("")+'</fieldset>'+
       select("notifyStudyAt","Lembrete de estudo",STUDY_TIMES.map(time=>[time,time||uiText("Desativado")]),value.studyAt)+
-      select("notifyQuiet","Horário de silêncio",onOff,value.quiet?"on":"off")+
+      toggle("notifyQuiet","Horário de silêncio",value.quiet)+
       '<div class="notify-quiet"'+(value.quiet?"":" hidden")+'><label><span>'+uiText("Início do silêncio")+'</span><input type="time" id="notifyFrom" value="'+value.quietFrom+'"></label>'+
       '<label><span>'+uiText("Fim do silêncio")+'</span><input type="time" id="notifyTo" value="'+value.quietTo+'"></label></div>'+
-      select("notifyDetails","Nomes e quantidades nos avisos",onOff,value.details?"on":"off")+
+      toggle("notifyDetails","Nomes e quantidades nos avisos",value.details)+
       '<p>'+uiText(window.LanceNotify?!appShellNotice()&&window.LanceNotify?.accountWatching?.()?"Com o aplicativo fechado chegam o lembrete de estudo, as revisões, o aviso de versão nova, os convites e os pedidos de contato. Convites podem demorar de 15 minutos a mais de uma hora. Sua vez de jogar só avisa com ele aberto.":appShellNotice()?"Com o aplicativo fechado chegam o lembrete de estudo, as revisões e o aviso de versão nova.":"Com o aplicativo fechado chegam o lembrete de estudo, as revisões e o aviso de versão nova. Convites, contatos e partidas online só avisam com ele aberto.":
         "Os avisos aparecem enquanto o aplicativo está aberto, também em segundo plano.")+'</p>'+
       '<div class="action-grid"><button type="button" class="settings-action" id="notifyTest">'+uiText("Testar aviso")+'</button>'+
@@ -358,23 +437,23 @@ const notifications=(()=>{
       root.querySelector("#notifyTestStatus").textContent=uiText("O aviso chega em 5 segundos. Saia do aplicativo agora para vê-lo na barra.");
     };
     system.onchange=async()=>{
-      let on=system.value==="on";
+      let on=system.checked;
       if(on)on=await requestPermission()==="granted";
-      configure({system:on});system.value=on?"on":"off";refresh();
+      configure({system:on});system.checked=on;refresh();
     };
     for(const box of root.querySelectorAll("[data-notify]"))box.onchange=()=>
       configure({categories:{...settings().categories,[box.dataset.notify]:box.checked}});
     root.querySelector("#notifyStudyAt").onchange=event=>configure({studyAt:event.target.value});
     root.querySelector("#notifyQuiet").onchange=event=>{
-      configure({quiet:event.target.value==="on"});
-      root.querySelector(".notify-quiet").hidden=event.target.value!=="on";
+      configure({quiet:event.target.checked});
+      root.querySelector(".notify-quiet").hidden=!event.target.checked;
     };
     for(const [id,field] of [["notifyFrom","quietFrom"],["notifyTo","quietTo"]])
       root.querySelector("#"+id).onchange=event=>{
         if(clock.test(event.target.value))configure({[field]:event.target.value});
         else event.target.value=settings()[field];
       };
-    root.querySelector("#notifyDetails").onchange=event=>configure({details:event.target.value==="on"});
+    root.querySelector("#notifyDetails").onchange=event=>configure({details:event.target.checked});
     root.querySelector("#notifyOpen").onclick=openCenter;
     root.querySelector("#notifyDefaults").onclick=()=>{
       configure({...DEFAULTS,categories:{...DEFAULTS.categories}});
@@ -465,9 +544,11 @@ const notifications=(()=>{
      which does not count there, and the list comes only when something is new. A page out of sight, with nowhere to tell, does not ask. */
   async function checkSocial() {
     const session=onlineRoom.session,value=settings();
-    if(!session||onlineRoom.lan||!navigator.onLine||socialBusy||Date.now()-lastSocial<SOCIAL_EVERY||
+    // With the line open nothing has to be asked; without it, the question that costs nothing is made more often to who is looking.
+    const every=!socialFailed&&socialWatch.ready||noWaiting||document.hidden?SOCIAL_EVERY:SOCIAL_NEAR;
+    if(!session||onlineRoom.lan||!navigator.onLine||socialBusy||Date.now()-lastSocial<every||
        !value.categories.invite||document.hidden&&!value.system)return;
-    socialBusy=true;lastSocial=Date.now();
+    socialBusy=true;socialFailed=false;lastSocial=Date.now();
     try {
       let mark="";
       if(!noWaiting)try {
@@ -475,30 +556,36 @@ const notifications=(()=>{
         if(onlineRoom.session!==session)return;
         mark=waitingMark(waiting,session.userId);
         if(mark&&!waiting.invites&&!waiting.contacts)for(const kind of ["invite","contact"])window.LanceNotify?.accountKnown?.(kind,0);
+        if(mark&&!waiting.invites)fromServer({invites:[]});
+        if(mark&&!waiting.contacts)fromServer({contacts:[]});
         if(mark&&(mark===seenWaiting||!waiting.invites&&!waiting.contacts)){seenWaiting=mark;return;}
       } catch (error) {if(error.status!==404)throw error;noWaiting=true;}
       if(!mark&&document.hidden&&Date.now()-lastList<HIDDEN_EVERY)return;
       lastList=Date.now();
       const data=await roomAuthorized("/functions/v1/rooms",{type:"socialState"},AbortSignal.timeout(12000),session,true);
       if(onlineRoom.session!==session)return;
-      for(const invite of Array.isArray(data?.invites)?data.invites:[])
-        notify("invite",{key:"invite:"+invite.code,params:{name:"@"+invite.username}});
-      for(const contact of Array.isArray(data?.contacts)?data.contacts:[])
-        if(contact.state==="received")notify("contact",{key:"contact:"+contact.username,params:{name:"@"+contact.username}});
+      fromServer(data);
       window.LanceNotify?.accountKnown?.("invite",data?.invites?.length||0);
       window.LanceNotify?.accountKnown?.("contact",(data?.contacts||[]).filter(contact=>contact.state==="received").length);
       seenWaiting=mark;
     } catch (_) {
-      // The next round tries again; a failed check is not an event.
-    } finally {socialBusy=false;}
+      socialFailed=true; // The next round tries again, in half a minute; a failed check is not an event.
+    } finally {socialBusy=false;if(socialAgain){socialAgain=false;void social({now:true});}}
   }
+  /* Something changed on the server, or may have changed while the line was down (now). Coming back to the app asks at most every ten seconds. */
+  function social({now=false}={}) {
+    if(!now&&Date.now()-lastSocial<10000)return;
+    if(socialBusy){socialAgain=true;return;}
+    lastSocial=0;return checkSocial();
+  }
+  const arrived=()=>setTimeout(()=>{if(started&&onlineRoom.session){socialWatch.keep();void checkSocial();}},1500);
   function check() {
-    releaseHeld();checkStudy();checkReviews();void checkSocial();void watchAccount();
+    releaseHeld();checkStudy();checkReviews();socialWatch.keep();void checkSocial();void watchAccount();
     if(Date.now()-plannedAt>=PLAN_EVERY)schedule();
   }
   function start() {
     if(started)return;
-    started=true;appNotice.waitWhile(busy);
+    started=true;appNotice.waitWhile(notice=>busy(notice?.item?.type));
     // The account that was here ended while the app was closed.
     if(!onlineRoom.session){forgetCode(window.LanceNotify?.accountForget?.());homeWidgets.team("");}
     badge();check();schedule();
@@ -510,19 +597,20 @@ const notifications=(()=>{
     }
     setInterval(check,60000);
     // What waited for the end of an activity comes soon after it.
-    setInterval(()=>{if(!document.hidden&&!appNotice.on)releaseHeld();},5000);
-    document.addEventListener("visibilitychange",()=>{if(document.hidden)schedule();else check();});
+    setInterval(()=>{if(document.hidden)return;if(!appNotice.on)releaseHeld();socialWatch.keep();void checkSocial();void roomAway();},5000);
+    addEventListener("online",()=>{socialWatch.keep({fresh:true});void social({now:true});});addEventListener("offline",()=>socialWatch.keep());
+    document.addEventListener("visibilitychange",()=>{if(document.hidden){schedule();socialWatch.keep();}else {check();void social();}});
     navigator.serviceWorker?.addEventListener("message",event=>{
-      if(event.data?.type==="lancemate-open-notice"&&DESTINATIONS.includes(event.data.open))
-        openDestination(event.data.open);
+      if(event.data?.type!=="lancemate-open-notice")return;
+      if(!openMark(event.data.mark)&&DESTINATIONS.includes(event.data.open))openDestination(event.data.open);
     });
     window.lanceNoticeOpen=openTapped;
     openTapped();
-    const opened=/^#notice=([a-z]+)$/.exec(location.hash)?.[1];
-    if(DESTINATIONS.includes(opened)){history.replaceState(history.state,"",location.pathname+location.search);openDestination(opened);}
+    const [,opened,mark]=/^#notice=([a-z]+)(?:&mark=([A-Za-z0-9.]+))?$/i.exec(location.hash)??[];
+    if(DESTINATIONS.includes(opened)){history.replaceState(history.state,"",location.pathname+location.search);if(!openMark(mark))openDestination(opened);}
   }
 
   window.lanceUpdateAvailable=version=>notify("update",{key:"update:"+version});
-  return Object.freeze({notify,giveWay,list,unread,read,clear,settings,configure,quietAt,nextReminder,nextReview,addReminder,openCenter,
-    settingsMarkup,bindSettings,forgetAccount,badge,start,CATEGORIES});
+  return Object.freeze({notify,giveWay,list,unread,read,gone,clear,settings,configure,reach,reaches:category=>reaches(category,settings()),allow,quietAt,nextReminder,nextReview,addReminder,openCenter,
+    settingsMarkup,bindSettings,forgetAccount,badge,start,social,arrived,seen:fromServer,answered,CATEGORIES});
 })();

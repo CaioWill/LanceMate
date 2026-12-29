@@ -27,7 +27,6 @@ import javax.net.ssl.HttpsURLConnection;
 
 final class NativeOnline {
     interface Result { void ready(int id,int status,int bytes); }
-    private static final int TIMEOUT=12000;
     private final OnlinePolicy policy;
     private final Result display;
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -68,7 +67,7 @@ final class NativeOnline {
         Request task=new Request(id,path,token);
         requests.put(id,task);
         task.expiration=()->expire(task);
-        ui.postDelayed(task.expiration,TIMEOUT+2000L);
+        ui.postDelayed(task.expiration,OnlinePolicy.timeout(path)+2000L);
         return true;
     }
 
@@ -155,13 +154,13 @@ final class NativeOnline {
             if (task.cancelled) return;
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
-            connection.setConnectTimeout(TIMEOUT);
-            connection.setReadTimeout(TIMEOUT);
+            connection.setConnectTimeout(12000);
+            connection.setReadTimeout(OnlinePolicy.timeout(task.path));
             boolean readOnly=OnlinePolicy.readOnly(task.path);
             connection.setRequestMethod(OnlinePolicy.method(task.path));
             connection.setRequestProperty("Origin",OnlinePolicy.NATIVE_ORIGIN);
-            connection.setRequestProperty("Content-Type","application/json");
-            connection.setRequestProperty("Accept","application/json");
+            connection.setRequestProperty("Content-Type",OnlinePolicy.sendsFile(task.path)?"application/octet-stream":"application/json");
+            connection.setRequestProperty("Accept",OnlinePolicy.bringsFile(task.path)?"application/octet-stream, application/json":"application/json");
             connection.setRequestProperty("Accept-Encoding","identity");
             connection.setRequestProperty("apikey",policy.key);
             if (!task.token.isEmpty()) connection.setRequestProperty("Authorization","Bearer "+task.token);
@@ -173,7 +172,8 @@ final class NativeOnline {
             status=connection.getResponseCode();
             if (status>=300&&status<400) throw new IOException("Redirecionamento recusado.");
             String type=connection.getContentType();
-            if (type!=null&&type.toLowerCase(java.util.Locale.ROOT).split(";",2)[0].trim().matches("application/(json|[a-z0-9.+-]+\\+json)")) {
+            String plain=type==null?"":type.toLowerCase(java.util.Locale.ROOT).split(";",2)[0].trim();
+            if (plain.matches("application/(json|[a-z0-9.+-]+\\+json)") || status==200&&OnlinePolicy.bringsFile(task.path)&&plain.equals("application/octet-stream")) {
                 try (InputStream input=status>=400?connection.getErrorStream():connection.getInputStream()) {
                     if (input!=null) response=read(input,OnlinePolicy.responseLimit(task.path));
                 }

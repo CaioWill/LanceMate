@@ -22,7 +22,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     const p=inCourse(await c.newPage());p.setDefaultTimeout(12000);p.on("pageerror",e=>errors.push(e.message));
     await p.goto(EN);await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();
     const tap=(a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),main=()=>p.locator(".en-main").innerText(),h1=t=>p.locator(".en-main h1",{hasText:t}).first().waitFor();
-    return {c,p,tap,main,h1,D:()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish"))),asked:()=>p.app.evaluate(()=>window.asked),back:()=>p.evaluate(()=>lanceNativeBack()),
+    return {c,p,tap,main,h1,D:()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish"))),asked:()=>p.app.evaluate(()=>window.asked),back:()=>p.evaluate(()=>lanceNativeBack()),
       work:async(t,id,title)=>{await tap("estudo",`[data-t=${t}]`);await tap("estudoobra",`[data-u=${id}]`);await h1(title);}};
   }
   const right=p=>choose(p,'[data-a=estudoresp][data-i="0"]');

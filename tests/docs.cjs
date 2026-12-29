@@ -52,7 +52,7 @@ for (const [index,file] of ["README.md","README.en.md"].entries()) for (const [n
   const raw=path.join(root,"app/raw"),B=require(path.join(raw,"english-points.js"));
   for (const file of fs.readdirSync(raw).filter(name=>/^english-lesson-c?\d+\.js$/.test(name))) require(path.join(raw,file));
   const index=require(path.join(raw,"english-index.js")),units=(Array.isArray(index)?index:globalThis.EnglishIndex).length;
-  const course={unidades:units,frases:B.units.reduce((sum,unit)=>sum+unit.S.length,0),palavras:B.words.length};
+  const course={unidades:units,frases:B.units.reduce((sum,unit)=>sum+unit.S.length,0),palavras:B.words.length+new Function(read("app/raw/english-more-index.js")+";return EnglishMoreSets;")().reduce((n,[x])=>n+x,0)};
   if (process.env.LINHAS) console.log(course);
   const near={unidades:/([\d.,]+) (?:short )?(?:unidades|units)/g,frases:/([\d.,]+) (?:frases|sentences)/g,palavras:/([\d.,]+) (?:palavras|palabras|words)/g};
   const said={"README.md":3,"README.en.md":3,"app/core/help.js":9,"website/index.html":1,"website/assets/site.js":3};

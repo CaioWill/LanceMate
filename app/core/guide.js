@@ -56,14 +56,23 @@ function guideSay(parts,error=false,extra="") {
   msg('<span lang="'+uiLanguage+'">'+blocks.map(escapeHTML).join("<br><br>")+'</span>',error,{text:blocks.join(" "),lang:uiLanguage});
 }
 
+// What the player has to do stays in the box: the result comes before it and the clue after it, never in its place.
+function guideTask({mark="",right=false,reason="",ask="",clue="",error=false}) {
+  const lines=[ask,right?reason:""].filter(Boolean), before=right?"":reason, box=(tag,text)=>text?"<"+tag+">"+escapeHTML(text)+"</"+tag+">":"";
+  msg('<div class="guide-task" lang="'+uiLanguage+'">'+(mark||before?'<p class="guide-verdict'+(right?" ok":"")+'">'+(right?learnIcon("check",true):"")+box("strong",mark&&uiText(mark))+(mark&&before?" ":"")+escapeHTML(before)+'</p>':"")+
+    lines.map(text=>box("p",text)).join("")+
+    (clue?'<details class="guide-clue" open><summary>'+uiText("Dica")+'</summary>'+box("p",clue)+'</details>':"")+'</div>',error,
+    {text:[mark&&uiText(mark),before,...lines,clue].filter(Boolean).join(" "),lang:uiLanguage});
+}
+
 // The study left in the middle, the newest first: the start screen offers it.
 function guideInProgress() {
-  const books=CONTENT_INDEX.books.flatMap((book,index)=>book.chapters.map(chapter=>({kind:"book",id:book.id+"/"+chapter.id,section:"book",book:book.id,name:uiText("Livro {number}",{number:index+1})+" · "+lessonText(chapter.title)})));
-  const all=[...books,...STUDIES.map(({id,title})=>({kind:"ending",id,section:"endings",name:uiText("Finais")+" · "+uiText(title)})),
-    ...CONTENT_INDEX.openings.map(({id,title})=>({kind:"opening",id,section:"openings",name:uiText("Aberturas e defesas")+" · "+lessonText(title)}))];
+  const books=CONTENT_INDEX.books.flatMap((book,index)=>book.chapters.map((chapter,at)=>({kind:"book",title:lessonText(book.title),detail:uiText("Capítulo {number}",{number:at+1})+" · "+lessonText(chapter.title),id:book.id+"/"+chapter.id,section:"book",book:book.id,name:uiText("Livro {number}",{number:index+1})+" · "+lessonText(chapter.title)})));
+  const all=[...books,...STUDIES.map(({id,title})=>({kind:"ending",id,section:"endings",title:uiText(title),detail:uiText("Finais"),name:uiText("Finais")+" · "+uiText(title)})),
+    ...CONTENT_INDEX.openings.map(({id,title})=>({kind:"opening",id,section:"openings",title:lessonText(title),detail:uiText("Aberturas e defesas"),name:uiText("Aberturas e defesas")+" · "+lessonText(title)}))];
   const [found]=playerStudy.reading(()=>all.map(study=>({...study,saved:guideProgress(study.kind,study.id)})))
     .filter(({saved})=>saved.at>0).sort((a,b)=>(b.saved.updatedAt??0)-(a.saved.updatedAt??0));
-  return found?{name:found.name,open:()=>contextualDirectActivity(()=>{if (found.book) openBook(found.book);else openLearn(found.section);return openGuide(found.kind,found.id);})}:null;
+  return found?{name:found.name,title:found.title,detail:found.detail,ref:[found.kind,found.id],open:()=>contextualDirectActivity(()=>{if (found.book) openBook(found.book);else openLearn(found.section);return openGuide(found.kind,found.id);})}:null;
 }
 async function openGuide(kind,id,{card=null,fromTutor=false}={}) {
   const source=GUIDE_KINDS[kind], [itemId,chapterId]=id.split("/");
@@ -94,7 +103,7 @@ function guideCard(index) {
   g=fenPosition(card.fen);
   // An opening is always seen from the side that plays it, whoever moves first in the example.
   flip=(guide.kind==="opening"?OP.find(opening=>opening.id===guide.item.id)?.lado:g.turn())==="b";
-  Object.assign(guide,{index,ply:0,tries:0,helped:false,turns:0,solved:false,ended:false});
+  Object.assign(guide,{index,ply:0,tries:0,helped:false,turns:0,solved:false,ended:false,hinted:false});
   Object.assign(studio,{fen:card.fen,side:g.turn(),done:false,step:0,studyAuthority:playerStudy.capture()});
   if (index!==guideProgress(guide.kind,guide.id).at) guideSave({at:index});
   guideSay(card.text);
@@ -175,41 +184,40 @@ function guideMove(move) {
   guideSay(uiText("Aqui o tutor conduz os lances. Use Próximo lance; daqui a pouco é a sua vez."));
   draw();
 }
-// Right or wrong is said in words, not only by the colour of the line.
-const guideMark=(mark,text,already)=>already.test(text)?text:uiText(mark)+" "+text;
+// Right or wrong is said in words, not only by the colour of the line. Some texts already begin with them.
+const guideMark=(mark,text,already)=>already.test(text)?{reason:text}:{mark,reason:text};
 function guideAnswer(move) {
   const guide=studio.guide, card=guideCurrent(), right=card.ok[move.san];
   if (guide.solved) return;
   if (right) {
     guideResult(true);
     guide.solved=true; studio.done=true; hint=null;
-    play(move); guideSay(guideMark("Certo!",guideWords(right),/^(certo|isso|exato|muito bem|perfeito|right|yes|correct|exactly|¡|correcto|eso|exacto)/i)); draw(); $("#guideNext")?.focus({preventScroll:true});
+    play(move); guideTask({...guideMark("Certo!",guideWords(right),/^(certo[!.]|right[!.]|correct[!.]|¡correcto!)/i),right:true}); draw(); $("#guideNext")?.focus({preventScroll:true});
     return;
   }
   guideResult(false);
   guide.tries++;
   const reason=card.no?.[move.san]??card.other;
+  const ask=guideWords(card.text), wrong=guideMark("Ainda não.",guideWords(reason),/^(ainda não|not yet|todavía no)/i);
   // A repeated mistake is explained in another way: first the reason, then the clue, then the piece.
-  if (guide.tries===2&&card.hint) guideSay(guideMark("Ainda não.",guideWords(reason),/^(ainda não|not yet|todavía no)/i),true,uiText("Pense assim:")+" "+guideWords(card.hint));
-  else if (guide.tries>2) guidePiece(uiText("Ainda não. A peça certa está marcada no tabuleiro. Se preferir, veja a resposta."));
-  // The question goes along: it is what the player still has to answer.
-  else guideSay(guideMark("Ainda não.",guideWords(reason),/^(ainda não|not yet|todavía no)/i),true,guideWords(card.text));
+  if (guide.tries>2) guidePiece({reason:uiText("Ainda não. A peça certa está marcada no tabuleiro. Se preferir, veja a resposta."),ask,error:true});
+  else guideTask({...wrong,ask,clue:guide.hinted||guide.tries===2&&card.hint?guideWords(card.hint):"",error:true});
   draw();
 }
 function guideTarget() {
   const card=guideCurrent();
   return g.moves({verbose:true}).find(item=>item.san===Object.keys(card.ok)[0]);
 }
-function guidePiece(text) {
-  const move=guideTarget();
-  sel=move.from; guideSay(text,true);
+function guidePiece(task) {
+  sel=guideTarget().from; guideTask(task);
 }
 function guideHint() {
   const guide=studio.guide, card=guideCurrent();
   if (card.k==="play") return void guidePlayHint();
   guide.helped=true;
-  if (card.hint&&!guide.hinted) {guide.hinted=true;guideSay(card.hint);}
-  else {guide.hinted=false;guidePiece(uiText("Comece por esta peça. Para onde ela pode ir?"));}
+  const ask=guideWords(card.text);
+  if (card.hint&&!guide.hinted) {guide.hinted=true;guideTask({ask,clue:guideWords(card.hint)});}
+  else guidePiece({ask,clue:uiText("Comece por esta peça. Para onde ela pode ir?")});
   draw(); $("#guideHint")?.focus({preventScroll:true});
 }
 function guideReveal() {
@@ -336,7 +344,7 @@ async function guidePlayHint() {
   const move=g.moves({verbose:true}).find(candidate=>moveCode(candidate)===result?.best);
   if (!move) {learningMessage("Dica indisponível agora.",true);return draw();}
   hint=[move.from,move.to,"#1F9D55"];
-  guideSay(uiText("Uma boa ideia é {move}. Antes de jogar, diga para você mesmo o que ela ameaça ou impede.",{move:localizedNotation(move.san)}));
+  guideTask({ask:guideWords(guideCurrent().text),clue:uiText("Uma boa ideia é {move}. Antes de jogar, diga para você mesmo o que ela ameaça ou impede.",{move:localizedNotation(move.san)})});
   draw();
 }
 
@@ -368,14 +376,16 @@ function guidePanel() {
   $("#curriculumSessionTurn").textContent=guide.ended||reading&&!line.length?"":uiText(g.turn()==="w"?"Brancas jogam":"Pretas jogam");
   const button=(id,label,primary=false,disabled=false)=>'<button type="button" id="'+id+'"'+(primary?' class="primary"':"")+(disabled?" disabled":"")+'>'+escapeHTML(label)+'</button>';
   let actions="";
-  if (guide.ended) actions=(next||source.finish?button("guideNext",next?uiText("Próximo: {title}",{title:next.title}):uiText(source.finish.label),true):"")+button("guideAgain",uiText("Estudar de novo"),!next&&!source.finish)+
-    (guide.item.lesson&&CURRICULUM_LESSONS[guide.item.lesson]?button("guideLesson",uiText("Ver a aula deste tema")):"");
+  // The button that goes forward is always the last one, in the same corner.
+  if (guide.ended) actions=(guide.item.lesson&&CURRICULUM_LESSONS[guide.item.lesson]?button("guideLesson",uiText("Ver a aula deste tema")):"")+button("guideAgain",uiText("Estudar de novo"),!next&&!source.finish)+
+    (next||source.finish?button("guideNext",next?uiText("Próximo: {title}",{title:next.title}):uiText(source.finish.label),true):"");
   else if (reading) actions=button("guidePrevious",uiText(guide.ply||!guide.index?"Lance anterior":"Parte anterior"),false,!guide.ply&&!guide.index)+
     button("guideNext",uiText(atEnd?"Continuar":"Próximo lance"),true);
   else if (guide.solved) actions=button("guideReset",uiText("Refazer"))+button("guideNext",uiText("Continuar"),true);
   else if (card.k==="ask") actions=button("guideHint",uiText("Dica"))+button("guideReveal",uiText("Ver a resposta"));
   else actions=button("guideReset",uiText("Recomeçar"),Boolean(guide.failed))+button("guideHint",uiText("Dica"),false,lock||Boolean(guide.failed));
   $("#learnActivity").innerHTML='<article class="endgame-work unit-practice guide-work"><header class="unit-intro"><h2 tabindex="-1">'+escapeHTML(lessonText(guide.holder.title))+'</h2></header>'+
+    (guide.ended?'<div data-day-strip>'+studyDayStrip.html()+'</div>':"")+
     '<div class="action-grid endgame-actions guide-actions">'+actions+'</div>'+
     '<div role="group" class="guide-parts" aria-label="'+escapeHTML(uiText("Partes do estudo"))+'">'+cards.map((entry,index)=>
       '<button type="button" data-guide-part="'+index+'" aria-label="'+(index+1)+". "+escapeHTML(uiText(guideStepName(guide,index)))+'"'+(index===guide.index&&!guide.ended?' aria-current="step"':"")+'><span aria-hidden="true">'+(index+1)+'</span><span class="guide-part-name">'+

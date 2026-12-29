@@ -53,7 +53,8 @@ html[data-board-flat] body[data-focus-view] #appMain #playerTop.active .player-i
 html[data-board-flat] body[data-focus-view] #appMain .player-identity { flex:1; min-width:0; display:flex!important; flex-wrap:nowrap; align-items:center; gap:6px; }
 html[data-board-flat] body[data-focus-view] #appMain .player-identity strong { font-size:calc(16px*var(--fontScale,1)); line-height:1.2; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 html[data-board-flat] body[data-focus-view] #appMain .player-identity small { margin:0!important; font-size:calc(13px*var(--fontScale,1)); line-height:1.2; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-html[data-board-flat] body[data-focus-view] #appMain #playerBottom .player-identity small { display:none; }
+html[data-board-flat] body[data-focus-view] #appMain #playerBottom .player-identity small:not([data-line]) { display:none; }
+html[data-board-flat] body[data-focus-view="game"] #appMain .player-identity small[data-line] { color:var(--danger); font-weight:650; }
 html[data-board-flat] body[data-focus-view] #appMain .player-captures { display:flex; flex-wrap:nowrap; min-width:0; overflow:hidden; }
 html[data-board-flat] body[data-focus-view] #appMain .player-captures[hidden] { display:none!important; }
 html[data-board-flat] body[data-focus-view] #appMain .player-captures .pc { width:14px; height:14px; font-size:12px; flex:none; }
@@ -200,7 +201,7 @@ html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > * { 
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls .room-end > * { order:2; flex:none; margin-block:0; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > #roomGameState { order:0; padding:0; color:var(--accent); font-size:calc(15px*var(--fontScale,1)); }
 /* Waiting for somebody: the code and its button take the place of the moves that do not exist yet. */
-html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel:has(.room-invite-field) :is(#gameScore,.room-connection[data-connected="true"]) { display:none!important; }
+html[data-board-flat] body[data-focus-view="game"] #appMain #sidePanel:has(.room-invite-field,.room-invite-until,.room-end [data-unplayed]) :is(#gameScore,.room-connection[data-connected="true"]) { display:none!important; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls > .room-notice { order:0; margin:0; padding:8px 12px; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls .game-actions3 #roomBack { display:none; }
 html[data-board-flat] body[data-focus-view="game"] #appMain #roomControls:not(:has(> .room-end)) > .game-actions3,
@@ -278,14 +279,46 @@ html[data-board-flat] body[data-focus-view="live"] #appMain #livePlayerTop { gri
 html[data-board-flat] body[data-focus-view="live"] #appMain #livePlayerBottom { grid-area:me; min-height:48px; margin-top:8px!important; padding:0 12px!important; border:1px solid var(--line)!important; border-radius:12px; background:var(--panel); }
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-player-name { flex:1; min-width:0; }
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-player-name strong { display:block; font-size:calc(15px*var(--fontScale,1)); line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-html[data-board-flat] body[data-focus-view="live"] #appMain :is(.live-player-name small,.live-recorded-clock small,#liveClocks,#liveBack) { display:none!important; }
+html[data-board-flat] body[data-focus-view="live"] #appMain :is(.live-player-name small > span,.live-recorded-clock:not([data-state=stale]) small) { display:none!important; }
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock { flex:none; }
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock strong { font-size:calc(18px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock[data-state=none] strong { font-size:calc(14px*var(--fontScale,1)); }
+html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock strong { line-height:1.3; }
+/* A narrow column: the name in two lines, before the rating and before a clock that has nothing to say. */
+@media (max-width:700px) {
+  html[data-board-flat] body[data-focus-view="live"] #appMain :is(#livePlayerTop,#livePlayerBottom) { gap:6px; }
+  html[data-board-flat] body[data-focus-view="live"] #appMain .live-player-name strong { font-size:calc(13px*var(--fontScale,1)); white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+  html[data-board-flat] body[data-focus-view="live"] #appMain :is(.live-player-name small,.live-recorded-clock[data-state=none]) { display:none!important; }
+  html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock { min-inline-size:0; }
+  html[data-board-flat] body[data-focus-view="live"] #appMain .live-recorded-clock strong { font-size:calc(16px*var(--fontScale,1)); }
+}
+/* A second line of buttons comes above the first one, which stays under the finger. */
+html[data-board-flat] body[data-focus-view="live"] #appMain #liveBoardTools > .live-transport { flex-wrap:wrap-reverse; }
+html[data-board-flat] body[data-focus-view="live"] #appMain #liveBoardTools > .live-transport > .live-step:not([hidden]) { flex:0 0 48px!important; min-width:0!important; }
 html[data-board-flat] body[data-focus-view="live"] #appMain #sidePanel > :is(#liveControls,#liveBoardTools):not([hidden]) { display:contents!important; }
 html[data-board-flat] body[data-focus-view="live"] #appMain :is(#liveControls,#liveBoardTools) > * { order:2; flex:none; margin-block:0; min-width:0; }
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-score-panel { padding:0; border:0; background:none; box-shadow:none; }
 html[data-board-flat] body[data-focus-view="live"] #appMain .live-score-panel > p { margin:4px 0; font-size:calc(14px*var(--fontScale,1)); }
-html[data-board-flat] body[data-focus-view="live"] #appMain #sidePanel > #msg { order:3!important; }
-html[data-flat-following] body[data-focus-view="live"] #appMain :is(#liveReturn,.live-follow-status) { display:none!important; }
+html[data-board-flat] body[data-focus-view="live"] #appMain #sidePanel > #msg { display:none!important; }
+html[data-flat-following] body[data-focus-view="live"] #appMain .live-follow-status { display:none!important; }
 /* What is missing in the position is said above the buttons that stay at the foot, never behind them. */
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel #editorStatus { scroll-margin-bottom:calc(76px*var(--fontScale,1)); }
+
+/* The foot of the study screens follows the menu setting, as in guide.css: a capsule around two or more buttons when the menu floats, and one alone stands loose. */
+@media(max-width:1099px) {
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):not([hidden]):not(:empty) { padding:8px 0 4px!important; border-top:0; background:linear-gradient(transparent,var(--bg) 6px); }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid) > button:not([hidden]) { border-radius:22px!important; box-shadow:0 1px 3px #0002; }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid) > button:not([hidden],.primary,#puzzleHint,#guideHint) { border-color:var(--capsule-edge); background:var(--capsule-bubble); }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid) > button:not([hidden],#puzzleHint#puzzleHint):disabled { opacity:1; border-color:var(--line); background:var(--raised); color:color-mix(in srgb,var(--muted),var(--raised) 45%); box-shadow:none; }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):has(> button:not([hidden]) ~ button:not([hidden])):not([hidden]):not(:empty) { gap:4px; padding:7px 7px 4px!important; background:linear-gradient(transparent,var(--bg) 4px); }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):has(> button:not([hidden]) ~ button:not([hidden])):not([hidden]):not(:empty)::before {
+  content:""; position:absolute; z-index:-1; inset:3px 3px 0;
+  border:1px solid var(--capsule-edge); border-radius:26px; background:var(--capsule-bar); box-shadow:0 1px 3px #0002,inset 0 1px 0 var(--capsule-shine);
+ }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):has(> button:not([hidden]) ~ button:not([hidden])) > button:not([hidden],#puzzleHint#puzzleHint) { box-shadow:none; }
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):has(> button:not([hidden]) ~ button:not([hidden])) > button:not([hidden],.primary,#puzzleHint,#guideHint) { border-color:transparent; }
+}
+/* The narrowest devices: three names still share one row inside the capsule. */
+@media(max-width:699px) {
+ html[data-board-flat][data-nav-style="floating"] body[data-focus-view] #appMain #sidePanel :is(.puzzle-actions,.guide-actions,.note-actions,.sessioncta,.diag4 > .action-grid,.fen-lab > .lab-analysis .action-grid,.fen-editor > .editor-final > .action-grid):has(> button:not([hidden]) ~ button:not([hidden])) > button:not([hidden]) { padding-inline:3px!important; }
+}

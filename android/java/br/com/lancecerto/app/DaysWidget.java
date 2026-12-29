@@ -11,9 +11,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.time.ZoneId;
 
 import org.json.JSONException;
@@ -74,7 +75,7 @@ public final class DaysWidget extends AppWidgetProvider {
         midnight(context, DaysWidget.class, false);
     }
 
-    /** Once a day, a little after midnight, when the phone is awake anyway, even with power saving on. */
+    /** Other widgets only need midnight. Days also changes its expression in the evening. */
     static void midnight(Context context, Class<?> widget, boolean wanted) {
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent alarm = PendingIntent.getBroadcast(context, 3, new Intent(context, widget).setAction(MIDNIGHT),
@@ -83,49 +84,98 @@ public final class DaysWidget extends AppWidgetProvider {
             alarms.cancel(alarm);
             return;
         }
-        ZoneId zone = ZoneId.systemDefault();
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC, LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() + 5000, alarm);
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.systemDefault());
+        ZonedDateTime next = widget == DaysWidget.class ? plan(context, now).nextChange(now)
+                : now.toLocalDate().plusDays(1).atStartOfDay(now.getZone()).plusSeconds(5);
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC, next.toInstant().toEpochMilli(), alarm);
+    }
+
+    private static DaysPlan plan(Context context, ZonedDateTime now) {
+        SharedPreferences saved = stored(context);
+        return new DaysPlan(now.toLocalDate().toEpochDay(), saved.getLong("last", -1), saved.getInt("run", 0),
+                saved.getInt("best", 0), saved.getInt("week", 0));
     }
 
     private static RemoteViews draw(Context context, Bundle options) {
+        return drawAt(context, options, ZonedDateTime.now());
+    }
+
+    static RemoteViews drawAt(Context context, Bundle options, ZonedDateTime now) {
         SharedPreferences saved = stored(context);
-        DaysPlan plan = new DaysPlan(LocalDate.now().toEpochDay(), saved.getLong("last", -1), saved.getInt("run", 0),
-                saved.getInt("best", 0), saved.getInt("week", 0));
+        DaysPlan plan = plan(context, now);
+        DaysPlan.Mood mood = plan.mood(now.getHour());
         Context words = Notifier.localized(context);
-        boolean wide = options != null && options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) >= WIDE;
+        int width = width(context, options), height = height(context, options);
+        boolean wide = width >= WIDE && height >= 76;
+        float font = context.getResources().getConfiguration().fontScale;
         RemoteViews view = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_days_wide : R.layout.widget_days);
         String label = words.getResources().getQuantityString(R.plurals.widget_days_row, plan.run == 0 ? 2 : plan.run); // "0 dias", never "0 dia"
         String best = plan.best == 0 ? "" : words.getResources().getQuantityString(R.plurals.widget_days_best, plan.best, plan.best);
-        String state = plan.run > 0 ? words.getString(plan.today ? R.string.widget_days_done : R.string.widget_days_open)
-                : plan.best > 0 ? words.getString(R.string.widget_days_again) : words.getString(R.string.widget_days_start);
+        int message, expression;
+        String companion = CallWidget.companion(context);
+        switch (mood) {
+            case DONE: message = R.string.widget_days_done; expression = crown(companion); break;
+            case OPEN: message = R.string.widget_days_open; expression = R.drawable.friend_open; break;
+            case EVENING: message = R.string.widget_days_evening; expression = R.drawable.friend_evening; break;
+            case LATE: message = R.string.widget_days_late; expression = R.drawable.friend_late; break;
+            case RETURN: message = R.string.widget_days_again; expression = R.drawable.friend_return; break;
+            default: message = R.string.widget_days_start; expression = R.drawable.friend_start;
+        }
+        String state = words.getString(message);
+        boolean notice = mood == DaysPlan.Mood.EVENING || mood == DaysPlan.Mood.LATE;
+        boolean tiny = !wide && height < 84;
         view.setTextViewText(R.id.number, String.valueOf(plan.run));
-        view.setTextViewText(R.id.label, label);
+        view.setTextViewText(R.id.label, tiny && notice
+                ? words.getResources().getQuantityString(R.plurals.widget_days_short, plan.run) : label);
         view.setTextViewText(R.id.state, state);
+        int ink = context.getColor(notice ? R.color.widget_warm : R.color.widget_accent);
+        view.setInt(R.id.widget, "setBackgroundResource", notice ? R.drawable.widget_dusk : R.drawable.widget_back);
+        view.setTextColor(R.id.number, ink);
+        view.setTextColor(R.id.label, notice && tiny ? ink : context.getColor(R.color.widget_text));
+        view.setTextColor(R.id.state, notice ? ink : context.getColor(R.color.widget_muted));
         String next = saved.getString("next", "");
-        // What does not fit goes away whole, the least useful first; nothing is cut in the middle. All in dp.
-        float letter = context.getResources().getConfiguration().fontScale;
-        int height = height(context, options), used = Math.round(wide ? 12 + 37.5f * letter : 28 + 30.5f * letter);
-        boolean week = wide && used + 24 <= height;
-        if (week) used += 24;
-        boolean step = week && !next.isEmpty() && used + 17.5f * letter <= height;
-        if (step) used += Math.round(17.5f * letter);
-        view.setViewVisibility(R.id.state, used + (wide ? 12 + 17.5f * letter : 29 * letter) <= height ? View.VISIBLE : View.GONE);
-        if (wide) {
-            // With large letters the words need the room of the button; touching anywhere does the same.
-            boolean large = letter > 1.25f && options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) < 400;
-            view.setViewVisibility(R.id.side, large ? View.GONE : View.VISIBLE);
+        int friend = CallWidget.mini(companion);
+        boolean move = !CallWidget.still(context);
+        view.setViewVisibility(R.id.leap, move ? View.VISIBLE : View.GONE);
+        view.setViewVisibility(R.id.quiet, move ? View.GONE : View.VISIBLE);
+        for (int id : new int[]{R.id.doll, R.id.doll2, R.id.dollStill}) view.setImageViewResource(id, friend);
+        for (int id : new int[]{R.id.mood, R.id.mood2, R.id.moodStill}) view.setImageViewResource(id, expression);
+        view.setViewVisibility(R.id.state, tiny ? View.GONE : View.VISIBLE);
+        if (!wide) {
+            // A very small tile still needs enough room for the complete unit in three languages.
+            view.setViewVisibility(R.id.portrait, width < 130 ? View.GONE : View.VISIBLE);
+        } else {
+            boolean side = height >= 134;
+            boolean week = height >= 102;
+            int room = height - 18 - (side ? 43 : 0) - (week ? 22 : 0);
+            float byHeight = room * .47f;
+            float byWidth = (width - 28) * .68f * .46f / (.62f * String.valueOf(plan.run).length());
+            view.setTextViewTextSize(R.id.number, TypedValue.COMPLEX_UNIT_DIP, Math.min(42 * font, Math.min(byHeight, byWidth)));
+            view.setViewVisibility(R.id.side, side ? View.VISIBLE : View.GONE);
             view.setViewVisibility(R.id.week, week ? View.VISIBLE : View.GONE);
             for (int i = 0; i < 7; i++) view.setImageViewResource(WEEK[i],
                     plan.week[i] ? R.drawable.widget_day_done : i == 6 ? R.drawable.widget_day_today : R.drawable.widget_day);
             view.setTextViewText(R.id.best, best);
-            view.setViewVisibility(R.id.best, best.isEmpty() || height < 58 + 15 * letter ? View.GONE : View.VISIBLE);
+            view.setViewVisibility(R.id.best, best.isEmpty() ? View.GONE : View.VISIBLE);
             view.setTextViewText(R.id.next, next);
-            view.setViewVisibility(R.id.next, step ? View.VISIBLE : View.GONE);
-            view.setTextViewText(R.id.go, words.getString(R.string.widget_go));
+            view.setViewVisibility(R.id.next, next.isEmpty() ? View.GONE : View.VISIBLE);
+            view.setTextViewText(R.id.go, words.getString(notice ? R.string.widget_days_act : R.string.widget_go));
         }
         view.setContentDescription(R.id.widget, plan.run + " " + label + ". " + state + (best.isEmpty() ? "" : " " + best) + (next.isEmpty() ? "" : " " + next));
         view.setOnClickPendingIntent(R.id.widget, open(context, "widgetgo"));
         return view;
+    }
+
+    /** The crown sits on the hair, so each person has a finished-day face of their own. */
+    static int crown(String person) {
+        switch (person) {
+            case "kai": return R.drawable.friend_done_kai;
+            case "zoe": return R.drawable.friend_done_zoe;
+            case "finn": return R.drawable.friend_done_finn;
+            case "clari": return R.drawable.friend_done_clari;
+            case "diego": return R.drawable.friend_done_diego;
+            default: return R.drawable.friend_done_maya;
+        }
     }
 
     /** The other way round: standing it is the narrowest, lying down the widest. */

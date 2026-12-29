@@ -32,9 +32,9 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
         count++;
       };
       const closeAll=()=>page.evaluate(()=>{for (const dialog of [...document.querySelectorAll("dialog[open]")].reverse()) dialog.close();});
-      if (width<1100) for (const id of ["online","lan"]) {
+      if (width<1100) for (const id of ["lan"]) {
         await page.evaluate(()=>selectTab("jogar"));
-        await proof(id==="online"?"Jogar online":"Rede local",()=>page.locator('#playSetup [data-network="'+id+'"]').click(),{back:id});
+        await proof("Rede local",()=>page.locator('#playSetup [data-network="'+id+'"]').click(),{back:id});
         assert.deepEqual(await page.evaluate(()=>[tab,setup.mode]),["jogar",null]);
       }
       if (width<1100) await proof("Nova partida",()=>page.locator('#playSetup [data-m="bot"]').click(),{back:"bot"});

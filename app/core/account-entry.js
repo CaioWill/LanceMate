@@ -52,14 +52,11 @@ Object.assign(UI_MESSAGES,{
   "Este apelido já é de outra pessoa. Tente outro.":["Someone else already has this nickname. Try another.","Este apodo ya es de otra persona. Prueba con otro."],
   "Escolher depois":["Choose later","Elegir después"],
   "O que fica no servidor":["What stays on the server","Qué queda en el servidor"],
-  "Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso só vai se você aceitar guardar. Não há anúncios nem rastreador.":["Your email, your nickname, your internet games and what you send to the team. Your progress only goes if you agree to keep it. There are no ads or trackers.","Tu correo, tu apodo, tus partidas por internet y lo que envíes al equipo. Tu progreso solo va si aceptas guardarlo. No hay anuncios ni rastreadores."],
+  "Seu progresso fica guardado na conta. Para desligar, abra Sincronização, nas Configurações.":["Your progress is kept in your account. To turn it off, open Sync, in Settings.","Tu progreso queda guardado en la cuenta. Para desactivarlo, abre Sincronización, en Configuración."],
+  "Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso também, enquanto a Sincronização estiver ligada. Não há anúncios nem rastreador.":["Your email, your nickname, your internet games and what you send to the team. Your progress too, while Sync is on. There are no ads or trackers.","Tu correo, tu apodo, tus partidas por internet y lo que envíes al equipo. Tu progreso también, mientras la Sincronización esté activada. No hay anuncios ni rastreadores."],
   "Você apaga a conta quando quiser, em Privacidade da conta.":["You can delete the account whenever you like, in Account privacy.","Puedes eliminar la cuenta cuando quieras, en Privacidad de la cuenta."],
   "Texto completo":["Full text","Texto completo"],
   "Guardar seu progresso na conta?":["Keep your progress in the account?","¿Guardar tu progreso en la cuenta?"],
-  "As partidas, os estudos, o inglês e os ajustes vão para a sua conta, e os seus aparelhos ficam iguais sozinhos.":["Your games, studies, English and settings go to your account, and your devices stay the same by themselves.","Tus partidas, estudios, inglés y ajustes van a tu cuenta, y tus dispositivos quedan iguales solos."],
-  "O que está no aparelho continua nele. Você muda isso em Conta e dados.":["What is on the device stays there. You change this in Account and data.","Lo que está en el dispositivo sigue ahí. Lo cambias en Cuenta y datos."],
-  "Guardando sua cópia…":["Keeping your copy…","Guardando tu copia…"],
-  "Não deu para guardar tudo agora. Tente de novo ou deixe para depois, em Conta e dados, Sincronização.":["Not everything could be kept now. Try again or leave it for later, in Account and data, Sync.","No se pudo guardar todo ahora. Inténtalo de nuevo o déjalo para después, en Cuenta y datos, Sincronización."],
   "Use a mesma conta em todos os seus aparelhos.":["Use the same account on all your devices.","Usa la misma cuenta en todos tus dispositivos."],
   "A conta serve para jogar pela internet e levar seu progresso para outro aparelho. Quase tudo funciona sem ela.":["The account lets you play over the internet and take your progress to another device. Almost everything works without it.","La cuenta sirve para jugar por internet y llevar tu progreso a otro dispositivo. Casi todo funciona sin ella."],
   "Você está usando sem conta":["You are using it without an account","Estás usándola sin cuenta"],
@@ -90,7 +87,7 @@ Object.assign(UI_MESSAGES,{
 });
 const accountEntry=(()=>{
   const SENDER="lancemate.app@gmail.com",PRIVACY="https://github.com/CaioWill/LanceMate/blob/main/PRIVACY.md";
-  const WAITING="lcAccountStep",ARRIVED=["age","name","copy"];
+  const WAITING="lcAccountStep",ARRIVED=["age","name"];
   const ART={
     age:'<path d="M4 21h16M5 21v-7h14v7M5 17c1.600 1.500 3 1.500 4.700 0 1.600 1.500 3 1.500 4.600 0 1.700 1.500 3 1.500 4.700 0M9 14v-3M15 14v-3M9 8V6.500M15 8V6.500"/>',
     minor:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
@@ -258,13 +255,10 @@ const accountEntry=(()=>{
       '<div class="entry-pair">'+link("signupResend","Enviar outro")+link("entryChange","Trocar e-mail")+'</div>'),
     name:()=>page("name","Escolha seu apelido",words("É o nome que os outros jogadores veem. Prefira não usar seu nome completo."),
       '<form id="entryName" novalidate>'+field("Apelido",'<span class="entry-at"><input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" required data-first></span>')+
-      '<p class="entry-hint">'+words("De 3 a 24 letras e números, sem espaço nem acento.")+'</p>'+status()+'<button type="submit" class="entry-button auth-primary">'+words("Continuar")+'</button></form>'+
+      '<p class="entry-hint">'+words("De 3 a 24 letras e números, sem espaço nem acento.")+'</p>'+'<p class="entry-hint">'+words("Seu progresso fica guardado na conta. Para desligar, abra Sincronização, nas Configurações.")+'</p>'+status()+'<button type="submit" class="entry-button auth-primary">'+words("Continuar")+'</button></form>'+
       link("entryLater","Escolher depois")+
-      '<details class="entry-privacy"><summary>'+words("O que fica no servidor")+'</summary><p>'+words("Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso só vai se você aceitar guardar. Não há anúncios nem rastreador.")+
-      '</p><p>'+words("Você apaga a conta quando quiser, em Privacidade da conta.")+' <a href="'+PRIVACY+'" target="_blank" rel="noopener noreferrer">'+words("Texto completo")+'</a></p></details>'),
-    copy:()=>page("copy","Guardar seu progresso na conta?",words("As partidas, os estudos, o inglês e os ajustes vão para a sua conta, e os seus aparelhos ficam iguais sozinhos."),
-      button("entryCopy","Guardar","auth-primary")+button("entryNoCopy","Agora não")+status()+
-      '<p class="entry-note">'+words("O que está no aparelho continua nele. Você muda isso em Conta e dados.")+'</p>')
+      '<details class="entry-privacy"><summary>'+words("O que fica no servidor")+'</summary><p>'+words("Seu e-mail, seu apelido, suas partidas pela internet e o que você mandar para a equipe. Seu progresso também, enquanto a Sincronização estiver ligada. Não há anúncios nem rastreador.")+
+      '</p><p>'+words("Você apaga a conta quando quiser, em Privacidade da conta.")+' <a href="'+PRIVACY+'" target="_blank" rel="noopener noreferrer">'+words("Texto completo")+'</a></p></details>')
   };
   const BIND={
     age(root) {
@@ -339,7 +333,7 @@ const accountEntry=(()=>{
       };
     },
     name(root) {
-      const form=root.querySelector("form"),input=form.elements.username,next=()=>hasProgress()?go("copy"):finish();
+      const form=root.querySelector("form"),input=form.elements.username,next=()=>{accountSync.created();finish();};
       root.querySelector("#entryLater").onclick=next;
       form.onsubmit=async event=>{
         event.preventDefault();
@@ -354,24 +348,12 @@ const accountEntry=(()=>{
         } catch (error) {
           if (!present()) return;
           busy(root,false);
-          say(/já está em uso/.test(error.message)?"Este apelido já é de outra pessoa. Tente outro.":error.status===402?error.message:"Não deu para falar com o servidor. Confira a internet e tente de novo.");
+          say(/já está em uso/.test(error.message)?"Este apelido já é de outra pessoa. Tente outro.":/palavrão/.test(error.message)?"Há palavrão no nome. Escolha outro.":error.status===402?error.message:"Não deu para falar com o servidor. Confira a internet e tente de novo.");
           input.focus();
         }
       };
-    },
-    copy(root) {
-      root.querySelector("#entryNoCopy").onclick=()=>{void accountSync.turn(false);finish();};
-      root.querySelector("#entryCopy").onclick=async()=>{
-        const present=here(root);
-        busy(root,true);say("Guardando sua cópia…",false);
-        const kept=await syncFirstCopy().catch(()=>false);
-        if (!present()) return;
-        if (kept) return finish();
-        busy(root,false);say("Não deu para guardar tudo agora. Tente de novo ou deixe para depois, em Conta e dados, Sincronização.");
-      };
     }
   };
-  const hasProgress=()=>H.length>0||Boolean(studyDays.own())||DATA_KEYS.some(key=>!["lcPrefs","lcCourse","lcContentReports","lcDays"].includes(key)&&![null,"[]","{}"].includes(localStorage.getItem(key)));
   /* Came in through "Entrar" with Google, is new and is not 18: the account goes away at once. The sign-in itself is the proof the
      server asks for; when it is no longer recent, Google is asked again. */
   async function refuse(root) {
@@ -447,7 +429,7 @@ const accountEntry=(()=>{
   let service=null;
   const served=()=>service??=window.LanceFiles&&!window.LanceOnline?Promise.resolve(false):
     fetch("./raw/online.json",{signal:AbortSignal.timeout(3000)}).then(answer=>answer.json()).then(config=>Boolean(roomConfig(config))).catch(()=>false);
-  return {active,arrived,refused,unavailable,dress,sender,hint,count,weakness,words,back:()=>active()&&!signedIn()&&(back(),true),forget,open,render,signIn,
+  return {PRIVACY,active,arrived,refused,unavailable,dress,sender,hint,count,weakness,words,back:()=>active()&&!signedIn()&&(back(),true),forget,open,render,signIn,
     /* The pair of buttons of Perfil and of Conta e dados. */
     buttons:signInId=>(offered()||!onlineRoom.config?'<button type="button" data-entry-open="new" class="primary">'+words("Criar conta")+'</button>':"")+'<button type="button" data-entry-open="signin" id="'+signInId+'">'+words("Entrar")+'</button>',
     bind(root,enter) {

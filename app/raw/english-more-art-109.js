@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos das palavras do dia a dia: antes e agora. O que está em coral é a palavra. As peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{at,c,flat,GOLD,HAIR,HOT,HOT2,house,INK,LEAF,line,moon,p,r,room,SKIN,sky,STONE,sun,txt,WALL,WOOD,WOOD2}=A.kit;
+const bg=(f=WALL)=>flat("M0 0H320V240H0z",f),big=(d,f,w=15,k=INK)=>line(d,k,w)+line(d,f,w-6),dot=(l,f,q=3)=>l.map(([x,y])=>c(x,y,q,f,"")).join(""),eye=(x,y,q=4)=>c(x,y,q,INK,""),table=(w=WALL,y=178,f=WOOD)=>bg(w)+flat(`M0 ${y}H320V240H0z`,f)+line(`M0 ${y}H320`,INK,3),wave=(x,y,n=2,k="#fff")=>line(`M${x} ${y}q14-10 28 0`+"t28 0".repeat(n-1),k,5),sea=(y=110,f="#8dbccb")=>sky()+flat(`M0 ${y}H320V240H0z`,f)+line(`M0 ${y}H320`,INK,3);
+A.add({
+"m109:north": bg("#f3ead6")+c(160,120,96,"#fff")+c(160,120,96,"none")+p("M160 32 184 120H136z",HOT)+p("M160 208 184 120H136z",STONE)+txt(160,24,"",1)+line("M160 14V24M54 120H64M256 120H266M160 216V226",INK,5)+c(160,120,8,INK),
+"m109:south": bg("#f3ead6")+c(160,120,96,"#fff")+p("M160 32 184 120H136z",STONE)+p("M160 208 184 120H136z",HOT)+line("M160 14V24M54 120H64M256 120H266M160 216V226",INK,5)+c(160,120,8,INK),
+"m109:west": bg("#f3ead6")+c(160,120,96,"#fff")+p("M72 120 160 96V144z",HOT)+p("M248 120 160 96V144z",STONE)+line("M160 14V24M54 120H64M256 120H266M160 216V226",INK,5)+c(160,120,8,INK),
+"m109:east": bg("#f3ead6")+c(160,120,96,"#fff")+p("M72 120 160 96V144z",STONE)+p("M248 120 160 96V144z",HOT)+line("M160 14V24M54 120H64M256 120H266M160 216V226",INK,5)+c(160,120,8,INK),
+"m109:camp": bg("#35505a")+moon(54,44,1)+dot([[110,30],[180,24],[280,60]],"#fff",2.8)+flat("M0 180H320V240H0z","#3f6658")+line("M0 180H320",INK,3)+p("M110 200 204 60 298 200z",HOT)+p("M204 60 174 200H234z",INK)+at(62,196,1,line("M-22 8 22-4M-22-4 22 8",INK,10)+line("M-22 8 22-4M-22-4 22 8",WOOD2,5)+p("M0-46Q22-20 14-4 0 6-14-4-22-22 0-46z",GOLD)),
+"m109:yard": sky()+at(0,0,1,house(14,30,{s:1.2}))+flat("M0 164H320V240H0z",HOT)+line("M0 164H320",INK,3)+[176,206,236,266,296].map(x=>p(`M${x-10} 170V120L${x} 108 ${x+10} 120V170z`,"#fff")).join("")+line("M40 200l5-12 5 12M120 216l5-12 5 12M270 214l5-12 5 12",HOT2,4)+at(200,206,.8,p("M-30 26V-6Q-30-20-14-20H20Q34-20 34-4V26H22V10H-18V26z","#fff")+c(-32,-24,16,"#fff")+eye(-38,-24,2.4)),
+"m109:port": sea(150)+p("M100 160H290L262 214H130z",HOT)+r(150,120,30,40,"#8dbccb",1)+r(184,120,30,40,GOLD,1)+r(218,120,30,40,HOT2,1)+r(166,82,30,38,HOT2,1)+r(200,82,30,38,"#8dbccb",1)+r(-10,170,86,80,STONE,2)+line("M40 170V40H220M40 60 90 40M180 40V78",INK,11)+line("M40 170V40H220M40 60 90 40M180 40V78",GOLD,5)+wave(150,230,3),
+"m109:film": bg("#22343c")+flat("M40 20H280V130H40z","#fff3d0")+r(40,20,240,110,"none",2)+p("M146 52 186 76 146 100z",HOT)+[50,100,160,220,270].map((x,i)=>c(x,186,18,[HAIR,INK,GOLD,HAIR,INK][i])+r(x-24,202,48,50,HOT,8)).join("")+p("M150 126h20",.1),
+"m109:elderly": room("#e9efe6")+at(150,112,1.4,r(-15,46,13,44,"#4b5f63",4)+r(2,46,13,44,"#4b5f63",4)+p("M-20 50V10Q-20-2-8-2H8Q20-2 20 10V50z",HOT)+c(4,-22,17,SKIN)+p("M-13-24Q-20-40-8-42 4-48 18-40 28-34 20-22 14-34 4-36-6-36-13-24z","#fff")+line("M-6-20H2M8-20H16M2-20H8",INK,3)+line("M-2-10Q5-6 12-10",INK,2.4)+line("M-8-28H0M10-28H18","#fff",3)+big("M-18 8-26 32",HOT,12)+big("M18 10 38 28",HOT,12)+line("M34 24Q40 16 46 26V88",INK,10)+line("M34 24Q40 16 46 26V88",WOOD2,5)),
+"m109:telephone": table("#e4eee8")+at(160,136,1.4,p("M-60 50Q-56-10-30-22H30Q56-10 60 50z",HOT)+c(0,16,28,"#ffd9b8")+[...Array(9)].map((_,i)=>c(Math.sin(i*.63+.3)*19,16-Math.cos(i*.63+.3)*19,4,INK,"")).join("")+c(0,16,8,HOT2)+p("M-76-24Q-80-58-50-60H50Q80-58 76-24L48-20 44-36H-44L-48-20z",HOT2))+line("M80 180Q40 200 60 226",INK,.1),
+"m109:television": room("#e9efe6")+r(60,196,200,18,WOOD2,2)+r(46,44,228,138,HOT,8)+r(60,58,200,110,"#8dbccb",3)+p("M60 168V140L116 98 156 136 190 110 260 160V168z",LEAF)+sun(222,84,12)+r(140,182,40,14,INK,1)+line("M130 14 160 44 194 10",INK,5),
+"m109:cigarette": table("#e4eee8")+at(150,140,1.4,r(-86,-12,46,24,GOLD,3)+r(-40,-12,110,24,"#fff",1)+r(70,-12,18,24,HOT,3)+line("M-30-4H50",STONE,3),-10)+line("M282 92q-14-12 0-26t0-28 0-20",STONE,8),
+});
+})(typeof window!=="undefined"?window:globalThis);

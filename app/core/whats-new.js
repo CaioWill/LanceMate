@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* What the first opening after an update tells: a few short lines, in the three languages, about this version only.
    It changes together with the first section of CHANGELOG.md (tests/asset-lists.cjs looks at it). */
-window.LANCE_NEWS={version:"1.3.5",items:[
-  ["Conquistas: a mesma medalha sobe de Bronze para Prata e Ouro, e o que você já ganhou fica.","Achievements: one medal rises from Bronze to Silver and Gold, and you keep what you won.","Logros: la misma medalla sube de Bronce a Plata y Oro, y conservas lo que ya ganaste."],
-  ["Toque numa medalha para ver o nível, o progresso e quanto falta.","Tap a medal to see its level, your progress and how much is left.","Toca una medalla para ver el nivel, tu progreso y cuánto falta."],
-  ["No Android, os personagens do widget da ligação piscam e sorriem.","On Android, the characters in the call widget blink and smile.","En Android, los personajes del widget de llamada parpadean y sonríen."],
-  ["Um aviso que chega com o app em segundo plano espera você voltar.","A notice that comes while the app is in the background waits for you.","Un aviso que llega con la app en segundo plano espera a que vuelvas."],
-  ["O aviso de lance que não pode sai junto com a lição.","The message about a move that is not allowed leaves with the lesson.","El aviso de jugada no permitida se va con la lección."]
+window.LANCE_NEWS={version:"1.4.0",items:[
+  ["Xadrez: um percurso em 8 etapas, das regras aos finais, na ordem certa.","Chess: a study path in 8 stages, from the rules to endgames, in the right order.","Ajedrez: un recorrido en 8 etapas, de las reglas a los finales, en orden."],
+  ["Inglês com 5.000 palavras, todas com cartão e som, ligadas às unidades.","English with 5,000 words, each with a card and sound, linked to the units.","Inglés con 5.000 palabras, todas con tarjeta y sonido, unidas a las unidades."],
+  ["Ao vivo: siga jogadores e receba um aviso quando jogarem, com o app aberto.","Live: follow players and get a notice when they play, with the app open.","En directo: sigue a jugadores y recibe un aviso cuando jueguen, con la app abierta."],
+  ["Comunidade: vote nas sugestões. No Android, escolha o personagem dos widgets.","Community: vote on suggestions. On Android, choose the character of the widgets.","Comunidad: vota las sugerencias. En Android, elige el personaje de los widgets."],
+  ["Conta nova já guarda o seu progresso. Dá para desligar em Sincronização.","A new account already keeps your progress. You can turn it off in Sync.","Una cuenta nueva ya guarda tu progreso. Puedes desactivarlo en Sincronización."]
 ]};

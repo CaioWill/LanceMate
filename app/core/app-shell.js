@@ -34,24 +34,26 @@ const appShell=(()=>{
     const page=frame?.contentDocument?.documentElement;
     if (!page) return;
     const theme=root.dataset.theme==="dark"||root.dataset.theme==="light"?root.dataset.theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-    for (const [key,value] of Object.entries({theme,textSize:root.dataset.textSize||"normal",lmPalette:root.dataset.lmPalette||"original",navStyle:root.dataset.navStyle||"floating",motion:root.dataset.motion||"auto",season:root.dataset.season||"",menu:side.matches?"side":"bottom"}))
+    for (const [key,value] of Object.entries({theme,textSize:root.dataset.textSize||"normal",lmPalette:root.dataset.lmPalette||"original",navStyle:root.dataset.navStyle||"floating",motion:root.dataset.motion||"auto",season:root.dataset.season||"",menu:side.matches||screenEdges.rails?"side":"bottom"}))
       if (page.dataset[key]!==value) page.dataset[key]=value;
     // The camera beside the page, with the device lying down: the course keeps its own column in the middle.
     const rooms=root.hasAttribute("data-edges")?screenEdges.rooms():null;
     for (const side of ["left","right"]) {
-      if (rooms) page.style.setProperty("--edge-"+side,(screenEdges.manual()?rooms[side]:Math.max(rooms.left,rooms.right))+"px");
+      if (rooms) page.style.setProperty("--edge-"+side,Math.max(0,(screenEdges.manual()?rooms[side]:Math.max(rooms.left,rooms.right))-(screenEdges.rails?screenEdges.RAIL:0))+"px");
       else page.style.removeProperty("--edge-"+side);
     }
   }
+  window.addEventListener("big-saved-room",event=>frame?.contentWindow?.EnglishCourse?.room?.(event.detail));
   function load() {
     if (frame) return;
     frame=document.createElement("iframe");
     frame.id="englishFrame";frame.title=uiText("Inglês");frame.allow="microphone; autoplay";
     // The test area of the app hands its own memory to the pages it opens.
     if (window.frameElement?.lanceTestArea) frame.lanceTestArea=window.frameElement.lanceTestArea;
-    frame.src="./raw/english.html";
     frame.addEventListener("load",look);
     stage.replaceChildren(frame);
+    // The course reads its progress as it opens: only when it is known where it lives.
+    void bigSaved.ready.then(()=>{frame.src="./raw/english.html";});
   }
   /* Data restored or joined from another device. The course writes what it has and stops writing, or it would put the old
      progress over the new one when the page closes; reload() makes it read everything again. */
@@ -59,7 +61,7 @@ const appShell=(()=>{
   function reload() {
     if (!frame) return;
     now={...now,ready:false,full:false};waiting=[];
-    frame.contentWindow.location.replace(new URL("./raw/english.html",location.href));
+    void bigSaved.ready.then(()=>frame.contentWindow.location.replace(new URL("./raw/english.html",location.href)));
   }
   const whenReady=work=>{load();if (now.ready) work(lesson()); else waiting.push(work);};
   function sync() {
@@ -118,6 +120,8 @@ const appShell=(()=>{
     search:(place,text)=>outsideSearch(place,text),
     /* The course finished something that counts for the days in a row. */
     studied:()=>studyDays.done("english"),
+    /* The day just done, told inside the page of the course; moved() when the person leaves that page. */
+    dayStrip:()=>studyDayStrip.html(true),dayMoved:()=>studyDayStrip.moved(),
     /* The next step of the course, in the language of the app, for the home screen of the phone. */
     nextStep:text=>homeWidgets.next("english",text),
     get visible() {return place()==="english";}
@@ -136,6 +140,7 @@ const appShell=(()=>{
   only();
   if (course()==="english") load();
   return {SHARED,TABS,course,home,setCourse,show,leave,sync,load,freeze,reload,whenReady,lesson,
+    dayDone:()=>lesson()?.day(),
     ready:()=>now.ready, part:()=>now.tab, full:()=>place()==="english"&&now.full,
     busy:()=>Boolean(lesson()?.busy?.()),
     back:()=>Boolean(lesson()?.back())};

@@ -32,9 +32,15 @@ export function tables(run) {
 }
 /* Quem joga recebe a linha nova; quem não joga não recebe nada. */
 export function announcer(db,sockets) {
-  let known=null;
+  let known=null, calls=null;
   const read=async()=>new Map((await db.query("select * from public.private_rooms")).rows.map(row=>[row.code,row]));
   return async()=>{
+    // O sinal de convite ou pedido de amizade, de cada conta.
+    const signals=new Map((await db.query("select * from public.social_updates")).rows.map(row=>[row.recipient,row])),told=calls??new Map();calls=signals;
+    for (const [id,row] of signals) if (told.get(id)?.revision!==row.revision) for (const socket of sockets) if (socket.user===id) for (const [topic,filters] of socket.topics) {
+      const type=told.has(id)?"UPDATE":"INSERT";
+      if (filters.some(f=>f.table==="social_updates"&&f.event===type&&f.filter==="recipient=eq."+id)) socket.send({topic,event:"postgres_changes",payload:{ids:[1],data:{schema:"public",table:"social_updates",type,record:row,commit_timestamp:new Date().toISOString()}},ref:null});
+    }
     const now=await read(),before=known??new Map();known=now;
     for (const [code,row] of now) {
       const old=before.get(code);if (old&&old.revision===row.revision&&old.status===row.status) continue;

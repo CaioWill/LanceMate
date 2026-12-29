@@ -3,7 +3,7 @@
 .guide-path { margin:18px 0 6px; padding:16px; border:1px solid var(--line); border-radius:7px; background:var(--panel); }
 .guide-path p { margin:0 0 8px; color:var(--muted); }
 .guide-path progress { width:100%; height:8px; accent-color:var(--accent); }
-.study-catalog .guide-path .primary { width:100%; border:0; border-radius:7px; background:var(--accent); color:var(--onaccent); font-weight:700; padding:10px 14px; min-height:48px; margin-top:14px; overflow-wrap:anywhere; }
+:is(.study-catalog,.opening-catalog) .guide-path .primary { width:100%; border:0; border-radius:7px; background:var(--accent); color:var(--onaccent); font-weight:700; padding:10px 14px; min-height:48px; margin-top:14px; overflow-wrap:anywhere; }
 body[data-focus-view="endgame"] .guide-actions { margin:0; padding:10px 0; background:var(--bg); }
 body[data-focus-view="endgame"] .guide-actions button { min-height:48px; overflow-wrap:anywhere; }
 body[data-focus-view="endgame"] .guide-parts { order:4; display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
@@ -19,14 +19,34 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 @media(min-width:760px) and (orientation:landscape),(min-width:1100px) {
  body[data-focus-view="endgame"] .guide-actions { background:var(--panel); }
 }
+/* On the computer the panel keeps its height, so a longer text does not push the buttons. */
+@media(min-width:1100px) {
+ html:not([data-board-flat]) body[data-focus-view="endgame"] #appMain:has(.guide-work) #sidePanel { min-height:27rem; }
+ html:not([data-board-flat]) body[data-focus-view="endgame"] .guide-parts { margin-top:auto; }
+ html:not([data-board-flat]) body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid { order:10; padding-bottom:0; }
+}
+/* In portrait the buttons are the foot of the screen, as in the English lesson: always in the same place, and the page scrolls above them.
+   A short screen keeps them right after the text: there the foot would cover the question. */
 @media(max-width:1099px) and (min-height:701px) and (orientation:portrait) {
- body[data-focus-view="endgame"] .guide-actions { position:sticky; bottom:0; z-index:2; }
+ body[data-focus-view="endgame"] #appMain.workspace:has(.guide-work) { display:flex; flex-direction:column; padding-bottom:0; }
+ body[data-focus-view="endgame"] #appMain:has(.guide-work) > * { flex:none; }
+ body[data-focus-view="endgame"] #appMain:has(.guide-work) .board-column { width:100%; }
+ body[data-focus-view="endgame"] #appMain.workspace:has(.guide-work) #sidePanel { flex:1 0 auto; }
+ body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid { order:10; position:sticky; bottom:0; z-index:2; box-sizing:border-box; width:calc(100% + 26px); max-width:none; margin:auto -13px 0; padding:12px 13px calc(12px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line); }
+ body[data-focus-view="endgame"] #appMain:has(.guide-work) #boardDescription { margin-bottom:16px; }
 }
 @media(max-height:700px) and (orientation:portrait) {
  body[data-focus-view="endgame"] #appMain:has(.guide-work) .board-column { max-width:min(100%,45dvh); }
  body[data-focus-view="endgame"] #appMain:has(.guide-work) .unit-intro h2 { font-size:1.125rem; margin:2px 0; }
  body[data-focus-view="endgame"] #appMain:has(.guide-work) .sessionline { min-height:0; margin-bottom:2px; font-size:.75rem; }
 }
+/* The task, what happened and the clue, one below the other. */
+#msg .guide-task p { margin:0; padding:0; }
+#msg .guide-task p + p,#msg .guide-task > .guide-clue { margin-top:10px; }
+#msg .guide-verdict .icon { display:inline-block; position:static; width:20px; height:20px; margin-inline-end:6px; vertical-align:middle; color:var(--accent); fill:none; stroke:currentColor; stroke-width:2.4; }
+body #appMain details.guide-clue:is([open],:not([open])):not(#mobileAdmin details) { margin-bottom:0; padding:0; border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; }
+body #appMain details.guide-clue:is([open],:not([open])):not(#mobileAdmin details) > summary { width:100%; min-height:44px; margin:0; padding:6px 0; border:0; background:transparent; }
+body #appMain details.guide-clue:is([open],:not([open])):not(#mobileAdmin details) > summary::before { content:none; }
 /* Back, title and "!" share the first row; the text of the opening comes below, in one column. */
 #appMain:not(.workspace) .opening-detail { grid-template-columns:minmax(48px,1fr) minmax(0,auto) minmax(48px,1fr); }
 #appMain:not(.workspace) .opening-detail > .content-report-row { grid-area:1/3; justify-self:end; display:block; width:48px; margin:0; }
@@ -35,6 +55,18 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 .opening-catalog #openingGuide { width:100%; min-height:48px; margin:4px 0; background:var(--accent); color:var(--onaccent); }
 #appMain:has(#lib:not([hidden]) .opening-detail h1) > #ttl { display:none; }
 .opening-catalog .opening-guide-note { margin:4px 0 16px; color:var(--muted); font-size:.875rem; }
+
+/* Openings: rows of the other catalogues. */
+.opening-catalog .task { text-align:start; min-width:0; }
+.opening-catalog .tasktext { min-width:0; overflow-wrap:anywhere; }
+.opening-catalog .tasktext > span { font-weight:400; }
+.opening-catalog .tasktext :is(strong,span) > span { display:inline; margin:0; color:inherit; font-size:inherit; font-weight:inherit; }
+.opening-catalog .icon.sm { width:16px; height:16px; }
+.opening-catalog .explorelist { max-width:none; }
+.opening-catalog .explorelist h2 { font-size:1.25rem; margin:26px 0 4px; }
+.opening-catalog .tasktext .opening-state { color:var(--text); }
+.opening-catalog .locked-opening strong { color:var(--muted); }
+.opening-catalog #openingResultCount { margin:14px 0 0; color:var(--muted); font-size:.875rem; }
 
 /* Lessons */
 .lesson-path { border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 24px; }
@@ -84,7 +116,7 @@ body[data-focus-view="endgame"] #msg .bb.err { color:var(--danger); }
 .tutor-plan .startband.tutor-plan-card { margin-bottom:14px; padding:20px; }
 .tutor-plan .tutor-plan-card h2 { font-size:clamp(22px,2.6vw,30px); }
 .tutor-plan .tutor-plan-card .primary { width:100%; min-height:48px; }
-.tutor-plan .tutor-plan-card .quiet { width:100%; min-height:44px; margin-top:8px; }
+.tutor-plan .tutor-plan-card .quiet { width:100%; min-height:44px; margin-top:8px; border:1px solid var(--line); border-radius:7px; font-size:1rem; }
 .auto-analysis { color:var(--muted); font-size:.875rem; margin:10px 0; }
 .tutor-section > summary { min-height:44px; cursor:pointer; }
 .tutor-section > summary > div { display:grid; gap:2px; min-width:0; }
@@ -111,7 +143,7 @@ body[data-focus-view="review"] #msg .bb table.sm :is(td,th):nth-child(n+2) { tex
 body[data-focus-view="review"] #msg .bb table.sm :is(td,th):first-child { padding-inline-start:0; width:100%; }
 /* What the tutor explains has two straight edges, with the last line at the start. */
 body[data-focus-view="review"] #msg { container:tutor-card / inline-size; }
-body[data-focus-view="review"] #appMain#appMain #msg .bb :is(.tutor-after p,.reading-prose > p,.reading-prose .tutor-why) { text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:break-word; }
+body[data-focus-view="review"] #appMain#appMain #msg .bb :is(.tutor-after p,.reading-prose > p,.reading-prose .tutor-why) { text-align:var(--prose,justify); text-align-last:start; hyphens:var(--prose-hyphens,auto); overflow-wrap:break-word; }
 @container tutor-card (min-width:18em) {
   body[data-focus-view="review"] #msg .bb table.sm :is(td,th):nth-child(n+2) { min-width:4.6em; }
 }
@@ -130,13 +162,57 @@ body[data-focus-view="review"] #msg .bb #reviewStudy { width:100%; }
 .tutor-reminder { border-left:3px solid var(--accent); padding:2px 0 2px 12px; margin:0 0 14px; text-align:start; }
 .tutor-reminder p { margin:0; }
 .tutor-reminder .quiet { min-height:44px; padding:0; background:transparent; border:0; color:var(--muted); font-size:.875rem; }
-#coachDialog { max-width:min(420px,calc(100vw - 32px)); }
-#coachDialog .leave-actions { display:grid; gap:8px; }
-#coachDialog p { margin-bottom:16px; }
-#coachDialog button { min-height:44px; }
 /* Red text is hard to read on the dark panel: the border marks the mistake instead. */
 body:is([data-focus-view="puzzle"],[data-focus-view="endgame"]) #msg .bb.err { color:var(--text); }
 body:is([data-focus-view="puzzle"],[data-focus-view="endgame"]) #msg:has(.bb.err) { border-left-color:var(--danger); }
 .tutor-plan .tutor-plan-card .primary { justify-content:center; text-align:center; }
 #learnMenu .tutor-plan-card p { text-align:start; text-align-last:start; }
 @container tutor-page (width < 26rem) { .tutor-plan .tutor-plan-card p { text-align:start; } }
+
+/* The course path (course-path.js): the same rows as the rest of Aprender. A kind of content opens in its own place. */
+.path-home > h2 { margin:4px 0 12px; }
+.path-home > .lesson-progress { margin:0 0 6px; }
+body #appMain details.path-group:is([open],:not([open])):not(#mobileAdmin details) { margin:0; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
+body #appMain details.path-group:is([open],:not([open])):not(#mobileAdmin details) > summary { width:100%; margin:0; padding:13px 3px; gap:14px; line-height:inherit; border:0; border-radius:0; background:transparent; }
+body #appMain details.path-group[open]:not(#mobileAdmin details) > summary::before { display:none; }
+body #appMain details.path-group:is([open],:not([open])):not(#mobileAdmin details) > summary:active { background:var(--raised); border-radius:7px; }
+@media (hover:hover) and (pointer:fine) { body #appMain details.path-group:is([open],:not([open])):not(#mobileAdmin details) > summary:hover { background:var(--raised); border-radius:7px; } }
+.path-group[data-state=done] > summary .taskicon { background:var(--accent); border-color:var(--accent); color:var(--onaccent); }
+.curriculum-catalog :is(.path-group,.path-more) .tasktext span,.path-stage .lesson-name > span { font-weight:400; }
+.path-items { list-style:none; margin:0; padding:0 0 10px; }
+#appMain .path-items button { display:flex; align-items:center; justify-content:flex-start; gap:9px; width:100%; min-height:48px; margin:0; padding:8px 3px; border:0; border-radius:7px; background:transparent; color:var(--text); font-weight:400; font-size:.9375rem; line-height:1.35; text-align:start; box-shadow:none; }
+#appMain .path-items button:active { background:var(--raised); }
+@media (hover:hover) and (pointer:fine) { #appMain .path-items button:hover { background:var(--raised); } }
+#appMain .path-items button > span:last-child { flex:1; min-width:0; text-align:start; overflow-wrap:anywhere; }
+#appMain .path-items button[data-state=now] { font-weight:650; }
+.path-mark { box-sizing:border-box; flex:none; display:grid; place-items:center; width:22px; height:22px; margin:0 7px; border:1px solid var(--line); border-radius:50%; color:var(--onaccent); }
+#appMain .path-mark .icon { position:static; width:13px; height:13px; margin:0; stroke-width:2.6; }
+.path-items [data-state=done] .path-mark { background:var(--accent); border-color:var(--accent); }
+.path-items [data-state=now] .path-mark { border:2px solid var(--accent); }
+@media (max-width:700px) { body #appMain details.path-group:is([open],:not([open])):not(#mobileAdmin details) > summary { gap:9px; } }
+@media (min-width:701px) { .path-mark { margin:0 10px; } .path-items button { gap:14px; } }
+.path-stages { display:grid; gap:10px; margin-top:18px; }
+.path-stage > summary h2 { margin:0; font-size:1.0625rem; line-height:1.35; }
+.path-stage > summary .lesson-name { text-align:start; }
+.path-stage[data-state=now] > summary .lesson-number { border:2px solid var(--accent); color:var(--text); }
+#appMain .path-choose { width:100%; min-height:48px; margin:14px 0 0; border:1px solid var(--line); border-radius:7px; background:transparent; color:var(--text); }
+.path-more { max-width:none; margin-top:30px; }
+
+/* The foot of a lesson follows the menu setting: floating is a capsule with the menu's own colours around two or more buttons, and one button alone stands loose; classic stays against the edge.
+   The bar keeps the page colour behind the buttons, so no text shows cut or under them.
+   The variables come from the bottom menu (navigation.css), so it applies to the same widths. */
+@media(max-width:1099px) and (min-height:701px) and (orientation:portrait) {
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid {
+  gap:8px; padding:20px max(13px,calc(50% - 222px)) calc(5px + var(--capsule-gap) + env(safe-area-inset-bottom,0px)); border-top:0; background:linear-gradient(transparent,var(--bg) 16px);
+ }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid > button { border-radius:24px; box-shadow:0 1px 4px #0002; }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid > button:not(.primary) { border-color:var(--capsule-edge); background:var(--capsule-bubble); }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid > button:disabled { opacity:1; border-color:var(--line); background:var(--raised); color:color-mix(in srgb,var(--muted),var(--raised) 45%); box-shadow:none; }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid:has(> button:not([hidden]) ~ button:not([hidden])) { gap:5px; padding:21px max(18px,calc(50% - 222px)) calc(5px + var(--capsule-gap) + env(safe-area-inset-bottom,0px)); }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid:has(> button:not([hidden]) ~ button:not([hidden]))::before {
+  content:""; position:absolute; z-index:-1; inset:16px max(13px,calc(50% - 240px)) calc(var(--capsule-gap) + env(safe-area-inset-bottom,0px));
+  border:1px solid var(--capsule-edge); border-radius:29px; background:var(--capsule-bar); box-shadow:0 6px 14px #0002,0 1px 3px #0002,inset 0 1px 0 var(--capsule-shine);
+ }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid:has(> button:not([hidden]) ~ button:not([hidden])) > button { box-shadow:none; }
+ html[data-nav-style="floating"] body[data-focus-view="endgame"] #sidePanel .guide-actions.action-grid:has(> button:not([hidden]) ~ button:not([hidden])) > button:not(.primary) { border-color:transparent; }
+}

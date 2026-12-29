@@ -29,6 +29,7 @@ function contextualArmBrowser(){
  try{history.pushState({...history.state,lanceContextReturn:true},"",location.href);}catch(_){}
 }
 function contextualRecord(next){
+ studyDayStrip.moved();
  if(contextualRestoring)return;
  const s=contextualSnapshot();if(!s||s.route===next)return;
  // Revisiting a route explicitly truncates its abandoned descendants.
@@ -92,6 +93,7 @@ function contextualRestore(s){
  return true;
 }
 function contextualBack(){
+ studyDayStrip.moved();
  if(contextualActivityOrigin){
   const s=contextualActivityOrigin;contextualActivityOrigin=null;
   if(contextualRestore(s))return true;
@@ -101,6 +103,17 @@ function contextualBack(){
   if(s.route!==contextualRoute()&&contextualRestore(s))return true;
  }
  return false;
+}
+// The arrow has no text: its name says the place it really opens, in the language of the moment.
+const CONTEXTUAL_NAMES={aprender:"Aprender",analysis:"Analisar",hist:"Histórico",profile:"Meu perfil",achievements:"Conquistas",config:"Configurações",more:"Mais",help:"Ajuda",community:"Comunidade",jogar:"Jogar",english:"Inglês"};
+function contextualTarget(fallback){
+ const s=contextualBackStack.findLast(x=>x.route!==contextualRoute()&&contextualValid(x));
+ if(!s)return fallback;
+ return s.section&&s.section!=="home"?s.section:s.tab;
+}
+function backName(fallback){
+ const place=contextualTarget(fallback), name=LEARN_SECTIONS[place]?.[0]??CONTEXTUAL_NAMES[place];
+ return name?uiText("Voltar para {place}",{place:uiText(name)}):uiText("Voltar");
 }
 window.addEventListener("popstate",()=>{
  if(history.state?.lanceContextReturn===true)return;

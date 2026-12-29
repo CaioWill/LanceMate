@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { applyAction, forgotten, GameConflict, clockAt } from "./game.mjs";
 import { handleContributions } from "./contributions.mjs";
 import { handleDeleteAccount } from "./delete-account.mjs";
+import { handleSweep } from "./vault-files.mjs";
 
 const origins = (Deno.env.get("LANCE_WEB_ORIGINS") || "").split(",").map(s => s.trim()).filter(Boolean);
 const url=Deno.env.get("SUPABASE_URL")!;
@@ -81,6 +82,10 @@ Deno.serve(async request=>{
   if (origin&&!origins.includes(origin)) return json({error:"Origem não autorizada."},403);
   if (request.method==="OPTIONS") return new Response(null,{status:204,headers});
   if (request.method!=="POST") return json({error:"Método inválido."},405);
+  if (!origin&&new URL(request.url).searchParams.get("sweep")==="1") {
+    const {status,data}=await handleSweep(admin,request.headers.get("X-Lance-Sweep"));
+    return json(data,status);
+  }
   const token=request.headers.get("Authorization")?.match(/^Bearer (\S+)$/)?.[1];
   if (!token) return json({error:"Sessão necessária."},401);
   const {data:{user},error:authError}=await admin.auth.getUser(token);
@@ -255,6 +260,7 @@ Deno.serve(async request=>{
   }
   if (socialActions.has(action.type)) {
     const {data,error}=await admin.rpc("lance_social",{actor:user.id,command:action.type,args:action});
+    if (error?.code==="P0451") return json({error:"Há palavrão no nome. Escolha outro."},409);
     if (error) return json({error:"Não foi possível concluir a ação social."},503);
     if (typeof data?.error==="string") return json({error:data.error},409);
     if (action.type==="friendInvite") {

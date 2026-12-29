@@ -20,13 +20,13 @@ try{
  await p.evaluate(async()=>{await addHistoryGame({variant:"pgn",mv:["e4","e5"],r:"Empate"});registerPuzzle({id:"legacy-fork",theme:"fork",marks:["correct"],rating:1200});});
  await signRecognition(p,"a",true);await openRecognition(p);
  assert.equal(await panel.locator(".achievement-card").count(),45);assert.equal(await panel.locator(".achievement-card progress").count(),39);assert.equal(await panel.locator(".achievement-hero progress").getAttribute("value"),"0");assert.equal(await card("pioneiro").locator("progress").count(),0);pass("real login fixture and no legacy retrocredit");
- await panel.locator('[data-achievement-filter="earned"]').click();assert.equal(await panel.locator(".achievement-card").count(),0);assert(await panel.locator('[data-achievement-filter="earned"]').evaluate(e=>e===document.activeElement));
- await panel.locator('[data-achievement-filter="future"]').click();assert.equal(await panel.locator(".achievement-card").count(),6);assert.equal(await panel.locator(".achievement-card progress").count(),0);pass("future filters no fake progress");
+ await panel.locator("#achievementState").selectOption("earned");assert.equal(await panel.locator(".achievement-card").count(),0);assert(await panel.locator("#achievementState").evaluate(e=>e===document.activeElement));
+ await panel.locator("#achievementState").selectOption("future");assert.equal(await panel.locator(".achievement-card").count(),6);assert.equal(await panel.locator(".achievement-card progress").count(),0);pass("future filters no fake progress");
  // What the server checks: progress and rewards come from its answer, are kept for this account only and are celebrated once.
  state.recognition={badge:"team",counts:{online:2,competitivo:3,comunidade:0,qualidade:0,legado:0,pioneiro:0},awards:{competitivo:"2026-12-24T03:00:00Z",pioneiro:"2026-12-20T12:00:00Z"}};
  await p.evaluate(()=>selectTab("profile"));await openRecognition(p);await p.locator("#recognitionNotice").waitFor();
  assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),2);
- assert.equal(await panel.locator('[data-achievement-filter="future"]').count(),0);assert.equal(await panel.locator(".achievement-card progress").count(),45);
+ assert.equal(await panel.locator('#achievementState option[value="future"]').count(),0);assert.equal(await panel.locator(".achievement-card progress").count(),45);
  assert.match(await card("competitivo").textContent(),/Concluída/);assert.match(await card("online").textContent(),/2 de 5/);assert.match(await card("pioneiro").textContent(),/Concluída/);
  await panel.locator("#recognitionCollection").click();assert.equal(await panel.locator("#recognition-title-explorador").isDisabled(),false);
  await panel.locator("#recognition-title-explorador").click();await panel.locator("#recognition-title-explorador[aria-pressed=true]").waitFor();
@@ -40,7 +40,7 @@ try{
  const total=()=>panel.locator(".achievement-hero progress").evaluate(bar=>[bar.value,bar.max]),counts={online:0,competitivo:0,comunidade:0,qualidade:0,legado:0,pioneiro:0},again=async()=>{await p.evaluate(()=>selectTab("profile"));await openRecognition(p);},thanks=panel.locator('[data-achievement=apoiador],[data-achievement=patrocinador]');
  state.recognition={badge:"",counts:{...counts,apoiador:0,patrocinador:0},awards:{}};await again();await thanks.first().waitFor();
  assert.deepEqual(await total(),[0,45]);assert.equal(await thanks.count(),2);assert.equal(await panel.locator(".achievement-card").count(),47);assert.equal(await thanks.locator("progress").count(),0);assert.match(await card("apoiador").textContent(),/Opcional.*Não conta no total/);assert.doesNotMatch(await card("apoiador").textContent(),/Recompensa|undefined/);assert.equal(await card("apoiador").locator(".achievement-medal.locked").count(),1);
- await panel.locator('[data-achievement-filter="open"]').click();assert.equal(await thanks.count(),0);await panel.locator('[data-achievement-filter="all"]').click();
+ await panel.locator("#achievementState").selectOption("open");assert.equal(await thanks.count(),0);await panel.locator("#achievementState").selectOption("all");
  await p.evaluate(()=>writeSaved("lcSupport",{shown:false,at:Date.now()}));await again();assert.equal(await panel.locator(".achievement-card").count(),45);await p.evaluate(()=>localStorage.removeItem("lcSupport"));
  state.recognition={badge:"sponsor",counts:{...counts,apoiador:1,patrocinador:1},awards:{apoiador:"2026-12-24T12:00:00Z",patrocinador:"2026-12-24T12:00:00Z"}};await again();await p.locator("#recognitionNotice").waitFor();assert.equal(await p.locator("#recognitionNotice .recognition-notice-item").count(),2);
  assert.deepEqual(await total(),[0,45],"giving completes nothing");assert.match(await card("patrocinador").textContent(),/Recebida em 24\/12\/2026/);assert.equal(await panel.locator(".achievement-hero-medal").count(),2);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("lcRewards")).rewards.length),0,"no reward");

@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-// "Buscar minhas partidas": the public games of one player on Lichess or Chess.com, by username.
+// "Importar do Lichess ou Chess.com": the public games of one player on Lichess or Chess.com, by username.
 // Only on tap, no password, one request at a time. What arrives is PGN text and follows the same
 // checked path as a PGN file, so a repeated game is recognised there.
 "use strict";
 Object.assign(UI_MESSAGES,{
-  "Buscar minhas partidas":["Find my games","Buscar mis partidas"],
+  "Importar do Lichess ou Chess.com":["Import from Lichess or Chess.com","Importar de Lichess o Chess.com"],"Importar partidas":["Import games","Importar partidas"],"Lichess, Chess.com ou arquivo PGN":["Lichess, Chess.com or a PGN file","Lichess, Chess.com o archivo PGN"],"Minha evolução":["My progress","Mi evolución"],"Resultados e temas dos meus erros":["Results and themes of my mistakes","Resultados y temas de mis errores"],"Pesquisar no histórico":["Search the history","Buscar en el historial"],
   "Traga suas partidas do Lichess ou do Chess.com. Basta o nome de usuário, sem senha.":["Bring your games from Lichess or Chess.com. Only the username is needed, no password.","Trae tus partidas de Lichess o Chess.com. Solo hace falta el nombre de usuario, sin contraseña."],
   "Onde você joga":["Where you play","Dónde juegas"],
   "Nome de usuário no site":["Username on the site","Nombre de usuario en el sitio"],
@@ -104,7 +104,7 @@ function openOnlineGames(opener){
   let saved={};try{saved=JSON.parse(localStorage.getItem("lcOnlineGames"))||{};}catch(_){}
   const site=Object.hasOwn(ONLINE_GAMES,saved.site)?saved.site:"lichess",dialog=document.createElement("dialog");
   dialog.id="onlineGames";dialog.className="notebook-dialog online-games";dialog.setAttribute("aria-labelledby","onlineGamesTitle");
-  dialog.innerHTML='<form novalidate><h2 id="onlineGamesTitle">'+uiText("Buscar minhas partidas")+'</h2><p>'+uiText("Traga suas partidas do Lichess ou do Chess.com. Basta o nome de usuário, sem senha.")+'</p>'+
+  dialog.innerHTML='<form novalidate><h2 id="onlineGamesTitle">'+uiText("Importar do Lichess ou Chess.com")+'</h2><p>'+uiText("Traga suas partidas do Lichess ou do Chess.com. Basta o nome de usuário, sem senha.")+'</p>'+
     '<fieldset><legend>'+uiText("Onde você joga")+'</legend><div class="online-games-sites">'+Object.entries(ONLINE_GAMES).map(([id,item])=>
       '<label><input type="radio" name="site" value="'+id+'"'+(id===site?" checked":"")+'><span>'+item.label+'</span></label>').join("")+'</div></fieldset>'+
     '<label>'+uiText("Nome de usuário no site")+'<input name="name" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>'+
@@ -138,7 +138,7 @@ function openOnlineGames(opener){
       show([uiText("Partidas novas: {count}.",{count:summary.added}),summary.duplicate?uiText("Já estavam salvas: {count}.",{count:summary.duplicate}):"",
         summary.invalid?uiText("Não deu para ler: {count}.",{count:summary.invalid})+" "+summary.first:""].filter(Boolean).join(" "));
       if(use&&summary.added)pending=true;
-      if(tab==="hist"){historyPage=0;historySearch="";historyFilter="all";await hist();}
+      if(tab==="hist"){historyPage=0;historySearch="";historyFilter="all";historyFolds.bring=true;await hist();}
     }catch(error){
       show(mine.signal.aborted?uiText("Busca cancelada. Nada foi adicionado."):adding?uiText("Não foi possível guardar as partidas."):
         uiText(error.message==="missing"?"Ninguém com esse nome em {site}. Confira se escreveu certo.":error.message==="busy"?"{site} pediu uma pausa. Tente de novo daqui a um minuto.":

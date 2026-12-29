@@ -43,6 +43,7 @@ button.adm-back>span { position:absolute; width:1px; height:1px; overflow:hidden
 .adm-rowtext strong { display:block; font-weight:650; }
 .adm-rowtext span { display:block; margin-top:3px; color:var(--muted); font-size:.875rem; font-weight:400; }
 .adm-count { flex:none; min-width:24px; padding:2px 7px; border-radius:999px; background:var(--accent); color:var(--onaccent); font-size:.82rem; font-weight:750; line-height:1.5; text-align:center; }
+.adm button.adm-look { display:block; min-height:44px; margin:6px 0 0; font-size:.94rem; font-weight:600; }
 .adm button.adm-retry { width:100%; margin:10px 0 12px; }
 
 /* Cards */

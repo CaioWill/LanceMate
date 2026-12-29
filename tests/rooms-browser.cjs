@@ -1,4 +1,4 @@
-const {openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {acceptQuestions,closeEndCard,openOnlineRooms,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
@@ -41,6 +41,9 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
            assert.deepEqual(filters,["white_id","black_id"].map(seat=>({
              event:"INSERT",schema:"public",table:"private_rooms",filter:seat+"=eq."+users[id]
            })));
+         } else if (message.topic==="realtime:lance-social") { // the calls of friends: over the line of the account, or one of its own outside a game
+           assert.deepEqual(filters,["INSERT","UPDATE"].map(event=>({event,schema:"public",table:"social_updates",filter:"recipient=eq."+users[id]})));
+           return socket.send(JSON.stringify({topic:message.topic,event:"phx_reply",ref:message.ref,payload:{status:"ok",response:{}}}));
          } else if (message.topic==="realtime:lance-sync") { // the line of the account: only its own numbers, and it leaves when a game begins
            assert.deepEqual(filters,["INSERT","UPDATE"].map(event=>({event,schema:"public",table:"sync_updates",filter:"player_id=eq."+users[id]})));
            return socket.send(JSON.stringify({topic:message.topic,event:"phx_reply",ref:message.ref,payload:{status:"ok",response:{}}}));
@@ -76,7 +79,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
      }
      // The server of today: no warnings or suspensions.
      if (/\/rpc\/lance_admin_(?:entry|invited)$/.test(url.pathname)) return route.fulfill({json:[]});
-     if (/\/rpc\/lance_(my_measures|look)$/.test(url.pathname)) return route.fulfill({status:404,json:{}});
+     if (/\/rpc\/lance_(my_measures|look|waiting)$/.test(url.pathname)) return route.fulfill({status:404,json:{}});
      // The account syncs by itself: here it has nothing, and nothing of this device goes before the person says so.
      if (url.pathname==="/rest/v1/rpc/lance_sync_versions") return route.fulfill({json:{copy:0,english:0,awards:0,days:0}});
      if (url.search==="?sync=1") {
@@ -102,7 +105,8 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
        sockets.get(waiting)?.send(JSON.stringify({topic:"realtime:lance-queue",event:"postgres_changes",
          payload:{data:{record:{white_id:users[waiting],black_id:users[id],matchmaking:true,status:"playing",
            code:"ignore-the-event-room-code"}}}}));
-     } else if (action.type==="matchState"||action.type==="matchCancel") {
+     } else if (action.type==="socialState") return route.fulfill({json:{profile:null,contacts:[],invites:[],blocked:[]}});
+     else if (action.type==="matchState"||action.type==="matchCancel") {
        assert.equal(game.code,matchCode);
      } else if (action.type==="create"&&full) {full=false;return route.fulfill({status:429,json:{error:"Você já tem quatro salas abertas."}});
      } else if (action.type==="create") game={code, white_id:id, black_id:null,status:"waiting",revision:0,
@@ -130,7 +134,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
      await page.getByRole("heading",{name:"Entrar",exact:true}).waitFor();
    } else {
      await page.locator('[data-t="jogar"]').click();
-     await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();
+     await openOnlineRooms(page);
    }
    await page.locator('[name=email]').fill(id+"@example.org");
    await page.locator('[name=password]').fill("setup-test-only");
@@ -160,7 +164,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
      await page.locator("#roomBack").click();
      await page.locator("#settingsOpenAccount").waitFor();
      await page.locator('[data-t="jogar"]').click();
-     await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();
+     await openOnlineRooms(page);
    }
    await page.locator("#matchFind").waitFor();
    const lobby=page.locator(".online-lobby");
@@ -187,7 +191,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  assert.equal(await black.evaluate(()=>onlineRoom.session),null);
  assert.equal(await white.evaluate(()=>!!onlineRoom.session),true);
  await black.locator('[data-t="jogar"]').click();
- await black.locator('[data-network="online"]').click(); await black.locator("#networkSetupOpen").click();
+ await black.locator('[data-network="online"]').click();
  await black.getByText("Depois de entrar, você escolhe o ritmo e busca um adversário.",{exact:true}).waitFor();
  await black.locator('[name=email]').fill("black@example.org");
  await black.locator('[name=password]').fill("setup-test-only");
@@ -200,7 +204,8 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  // The limit of the person comes with its reason: waiting would not solve it.
  full=true;await white.locator("#roomOptions").evaluate(node=>{node.open=true;});await white.locator("#roomCreate").click();await white.getByText("Você já tem quatro salas abertas.").first().waitFor();
  await white.locator("#roomCreate").click();
- assert.equal(await white.locator("#roomCode").inputValue(),code);
+ assert.equal(await white.locator("#roomCode").textContent(),code);
+ assert.deepEqual(await white.locator("#roomCode").evaluate((node,code)=>{node.click();return [getSelection().toString().replace(/\s/g,""),node.children.length];},code),[code,6]); // six groups to read, one code to select
  // O código tem de estar à vista, com um botão para copiar, e a mensagem inteira pode ser colada.
  await white.locator("#roomInviteCopy").click();
  await white.waitForFunction(()=>/copi/.test(document.querySelector("#roomInviteStatus")?.textContent));
@@ -209,6 +214,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  await black.locator("#roomInput").fill("Jogue comigo: cole o código "+code.toUpperCase()+". https://example.org/");
  assert.equal(await black.locator("#roomInput").inputValue(),code);
  await white.waitForFunction(()=>roomRealtime?.ready&&!onlineRoom.pending);
+ await black.locator("#roomInput").fill("1234 5678 90AB CDEF-1234 5678");assert.equal(await black.locator("#roomInput").inputValue(),code,"lido em voz alta, em grupos");
  await black.locator("#roomInput").fill(code);
  await black.locator("#roomJoin button").click();
  await black.waitForFunction(()=>onlineRoom.room?.status==="playing");
@@ -227,10 +233,9 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  assert.equal(await black.locator("#clockBottom").getAttribute("data-color"),"b");
  assert(await white.locator("#clockBottom").isVisible());
  assert.equal(await white.locator("#appNav").isVisible(),false);
- await white.locator("#workspaceOptions").click();
- assert(await white.locator("#appNav").isVisible());
- await white.keyboard.press("Escape");
- assert.equal(await white.locator("#appNav").isVisible(),false);
+ // Nada a fazer no tabuleiro aqui: sem três pontos. A seta do alto sai sem desistir e a partida espera aberta.
+ assert.equal(await white.locator("#workspaceOptions").isVisible(),false);
+ assert(await white.locator("#gameFocusBack").isVisible());
  await white.evaluate(async()=>{
    const session=onlineRoom.session;
    session.expiresAt=0;
@@ -254,7 +259,7 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  assert.deepEqual(game.moves,["e2e4","e7e5"]);
  assert.equal(await black.evaluate(()=>g.get("e4").type),"p");
  assert.equal(await black.evaluate(()=>roomCanMove()),false);
- await black.locator("#gameScore summary").click();
+ if (!await black.locator("#gameScore").evaluate(node=>node.open)) await black.locator("#gameScore summary").click(); // on the computer it opens by itself
  const score=black.getByRole("table",{name:"Lances da partida"});
  assert.deepEqual(await score.locator("tbody td").allTextContents(),["e4","e5"]);
  assert.equal(await score.locator("button,a").count(),0);
@@ -288,13 +293,16 @@ const users={white:"10000000-0000-4000-8000-000000000001",black:"10000000-0000-4
  // A partida pela internet fica no histórico, uma vez só, e se revê dali mesmo.
  await white.locator("#roomReview").waitFor();
  assert.deepEqual(await white.evaluate(()=>H.map(x=>[x.variant,x.mine,x.r,x.time,x.mv.length,x.finish.reason])),[["online","w","Empate","Rápida",3,"Acordo"]]);
+ await acceptQuestions(white,false);await acceptQuestions(black,false); // nothing goes to the account in this test
+ await closeEndCard(white);
  await white.locator("#roomExit").click();
  await black.evaluate(()=>roomSend({type:onlineRoom.simultaneous?"simulState":"state"}));
+ await closeEndCard(black);
  await black.locator("#roomExit").click();
  await white.locator(".online-choice").filter({hasText:"Blitz"}).click();
  await white.locator(".online-choice").filter({hasText:"Competitiva"}).click();
  await white.locator('[data-t="jogar"]').click();
- await white.locator('[data-network="online"]').click(); await white.locator("#networkSetupRooms").click();
+ await openOnlineRooms(white);
  assert(await white.locator('[name=onlinePace][value=blitz]').isChecked());
  assert(await white.locator('[name=onlineMode][value=ranked]').isChecked());
  assert.deepEqual(await white.evaluate(()=>readSaved("lcOnlineLobby",{})),{speed:"blitz",competitive:true});

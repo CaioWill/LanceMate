@@ -14,7 +14,7 @@ const URL=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.ht
     const p=inCourse(await c.newPage());p.setDefaultTimeout(15000);p.on("pageerror",e=>errors.push(e.message));await p.goto(URL);await go(p);return p;
   };
   const go=async p=>{await p.locator(".en-hero button").first().click();await p.locator(".en-foot,.en-bar,h1").first().waitFor();};
-  const D=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish"))),tap=(p,a)=>p.locator(`[data-a=${a}]`).first().click(),fits=async(p,w)=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+": sai para o lado");
+  const D=p=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish"))),tap=(p,a)=>p.locator(`[data-a=${a}]`).first().click(),fits=async(p,w)=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+": sai para o lado");
   const say=p=>p.evaluate(()=>window.falas.splice(0));
   try{
     const probe=await open({width:390,height:844},[{k:"free",id:"23.F"}],"23");

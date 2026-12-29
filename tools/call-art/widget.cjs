@@ -2,7 +2,7 @@
 "use strict";
 // The people of the call widget: the whole drawings of the call, still, as pictures for Android. The plain colour behind each
 // one goes apart, to call_colors.xml: the widget paints it to its own edges, so nobody is cut or stretched in any size.
-// A blink and a soft smile go in two layers over the picture: only the piece that changes, in its place (an inset in fractions), so the
+// A blink and a smile use disjoint layers over the picture: only the piece that changes, in its place (an inset in fractions), so the
 // launcher keeps little in memory.
 //   node tools/call-art/widget.cjs            draws them again (needs playwright and LANCE_CHROMIUM, as the browser tests do)
 //   node tools/call-art/widget.cjs --conferir only says whether the drawings changed after the pictures were made
@@ -10,7 +10,7 @@ const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypt
 const Faces=require("../../app/core/call-faces.js");
 const SIDE=640,CROP="-40 0 480 480",NOTE=path.join(__dirname,"widget.sha256");
 const BACK=/<rect width='400' height='480' fill='(#[0-9a-f]{6})'\/>/;
-const LAYERS=[["blink",{olhos:"fechados"}],["smile",{olhos:"sorrindo"}]];
+const LAYERS=[["blink",{olhos:"fechados"}],["smile",{boca:"riso"}]];
 const faces=Object.keys(Faces.JEITO).map(id=>{const svg=Faces.foto(id,{},CROP),back=svg.match(BACK);if(!back)throw Error("sem cor de fundo: "+id);return [id,svg.replace(BACK,""),back[1],...LAYERS.map(([,look])=>Faces.foto(id,look,CROP).replace(BACK,""))];}),mark=crypto.createHash("sha256").update(JSON.stringify([SIDE,faces])).digest("hex");
 if (process.argv.includes("--conferir")) {
   if (fs.readFileSync(NOTE,"utf8").trim()!==mark) {console.error("Os rostos da ligação mudaram: rode node tools/call-art/widget.cjs");process.exit(1);}

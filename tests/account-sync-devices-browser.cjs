@@ -7,7 +7,7 @@ if (!process.features.typescript) {
   if (!run) {console.error("FAIL este Node não lê TypeScript: diga outro em LANCE_TS_NODE");process.exit(1);}
   process.exit(spawnSync(run,["--no-warnings",__filename,...process.argv.slice(2)],{stdio:"inherit",env:{...process.env,ELECTRON_RUN_AS_NODE:"1"}}).status??1);
 }
-const assert=require("node:assert/strict"),{openDevices}=require("./account-sync-devices.cjs"),wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+const assert=require("node:assert/strict"),{openDevices,until}=require("./account-sync-devices.cjs"),wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 const only=process.argv[2],times={};
 /* As partes chegam uma depois da outra: espera as duas ficarem iguais. Se em 20 s não ficarem, é defeito. */
 const alike=async(a,b)=>{const until=Date.now()+20000,parts=["games","notes","rating","puzzles","puzzleRating","notebook","english","days"];for (;;) {const [x,y]=[await a.has(),await b.has()],off=parts.filter(k=>!require("node:util").isDeepStrictEqual(x[k],y[k]));
@@ -91,8 +91,8 @@ const cases={
   },
   async "fechado à força: o aparelho abre velho, no meio de um exercício, e não apaga da conta o que tinha recebido"(o) {
     const a=await o.device("celular"),b=await o.device("tablet");await a.sentence("1.A1");await a.signIn("ana");await a.on();await b.signIn("ana");await b.sees("frase",x=>x.english.includes("1.A1"));
-    const old=await b.page.evaluate(()=>localStorage.getItem("lcEnglish"));await a.sentence("1.A2");await b.sees("frase",x=>x.english.includes("1.A2"));await wait(4000);await a.offline(true);
-    await b.offline(true);await b.context.addInitScript(old=>{if (!localStorage.getItem("teste-velho")) {localStorage.setItem("teste-velho","1");localStorage.setItem("lcEnglish",old);}},old);await b.reopen();assert.deepEqual((await b.has()).english,["1.A1"],"o teste não deixou o aparelho velho");
+    const old=await b.page.evaluate(()=>top.bigSaved.get("lcEnglish"));await a.sentence("1.A2");await b.sees("frase",x=>x.english.includes("1.A2"));await wait(4000);await a.offline(true);
+    await b.offline(true);await b.page.evaluate(async old=>{appShell.freeze();bigSaved.set({lcEnglish:old});await bigSaved.settled();},old);await b.reopen();assert.deepEqual((await b.has()).english,["1.A1"],"o teste não deixou o aparelho velho");
     await b.course();await b.page.frameLocator("#englishFrame").locator("[data-a=focus]").first().click();await b.page.waitForFunction(()=>document.querySelector("#englishFrame").contentWindow.EnglishCourse.busy());
     const saved=async()=>Object.keys(require("../app/core/english-merge.js").open((await o.server.db.query("select payload from public.english_progress")).rows[0].payload).M.done).sort();
     await b.page.evaluate(()=>{const D=document.querySelector("#englishFrame").contentWindow.EnglishStore.data;D.M.done["1.A5"]={ok:true,ts:Date.now(),times:1};});await b.offline(false);await b.page.evaluate(()=>accountSync.touch());await wait(9000);assert((await saved()).includes("1.A2"),"o velho foi por cima do novo: "+await saved());
@@ -154,7 +154,9 @@ const cases={
     let x=await t.has();assert(only(x,"bia"),"misturou: "+JSON.stringify([x.games,x.notebook]));assert.deepEqual(x.english,["1.A2"]);assert.deepEqual(await t.asked(),[],"perguntou");
     await t.game("jogo da bia no tablet",-7);await cb.sees("a partida da bia",x=>x.games.length===2);await t.signOut();assert(only(await t.has(),"bia"));
     // A ana volta, sem baixar nada que não seja dela, e o que faz continua indo só para a conta dela.
-    await enter("ana",x=>x.games.includes("da ana"),"o progresso da ana");x=await t.has();assert(only(x,"ana"));assert.deepEqual(x.english,["1.A1"]);assert.equal(x.puzzles,1);await alike(t,ca);
+    await enter("ana",x=>x.games.includes("da ana"),"o progresso da ana");x=await t.has();assert(only(x,"ana"));assert.deepEqual(x.english,["1.A1"]);assert.equal(x.puzzles,1);
+    assert.deepEqual(await t.page.evaluate(()=>Object.keys(readSaved("lcEnglish",null)?.M?.done??{})),["1.A1"],"inglês salvo ao voltar à conta da Ana");
+    await alike(t,ca);
     await t.game("outra da ana");await ca.sees("outra da ana",x=>x.games.length===2);await t.signOut();await enter("bia",x=>x.games.length===2,"a bia de novo");await alike(t,cb);assert(only(await ca.has(),"ana"));assert(only(await cb.has(),"bia"));
   },
   async "dois irmãos em duas abas: a aba velha não escreve no progresso do outro"(o) {
@@ -164,10 +166,14 @@ const cases={
     const old=await t.context.newPage();old.on("pageerror",e=>o.errors.push("aba velha: "+e.message));await old.goto(process.env.LANCE_TEST_URL);await old.waitForFunction(()=>typeof historyReady!=="undefined"&&onlineRoom.session);
     await old.evaluate(async()=>{await historyReady;window.old=1;openShellDestination("english");await new Promise(ok=>appShell.whenReady(ok));const store=document.querySelector("#englishFrame").contentWindow.EnglishStore;store.data.began=true;store.data.M.done["1.A9"]={ok:true,ts:Date.now(),times:1};});
     await t.signOut();const born=await t.born();await t.signIn("bia");await t.page.waitForFunction(born=>window.born!==born,born,{timeout:20000});await t.sees("o da bia",x=>x.games.join()==="da bia");
-    await old.waitForFunction(()=>!window.old&&typeof historyReady!=="undefined"&&onlineRoom.session,null,{timeout:8000});await old.evaluate(()=>historyReady).catch(()=>{});
-    // O progresso da Bia chega da conta depois de a aba abrir: a aba tem de se atualizar sozinha, nos mesmos 8 s.
-    await old.waitForFunction(()=>!window.old&&typeof historyReady!=="undefined"&&onlineRoom.session&&H.length,null,{timeout:8000}).catch(()=>{});
-    assert.deepEqual(await old.evaluate(()=>H.map(x=>x.opponent)),["da bia"],"a aba velha continuou com a ana");
+    // A troca de pessoa e a chegada da primeira partida podem recarregar a aba separadamente.
+    // Observe o histórico na mesma página em que ficou pronto, sem ignorar falhas de navegação.
+    const opponents=await until(old,async()=>{
+      if(window.old||typeof historyReady==="undefined"||!onlineRoom.session)return false;
+      await historyReady;
+      return H.length?H.map(game=>game.opponent):false;
+    },8000);
+    assert.deepEqual(opponents,["da bia"],"a aba velha continuou com a ana");
     await old.evaluate(()=>addHistoryGame({d:"25/12/2026",playedAt:Date.now(),m:"bot",variant:"bot",r:"Empate",mv:["e4","e5"],fav:0,c:"w",opponent:"na outra aba da bia",dl:1,ratingAfter:{...RT}}));
     await c.sees("a partida da outra aba",x=>x.games.includes("na outra aba da bia"));await t.reopen();await wait(3000);const x=await t.has();assert(!x.games.some(g=>/ana$/.test(g)),"misturou: "+x.games);assert.deepEqual(x.english,["1.A2"],"o inglês da ana foi para a bia");
     assert(!/da ana|1\.A1|1\.A9/.test(JSON.stringify([(await o.server.db.query("select * from public.account_sync where player_id=$1",[o.server.people.bia])).rows,(await o.server.db.query("select payload from public.english_progress where player_id=$1",[o.server.people.bia])).rows])));
@@ -185,6 +191,13 @@ const cases={
     await t.game("primeira da conta nova");await wait(5000);await t.signOut();born=await t.born();await t.signIn("ana");await t.page.waitForFunction(born=>window.born!==born,born,{timeout:20000});await t.sees("ana",x=>x.games.join()==="de quem não tem conta");
     // Os dois eram da mesma pessoa: ela junta, em Sincronização.
     await t.on();await wait(5000);await t.page.evaluate(()=>void openSync());await t.page.locator("#syncMine").waitFor();born=await t.born();await t.page.locator("#syncMine").click();await t.page.waitForFunction(born=>window.born!==born,born,{timeout:25000});await t.sees("os dois juntos",x=>x.games.length===2&&x.notebook.length===1);await t.on();
+  },
+  async "uma conta vazia passa pelo aparelho: quem volta e sai continua vendo o seu"(o) {
+    const t=await o.device("tablet");await t.game("da ana");await t.note("ana");await t.signIn("ana");await t.on();await wait(4000);await t.signOut();
+    let born=await t.born();await t.signIn("bia");await t.page.waitForFunction(born=>window.born!==born,born,{timeout:20000});await t.sees("bia vazia",x=>!x.games.length);await t.on();await t.signOut();await wait(1500);
+    born=await t.born();await t.signIn("ana");await t.page.waitForFunction(born=>window.born!==born,born,{timeout:20000});await t.sees("ana",x=>x.games.join()==="da ana");await t.on();born=await t.born();await t.signOut();await wait(2500);
+    assert.equal(await t.born(),born,"a página abriu de novo sozinha");const x=await t.has();assert.deepEqual([x.games,x.notebook],[["da ana"],["ana"]],"o progresso sumiu da tela");
+    assert.deepEqual(await t.page.evaluate(async()=>(await accountPeople.others("")).filter(one=>!one.owner)),[],"guardou uma gaveta vazia");
   },
   async "queda no meio da troca: ou antes, ou depois, nunca misturado"(o) {
     const t=await o.device("tablet");await t.game("da ana");await t.note("ana");await t.puzzle(1);await t.signIn("ana");await t.on();await wait(4000);await t.signOut();
@@ -227,7 +240,7 @@ const cases={
   let bad=0;
   for (const [name,work] of Object.entries(cases)) if (!only||name.includes(only)) {
     const o=await openDevices({without:/sem a 048/.test(name)?["048"]:[]});
-    let limit;try {await Promise.race([work(o),new Promise((_,no)=>{limit=setTimeout(()=>no(new Error("passou de 4 minutos")),240000);})]);clearTimeout(limit);assert.deepEqual(o.errors,[]);console.log("ok "+name);} catch (e) {bad++;console.log("FALHOU "+name+"\n  "+e.message);if (process.env.LANCE_SYNC_LOG) {console.log(o.server.log.map(x=>x.type+" "+x.status+" "+x.up+"/"+x.down).join("; "));for (const d of o.all) console.log(d.name,JSON.stringify(await d.page.evaluate(()=>({sync:readSaved("lcSync",null),on:accountSync.mine(),asked:window.asked,erros:window.__e,estado:accountSync.state()})).catch(e=>e.message)));}
+    let limit;try {await Promise.race([work(o),new Promise((_,no)=>{limit=setTimeout(()=>no(new Error("passou de 4 minutos")),240000);})]);clearTimeout(limit);assert.deepEqual(o.errors,[]);console.log("ok "+name);} catch (e) {bad++;console.log("FALHOU "+name+"\n  "+(e.stack||e.message));if (process.env.LANCE_SYNC_LOG) {console.log(o.server.log.map(x=>x.type+" "+x.status+" "+x.up+"/"+x.down).join("; "));for (const d of o.all) console.log(d.name,JSON.stringify(await d.page.evaluate(()=>({sync:readSaved("lcSync",null),on:accountSync.mine(),asked:window.asked,erros:window.__e,estado:accountSync.state()})).catch(e=>e.message)));}
     if (process.env.FOTO) for (const d of o.all) await d.page.screenshot({path:process.env.FOTO+"-"+d.name+".png"}).catch(()=>{});} finally {await o.close();}
   }
   console.log("tempos em ms: "+JSON.stringify(times));if (bad) {console.error("FAIL "+bad+" casos");process.exit(1);}console.log("PASS dois aparelhos e uma conta");process.exit(0);

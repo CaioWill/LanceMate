@@ -24,7 +24,7 @@ Erro: abre o jogo. } (3... Bc5 4. c3 { calmo } (4. b4 Bxb4) 4... Nf6) 4. Nxe5 $1
     await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");await page.evaluate(()=>historyReady);
     const games=()=>page.evaluate(async()=>(await savedHistory()).entries.map(x=>x.game));
     const send=async text=>{await openSettings(page,"settingsAccount");const status=page.locator("#pgnFileStatus");await status.evaluate(node=>{node.textContent="";});await page.locator("#pgnOpen").click();await page.locator("#localImport").setInputFiles({name:"a.pgn",mimeType:"application/x-chess-pgn",buffer:Buffer.from(text)});await page.waitForFunction(()=>/\S/.test(document.querySelector("#pgnFileStatus").textContent)&&!/Lendo/.test(document.querySelector("#pgnFileStatus").textContent));return status.innerText();};
-    const out=async index=>{await page.evaluate(()=>selectTab("hist"));const save=page.waitForEvent("download");await page.getByRole("button",{name:"Exportar PGN"}).nth(index).click();return readFile(await (await save).path(),"utf8");};
+    const out=async index=>{await page.evaluate(()=>selectTab("hist"));const save=page.waitForEvent("download");await page.locator(".history-dots").nth(index).click();await page.locator(".pgnExport").nth(index).click();return readFile(await (await save).path(),"utf8");};
 
     await send(file);let [game]=await games();
     assert.deepEqual(game.notes,{0:"Aula de quinta.",5:"(3... Bc5 4. c3 calmo (4. b4 Bxb4) 4... Nf6)",6:"Erro: abre o jogo.",8:"e agora?"},"os comentários do arquivo se perderam");

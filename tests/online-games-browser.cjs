@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 "use strict";
-// "Buscar minhas partidas" against recorded shapes of the two public services: nothing leaves this computer.
+// "Importar do Lichess ou Chess.com" against recorded shapes of the two public services: nothing leaves this computer.
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {openHistory,openWorkspace}=require("./navigation-helpers.cjs");
@@ -33,7 +33,7 @@ const pgn=(white,black,result,at,line,more="")=>`[Event "Teste"]\n[Site "?"]\n[D
     await openWorkspace(page,base);await openHistory(page);
     assert.deepEqual(asked,[],"nothing is asked before the tap");
     const status=page.locator("#onlineGamesStatus"),submit=page.locator("#onlineGames [type=submit]");
-    const open=async()=>{await page.locator("#historyOnline").click();await page.locator("#onlineGames[open]").waitFor();};
+    const open=async()=>{if(!await page.locator("#historyOnline").isVisible())await page.locator("[data-history-fold=bring] > summary").click();await page.locator("#historyOnline").click();await page.locator("#onlineGames[open]").waitFor();};
     const says=async text=>page.waitForFunction(text=>document.querySelector("#onlineGamesStatus")?.textContent.includes(text),text);
     const games=()=>page.evaluate(()=>H.map(game=>[game.players.join("-"),game.mine??null,game.r,game.mv.length]));
     await open();
@@ -70,12 +70,12 @@ const pgn=(white,black,result,at,line,more="")=>`[Event "Teste"]\n[Site "?"]\n[D
     // Fits in the three languages and closes with Escape.
     for(const language of ["en","es"]){
       await page.evaluate(language=>{localStorage.setItem("lcLanguage",language);localStorage.setItem("lclang",language);uiLanguage=language;selectTab("hist");},language);
-      await page.locator("#historyOnline").waitFor();await open();
+      await page.locator("#historyOnline").waitFor({state:"attached"});await open();
       assert.ok(await page.evaluate(()=>{const dialog=document.querySelector("#onlineGames");return dialog.scrollWidth<=dialog.clientWidth&&[...dialog.querySelectorAll("button,select,input[type=text]")].every(item=>item.getBoundingClientRect().height>=44);}));
-      assert.equal(await page.locator("#onlineGames h2").textContent(),language==="en"?"Find my games":"Buscar mis partidas");
+      assert.equal(await page.locator("#onlineGames h2").textContent(),language==="en"?"Import from Lichess or Chess.com":"Importar de Lichess o Chess.com");
       await page.keyboard.press("Escape");await page.waitForFunction(()=>!document.querySelector("#onlineGames"));
     }
     assert.deepEqual(errors,[]);
-    console.log("Buscar minhas partidas: dois sites, cancelar, limite, repetidas, cor do jogador, análise real, três idiomas e só os dois endereços.");
+    console.log("Importar do Lichess ou Chess.com: dois sites, cancelar, limite, repetidas, cor do jogador, análise real, três idiomas e só os dois endereços.");
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

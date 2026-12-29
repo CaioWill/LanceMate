@@ -14,13 +14,13 @@ const VERSION=fs.readFileSync(path.join(__dirname,"../android/AndroidManifest.xm
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[],outside=[];
   const open=async(o={})=>{
     const c=await browser.newContext({viewport:{width:384,height:832},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce",permissions:["clipboard-read","clipboard-write"],...o.ctx});
-    await c.addInitScript(o=>{if(!localStorage.lcCourse)localStorage.setItem("lcCourse",'"english"');if(o.prefs)localStorage.setItem("lcPrefs",JSON.stringify(o.prefs));const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}
+    await c.addInitScript(o=>{if(!localStorage.lcCourse)localStorage.setItem("lcCourse",'"english"');if(o.prefs)localStorage.setItem("lcPrefs",JSON.stringify(o.prefs));const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}
       if(o.voz)window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};
       if(o.app){window.enviados=[];window.LanceFiles={shareReports:t=>{window.enviados.push(t);return true;},deviceState:()=>'{"version":"9.8.7"}'};}},{voz:o.voz,app:o.app,prefs:o.prefs});
     const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith(base)&&!/^(data|blob):/.test(r.url()))outside.push(r.url());});
     await p.goto(EN);return p;
   };
-  const D=p=>p.evaluate(()=>JSON.parse(localStorage.lcEnglish)),tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),
+  const D=p=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish"))),tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),
     // a janela é a do app, igual nos dois cursos
     W=p=>p.app.locator(".content-report-dialog"),R=p=>p.evaluate(()=>JSON.parse(localStorage.lcContentReports||"[]")),
     pick=(p,k)=>W(p).locator({guardar:".social-primary",fechar:"[data-social-close]"}[k]||`[data-kind=${k}]`).click();
@@ -83,7 +83,7 @@ const VERSION=fs.readFileSync(path.join(__dirname,"../android/AndroidManifest.xm
     const many=Array.from({length:120},(_,i)=>({...l[1],id:"r"+i,lugar:undefined})),old=[null,3,{id:"x"},{...l[1],categoria:"zzz"},{...l[1],trecho:{}},...many];
     for(const course of ["english","chess"]){
       await p.app.evaluate(c=>{localStorage.removeItem("lcContentReports");localStorage.setItem("lcCourse",JSON.stringify(c));},course);await p.app.evaluate(s=>sessionStorage.setItem("seed",s),JSON.stringify({...ses([{k:"new",id:"1.A1"}]),reports:old}));
-      await p.app.reload();await p.app.waitForFunction(()=>!document.documentElement.dataset.startup&&JSON.parse(localStorage.lcContentReports||"[]").length===120&&!JSON.parse(localStorage.lcEnglish).reports.length);
+      await p.app.reload();await p.app.waitForFunction(()=>!document.documentElement.dataset.startup&&JSON.parse(localStorage.lcContentReports||"[]").length===120&&!JSON.parse(top.bigSaved.get("lcEnglish")).reports.length);
       await p.app.reload();await p.app.waitForFunction(()=>!document.documentElement.dataset.startup);assert.equal((await p.app.evaluate(()=>crList())).length,120,course+": sem repetir");assert(await p.app.evaluate(()=>!document.querySelector("#moreReports").hidden));
     }
     assert.equal(await p.app.evaluate(()=>/[\uD800-\uDFFF]$/.test(crClean("a".repeat(299)+"😀",300))),false,"emoji inteiro ou nada");

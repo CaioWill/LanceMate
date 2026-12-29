@@ -10,9 +10,9 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[];
   const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:"block"});
-  await c.addInitScript(()=>{const real=Date.now;Date.now=()=>real()+Number(localStorage.getItem("t_shift")||0);const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}if(!localStorage.getItem("lcCourse"))localStorage.setItem("lcCourse",'"english"');});
+  await c.addInitScript(()=>{const real=Date.now;Date.now=()=>real()+Number(localStorage.getItem("t_shift")||0);const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}if(!localStorage.getItem("lcCourse"))localStorage.setItem("lcCourse",'"english"');});
   const p=inCourse(await c.newPage());p.setDefaultTimeout(10000);p.on("pageerror",e=>errors.push(e.message));
-  const D=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")||"null")),tap=(a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),foot=()=>said(p);
+  const D=()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")||"null")),tap=(a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),foot=()=>said(p);
   const word=t=>p.locator(".en-w",{hasText:new RegExp("^"+t+"$")}).first().click();
   try{
     await p.goto(EN);await p.locator(".en-starts").waitFor();await p.evaluate(()=>sessionStorage.setItem("seed",JSON.stringify({v:2,unit:"1"})));await p.reload();await p.locator(".en-hero").waitFor();
@@ -43,7 +43,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     /* 5. a pergunta escrita usa o mesmo corretor */
     await p.fill("#ans","It were behind the pipe");await tap("check");assert.match(await foot(),/Quase lá!/);await tap("retry");await p.fill("#ans","It was behind the pipe");await tap("check");assert.match(await foot(),/A correção foi sua/);
     d=await D();assert(errs("be")>=1);assert.equal(d.M.done["1.Q1"].ok,false);
-    for(let i=0;i<6&&!(await p.locator("[data-a=finish]").count());i++){if(await p.locator("#ans").count()){const m=await p.evaluate(()=>{const Z=JSON.parse(localStorage.lcEnglish).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(EnglishPoints.sentences).concat(EnglishPoints.R).find(s=>s.id===id).model;});await p.fill("#ans",m);await tap("check");}await tap("next");}
+    for(let i=0;i<6&&!(await p.locator("[data-a=finish]").count());i++){if(await p.locator("#ans").count()){const m=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(EnglishPoints.sentences).concat(EnglishPoints.R).find(s=>s.id===id).model;});await p.fill("#ans",m);await tap("check");}await tap("next");}
     await tap("finish");assert.match(await p.locator("[data-a=ler]").innerText(),/Ler\s+pronto/);assert.match(await p.locator("[data-a=ler]").getAttribute("class"),/en-done/);
     ok("quatro perguntas, uma escrita");
     /* 6. o cartão da palavra da história: reconhecer, lembrar na hora, usar na frase no outro dia, sem desenho e com a frase */
@@ -59,5 +59,16 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     }
     ok(n+" palavras com significado em "+units.length+" histórias");
     assert.deepEqual(errors,[]);console.log("Ler: aprovado.");
+    /* voltar à lição antes de as palavras dela chegarem: o app espera por elas, e o cartão vem inteiro */
+    const w=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:"block"}),late=[];let slow=false;
+    await w.addInitScript(()=>{localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}});
+    await w.route("**/english-lesson-9.js",async route=>{if(slow)await new Promise(done=>setTimeout(done,1500));await route.continue();});
+    const lap=inCourse(await w.newPage());lap.setDefaultTimeout(10000);lap.on("pageerror",e=>late.push(e.message));await lap.goto(EN);
+    const far=await lap.evaluate(()=>EnglishIndex.find(u=>u.id==="9").words[0]);slow=true;
+    await lap.evaluate(id=>sessionStorage.setItem("seed",JSON.stringify({v:2,unit:"1",began:true,cards:{[id]:{lv:1,due:0,n:1,err:0}},ses:{title:"Cartões",items:[{k:"card",id}],at:Date.now(),i:0,hit:{},add:0,res:[],st:"ask",try:0}})),far);
+    await lap.reload();await lap.waitForFunction(()=>EnglishPoints.units.some(u=>u.id==="1"));await lap.evaluate(()=>EnglishCourse.day());
+    assert.equal(await lap.evaluate(()=>EnglishPoints.units.some(u=>u.id==="9")),false,"a prova precisa tocar antes de as palavras chegarem");
+    await lap.locator(".en-hero [data-a=focus]").click();await lap.locator("[data-a=opt]").first().waitFor();assert.deepEqual(late,[]);await w.close();
+    ok("voltar à lição antes de as palavras chegarem espera por elas");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

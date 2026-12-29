@@ -182,6 +182,19 @@ Ficam em `supabase/optional`, fora das migrações automáticas, cada uma com o 
 
 `supabase/optional/050_waiting_invites.sql` é uma **proposta não aplicada**. Com o app aberto, saber se chegou convite deixa de gastar uma chamada da função `rooms` a cada 3 minutos: a pergunta vai ao banco, que responde só quantidades, e a lista só é pedida quando há algo novo. Sem ela, o app continua como antes, mas pergunta a cada 30 minutos com a página fora da vista. `050_waiting_invites.down.sql` desfaz.
 
+`supabase/optional/052_community_votes.sql` é uma **proposta não aplicada**. Ela abre a Comunidade: quem enviou uma sugestão pode deixar que as outras contas a vejam, alguém da equipe com `community.review` lê o texto antes de ele aparecer, e cada conta tem um voto por sugestão, a favor ou contra. O pedido diz como o voto deve ficar (`vote`: 1, -1 ou 0): repetir não soma, trocar de lado leva o mesmo voto e 0 retira. A lista ordena pela diferença entre a favor e contra. A primeira versão desta proposta tinha `up: true/false`, em que `false` só retirava o apoio; ela nunca foi aplicada, e o pedido antigo é recusado em vez de virar voto contra. Envio antigo continua só com a equipe até o autor autorizar. A lista nunca traz o autor nem a resposta da equipe, e a equipe vê só totais. Não gasta chamada da função `rooms` e não pede nova publicação dela. Sem a proposta, a tela continua como a lista pessoal. A volta atrás apaga os votos e as autorizações, e nenhuma sugestão. Conferência: `online/community-votes.test.mjs`.
+
+`supabase/optional/053_vault.sql` é uma **proposta não aplicada**. Com ela, o progresso do inglês vai inteiro para a conta: o histórico e os textos dos erros moram em arquivos comprimidos no Storage (espaço privado `progresso`), e o banco guarda só quais arquivos valem. Assim uma conta com 5.000 palavras ocupa perto de 250 KB em arquivos, e quase nada do banco.
+
+- **Gravar:** o app pede uma licença, envia o arquivo direto ao Storage e faz valer (`lance_vault_ticket`, o envio, `lance_vault_commit`). Se outro aparelho gravou antes, é recusado, junta e tenta de novo. O que cai no meio não vale para ninguém.
+- **Tamanho do envio:** só o que mudou, perto de 1 KB por sessão. A cada 20 mudanças, ou quando elas passam de um quarto do total, vai um arquivo completo novo.
+- **Proteção:** só grava quem tem licença, só no caminho dela, uma vez. Pelo app ninguém troca nem apaga arquivo. O completo anterior e as mudanças dele ficam 7 dias em reserva, e refazem um arquivo estragado.
+- **Limites:** 4 MB por arquivo, 8 MB por conta e 900 MB no total; a tabela `lance_vault.rules` guarda os números. No limite, nada novo entra, e o que está lá continua a ser lido.
+- **Limpeza:** [schedule-vault.sql](supabase/ops/schedule-vault.sql) chama a função `rooms` de hora em hora, só quando há o que apagar. Os arquivos saem pela API do Storage; pelo SQL ficariam perdidos lá. Excluir a conta apaga os arquivos dela.
+- **App até a 1.3.5:** continua em `english_progress`. O app novo junta o que ele gravou e mantém essa cópia em dia por 90 dias depois da última gravação de um app antigo.
+
+Exige a 032 e a 048. Sem ela, o app faz como antes. Para voltar atrás: esvaziar o espaço e aplicar `053_vault.down.sql`. `node --test online/vault.test.mjs` confere num banco local.
+
 `supabase/optional/037_local_awards.sql` é uma **proposta não aplicada**. Ela faz o mesmo com as conquistas conferidas pelo aparelho, até 128 KiB por conta. Sem ela, "Conquistas" não aparece na janela Sincronização. A volta atrás está em `037_local_awards.down.sql`. `node --test online/local-awards.test.mjs` confere num banco local.
 
 `supabase/optional/034_match_strength.sql` troca só a função da fila: a busca começa por quem tem até 150 pontos de diferença naquele ritmo, aceita 300 depois de 10 segundos, 600 depois de 20 e qualquer força depois de 30. Quem espera procura de novo a cada consulta. `node --test online/match-strength.test.mjs` confere num banco local.

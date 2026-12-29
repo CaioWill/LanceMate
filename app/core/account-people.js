@@ -8,7 +8,7 @@
 const accountPeople=(()=>{
   const PERSON="lcPerson", DRAWER="person:", TOLD="lcPersonTold", CHANGED="lcChangedWhole";
   const KEYS=[...DATA_KEYS.filter(key=>key!=="lch"),"lcStudyAwards","lcRewards","lcServerAwards","lcNextStep","lcDailyPuzzles","lcGuideVisits","lcOnlineGames",
-    "lcOpenMatch","lcArena","lcNotices","lcCall","lcMeasuresSeen","lcEnglishBefore","lcSync",PERSON];
+    "lcOpenMatch","lcArena","lcNotices","lcFollow","lcCall","lcMeasuresSeen","lcEnglishBefore","lcSync",PERSON];
   const LOOK=["lcPrefs","lcv","lcCourse"]; // who opens the app for the first time finds it in the language and with the size of letters it already had
   const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,"0")).join("");
   /* The name under which small stores outside the journal keep what is of this person. Empty is who was here before there were two. */
@@ -24,14 +24,15 @@ const accountPeople=(()=>{
     });
     return list.filter(one=>one.owner!==key&&!one.left).sort((a,b)=>b.at-a.at);
   }
-  async function turnBody(to,{mine="",tell=true}) {
+  async function turnBody(to,{mine="",tell=true,nobody=false}) {
     const store=await requireSavedHistory();
     await playerStudy.ensure();
     const {revision,entries}=await savedHistory({includeAnalysis:true}), row=playerStudy.row(), token=playerStudy.capture(), now=readSaved("lcSync",null)??{}, from=now.owner??"";
     if (!row||!mine&&from===to) throw new Error("Não foi possível trocar o progresso deste aparelho.");
     const [there,recovery,taken]=await store.studyTransaction("readonly",state=>Promise.all([DRAWER+to,"syncRecovery",DRAWER+from].map(key=>historyRequest(state.get(key)))));
     if (mine&&!there) throw new Error("Não foi possível trocar o progresso deste aparelho.");
-    const raw=Object.fromEntries(KEYS.map(key=>[key,localStorage.getItem(key)])), before={...raw,[SYNC_RECOVERY]:localStorage.getItem(SYNC_RECOVERY)}, id=random();
+    await bigSaved.settled();
+    const raw=Object.fromEntries(KEYS.map(key=>[key,bigSaved.get(key)])), before={...raw,[SYNC_RECOVERY]:localStorage.getItem(SYNC_RECOVERY)}, id=random();
     const after={...Object.fromEntries(KEYS.map(key=>[key,LOOK.includes(key)&&!there?raw[key]:null])),...there?.values,[SYNC_RECOVERY]:null};
     if (!there&&raw.lcPrefs) {
       // What travels with an account (the board, the name of the bot) was chosen by the other person.
@@ -48,13 +49,15 @@ const accountPeople=(()=>{
     let prepared=false;
     appShell.freeze();
     try {
-      await store.prepareRestore(revision,{id,before,after,previousMarker});prepared=true;
+      const [small,big]=bigSaved.split(after);
+      await store.prepareRestore(revision,{id,before:bigSaved.split(before)[0],after:small,previousMarker});prepared=true;
       await store.replace(there?.games??[],revision,{id,applyStudy:async state=>{
         await playerStudy.applyBackupRestore(scoped,state);
         if (there) state.delete(DRAWER+to);
-        state.put(drawer,DRAWER+from+(taken||mine?"#"+id:""));
-      },applySettings:(values,marker,working)=>{
-        if (restoreMarker()!==previousMarker||Object.entries(before).some(([key,value])=>localStorage.getItem(key)!==value)) throw new DOMException("Settings changed during restore","InvalidStateError");
+        // A device without an owner and with nothing on it leaves no drawer: it would open, empty, when the next account leaves.
+        if (!nobody||from||entries.length) state.put(drawer,DRAWER+from+(taken||mine?"#"+id:""));
+      },applyBig:state=>bigSaved.apply(state,big),applySettings:(values,marker,working)=>{
+        if (restoreMarker()!==previousMarker||Object.entries(before).some(([key,value])=>bigSaved.get(key)!==value)) throw new DOMException("Settings changed during restore","InvalidStateError");
         return applyRestoreSettings(values,marker,working);
       }},there?.recovery??null);
     } catch (error) {

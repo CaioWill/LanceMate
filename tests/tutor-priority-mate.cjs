@@ -56,7 +56,8 @@ run(`
   let studio=null,master=null,puzzle=null,learnSection="home";
   const restoreMarker=()=>0,gameInProgress=()=>false,openingLessonActive=()=>false;
   const selectTab=t=>tab=t, openLearn=s=>learnSection=s;
-  const noop=()=>{},list=()=>[],dueLibraryGames=list,repertoireItems=list,dueLessons=list,
+  const PATH_RECORD="course-path-v1",coursePath=()=>({begun:false}),pathStep=()=>null;
+  const noop=()=>{},studyDayStrip={html:()=>"",put(){},moved(){}},learnBackIcon=()=>"",reviewPlace=noop,list=()=>[],dueLibraryGames=list,repertoireItems=list,dueLessons=list,
     guideDueList=list,recognitionAnalysed=noop,tutorTaught=()=>true,autoAnalysis={start:noop,line:()=>"",state:()=>({enabled:false})},reviewConfirm={rest:noop},lanceRules=true,
     appShell={course:()=>"chess",part:()=>null,full:()=>false,busy:()=>false};
   const draw=noop,snd=noop,recognitionGameMove=noop,leaveGame=noop,cancelHistoryScan=noop,

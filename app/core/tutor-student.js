@@ -125,6 +125,8 @@ function tutorBindAfter(root,game,focus) {
 const tutorNextStep=games=>{
   try {return trainingFocus(trainingEvidence(games),curriculumReviewDue(),dueLibraryGames()[0],trainingOpeningReview());} catch (_) {return null;}
 };
+// The hand that asks to wait, drawn with the lines of the other icons.
+const TUTOR_MARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11M10 10.500V4.500a1.500 1.500 0 0 1 3 0v6M13 10.500v-5a1.500 1.500 0 0 1 3 0V12M16 9a1.500 1.500 0 0 1 3 0v5.500a6.500 6.500 0 0 1-12.300 2.900L4.300 13.600a1.500 1.500 0 0 1 2.700-1.600"/></svg>';
 async function renderAfterMatch() {
   const panel=$("#tutorAfter"), game=H[0], shown=tab==="jogar"&&matchOpen&&Boolean(outcome)&&gameSaved&&game?.finish===outcome&&trainingGameEligible(game);
   panel.hidden=!shown;
@@ -203,17 +205,17 @@ const coach={on:false,warned:0,back:0,
     lock=false;
     if (!danger) {st();return fmove(move.san);}
     this.warned++;
-    const dialog=$("#coachDialog");
-    $("#coachText").textContent=uiText("Se você jogar {move}:",{move:localizedNotation(move.san)})+" "+danger.text;
     st(); arrows=danger.square?[[move.from,move.to,TUTOR_INK.move],[...danger.square,TUTOR_INK.threat]]:[]; draw();
-    dialog.returnValue="";
-    dialog.onclose=()=>{
-      if (token!==TK||g.fen()!==position||!this.active()) return;
-      arrows=[];
-      if (dialog.returnValue==="play") return fmove(move.san);
-      this.back++; sel=null; draw(); $("#board")?.querySelector('[tabindex="0"]')?.focus({preventScroll:true});
-    };
-    dialog.showModal();
+    // Only the button plays the move: the ×, a touch outside, Esc and Back are all "go back and think".
+    boardCard.show({key:"tutor",mark:TUTOR_MARK,title:uiText("Espere um pouco"),
+      lines:[uiText("Se você jogar {move}:",{move:localizedNotation(move.san)})+" "+danger.text],
+      actions:[{label:uiText("Voltar e pensar"),value:"back"},{label:uiText("Jogar mesmo assim"),value:"play"}],
+      closed:value=>{
+        if (token!==TK||g.fen()!==position||!this.active()) return;
+        arrows=[];
+        if (value==="play") return fmove(move.san);
+        this.back++; sel=null; draw(); $("#board")?.querySelector('[tabindex="0"]')?.focus({preventScroll:true});
+      }});
   },
   summary() {return !this.warned?uiText("O tutor não precisou avisar nada."):uiText(this.warned===1?"O tutor avisou 1 vez; você voltou atrás em {back}.":"O tutor avisou {count} vezes; você voltou atrás em {back}.",{count:this.warned,back:this.back});}
 };

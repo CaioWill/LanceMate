@@ -8,13 +8,24 @@ const {execFileSync}=require("node:child_process"),path=require("node:path");
 const old=new Map(),KINDS={html:"text/html",js:"text/javascript",css:"text/css",json:"application/json",svg:"image/svg+xml",png:"image/png",webp:"image/webp",woff2:"font/woff2",wasm:"application/wasm"};
 function past(version,file) {const key=version+":app/"+(file||"index.html");if (!old.has(key)) {let body=null;try {body=execFileSync("git",["show",key],{cwd:path.join(__dirname,".."),maxBuffer:64e6,stdio:["ignore","pipe","ignore"]});} catch (_) {}old.set(key,body);}return old.get(key);}
 const host="https://testlance.supabase.co",FEN="8/8/8/4k3/8/4K3/4P3/8 w - - 0 1";
-async function openDevices({without=[],rooms=false,port=0}={}) {
-  const {startAccountServer}=await import("../online/local-account-server.mjs"),server=await startAccountServer({without,rooms,port,origins:[new URL(process.env.LANCE_TEST_URL).origin]});
+// waitForFunction não espera o resultado de um predicado async: a promessa já vale como verdadeira,
+// e um "false" volta na primeira tentativa. Aqui o resultado é aguardado antes de decidir.
+async function until(page,read,ms=30000) {
+  const end=Date.now()+ms;
+  for (;;) {
+    try {const value=await page.evaluate(read);if (value) return value;}
+    catch (error) {if (!/context was destroyed|navigation/i.test(error.message)) throw error;}
+    if (Date.now()>end) throw new Error("não ficou pronto em "+ms/1000+" s");
+    await page.waitForTimeout(100);
+  }
+}
+async function openDevices({without=[],rooms=false,files=false,port=0}={}) {
+  const {startAccountServer}=await import("../online/local-account-server.mjs"),server=await startAccountServer({without,rooms,files,port,origins:[new URL(process.env.LANCE_TEST_URL).origin]});
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox","--mute-audio"]}),errors=[],all=[];
   async function device(name,{viewport={width:390,height:800},skew=0,touch=false,base=process.env.LANCE_TEST_URL,prepare,value,version=null,made=null}={}) {
     // made: um aparelho de verdade, que já traz a página e a própria rede.
     const context=made?.context??await browser.newContext({serviceWorkers:"block",viewport,...(touch?{hasTouch:true,isMobile:true}:{})}),page=made?.page??await context.newPage(),net={off:false};
-    page.on("pageerror",e=>errors.push(name+": "+e.message));
+    if(process.env.VER)page.on("console",m=>/COFRE/.test(m.text())&&console.log(name,m.text()));page.on("pageerror",e=>errors.push(name+": "+e.message));
     // As perguntas do app são respondidas com o botão principal, menos as da sincronização: essas ficam anotadas e valem o que o teste mandar.
     await context.addInitScript(()=>{window.asked=[];new MutationObserver(()=>{const q=document.querySelector("dialog.app-ask[open]:not([data-seen])");if(!q)return;q.dataset.seen=1;const title=q.getAttribute("aria-label")||q.querySelector("h2")?.textContent||"",ours=/progresso|Continuar guardando/.test(title);
       if(ours)window.asked.push(title);const yes=!ours||localStorage.getItem("teste-resposta")!=="no";setTimeout(()=>(yes?q.querySelector(".main"):[...q.querySelectorAll("button")].find(b=>!b.matches(".main"))).click(),30);}).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});});
@@ -45,8 +56,8 @@ async function openDevices({without=[],rooms=false,port=0}={}) {
     const d={name,page,context,
       async offline(off) {net.off=off;if (made) return made.offline(off);if (off) for (const ws of [...lines]) await ws.close().catch(()=>{});await online();},
       async signIn(person) {
-        await page.evaluate(()=>selectTab("online",{account:true}));await page.locator("#roomLogin [name=email]").fill(person+"@example.org");await page.locator("#roomLogin [name=password]").fill("senha-apenas-no-teste");
-        await page.locator("#roomLogin button[type=submit]").click();await page.waitForFunction(()=>Boolean(onlineRoom.session?.userId),null,{timeout:20000});
+        await page.waitForFunction(()=>typeof selectTab==="function"&&typeof onlineRoom!=="undefined"&&!document.documentElement.dataset.startup);await page.evaluate(()=>selectTab("online",{account:true}));await page.locator("#roomLogin [name=email]").fill(person+"@example.org");await page.locator("#roomLogin [name=password]").fill("senha-apenas-no-teste");
+        await page.locator("#roomLogin button[type=submit]").click();await page.waitForFunction(()=>typeof onlineRoom!=="undefined"&&Boolean(onlineRoom.session?.userId),null,{timeout:20000}); // the page may be reloading at this very moment
       },
       asked:()=>page.evaluate(()=>window.asked),answers:say=>page.evaluate(say=>localStorage.setItem("teste-resposta",say),say),
       on:()=>page.waitForFunction(()=>accountSync.mine(),null,{timeout:20000}),
@@ -77,9 +88,28 @@ async function openDevices({without=[],rooms=false,port=0}={}) {
         await page.evaluate(()=>{const c=document.querySelector("#englishFrame").contentWindow.EnglishCourse;c.tab("cartoes");});await frame.locator("[data-a=tab],.en-page").first().waitFor({state:"attached"});
         await page.evaluate(()=>{const w=document.querySelector("#englishFrame").contentWindow;w.EnglishCourse.tab("aprender");w.EnglishCourse.visible(false);w.EnglishCourse.visible(true);});
       },
-      has:()=>page.waitForFunction(()=>typeof historyReady!=="undefined").then(()=>page.evaluate(async()=>{await historyReady;const list=(await historyStore.snapshot({includeAnalysis:false})).entries.map(x=>x.game??x),w=document.querySelector("#englishFrame")?.contentWindow?.EnglishStore?.data,e=w??readSaved("lcEnglish",null),p=readSaved("lcPuzzles",{})??{};
-        return {games:list.map(g=>g.opponent).sort(),notes:Object.fromEntries(list.filter(g=>g.notes&&Object.keys(g.notes).length).map(g=>[g.opponent,g.notes])),rating:readSaved("lcr",null)&&{me:readSaved("lcr",null).me,n:readSaved("lcr",null).n},shown:{me:RT.me,n:RT.n},
-          puzzles:[...puzzleResultList(p)].length,puzzleRating:p.rating??null,notebook:(readSaved("lcNotebook",[])??[]).map(n=>n.note).sort(),prefs:readSaved("lcPrefs",{}),english:Object.keys(e?.M?.done??{}).sort(),days:Object.keys(readSaved("lcDays",null)?.days??{})};})),
+      // EnglishStore starts blank. Only EnglishCourse loads the saved answers and signals readiness.
+      // Wait for initialization, never for a particular answer or account to appear.
+      has:async()=>{
+        return until(page,async()=>{
+          if(typeof historyReady==="undefined")return false;
+          await historyReady;
+          if(document.querySelector("#englishFrame")&&!appShell.ready())return false;
+          const list=(await historyStore.snapshot({includeAnalysis:false})).entries.map(x=>x.game??x);
+          const frame=document.querySelector("#englishFrame");
+          if(frame&&!appShell.ready())return false;
+          const e=frame?frame.contentWindow.EnglishStore.data:readSaved("lcEnglish",null),p=readSaved("lcPuzzles",{})??{};
+          const rating=readSaved("lcr",null);
+          return {
+            games:list.map(g=>g.opponent).sort(),
+            notes:Object.fromEntries(list.filter(g=>g.notes&&Object.keys(g.notes).length).map(g=>[g.opponent,g.notes])),
+            rating:rating&&{me:rating.me,n:rating.n},shown:{me:RT.me,n:RT.n},
+            puzzles:[...puzzleResultList(p)].length,puzzleRating:p.rating??null,
+            notebook:(readSaved("lcNotebook",[])??[]).map(n=>n.note).sort(),prefs:readSaved("lcPrefs",{}),
+            english:Object.keys(e?.M?.done??{}).sort(),days:Object.keys(readSaved("lcDays",null)?.days??{})
+          };
+        });
+      },
       /* espera algo aparecer sozinho e diz quantos milissegundos levou */
       async sees(what,test,ms=30000) {const start=Date.now();for (;;) {const now=await d.has();if (test(now)) return Date.now()-start;if (Date.now()-start>ms) assert.fail(name+": não chegou em "+ms/1000+" s: "+what+"\n"+JSON.stringify(now).slice(0,900));await page.waitForTimeout(100);}}
     };
@@ -87,4 +117,4 @@ async function openDevices({without=[],rooms=false,port=0}={}) {
   }
   return {server,device,errors,all,close:async()=>{await browser.close();await server.close();}};
 }
-module.exports={openDevices,FEN};
+module.exports={openDevices,FEN,until};

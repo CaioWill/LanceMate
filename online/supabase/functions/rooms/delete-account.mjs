@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
+import {emptyFiles} from "./vault-files.mjs";
 // Deletes the signed-in account after a fresh proof of ownership: the password, or a new Google sign-in.
 const FRESH_SECONDS=300;
 
@@ -40,6 +41,8 @@ export async function handleDeleteAccount({user,action,admin,passwordClient,now=
     const {data,error}=await reauth.auth.signInWithPassword({email:user.email,password:secret});
     if (error||data.user?.id!==user.id) return refuse("Não foi possível confirmar sua senha.");
   }
+  // The files go first, while it is still known whose they are. If the Storage fails, their lines stay without an owner and the hourly sweep takes them.
+  await emptyFiles(admin,user.id).catch(()=>{});
   const {error}=await admin.auth.admin.deleteUser(user.id);
   if (error) {
     await reauth?.auth.signOut({scope:"local"});

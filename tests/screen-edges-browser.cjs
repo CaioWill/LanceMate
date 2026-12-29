@@ -70,7 +70,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.en
       await page.evaluate(()=>{selectTab("jogar");mode="2p";timeChoice=[3,2];newGame();});await turn(832,369,"left");await page.waitForTimeout(1200);assert.equal(await hint.count(),0,"nunca sobre a partida");assert.equal(await page.evaluate(()=>screenEdges.own.told),false);
       await turn(384,780,"top");await page.reload();await openWorkspace(page,url);await page.evaluate(()=>selectTab("aprender"));
       await turn(832,339,"left");await hint.waitFor();await shot("dica");assert.deepEqual(await under(page),[]);
-      const box=await hint.boundingBox();assert(box.x>=8&&box.x+box.width<=824&&box.y>=0);
+      const box=await hint.boundingBox();assert(box.x>=8&&box.x+box.width<=824&&box.y>=339/2&&box.y+box.height<=339,"embaixo, longe do título e das abas");
       await hint.locator(".app-notice-open").tap();await page.locator("#screenEdgesTitle").waitFor();assert.equal(await page.evaluate(()=>[tab,screenEdges.own.told].join()),"config,true");
       for (const [w,h,where] of [[384,780,"top"],[832,339,"right"],[384,780,"top"],[832,339,"left"]]) {await turn(w,h,where);await page.waitForTimeout(800);assert.equal(await hint.count(),0,"uma vez só");}
       assert.deepEqual(errors,[]);await context.close();
@@ -94,7 +94,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.en
       // Inglês, frase para escrever, com o teclado aberto: sobra pouca altura, e o campo e o botão continuam alcançáveis, fora da câmera.
       const {studied}=require("./english-states.cjs"),{inCourse}=require("./english-page.cjs"),errors=[];
       const context=await browser.newContext({viewport:{width:832,height:339},hasTouch:true,isMobile:true,reducedMotion:"reduce",serviceWorkers:"block"});
-      await context.addInitScript(([d,textSize])=>{if (!localStorage.lcEnglish) {localStorage.lcEnglish=d;localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({appearance:"light",textSize});}window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};},[JSON.stringify({...studied(),began:true,ses:{title:"Prova",at:Date.now(),i:0,hit:{},add:0,res:[],st:"ask",try:0,items:[{k:"rev",id:"1.D19",m:"escrever"},{k:"rev",id:"3.B12",m:"escrever"}]}}),textSize]);
+      await context.addInitScript(([d,textSize])=>{if(!localStorage.t_ingles){localStorage.t_ingles=1;localStorage.lcEnglish=d;localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({appearance:"light",textSize});}window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};},[JSON.stringify({...studied(),began:true,ses:{title:"Prova",at:Date.now(),i:0,hit:{},add:0,res:[],st:"ask",try:0,items:[{k:"rev",id:"1.D19",m:"escrever"},{k:"rev",id:"3.B12",m:"escrever"}]}}),textSize]);
       const page=inCourse(await context.newPage()),app=page.app;page.setDefaultTimeout(8000);page.on("pageerror",error=>errors.push(error.message));
       await page.goto(new URL("raw/english.html",url).href);await page.locator("[data-a=focus]").first().click();await page.locator(".en-bar").waitFor();
       const spot=height=>({...camera(where,832),spots:[where==="left"?[8.2,180.3,31.6,203.7]:[800.4,135.3,823.8,158.7]].filter(([,top])=>top<height)});
@@ -109,6 +109,13 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.en
       }
       await app.setViewportSize({width:832,height:339}); // the keyboard went down
       await page.locator("[data-a=dunno]").first().click();await page.locator(".en-res .en-t").first().waitFor();assert.deepEqual(errors,[]);await context.close();
+    });
+    // The device turns while the app is still opening: before, that was "Não foi possível inicializar o aplicativo".
+    part(async()=>{
+      const context=await browser.newContext({viewport:{width:832,height:384},serviceWorkers:"block"}),page=await context.newPage();
+      await page.route("**/core/screen-edges-card.js",async route=>{const answer=await route.fetch();await route.fulfill({response:answer,body:await answer.text()+'\n;dispatchEvent(new Event("resize"));'});});
+      await page.goto(process.env.LANCE_TEST_URL);await page.waitForFunction(()=>document.documentElement.dataset.startup===undefined||document.documentElement.dataset.startup==="failed",null,{timeout:20000});
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.startup),undefined,"o app não abriu");await context.close();
     });
     await Promise.all([0,1,2].map(async()=>{while (parts.length) await parts.shift()();}));
     console.log("Laterais: "+seen+" telas deitadas com a câmera dos dois lados e sem câmera, ajuste, dica única, inglês com teclado, tablet e fim da rolagem de Aprender.");

@@ -20,7 +20,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     },[seed,prefs]);
     const p=inCourse(await c.newPage());p.setDefaultTimeout(12000);p.on("pageerror",e=>errors.push(e.message));
     await p.goto(EN);await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();
-    return {c,p,D:()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish"))),tap:async(a,x="")=>{await p.locator(`[data-a=${a}]${x}`).first().click();if(a==="livro")await p.locator(".en-path [data-a=livrocap]").first().waitFor();},foot:()=>said(p)};
+    return {c,p,D:()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish"))),tap:async(a,x="")=>{await p.locator(`[data-a=${a}]${x}`).first().click();if(a==="livro")await p.locator(".en-path [data-a=livrocap]").first().waitFor();},foot:()=>said(p)};
   }
   const right=p=>choose(p,'[data-a=livroresp][data-i="0"]');
   try{

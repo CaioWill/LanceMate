@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- tools/call-art/widget.cjs -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_kai_smile_part" android:insetLeft="34.8438%" android:insetTop="36.7188%" android:insetRight="35.3125%" android:insetBottom="52.3438%" />
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/call_kai_smile_part" android:insetLeft="42.5%" android:insetTop="51.0938%" android:insetRight="42.1875%" android:insetBottom="39.8438%" />

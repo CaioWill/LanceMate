@@ -8,9 +8,10 @@
  * Three rules keep the work of the person:
  *   1. The device first, the account after; what both have (seen) is written down only when both really have it.
  *   2. In the middle of a game, a lesson or a window nothing comes in: the device only sends.
- *   3. A progress without an owner, or of another account, goes nowhere before the person says whose it is. */
+ *   3. A progress without an owner, or of another account, goes nowhere before the person says whose it is. Who creates the account here has said it.
+ * For an account it is on from the start, also when there is nothing to keep yet; who turns it off stays with it off. */
 const accountSync=(()=>{
-  const KEY="lcSync", BASE="accountSync:", LOCK="lancemate-sync", LINES=["english","awards","days"];
+  const KEY="lcSync", BASE="accountSync:", LOCK="lancemate-sync", LINES=["english","awards","days","vault"];
   const RECORDS=["lc","lcLibrary","lcPuzzles","lcRepertoire","lcNotebook"], KEPT=[...RECORDS,"lcr","lcPrefs","lcEnglish","lcDays"];
   const PLAN=["trainingMinutes","trainingConfigured","initialPath"];
   const SOON=3000, LATEST=12000, STREAK=180000, POLL=30000, SAFE=600000, SPENT=1800000, MOST=2000;
@@ -87,8 +88,10 @@ const accountSync=(()=>{
   const same=who=>{const now=account();return Boolean(now)&&now.key===who.key;};
   const mine=()=>{const who=account(),now=state();return Boolean(who&&now.on&&now.owner===who.key);};
   const dialog=()=>document.querySelector("dialog[open]:not(.account-sync-dialog)");
+  // The first screen stops the joining, except while it is the progress itself that it waits for (welcome.js).
+  const awaited=()=>document.body.dataset.entry==="welcome"&&Boolean($("#welcomePanel")?.dataset.progress);
   const quiet=()=>!(matchOpen&&!outcome||onlineRoom.room&&onlineRoom.room.status!=="over"||onlineRoom.simultaneous||onlineRoom.queued||tab==="arena"&&arena.session||
-    tab==="aprender"&&(puzzle||studio||master||openingLessonActive())||tab==="rev"&&R||lock||updateFileOperations||document.body.dataset.entry||document.documentElement.dataset.startup||dialog());
+    tab==="aprender"&&(puzzle||studio||master||openingLessonActive())||tab==="rev"&&R||lock||updateFileOperations||document.body.dataset.entry&&!awaited()||document.documentElement.dataset.startup||dialog());
   // To put a question on the screen, not even a lesson of English may be open.
   // At the end of an online game the rematch comes first: the question waits for the room to close.
   const free=()=>quiet()&&!(tab==="online"&&onlineRoom.room)&&!document.hidden&&!appShell.full()&&!appShell.busy()&&!(typeof appCall!=="undefined"&&appCall.visible);
@@ -97,14 +100,41 @@ const accountSync=(()=>{
     if (!same(who)) throw new DOMException("Sessão encerrada.","AbortError");
     return roomAuthorized("/functions/v1/rooms"+SYNC_ENDPOINT,action,AbortSignal.timeout(wait),onlineRoom.session,true);
   }
+  /* How far the clock of this device is from the one of the server. With one device months ahead, each one would put right the dates of the other,
+     and both would write to the account without end. */
+  let ahead=null;
+  const hour=()=>ahead===null?0:Date.now()-ahead;
   let silent=false; // a server without the 048: nobody says that something changed, so the four copies are read when the app opens and comes back
   async function versions(who) {
     if (silent) return null;
-    try {return {copy:0,english:0,awards:0,days:0,...await roomAuthorized("/rest/v1/rpc/lance_sync_versions",{},AbortSignal.timeout(12000),onlineRoom.session)};}
+    try {
+      const answer=await roomAuthorized("/rest/v1/rpc/lance_sync_versions",{},AbortSignal.timeout(12000),onlineRoom.session);
+      if (!Number.isSafeInteger(answer?.vault)) missing.add("vault");
+      if (Number.isSafeInteger(answer?.now)) ahead=Date.now()-answer.now;
+      return {copy:0,english:0,vault:0,awards:0,days:0,...answer};
+    }
     catch (error) {
       if (![400,404].includes(error.status)) throw error;
-      silent=true;return null;
+      silent=true;missing.add("vault");return null;
     }
+  }
+  /* The files of the account (vault.js). Without them on the server, or in a browser that cannot open them, the English goes as it always went. */
+  const missing=new Set(VaultFormat.able()?[]:["vault"]);
+  const files=who=>createVault({area:"english",content:VaultFormat,road:{
+    async rpc(name,data) {
+      if (!same(who)) throw new DOMException("Sessão encerrada.","AbortError");
+      try {return await roomAuthorized("/rest/v1/rpc/"+name,data,AbortSignal.timeout(20000),onlineRoom.session);}
+      catch (error) {if (error.status===413) error.full=true;throw error;}
+    },
+    upload:(path,bytes)=>stowed(who,path,bytes),download:path=>stowed(who,path,null)
+  }});
+  async function clearFiles(who) {
+    const ask=(name,data)=>roomAuthorized("/rest/v1/rpc/"+name,data,AbortSignal.timeout(20000),onlineRoom.session), answer=await ask("lance_vault_read",{area:"english"});
+    if (same(who)&&answer.files?.length) await ask("lance_vault_clear",{area:"english",expected:answer.revision});
+  }
+  function stowed(who,path,bytes) {
+    if (!same(who)) throw new DOMException("Sessão encerrada.","AbortError");
+    return roomAuthorized("/storage/v1/object/"+(bytes?"":"authenticated/")+"progresso/"+path,bytes,AbortSignal.timeout(90000),onlineRoom.session);
   }
 
   /* ---------- the chess of this device and of the account, in the shape account-merge.js knows ---------- */
@@ -257,7 +287,7 @@ const accountSync=(()=>{
       const inside=box=>box?.contains(document.activeElement)&&document.activeElement.matches("input,textarea,select");
       if (tab==="config") {
         if (chosen.includes("language")&&!inside($("#settings"))) showSettings();
-        else for (const input of $$("#settings select[data-pref]")) if (input.value!==prefs[input.dataset.pref]) input.value=prefs[input.dataset.pref];
+        else for (const input of $$("#settings [data-pref]")) if (prefOf(input)!==prefs[input.dataset.pref]) showPref(input);
       } else if (tab==="hist") {if (!inside($("#hl"))) void hist();}
       else if (tab==="aprender") {if (!inside($("#learnMenu"))) {const top=$("#appMain").scrollTop;renderLearnMenu();$("#appMain").scrollTop=top;}}
       else if (tab==="profile") renderPlayerProfile();
@@ -313,37 +343,66 @@ const accountSync=(()=>{
     }
     throw new Error("busy");
   }
-  const missing=new Set();
+  /* How each line is read and written. Both answer {revision}, and the first one also what is there. */
+  const read=(who,id,at)=>id==="vault"?files(who).read(at??null):ask(who,{type:id+"Read"});
+  const write=(who,id,at,progress)=>id==="vault"?files(who).write(progress,at):ask(who,{type:id+"Write",revision:at.revision,progress},60000);
+  /* With the files on the server, the English line is only what the versions up to 1.3.5 read and write. What they did comes in first, and what is
+     whole goes to the files; and while one of them is in use, their copy goes on being written, as much as fits in it. 90 days after the last
+     one wrote, that copy becomes almost nothing: half a megabyte for each account is what the database cannot hold. */
+  const OLD=90, dayNow=()=>Math.floor(Date.now()/864e5), stamp=(revision,day)=>revision.toString(36).padStart(8,"0")+"."+day.toString(36).padStart(4,"0");
+  function lastOld(at) {
+    if (!at?.copy) return 0;
+    const [revision,day]=String(at.copy.M?.cofre??"").split(".").map(part=>parseInt(part,36));
+    return revision===at.revision&&Number.isSafeInteger(day)?day:Number.isFinite(Date.parse(at.when))?Math.floor(Date.parse(at.when)/864e5):dayNow();
+  }
+  async function tellOld(who) {
+    const at=base.lines.english, day=lastOld(at);
+    const kept=base.lines.vault, gone=dayNow()-day>OLD;
+    if (missing.has("vault")||!day||!kept?.copy||kept.read!==kept.revision||at.read!==at.revision||!same(who)||!mine()) return;
+    const send=syncCourse.vault.old(stamp(at.revision+1,day),gone);
+    if (!send||syncCourse.english.same(send,at.copy)) return;
+    const result=await write(who,"english",at,send).catch(error=>{if (CHANGED.test(error.message)) {plan(1000,true);return null;}throw error;});
+    if (result?.revision!==at.revision+1) return;
+    base.lines.english={revision:result.revision,copy:plain(send),read:result.revision,when:at.when};await saveLine("english");
+  }
   async function joinLine(who,id,look,version) {
-    const source=syncCourse[id];
+    const oldOnly=id==="english"&&!missing.has("vault");
+    const source=syncCourse[oldOnly?"vault":id]; // with the files, nothing is measured by what fits in the old copy
     if (missing.has(id)) return;
     for (let turn=0;turn<5;turn++) {
       let at=base.lines[id];
       if (!at||turn||look&&version!==at.revision) {
-        const answer=await ask(who,{type:id+"Read"});
+        const answer=await read(who,id,at);
         if (answer?.missing) {missing.add(id);return;}
         if (!Number.isSafeInteger(answer?.revision)||answer.revision<0) throw new Error("O serviço retornou uma cópia inválida.");
         const copy=source.account(answer.progress);
-        if (at?.copy&&!copy&&answer.revision>at.revision) stopped();
-        if (!at||at.revision!==answer.revision) {at=base.lines[id]={revision:answer.revision,copy,read:at?.read??-1};await saveLine(id);}
+        if (at?.copy&&!copy&&answer.revision>at.revision) {
+          if (oldOnly) await clearFiles(who); // an old version took the copy out of the account, and does not know the files
+          stopped();
+        }
+        if (!at||at.revision!==answer.revision||answer.pile?.heal) {
+          at=base.lines[id]={revision:answer.revision,copy,read:at?.read??-1,...(answer.pile?{pile:answer.pile}:{}),...(answer.updated_at?{when:answer.updated_at}:{})};await saveLine(id);
+        }
       }
-      const own=await source.own(), has=at.read===at.revision;
-      if (has&&(own?source.same(own,at.copy):!at.copy)) return;
+      const has=at.read===at.revision;
+      if (oldOnly&&(has||!at.copy)) {at.read=at.revision;return;}
+      const own=await source.own();
+      if (has&&!at.pile?.heal&&(own?source.same(own,at.copy):!at.copy)) return;
       if (!same(who)||!mine()) return;
       let send=own;
       if (source.can()) {
         if (at.copy) {
-          if (id==="english"&&!source.same(own,at.copy)) await insure();
-          send=await source.join(at.copy);
+          if ((id==="english"||id==="vault")&&!source.same(own,at.copy)) await insure();
+          send=await source.join(at.copy,hour());
         }
         base.lines[id]=at={...at,read:at.revision};
       } else if (!has) {hold();return;}
-      if (!send||source.same(send,at.copy)) {await saveLine(id);return;}
+      if (oldOnly||!send||!at.pile?.heal&&source.same(send,at.copy)) {await saveLine(id);return;}
       let result;
-      try {result=await ask(who,{type:id+"Write",revision:at.revision,progress:send},60000);}
-      catch (error) {if (CHANGED.test(error.message)) continue;throw error;}
+      try {result=await write(who,id,at,send);}
+      catch (error) {if (CHANGED.test(error.message)||id==="vault"&&error.status===409) continue;throw error;}
       if (result?.revision!==at.revision+1) {if (result?.revision!==at.revision) throw new Error("O serviço retornou uma cópia inválida.");}
-      base.lines[id]={revision:result.revision,copy:plain(send),read:result.revision};source.told?.(send);
+      base.lines[id]={revision:result.revision,copy:plain(send),read:result.revision,...(result.pile?{pile:result.pile}:{})};source.told?.(send);
       await saveLine(id);return;
     }
     throw new Error("busy");
@@ -379,6 +438,9 @@ const accountSync=(()=>{
     }
     keep(next=>{next.owner=who.key;next.on=true;delete next.erased;delete next.asked[who.key];if (!Object.hasOwn(next,"marker")) next.marker=restoreMarker();});
   }
+  /* An account with nothing yet, on a device with nothing: what comes from now on is of this account, and it is on without a question.
+     Nothing is sent before there is something ("fresh"). */
+  async function start(who) {await adopt(who);keep(next=>{next.fresh=1;});vacant=who.key;}
   function refuse(who) {keep(now=>{now.asked[who.key]=1;});shows();}
   const WHOSE={title:"Este progresso é seu?",yes:"É meu, juntar",no:"Não é meu"};
   const QUESTIONS={
@@ -397,13 +459,18 @@ const accountSync=(()=>{
   async function hand(who) {
     const now=state();
     if (now.owner===who.key||accountPeople.joining(who.key)) return false;
-    if (!await accountPeople.has(who.key)&&!(now.owner&&worked(await snapshot()))) return false;
-    await accountPeople.turn(who.key);return true;
+    const any=worked(await snapshot());
+    if (!await accountPeople.has(who.key)&&!(now.owner&&any)) return false;
+    await accountPeople.turn(who.key,{nobody:!any});return true;
   }
   /* Who used the app without an account finds their own again when the account that came later leaves. */
-  async function signedOut(key) {if (!account()&&state().owner===key&&await accountPeople.has("")) await accountPeople.turn("",{tell:false});}
+  async function signedOut(key) {
+    // An account that never had anything takes nothing from who comes next.
+    if (state().owner===key&&state().fresh&&!worked(await snapshot())) orphan(key);
+    if (!account()&&state().owner===key&&await accountPeople.has("")) await accountPeople.turn("",{tell:false});
+  }
   /* The account no longer exists: what is here goes on being of who is here, and may go to another account. */
-  function orphan(key) {if (state().owner===key) keep(now=>{now.owner=null;now.on=false;delete now.erased;});}
+  function orphan(key) {if (state().owner===key) keep(now=>{now.owner=null;now.on=false;delete now.erased;delete now.fresh;});}
   /* True when this device may join the account. The device that has nothing just receives; the person is asked once in the other cases. */
   async function claim(who) {
     const now=state();
@@ -422,14 +489,21 @@ const accountSync=(()=>{
     if (vacant===who.key&&!any&&!manual) {const numbers=await versions(who);if (numbers&&!Object.values(numbers).some(Boolean)) return "blank";}
     vacant="";await forget(who.key);
     base.cloud=await readCopy(who);
-    for (const id of ["english","days"]) {
-      const answer=await ask(who,{type:id+"Read"});
+    if (VaultFormat.able()&&!silent) await versions(who);     // does this server have the files?
+    for (const id of ["english","vault","days"]) {
+      if (missing.has(id)) continue;
+      const answer=await read(who,id).catch(error=>{if (error.vault!=="newer") throw error;outdated=true;broken[id]=2;return null;});
       if (answer?.missing) missing.add(id);
-      else if (Number.isSafeInteger(answer?.revision)) base.lines[id]={revision:answer.revision,copy:syncCourse[id].account(answer.progress),read:-1};
+      else if (Number.isSafeInteger(answer?.revision)) base.lines[id]={revision:answer.revision,copy:syncCourse[id].account(answer.progress),read:-1,...(answer.pile?{pile:answer.pile}:{}),...(answer.updated_at?{when:answer.updated_at}:{})};
     }
-    const has=!empty(base.cloud)||Boolean(base.lines.english?.copy||base.lines.days?.copy), kept=base;
-    if (!any) {if (!has&&!manual) {vacant=who.key;return "blank";}}
-    else if (!has) {if (!manual&&(waits()||!await question(who,"keep"))) return false;}
+    const has=outdated||!empty(base.cloud)||["english","vault","days"].some(id=>Boolean(base.lines[id]?.copy)), kept=base;
+    const created=now.created===who.key;
+    if (created) keep(next=>{delete next.created;});
+    if (!any) {if (!has) {await start(who);return "blank";}}
+    else if (!has) {
+      if (!manual&&!created&&(waits()||!await question(who,"keep"))) return false;
+      if (created) tellOn();
+    }
     else if (!known(from)) {
       if (waits()) return false;
       const answer=await appAsk(QUESTIONS.whose);
@@ -438,12 +512,11 @@ const accountSync=(()=>{
     }
     // Who had sent only a part never chose to send the rest.
     else if (from.doc.games.length&&!base.cloud.had||from.doc.notebook.length&&!base.cloud.payload.notebook) {if (!manual&&(waits()||!await question(who,"keep"))) return false;}
-    else if (!manual) {
-      appNotice.show({id:"syncNotice",icon:"check",stay:true,title:uiText("Sua conta sincroniza sozinha"),body:uiText("O que você faz em um aparelho aparece no outro. Toque para ver ou desligar."),act:()=>void openSync()});
-    }
+    else if (!manual) tellOn();
     await adopt(who);base=kept;
     return true;
   }
+  const tellOn=()=>appNotice.show({id:"syncNotice",icon:"check",stay:true,title:uiText("Sua conta sincroniza sozinha"),body:uiText("O que você faz em um aparelho aparece no outro. Toque para ver ou desligar."),act:()=>void openSync()});
   /* A game played here or a note written here is on both sides: it is the same person. An imported game, a game against someone in the same house,
    * a study that came in a file and the minute of a lesson may be the same for two people: with only those, the person is asked. */
   function known({doc}) {
@@ -453,8 +526,10 @@ const accountSync=(()=>{
   }
 
   /* ---------- when ---------- */
+  let outdated=false; // a newer version of the app wrote the English in the account: this one neither reads it nor writes over it
   const broken={}; // twice wrong, it waits for the next opening of the app
   let begun=""; // the account that has just come in here: its progress is still on the way
+  let arriving=false, entering=false; // someone came in a moment ago, and the first look at what the account has
   let vacant=""; // the account that had nothing, on a device that has nothing
   let timer=0, first=0, running=null, more=false, looking=true, told=null, fails=0, until=0, status="", why="", done=0, person=null;
   function plan(wait,look=false) {
@@ -478,8 +553,8 @@ const accountSync=(()=>{
     if (running) {more=true;if (heard) {looking=true;}return running;}
     const who=account();
     clearTimeout(timer);first=0;
-    if (!who||!historyStore||off(who)) {disconnect();shows("");return false;}
-    if (!navigator.onLine) {
+    if (!who||!historyStore||off(who)) {arriving=false;disconnect();shows("");return false;}
+    if (!navigator.onLine) {arriving=false;
       looking=true;shows("offline");
       if (state().owner&&state().owner!==who.key) {if (free()) await hand(who).catch(error=>console.warn("sync",error.message));else later(free,()=>plan(0,true));}
       return false;
@@ -507,23 +582,27 @@ const accountSync=(()=>{
         } catch (error) {
           // A copy that cannot be read holds only itself; the network, the session and the space hold everything.
           if (error.name!=="Error"||error.status||error.erased||error.full||error.message==="busy") throw error;
+          if (error.vault==="newer") {outdated=true;broken[id]=2;continue;}
           broken[id]=(broken[id]??0)+1;wrong??=error;console.warn("sync",id,error.message);
         }
       }
+      if (!wrong) await tellOld(who);
       if (wrong) throw wrong;
       return "done";
     };
-    shows("working");
+    entering=state().owner!==who.key||!state().on||Boolean(state().fresh);
+    arriving=false;shows("working");
     running=(async()=>{
       try {
         const result=navigator.locks?await navigator.locks.request(LOCK,{ifAvailable:true},held=>held?work():"held"):await work();
+        entering=false;
         if (result==="held") {looking||=look;plan(5000);shows("");return false;}
         fails=until=0;
-        if (result==="done") {done=Date.now();shows(crowded?"full":waiting?"waiting":"done");connect();}
+        if (result==="done") {done=Date.now();shows(outdated?"outdated":crowded?"full":waiting?"waiting":"done");connect();}
         else {shows("");if (result==="blank") connect();}
         return result==="done";
       } catch (error) {
-        looking=true;why=String(error.message).slice(0,200);
+        entering=false;looking=true;why=String(error.message).slice(0,200);
         if (error.erased) {shows("");plan(500);return false;}
         if (error.name==="AbortError"&&!same(who)) {shows("");return false;}
         if (error.full||error.name==="QuotaExceededError") {shows(error.full?"full":"space");until=performance.now()+SAFE;return false;}
@@ -573,20 +652,21 @@ const accountSync=(()=>{
       if (line!==here) return;
       send(topic,"phx_join",{access_token:here.token,config:{broadcast:{ack:false,self:false},presence:{enabled:false},
         postgres_changes:["INSERT","UPDATE"].map(event=>({event,schema:"public",table:"sync_updates",filter:"player_id=eq."+who.id}))}},"1");
+      socialWatch.join(send,who.id,here.token);socialWatch.keep(); // the calls of friends come over the same line
       here.beat=setInterval(()=>{if (outstanding||socket.readyState!==WebSocket.OPEN) return lost();outstanding=String(++count);send("phoenix","heartbeat",{},outstanding);},25000);
     });
     socket.addEventListener("message",({data})=>{
       if (line!==here||typeof data!=="string"||data.length>65536) return;
       let message;try {message=JSON.parse(data);} catch (_) {return;}
       if (message?.topic==="phoenix"&&message.event==="phx_reply"&&message.ref===outstanding) outstanding="";
-      if (message?.topic!==topic) return;
+      if (socialWatch.hears(message,who.id)||message?.topic!==topic) return;
       if (message.event==="phx_error"||message.event==="phx_close") return lost();
       if (message.event==="phx_reply"&&message.ref==="1") {
         if (message.payload?.status!=="ok") return lost();
         clearTimeout(here.limit);here.ready=true;plan(200,true); // what changed before the line was open
       } else if (message.event==="postgres_changes"&&here.ready) {
         const numbers=message.payload?.data?.record;
-        if (numbers?.player_id!==who.id||!["copy",...LINES].every(id=>Number.isSafeInteger(numbers[id]))) return;
+        if (numbers?.player_id!==who.id||!["copy",...LINES].every(id=>id==="vault"&&missing.has(id)||Number.isSafeInteger(numbers[id]))) return;
         looking=true;void run(numbers);
       }
     });
@@ -594,17 +674,24 @@ const accountSync=(()=>{
 
   /* ---------- what the person sees ---------- */
   const SAYS={working:"Sincronizando…",offline:"Sem internet. Vai sozinho depois.",limit:"O servidor chegou ao limite por agora. Tudo fica guardado neste aparelho e vai para a conta depois.",failed:"Não deu certo agora. O app tenta de novo sozinho.",waiting:"Chegou algo de outro aparelho. Entra quando você terminar o que está fazendo.",
+    outdated:"Atualize o LanceMate neste aparelho para receber o inglês da conta. O que está aqui continua guardado.",
     full:"A conta está cheia. O que não coube continua neste aparelho.",space:"Falta espaço neste aparelho para receber o que está na conta."};
   function says() {
     const who=account(), now=state();
     if (!who) return "";
-    if (now.owner!==who.key||!now.on) return uiText("Desligada neste aparelho");
+    if (off(who)||now.owner===who.key&&!now.on) return uiText("Desligada neste aparelho");
+    if (seeking()) return uiText("Buscando seu progresso…");
     if (status!=="done"&&SAYS[status]) return uiText(SAYS[status]);
+    if (now.owner!==who.key) return uiText("Falta confirmar de quem é o progresso deste aparelho.");
+    if (now.fresh) return uiText("Ligada. O que você fizer fica guardado na conta.");
     if (!done) return uiText("Ligada");
     const at=new Date(done);
     return Date.now()-done<120000?uiText("Sincronizado agora"):uiText("Sincronizado às {time}",{time:at.toLocaleTimeString(uiLanguage,{hour:"2-digit",minute:"2-digit"})});
   }
-  function shows(next=status) {status=next;for (const node of $$("[data-sync-line]")) {const text=says();if (node.textContent!==text) node.textContent=text;}}
+  /* The first look at an account that has just come in: nobody knows yet what is there. */
+  const seeking=()=>{const who=account();return Boolean(who)&&!off(who)&&(entering||arriving);};
+  function shows(next=status) {status=next;tell();for (const node of $$("[data-sync-line]")) {const text=says();if (node.textContent!==text) node.textContent=text;}}
+  const tell=()=>window.dispatchEvent(new Event("lance-sync"));
   async function turn(on) {
     const who=account();
     if (!who) return false;
@@ -621,6 +708,7 @@ const accountSync=(()=>{
   async function settle(wait=6000) {
     if (!mine()) return true;
     const sent=(async()=>{
+      if (state().fresh&&!worked(await snapshot())) return true;
       if (running) await running.catch(()=>{});
       if (first||more||status!=="done"){until=0;await run();}
       return status==="done"&&!first&&!more;
@@ -634,6 +722,10 @@ const accountSync=(()=>{
     if (running) await running.catch(()=>{});
     keep(now=>{now.owner=who.key;now.on=false;now.erased=true;now.asked[who.key]=1;});disconnect();
     for (const id of LINES) {
+      if (id==="vault") {
+        if (!missing.has(id)) await clearFiles(who);
+        continue;
+      }
       const answer=await ask(who,{type:id+"Read"});
       if (answer?.progress) await ask(who,{type:id+"Delete",revision:answer.revision});
     }
@@ -655,9 +747,15 @@ const accountSync=(()=>{
   window.addEventListener("offline",()=>{disconnect();shows("offline");});
 
   document.addEventListener("DOMContentLoaded",()=>{opened=historyReady.then(older).catch(()=>{});},{once:true});
-  return Object.freeze({touch,settle,signedOut,orphan,key:()=>account()?.key??"",mine,says,turn,erase,run:again_,on:()=>mine(),state:()=>({status,why:fails?why:"",done,waiting,fails,line:Boolean(line?.ready)}),
+  return Object.freeze({touch,settle,signedOut,orphan,key:()=>account()?.key??"",mine,says,turn,erase,run:again_,on:()=>mine(),seeking,
+    /* The switch: on for every account whose person did not turn it off, also while its progress is on the way. */
+    wanted:()=>{const who=account();return Boolean(who)&&!off(who);},
+    /* A copy to look after: there is one in the account, or something of this device already went. */
+    kept:()=>{const who=account();return Boolean(who)&&state().owner===who.key&&!state().fresh&&!state().erased&&!seeking();},
+    /* The account was created here, by who is here: what is on this device goes with it, unless it is of another account. */
+    created() {const who=account();if (who) keep(now=>{now.created=who.key;delete now.asked[who.key];});if (who) plan(300,true);return Boolean(who);},state:()=>({status,why:fails?why:"",done,waiting,fails,line:Boolean(line?.ready)}),
     /* An account opened: a new one, or the same after the app opened. */
-    arrived() {setTimeout(()=>{const who=account();if (who&&person!==who.session) {person=who.session;fails=until=0;if (!running) status="";plan(700,true);}},500);},
+    arrived() {setTimeout(()=>{const who=account();if (who&&person!==who.session) {person=who.session;fails=until=0;if (!running) status="";plan(700,true);}else {arriving=false;tell();}},500);arriving=true;tell();},
     /* The marks of what the person deletes, written before it goes. They stay with or without an account. */
     gone(game) {
       keep(now=>{const id=AccountMerge.gameId(game), g={...now.marks.g,[id]:AccountMerge.after(Math.abs(now.marks.g?.[id]??0),Date.now())};
@@ -674,24 +772,30 @@ const accountSync=(()=>{
     stop() {keep(now=>{now.on=false;if (now.owner) now.asked[now.owner]=1;});disconnect();}});
 })();
 
-/* The first copy of a new account, from "Criar conta". True when the account has everything this device has. */
-const syncFirstCopy=()=>accountSync.turn(true);
-
 /* The window: one line that says how it is, the switch, and the two things that are rarely needed. */
 async function openSync() {
   const modal=openSocialDialog("Sincronização"), body=modal.querySelector(".social-content"), status=modal.querySelector(".social-status");
   modal.classList.add("social-b32","account-sync-dialog");
   if (!onlineRoom.session) return modal;
-  body.innerHTML='<p class="sync-line" role="status" data-sync-line></p><label class="sync-switch"><input type="checkbox" id="syncOn"><span>'+uiText("Sincronizar sozinho")+'<small>'+uiText("O que você faz em um aparelho aparece nos outros. Eles se juntam, e nada é trocado.")+'</small></span></label>'+
+  body.innerHTML='<p class="sync-line" role="status" data-sync-line></p><label class="sync-switch switch-row"><span>'+uiText("Sincronizar sozinho")+'<small>'+uiText("O que você faz em um aparelho aparece nos outros. Eles se juntam, e nada é trocado.")+'</small></span><input type="checkbox" role="switch" id="syncOn"></label>'+
     '<button type="button" class="primary" id="syncNow">'+uiText("Sincronizar agora")+'</button>'+
     '<p class="sync-note">'+uiText("Ficam só neste aparelho: o tamanho da letra, o modo claro ou escuro, os sons, as suas imagens de peças e tabuleiro e alguns ajustes da tela.")+'</p>'+
-    '<button type="button" id="syncBack" hidden>'+uiText("Recuperar dados de antes da sincronização")+'</button><button type="button" class="account-danger" id="syncDelete">'+uiText("Apagar cópia na conta")+'</button>';
-  const line=body.querySelector("[data-sync-line]"), on=body.querySelector("#syncOn"), now=body.querySelector("#syncNow"), back=body.querySelector("#syncBack");
-  const show=()=>{line.textContent=accountSync.says();on.checked=accountSync.on();now.hidden=!on.checked;};
+    '<button type="button" id="syncBack" hidden>'+uiText("Recuperar dados de antes da sincronização")+'</button>'+
+    // Deleting stays apart, folded, and only when there is something to delete.
+    '<details class="sync-delete" hidden><summary>'+uiText("Apagar a cópia da conta")+'</summary><p class="sync-note">'+uiText("Tudo o que está sincronizado sai da conta, e a sincronização desliga. O que está em cada aparelho continua.")+'</p><button type="button" class="account-danger" id="syncDelete">'+uiText("Apagar cópia na conta")+'</button></details>';
+  const line=body.querySelector("[data-sync-line]"), on=body.querySelector("#syncOn"), now=body.querySelector("#syncNow"), back=body.querySelector("#syncBack"), remove=body.querySelector(".sync-delete");
+  let working=false;
+  const show=()=>{
+    line.textContent=accountSync.says();on.checked=accountSync.wanted();remove.hidden=!accountSync.kept();
+    now.hidden=!on.checked||accountSync.seeking();if (!working) on.disabled=accountSync.seeking();
+  };
+  // The window follows what happens while it is open.
+  const follow=()=>{if (modal.isConnected&&modal.open) show();else window.removeEventListener("lance-sync",follow);};
+  window.addEventListener("lance-sync",follow);
   const busy=async work=>{
-    const controls=[on,now,back,body.querySelector("#syncDelete")];for (const control of controls) control.disabled=true;status.textContent="";
+    const controls=[on,now,back,body.querySelector("#syncDelete")];working=true;for (const control of controls) control.disabled=true;status.textContent="";
     try {await work();} catch (error) {if (modal.open) status.textContent=errorText(error);}
-    finally {for (const control of controls) control.disabled=false;if (modal.open) show();}
+    finally {working=false;for (const control of controls) control.disabled=false;if (modal.open) show();}
   };
   show();
   on.onchange=()=>busy(()=>accountSync.turn(on.checked));
@@ -740,8 +844,13 @@ Object.assign(UI_MESSAGES,{
   "O servidor chegou ao limite por agora. Tudo fica guardado neste aparelho e vai para a conta depois.":["The server has reached its limit for now. Everything is kept on this device and goes to the account later.","El servidor llegó a su límite por ahora. Todo queda guardado en este dispositivo y va a la cuenta después."],
   "Não deu certo agora. O app tenta de novo sozinho.":["It did not work now. The app tries again by itself.","No funcionó ahora. La app lo intenta de nuevo sola."],
   "Chegou algo de outro aparelho. Entra quando você terminar o que está fazendo.":["Something came from another device. It comes in when you finish what you are doing.","Llegó algo de otro dispositivo. Entra cuando termines lo que estás haciendo."],
+  "Atualize o LanceMate neste aparelho para receber o inglês da conta. O que está aqui continua guardado.":["Update LanceMate on this device to get the English from your account. What is here stays saved.","Actualiza LanceMate en este dispositivo para recibir el inglés de tu cuenta. Lo que está aquí sigue guardado."],
   "A conta está cheia. O que não coube continua neste aparelho.":["The account is full. What did not fit stays on this device.","La cuenta está llena. Lo que no cupo sigue en este dispositivo."],
   "Falta espaço neste aparelho para receber o que está na conta.":["This device has no space to receive what is in the account.","Falta espacio en este dispositivo para recibir lo que está en la cuenta."],
+  "Buscando seu progresso…":["Looking for your progress…","Buscando tu progreso…"],
+  "Ligada. O que você fizer fica guardado na conta.":["On. What you do is kept in your account.","Activada. Lo que hagas queda guardado en la cuenta."],
+  "Falta confirmar de quem é o progresso deste aparelho.":["You still have to say whose progress is on this device.","Falta confirmar de quién es el progreso de este dispositivo."],
+  "Apagar a cópia da conta":["Delete the copy in the account","Borrar la copia de la cuenta"],
   "Desligada neste aparelho":["Off on this device","Desactivada en este dispositivo"],
   "Ligada":["On","Activada"],
   "Sincronizado agora":["Synced now","Sincronizado ahora"],

@@ -5,6 +5,15 @@
   display:grid; grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(44px,1fr);
   align-items:center; justify-items:center; gap:4px 8px; margin:0 0 16px; padding:0;
 }
+/* With a very large letter the button on the right takes the room it needs, instead of standing over the title. */
+#appMain#appMain:not(.workspace) .learnhead:has(> .quiet) { grid-template-columns:minmax(44px,1fr) minmax(0,auto) minmax(min-content,1fr); }
+#appMain#appMain:not(.workspace) .learnhead:has(> .quiet) h1 { display:block; align-self:center; min-height:0; }
+/* In the Library the title stays in the centre: the button only takes room from it with a very large system font. */
+#appMain#appMain:not(.workspace) .learnhead > #libraryImport { margin-inline-start:-17px; }
+@media(max-width:379px) { [data-text-size=extra] #appMain#appMain:not(.workspace) .learnhead > #libraryImport { grid-column:1/-1; grid-row:2; justify-self:center; margin:0; width:max-content; } }
+@media(max-width:339px) { [data-text-size=large] #appMain#appMain:not(.workspace) .learnhead > #libraryImport { grid-column:1/-1; grid-row:2; justify-self:center; margin:0; width:max-content; } }
+#appMain .tabs:has([data-learn-mode]) { display:flex; flex-wrap:wrap; gap:0; }
+#appMain .tabs [data-learn-mode] { flex:1 1 50%; min-width:min-content; }
 #appMain:not(.workspace) :is(.learnhead > div,#competitionTitle,#competitionHeading > .actions) { display:contents; }
 #appMain:not(.workspace) :is(.learnhead,.opening-detail,.playhead,#competitionHeading) .eyebrow { display:none; }
 #appMain:not(.workspace) :is(.learnhead h1,.opening-detail h1,.playhead h1,#competitionHeading #ttl) {
@@ -48,8 +57,8 @@ body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:n
 /* History: the same line and the two ways to bring games, side by side where they fit. */
 #appMain:not(.workspace) #hl .history-heading { grid-template-columns:minmax(0,1fr); }
 #appMain:not(.workspace) #hl .history-heading > p { text-align:center; text-align-last:center; text-wrap:balance; }
-#hl .history-heading button { width:100%; }
-@media(min-width:561px) { #hl .history-heading .history-bring { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+#hl .history-bring button { width:100%; }
+@media(min-width:561px) { #hl .history-bring { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 /* Short text in a narrow column: straight edge on the left, no holes between words. */
 @media(max-width:600px) {
   #appMain:not(.workspace) :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#playerProfile,#achievementsPage,#communityPage,#roomArea,#arenaArea,#liveArea) p { text-align:start; text-align-last:start; }
@@ -98,10 +107,18 @@ body[data-talk-under] #appMain #sidePanel > #boardDescription { order:9; }
 
 /* The room of the captured pieces is there from the first move */
 #appMain:is(.local-game,.network-game) .player-captures[data-empty] { min-height:16px; }
-#leaveDialog #pauseLeave:not([hidden]) { grid-column:1 / -1; order:-1; }
+#leaveDialog #pauseLeave:not([hidden]) { grid-column:1 / -1; order:-1; border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
+#leaveDialog .leave-actions:has(#pauseLeave:not([hidden])) #cancelLeave { background:var(--panel); color:var(--text); }
 
-.journey-resume { margin-bottom:12px; }
-.journey-resume .task { width:100%; border:1px solid var(--accent); border-radius:8px; }
+/* With the phone or the tablet standing, what is done to the board during a game is in the three dots. A mode that is on keeps its
+   button under the board, as the way to turn it off. */
+body[data-game-menu] #gameTools > :is(#flipGame,#pen:not(.on)),body[data-game-menu] #focusBoard[aria-pressed="false"] { display:none!important; }
+.game-menu .app-window-body button > svg:first-child { grid-column:1; stroke:var(--muted); stroke-width:1.8; }
+.game-menu .app-window-body button { grid-template-columns:24px minmax(0,1fr); column-gap:14px; text-align:start; }
+.game-menu .app-window-body button > span { grid-column:2; text-align:start; }
+.game-menu .app-window-body button { border:1px solid var(--line); }
+
+.journey-resume { margin-top:12px; }
 
 /* The size of the board chosen in the settings. The players follow it, so the names stay over the board.
    Lying down, the board already takes the height that is there, and on a computer the width of the panel sets it. */

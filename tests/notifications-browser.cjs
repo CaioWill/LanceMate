@@ -129,7 +129,7 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     // Preferences persist and a disabled category records nothing.
     await openSettings(page,"settingsNotify");
     await page.locator('[data-notify="review"]').uncheck();
-    await page.locator("#notifyDetails").selectOption("on");
+    await page.locator("#notifyDetails").check();
     await page.locator("#notifyStudyAt").selectOption("19:00");
     await load();
     assert.deepEqual(await page.evaluate(()=>{const s=notifications.settings();return [s.categories.review,s.details,s.studyAt];}),[false,true,"19:00"]);
@@ -154,7 +154,7 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     await page.evaluate(()=>{window.backgrounded=true;notifications.notify("turn",{key:"t1",hiddenOnly:true});});
     assert.deepEqual(await page.evaluate(()=>window.systemNotices),[]);
     await page.evaluate(()=>{window.backgrounded=false;});
-    await page.locator("#notifySystem").selectOption("on");
+    await page.locator("#notifySystem").check();
     assert.equal(await page.locator("#notifyStatus").textContent(),"Os avisos também aparecem quando o aplicativo está em segundo plano.");
     assert.equal(await page.evaluate(()=>notifications.notify("turn",{key:"t2",hiddenOnly:true})),false,"visible app");
     await page.evaluate(()=>{window.backgrounded=true;notifications.notify("turn",{key:"t3",hiddenOnly:true});});
@@ -283,7 +283,7 @@ const cors={"access-control-allow-origin":app,"access-control-allow-methods":"GE
     await page.locator("#notifyTest").click();
     assert.deepEqual(await page.evaluate(()=>nativeCalls.tests),[["Aviso de teste","Os avisos do LanceMate estão chegando neste aparelho."]]);
     assert.match(await page.locator("#notifyTestStatus").textContent(),/5 segundos/);
-    await page.locator("#notifySystem").selectOption("off");
+    await page.locator("#notifySystem").uncheck();
     assert.match(await status.textContent(),/está desativado/);
     // Invitations with the app closed: one code for the account, never its own access.
     const closed=await page.evaluate(async()=>{

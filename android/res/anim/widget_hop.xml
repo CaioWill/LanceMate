@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+    <translate android:fromYDelta="0" android:toYDelta="-3%" android:duration="165" android:interpolator="@android:interpolator/decelerate_quad"/>
+    <translate android:fromYDelta="0" android:toYDelta="3%" android:startOffset="165" android:duration="190" android:interpolator="@android:interpolator/accelerate_quad"/>
+    <rotate android:fromDegrees="0" android:toDegrees="-3" android:pivotX="50%" android:pivotY="87%" android:duration="165" android:repeatMode="reverse" android:repeatCount="1"/>
+</set>

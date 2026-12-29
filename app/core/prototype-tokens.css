@@ -75,7 +75,7 @@ button.final-fab .icon{color:inherit;stroke:currentColor;width:26px;height:26px}
 .learnhead{display:flex;justify-content:space-between;align-items:end;gap:8px;margin:0 0 20px}
 .learnhead h1,.playhead h1{margin:4px 0 0}
 .tabs{gap:6px;border-bottom:1px solid var(--line);margin:0 0 22px;flex-wrap:wrap}
-.tabs button{border-radius:0;border:0;border-bottom:2px solid transparent;font-weight:650;padding:11px 14px;min-height:44px}
+.tabs button{border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;font-weight:650;padding:11px 14px;min-height:44px}
 .tabs button.active{border-bottom-color:var(--accent);color:var(--accent);background:transparent}
 .journeygrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.7fr);gap:38px;align-items:start}
 .startband{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);padding:26px;border-radius:6px}

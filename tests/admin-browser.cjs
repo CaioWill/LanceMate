@@ -11,6 +11,7 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     const context=await browser.newContext({viewport:{width:390,height:840},serviceWorkers:"block"}),page=await context.newPage(),errors=[];
     page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(error.message));page.on("console",item=>{if(item.type()==="error"&&/Content Security/.test(item.text()))errors.push(item.text());});
     let server=adminServer({role:"owner",features:true}),enroll=false,signouts=0,wrongPassword=true;
+    server.community=[["7",true,false,0,0],["8",true,true,9,2],["9",true,true,3,1]].map(([number,shared,shown,ups,downs])=>({...server.suggestions[0],id:"d0000000-0000-4000-8000-00000000000"+number,title:"Sugestão "+number,shared,shown,ups,downs}));
     const requested=new Set(),shared=["capacity-admin.js","player-find.js","admin-panel.js","admin-panel.css","code-squares.js","code-squares.css"];
     await page.route(panelOrigin+"/**",async route=>{
       const name=new URL(route.request().url()).pathname.slice(1);requested.add(name);
@@ -53,7 +54,14 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     await panel.locator("[data-area=reports]").click();await heading("Denúncias");await panel.locator("[data-answer=dismissed]").first().click();await button("Falta de prova").click();await status("Decisão registrada.");
     assert.equal(server.writes.at(-1)[1].explanation,"Falta de prova");assert.equal(server.codes,1);
     await page.goBack();await heading("Administração");await page.goForward();await heading("Denúncias");await page.locator(".adm-back").click();await ready();
-    await panel.locator("[data-area=contributions]").click();await panel.locator("[data-answer=accepted]").first().click();await button("Enviar resposta").click();await status("Resposta enviada.");await page.locator(".adm-back").click();await ready();
+    await panel.locator("[data-area=contributions]").click();await panel.locator("[data-answer=accepted]").first().click();await button("Enviar resposta").click();await status("Resposta enviada.");
+    // The Community: what waits for the team comes first, then the best total; showing and removing are one touch
+    await panel.locator("button[data-tab=community]").click();
+    await panel.getByText("Na Comunidade · 9 a favor · 2 contra").waitFor();assert.equal(await panel.locator("button[data-tab=community]").textContent(),"Mais votadas");
+    assert.deepEqual(await panel.locator(".adm-cards>.adm-card").evaluateAll(list=>list.map(card=>card.dataset.id)),server.community.map(row=>row.id));
+    await button("Mostrar na Comunidade").click();await status("Agora ela aparece na Comunidade.");assert.deepEqual(server.writes.at(-1),["show_contribution",{target:server.community[0].id,show:true}]);
+    const shown=panel.locator(`.adm-card[data-id="${server.community[1].id}"]`);await shown.getByRole("button",{name:"Tirar da Comunidade"}).click();await status("Ela saiu da Comunidade.");assert.deepEqual(server.writes.at(-1),["show_contribution",{target:server.community[1].id,show:false}]);
+    await page.locator(".adm-back").click();await ready();
     await panel.locator("[data-area=staff]").click();await button("Adicionar pessoa").click();await panel.locator("form input").fill("cau");await panel.locator(".adm-list .adm-row").click();
     await panel.getByText("Personalizar").click();await panel.locator("input[value='reports.review']").check();await panel.locator("input[value='audit.read']").check();await button("Usar esta escolha").click();
     await panel.getByText("caua vai poder ler e decidir denúncias e ver o histórico da equipe.").waitFor();await button("Confirmar").click();await dialog.locator("input").fill("123456");await status("Pronto. caua já pode entrar na Administração.");
@@ -117,6 +125,14 @@ const part=value=>Buffer.from(JSON.stringify(value)).toString("base64url"),token
     assert.deepEqual(await panel.locator(".adm-rowtext strong").allTextContents(),["Denúncias"]);assert.equal(await page.locator("#setup-key code").textContent(),"");
     server.denied=true;await panel.locator("[data-area=reports]").click();await panel.locator("[data-answer=dismissed]").first().click();await button("Falta de prova").click();await dialog.locator("input").fill("123456");
     await page.locator("#status").getByText("Sua conta não tem acesso à administração.").waitFor();assert.equal(signouts,2);assert.equal(await panel.textContent(),"");assert(await page.locator("#login").isVisible());
+    // A bad word comes covered, and one touch shows it. The report always arrives, also when the check fails.
+    const said="Ele disse zorbo, e depois zorbo de novo.";server=adminServer({role:"owner",features:true});server.rude=["zorbo,","zorbo"];server.reports[0].note=said;server.suggestions[0].title="Ideia zorbo";enroll=false;
+    await login();await code.fill("123456");await ready();await panel.locator("[data-area=reports]").click();const covered=panel.locator(".adm-quote",{hasText:"•••"});await covered.waitFor();
+    assert.equal(await covered.locator("span").textContent(),"Ele disse ••• e depois ••• de novo.");await covered.getByRole("button",{name:"Mostrar o texto"}).click();const open=panel.locator(".adm-quote",{hasText:said});await open.waitFor();await open.getByRole("button",{name:"Esconder o texto"}).click();await covered.waitFor();
+    await panel.locator("summary",{hasText:"Nomes com palavrão"}).click();await panel.getByText("zorbo_antigo").waitFor();if(process.env.LANCE_SHOTS)await page.screenshot({path:process.env.LANCE_SHOTS+"/painel.png",fullPage:true});
+    if(process.env.LANCE_AXE_SOURCE)assert.deepEqual(await page.evaluate(async()=>(await axe.run(document,{runOnly:["wcag2a","wcag2aa","wcag21aa"]})).violations.map(item=>[item.id,item.nodes[0].target[0]])),[]);
+    await page.locator(".adm-back").click();await ready();await panel.locator("[data-area=contributions]").click();await panel.locator("h2",{hasText:"Ideia •••"}).waitFor();server.down.add("rude");server.reports[0].note="Outro texto zorbo";
+    await page.locator(".adm-back").click();await ready();await button("Sair").click();await login();await code.fill("123456");await ready();await panel.locator("[data-area=reports]").click();await panel.getByText("Outro texto zorbo").waitFor();await page.locator(".adm-back").click();await ready();await button("Sair").click();await page.locator("#status").getByText("Você saiu.").waitFor();
     // Ownership assignment waits for the operator
     server=adminServer({role:"owner"});enroll=false;await page.getByLabel(/Preparar esta conta/).check();await login();await code.fill("123456");await page.getByText("Autenticador confirmado",{exact:true}).waitFor();
     assert(!server.calls.includes("access"));await button("Abrir o painel").click();await ready();assert(server.calls.includes("access"));

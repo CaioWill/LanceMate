@@ -55,11 +55,18 @@ function open(bridge){
     for(const id of people){assert.match(java("CallWidget.java"),new RegExp("R\\.drawable\\.call_"+id+"\\b"));assert.match("widgetcall"+id,/^[a-z]{1,16}$/,"it has to pass in Notifier.tapped");}
     // The blink and the smile: one of each for everybody, turned by the launcher alone, in the three layouts, over the face and in its place.
     const res=n=>fs.readFileSync(path.join(__dirname,"../android/res/"+n),"utf8"),widget=java("CallWidget.java");
+    const eyelids = new Map();
     for(const id of people)for(const look of ["blink","smile"]){
       assert.ok(widget.includes(id==="maya"?"default: return R.drawable.call_maya_"+look+";":'case "'+id+'": return R.drawable.call_'+id+"_"+look+";"),id+" "+look);
       const inset=res("drawable/call_"+id+"_"+look+".xml");assert.ok(inset.includes("@drawable/call_"+id+"_"+look+"_part"));
       const [left,top,right,bottom]=["Left","Top","Right","Bottom"].map(side=>parseFloat(inset.match(new RegExp("inset"+side+'="([0-9.]+)%"'))[1]));
-      assert.ok(left>25&&right>25&&top>20&&bottom>45&&left+right<80&&top+bottom<95,id+" "+look+": only the eyes");
+      assert.ok(left>25&&right>25&&left+right<90&&top+bottom<95,id+" "+look+": inside face");
+      if(look==="blink"){
+        assert.ok(top>20&&bottom>45&&left+right<80,id+": only the eyes");
+        eyelids.set(id,100-bottom);
+      }else{
+        assert.ok(top>eyelids.get(id)+1 && bottom>30 && bottom<46,id+": mouth must never paint over eyes");
+      }
       assert.ok(fs.statSync(path.join(__dirname,"../android/res/drawable-nodpi/call_"+id+"_"+look+"_part.webp")).size<8192,"light");
     }
     for(const name of ["widget_call","widget_call_wide","widget_call_row"]){

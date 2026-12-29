@@ -2,14 +2,14 @@
 // Walks every written lesson on the board: example, contrast, practice with three misses, application and review.
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
-const {openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   try {
     for (const [language,name,nextLabel] of [["pt-BR","Aulas","Começar aula"],["en","Lessons","Start lesson"],["es","Clases","Empezar clase"]]) {
       const context=await browser.newContext({viewport:{width:390,height:820}}), page=await context.newPage(), errors=[];
       page.on("pageerror",error=>errors.push(error.message));
-      await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");
+      await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");await closeLessonCards(page);
       await page.evaluate(language=>{prefs.language=language;applyPrefs();selectTab("aprender");openLearn("home");},language);
       assert.match(await page.locator('#learnMenu [data-section="curriculum"]').textContent(),new RegExp(name));
       await openLearnSection(page,"curriculum");

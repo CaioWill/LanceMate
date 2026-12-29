@@ -73,8 +73,9 @@ final class NativeLan {
         int status = 0;
         String text = "";
         try {
-            useHouse(socket);
             int colon = host.lastIndexOf(':');
+            // The rooms this phone keeps are reached from inside, without choosing a network.
+            if (java.net.NetworkInterface.getByInetAddress(InetAddress.getByName(host.substring(0, colon))) == null) useHouse(socket);
             socket.connect(new InetSocketAddress(InetAddress.getByName(host.substring(0, colon)), Integer.parseInt(host.substring(colon + 1))), CONNECT);
             socket.setSoTimeout(READ);
             ByteArrayOutputStream request = new ByteArrayOutputStream();

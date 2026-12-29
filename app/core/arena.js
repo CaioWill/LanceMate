@@ -407,6 +407,14 @@ function arenaSelectedHTML(session,board) {
     '<p id="arenaActiveStatus" class="arena-active-status" role="status">'+escapeHTML(arenaBoardStatus(board))+'</p>'+
     arenaClockHTML(index,"arenaActiveClock")+'</section>';
 }
+/* The end of a game of the person: the card of every end (boardCard). With another board still waiting for them nothing covers it. */
+function arenaEndCard(board) {
+  const session=arena.session, mine=session.boards.filter(item=>item.human);
+  if (tab!=="arena"||!board?.human||!board.end||board.end==="Sessão finalizada"||board.endSeen||mine.some(item=>!item.end)) return boardCard.hide("arena");
+  boardCard.show({key:"arena",mark:board.winner?"♚":"½",title:uiText(board.winner?board.winner===board.human?"Você venceu":"Você perdeu":"Empate"),lines:[uiText(board.reason||"")],
+    actions:[{from:"#arenaNext"},{from:"#arenaTimedNext"},{from:"#arenaRound"}],
+    closed(){board.endSeen=true;}});
+}
 function arenaControls() {
   if (tab!=="arena") return;
   const session=arena.session;
@@ -490,6 +498,7 @@ function arenaControls() {
   else if(configFocus) grid.querySelector("summary")?.focus({preventScroll:true});
   else if (focus?.id) (document.getElementById(focus.id)||$("#arenaStop"))?.focus({preventScroll:true});
   arenaClocks();
+  arenaEndCard(selected);
 }
 
 /* One name for the screen, from the setup to the last round, whoever draws it. */

@@ -50,7 +50,7 @@ function renderCurriculum(menu) {
   const heading=document.createElement("header"),order=lessonOrder(),done=order.filter(lessonStudied).length,next=nextLesson();
   heading.className="learnhead curriculum-head";
   heading.innerHTML='<div><h1>'+uiText("Aulas")+'</h1><p class="lede">'+uiText("Cada aula ensina uma ideia: veja um exemplo, pratique, use em outra posição e revise dias depois.")+'</p></div>';
-  const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);
+  const back=menu.querySelector("#learnHome");learnBackIcon(back);heading.prepend(back);menu.append(heading);
   const path=document.createElement("section");path.className="lesson-path";
   path.innerHTML='<div class="lesson-progress"><progress max="'+order.length+'" value="'+done+'" aria-labelledby="lessonCount"></progress><span id="lessonCount">'+uiText("{done} de {total} aulas feitas",{done,total:order.length})+'</span></div>'+
     (next?'<div class="lesson-next"><span class="eyebrow">'+uiText(done||next.state!=="new"?"Próxima":"Comece por aqui")+'</span><strong>'+escapeHTML(lessonText(CURRICULUM_LESSONS[next.id].title))+'</strong>'+

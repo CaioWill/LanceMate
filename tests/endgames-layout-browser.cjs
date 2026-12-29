@@ -83,6 +83,11 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
       await back(); assert.equal(await page.evaluate(()=>studio),null);
       await page.evaluate(()=>openLearn("encyclopedia"));
       assert.equal(await page.locator(".concept-entry").count(),9); await geometry();
+      // The index leads to the concept, and the concept leads back to its line in the index.
+      await page.locator(".concept-index summary").click(); await page.locator('[data-concept="6"]').click();
+      assert(await page.evaluate(()=>{const entry=document.querySelectorAll(".concept-entry")[6],box=entry.querySelector("h2").getBoundingClientRect();return document.activeElement===entry.querySelector("h2")&&box.top>=0&&box.bottom<=innerHeight;}));
+      await page.locator(".concept-back").nth(6).click();
+      assert(await page.evaluate(()=>{const box=document.activeElement.getBoundingClientRect();return document.activeElement.dataset.concept==="6"&&box.top>=0&&box.bottom<=innerHeight;})); await geometry();
       await page.locator('[data-study="cavalo-sacrificio"]').click(); await page.waitForFunction(()=>studio?.guide);
       await back(); assert.equal(await page.evaluate(()=>learnSection),"encyclopedia");
       await page.evaluate(()=>{prefs.textSize="extra";applyPrefs();openLearn("endings");}); await geometry();

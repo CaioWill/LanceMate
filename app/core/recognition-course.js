@@ -3,7 +3,7 @@
  * english-due.js does: the course neither knows about them nor waits for them. They are the same in both courses. */
 function englishFacts() {
   let saved;
-  try {saved=JSON.parse(localStorage.getItem("lcEnglish")||"null");} catch(_) {return null;}
+  try {saved=JSON.parse(bigSaved.get("lcEnglish")||"null");} catch(_) {return null;}
   const box=value=>value&&typeof value==="object"&&!Array.isArray(value)?value:{},size=value=>Object.keys(box(value)).length;
   if (box(saved).v!==2) return null;
   const done=box(saved.M?.done),units={};
@@ -62,7 +62,7 @@ async function recognitionCourse() {
 // The course saves after every answer; this window hears it from the frame. The days in a row tell in this window.
 let recognitionCourseTimer=0;
 window.addEventListener("study-days",()=>{clearTimeout(recognitionCourseTimer);recognitionCourseTimer=setTimeout(()=>void recognitionCourse(),1500);});
-window.addEventListener("storage",event=>{
-  if (event.key!=="lcEnglish"||!event.newValue) return;
+window.addEventListener("big-saved",event=>{
+  if (event.detail!=="lcEnglish"||bigSaved.get("lcEnglish")===null) return;
   clearTimeout(recognitionCourseTimer);recognitionCourseTimer=setTimeout(()=>void recognitionCourse(),1500);
 });

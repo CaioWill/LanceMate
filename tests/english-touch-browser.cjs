@@ -15,7 +15,7 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
     for(const [w,h] of [[360,780],[844,390],[800,1280]]){
       const tag=w+"x"+h,c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,serviceWorkers:"block"});
       await c.addInitScript(()=>{
-        localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}
+        localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}
         window.acoes=[];addEventListener("click",e=>{const b=e.target.closest?.("[data-a],#appNav [data-t]");window.acoes.push(b?b.dataset.a?b.dataset.a+(b.dataset.t?":"+b.dataset.t:""):"tab:"+(b.dataset.part||"mais"):"fora");});
       });
       const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>bad.push(tag+": "+e.message));
@@ -45,9 +45,11 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
         const l=await acts();check(await tab()==="mais"&&l.join()==="tab:mais",`${tag} menu, ${nome}: ${l.join()||"nada"}`);
       }
       /* a faixa até o fim da tela também é do botão; nada atrás recebe o toque */
-      await open(blank);{const [x,,b]=await mid(".en-nav [data-t=aprender]");for(const y of [b.y+b.height+4,h-2]){
-        await p.app.evaluate(()=>{document.querySelector("#appNav [data-part=cartoes]").click();window.acoes.length=0;});await tap(x,y);const l=await acts();
-        check(await tab()==="aprender"&&l.join()==="tab:aprender",`${tag} toque a ${Math.round(h-y)} px do fim: ${l.join()||"nada"}`);}}
+      await open(blank);{const [x,mid_y,b]=await mid(".en-nav [data-t=aprender]"),bar=await p.app.locator("#appNav").boundingBox(),side=bar.height>bar.width&&bar.x>w/2;
+        // with the menu at the side, the strip that belongs to the button is the one up to the right edge, and the bottom edge is of the last button
+        for(const [tx,ty,to] of side?[[x,b.y+b.height+4,"aprender"],[w-2,mid_y,"aprender"],[x,h-2,"mais"]]:[[x,b.y+b.height+4,"aprender"],[x,h-2,"aprender"]]){
+        await p.app.evaluate(()=>{document.querySelector("#appNav [data-part=cartoes]").click();window.acoes.length=0;});await tap(tx,ty);const l=await acts();
+        check(await tab()===to&&l.join()==="tab:"+to,`${tag} toque a ${Math.round(w-tx)} e ${Math.round(h-ty)} px do fim: ${l.join()||"nada"}`);}}
       /* começar em um botão e soltar em outro não faz nada; dois toques rápidos são duas ações */
       await open(blank);{const [x,y]=await mid(".en-nav [data-t=tutor]"),[x2,y2]=await mid(".en-nav [data-t=mais]");await acts();
         await tap(x,y,[[(x2-x)/2,(y2-y)/2],[x2-x,y2-y]]);let l=await acts();check(await tab()==="cartoes"&&!l.length,`${tag} soltar em outro botão: ${l.join()||"nada"}`);
@@ -58,13 +60,13 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
       for(const [a,want] of [["tnext","3"],["exit","2"]]){
         let n=0;for(let i=0;i<4;i++){
           await open(deep);await p.evaluate(()=>document.querySelector("[data-a=teoria]").click());await p.locator("[data-a=tnext]").waitFor();
-          const [x,y]=await mid(`[data-a=${a}]`);if(await p.evaluate(()=>{const m=document.querySelector(".en-main");return m.scrollHeight>m.clientHeight+40;}))await glide();else assert(h>1000,"só no tablet a teoria cabe inteira");await acts();await tap(x,y);const l=await acts(),s=await p.evaluate(()=>JSON.parse(localStorage.lcEnglish).steps["1"]);
+          const [x,y]=await mid(`[data-a=${a}]`);if(await p.evaluate(()=>{const m=document.querySelector(".en-main");return m.scrollHeight>m.clientHeight+40;}))await glide();else assert(h>1000,"só no tablet a teoria cabe inteira");await acts();await tap(x,y);const l=await acts(),s=await p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")).steps["1"]);
           if(l.join()===a&&String(s)===want)n++;
         }
         check(n===4,`${tag} exercício, ${a} com a tela deslizando: ${n} de 4`);
       }
       /* o passo anterior fica no fim da página, com o resto do texto */
-      await open(deep);await p.evaluate(()=>document.querySelector("[data-a=teoria]").click());await p.locator("[data-a=tback]").scrollIntoViewIfNeeded();await wait(120);{const [x,y]=await mid("[data-a=tback]");await acts();await tap(x,y);const l=await acts(),s=await p.evaluate(()=>JSON.parse(localStorage.lcEnglish).steps["1"]);check(l.join()==="tback"&&s===1,`${tag} passo anterior: ${l.join()} ${s}`);}
+      await open(deep);await p.evaluate(()=>document.querySelector("[data-a=teoria]").click());await p.locator("[data-a=tback]").scrollIntoViewIfNeeded();await wait(120);{const [x,y]=await mid("[data-a=tback]");await acts();await tap(x,y);const l=await acts(),s=await p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")).steps["1"]);check(l.join()==="tback"&&s===1,`${tag} passo anterior: ${l.join()} ${s}`);}
       /* dentro da área que rola, o toque que para a página não aciona o que está embaixo */
       await open(blank);await glide();await acts();await tap(w*.5,h*.45);check((await acts()).every(x=>x==="fora"),`${tag} toque que para a rolagem não abre cartão`);
       /* conferir uma vez só: o botão seguinte aparece no mesmo lugar */
@@ -79,7 +81,7 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
     /* caneta no tablet: o campo não sai do lugar quando o teclado abre (visto no tablet de verdade: a letra seguinte caía fora) */
     for(const [w,h,k] of [[880,1363,926],[1408,835,439]]){
       const tag="caneta "+w+"x"+h,c=await browser.newContext({viewport:{width:w,height:h},screen:{width:w,height:h},hasTouch:true,isMobile:true,serviceWorkers:"block"});
-      await c.addInitScript(()=>{window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}});
+      await c.addInitScript(()=>{window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}});
       const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>bad.push(tag+": "+e.message));const cdp=await c.newCDPSession(p.app);
       const size=y=>cdp.send("Emulation.setDeviceMetricsOverride",{width:w,height:y,screenWidth:w,screenHeight:h,deviceScaleFactor:1.5,mobile:true});   // o teclado encolhe a página, não a tela
       const place=()=>p.evaluate(()=>{const b=document.querySelector("#ans").getBoundingClientRect(),f=document.querySelector(".en-foot").getBoundingClientRect();return {t:b.top,h:b.height,ok:b.top>=0&&b.bottom<=f.top};});
@@ -93,19 +95,19 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
       }
       await c.close();ok(tag);
     }
-    /* celular deitado, menu flutuante: o botão principal fica inteiro acima do menu (visto no celular de verdade) */
+    /* celular deitado: o menu fica de lado, e o botão principal aparece inteiro, sem passar por baixo dele */
     for(const [w,h] of [[800,339],[844,390]])for(const size of ["normal","extra"]){
       const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,serviceWorkers:"block"}),p=inCourse(await c.newPage());
       await c.addInitScript(size=>{localStorage.setItem("lcPrefs",JSON.stringify({textSize:size}));localStorage.setItem("lcEnglish",JSON.stringify({v:2,began:true,unit:"c5",steps:{c5:6}}));},size);await p.goto(EN);
-      for(const t of ["aprender","cartoes","tutor"]){await p.app.evaluate(t=>document.querySelector(`#appNav [data-part=${t}]`).click(),t);await wait(120);const go=await p.locator(".en-hero .en-go").first().boundingBox(),menu=await p.app.locator("#appNav").boundingBox();check(go.y+go.height<=menu.y,`deitado ${w}x${h} ${size} ${t}: o menu cobre o botão principal`);}
+      for(const t of ["aprender","cartoes","tutor"]){await p.app.evaluate(t=>document.querySelector(`#appNav [data-part=${t}]`).click(),t);await wait(120);const go=await p.locator(".en-hero .en-go").first().boundingBox(),menu=await p.app.locator("#appNav").boundingBox();check(menu.height>menu.width?go.y>=0&&go.y+go.height<=h&&(go.x+go.width<=menu.x||go.x>=menu.x+menu.width):go.y+go.height<=menu.y,`deitado ${w}x${h} ${size} ${t}: o menu cobre o botão principal`);}
       await c.close();
     }
-    ok("botão principal acima do menu, deitado");
+    ok("botão principal inteiro e fora do menu, deitado");
     /* celular deitado com o teclado aberto: sobram uns 131 pontos (visto no celular de verdade), e a frase, o campo e Conferir cabem */
     for(const [w,k,size] of [[768,131,"normal"],[768,131,"extra"],[640,160,"large"]]){
       const tag="teclado deitado "+w+"x"+k+" "+size,c=await browser.newContext({viewport:{width:w,height:k},hasTouch:true,isMobile:true,serviceWorkers:"block"}),p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>bad.push(tag+": "+e.message));
       await p.goto(EN);const word=await p.evaluate(()=>EnglishIndex.find(u=>u.id==="c5").words[0]);
-      await c.addInitScript(size=>{window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};localStorage.setItem("lcCourse",'"english"');localStorage.setItem("lcPrefs",JSON.stringify({textSize:size}));const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}},size);
+      await c.addInitScript(size=>{window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};localStorage.setItem("lcCourse",'"english"');localStorage.setItem("lcPrefs",JSON.stringify({textSize:size}));const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}},size);
       for(const [nome,it,see] of [["frase",{k:"new",id:"c5.A8"},".en-pt"],["corrigir",{k:"fix",id:"c5.A2",p:"s3.s",old:"She live in a small house."},".en-pt"],["lacuna",{k:"gap",id:"c5.A2",p:"s3.s",les:1},".en-pt"],["ditado",{k:"dit",id:"c5.A3"},"[data-a=say]"],["cartão",{k:"card",id:word},".en-page"]]){
         await p.evaluate(([it,word])=>sessionStorage.setItem("seed",JSON.stringify({v:2,began:true,unit:"c5",steps:{c5:6},mode:"escrever",modes:{c5:"escrever"},cards:{[word]:{lv:3,due:1,n:2,err:0}},ses:{title:"t",items:[it,{k:"new",id:"c5.A4"}],i:0,hit:{},add:0,res:[],st:"ask",try:0}})),[it,word]);
         await p.reload();await p.waitForFunction(()=>document.querySelector("[data-a=focus]"));await p.evaluate(()=>document.querySelector("[data-a=focus]").click());await p.locator("#ans").waitFor();

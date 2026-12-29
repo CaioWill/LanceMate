@@ -77,12 +77,12 @@ O curso fala com o app por `LanceShell`, e o app fala com o curso por `EnglishCo
 
 ## Onde ficam os dados
 
-- **Preferências, rating e progresso dos estudos:** `localStorage`.
-- **Partidas, partida em andamento e conquistas:** IndexedDB.
+- **Preferências, rating e progresso do xadrez:** `localStorage`.
+- **Partidas, partida em andamento, conquistas e progresso do inglês** (`big-saved.js`)**:** IndexedDB.
 - **Dias seguidos:** `lcDays` (`study-days.js`), um registro só para os dois cursos. Junta por união de dias; a hora e o fuso servem para quem viaja. `lcClock`, `lcNextStep` e `lcDailyPuzzles` são só do aparelho e não entram no backup.
 - **Sessão da conta, se houver:** guardada cifrada; no Android, com chave do sistema.
 
-Nada disso sai do aparelho sem uma ação da pessoa. O detalhe está em [Privacidade](../PRIVACY.md).
+Sem conta, nada disso sai do aparelho sem uma ação da pessoa. Com a sincronização ligada, uma cópia privada vai para a conta; o inglês vai em arquivos (`vault.js`, `vault-format.js`). O detalhe está em [Privacidade](../PRIVACY.md).
 
 ## Sem internet
 
@@ -97,5 +97,5 @@ Não há IA que conversa. O Stockfish mede o lance, `tutor-cause.js` procura no 
 - **Android:** `MainActivity` abre a página numa origem interna, sem acesso a arquivos nem navegação para fora. As pontes nativas aceitam listas fechadas de endereços.
 - **Ícone do Android:** cada tema tem uma entrada no manifesto (`activity-alias`), e só uma fica ligada (`LauncherIcon.java`). A troca acontece quando o app sai da tela. As entradas abrem `DoorActivity`, que abre o app em uma tarefa própria: assim ele continua aberto quando a entrada muda. A entrada padrão mantém o nome `MainActivity`, que é o do ícone já instalado. Nunca renomeie nem remova uma entrada.
 - **Computador:** Electron com a página isolada do sistema.
-- **Rede local:** `online/lan.mjs` guarda as salas em um computador da casa. No programa do computador ele roda em um processo separado, só depois que a pessoa abre as salas (`desktop/lan-host.cjs`). O app do Android fala com ele por `NativeLan.java`, que só aceita endereço particular e só o caminho `/lan-api` (`LanPolicy.java`). A conta nunca passa por ali: a sessão da casa é outra.
+- **Rede local:** `online/lan.mjs` guarda as salas em um computador da casa. No programa do computador ele roda em um processo separado, só depois que a pessoa abre as salas (`desktop/lan-host.cjs`). O app do Android fala com ele por `NativeLan.java`, que só aceita endereço particular e só o caminho `/lan-api` (`LanPolicy.java`). A conta nunca passa por ali: a sessão da casa é outra. Um celular Android também pode guardar as salas, sem computador: `LanHouse.java` atende só `/lan-api`, só no endereço do Wi‑Fi, do cabo ou do ponto de acesso, e só enquanto a pessoa quer; as regras ficam na página (`app/core/lan-host.js`) e `online/lan-host.test.mjs` as compara com as do servidor. As salas vivem na memória: fechar o app acaba com elas. O endereço é digitado; não há busca automática de aparelhos, que pediria anunciar o celular na rede.
 - **Servidor:** opcional. As regras das partidas online são conferidas no banco, não no celular. O código está em `online/supabase/`.

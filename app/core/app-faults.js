@@ -135,7 +135,7 @@ async function start(){
   if(navigator.onLine)void core.flush();
 }
 addEventListener("online",later);
-const settingsMarkup=()=>'<div class="settings-card settings-preferences" id="faultSettings" hidden><label class="notify-category"><input type="checkbox" id="faultChoice"><span><strong>'+say("title")+'</strong><small>'+say("what")+'</small></span></label></div>';
+const settingsMarkup=()=>'<div class="settings-card settings-preferences" id="faultSettings" hidden><label class="switch-row"><span><strong>'+say("title")+'</strong><small>'+say("what")+'</small></span><input type="checkbox" role="switch" id="faultChoice"></label></div>';
 function bindSettings(panel){
   const card=panel.querySelector("#faultSettings"),box=panel.querySelector("#faultChoice");if(!box)return;
   box.checked=core.on();box.onchange=()=>{core.choose(box.checked);if(box.checked)later();};

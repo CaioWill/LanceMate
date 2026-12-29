@@ -184,4 +184,126 @@ const appWindows=(()=>{
 
   return Object.freeze({open,choose,nameOf,say,ask,keepTyped,notice,ICONS});
 })();
+/* The card under the board: the end of a game, the warning of the tutor and the end of an exercise. One for the whole app.
+   The board keeps its colours and nothing is over it; the rest of the screen dims. The card stands just under the board, or
+   beside it when the board takes the height, and follows it when the page scrolls, turns or changes size.
+     boardCard.show({key,mark,title,lines,actions,closed})
+       key      what the card is about: showing the same key again only updates it, and closing it is for the caller to remember
+       mark     one sign or an <svg>; lines   short texts, empty ones are left out
+       actions  up to two: {from:"#button"} borrows the words and the work of a button of the page, that has to be there and visible,
+                or {label,value} answers with that value. The first one is the main one
+       closed   (value) => …  value is null for the ×, a touch outside, Esc and Back
+     boardCard.hide(key)   takes the card away without calling closed */
+const boardCard=(()=>{
+  const GAP=12, EDGE=10, DOUBLE=350, one=id=>document.getElementById(id);
+  let here=null;
+  const board=()=>{const node=one("board"), frame=node?.closest(".wrap")||node;return frame?.getClientRects().length?frame:null;};
+  const reach=action=>{
+    if (!action.from) return action;
+    const button=document.querySelector(action.from);
+    return button&&!button.hidden&&button.getClientRects().length?{label:button.textContent.trim(),disabled:button.disabled,run:()=>document.querySelector(action.from)?.click()}:null;
+  };
+  function build(spec) {
+    const dialog=document.createElement("dialog");
+    dialog.id="boardCard";dialog.className="board-card";dialog.setAttribute("aria-labelledby","boardCardTitle");dialog.setAttribute("aria-describedby","boardCardText");
+    dialog.innerHTML='<div class="board-card-light" aria-hidden="true"></div><div class="board-card-panel"><button type="button" class="board-card-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
+      '<span class="board-card-mark" aria-hidden="true"></span><div class="board-card-words"><h2 id="boardCardTitle"></h2><div id="boardCardText"></div></div><div class="board-card-actions"></div></div>';
+    const at=performance.now(), item={spec,dialog,at,over:false,signature:"",scroll:null,watch:null};
+    dialog.querySelector(".board-card-close").onclick=()=>finish(item,null);
+    dialog.oncancel=event=>{if (event.target===dialog) {event.preventDefault();finish(item,null);}};
+    dialog.onclose=event=>{if (event.target===dialog) finish(item,null);};
+    // The second touch of a hurried move, or a key still held, falls on what has just appeared: it does not count.
+    dialog.addEventListener("click",event=>{if (event.detail>0&&performance.now()-at<DOUBLE) {event.preventDefault();event.stopImmediatePropagation();}},true);
+    dialog.addEventListener("keydown",event=>{if (event.repeat&&(event.key==="Enter"||event.key===" ")) event.preventDefault();});
+    return item;
+  }
+  function finish(item,value,quiet=false) {
+    if (item.over) return;
+    item.over=true;if (here===item) here=null;
+    item.watch?.disconnect();removeEventListener("resize",follow);
+    const main=one("appMain");
+    main.removeEventListener("scroll",follow);
+    if (item.dialog.open) item.dialog.close();
+    item.dialog.remove();
+    // The page goes back to where the person had it.
+    if (item.scroll!==null&&Math.abs(main.scrollTop-item.moved)<2) main.scrollTop=item.scroll;
+    document.documentElement.removeAttribute("data-board-card");
+    if (quiet) return;
+    item.spec.closed?.(value);
+  }
+  function fill(item) {
+    const {dialog,spec}=item, actions=spec.actions.map(action=>({action,found:reach(action)})).filter(({found})=>found).slice(0,2);
+    const signature=JSON.stringify([spec.title,spec.lines,spec.mark,actions.map(({found})=>[found.label,found.disabled])]);
+    if (signature===item.signature) return;
+    const focused=dialog.contains(document.activeElement)&&document.activeElement.closest(".board-card-actions");
+    item.signature=signature;
+    dialog.querySelector(".board-card-close").setAttribute("aria-label",uiText("Fechar"));
+    const mark=dialog.querySelector(".board-card-mark");mark.innerHTML=spec.mark||"";mark.hidden=!spec.mark;
+    dialog.querySelector("h2").textContent=spec.title;
+    dialog.querySelector("#boardCardText").replaceChildren(...spec.lines.filter(Boolean).map(text=>{const line=document.createElement("p");line.textContent=text;return line;}));
+    const row=dialog.querySelector(".board-card-actions");
+    row.replaceChildren(...actions.map(({action,found},index)=>{
+      const button=document.createElement("button");button.type="button";button.textContent=found.label;button.disabled=Boolean(found.disabled);if (!index) button.className="main";
+      if (action.value!==undefined) button.dataset.value=action.value;
+      button.onclick=()=>{const run=found.run;finish(item,action.value??null,Boolean(run));if (run) {item.spec.closed?.("run");run();}};
+      return button;
+    }));
+    row.hidden=!actions.length;
+    if (focused||!dialog.contains(document.activeElement)) (row.querySelector("button:enabled")||dialog.querySelector(".board-card-close")).focus({preventScroll:true});
+  }
+  /* Where it fits without touching the board: under it, scrolling the page a little if that is enough; beside it; and, on a very
+     low screen, under it with its own scroll. */
+  function place() {
+    const item=here;if (!item) return;
+    const target=board();if (!target) return finish(item,null,true);
+    const main=one("appMain"), panel=item.dialog, light=panel.querySelector(".board-card-light");
+    const size=()=>target.getBoundingClientRect();
+    let area=size();
+    const width=document.documentElement.clientWidth, height=innerHeight, beside=one("sidePanel").getBoundingClientRect(), free=width-area.right;
+    const side=beside.width&&beside.left>=area.right-1?[Math.max(area.right+GAP,beside.left),Math.min(width-EDGE,beside.right)]:[area.right+GAP,width-EDGE];
+    panel.removeAttribute("data-tight");panel.style.maxHeight="";
+    const wide=(from,to,most)=>{const w=Math.min(most,to-from);panel.style.width=w+"px";panel.style.left=from+(to-from-w)/2+"px";};
+    wide(Math.max(EDGE,area.left),Math.min(width-EDGE,area.right),440);
+    const head=Math.max(main.getBoundingClientRect().top,0)+4;
+    // The person was reading further down when the game ended: the board comes back to sight, and the card with it.
+    if (area.bottom>height+1||area.top<head-5) {
+      const from=main.scrollTop;main.scrollTop+=Math.round(area.top-head);
+      if (main.scrollTop!==from) {if (item.scroll===null) item.scroll=from;item.moved=main.scrollTop;area=size();}
+    }
+    let tall=panel.offsetHeight, room=height-area.bottom-GAP-EDGE;
+    const lift=Math.min(Math.max(0,area.top-head),main.scrollHeight-main.clientHeight-main.scrollTop);
+    if (tall>room&&tall<=room+lift) {
+      if (item.scroll===null) item.scroll=main.scrollTop;main.scrollTop+=Math.ceil(tall-room);item.moved=main.scrollTop;area=size();room=height-area.bottom-GAP-EDGE;
+    }
+    let where="under";
+    if (tall>room&&side[1]-side[0]>=(room<120?150:230)) where="beside"; // a small phone lying down has little beside the board, and nothing under it
+    else if (tall>room) {
+      // The small phone: the sign goes away before the words do.
+      panel.setAttribute("data-tight","");tall=panel.offsetHeight;
+      const more=Math.min(Math.max(0,area.top-head),main.scrollHeight-main.clientHeight-main.scrollTop);
+      if (tall>room&&more>0) {if (item.scroll===null) item.scroll=main.scrollTop;main.scrollTop+=Math.min(more,Math.ceil(tall-room));item.moved=main.scrollTop;area=size();room=height-area.bottom-GAP-EDGE;}
+    }
+    panel.dataset.where=where;
+    if (where==="beside") {
+      wide(side[0],side[1],440);tall=panel.offsetHeight;
+      const top=Math.max(EDGE,Math.min(area.top+(Math.min(area.bottom,height)-area.top-tall)/2,height-EDGE-tall));
+      panel.style.top=top+"px";panel.style.maxHeight=height-top-EDGE+"px";
+    } else {panel.style.top=area.bottom+GAP+"px";panel.style.maxHeight=Math.max(96,room)+"px";}
+    for (const [name,value] of [["left",area.left],["top",area.top],["width",area.width],["height",area.height]]) light.style[name]=value+"px";
+  }
+  let turn=0;
+  const follow=()=>{cancelAnimationFrame(turn);turn=requestAnimationFrame(place);};
+  function show(spec) {
+    if (here&&here.spec.key!==spec.key) finish(here,null,true);
+    if (!board()) return;
+    if (here) {here.spec=spec;fill(here);place();return;}
+    here=build(spec);
+    const item=here;
+    document.body.append(item.dialog);document.documentElement.setAttribute("data-board-card","");
+    item.dialog.showModal();fill(item);place();
+    item.watch=new ResizeObserver(follow);item.watch.observe(board());item.watch.observe(item.dialog.querySelector(".board-card-panel"));
+    addEventListener("resize",follow);one("appMain").addEventListener("scroll",follow,{passive:true});
+  }
+  return Object.freeze({show,hide:key=>{if (here&&(key===undefined||here.spec.key===key)) finish(here,null,true);},place,get key() {return here?.spec.key??null;}});
+})();
 const appAsk=window.appFaultsAsk=appWindows.ask; // app-faults.js asks once whether it may tell the team about failures

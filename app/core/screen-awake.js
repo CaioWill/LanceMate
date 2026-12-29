@@ -34,6 +34,7 @@ const screenAwake=(()=>{
     set("match",gameInProgress(),{idle:!clock});
     set("online",online);
     set("arena",training,{idle:true});
+    set("house",lanHouse.open,{idle:true}); // the others need this phone awake; ten minutes without a touch and it rests
     set("book",tab==="aprender"&&Boolean(master),{idle:true});
   }
   for(const name of ["pointerdown","keydown"])window.addEventListener(name,()=>{touched=Date.now();if(reasons.size&&!on)void apply();},{capture:true,passive:true});

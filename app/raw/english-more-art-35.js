@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos de palavras mais usadas, conjunto 35. O que está em coral é a palavra; onde o coral ensinaria errado, vai a cor de verdade. As peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{at,heart,house,GLASS,HOT,HOT2,INK,S,SKIN,STONE,WOOD,arrow,c,cloud,flat,g,ground,line,p,r,room,sky,tree}=A.kit;
+A.add({
+"m35:powder":flat("M0 0H320V240H0z","#8fb8a4")+flat("M0 188H320V240H0z",WOOD)+line("M0 188H320",INK,3)+at(196,74,1,g("rotate(-128)",r(-34,-54,68,108,HOT,12)+r(-34,-22,68,42,"#fff",0)+r(-26,-72,52,20,STONE,5)+heart(0,0,.55,HOT)))+[[124,122],[112,136],[130,140],[118,154],[138,126],[104,150],[134,158],[122,170],[108,166]].map(([x,y])=>c(x,y,3.4,"#fff","")).join("")+p("M46 210Q70 196 88 180Q118 150 146 180Q168 198 196 210z","#fff")+[[226,204],[246,212],[210,218],[36,220]].map(([x,y])=>c(x,y,3,"#fff","")).join(""),
+"m35:dirt":room()+at(158,120,1.2,p("M-88 34V-50Q-60-62-40-50Q-32-14 14-6Q70 2 86 34z","#fff")+p("M-94 32H92V50Q92 56 84 56H-86Q-94 56-94 50z",STONE)+line("M-32-30-14-42M-20-16-2-28M-4-6 12-20",INK,4)+p("M-92 56V24Q-80 6-66 22Q-52-2-36 20Q-20 4-8 24Q14 8 26 26Q46 12 58 28Q78 18 92 40V56z","#8a5f3d")+[[-60,-14],[-70,-34],[34,6],[-46,2]].map(([x,y])=>c(x,y,6,"#8a5f3d","")).join(""))+[[50,212,13],[82,222,9],[236,216,14],[274,208,9],[204,224,8]].map(([x,y,q])=>`<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q*.55}" fill="#8a5f3d" ${S}/>`).join("")+line("M246 74q8-10 0-20M266 82q8-10 0-20",INK,3),
+"m35:palm":flat("M0 0H320V240H0z","#dfeae3")+p("M110 246 108 190Q70 168 50 128Q46 112 60 112Q74 116 92 138L88 48Q90 36 101 36T114 48L120 104 124 28Q126 16 137 16T150 28L152 102 162 36Q166 25 176 27T187 40L182 110 200 66Q206 56 215 60T222 74L206 146Q202 178 188 196L190 246z",SKIN)+p("M108 122Q150 108 194 124Q202 150 184 184Q150 200 116 184Q96 150 108 122z",HOT)+line("M112 146Q142 132 188 140M116 166Q144 150 182 160M142 190Q124 162 134 126",HOT2,4)+arrow("M284 152H216",210,152,180),
+"m35:pole":sky()+cloud(54,50,"#fff",.5)+ground(204)+house(8,140,{s:.7})+tree(286,208,.8)+line("M0 62Q80 88 160 56T320 60M0 84Q80 108 160 78T320 82",INK,2.6)+r(150,24,20,194,HOT,3)+r(108,48,104,11,HOT,2)+r(116,72,88,10,HOT,2)+[116,134,186,204].map(x=>r(x-4,38,8,11,GLASS,2)).join("")+line("M150 122H140M170 142H180M150 162H140",INK,4)
+});
+})(typeof window!=="undefined"?window:globalThis);

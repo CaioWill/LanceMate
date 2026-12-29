@@ -12,7 +12,7 @@ const boardFlat=(()=>{
   // Everything that stood around the board, in reading order.
   const above=["fenWorkspaceHeading","lesson","bookFocusLine","curriculumSession","reviewSession","puzzleBoardHeader","studyPositionHeading","cancelPremove"],
     below=["arenaBoards","reviewTools","reviewChart","liveBoardTools","boardDescription"],
-    short=[["pen","arrow","Setas"],["flipGame","flip","Virar"],["reviewFlip","flip","Virar"],["liveFlip","flip","Virar"],["abandonGame","flag","Desistir"],["lessonHint","bulb","Dica"],["puzzleHint","bulb"],["guideHint","bulb"],["backToLearnList","list","Treinos"]];
+    short=[["pen","arrow","Setas"],["flipGame","flip","Virar"],["reviewFlip","flip","Virar"],["abandonGame","flag","Desistir"],["lessonHint","bulb","Dica"],["puzzleHint","bulb"],["guideHint","bulb"],["backToLearnList","list","Treinos"]];
 
   // The Arena and the live games have their own pages while standing; lying down they are board screens too.
   const route=(arena,live)=>fits()?arena?"arena":live?"live":"":"";
@@ -133,7 +133,7 @@ const boardFlat=(()=>{
     // A local game writes "your turn" and shows other buttons; the other screens only change place.
     const route=document.body.dataset.focusView;
     if (["arena","broadcast"].includes(tab)) draw();
-    else if (route==="game"&&tab==="jogar") {if (!lock&&!outcome) st();draw();}
+    else if (route==="game") {if (tab==="jogar"&&!lock&&!outcome) st();draw();} // a room too: its title changes place
     else if (route&&route!=="game") renderFocusView(route);
     else sync();
   });

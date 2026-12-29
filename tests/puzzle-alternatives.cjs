@@ -39,14 +39,21 @@ const tree={d1d4:["h8g8",{d4d7:null}]};
     const firstRating=await page.evaluate(()=>progressData.rating);
     assert.equal(await page.evaluate(()=>progressData.results["equivalent-capture"].solved),true);
 
-    // The card on the board leads to the next puzzle, but not with the second tap of a hurried move.
+    // The card under the board repeats the short words of the tutor, leads to the next puzzle, and never with the second tap of a hurried move.
+    const card=page.locator("#boardCard[open]");await card.waitFor();
+    assert.equal(await card.locator(".board-card-actions button").count(),1);assert.match(await card.locator("#boardCardText").textContent(),/Alternativa confirmada pelo Stockfish/);
+    assert.equal(await page.evaluate(()=>{const card=document.querySelector(".board-card-panel").getBoundingClientRect(),board=document.querySelector("#board").getBoundingClientRect();return card.top>=board.bottom;}),true,"o cartão não cobre o tabuleiro");
     assert.deepEqual(await page.evaluate(()=>{
-      const next=document.querySelector("#learningResultNext"), real=document.querySelector("#nextPuzzle").onclick;let taps=0;
+      const real=document.querySelector("#nextPuzzle").onclick;let taps=0;
       document.querySelector("#nextPuzzle").onclick=()=>taps++;
-      learningResultShown=performance.now();next.click();const hurried=taps;
-      learningResultShown-=400;next.click();document.querySelector("#nextPuzzle").onclick=real;
-      return [next.hidden,next.textContent,hurried,taps];
-    }),[false,"Próximo puzzle",0,1]);
+      const now=performance.now.bind(performance);let clock=0;performance.now=()=>clock;boardCard.hide("lesson");learningResultDismissed=false;return new Promise(done=>{renderLearningCompletion();setTimeout(()=>{
+        const again=document.querySelector("#boardCard .main"),press=()=>again.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
+        clock=100;press();const hurried=taps;clock=400;press();performance.now=now;document.querySelector("#nextPuzzle").onclick=real;done([again.textContent,hurried,taps,Boolean(document.querySelector("#boardCard"))]);
+      },50);});
+    }),["Próximo puzzle",0,1,false]);
+    // Closed, what stays is the sign with the words above the board; the card does not come back by itself.
+    assert.equal(await page.evaluate(()=>{draw();return document.querySelector("#boardCard");}),null);
+    assert.equal(await page.locator("#learningCompletionText").textContent(),"Puzzle resolvido");
     await page.locator("#retryPuzzle").click();
     assert.deepEqual(await page.evaluate(()=>puzzle.node),tree);
     await move("d1","d4");

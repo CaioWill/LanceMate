@@ -25,9 +25,9 @@ const originalLayout=await p.evaluate(()=>JSON.stringify(quickPlayPositions));
 await p.evaluate(()=>document.querySelector("#appMain").scrollTop=180);await safe();
 assert.equal(await p.evaluate(()=>JSON.stringify(quickPlayPositions)),originalLayout);
 await p.evaluate(()=>document.querySelector("#appMain").scrollTop=0);await safe();
-await p.evaluate(()=>openLearn("masters"));await settle();await active(width>=1100?"library":"aprender");await safe();
-await p.setViewportSize({width:width>=1100?800:1280,height:900});await settle();await active(width>=1100?"aprender":"library");await safe();
-await p.setViewportSize({width,height});await settle();await active(width>=1100?"library":"aprender");
+await p.evaluate(()=>openLearn("masters"));await settle();await active("aprender");await safe();
+await p.setViewportSize({width:width>=1100?800:1280,height:900});await settle();await active("aprender");await safe();
+await p.setViewportSize({width,height});await settle();await active("aprender");
 await p.locator('#appNav [data-t="jogar"]').click();await active("jogar");await safe();
 await p.locator('[data-m="bot"]').click();await settle();assert(await p.locator("#quickPlay").isHidden());assert.equal(await p.locator("#quickDock").count(),0);
 await p.evaluate(()=>selectTab("analysis"));await active("analysis");await safe();
@@ -61,7 +61,9 @@ await p.evaluate(()=>{const d=document.createElement("dialog");d.id="fixtureModa
 await p.evaluate(()=>document.querySelector("#fixtureModal").close());await safe();await p.evaluate(()=>document.querySelector("#fixtureModal").remove());
 await p.evaluate(()=>{prefs.quickMode="2p";prefs.quickTime="3+2";selectTab("jogar")});await safe();
 await p.locator("#quickPlay").press("Enter");await settle();assert.deepEqual(await p.evaluate(()=>[mode,matchOpen,timeChoice]),["2p",true,[3,2]]);assert(await p.locator("#quickPlay").isHidden());assert.equal(await p.locator("#quickDock").count(),0);
-await p.locator("#workspaceOptions").click();assert.equal(await p.locator("#workspaceOptions").getAttribute("aria-expanded"),"true");await active("jogar");await p.keyboard.press("Escape");assert.equal(await p.locator("#workspaceOptions").getAttribute("aria-expanded"),"false");assert(await p.locator("#workspaceOptions").evaluate(e=>e===document.activeElement));
+// Standing, the three dots are the options of the game; lying down and on the computer those buttons are already in sight. The main menu is not there.
+if(await p.locator("#workspaceOptions").isVisible()){await p.locator("#workspaceOptions").click();assert.deepEqual(await p.locator(".game-menu [data-for]").evaluateAll(list=>list.map(e=>e.dataset.for)),["flipGame","pen","focusBoard"]);assert(await p.locator("#appNav").isHidden());await p.keyboard.press("Escape");assert(await p.locator("#workspaceOptions").evaluate(e=>e===document.activeElement));}
+else assert(await p.locator("#flipGame").isVisible()&&await p.locator("#pen").isVisible());
 await p.evaluate(()=>window.lanceNativeBack());assert(await p.locator("#leaveDialog").isVisible());await p.locator("#cancelLeave").click();assert(await p.evaluate(()=>matchOpen&&!outcome));
 assert.deepEqual(errors,[]);console.log("PASS navigation",width,height,theme);
 }finally{await c.close()}}

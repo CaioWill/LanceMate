@@ -374,18 +374,28 @@ function renderDiagnostic(menu,answers,priority,observation) {
   bindDiagnosticReview(lastMatch);
 }
 
-function returnDiagnosticSummary() {
+// A diagnosis that just ended opens on the tutor's suggestion. Coming back from one answer returns to that answer.
+let diagnosticEnded=0, diagnosticAnswersOpen=false; // the visit (TK) that shows a diagnosis just finished; back from its answers, it shows them again
+function returnDiagnosticSummary(fresh=false) {
+  const from=studio?.diagnostic&&studio.review?studio.index:-1;
+  if(fresh)diagnosticEnded=TK+1;
   openLearn("training");
   const token=TK;
   const show=()=>{
     if(TK!==token||tab!=="aprender"||learnSection!=="training")return;
-    const section=$("#trainingDiagnostic"), heading=section?.querySelector("h2");
+    if(fresh){
+      const suggestion=$("#tutorNext h2");
+      if(suggestion){suggestion.tabIndex=-1;suggestion.focus({preventScroll:true});$("#appMain").scrollTop=0;}
+      return;
+    }
+    const section=$("#trainingDiagnostic"), heading=section?.querySelector("h2"), row=section?.querySelector('[data-diagnostic-review="'+from+'"]');
     if(!heading)return;
     // The result was asked for: the section that holds it opens by itself.
     const holder=section.closest("details");if(holder)holder.open=true;
+    if(row){row.focus({preventScroll:true});row.scrollIntoView({block:"center"});return;}
     heading.tabIndex=-1;heading.focus({preventScroll:true});section.scrollIntoView({block:"start"});
   };
-  if($("#trainingDiagnostic"))show();else loadJourneyTrainingGames().then(show).catch(()=>{});
+  if($(fresh?"#tutorNext":"#trainingDiagnostic"))show();else loadJourneyTrainingGames().then(show).catch(()=>{});
 }
 
 // A complementary assessment has a single committed answer. Review its
@@ -409,7 +419,7 @@ function diagnosticReviewSolution(activity,index){
 }
 
 function openDiagnostic(index,review,probe=null) {
-  if (index>=DIAGNOSTIC_TASKS.length) return returnDiagnosticSummary();
+  if (index>=DIAGNOSTIC_TASKS.length) return returnDiagnosticSummary(!review);
   contextualActivityStart();
   TK++; lock=false; sel=null; pen=false; pf=null; arrows=[]; hint=null; AN=null;
   const task=probe?DIAGNOSTIC_PROBES[probe]:DIAGNOSTIC_TASKS[index];
@@ -454,7 +464,9 @@ async function diagnosticSubmit(move=null) {
   }
   finally {activity.saving=false;}
   if(studio!==activity||!playerStudy.personalCurrent(activity.studyAuthority))return;
-  if (move) play(move);
+  // "I don't know yet" has nothing to look at: the next position comes at once, and the answers can be reviewed at the end.
+  if (!move) return openDiagnostic(activity.index+1,false);
+  play(move);
   activity.done=true;
   showDiagnostic();
   $("#diagnosticNext").focus({preventScroll:true});
@@ -490,10 +502,12 @@ function diagnosticPanel() {
   const result=probe?diagnosticProbeAnswer(probe):review?diagnosticAnswers()[index]:null;
   const label=uiText(result?DIAGNOSTIC_RESULTS[result]:task.area);
   const savedCount=diagnosticAnswers().length;
+  // Who does not know the rules yet does not need the rest of the positions.
+  const rules=!probe&&!review&&!done&&!activity.needsRefresh&&DIAGNOSTIC_TASKS.some((other,at)=>other.area==="Regras"&&at<index&&diagnosticAnswers()[at]!=="found");
   const phase=uiText(review?"Revisão do diagnóstico":"Diagnóstico individual");
   $("#learnActivity").innerHTML='<article class="diag4"><header class="unit-intro"><div class="eyebrow">'+escapeHTML(phase)+' · '+escapeHTML(uiText(task.area))+'</div><h2 tabindex="-1">'+heading+'</h2>'+
     (!probe?'<progress class="diagnostic-progress" value="'+savedCount+'" max="'+total+'" aria-label="'+escapeHTML(uiText("Posições registradas"))+'"></progress>':"")+
-    (activity.needsRefresh?"":(review||probe&&done)?'<p class="diagnostic-result-label">'+escapeHTML(label)+'</p><p class="lede">'+escapeHTML(lessonText(task.prompt))+'</p>':done?'<p class="diagnostic-result-label">'+uiText("Resposta registrada.")+'</p>':'<p class="lede">'+uiText("Escolha a peça e a casa de destino. A primeira resposta legal será registrada.")+'</p>')+
+    (activity.needsRefresh?"":(review||probe&&done)?'<p class="diagnostic-result-label">'+escapeHTML(label)+'</p><p class="lede">'+escapeHTML(lessonText(task.prompt))+'</p>':done?'<p class="diagnostic-result-label">'+uiText("Resposta registrada.")+'</p>':'<p class="lede">'+uiText(index&&!probe&&diagnosticAnswers()[index-1]==="skipped"?"Posição {index} pulada. Você revê a solução no fim.":"Escolha a peça e a casa de destino. A primeira resposta legal será registrada.",{index})+'</p>')+
     '</header>'+(review?diagnosticRelatedRecords(task,result):"")+'<div class="action-grid">'+
     (review&&!probe&&index>0?'<button type="button" id="diagnosticPrevious">'+uiText("Posição anterior")+'</button>':"")+
     (probe&&done&&!review?'<button type="button" id="diagnosticInspect">'+uiText("Rever posição e soluções")+'</button>':"")+
@@ -503,12 +517,13 @@ function diagnosticPanel() {
     (activity.needsRefresh?'<button type="button" class="primary" id="diagnosticResume">'+uiText("Continuar diagnóstico")+'</button>':
       done?'<button type="button" class="primary" id="diagnosticNext">'+uiText(probe?(contextualActivityOrigin?.section==="home"?"Voltar ao percurso de estudo":"Voltar ao treino"):index+1===total
       ?review?"Voltar ao treino":"Ver diagnóstico":"Próxima posição")+'</button>':
-      '<button type="button" id="diagnosticSkip">'+uiText("Ainda não sei")+'</button>')+'</div>'+(probe&&done?'<p class="small">'+escapeHTML(uiText("A primeira resposta permanece registrada. Rever as soluções não altera esse resultado."))+'</p>':"")+'<p class="small">'+uiText("Esta amostra orienta o estudo. O rating de jogo segue separado.")+'</p></article>';
+      '<button type="button" id="diagnosticSkip">'+uiText("Ainda não sei")+'</button>'+(rules?'<button type="button" class="quiet" id="diagnosticRules">'+uiText("Começar pelas regras")+'</button>':""))+'</div>'+(probe&&done?'<p class="small">'+escapeHTML(uiText("A primeira resposta permanece registrada. Rever as soluções não altera esse resultado."))+'</p>':"")+'<p class="small">'+uiText("Esta amostra orienta o estudo. O rating de jogo segue separado.")+'</p></article>';
   $("#curriculumSessionStage").textContent=uiText(task.area);
   const played=diagnosticPlayedMove(activity);
   $("#curriculumSessionTurn").textContent=played?uiText("Último lance: {move}.",{move:played}):
     uiText(g.turn()==="w"?"Brancas jogam":"Pretas jogam");
   if ($("#diagnosticSkip")) $("#diagnosticSkip").onclick=()=>diagnosticSubmit();
+  if ($("#diagnosticRules")) $("#diagnosticRules").onclick=()=>{if(studio===activity&&playerStudy.personalCurrent(activity.studyAuthority))void startPathRules();};
   if ($("#diagnosticResume")) $("#diagnosticResume").onclick=()=>{
     if(studio!==activity||!activity.needsRefresh||!playerStudy.personalCurrent(activity.studyAuthority))return;
     if(probe)openDiagnostic(index,Boolean(diagnosticProbeAnswer(probe)),probe);

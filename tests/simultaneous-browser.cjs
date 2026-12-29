@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {acceptQuestions,openPlayDestination,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {openOnlineRooms,acceptQuestions,openPlayDestination,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const {PGlite}=require("../online/node_modules/@electric-sql/pglite");
@@ -70,7 +70,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
       }
       if (arena) await openPlayDestination(page,"playOpenArena");
       else await page.locator('[data-t="jogar"]').click();
-      if(arena) await page.locator("#arenaSimulOnline").click(); else {await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();}
+      if(arena) await page.locator("#arenaSimulOnline").click(); else {await openOnlineRooms(page);}
       await page.locator('[name="email"]').fill(id+"@example.org");
       await page.locator('[name="password"]').fill("somente-teste");
       await page.locator("#roomLogin button[type=submit]").click();
@@ -100,7 +100,7 @@ const publishableKey="sb_publishable_test_only_0000000000000";
     assert.notEqual(first,second);
     assert.equal(await host.locator('.arena-mini i').count(),128);
     await host.locator('[data-simul-board="1"]').click();
-    assert.equal(await host.locator("#roomCode").inputValue(),second);
+    assert.equal(await host.locator("#roomCode").textContent(),second);
     assert.equal(await host.evaluate(()=>flip),true);
 
     const guestOne=await profile(bia),guestTwo=await profile(carla);

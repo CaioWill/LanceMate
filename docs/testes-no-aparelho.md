@@ -18,6 +18,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Abrir sem internet | `offline` | automático | `files.offline` (no Android os arquivos já vêm dentro do app) |
 | Página inicial de estudo | `home` `learning-home.js` `progress.js` | automático | `look.screens` |
 | Aulas | `curriculum` `curriculum.js` `lessons.js` | automático | `learn.lesson` `learn.lessons-all` |
+| Percurso do curso | `path` `course-path.js` | automático | `learn.sections` abre a página; a ordem e o próximo passo: `course-path` e `journey-browser`, no computador |
 | Puzzles: erro, acerto, níveis | `puzzles` `puzzle-library.js` `puzzle-tutor.js` | automático | `learn.puzzle` `learn.puzzle-list` |
 | Finais | `endings` `guide.js` | automático | `learn.ending` `learn.endings-all` (a prática inteira contra o motor é conferida no computador, por `guide-browser`) |
 | Aberturas | `openings` `opening-guides.js` | automático | `learn.opening` `learn.openings-all` |
@@ -53,8 +54,9 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Linha em volta do botão | `focus-keys.js` | à mão | Só aparece com teclado físico: ligar um, apertar Tab e tocar na tela. No computador: `focus-line-browser` |
 | Sala online, sua vez | `online` `rooms.js` `room-realtime.js` `android-online.js` | fora do app | Precisa de duas pessoas e do servidor. No computador: `rooms-browser` |
 | Aviso ou suspensão da equipe | `online` `my-measures.js` | fora do app | Vem do servidor, depois de uma decisão da equipe. No computador, com banco local: `player-measures-browser` |
-| Rede local | `lan.js` `LanPolicy.java` `NativeLan.java` | fora do app | Precisa de outro aparelho na mesma rede. No computador: `lan-browser`, `lan-app-browser` e `tests/java` |
-| Transmissões | `broadcast` `broadcast.js` | fora do app | Vem de outro site. No computador: `broadcast-spectator-browser` |
+| Rede local | `lan.js` `lan-host.js` `LanPolicy.java` `NativeLan.java` `LanHouse.java` `NativeLanHost.java` | fora do app | Precisa de outro aparelho na mesma rede. No computador: `lan-browser`, `lan-app-browser`, `online/lan-host.test.mjs` e `tests/java` |
+| Transmissões | `broadcast` `broadcast.js` `broadcast-live.js` `BroadcastPolicy.java` | fora do app | Vem de outro site. No computador: `broadcast-live`, `broadcast-spectator-browser` e `tests/java` |
+| Jogadores seguidos nas transmissões | `broadcast-follow.js` | fora do app | Depende de alguém seguido jogar naquela hora. No computador: `broadcast-live` |
 
 ## Inglês
 
@@ -74,7 +76,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Voz em inglês | `EnglishVoice.java` | automático e à mão | `english.listen` confere o pedido; `english.voice` diz se o aparelho tem voz em inglês. Ouvir a pronúncia é à mão |
 | Relatos de problema no inglês | `english-report.js` | automático e à mão | A janela e a lista são as mesmas do xadrez. `english.open` abre a tela que tem o “!”; o backup leva os relatos junto: `data.backup`. Compartilhar pela folha do sistema é à mão |
 | Livro em inglês | `english-book.js` `english-book-core.js` | automático | `english.book` confere os capítulos, os desenhos, o significado de cada palavra e a tela |
-| Palavras mais usadas do inglês | `english-more.js` | no computador | `tests/english-more-browser.cjs` faz o caminho inteiro. No aparelho, `english.cards` confere a revisão, que é a mesma |
+| Palavras mais usadas do inglês | `english-more.js` | automático | `english.words-all` abre os 142 conjuntos, os desenhos e o primeiro cartão. No computador, `english-more-browser` faz o caminho inteiro, e `english-tutor-all-browser` prova que o tutor oferece e traz de volta cada uma das 5.000 |
 | Cartões do inglês por assunto | `english-decks.js` | no computador | `tests/english-decks.cjs` confere as palavras e os desenhos, e `tests/english-decks-browser.cjs` faz o caminho inteiro. No aparelho, `english.cards` confere a revisão, que é a mesma |
 | Procurar palavra nos cartões do inglês | `english-find.js` | no computador | `tests/english-more-browser.cjs` procura em inglês e em português, com e sem acento, e abre o cartão |
 | Série para ouvir em inglês | `english-series.js` | automático e à mão | `english.series` confere os episódios, os desenhos, as vozes de cada personagem, o significado de cada palavra e a tela, sem tocar. Ouvir as vozes é à mão |
@@ -94,8 +96,10 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Backup | `data.js` `study-scope.js` | automático | `data.backup`; seus dados antes e depois: `data.untouched` |
 | Copiar dados entre aparelhos | `sync.js` | fora do app | Usa a conta de verdade. No computador: `sync-browser` |
 | Dias seguidos de estudo | `study-days.js` `study-days-view.js` | automático | `analysis.profile` abre o cartão; a conta dos dias: `study-days` e `study-days-browser`, no computador |
-| Widgets da tela inicial | `home-widgets.js` `DaysWidget.java` `DaysPlan.java` `AdminWidget.java` `AdminMoney.java` `PuzzleWidget.java` `BoardPlan.java` `CallWidget.java` `CallWidgetPick.java` `CallPlan.java` | fora do app | Pôr o widget na tela inicial e tocar; na ligação, escolher o personagem e trocar depois. A conta do dia e o que cabe em cada tamanho: `DaysPlanTest` e `CallPlanTest`, no computador |
+| Widgets da tela inicial | `home-widgets.js` `DaysWidget.java` `DaysPlan.java` `AdminWidget.java` `AdminMoney.java` `PuzzleWidget.java` `BoardPlan.java` `CallWidget.java` `CallWidgetPick.java` `CallPlan.java` | fora do app | Pôr o widget na tela inicial e tocar; escolher o personagem e trocar depois: vale nos três com personagem. A conta do dia, os avisos das 19h e das 22h e o que cabe em cada tamanho: `DaysPlanTest` e `CallPlanTest`, no computador |
 | Sincronizar dois aparelhos sozinho | `account-sync.js`, `account-people.js`, `account-merge.js`, `sync.js` | fora do app | Usa a conta de verdade. No computador: `account-merge`, `account-merge-stories` e `account-sync-browser` |
+| Onde o inglês mora no aparelho | `big-saved.js` | fora do app | A queda no meio da mudança só dá para provocar no computador: `big-saved-browser` |
+| Inglês inteiro na conta, em arquivos | `vault.js`, `vault-format.js` | fora do app | Usa a conta de verdade. No computador: `online/vault.test.mjs` e `vault-devices-browser`, com um aparelho da 1.3.5 no meio |
 | Juntar o inglês de dois aparelhos | `english-merge.js`, `sync-course.js` | fora do app | Usa a conta de verdade. No computador: `english-merge`, `sync-course`, `sync-course-browser` e `english-sync-browser` |
 | Entrar na conta | `auth-forms.js` `account-session.js` `google-account.js` `password-recovery.js` `identity-context.js` | automático | `account.screen`; entrar de verdade não é testado para não mexer na conta |
 | Resposta do servidor | `server` | automático | `account.server` usa a confirmação já feita ao abrir a Administração |
@@ -114,7 +118,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Ligação em inglês | `call-art.js` `call-better.js` `call-core.js` `call-ear-core.js` `call-ear-worker.js` `call-engine.js` `call-expression.js` `call-faces.js` `call-fits.js` `call-ideas.js` `call-people.js` `call-screen.js` `call-themes.js` `call.js` `CallRoute.java` `CallSpeaker.java` `CallBrain.java` | à mão | Pede o microfone, dois pacotes e alguém falando. Ligar para uma pessoa, responder por voz e por escrito, desligar, e ver se tudo fecha ao sair do app. No computador: `call` confere as respostas e `call-browser` a ligação inteira |
 | Janelas do app | `app-windows.js` | à mão | Configurações, tocar em Tamanho do texto: a lista sobe de baixo, a escolha vale na hora e o Voltar do Android fecha só a lista. No computador: `app-windows-browser` abre a lista de todo `<select>`, em três línguas |
 | Tocar fora fecha a janela | `window-outside.js` | à mão | Abrir uma janela do app e tocar no fundo escurecido: fecha só ela, e nada de baixo é acionado. Com texto escrito, ele pergunta antes. No computador: `window-outside-browser` |
-| Laterais da tela deitada | `screen-edges.js` `screen-edges-card.js` | à mão | Deitar o aparelho para os dois lados: a página usa a largura toda e só o que ficaria sob a câmera se afasta. O ajuste está em Configurações, Aparência, *Tela deitada*. No computador: `screen-edges-browser` imita a câmera dos dois lados |
+| Laterais da tela deitada | `screen-edges.js` `screen-edges-card.js` | à mão | Deitar o aparelho para os dois lados: a página usa a largura toda e só o que ficaria sob a câmera se afasta. Nas telas com barra e menu, a barra fica à esquerda, o menu à direita e a câmera no meio, sem botão por baixo; tabuleiros não mudam. O ajuste está em Configurações, Aparência, *Tela deitada*. No computador: `screen-edges-browser` e `side-bars-browser` imitam a câmera dos dois lados |
 | Aviso flutuante | `app-notice.js` | à mão | Configurações, Avisos, *Mandar aviso*: ele aparece no alto sem empurrar a tela, a linha diminui e ele sai em seis segundos; arrastar para o lado fecha. No computador: `notifications-browser` |
 | Janelas da atualização | `app-updates.js` `whats-new.js` | à mão | Configurações, *Verificar atualizações*: a janela que aparece é a do app, e não a cinza do Android. No computador: `update-notice-browser` desenha as dez janelas |
 | Ajuda, dos dois cursos | `help` `help.js` | à mão | Abrir pelo Mais, procurar uma palavra e tocar no botão da resposta. No computador: `help-browser` abre as perguntas e os botões, nos três idiomas |

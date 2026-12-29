@@ -23,7 +23,7 @@ const measure=()=>{
   const inner=e=>{const r=box(e),s=css(e);return {left:r.left+parseFloat(s.paddingLeft)+parseFloat(s.borderLeftWidth),right:r.right-parseFloat(s.paddingRight)-parseFloat(s.borderRightWidth)};};
   // o que fica à esquerda de propósito: linhas de lista e texto longo
   const LEFT=".en-home,.en-covers,.en-story,.en-long,.en-table,.en-step,.en-unitrow,.en-pick,.en-pts,.en-set,.en-grouphead,.en-mini,.en-top,.en-bar,.en-nav,.en-sheethead,.en-gloss,.en-ledger,textarea,input";
-  const CELL=".en-page,.en-head,.en-whole,.en-cx,.en-verdict,.en-proof,.en-more,.en-foot>div,.en-hero>div,.en-card>div,.en-under,.en-empty,.en-ev,.en-sheet>div,.en-vs>div,.en-note,.en-blocks,.en-pair p,.en-stats>div,.en-week>div,.en-recall>*,button,.en-chip";
+  const CELL=".en-ptword,.en-page,.en-head,.en-whole,.en-cx,.en-verdict,.en-proof,.en-more,.en-foot>div,.en-hero>div,.en-card>div,.en-under,.en-empty,.en-ev,.en-sheet>div,.en-vs>div,.en-note,.en-blocks,.en-pair p,.en-stats>div,.en-week>div,.en-recall>*,button,.en-chip";
   /* 1. blocos de primeiro nível: a mesma sobra dos dois lados */
   const ink=e=>{if(Array.isArray(e)){let a=1e9,b=-1e9;for(const n of e){const g=document.createRange();g.selectNode(n);for(const r of g.getClientRects())if(r.width>1){a=Math.min(a,r.left);b=Math.max(b,r.right);}}return a<b?[a,b]:null;}
     const s=css(e),r=box(e);if(e.matches("svg,button,input,textarea,.art,summary")||s.backgroundColor!=="rgba(0, 0, 0, 0)"||parseFloat(s.borderLeftWidth)||parseFloat(s.borderBottomWidth))return [r.left,r.right];
@@ -82,9 +82,12 @@ const measure=()=>{
 };
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),all=[],broken=[];let screens=0;
+  // Turning the screen moves the menu from the side to the bottom: the page is measured after its frame has the new width.
+  const settled=(p,wide)=>p.app.evaluate(async wide=>{const frame=document.querySelector("#englishFrame"),next=()=>new Promise(done=>requestAnimationFrame(done)),until=performance.now()+4000;let last=-1;
+    for(;;){await next();const now=frame.getBoundingClientRect().width;if(now===last&&(!wide||now===wide))return;if(performance.now()>until)throw new Error("o quadro do inglês não assentou: "+now);last=now;}},wide);
   const run=async(list,theme)=>{
     const c=await browser.newContext({viewport:{width:384,height:832},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce",colorScheme:theme});
-    await c.addInitScript(({theme})=>{localStorage.setItem("lcPrefs",JSON.stringify({appearance:theme}));localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}const v=sessionStorage.getItem("voz");if(v?v==="1":theme==="dark")window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};},{theme});
+    await c.addInitScript(({theme})=>{localStorage.setItem("lcPrefs",JSON.stringify({appearance:theme}));localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}const v=sessionStorage.getItem("voz");if(v?v==="1":theme==="dark")window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};},{theme});
     const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>broken.push(e.message));await p.goto(EN);
     for(const [n,data,act,fresh,voice] of list){
       if(ONLY&&!ONLY.includes(n))continue;
@@ -94,7 +97,7 @@ const measure=()=>{
       try{await act?.(p);}catch(e){broken.push(`${n} (${theme}): ${e.message.split("\n")[0]}`);continue;}
       await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(80);
       for(const text of ["normal","extra"]){await p.evaluate(t=>{document.documentElement.dataset.textSize=t;},text);
-        for(const [w,h] of VIEWS){await p.setViewportSize({width:w,height:h});screens++;const tag=`${w}x${h} ${theme} ${text}`;
+        for(const [w,h] of VIEWS){await p.setViewportSize({width:w,height:h});await settled(p,w<h&&w<600?w:0);screens++;const tag=`${w}x${h} ${theme} ${text}`;
           for(const [k,t] of await p.evaluate(measure))all.push([k,`${n} ${tag}: ${t}`]);
           if(PHOTOS&&text==="normal"&&(w===384||w===800)&&theme==="light"){fs.mkdirSync(PHOTOS,{recursive:true});await p.screenshot({path:path.join(PHOTOS,`${n}-${w}.png`)});}}}
     }

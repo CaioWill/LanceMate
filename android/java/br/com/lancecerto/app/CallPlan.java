@@ -32,13 +32,30 @@ final class CallPlan {
                 : Math.min(1, Math.min((width - 16) / name, Math.max(18, height * .3f) / tall)); // the drawing keeps most of a small one
     }
 
-    /** Milliseconds between two turns: a blink in two of every three, a smile in one of every six. */
+    /** Milliseconds between two turns: a blink in two of every three, a smile in one of every six, on the mouth only. */
     static int blinks(String person) {
-        return new int[]{6200, 6500, 5800, 7000, 7400, 6000}[PEOPLE.indexOf(known(person))];
+        return new int[]{5300, 5700, 5050, 6350, 6100, 5500}[PEOPLE.indexOf(known(person))];
     }
 
     static int smiles(String person) {
-        return new int[]{4100, 3900, 4400, 4200, 3700, 4500}[PEOPLE.indexOf(known(person))];
+        return new int[]{3400, 3700, 3150, 3900, 3000, 3560}[PEOPLE.indexOf(known(person))];
+    }
+
+    /** Before 1.4.0 each widget had its own person: the oldest widget on the screen says who goes on with everybody. */
+    static String first(java.util.Map<String, ?> widgets) {
+        int lowest = Integer.MAX_VALUE;
+        String person = "clari";
+        for (java.util.Map.Entry<String, ?> entry : widgets.entrySet()) {
+            if (!PEOPLE.contains(entry.getValue())) continue;
+            try {
+                int key = Integer.parseInt(entry.getKey());
+                if (key > 0 && key < lowest) {
+                    lowest = key;
+                    person = (String) entry.getValue();
+                }
+            } catch (NumberFormatException ignored) { /* not a widget id */ }
+        }
+        return person;
     }
 
     static String known(String person) {

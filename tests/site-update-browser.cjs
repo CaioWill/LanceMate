@@ -60,7 +60,11 @@ const server=http.createServer((request,response)=>{
     await page.evaluate(()=>{const note=document.createElement("textarea");note.id="escrito";document.querySelector("main").prepend(note);note.value="meia frase";});
     await touch();await said("Termine o que está fazendo ou escrevendo");await page.evaluate(()=>document.querySelector("#escrito").remove());
     console.log("ok diz por que a versão nova ainda espera");
-    assert.deepEqual([await page.evaluate(()=>window.antes),await other.evaluate(()=>window.antes),await lazy(other)],[true,true,"9.0.2"]);await other.close();await page.waitForTimeout(300);
+    assert.deepEqual([await page.evaluate(()=>window.antes),await other.evaluate(()=>window.antes),await lazy(other)],[true,true,"9.0.2"]);
+    // A que se fecha também pede a troca, e some antes da resposta: a que fica não pode receber arquivos de outra versão.
+    await hide(other,true);await other.close();await page.waitForTimeout(1500);
+    assert.deepEqual([await page.evaluate(()=>window.antes),await lazy(page),await page.evaluate(()=>caches.keys().then(keys=>keys.includes("lance-certo-9.0.2")))],[true,"9.0.2",true],"fechar uma aba trocou a versão por baixo da outra");
+    console.log("ok fechar uma aba não mexe na outra");
     await hide(page,true);await changed(page,"9.0.3");console.log("ok fora da vista troca sozinha, e só com uma página aberta");
     await context.close();console.log("Versão nova no navegador: aprovada.");
   }finally{await browser.close();server.close();}

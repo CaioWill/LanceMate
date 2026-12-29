@@ -60,8 +60,8 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
     const groups=[...e.querySelectorAll(".action-grid")];
     const symmetric=groups.every(g=>{
      const bs=[...g.children].filter(n=>n.getClientRects().length).map(r);
-     return bs.every((x,i)=>i===0||Math.abs(x.top-bs[i-1].top)>1||(Math.abs(x.width-bs[i-1].width)<=1&&Math.abs(x.height-bs[i-1].height)<=1))&&
-      (bs.length%2===0||Math.abs(bs.at(-1).width-g.clientWidth)<=2);
+     // Each line is one whole button or two equal ones.
+     return bs.every(x=>{const row=bs.filter(y=>Math.abs(x.top-y.top)<=1);return row.length===1?Math.abs(x.width-g.clientWidth)<=2:row.length===2&&row.every(y=>Math.abs(x.width-y.width)<=1&&Math.abs(x.height-y.height)<=1);});
     });
     return {overflow:Math.max(e.scrollWidth-e.clientWidth,document.documentElement.scrollWidth-innerWidth),
      bounds:b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1&&b.bottom<=innerHeight+1&&Math.abs((b.left+b.right)/2-innerWidth/2)<=1&&Math.abs((b.top+b.bottom)/2-innerHeight/2)<=1,
@@ -85,8 +85,13 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
    await modal.locator("[data-social-close]").click();await modal.waitFor({state:"detached"});
   }
   empty=false;await p.locator("#roomSocial").click();await modal.locator(".social-contacts .social-record").first().waitFor();
-  assert.equal(await modal.locator(".social-contacts .social-record").count(),3);
-  assert.equal(await modal.locator(".social-invites button").count(),2);
+  assert.equal(await modal.locator(".social-contacts .social-record").count(),2);
+  // Two game actions, three visible friendship controls and Block under More.
+  const invites=modal.locator(".social-invites");
+  assert.equal(await invites.locator("button").count(),6);
+  assert.equal(await invites.getByRole("button").count(),5);
+  assert.equal(await invites.locator(".social-dots").getAttribute("aria-expanded"),"false");
+  assert.equal(await invites.locator(".social-rest[hidden] button").count(),1);
   await check("friends");
   empty=true;await p.locator("#roomSocial").click();await modal.locator(".social-contacts .social-empty").waitFor();await check("friends-empty");
   // The other half of the account hub: Community is a screen now (contributions-browser measures it).
@@ -102,7 +107,11 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
    assert.equal(await modal.locator("#syncOn").isChecked(),on);assert.equal(await modal.locator("#syncNow").isVisible(),on);
    assert.equal(await modal.locator("#syncDelete").count(),1);assert((await modal.locator("[data-sync-line]").innerText()).trim());await check(on?"sync":"sync-off");
   }
-  await p.evaluate(()=>openAccountPrivacy());
+  for(const state of ["challenge","challenge-empty","profile","profile-new","privacy-choices","privacy-new"]){
+   empty=/empty|new/.test(state);await p.evaluate(state=>{void (state.startsWith("challenge")?openChallenge():state.startsWith("profile")?openProfileEdit():openAccountPrivacy());},state);
+   await modal.locator(".social-content > *").first().waitFor();await check(state);
+  }
+  await p.evaluate(()=>openAccountDeletion());
   const password=modal.locator("[name=password]"),eye=modal.locator(".auth-password-toggle");
   assert.equal(await password.getAttribute("maxlength"),"256");
   assert.equal(await password.getAttribute("autocomplete"),"current-password");
@@ -113,7 +122,7 @@ try{for(const theme of ["dark","light"])for(const locale of ["pt-BR","en","es"])
   assert.equal(await password.inputValue(),"fixture only");await password.fill("");
   await check("privacy");
   await p.evaluate(()=>{const available=googleAccountAvailable;googleAccountAvailable=()=>true;onlineRoom.session.googleLinked=true;
-    openAccountPrivacy();googleAccountAvailable=available;delete onlineRoom.session.googleLinked;});
+    openAccountDeletion();googleAccountAvailable=available;delete onlineRoom.session.googleLinked;});
   assert.equal(await modal.locator(".account-google-delete").count(),1);await check("privacy-google");
   console.log("PASS social layout",width,height,theme,locale);
  }

@@ -11,7 +11,7 @@ const COUNT=Object.fromEntries(Object.entries(S).map(([k,l])=>[k,l.length*2])),N
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce",serviceWorkers:"block"}),d={...studied(),began:true,...change};
     if(ses)d.ses={title:"Prova",at:Date.now(),i:0,hit:{},add:0,res:[],st:"ask",try:0,...ses};
     await c.addInitScript(([d,voice])=>{
-      if(!localStorage.lcEnglish){localStorage.lcEnglish=d;localStorage.lcCourse='"english"';}
+      if(!localStorage.t_ingles){localStorage.t_ingles=1;localStorage.lcEnglish=d;localStorage.lcCourse='"english"';}
       window.__fez=[];const note=(k,v)=>window.__fez.push([k,v,performance.now()]);
       const start=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(...a){note("nota",this.frequency.value);return start.apply(this,a);};
       if(voice)window.LanceVoice={disponivel:()=>true,falar(t){note("voz",t);},parar(){}};
@@ -44,18 +44,18 @@ const COUNT=Object.fromEntries(Object.entries(S).map(([k,l])=>[k,l.length*2])),N
     await snd.click();await p.locator("[data-som=fx]").uncheck();assert.deepEqual(await heard(p),[]);
     await p.keyboard.press("Escape");assert.equal(await pop.count(),0);assert.equal(await p.evaluate(()=>document.activeElement.dataset.a),"som","o foco volta para o botão");assert.equal(await p.locator(".en-bar").count(),1,"voltar fecha só a caixa");
     await tile.click();assert.deepEqual(await heard(p),[],"tudo desligado, nada toca");
-    assert.deepEqual(await p.evaluate(()=>{const d=JSON.parse(localStorage.lcEnglish);return [d.fx,d.ler];}),[0,0]);
+    assert.deepEqual(await p.evaluate(()=>{const d=JSON.parse(top.bigSaved.get("lcEnglish"));return [d.fx,d.ler];}),[0,0]);
     // as mesmas chaves em Configurações
-    const cfg=await courseSettings(p);assert.equal(await cfg.locator("#englishEffects").inputValue(),"0");assert.equal(await cfg.locator("#englishReads").inputValue(),"0");
-    await cfg.locator("#englishEffects").selectOption("1");await cfg.locator("#englishReads").selectOption("1");
-    assert.deepEqual(await p.evaluate(()=>{const d=JSON.parse(localStorage.lcEnglish);return ["fx" in d,"ler" in d];}),[false,false]);await shut(p);
+    const cfg=await courseSettings(p);assert.equal(await cfg.locator("#englishEffects").isChecked(),false);assert.equal(await cfg.locator("#englishReads").isChecked(),false);
+    await cfg.locator("#englishEffects").check();await cfg.locator("#englishReads").check();
+    assert.deepEqual(await p.evaluate(()=>{const d=JSON.parse(top.bigSaved.get("lcEnglish"));return ["fx" in d,"ler" in d];}),[false,false]);await shut(p);
 
     // Quase lá: outro som, e a voz não lê a frase
     p=await open({items:[{k:"new",id:"1.A1",m:"escrever"}]});await p.locator("#ans").fill("banana banana");await heard(p);await p.locator("#enNext").click();
     assert.deepEqual((await heard(p)).filter(x=>x!=="quase"),[]);await shut(p);
 
     // Ouvir: enquanto a voz fala nada toca por cima, e escolher uma opção não lê a opção
-    const hear=await (async()=>{const p=await open();const id=await p.evaluate(()=>window.EnglishPoints.units.find(u=>u.id===JSON.parse(localStorage.lcEnglish).unit).H.find(x=>!x.say).id);await shut(p);return id;})();
+    const hear=await (async()=>{const p=await open();const id=await p.evaluate(()=>window.EnglishPoints.units.find(u=>u.id===JSON.parse(top.bigSaved.get("lcEnglish")).unit).H.find(x=>!x.say).id);await shut(p);return id;})();
     p=await open({items:[{k:"hear",id:hear},{k:"hear",id:hear}]});await heard(p,900);
     await p.locator("[data-a=say]").first().click();await p.locator(".en-opt").first().click();
     let l=await heard(p);assert.equal(l.length,1);assert.match(l[0],/^voz: /,"só a voz: nem toque por cima, nem a opção lida");
@@ -63,7 +63,7 @@ const COUNT=Object.fromEntries(Object.entries(S).map(([k,l])=>[k,l.length*2])),N
     await p.locator("#enNext").click();await shut(p);
 
     // Cartão: a opção é lida, o fim da sessão tem o seu som
-    const id=await (async()=>{const p=await open();const id=await p.evaluate(()=>window.EnglishIndex.find(u=>u.id===JSON.parse(localStorage.lcEnglish).unit).words[0]);await shut(p);return id;})();
+    const id=await (async()=>{const p=await open();const id=await p.evaluate(()=>window.EnglishIndex.find(u=>u.id===JSON.parse(top.bigSaved.get("lcEnglish")).unit).words[0]);await shut(p);return id;})();
     p=await open({items:[{k:"card",id}]},{cards:{[id]:{lv:2,due:0,n:2,err:0}}});await heard(p);const en=await p.evaluate(id=>window.EnglishPoints.words.find(w=>w.id===id).en,id);
     await p.locator("#ans").fill(en);await p.locator("#enNext").click();assert.deepEqual(await heard(p,1200),["acerto","voz: "+en]);
     await p.locator("#enNext").click();assert.deepEqual(await heard(p,1200),["fim"]);await shut(p);

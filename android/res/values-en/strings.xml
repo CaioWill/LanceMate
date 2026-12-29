@@ -55,6 +55,7 @@
     <string name="notice_match">Games</string>
     <string name="notice_tournament">Tournaments</string>
     <string name="notice_study">Study</string>
+    <string name="notice_follow">Followed players</string>
     <string name="notice_review">Reviews</string>
     <string name="notice_update">Updates</string>
     <string name="notice_update_body">LanceMate %1$s is ready to install. Tap to open.</string>
@@ -67,8 +68,12 @@
     <plurals name="widget_days_row"><item quantity="one">day in a row</item><item quantity="other">days in a row</item></plurals>
     <plurals name="widget_days_best"><item quantity="one">Record: %1$d day</item><item quantity="other">Record: %1$d days</item></plurals>
     <string name="widget_days_done">Today is already in</string>
+    <string name="widget_days_evening">Still time to study</string>
+    <string name="widget_days_late">Study before midnight</string>
+    <string name="widget_days_act">Study</string>
+    <plurals name="widget_days_short"><item quantity="one">day · by 12 AM</item><item quantity="other">days · by 12 AM</item></plurals>
     <string name="widget_days_open">Today is still open</string>
-    <string name="widget_days_again">Come back anytime</string>
+    <string name="widget_days_again">Ready to start again?</string>
     <string name="widget_days_start">Start today</string>
     <string name="widget_go">Continue</string>
     <string name="widget_call_name">English call</string>
@@ -76,8 +81,8 @@
     <string name="widget_call_go">Call</string>
     <string name="widget_call_line">Talk in English</string>
     <string name="widget_call_say">Call %1$s, in English</string>
-    <string name="widget_call_ask">Who will be in the widget?</string>
-    <string name="widget_call_ai">They are characters with artificial intelligence, not people.</string>
+    <string name="widget_call_ask">Who appears on your widgets?</string>
+    <string name="widget_call_ai">Your choice is used in every widget with a character. They are characters with artificial intelligence, not people.</string>
     <string name="widget_admin_name">Administration</string>
     <string name="widget_admin_about">Only numbers: what waits for the team</string>
     <string name="widget_admin_content">New reports</string>

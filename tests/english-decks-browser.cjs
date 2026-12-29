@@ -17,18 +17,18 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     const {p,c}=await open({width:384,height:781});
     assert.equal(await p.locator("[data-a=assunto]").count(),await p.evaluate(()=>EnglishSubjects.length));
     await p.locator("[data-a=assunto][data-u=comida]").click();await p.locator("[data-a=assuntonovas]").waitFor();assert.equal(await p.locator(".en-grid .en-mini").count(),0);assert.match(await p.locator(".en-main").innerText(),/Comece por cinco/);
-    await p.locator("[data-a=assuntonovas]").click();await p.locator("[data-a=cardnew]").waitFor();await p.waitForFunction(()=>JSON.parse(localStorage.lcEnglish).ses);
+    await p.locator("[data-a=assuntonovas]").click();await p.locator("[data-a=cardnew]").waitFor();await p.waitForFunction(()=>JSON.parse(top.bigSaved.get("lcEnglish")).ses);
     // cada palavra nova volta na mesma sessão: conhecer, reconhecer, lembrar
-    const now=()=>p.evaluate(()=>{const D=JSON.parse(localStorage.lcEnglish),Z=D.ses,id=Z?.items[Z.i]?.id;return {st:Z?.st,id,lv:D.cards[id]?.lv||0,i:Z?.i};});let z;
+    const now=()=>p.evaluate(()=>{const D=JSON.parse(top.bigSaved.get("lcEnglish")),Z=D.ses,id=Z?.items[Z.i]?.id;return {st:Z?.st,id,lv:D.cards[id]?.lv||0,i:Z?.i};});let z;
     for(let k=0;k<80&&(z=await now()).st&&z.st!=="end";k++){
       if(z.st==="fb")await p.locator("[data-a=next]").click();else if(z.lv===0)await p.locator("[data-a=cardnew]").click();else if(z.lv===1)await choose(p,`.en-opt[data-w="${z.id}"]`);
       else{await p.locator("#ans").fill(await p.evaluate(id=>{const w=EnglishPoints.words.find(w=>w.id===id),g=document.querySelector(".en-gap");if(!g)return w.en;const pt=document.querySelector(".en-pt+p").textContent,s=EnglishPoints.units.flatMap(u=>u.S).find(s=>s.pt===pt&&s.w.includes(id));return s.model.match(new RegExp(w.re.source,"i"))[0].toLowerCase();},z.id));await p.locator("[data-a=checkcard]").click();}
-      await p.waitForFunction(z=>{const Z=JSON.parse(localStorage.lcEnglish).ses;return !Z||Z.i!==z.i||Z.st!==z.st;},z);
+      await p.waitForFunction(z=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses;return !Z||Z.i!==z.i||Z.st!==z.st;},z);
     }
     assert.equal(z.st,"end","a sessão termina");
     await p.locator("[data-a=finish]").first().click();await p.locator(".en-grid .en-mini").first().waitFor();
     assert.equal(await p.locator(".en-grid .en-mini").count(),5,"as cinco aparecem no baralho");assert.match(await p.locator(".en-main").innerText(),/Comida e cozinha/);
-    const seen=await p.evaluate(()=>Object.entries(JSON.parse(localStorage.lcEnglish).cards).filter(([,o])=>o.lv>0).map(([id])=>id));
+    const seen=await p.evaluate(()=>Object.entries(JSON.parse(top.bigSaved.get("lcEnglish")).cards).filter(([,o])=>o.lv>0).map(([id])=>id));
     assert.deepEqual(await p.evaluate(l=>l.filter(id=>!EnglishSubjects[0].w.includes(id)),seen),[]);
     ok("baralho novo: cinco palavras do assunto, e a sessão volta para ele");
     await p.locator(".en-grid .en-mini").first().click();await p.waitForFunction(()=>!document.querySelector(".en-grid"));await p.evaluate(()=>lanceNativeBack());await p.locator(".en-grid .en-mini").first().waitFor();

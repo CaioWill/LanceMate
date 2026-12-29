@@ -7,4 +7,10 @@
     <color name="widget_muted">#C0CCC2</color>
     <color name="widget_accent">#B8D99A</color>
     <color name="widget_on">#1F3022</color>
+    <color name="widget_fern">#294339</color>
+    <color name="widget_honey">#503B20</color>
+    <color name="widget_warm">#FFDA84</color>
+    <color name="widget_tile">#2B3937</color>
+    <color name="widget_dusk">#302924</color>
+    <color name="widget_glow">#506963</color>
 </resources>

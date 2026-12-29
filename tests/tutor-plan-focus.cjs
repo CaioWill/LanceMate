@@ -7,6 +7,8 @@ const env=vm.createContext({
   DAY:86400000,libraryName:x=>x.name,repertoireItems:()=>[],dueLessons:()=>[]
 });
 const run=code=>vm.runInContext(code,env);
+// The path itself is proved in course-path.cjs: here only what it says to the choice.
+env.PATH_RECORD="course-path-v1";env.pathStep=path=>path.step??null;env.coursePath=()=>route;let route={begun:false,step:null};
 run(fs.readFileSync(path.join(__dirname,"../app/core/puzzle-library.js"),"utf8").match(/const reviewDue=.+/)[0].replace("const ","var "));
 for(const file of ["raw/curriculum","raw/diagnostic","raw/endgame-translations","core/i18n","raw/lessons","core/lessons","core/tutor","core/curriculum","core/diagnostic","core/progress","core/learning-home"]){
   vm.runInContext(fs.readFileSync(path.join(__dirname,"../app",file+".js"),"utf8"),env,{filename:file});
@@ -74,6 +76,8 @@ for(const lang of ["pt-BR","en","es"]){
   env.dueLessons=()=>[];
   assert.equal(env.trainingFocus(reviewed,scheduled,library),null);
   assert.equal(run("journeyNext")([]).kind,"free");
+  // With a path there is always a next step, and what the tutor asked for above came before it.
+  route={begun:true,step:{kind:"path-step"}};assert.equal(run("journeyNext")([]).kind,"path-step");route={begun:false,step:null};
   reviewed.answers=[];reviewed.count=0;assert.equal(run("journeyNext")([]).kind,"initial");
 }
 console.log("OK •",scenarios,"escolhas, 2 estados sem atividade por idioma,",provenance,"justificativas de origem em PT-BR/EN/ES");

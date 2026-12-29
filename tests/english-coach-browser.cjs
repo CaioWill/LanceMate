@@ -12,15 +12,15 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
   const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:"block"});
   await c.addInitScript(()=>{
     const real=Date.now;Date.now=()=>real()+Number(localStorage.getItem("t_shift")||0);
-    const s=sessionStorage.getItem("seed");if(s!==null){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}
+    const s=sessionStorage.getItem("seed");if(s!==null){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}
     window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};
   });
   const p=inCourse(await c.newPage());p.on("pageerror",e=>errors.push(e.message));
-  const D=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")));
+  const D=()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")));
   const tap=(a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),foot=()=>said(p),main=()=>p.locator(".en-main").innerText();
   const hero=async()=>{await p.locator(".en-hero").waitFor();await p.waitForTimeout(150);return p.locator(".en-hero").innerText();};
   const days=n=>p.evaluate(n=>localStorage.setItem("t_shift",String(Number(localStorage.getItem("t_shift")||0)+n*864e5)),n);
-  const model=()=>p.evaluate(()=>{const Z=JSON.parse(localStorage.lcEnglish).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(EnglishPoints.sentences).concat(EnglishPoints.R).find(s=>s.id===id).model;});
+  const model=()=>p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(EnglishPoints.sentences).concat(EnglishPoints.R).find(s=>s.id===id).model;});
   /* progresso de mentira, feito com o próprio tutor: plan = [[habilidade, quantos dias atrás, erra?]…] na unidade u */
   const seed=async(u,plan,extra="")=>{
     await p.goto(EN);await p.evaluate(async([u,plan,extra])=>{
@@ -70,11 +70,11 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     /* 3. uma semana fora: a revisão do dia tem limite, e a novidade continua ao alcance */
     await seed("c5",[],'for(const q in EnglishSkills.K){const l=S.filter(s=>T.tests(s)[q]);if(!l.length)continue;const s=l[0];T.lapse(d.M,q,{id:s.id,resp:"x",right:s.model,msg:""},now-9*864e5);}for(const s of S.slice(0,30))T.owe(d.M,s.id,now-9*864e5);for(const w of EnglishIndex.flatMap(u=>u.words).slice(0,80))d.cards[w]={lv:2,due:now-6*864e5,n:3,err:1};');
     h=await hero();assert.match(h,/Revisão de hoje/);assert.match(h,/em 12 exercícios/);await tap("focus");d=await D();assert.equal(d.ses.items.length,12);assert.equal(d.ses.items.filter(x=>x.why==="back").length>0,true,"mistura frases que não soube");
-    assert(await p.evaluate(()=>{const a=JSON.parse(localStorage.lcEnglish);a.ses=null;const t=EnglishTutor.today(a.M,Date.now());t.rv=12;sessionStorage.seed=JSON.stringify(a);return true;}));await p.reload();
+    assert(await p.evaluate(()=>{const a=JSON.parse(top.bigSaved.get("lcEnglish"));a.ses=null;const t=EnglishTutor.today(a.M,Date.now());t.rv=12;sessionStorage.seed=JSON.stringify(a);return true;}));await p.reload();
     h=await hero();assert.match(h,/Cartões de hoje/);assert.match(h,/24 cartões esperam por você, os mais importantes primeiro/);
-    await p.evaluate(()=>{const a=JSON.parse(localStorage.lcEnglish);EnglishTutor.today(a.M,Date.now()).ct=24;sessionStorage.seed=JSON.stringify(a);});await p.reload();h=await hero();assert(!/Revisão|Cartões de hoje/.test(h),"cumprido o limite, vem novidade: "+h);
+    await p.evaluate(()=>{const a=JSON.parse(top.bigSaved.get("lcEnglish"));EnglishTutor.today(a.M,Date.now()).ct=24;sessionStorage.seed=JSON.stringify(a);});await p.reload();h=await hero();assert(!/Revisão|Cartões de hoje/.test(h),"cumprido o limite, vem novidade: "+h);
     // 12 exercícios de revisão e nenhuma novidade: a frase nova vem antes dos cartões; depois dela, os cartões voltam
-    for(const [nv,want] of [[0,/Escrever frases|Mais palavras|primeiras palavras|Palavras desta unidade/],[10,/Cartões de hoje/]]){await p.evaluate(nv=>{const a=JSON.parse(localStorage.lcEnglish),t=EnglishTutor.today(a.M,Date.now());t.ct=0;t.n=12;t.nv=nv;sessionStorage.seed=JSON.stringify(a);},nv);await p.reload();assert.match(await hero(),want);}
+    for(const [nv,want] of [[0,/Escrever frases|Mais palavras|primeiras palavras|Palavras desta unidade/],[10,/Cartões de hoje/]]){await p.evaluate(nv=>{const a=JSON.parse(top.bigSaved.get("lcEnglish")),t=EnglishTutor.today(a.M,Date.now());t.ct=0;t.n=12;t.nv=nv;sessionStorage.seed=JSON.stringify(a);},nv);await p.reload();assert.match(await hero(),want);}
     ok("volta depois de uma semana: limite de 12 exercícios e 24 cartões, e depois novidade");
     // quem esquece muito: o mesmo cartão volta duas vezes na sessão, e não sem fim; "Mais palavras" traz palavra nova mesmo com cartões vencidos
     await seed("c5",[],'const l=EnglishIndex.find(u=>u.id==="c4").words;for(const w of l.slice(0,3))d.cards[w]={lv:2,due:now-864e5,n:3,err:1};for(const w of EnglishIndex.find(u=>u.id==="c5").words)d.cards[w]={lv:3,due:now+9*864e5,n:4,err:0};');
@@ -82,13 +82,13 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     while((await D()).ses.st!=="end"&&shown<40){if(await p.locator("[data-a=next]").count())await tap("next");else{shown++;if(await p.locator("[data-a=opt]").count()){const id=(await D()).ses.items[(await D()).ses.i].id;await choose(p,`[data-a=opt]:not([data-w="${id}"])`);}else{await p.fill("#ans","zzz");await tap("checkcard");}}await p.waitForTimeout(30);}
     assert.equal(shown,9,"três cartões, três vezes cada");
     await seed("c5",[],'for(const w of EnglishIndex.find(u=>u.id==="c4").words)d.cards[w]={lv:2,due:now-864e5,n:3,err:1};const t=EnglishTutor.today(d.M,now);t.n=24;t.ct=24;');
-    h=await hero();assert.match(h,/palavras/);await tap("focus");const mix=await p.evaluate(()=>{const a=JSON.parse(localStorage.lcEnglish);return a.ses.items.map(x=>(a.cards[x.id]?.lv||0));});assert.deepEqual(mix.slice(0,5),[0,0,0,0,0],"palavras novas, com o limite do dia já cumprido");assert.equal(mix.length,5);
+    h=await hero();assert.match(h,/palavras/);await tap("focus");const mix=await p.evaluate(()=>{const a=JSON.parse(top.bigSaved.get("lcEnglish"));return a.ses.items.map(x=>(a.cards[x.id]?.lv||0));});assert.deepEqual(mix.slice(0,5),[0,0,0,0,0],"palavras novas, com o limite do dia já cumprido");assert.equal(mix.length,5);
     ok("quem esquece muito não fica preso nos cartões");
     /* 4. quem acerta tudo pode encurtar a unidade; um erro volta ao caminho completo; recusar também vale */
     const good='S.filter(s=>s.unit==="c5").slice(0,20).forEach((s,i)=>T.record(d.M,s,T.analyze(s.model,s),s.model,now-36e5+i*1e3));for(const w of EnglishIndex.find(u=>u.id==="c5").words)d.cards[w]={lv:3,due:now+9*864e5,n:4,err:0};';
     await seed("c5",[],good);h=await hero();assert.match(h,/Encurtar esta unidade/);assert.equal(await p.locator("[data-a=full]").count(),1);await tap("full");h=await hero();assert.match(h,/Escrever frases/);
     await seed("c5",[],good);await tap("focus");d=await D();assert(d.short.c5.on&&d.short.c5.ids.length>=12&&d.short.c5.ids.length<=20);
-    const cover=await p.evaluate(()=>{const ids=JSON.parse(localStorage.lcEnglish).short.c5.ids,S=EnglishPoints.units.find(u=>u.id==="c5").S,n={};for(const s of S.filter(s=>ids.includes(s.id)))for(const q in EnglishTutor.tests(s))n[q]=(n[q]||0)+1;return n;});assert(cover["s3.s"]>=3&&cover["s3.no"]>=3,"as frases provam a regra da unidade: "+JSON.stringify(cover));
+    const cover=await p.evaluate(()=>{const ids=JSON.parse(top.bigSaved.get("lcEnglish")).short.c5.ids,S=EnglishPoints.units.find(u=>u.id==="c5").S,n={};for(const s of S.filter(s=>ids.includes(s.id)))for(const q in EnglishTutor.tests(s))n[q]=(n[q]||0)+1;return n;});assert(cover["s3.s"]>=3&&cover["s3.no"]>=3,"as frases provam a regra da unidade: "+JSON.stringify(cover));
     assert.match(await main(),/./);while((await D()).ses.items[(await D()).ses.i].k!=="new"){await right();await tap("next");}
     await p.fill("#ans",(await model()).split(" ").slice(1).join(" "));await tap("check");d=await D();
     if(d.ses.fb.state==="errada"){assert(d.short.c5.off);assert.match(await foot(),/volta ao caminho completo/);}

@@ -26,7 +26,7 @@ For people who are starting, and for people who already play and want to stop re
 - **Teaches from the start.** 20 lessons, 11,620 puzzles, 24 openings, 40 endings, 6 books and 20 annotated games.
 - **Plays with you.** Against the app, at several levels, or with someone on the same device.
 - **Analyses your games.** The ones played here and the ones from Lichess and Chess.com, with just the username.
-- **It also teaches English.** A second course, for Portuguese speakers, from beginner to advanced (A1 to C1): 58 units, 5,800 sentences, 1,450 words with drawings, plus 1,000 of the most used words, 3 books, a listening series and a tutor that explains the mistake.
+- **It also teaches English.** A second course, for Portuguese speakers, from beginner to advanced (A1 to C1): 58 units, 5,800 sentences, 5,000 words, all with a card, more than 3,000 with their own drawing, 3 books, a listening series and a tutor that explains the mistake.
 - **It talks with you in English.** On Android, with enough memory, you call one of six characters. Everything runs on the device, and your voice never leaves it. It is a separate download.
 
 Chess is in Portuguese, English and Spanish. The English course is taught in Portuguese.

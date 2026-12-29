@@ -11,7 +11,9 @@ Object.assign(UI_MESSAGES,{
   "Próxima marca":["Next mark","Próxima marca"],
   "Sua medalha evoluiu":["Your medal went up","Tu medalla subió de nivel"],
   "Sua medalha agora é {level}":["Your medal is now {level}","Tu medalla ahora es de {level}"],
-  "Ver {name}":["See {name}","Ver {name}"]
+  "Ver {name}":["See {name}","Ver {name}"],
+  "Estado":["Status","Estado"],"Filtrar conquistas":["Filter achievements","Filtrar logros"],
+  "1 conquista":["1 achievement","1 logro"],"{count} conquistas":["{count} achievements","{count} logros"]
 });
 const RECOGNITION_METAL_NAMES=["Bronze","Prata","Ouro"];
 const ACHIEVEMENT_FILTERS={all:"Todas",earned:"Concluídas",progress:"Em progresso",open:"Em aberto",future:"Futuras"};
@@ -132,19 +134,18 @@ function recognitionPaint(view){
     }).join("")+'</div>':"")+'</section>'+
     '<div class="achievement-segments" role="group" aria-label="'+uiText("Conquistas")+'"><button type="button" id="recognitionCatalog" aria-pressed="'+(achievementSection==="catalog")+'">'+uiText("Catálogo")+'</button><button type="button" id="recognitionCollection" aria-pressed="'+(achievementSection==="collection")+'">'+uiText("Coleção e vitrine")+'</button></div>'+
     (view.device&&recognitionAdds(data,view.device)?'<section class="auth-surface recognition-preference"><p>'+uiText("Este aparelho tem conquistas feitas sem conta.")+'</p><button type="button" id="recognitionJoin">'+uiText("Juntar à minha conta")+'</button></section>':"")+
-    '<section class="auth-surface recognition-preference"><label><input type="checkbox" id="recognitionCelebrate"'+(data.celebrate?" checked":"")+'>'+uiText("Celebrar novas conquistas")+'</label><p role="status" id="recognitionStatus"></p></section>'+
-    (achievementSection==="collection"?recognitionCollectionMarkup(data):recognitionCatalogMarkup(data));
+    (achievementSection==="collection"?recognitionCollectionMarkup(data):recognitionCatalogMarkup(data))+
+    // Set once and rarely touched: it stays after the list, so the medals come first.
+    '<section class="auth-surface recognition-preference"><label><input type="checkbox" id="recognitionCelebrate"'+(data.celebrate?" checked":"")+'>'+uiText("Celebrar novas conquistas")+'</label><p role="status" id="recognitionStatus"></p></section>';
   recognitionBindBack();
   for(const [id,section] of [["recognitionCatalog","catalog"],["recognitionCollection","collection"]]){
     $("#"+id).onclick=()=>{achievementSection=section;recognitionPaint(view);$("#"+id)?.focus({preventScroll:true})};
   }
-  for(const button of panel.querySelectorAll("[data-achievement-category],[data-achievement-filter]")){
-    button.onclick=()=>{
-      const category=button.dataset.achievementCategory,filter=button.dataset.achievementFilter;
-      if(category)achievementCategory=category;else achievementFilter=filter;
-      recognitionPaint(view);
-      panel.querySelector(category?'[data-achievement-category="'+category+'"]':'[data-achievement-filter="'+filter+'"]')?.focus({preventScroll:true});
-    };
+  const filter=(category,state,focus)=>{achievementCategory=category;achievementFilter=state;recognitionPaint(view);$("#"+focus)?.focus({preventScroll:true})};
+  if($("#achievementCategory")){
+    $("#achievementCategory").onchange=e=>filter(e.target.value,achievementFilter,"achievementCategory");
+    $("#achievementState").onchange=e=>filter(achievementCategory,e.target.value,"achievementState");
+    $("#achievementClear").onclick=()=>filter("all","all","achievementCategory");
   }
   // The same medal, in the row on top and on its card.
   for(const button of panel.querySelectorAll("[data-recognition-medal],[data-recognition-open]"))button.onclick=()=>openRecognitionMedal(view,button.dataset.recognitionMedal||button.dataset.recognitionOpen);
@@ -197,9 +198,15 @@ function recognitionCatalogMarkup(data){
       achievementFilter==="progress"&&a.known&&a.count>0&&!a.grant||
       achievementFilter==="open"&&a.known&&!a.grant&&!a.thanks||
       achievementFilter==="future"&&!a.known));
-  return '<section class="achievement-filter-panel"><div class="achievement-filter-group" role="group" aria-labelledby="achievementCategoryLabel"><h3 id="achievementCategoryLabel">'+uiText("Categorias")+'</h3><div class="achievement-segments achievement-categories">'+
-    [...achievementGroups(),["all","Todas as categorias"]].map(([id,label])=>'<button type="button" data-achievement-category="'+id+'" aria-pressed="'+(id===achievementCategory)+'">'+uiText(label)+'</button>').join("")+'</div></div>'+
-    '<div class="achievement-filter-group" role="group" aria-labelledby="achievementStateLabel"><h3 id="achievementStateLabel">'+uiText("Estado das conquistas")+'</h3><div class="achievement-segments achievement-filters">'+Object.entries(ACHIEVEMENT_FILTERS).filter(([id])=>id!=="future"||future).map(([id,label])=>'<button type="button" data-achievement-filter="'+id+'" aria-pressed="'+(id===achievementFilter)+'">'+uiText(label)+'</button>').join("")+'</div></div></section>'+
+  const pick=(id,label,options,value)=>'<label class="achievement-pick" for="'+id+'"><span>'+uiText(label)+'</span><select id="'+id+'">'+
+    options.map(([key,name])=>'<option value="'+key+'"'+(key===value?" selected":"")+'>'+uiText(name)+'</option>').join("")+'</select></label>';
+  const filtered=achievementCategory!=="all"||achievementFilter!=="all";
+  // "Todas" is short on purpose: two choices side by side have to fit a phone of 320 without cutting the words.
+  return '<section class="achievement-filter-panel" aria-label="'+uiText("Filtrar conquistas")+'"><div class="achievement-picks">'+
+    pick("achievementCategory","Categoria",[["all","Todas"],...achievementGroups()],achievementCategory)+
+    pick("achievementState","Estado",Object.entries(ACHIEVEMENT_FILTERS).filter(([id])=>id!=="future"||future),achievementFilter)+'</div>'+
+    '<div class="achievement-picked"'+(filtered?"":" hidden")+'><p role="status">'+(filtered?uiText(visible.length===1?"1 conquista":"{count} conquistas",{count:visible.length}):"")+'</p>'+
+    '<button type="button" id="achievementClear">'+uiText("Limpar filtros")+'</button></div></section>'+
     (visible.length?achievementGroups().map(([id,title])=>{
       const cards=visible.filter(item=>item.group===id);
       return cards.length?'<section aria-labelledby="achievementGroup-'+id+'"><h2 id="achievementGroup-'+id+'">'+uiText(title)+'</h2><div class="achievement-grid">'+cards.map(a=>achievementCard(a,data)).join("")+'</div></section>':"";

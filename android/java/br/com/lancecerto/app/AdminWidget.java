@@ -10,7 +10,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.format.DateFormat;
-import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -30,6 +29,9 @@ public final class AdminWidget extends AppWidgetProvider {
     private static final int[] ROWS = {R.id.row0, R.id.row1, R.id.row2, R.id.row3};
     private static final int[] VALUES = {R.id.value0, R.id.value1, R.id.value2, R.id.value3};
     private static final int[] LABELS = {R.id.label0, R.id.label1, R.id.label2, R.id.label3};
+    private static final int[] ICONS = {R.id.icon0, R.id.icon1, R.id.icon2, R.id.icon3};
+    private static final int[] ART = {R.drawable.widget_icon_reports, R.drawable.widget_icon_ideas,
+            R.drawable.widget_icon_seals, R.drawable.widget_icon_support};
     private static final int[] WORDS = {R.string.widget_admin_content, R.string.widget_admin_ideas, R.string.widget_admin_seals, R.string.widget_admin_money};
 
     /** From the page: {"user":id,"content":n,"ideas":n,"seals":n,"money":cents}. An area the person may not see does not come. */
@@ -104,32 +106,48 @@ public final class AdminWidget extends AppWidgetProvider {
         Context words = Notifier.localized(context);
         if (saved.contains("at") && System.currentTimeMillis() - saved.getLong("at", 0) >= KEPT) saved.edit().clear().apply();
         long now = System.currentTimeMillis(), at = saved.getLong("at", 0);
-        boolean fresh = at > 0 && now - at < KEPT;
-        RemoteViews view = new RemoteViews(context.getPackageName(), R.layout.widget_admin);
+        boolean fresh = at > 0 && now >= at && now - at < KEPT;
+        int width = DaysWidget.width(context, options), height = DaysWidget.height(context, options);
+        int available = 0;
+        for (String key : NAMES) if (fresh && saved.contains(key)) available++;
+        boolean grid = width >= 264 && height >= 152 && available >= 2;
+        RemoteViews view = new RemoteViews(context.getPackageName(),
+                grid ? R.layout.widget_admin_grid : R.layout.widget_admin);
+        if (grid) view.setViewVisibility(R.id.pair1, available > 2 ? View.VISIBLE : View.GONE);
+        view.setImageViewResource(R.id.adminShield, CallWidget.face(CallWidget.companion(context)));
+        view.setViewVisibility(R.id.adminShield, height >= 106 ? View.VISIBLE : View.GONE);
         StringBuilder spoken = new StringBuilder(words.getString(R.string.widget_admin_name)).append(". ");
         int shown = 0;
-        for (int i = 0; i < NAMES.length; i++) {
-            boolean has = fresh && saved.contains(NAMES[i]);
-            view.setViewVisibility(ROWS[i], has ? View.VISIBLE : View.GONE);
-            if (!has) continue;
+        // Reset every slot before re-use, even if the host keeps the same view after a change of account.
+        for (int i = 0; i < ROWS.length; i++) {
+            view.setViewVisibility(ROWS[i], View.GONE);
+            view.setTextViewText(VALUES[i], "");
+            view.setTextViewText(LABELS[i], "");
+        }
+        for (int i = 0; fresh && i < NAMES.length; i++) {
+            if (!saved.contains(NAMES[i])) continue;
+            // Pack the grid. In a list the last row reserves extra width for the currency.
+            int slot = grid ? shown : i;
             long number = saved.getLong(NAMES[i], 0);
-            String value = "money".equals(NAMES[i]) ? AdminMoney.reais(number) : number > 999 ? "999+" : String.valueOf(number);
-            view.setTextViewText(VALUES[i], value);
-            view.setTextViewText(LABELS[i], words.getString(WORDS[i]));
-            spoken.append(words.getString(WORDS[i])).append(": ").append(value).append(". ");
+            boolean money = "money".equals(NAMES[i]);
+            String value = money ? AdminMoney.reais(number) : number > 999 ? "999+" : String.valueOf(number);
+            String title = words.getString(WORDS[i]);
+            boolean flag = i == 0 && number > 0;
+            view.setViewVisibility(ROWS[slot], View.VISIBLE);
+            view.setTextViewText(VALUES[slot], money && number >= 100_000_000_000_000L ? "R$ 999.999.999.999+" : value);
+            view.setTextViewText(LABELS[slot], title);
+            view.setImageViewResource(ICONS[slot], ART[i]);
+            view.setViewVisibility(ICONS[slot], grid || width >= 223 && height >= 120 ? View.VISIBLE : View.GONE);
+            view.setTextColor(VALUES[slot], context.getColor(flag ? R.color.widget_warm :
+                    number == 0 ? R.color.widget_muted : R.color.widget_accent));
+            if (grid) view.setInt(ROWS[slot], "setBackgroundResource", flag ? R.drawable.widget_alert
+                    : money ? R.drawable.widget_badge : R.drawable.widget_tile);
+            spoken.append(title).append(": ").append(value).append(". ");
             shown++;
         }
         String foot = shown == 0 ? words.getString(R.string.widget_admin_empty)
-                : words.getString(R.string.widget_admin_read, now - at < DAY && now >= at ? DateFormat.getTimeFormat(context).format(new Date(at))
+                : words.getString(R.string.widget_admin_read, now - at < DAY ? DateFormat.getTimeFormat(context).format(new Date(at))
                         : DateFormat.getDateFormat(words).format(new Date(at)));
-        // Every line has its share of the height: large letters grow while they fit, and no number is cut.
-        float letter = context.getResources().getConfiguration().fontScale, share = (DaysWidget.height(context, options) - 24) / (shown + 2) / 1.45f;
-        for (int i = 0; i < NAMES.length; i++) {
-            view.setTextViewTextSize(LABELS[i], TypedValue.COMPLEX_UNIT_DIP, Math.min(14 * letter, share));
-            view.setTextViewTextSize(VALUES[i], TypedValue.COMPLEX_UNIT_DIP, Math.min(16 * letter, share));
-        }
-        view.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_DIP, Math.min(13 * letter, share));
-        view.setTextViewTextSize(R.id.foot, TypedValue.COMPLEX_UNIT_DIP, Math.min(12 * letter, share));
         view.setTextViewText(R.id.title, words.getString(R.string.widget_admin_name));
         view.setTextViewText(R.id.foot, foot);
         view.setContentDescription(R.id.widget, spoken.append(foot));

@@ -15,7 +15,16 @@ final class OnlinePolicy {
     static final String SYNC = ROOMS + "?sync=1";
     /** The four numbers that say whether another device changed something; see account-sync.js. */
     static final String SYNC_VERSIONS = "/rest/v1/rpc/lance_sync_versions";
+    /** The list of everyone, the support to a suggestion, and what the author lets others see. */
+    static final String COMMUNITY_LIST = "/rest/v1/rpc/lance_community", COMMUNITY_MINE = "/rest/v1/rpc/lance_my_shared",
+            COMMUNITY_VOTE = "/rest/v1/rpc/lance_vote", COMMUNITY_SHARE = "/rest/v1/rpc/lance_share_contribution",
+            RUDE = "/rest/v1/rpc/lance_rude";
     static final String COMMUNITY = ROOMS + "?community=1";
+    /** The files with the whole English of the person (vault.js): four fixed calls, and one address for each file, that only its owner may use. */
+    static final String VAULT = "/rest/v1/rpc/lance_vault_";
+    private static final String UUID = "[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", FILE = "progresso/" + UUID + "/english/" + UUID;
+    /** The largest file; the same number is in the migration 053 and in android-online.js. */
+    static final int FILE_LIMIT = 4000000;
     static final String REPORT = "/rest/v1/rpc/lance_report_content";
     static final String FAULT = "/rest/v1/rpc/lance_report_fault";
     /** Goals of the support screen, open to everyone; and the button of the owner that turns the LivePix notices on. */
@@ -102,8 +111,10 @@ final class OnlinePolicy {
         return (ROOMS.equals(path) || SYNC.equals(path) || COMMUNITY.equals(path) || LOGOUT.equals(path) || REPORT.equals(path) || FAULT.equals(path)
                 || SYNC_VERSIONS.equals(path) || MY_MEASURES.equals(path) || REPLY_MEASURE.equals(path) || NOTICE_CODE.equals(path)
                 || WAITING.equals(path) || LOOK.equals(path)
+                || COMMUNITY_LIST.equals(path) || COMMUNITY_MINE.equals(path) || COMMUNITY_VOTE.equals(path) || COMMUNITY_SHARE.equals(path) || RUDE.equals(path)
+                || vault(path)
                 || SPONSOR.equals(path) || (SPONSOR+"_ask").equals(path) || (SPONSOR+"_cancel").equals(path) || (SPONSOR+"_show").equals(path)
-                || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path)
+                || adminRead(path) || (ADMIN+"review_report").equals(path) || (ADMIN+"review_contribution").equals(path) || (ADMIN+"show_contribution").equals(path)
                 // The team screen. The server requires the owner and a recent authenticator code.
                 || (ADMIN+"set_member").equals(path) || (ADMIN+"signups_set").equals(path)
                 || (ADMIN+"decide_content").equals(path) || (ADMIN+"block_reporter").equals(path)
@@ -131,7 +142,7 @@ final class OnlinePolicy {
     private static boolean adminRead(String path) {
         return (ADMIN+"entry").equals(path) || (ADMIN+"access").equals(path)
                 || (ADMIN+"reports").equals(path) || (ADMIN+"report_history").equals(path)
-                || (ADMIN+"contributions").equals(path) || (ADMIN+"audit").equals(path)
+                || (ADMIN+"contributions").equals(path) || (ADMIN+"community").equals(path) || (ADMIN+"audit").equals(path)
                 || (ADMIN+"capacity").equals(path) || (ADMIN+"staff").equals(path)
                 || (ADMIN+"pending").equals(path) || (ADMIN+"names").equals(path)
                 || (ADMIN+"content_reports").equals(path) || (ADMIN+"report_blocks").equals(path)
@@ -140,19 +151,34 @@ final class OnlinePolicy {
                 || (ADMIN+"measure_replies").equals(path) || (ADMIN+"faults").equals(path)
                 || (ADMIN+"faults_waiting").equals(path) || (ADMIN+"test_runs").equals(path)
                 || (ADMIN+"signups").equals(path) || (ADMIN+"invited").equals(path)
-                || (ADMIN+"support").equals(path) || (ADMIN+"sponsors").equals(path);
+                || (ADMIN+"support").equals(path) || (ADMIN+"sponsors").equals(path)
+                || (ADMIN+"rude").equals(path) || (ADMIN+"rude_names").equals(path);
     }
     static boolean readOnly(String path) {
-        return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path);
+        return GoogleOAuthPolicy.SETTINGS.equals(path)||GoogleOAuthPolicy.isLink(path)||bringsFile(path);
     }
 
     static String method(String path) {
         return CHANGE_PASSWORD.equals(path)?"PUT":readOnly(path)?"GET":"POST";
     }
 
+    static boolean sendsFile(String path) { return path!=null && path.matches("/storage/v1/object/" + FILE); }
+
+    static boolean bringsFile(String path) { return path!=null && path.matches("/storage/v1/object/authenticated/" + FILE); }
+
+    private static boolean vault(String path) {
+        return (VAULT+"ticket").equals(path) || (VAULT+"commit").equals(path) || (VAULT+"read").equals(path) || (VAULT+"clear").equals(path)
+                || sendsFile(path) || bringsFile(path);
+    }
+
+    /** A file on a slow network needs more than the 12 seconds of an ordinary answer. */
+    static int timeout(String path) { return sendsFile(path)||bringsFile(path)?80000:12000; }
+
     static int requestLimit(String path) {
+        if (sendsFile(path)) return FILE_LIMIT;
         if (SYNC.equals(path)) return SYNC_REQUEST;
-        if (COMMUNITY.equals(path) || REPORT.equals(path)) return 14*1024;
+        if (COMMUNITY.equals(path) || REPORT.equals(path) || RUDE.equals(path)) return 14*1024;
+        if ((ADMIN+"rude").equals(path)) return 26*1024;
         if (FAULT.equals(path) || (ADMIN+"decide_faults").equals(path)) return 26*1024;
         // A motive of 500 and a reply of 1000 characters, in the longest encoding.
         if ((ADMIN+"measure").equals(path) || (ADMIN+"lift").equals(path) || REPLY_MEASURE.equals(path)) return 14*1024;
@@ -161,8 +187,9 @@ final class OnlinePolicy {
     }
 
     static int responseLimit(String path) {
+        if (bringsFile(path)) return FILE_LIMIT;
         if (SYNC.equals(path)) return SYNC_RESPONSE;
-        if (COMMUNITY.equals(path)) return 512*1024;
+        if (COMMUNITY.equals(path) || COMMUNITY_LIST.equals(path) || COMMUNITY_MINE.equals(path)) return 512*1024;
         if (adminRead(path) || MY_MEASURES.equals(path)) return 512*1024;
         // The key comes with its drawing: 350 KB for a short email, 900 KB for the longest one.
         if (FACTORS.equals(path)) return 1536*1024;

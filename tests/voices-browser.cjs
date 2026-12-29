@@ -46,7 +46,7 @@ const FAKE=`const off=new Set();self.onmessage=({data})=>{const {id,type}=data;i
     const card=page=>page.locator("#settingsVoices .voice-line").evaluateAll(l=>l.map(x=>x.innerText.replace(/\s+/g," ")));
     assert.deepEqual(await card(chess),await card(p));assert.deepEqual(await card(p),["Em português Voz do aparelho ›","Em inglês Voz do aparelho ›"]);
     assert.equal(await chess.locator("#englishSlow").count(),0);assert.equal(await p.locator("#settingsVoices #englishSlow").count(),1);
-    await p.selectOption("#englishSlow","2");assert.equal(JSON.parse(await p.evaluate(()=>localStorage.lcEnglish)).slow,2);await p.selectOption("#englishSlow","1");
+    await p.selectOption("#englishSlow","2");assert.equal(JSON.parse(await p.evaluate(()=>top.bigSaved.get("lcEnglish"))).slow,2);await p.selectOption("#englishSlow","1");
     ok("um cartão só, nos dois cursos, e Voz devagar no inglês");
 
     /* português: só a voz do aparelho */

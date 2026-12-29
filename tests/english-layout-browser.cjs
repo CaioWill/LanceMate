@@ -49,19 +49,22 @@ const audit=main=>{
 
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),problems=[];let axeRuns=0;
+  // LANCE_TAGS="1280x800-light,1366x768-light" roda só esses tamanhos; a volta completa é sem ele
+  const TAGS=process.env.LANCE_TAGS?.split(",");
   const one=async(tag,w,h,theme,o={})=>{
+    if(TAGS&&!TAGS.includes(tag))return;let at="";
     const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:w<1100,serviceWorkers:"block",reducedMotion:"reduce",colorScheme:theme});
     await c.addInitScript(({prefs,voz})=>{
       localStorage.setItem("lcPrefs",JSON.stringify(prefs));localStorage.setItem("lcCourse",'"english"');
-      const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}
+      const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}
       const v=sessionStorage.getItem("voz");if(v?v==="1":voz)window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};
     },{prefs:{appearance:theme,textSize:o.text||"normal",...(o.palette?{palette:o.palette}:{})},voz:theme==="dark"||Boolean(o.voz)});
-    const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>problems.push(tag+": "+e.message));
+    const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>problems.push(tag+" "+at+": "+(e.stack||e.message).split("\n").slice(0,5).join(" < ")));
     await p.goto(EN);
     for(const [name,data,act,fresh,voice] of STATES){
       if(process.env.LANCE_ONLY&&!process.env.LANCE_ONLY.split(",").includes(name))continue;
       if(o.only&&!o.only.includes(name)||o.skip?.includes(name))continue;
-      const d=fresh||(data&&/vazio|cursos|unidades|mais/.test(name))?X.blank():studied();d.began=true;data?.(d);
+      at=name;const d=fresh||(data&&/vazio|cursos|unidades|mais/.test(name))?X.blank():studied();d.began=true;data?.(d);
       await p.evaluate(([s,v])=>{sessionStorage.setItem("seed",s);v?sessionStorage.setItem("voz",String(v)):sessionStorage.removeItem("voz");},[JSON.stringify(d),voice||0]);await p.reload();await p.locator(".en-hero, .en-starts").first().waitFor();
       try{await act?.(p);}catch(e){problems.push(`${tag} ${name}: ${e.message.split("\n")[0]}`);continue;}
       await p.evaluate(()=>document.fonts.ready);

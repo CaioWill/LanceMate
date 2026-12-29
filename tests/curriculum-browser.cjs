@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {goToAppTab,openHistory,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {goToAppTab,openHistory,openSettings,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -10,7 +10,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const page=await context.newPage();
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
-    await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");
+    await openWorkspace(page,process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/");await closeLessonCards(page);
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     await context.setOffline(true);
     await page.reload();await page.evaluate(()=>historyReady);

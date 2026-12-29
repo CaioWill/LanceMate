@@ -51,7 +51,7 @@ final class Notifier {
     private static final String[] LISTS = {"plan.", "held."};
     private static volatile String pendingNotice;
     private static final List<String> CATEGORIES =
-            Arrays.asList("study", "match", "invite", "tournament", "review", "update");
+            Arrays.asList("study", "match", "invite", "tournament", "follow", "review", "update");
 
     private final Activity activity;
 
@@ -256,7 +256,7 @@ final class Notifier {
     }
 
     private static boolean valid(String id) {
-        return id != null && id.matches("[a-z]{1,16}");
+        return id != null && id.matches("[a-z]{1,16}(\\.[A-Za-z0-9]{8})?"); // the second part is one game of a followed player
     }
 
     private static int from(SharedPreferences saved) {
@@ -504,6 +504,7 @@ final class Notifier {
             case "invite": return R.string.notice_invite;
             case "match": return R.string.notice_match;
             case "tournament": return R.string.notice_tournament;
+            case "follow": return R.string.notice_follow;
             case "study": return R.string.notice_study;
             case "review": return R.string.notice_review;
             default: return R.string.notice_update;

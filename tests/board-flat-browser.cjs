@@ -13,7 +13,7 @@ const review="openHistoryGame(H.find(x=>x.an));R.self=false;R.tutor=true;await p
 const scenes={
   "partida contra o app":bot,
   "dois jogadores":"selectTab('jogar');mode='2p';timeChoice=[3,2];newGame();g=validatedRecordMoves(['e4','d5','exd5','Qxd5','Nc3','Qa5','d4','Nf6','Nf3','c6','Bc4','Bf5','O-O','e6']);st();draw()",
-  "fim de partida":"selectTab('jogar');mode='2p';timeChoice=[0,0];newGame();for(const m of ['f3','e5','g4','Qh4#'])await fmove(m);await pause(300);for(const d of document.querySelectorAll('dialog[open]'))d.close();if(resultCovered)$('#inspectResult').click()",
+  "fim de partida":"selectTab('jogar');mode='2p';timeChoice=[0,0];newGame();for(const m of ['f3','e5','g4','Qh4#'])await fmove(m);await pause(300);for(const d of document.querySelectorAll('dialog[open]'))d.close();boardCard.hide();resultCovered=false;draw()",
   "revisão":review+"go(3)",
   "refazer posição":review+"startExercise(3)",
   "variante":review+"go(3);$('#br').click()",
@@ -32,7 +32,7 @@ const scenes={
   "arena":"selectTab('arena');const e=document.querySelector('#arenaCount');e.value='3';e.dispatchEvent(new Event('change'));document.querySelector('#arenaStart').click();await pause(500)",
   "ao vivo":"tab='broadcast';Object.assign(broadcast,{tour:{tour:{name:'Campeonato'}},round:{id:'Round001',name:'Rodada 1',finished:false},games:parseBroadcastPGN(\"[Event \\\"Rodada\\\"]\\n[White \\\"Ana Pereira\\\"]\\n[Black \\\"Bruno Costa\\\"]\\n[WhiteElo \\\"2510\\\"]\\n[BlackElo \\\"2490\\\"]\\n[Result \\\"*\\\"]\\n\\n1. e4 {[%clk 0:05:00]} e5 {[%clk 0:04:59]} 2. Nf3 {[%clk 0:04:58]} Nc6 {[%clk 0:04:57]} *\"),last:new Date()});selectBroadcastGame('0');await pause(200)",
   "online, simultânea":"tab='online';onlineRoom.config={community:true};onlineRoom.session={userId:'fixture'};onlineRoom.simulSetup=true;onlineRoom.connected=true;simulReceive(Array.from({length:4},(_,i)=>({code:String(i+1).padStart(24,'0'),side:i%2?'b':'w',status:i===0?'waiting':i===3?'over':'playing',revision:3,turn:i===1?'b':'w',moves:i===1?['e2e4']:[],pace:'blitz',clock:{w:60000,b:59000},simul_id:'fixture',simul_board:i+1,simul_side:i%2?'b':'w',result:i===3?'1/2-1/2':null,reason:i===3?'acordo':null,occupied:{w:true,b:i!==0},matchmaking:false,rated:false})),true);roomRender();document.querySelector('[data-simul-board=\"1\"]').click();await pause(200)",
-  "partida online":room("online"),"online, empate oferecido":room("offer"),"online, resultado":room("result")
+  "partida online":room("online"),"online, empate oferecido":room("offer"),"online, resultado":room("result")+";boardCard.hide()" // the card itself: board-card-browser
 };
 const sizes=[[640,360],[786,360],[915,412]];
 const setup=`globalThis.pause=ms=>new Promise(r=>setTimeout(r,ms));globalThis.leave=async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();
@@ -62,7 +62,8 @@ const measure=()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
   let looked=0; const found=[];
   try {
-    for (const language of ["pt-BR","en","es"]) for (const textSize of ["normal","extra"]) {
+    const jobs=[];
+    for (const language of ["pt-BR","en","es"]) for (const textSize of ["normal","extra"]) jobs.push(async()=>{
       const context=await browser.newContext({viewport:{width:786,height:360},serviceWorkers:"block",hasTouch:true});
       await context.route("**/*",route=>route.request().url().startsWith(origin+"/")?route.continue():route.abort());
       const page=await context.newPage(), errors=[]; page.on("pageerror",error=>errors.push(error.message));
@@ -96,7 +97,7 @@ const measure=()=>{
           if (m.header||m.quick) wrong.push("barra do topo ou botão redondo na tela");
           if (m.small.length) wrong.push("toque pequeno "+JSON.stringify(m.small.slice(0,4)));
           if (m.cut.length) wrong.push("texto cortado "+JSON.stringify(m.cut.slice(0,4)));
-          if (m.inside.length!==2||m.inside.some(x=>x.top<0||x.bottom>64||x.right>width+1)) wrong.push("voltar e menu fora da primeira linha "+JSON.stringify(m.inside.map(x=>x.id)));
+          if (m.inside.length!==(m.view==="game"?1:2)||m.view==="game"&&m.inside[0].id!=="gameFocusBack"||m.inside.some(x=>x.top<0||x.bottom>64||x.right>width+1)) wrong.push("voltar e menu fora da primeira linha "+JSON.stringify(m.inside.map(x=>x.id)));
           if (m.me!==null&&Math.abs(m.me-m.b.bottom)>1) wrong.push("jogador desalinhado do tabuleiro "+(m.me-m.b.bottom));
           for (const foot of m.foot) if (foot.rows>(textSize==="normal"&&!(width<700&&/^online|ao vivo/.test(name))?1:2)||foot.bottom>height) wrong.push("botões em mais de uma linha "+foot.name);
           if (wrong.length) found.push([name,width+"x"+height,theme,language,textSize,...wrong].join(" | "));
@@ -106,7 +107,8 @@ const measure=()=>{
       }
       assert.deepEqual(errors,[],"erros na página");
       await context.close();
-    }
+    });
+    await Promise.all([1,2,3].map(async()=>{for (let job;(job=jobs.shift());) await job();}));
     assert.equal(found.length,0,found.length+" de "+looked+"\n"+found.slice(0,60).join("\n"));
 
     // Turning: the same game, selection, clocks and reading point, and the standing layout exactly as before.

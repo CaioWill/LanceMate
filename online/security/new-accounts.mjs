@@ -19,7 +19,7 @@ const api=async(path,{key=ANON,jwt,body,method=body?"POST":"GET"}={})=>{
 const mail=label=>"u-"+label+"-"+randomBytes(4).toString("hex")+"@example.org",secret=()=>randomBytes(18).toString("base64url");
 const rules=text=>sql("update lance_admin.signup_rules set "+text),count=()=>Number(sql("select count(*) from auth.users"));
 const clear=()=>sql("delete from lance_admin.signup_admissions");
-const inbox=async(address,tries=12)=>{
+const inbox=async(address,tries=40)=>{
   for (let k=0;k<tries;k++) {
     const list=(await (await fetch(MAIL+"/api/v1/search?query="+encodeURIComponent("to:"+address))).json()).messages||[];
     if (list.length) return (await (await fetch(MAIL+"/api/v1/message/"+list[0].ID)).json()).HTML.match(/>(\d{6})</)?.[1];
@@ -153,7 +153,7 @@ for (const table of sql("select string_agg(table_name,',') from information_sche
 rec("nenhuma tabela aberta para conta nova",!open.length,open.join()||"todas fechadas ou vazias");
 const panel=[];
 for (const name of sql("select string_agg(distinct p.proname,',') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname like 'lance_admin_%'").split(",")) {
-  const x=await rpc(name);if (x.status===200&&name!=="lance_admin_entry") panel.push(name+" "+JSON.stringify(x.body).slice(0,40));
+  const x=await rpc(name);if (x.status===200&&!(["lance_admin_entry","lance_admin_invited"].includes(name)&&Array.isArray(x.body)&&!x.body.length)) panel.push(name+" "+JSON.stringify(x.body).slice(0,40));
 }
 rec("nenhuma operação do painel responde",!panel.length,panel.join(" | ")||"todas recusadas");
 r=await rpc("lance_admin_entry");rec("e a entrada do painel não aparece",r.status===200&&Array.isArray(r.body)&&!r.body.length,r.status+" "+JSON.stringify(r.body));

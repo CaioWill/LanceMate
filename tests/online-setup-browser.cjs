@@ -16,22 +16,28 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     });
     const searches=()=>asked.filter(action=>action.type==="matchmake"),still=()=>page.waitForFunction(()=>!onlineRoom.pending),hub=async()=>{await page.evaluate(()=>selectTab("jogar"));await page.locator('#playSetup [data-network="online"]').click();};
     for (let turn=0;turn<3;turn++) {
-      await hub();await page.locator("#networkSetupOpen").click();await page.locator("#matchFind").waitFor();await still();
+      await hub();await page.locator("#matchFind").waitFor();await still();
       await page.locator('[name=onlinePace][value='+["blitz","bullet","rapid"][turn]+']').check({force:true});
       await page.locator('[name=onlineMode][value='+["ranked","casual","ranked"][turn]+']').check({force:true});
       assert.match(await page.locator("#lobbyRatingHint").innerText(),turn===1?/Não vale rating/:/^Vale rating/);
       assert.match(await page.locator("#lobbySelection").innerText(),turn===1?/Casual/:/Competitiva/);
-      if (turn===0) {await page.locator("#roomBack").click();assert.equal(await page.evaluate(()=>document.activeElement.id),"networkSetupOpen","volta para onde estava");await page.locator("#setupBack").click();}
+      if (turn===0) {await page.locator("#roomBack").click();assert.equal(await page.evaluate(()=>document.activeElement.dataset.network),"online","volta para onde estava");}
       else await page.evaluate(()=>lanceNativeBack());
     }
     await page.waitForTimeout(400);assert.deepEqual(searches(),[],"abrir, mudar e voltar não buscam");
-    // Convites e salas é outro caminho e abre na parte certa, sem buscar.
-    await hub();await page.locator("#networkSetupRooms").click();await page.locator("#roomInput").waitFor();await still();assert.deepEqual(searches(),[]);
+    // Convidar um amigo e as salas estão na mesma tela, à vista, sem buscar. Os últimos botões param acima do menu flutuante, inteiros.
+    await hub();await page.locator("#roomChallenge").waitFor();await page.locator("#roomOptions summary").click();await page.locator("#roomInput").waitFor();await still();assert.deepEqual(searches(),[]);
+    for (const [width,height,size] of [[320,640,""],[384,780,""],[384,780,"extra"],[780,384,""]]) {
+      await page.setViewportSize({width,height});await page.evaluate(size=>{prefs.textSize=size||"normal";applyPrefs();const main=document.querySelector("#appMain");main.scrollTop=main.scrollHeight;},size);
+      const room=await page.evaluate(()=>{const nav=document.querySelector("#appNav").getBoundingClientRect();return [...document.querySelectorAll(".lobby-more button")].map(button=>button.getBoundingClientRect()).map(box=>document.documentElement.hasAttribute("data-rails")?Math.min(innerHeight-box.bottom,nav.left-box.right):nav.top-box.bottom); /* lying, the menu is on the right */});
+      assert(room.every(gap=>gap>=16),JSON.stringify({width,height,size,room}));
+    }
+    await page.setViewportSize({width:384,height:780});await page.evaluate(()=>{prefs.textSize="normal";applyPrefs();});
     // O atalho de partida rápida também para antes da fila, com o resumo do que vai buscar.
     await page.evaluate(()=>{prefs.quickMode="online";quickPlay();});await page.locator("#matchFind").waitFor();await still();assert.deepEqual(searches(),[]);
     // A preferência continua e um toque repetido entra na fila uma vez.
     assert.deepEqual(await page.evaluate(()=>[document.querySelector("[name=onlinePace]:checked").value,document.querySelector("[name=onlineMode]:checked").value]),["rapid","ranked"]);
-    await page.reload();await page.evaluate(()=>historyReady);await page.waitForFunction(()=>onlineRoom.session);await hub();await page.locator("#networkSetupOpen").click();await page.locator("#matchFind").waitFor();await still();
+    await page.reload();await page.evaluate(()=>historyReady);await page.waitForFunction(()=>onlineRoom.session);await hub();await page.locator("#matchFind").waitFor();await still();
     assert.deepEqual(await page.evaluate(()=>[document.querySelector("[name=onlinePace]:checked").value,document.querySelector("[name=onlineMode]:checked").value]),["rapid","ranked"]);
     slow=250;await page.evaluate(()=>{const button=document.querySelector("#matchFind");button.click();button.click();startMatchSearch();document.querySelector("#matchFind")?.click();});await page.locator("#matchCancel").waitFor();await still();
     assert.deepEqual(searches().map(({type,speed,competitive})=>({type,speed,competitive})),[{type:"matchmake",speed:"rapid",competitive:true}]);slow=0;
@@ -47,7 +53,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.evaluate(()=>selectTab("online",{account:true}));for (const id of ["roomSocial","roomCommunity","roomSync","roomPrivacy","roomLogout"]) assert.equal(await page.locator("#"+id).count(),1,id);
     await page.evaluate(()=>lanceNativeBack());await page.locator("#matchFind").waitFor();
     // Visitante: pede a conta, diz o que vem depois e não busca.
-    await page.evaluate(()=>{accountSync?.off?.();onlineRoom.session=null;selectTab("jogar");});await hub();await page.locator("#networkSetupOpen").click();await page.getByText("Depois de entrar, você escolhe o ritmo e busca um adversário.",{exact:true}).waitFor();
+    await page.evaluate(()=>{accountSync?.off?.();onlineRoom.session=null;selectTab("jogar");});await hub();await page.getByText("Depois de entrar, você escolhe o ritmo e busca um adversário.",{exact:true}).waitFor();
     assert.equal(searches().length,2);assert.deepEqual(errors,[]);await context.close();
     console.log("Online: nenhuma busca ao abrir, voltar ou mudar; uma só ao confirmar, com as opções escolhidas; dois atalhos na tela.");
   } finally {await browser.close();}

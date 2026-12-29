@@ -48,11 +48,11 @@ function quickPlayBounds() {
   const area=$("#quickPlayBounds").getBoundingClientRect();
   const button=$("#quickPlay").getBoundingClientRect();
   const header=$("#appHeader").getBoundingClientRect(),nav=$("#appNav").getBoundingClientRect(),desktop=matchMedia("(min-width:1100px)").matches;
-  const viewport=window.visualViewport;
-  const left=Math.max(area.left,viewport?.offsetLeft??0,nav.height>0&&desktop?nav.right+12:0);
-  const top=Math.max(area.top,viewport?.offsetTop??0,header.height>0?header.bottom+12:0);
-  const right=Math.min(area.right,viewport?viewport.offsetLeft+viewport.width:innerWidth)-button.width;
-  const bottom=Math.min(area.bottom,viewport?viewport.offsetTop+viewport.height:innerHeight,nav.height>0&&!desktop?nav.top-12:Infinity)-button.height;
+  const viewport=window.visualViewport,rails=screenEdges.rails; // lying down, the bars are beside the page
+  const left=Math.max(rails?0:area.left,viewport?.offsetLeft??0,nav.height>0&&desktop?nav.right+12:0,rails?header.right+12:0);
+  const top=Math.max(rails?12:area.top,viewport?.offsetTop??0,header.height>0&&!rails?header.bottom+12:0);
+  const right=Math.min(rails?innerWidth:area.right,viewport?viewport.offsetLeft+viewport.width:innerWidth,rails?nav.left-12:Infinity)-button.width;
+  const bottom=Math.min(area.bottom,viewport?viewport.offsetTop+viewport.height:innerHeight,nav.height>0&&!desktop&&!rails?nav.top-12:Infinity)-button.height;
   return {left,top,width:Math.max(0,right-left),height:Math.max(0,bottom-top),fits:right>=left&&bottom>=top};
 }
 function paintQuickPlay(point,bounds=quickPlayBounds()) {

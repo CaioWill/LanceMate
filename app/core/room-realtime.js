@@ -127,3 +127,57 @@ function roomRealtimeUpdate() {
     schedule();
   });
 }
+
+/* A friend's call is known in a second, on any page. The database says that something changed for this account, and the list is asked
+   once. The line that is already open for the copy in the account carries it; only without that copy does it open one of its own.
+   A game over the internet has its own line and goes first: what arrives meanwhile is asked by notifications.js. */
+const socialWatch=(()=>{
+  const TOPIC="realtime:lance-social";
+  let own=null, retry=0, soon=0, carried=false;
+  const drop=()=>{if (!own) return;const {socket,beat,limit}=own;own=null;clearInterval(beat);clearTimeout(limit);socket.close();};
+  function join(send,user,token) {
+    carried=false;
+    send(TOPIC,"phx_join",{access_token:token,config:{broadcast:{ack:false,self:false},presence:{enabled:false},
+      postgres_changes:["INSERT","UPDATE"].map(event=>({event,schema:"public",table:"social_updates",filter:"recipient=eq."+user}))}},"social");
+  }
+  // True when the message was for here, whatever it said.
+  function hears(message,user) {
+    if (message?.topic!==TOPIC) return false;
+    const joined=message.event==="phx_reply"&&message.ref==="social"&&message.payload?.status==="ok";
+    if (joined) carried=true;
+    else if (/^phx_(error|close)$/.test(message.event)) carried=false;
+    if (joined||carried&&message.event==="postgres_changes"&&message.payload?.data?.record?.recipient===user) {
+      clearTimeout(soon);soon=setTimeout(()=>{void notifications.social({now:true});if (socialInbox?.open&&!roomRealtime) void refreshSocial(socialInbox,true);},200);
+    }
+    return true;
+  }
+  // Opens the own line, or closes it when it is not needed. After a loss it waits half a minute, unless the internet has just come back.
+  function keep({fresh=false}={}) {
+    if (fresh) retry=0;
+    const state=onlineRoom, session=state.session, user=session?.userId;
+    if (!user||state.lan||!state.config?.realtime||typeof WebSocket!=="function"||!navigator.onLine||document.hidden||roomRealtime||
+        accountSync.on()||!notifications.settings().categories.invite) return drop();
+    if (own?.token===session.token||performance.now()<retry) return;
+    drop();
+    const url=new URL("/realtime/v1/websocket",state.config.url);url.protocol="wss:";url.search=new URLSearchParams({apikey:state.config.key,vsn:"1.0.0"});
+    let socket,count=1,outstanding="";carried=false;
+    try {socket=new WebSocket(url);} catch (_) {retry=performance.now()+30000;return;}
+    const here=own={socket,token:session.token,beat:0,limit:0}, send=(topic,event,payload,ref)=>socket.send(JSON.stringify({topic,event,payload,ref}));
+    const lost=()=>{if (own!==here) return;retry=performance.now()+30000;carried=false;drop();};
+    here.limit=setTimeout(lost,10000);
+    socket.addEventListener("close",lost);
+    socket.addEventListener("open",()=>{
+      if (own!==here) return;
+      join(send,user,session.token);
+      here.beat=setInterval(()=>{if (outstanding||socket.readyState!==WebSocket.OPEN) return lost();outstanding=String(++count);send("phoenix","heartbeat",{},outstanding);},25000);
+    });
+    socket.addEventListener("message",({data})=>{
+      if (own!==here||typeof data!=="string"||data.length>65536) return;
+      let message;try {message=JSON.parse(data);} catch (_) {return;}
+      if (message?.topic==="phoenix"&&message.event==="phx_reply"&&message.ref===outstanding) outstanding="";
+      if (!hears(message,user)) return;
+      if (carried) clearTimeout(here.limit);else if (/^phx_(reply|error|close)$/.test(message.event)) lost();
+    });
+  }
+  return {join,hears,keep,get ready() {return carried&&Boolean(own||accountSync.state().line);}};
+})();

@@ -13,6 +13,9 @@ const syncCourse=(()=>{
   // The device has no room: the engine knows it by the name that the browser itself gives. full is the account, and says something else.
   const failed=text=>Object.assign(new Error(text),{name:"QuotaExceededError"});
   const packed=value=>{const out=EnglishMerge.pack(value);if (!out) throw Object.assign(new Error("O progresso do inglês passou do limite da conta. Ele continua inteiro neste aparelho."),{full:true});return out;};
+  /* The mark that this version leaves in the copy that the old ones read (M.cofre): of which revision it is, and the last day an old one wrote. An
+     old version keeps the mark without knowing it, and writes over: the revision goes on, the mark does not, and so it is known that one is in use. */
+  const unmarked=copy=>{if (!record(copy?.M)||copy.M.cofre===undefined) return copy;const {cofre,...M}=copy.M;return {...copy,M};};
   const saved=()=>{const value=readSaved("lcEnglish",null);return record(value)&&value.v===2?value:null;};
   const course=()=>document.querySelector("#englishFrame")?.contentWindow?.EnglishCourse??null;
   const opening=()=>Boolean(document.querySelector("#englishFrame"))&&!course(); // the page read the old progress and would write it over the new one
@@ -31,14 +34,14 @@ const syncCourse=(()=>{
     },
     account:copy=>record(copy)&&copy.v===2?copy:null,
     same(a,b) { // the open unit is of each device
-      const plain=x=>({...EnglishMerge.pack(x),unit:null});
+      const plain=x=>({...EnglishMerge.pack(unmarked(x)),unit:null});
       return Boolean(a&&b)&&sameSync(plain(a),plain(b));
     },
-    join(copy,real=0) {
+    join(copy,real=0,shape=packed) {
       if (!english.can()) throw new Error("A lição está aberta.");
-      const before=progress(), open=course(), account=english.account(copy);
+      const before=unmarked(progress()), open=course(), account=english.account(unmarked(copy));
       if (!account) return english.own();
-      const joined=EnglishMerge.merge(structuredClone(before??{v:2}),structuredClone(account),Date.now(),real), send=packed(joined);
+      const joined=EnglishMerge.merge(structuredClone(before??{v:2}),structuredClone(account),Date.now(),real), send=shape(joined);
       const changed=!before||!sameSync(joined,before);
       joined.visto=Date.now();
       if (open) {
@@ -48,7 +51,24 @@ const syncCourse=(()=>{
         try {writeSaved("lcEnglish",joined);} catch (_) {throw failed("Sem espaço neste aparelho para juntar o inglês.");}
       }
       if (changed) studyDays.adopt();
-      return send;
+      return bigSaved.settled().then(safe=>{if (!safe) throw failed("Sem espaço neste aparelho para juntar o inglês.");return send;});
+    }
+  };
+  /* The same course, whole: with the history and the texts of the errors, in the files of the account (vault.js). */
+  const vault={
+    id:"vault",
+    can:english.can,
+    own() {const mine=progress();return mine&&(mine.began||mine.M?.vida?.n)?EnglishMerge.full(unmarked(mine)):null;},
+    account:english.account,
+    same:(a,b)=>Boolean(a&&b)&&EnglishMerge.same(a,b),
+    join:(copy,real=0)=>english.join(copy,real,EnglishMerge.full),
+    /* What the versions up to 1.3.5 read, or null when it does not fit there any more: then they go on with what they have.
+       gone: none of them is in use, and what weighs leaves the database. Only the number of the restart stays: without it, one that came
+       back would bring what the person threw away. */
+    old(mark,gone=false) {
+      const mine=progress();if (!mine) return null;
+      if (gone) return {v:2,began:true,cards:{},M:{v:2,pts:{},done:{},log:[],...(mine.M?.vida?{vida:mine.M.vida}:{}),cofre:mark}};
+      const out=EnglishMerge.pack(unmarked(mine));return out?{...out,M:{...out.M,cofre:mark}}:null;
     }
   };
   const awards={
@@ -98,5 +118,5 @@ const syncCourse=(()=>{
       try {return studyDays.keep(account);} catch (_) {throw failed("Sem espaço neste aparelho para juntar os dias de estudo.");}
     }
   };
-  return Object.freeze({english,awards,days});
+  return Object.freeze({english,vault,awards,days});
 })();

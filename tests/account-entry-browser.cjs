@@ -150,22 +150,20 @@ const mime={".html":"text/html",".js":"application/javascript",".css":"text/css"
       await page.evaluate(()=>{setWelcomeStage("done");prefs.palette="oceano";savePrefs();return addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"]});});
       const session=await page.evaluate(()=>({...onlineRoom.session,fresh:undefined}));
       await open();await page.evaluate(session=>{onlineRoom.session=session;selectTab("online",{account:true});},session);await step("name");
-      await press("#entryLater");await step("copy");
-      // The first copy: everything of the device, and only then "done"
-      await press("#entryCopy");await page.waitForFunction(()=>!document.querySelector(".entry-page"));
+      // A new account keeps what is on the device from the start, without another question
+      await press("#entryLater");await page.waitForFunction(()=>!document.querySelector(".entry-page")&&accountSync.state().done>0,null,{timeout:15000});
       const sent=asked("syncWrite");assert.ok(sent.length>0,"the copy went");assert.deepEqual([sent[0][1].changes.history?.lch.length,Boolean(sent[0][1].changes.settings)],[1,true],"the games and the settings");
       assert.equal(await page.evaluate(()=>localStorage.getItem("lcAccountStep")),null);
       assert.equal(await page.locator("dialog[open]").count(),0);
       await context.close();
     },
-    // 5. The copy that fails says so and can be tried again
+    // 5. Without the server the account opens anyway: Sincronização says so, stays on and tries again
     async copy() {
       const {context,page,answers,step,press,google,asked}=await device();
       await page.evaluate(()=>{setWelcomeStage("done");selectTab("online",{account:true});return addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"]});});
-      await page.waitForFunction(()=>onlineRoom.config);await press("#roomSignup");await press("#entryAdult");await google();await step("name");await press("#entryLater");await step("copy");
-      answers.syncRead=["down"];
-      await press("#entryCopy");await page.waitForFunction(()=>/Não deu para guardar/.test(document.querySelector("#roomStatus")?.textContent));
-      assert.equal(asked("syncWrite").length,0);await press("#entryNoCopy");await page.waitForFunction(()=>!document.querySelector(".entry-page"));
+      await page.waitForFunction(()=>onlineRoom.config);await press("#roomSignup");await press("#entryAdult");await google();await step("name");answers.syncRead=["down","down","down"];await press("#entryLater");
+      await page.waitForFunction(()=>!document.querySelector(".entry-page")&&accountSync.state().fails>0,null,{timeout:15000});
+      assert.match(await page.evaluate(()=>accountSync.says()),/tenta de novo sozinho/);assert.equal(asked("syncWrite").length,0);assert.equal(await page.locator("dialog[open]").count(),0);
       await context.close();
     },
     // 6. The pair of buttons in Perfil and in Conta e dados, the arrow and the back key of Android
@@ -226,7 +224,7 @@ const mime={".html":"text/html",".js":"application/javascript",".css":"text/css"
         const look=async name=>{await step(name);await fits();seen.push(await page.locator(".entry-page").innerText());};
         await press("#welcomeSignup");await look("age");await press("#entryMinor");await look("minor");await press("#entryLeave");
         await press("#welcomeSignup");await press("#entryAdult");await look("ways");await press("#entryEmail");await look("email");for (const [answer,kind] of [["down","offline"],[[429,{code:429,msg:"lance_signup_busy"}],"busy"],[[403,{code:403,msg:"lance_signup_closed"}],"closed"]]) {answers.signup=[answer];await typeAccount();await look("trouble");await press("#roomBack");await step("email");}await typeAccount();await look("code");
-        await page.evaluate(()=>addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"]}));await page.locator("[name=code]").fill("482913");await look("name");await press(".entry-privacy summary");await look("name");await press("#entryLater");await look("copy");
+        await page.evaluate(()=>addHistoryGame({m:"2p",r:"Empate",d:"Teste",mv:["e4","e5"]}));await page.locator("[name=code]").fill("482913");await look("name");await press(".entry-privacy summary");await look("name");
         assert.doesNotMatch(seen.join("\n"),/(?<!\p{L})(você|não|conta|senha|apelido|aparelho|depois|guardar uma)(?!\p{L})/iu,language+" "+width);
         await context.close();
       }));

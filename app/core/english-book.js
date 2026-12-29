@@ -83,6 +83,7 @@ root.EnglishBook={LIST,attach(h){
       },200);},{passive:true});
     },
     /* o X e o voltar do Android: fecha o significado, volta à pergunta, à lista e só então ao curso */
+    todo:()=>LIST.map((m,i)=>{const o=mine(m);return {m,i,begun:begun(o),at:o.c+1,end:finished(o)>=m.n};}).filter(x=>!x.end),
     exit(){const v=V();if(!v)return false;if(v.p==="ler"&&v.pick){v.pick=null;return true;}if(v.back){set("perg",{fb:v.fb});return true;}if(v.p==="lista"){h.leave();return true;}set("lista");return true;},
     act:{
       livro:b=>h.load((meta=LIST[+b.dataset.i]||LIST[0]).files).then(()=>set("lista")),

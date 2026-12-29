@@ -16,7 +16,9 @@ const {openWorkspace}=require("./navigation-helpers.cjs");
     for (const [width,height] of [[320,640],[360,780],[390,844],[412,915],[640,360],[780,360],[844,390],[915,412],[800,1280],[1280,800]])
     for (const section of ["home","training"]) {
       await page.setViewportSize({width,height});
-      await page.evaluate(({language,scale,section})=>{prefs.language=language;prefs.textSize=scale;applyPrefs();selectTab("aprender");openLearn(section);},{language,scale,section});
+      await page.evaluate(({language,scale,section})=>{prefs.language=language;prefs.textSize=scale;applyPrefs();selectTab("aprender");openLearn(section);
+        document.querySelector("#learnMenu").style.paddingTop=section==="home"?innerHeight+"px":""; // the card starts below the screen, so its button crosses the round one on the way up
+      },{language,scale,section});
       for (const side of section==="home"?[1,0]:[1]) {
         await page.evaluate(side=>{for (const way of ["portrait","landscape"]) quickPlayPositions[way]=[side,1];placeQuickPlay();},side);
         const seen=await page.evaluate(async()=>{

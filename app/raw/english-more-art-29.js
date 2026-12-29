@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos de palavras mais usadas, conjunto 29. O que está em coral é a palavra; onde o coral ensinaria errado, vai a cor de verdade. As peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{at,GOLD,HOT,INK,SKIN,STONE,WOOD,WOOD2,c,cloud,flat,ground,line,p,r,sky,tree}=A.kit;
+const mount=(x,y,w,h,f)=>p(`M${x-w/2} ${y}L${x} ${y-h}L${x+w/2} ${y}z`,f);
+A.add({
+"m29:angel":flat("M0 0H320V240H0z","#cfe3ea")+cloud(70,206,"#fff",1.1)+cloud(250,208,"#fff",1.1)+p("M138 126Q70 40 34 72Q34 98 52 104Q46 122 68 128Q70 148 134 158zM182 126Q250 40 286 72Q286 98 268 104Q274 122 252 128Q250 148 186 158z","#fff")+at(160,112,1.3,p("M-14-2H14L34 74Q0 86-34 74z",HOT)+c(0,-24,22,SKIN)+p("M-23-24C-28-58 28-58 23-24Q14-38 0-36T-23-24z",GOLD)+line("M-13-20Q-8-16-4-20M4-20Q8-16 13-20",INK,3)+line("M-6-12Q0-7 6-12",INK,2.6)+line("M-16 10Q-14 28 0 28M16 10Q14 28 0 28",INK,13)+line("M-16 10Q-14 28 0 28M16 10Q14 28 0 28",HOT,8)+c(0,27,7,SKIN))+`<ellipse cx="160" cy="28" rx="30" ry="9" fill="none" stroke="${INK}" stroke-width="10"/><ellipse cx="160" cy="28" rx="30" ry="9" fill="none" stroke="${GOLD}" stroke-width="5"/>`,
+"m29:temple":sky()+cloud(56,48,"#fff",.5)+mount(270,204,150,96,STONE)+ground(204)+r(84,190,152,16,STONE,2)+r(66,204,188,14,STONE,2)+r(98,138,124,52,"#fbf6e9",0)+[104,134,176,206].map(x=>r(x,138,10,52,HOT,0)).join("")+r(148,150,24,40,WOOD2,1)+p("M56 142Q92 132 104 104H216Q228 132 264 142L256 148H64z",HOT)+r(118,76,84,30,"#fbf6e9",0)+[122,154,188].map(x=>r(x,76,9,30,HOT,0)).join("")+p("M80 80Q112 70 122 44H198Q208 70 240 80L234 86H86z",HOT)+line("M160 44V18",INK,7)+[24,33].map(y=>line(`M151 ${y}H169`,INK,4)).join("")+tree(38,208,.8)+line("M128 204V218M160 204V218M192 204V218",INK,2.5),
+"m29:concrete":sky()+flat("M0 204H320V240H0z",WOOD)+line("M0 204H320",INK,3)+r(128,48,178,156,"#a5aca9",2)+line("M186 48V204M246 48V204M128 126H306",INK,2.5)+[[146,70],[166,100],[204,78],[228,106],[262,72],[288,98],[150,150],[172,184],[210,156],[230,188],[264,152],[290,182]].map(([x,y])=>c(x,y,2.6,"#7d8583","")).join("")+at(66,136,1,line("M-20 66 0 20 24 66",INK,8)+at(2,0,1,p("M-26-34H22L36 0Q36 32 0 34T-36 0z",GOLD)+line("M-34-2H34",INK,3),-28)+p("M22-22Q50-10 52 20T64 60H40Q40 30 14 10z","#a5aca9"))+p("M82 204Q88 188 110 190T146 204z","#a5aca9")
+});
+})(typeof window!=="undefined"?window:globalThis);

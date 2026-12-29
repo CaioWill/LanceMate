@@ -82,7 +82,7 @@ const middle=list=>[...list].sort((a,b)=>a-b)[Math.floor(list.length/2)];
   await visit(page,["jogar"]);assert.equal(await height(),90);
   await visit(page,["jogar"]);assert.equal(await height(),0);
   await visit(page,["aprender"]);await visit(page,["aprender"]);assert.equal(await height(),0);
-  await page.click('#learnMenu [data-section="curriculum"]');await visit(page,["aprender"]);
+  await page.click('#learnMenu [data-section="path"]');await visit(page,["aprender"]);
   assert.ok(await page.evaluate(()=>$("#learnPageTitle").kept),"coming back from a section too");
 
   // What changes is shown: another language, a doubt written down, a new rating on the Play screen.

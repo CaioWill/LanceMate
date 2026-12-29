@@ -37,6 +37,8 @@ window.lanceDeviceCases=(()=>{
     let issue=covered();
     if(issue){node.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});await pause(30);issue=covered();}
     if(issue){await pause(350);issue=covered();}
+    // The card of the end stands over the page until the person closes it: the same is done here, by its X.
+    if(issue&&["game","lesson"].includes(boardCard.key)){$("#boardCard .board-card-close").click();await pause(60);node.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});await pause(30);issue=covered();}
     need(!issue,"control "+name+" "+issue);
     node.click();await pause(0);
     return node;
@@ -55,7 +57,7 @@ window.lanceDeviceCases=(()=>{
     closeAll();
     if(matchOpen){leaveGame();matchOpen=false;}
     const open=document.body.dataset.workspaceMenu;
-    if(document.body.dataset.focusView&&!shown($('#appNav [data-t="'+name+'"]'))&&shown($("#workspaceOptions"))&&open!=="open")await tap("#workspaceOptions");
+    if(document.body.dataset.focusView&&document.body.dataset.focusView!=="game"&&!shown($('#appNav [data-t="'+name+'"]'))&&shown($("#workspaceOptions"))&&open!=="open")await tap("#workspaceOptions");
     const button=$('#appNav [data-t="'+name+'"]');
     if(tab===name&&name!=="aprender")return;
     if(shown(button))await tap(button);else openShellDestination(name);
@@ -87,18 +89,18 @@ window.lanceDeviceCases=(()=>{
   }
   // The English course, where the person uses it: inside the app, with the top and the menu of the app.
   async function english(work,data) {
-    const kept=area.local.get("lcCourse"),before=area.local.get("lcEnglish");
+    const kept=area.local.get("lcCourse"),before=bigSaved.get("lcEnglish");
     const page={
       get win() {return $("#englishFrame").contentWindow;},get doc() {return $("#englishFrame").contentDocument;},
       one:target=>page.doc.querySelector(target),
       tab:async part=>{await tap(await until(()=>[...$$("#appNav [data-part]")].find(node=>node.dataset.part===part&&shown(node)),"menu "+part));await until(()=>$("#appNav [data-part="+part+"][aria-current=page]"),"English page "+part);},
       press:async(name,extra="")=>{await tap(await until(()=>page.one("[data-a="+name+"]"+extra),"button "+name),page.doc);await until(()=>!page.one("[aria-busy=true]"),"answer to "+name);},
-      saved:()=>JSON.parse(area.local.get("lcEnglish")||"null"),
+      saved:()=>JSON.parse(bigSaved.get("lcEnglish")||"null"),
       async open(value) {
         if(tab==="english"){while(appShell.full())appShell.back();} else {openShellDestination("english");if(shown($("#confirmLeave")))await tap("#confirmLeave");}
         await until(()=>appShell.ready(),"English course",15000);
         const old=page.win;appShell.freeze();
-        if(value===null)area.local.delete("lcEnglish");else if(value)area.local.set("lcEnglish",JSON.stringify(value));
+        if(value===null)bigSaved.set({lcEnglish:null});else if(value)bigSaved.set({lcEnglish:JSON.stringify(value)});
         old.lcTestOld=true;appShell.reload();
         await until(()=>!page.win.lcTestOld&&page.win.lanceTestArea&&appShell.ready()&&page.doc.readyState==="complete"&&page.one(".en-hero,.en-starts"),"English course",15000);
         appShell.show("aprender");
@@ -125,7 +127,7 @@ window.lanceDeviceCases=(()=>{
     try{await page.open(data??null);return await work(page);}
     finally{
       while(appShell.full()&&appShell.back());
-      for(const [key,value] of [["lcCourse",kept],["lcEnglish",before]])if(value===undefined)area.local.delete(key);else area.local.set(key,value);
+      bigSaved.set({lcEnglish:before});if(kept===undefined)area.local.delete("lcCourse");else area.local.set("lcCourse",kept);
       appShell.reload();appShell.setCourse("chess");await goTo("aprender");
     }
   }
@@ -377,7 +379,7 @@ window.lanceDeviceCases=(()=>{
       await learn("notebook");need($("#learnMenu").textContent.includes("Teste do aparelho"),"saved position not shown");
     },
     async "learn.sections"() {
-      for(const section of ["repertoire","collections","encyclopedia","training","lab"]){await learn(section);need($("#appMain").textContent.trim().length>60,"empty page "+section);layout(section);}
+      for(const section of ["path","repertoire","collections","encyclopedia","training","lab"]){await learn(section);need($("#appMain").textContent.trim().length>60,"empty page "+section);layout(section);}
     },
     async "english.open"() {
       await english(async page=>{
@@ -487,6 +489,21 @@ window.lanceDeviceCases=(()=>{
         need(JSON.stringify(page.saved().M.done)===kept,"progress after coming back");
       });
     },
+    async "english.words-all"(progress) {
+      await english(async page=>{
+        const {EnglishMore,EnglishMoreSets,EnglishIndex,EnglishArt}=page.win,sets=EnglishMoreSets.map((_,index)=>"m"+(index+1)),units=new Set(EnglishIndex.map(({id})=>id));
+        for(const [index,id] of sets.entries()){
+          await englishScript(page,EnglishMore.file(id));if(EnglishMore.art(id))await englishScript(page,EnglishMore.art(id));
+          const words=EnglishMore.words().filter(word=>word.unit===id);
+          need(words.length===EnglishMoreSets[index][0]&&units.has(EnglishMoreSets[index][3]),"set "+id+" is incomplete or belongs to no unit");
+          for(const word of words)need(word.re.test(word.s.model)&&word.pt&&(!EnglishArt.has(word.id)||!/undefined|NaN/.test(EnglishArt.svg(word.id,""))),"word "+word.id);
+          progress((index+1)/sets.length*.9);
+        }
+        need(EnglishMore.words().length+EnglishIndex.flatMap(unit=>unit.words).length===5000,"5,000 words");
+        await page.press("maisunidade");await until(()=>page.one(".en-names"),"set of the unit");page.layout("set of words");
+        await page.press("maisnovas");await until(()=>page.saved().ses?.items[0]?.k==="card","first new word");page.layout("new word");
+      },ENGLISH_HOME);
+    },
     async "english.units-all"(progress) {
       await english(async page=>{
         const units=await englishUnits(page),T=page.win.EnglishCoach;
@@ -534,9 +551,9 @@ window.lanceDeviceCases=(()=>{
       await playPage();await tap('#playSetup [data-m="coached"]');await tap("#playSetup [data-level]");await until(()=>matchOpen&&coach.active(),"game with the tutor");
       // The same position every time: white is about to allow mate.
       TK++;BS.c="w";flip=false;g=validatedRecordMoves(["f3","e5"]);lock=false;st();draw();
-      await move("g2","g4");await until(()=>$("#coachDialog").open,"warning",30000);
-      need($("#coachText").textContent.includes("h4"),"the warning does not name the threat");
-      await tap('#coachDialog button[value="back"]');
+      await move("g2","g4");await until(()=>boardCard.key==="tutor","warning",30000);
+      need($("#boardCardText").textContent.includes("h4"),"the warning does not name the threat");
+      await tap('#boardCard [data-value="back"]');
       need(g.history().length===2,"the move was played before the answer");
       await tap("#abandonGame");await tap("#confirmLeave");await until(()=>outcome||!matchOpen,"game left");if(matchOpen){await tap("#newOptions");await until(()=>!matchOpen,"back to the start");}
     },
@@ -607,7 +624,7 @@ window.lanceDeviceCases=(()=>{
       await goTo("analysis");await tap("#analysisHistory");const row=await until(()=>$(".history-item"),"list of games");
       await tap(row.querySelector(".st"));await until(()=>H[0].fav,"favourite");
       const search=$("#historySearch");search.value="zzzz";search.dispatchEvent(new Event("input"));need($(".history-item").hidden,"search");search.value="";search.dispatchEvent(new Event("input"));
-      const total=H.length;await tap("[data-delete-history]");await tap("#historyDeleteConfirm");await until(()=>H.length===total-1,"game deleted");
+      const total=H.length;await tap(".history-dots");await tap("[data-delete-history]");await tap("#historyDeleteConfirm");await until(()=>H.length===total-1,"game deleted");
     },
     async "analysis.pgn"() {
       await importPGN('[Event "Teste"]\n[White "A"]\n[Black "B"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0\n',()=>{});
@@ -649,13 +666,13 @@ window.lanceDeviceCases=(()=>{
     },
     async "data.backup"() {
       await importPGN('[Event "Copia"]\n[Result "*"]\n\n1. c4 c5 *\n',()=>{});await savedGames();
-      const course={v:2,began:true,unit:"c3",cards:{building:{lv:3,due:1,n:3,err:0}}};area.local.set("lcEnglish",JSON.stringify(course));
+      const course={v:2,began:true,unit:"c3",cards:{building:{lv:3,due:1,n:3,err:0}}};bigSaved.set({lcEnglish:JSON.stringify(course)});
       openSettings("settingsAccount");const count=area.files.length;await tap("#backupExport");
       const file=await until(()=>area.files.slice(count).find(item=>/^json/.test(item.format)),"backup file",15000);
       const bytes=file.format==="json.gz"?Uint8Array.from(atob(file.content),letter=>letter.charCodeAt(0)):new TextEncoder().encode(file.content);
       const total=(await savedHistory()).entries.length;
       const game=H.find(item=>item.mv.join(" ")==="c4 c5");await removeHistoryGame(game);
-      need((await savedHistory()).entries.length===total-1,"game removed before restoring");area.local.delete("lcEnglish");
+      need((await savedHistory()).entries.length===total-1,"game removed before restoring");bigSaved.set({lcEnglish:null});
       openSettings("settingsAccount");await tap("#backupOpen").catch(()=>{});
       await pickFile(file.format==="json.gz"?"copia.json.gz":"copia.json",bytes,"application/gzip");
       const confirm=await until(()=>$('dialog[open] button[value="restore"]'),"restore question",20000);
@@ -668,7 +685,7 @@ window.lanceDeviceCases=(()=>{
       const entries=(await savedHistory()).entries;
       need(entries.length===saved.total,"games after restoring: "+entries.length+" of "+saved.total);
       need(entries.some(entry=>(entry.game??entry).mv?.join(" ")==="c4 c5"),"the removed game did not come back");
-      const course=JSON.parse(area.local.get("lcEnglish")||"null");area.local.delete("lcEnglish");need(course?.unit==="c3"&&course.cards.building?.lv===3,"the English course did not come back");
+      const course=JSON.parse(bigSaved.get("lcEnglish")||"null");bigSaved.set({lcEnglish:null});need(course?.unit==="c3"&&course.cards.building?.lv===3,"the English course did not come back");
     },
     async "account.screen"() {
       selectTab("online",{account:true});await until(()=>$("#appMain").textContent.trim().length>40,"account page");

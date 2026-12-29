@@ -228,11 +228,14 @@ function renderPuzzleReview(menu) {
   button.className="primary puzzle-review";
   menu.append(button);
 }
+// The filters fold: what starts a puzzle comes first. They stay open while the player uses them.
+let puzzleFiltersOpen=false;
+const puzzleFiltersUsed=()=>[puzzleTheme!=="all"&&uiText(PUZZLE_THEMES[puzzleTheme][0]),puzzleLength&&uiText("Lances do jogador")+": "+puzzleLength,
+  (puzzleMinRating||puzzleMaxRating)&&uiText("Rating")+" "+(puzzleMinRating||"100")+"–"+(puzzleMaxRating||"4000"),puzzleCollection!=="all"&&uiText("Coleção")].filter(Boolean).join(" · ");
 function puzzleFilters(menu) {
   const lengths=[...new Set([...puzzlePool().map(([, , ,total])=>total),...(puzzleCollection==="all"?[1,2,3,4,5]:[])])].sort((a,b)=>a-b);
   if (puzzleLength&&!lengths.includes(puzzleLength)) puzzleLength=0;
-  menu.insertAdjacentHTML("beforeend",'<section class="settings-card puzzle-filters"><p><strong>'+uiText("Rating de puzzles")+'</strong> · '+puzzleStats()+
-    '</p><h2>'+uiText("Escolha seu treino")+'</h2><label>'+uiText("Tema")+'<select id="filterTheme"><option value="all">'+uiText("Todos")+'</option>'+
+  menu.insertAdjacentHTML("beforeend",'<details class="settings-card tutor-section puzzle-filters" id="puzzleFilters"'+(puzzleFiltersOpen||puzzleFiltersUsed()?" open":"")+'><summary><div><h2>'+uiText("Filtros")+'</h2><span id="puzzleFilterUsed"></span></div></summary><div class="puzzle-filters-body"><label>'+uiText("Tema")+'<select id="filterTheme"><option value="all">'+uiText("Todos")+'</option>'+
     puzzleThemeOptions()+
     '</select></label><label>'+uiText("Lances do jogador")+'<select id="filterLength"><option value="0">'+uiText("Qualquer")+'</option>'+
     lengths.map(n=>'<option value="'+n+'">'+n+'</option>').join("")+'</select></label>'+
@@ -241,7 +244,8 @@ function puzzleFilters(menu) {
     (collectionItems("puzzles").length?'<label>'+uiText("Coleção")+'<select id="filterCollection"><option value="all">'+uiText("Todas")+'</option>'+
       COLLECTION_CATALOG.filter(spec=>spec.type==="puzzles"&&installedCollections.has(spec.id)).map(spec=>
         '<option value="'+spec.id+'">'+escapeHTML(uiText(spec.title))+'</option>').join("")+'</select></label>':"")+
-    '<p role="status" id="puzzleFilterStatus"></p><button type="button" id="puzzleClearFilters">'+uiText("Limpar filtros")+'</button></section>');
+    '<button type="button" id="puzzleClearFilters">'+uiText("Limpar filtros")+'</button></div></details>');
+  $("#puzzleFilters").ontoggle=event=>{if(event.target.isConnected)puzzleFiltersOpen=event.target.open;};
   $("#filterTheme").value=puzzleTheme; $("#filterLength").value=puzzleLength;
   $("#filterMinRating").value=puzzleMinRating; $("#filterMaxRating").value=puzzleMaxRating;
   $("#filterMinRating").oninput=event=>{puzzleMinRating=event.target.value;updatePuzzleFilterStatus();};
@@ -256,7 +260,6 @@ function puzzleFilters(menu) {
     puzzleTheme="all";puzzleLength=0;puzzleCollection="all";puzzleMinRating="";puzzleMaxRating="";
     renderLearnMenu();$("#puzzleClearFilters")?.focus({preventScroll:true});
   };
-  updatePuzzleFilterStatus();
 }
 const TRAINING_ACTIVITY={puzzles:"Puzzles",reviews:"Revisão de lances",openings:"Aberturas",endings:"Finais",library:"Biblioteca"};
 
@@ -496,7 +499,7 @@ function trainingFocus(data,dueUnits,library,opening){
       action:direct?"Refazer posição":"Rever a oportunidade na partida",source:direct,
       start:()=>direct?openTutorPriorityPractice(priority):openTrainingEvidence(priority)};
   }
-  if(answers.length>0&&answers.length<DIAGNOSTIC_TASKS.length){
+  if(answers.length>0&&answers.length<DIAGNOSTIC_TASKS.length&&curriculumProgress(PATH_RECORD).rules!==true){
     return {kind:"diagnostic",title:uiText("Continuar diagnóstico"),action:"Continuar diagnóstico",
       reason:uiText("{count} de {total} posições respondidas ou puladas.",{count:answers.length,total:DIAGNOSTIC_TASKS.length}),
       start:()=>contextualDirectActivity(()=>{openLearn("training");openDiagnosticProgress();})};
@@ -583,28 +586,34 @@ function openTrainingLibrary(game,review=false){
   contextualDirectActivity(()=>{openLearn("masters");openMaster(game,review,origin);});
 }
 
-// What the plan opens with. Without any evidence yet, the start is the short diagnosis; after it, puzzles at the right level.
-function tutorPrimaryStep(evidence,focus){
+// What the plan opens with: what the tutor asks for, then the next step of the course path (course-path.js).
+// Without any evidence yet, the start is the short diagnosis.
+function tutorPrimaryStep(evidence,focus,path=coursePath(evidence.level)){
   if(focus)return focus;
+  const step=pathStep(path);
   if(evidence.waiting){
     const on=autoAnalysis.state().enabled, reason=uiText(evidence.waiting===1?"Você tem 1 partida sem análise.":"Você tem {count} partidas sem análise.",{count:evidence.waiting});
-    return on?{kind:"reading",title:uiText("O tutor está lendo suas partidas"),action:"Resolver puzzles enquanto isso",reason:reason+" "+uiText("Ele lê sozinho quando você não está jogando, e o plano muda com o que encontrar."),
-      start:()=>contextualDirectActivity(()=>{openLearn("puzzles");pickPuzzle(evidence.level,"all");})}:
+    return on?{kind:"reading",title:uiText("O tutor está lendo suas partidas"),action:step?"Seguir o percurso enquanto isso":"Resolver puzzles enquanto isso",reason:reason+" "+uiText("Ele lê sozinho quando você não está jogando, e o plano muda com o que encontrar."),
+      start:step?.start??(()=>contextualDirectActivity(()=>{openLearn("puzzles");pickPuzzle(evidence.level,"all");}))}:
       {kind:"reading",title:uiText("Deixe o tutor ler suas partidas"),action:"Analisar minhas partidas",reason:reason+" "+uiText("A análise automática está desligada. Sem ela, o tutor não sabe o que ensinar."),
       start:()=>{prefs.autoAnalysis="on";savePrefs();autoAnalysis.start(0);openLearn("training");}};
   }
-  if(evidence.sideless)return {kind:"side",title:uiText("Diga de que lado você jogou"),action:"Abrir minhas partidas",reason:uiText("As partidas que você trouxe não dizem se você era Brancas ou Pretas. Abra uma e escolha o seu lado."),
+  if(evidence.sideless&&!path.begun)return {kind:"side",title:uiText("Diga de que lado você jogou"),action:"Abrir minhas partidas",reason:uiText("As partidas que você trouxe não dizem se você era Brancas ou Pretas. Abra uma e escolha o seu lado."),
     start:()=>selectTab("hist")};
-  if(!evidence.answers.length&&!evidence.count)return {kind:"start",title:uiText("Descubra por onde começar"),action:"Começar diagnóstico",
+  if(!evidence.answers.length&&!evidence.count&&!path.begun)return {kind:"start",title:uiText("Descubra por onde começar"),action:"Começar diagnóstico",
     reason:uiText("São seis posições curtas. Jogar uma partida também ajuda: o tutor analisa sozinho."),start:()=>openDiagnosticProgress()};
   // Before the first games are read, the diagnosis is what the tutor knows: the plan starts where it says.
   const from=diagnosticStartPoint(evidence.answers);
-  if(!evidence.count&&from.complete&&from.focus>=0){
-    const task=DIAGNOSTIC_TASKS[from.focus], area=uiText(task.area), lesson=Boolean(task.lesson&&CURRICULUM_LESSONS[task.lesson]);
+  const doubt=from.complete&&!evidence.count?evidence.answers.findIndex((answer,index)=>answer!=="found"&&!(DIAGNOSTIC_TASKS[index].lesson&&lessonStudied(DIAGNOSTIC_TASKS[index].lesson))):-1;
+  // A doubt about the rules starts at the first chapters, not at a single lesson.
+  if(doubt>=0&&DIAGNOSTIC_TASKS[doubt].area==="Regras"&&step)return pathStep(path,uiText("No diagnóstico, as regras ainda deixaram dúvida."));
+  if(doubt>=0){
+    const task=DIAGNOSTIC_TASKS[doubt], area=uiText(task.area), lesson=Boolean(task.lesson&&CURRICULUM_LESSONS[task.lesson]);
     return {kind:"diagnosis",title:uiText("Comece por {area}",{area:area.toLocaleLowerCase(uiLanguage)}),action:lesson?"Abrir a aula":"Rever respostas",
       reason:uiText("No diagnóstico, foi aqui que apareceu a primeira dúvida. Jogue uma partida quando quiser: o tutor lê e ajusta o plano."),
       start:()=>contextualDirectActivity(()=>{if(lesson){openLearn("curriculum");openCurriculumStage(task.lesson,"example");}else{openLearn("training");openDiagnosticProgress();}})};
   }
+  if(step)return step;
   return {kind:"free",title:uiText("Treinar no seu nível"),action:"Treinar puzzles",reason:uiText("Nada se repetiu nas suas partidas. Puzzles do seu nível mantêm o olho treinado."),
     start:()=>contextualDirectActivity(()=>{openLearn("puzzles");pickPuzzle(evidence.level,"all");})};
 }
@@ -626,10 +635,10 @@ function renderTraining(menu,games) {
   const {level,source,count,recommendations,squareApplications,answers,priority,observation,timeEvidence}=evidence;
   const outer=menu;
   outer.insertAdjacentHTML("beforeend",'<div class="readingpage tutorpage"><header class="learnhead tutor-head"><div><div class="eyebrow">'+uiText("Tutor")+'</div><h1>'+uiText("Meu plano")+'</h1></div></header><div class="tabs tutor-tabs" role="group" aria-label="'+uiText("Seções")+'">'+
-    [["plan","Plano"],["evidence","Evidências"],["competence","Competências"]].map(([id,label])=>'<button type="button" data-tutor-tab="'+id+'" aria-pressed="'+(id==="plan")+'">'+uiText(label)+'</button>').join("")+
+    [["plan","Plano"],["evidence","Por quê"],["competence","Habilidades"]].map(([id,label])=>'<button type="button" data-tutor-tab="'+id+'" aria-pressed="'+(id==="plan")+'">'+uiText(label)+'</button>').join("")+
     '</div><div id="tutorPlanPanel" class="tutor-panel"></div><div id="tutorEvidencePanel" class="tutor-panel" hidden></div><div id="tutorCompetencePanel" class="tutor-panel" hidden></div></div>');
   const page=outer.querySelector(".tutorpage"), heading=page.querySelector(".tutor-head"), back=outer.querySelector("#learnHome");
-  back.setAttribute("aria-label",uiText("‹ Aprender")); back.innerHTML=learnIcon("back",true);heading.prepend(back);
+  learnBackIcon(back);heading.prepend(back);
   menu=page.querySelector("#tutorPlanPanel");
   const panels={plan:menu,evidence:page.querySelector("#tutorEvidencePanel"),competence:page.querySelector("#tutorCompetencePanel")};
   // When the analysis of a game ends, the page is drawn again: the player stays on the tab they were reading.
@@ -653,8 +662,10 @@ function renderTraining(menu,games) {
     uiText(library?"revisão da Biblioteca":opens?"estudo de abertura":"prática de final");
   const tier=PUZZLE_LEVELS.find(([id])=>id===level)[1];
   const step=tutorPrimaryStep(evidence,selected);
-  menu.insertAdjacentHTML("beforeend",'<section class="startband tutor-plan-card" id="tutorNext"><div class="eyebrow">'+uiText("Próximo passo")+'</div><h2>'+escapeHTML(step.title)+'</h2><p id="tutorNextReason">'+escapeHTML(step.reason??"")+
-    '</p><button type="button" class="primary" id="tutorNextStart">'+escapeHTML(uiText(step.action))+'</button>'+(step.source?'<button type="button" class="quiet" id="trainingPrioritySource">'+uiText("Ver lance de origem")+'</button>':"")+'</section>'+autoAnalysis.line());
+  if(diagnosticAnswersOpen){diagnosticAnswersOpen=false;diagnosticEnded=TK;}
+  menu.insertAdjacentHTML("beforeend",'<section class="startband tutor-plan-card" id="tutorNext"><div class="eyebrow">'+uiText("Seu próximo passo")+'</div><h2>'+escapeHTML(step.title)+'</h2><p id="tutorNextReason">'+escapeHTML(step.reason??"")+
+    '</p><button type="button" class="primary" id="tutorNextStart">'+escapeHTML(uiText(step.action))+'</button>'+(step.source?'<button type="button" class="quiet" id="trainingPrioritySource">'+uiText("Ver lance de origem")+'</button>':diagnosticEnded===TK?'<button type="button" class="quiet" id="tutorDiagnosticAnswers">'+uiText("Rever respostas")+'</button>':"")+'</section>'+autoAnalysis.line());
+  if($("#tutorDiagnosticAnswers"))$("#tutorDiagnosticAnswers").onclick=()=>{if(playerStudy.personalCurrent(authority)){diagnosticAnswersOpen=true;openDiagnosticProgress();}};
   $("#tutorNextStart").onclick=event=>{if(playerStudy.personalCurrent(authority))step.start(event.currentTarget,authority);};
   if($("#trainingPrioritySource"))$("#trainingPrioritySource").onclick=()=>{if(playerStudy.personalCurrent(authority))openTrainingEvidence(priority);};
   renderTutorPaths(menu,evidence.paths);
@@ -728,7 +739,7 @@ function renderTraining(menu,games) {
   renderSquareApplications(menu,squareApplications);
   menu.insertAdjacentHTML("beforeend",trainingHistory());
   menu.lastElementChild.id="tutorTrainingHistory";
-  renderTutorEvidence(panels.evidence,evidence);
+  renderTutorEvidence(panels.evidence,evidence,step);
   renderTutorCompetences(panels.competence,games);
   contentReportAction(panels.plan.querySelector(".tutor-plan-card"),()=>tab==="aprender"&&learnSection==="training"&&panels.plan.isConnected&&!panels.plan.hidden?crIncomplete("tutor","plan-guidance"):null);
   contentReportAction(panels.evidence.querySelector(".tutor-reason"),()=>tab==="aprender"&&learnSection==="training"&&panels.evidence.isConnected?crIncomplete("tutor","evidence-explanation"):null);
@@ -738,9 +749,9 @@ function renderTraining(menu,games) {
 
 /* tutorPlan()/tutorWhy() from proposta2.js. These panels show actual current
    evidence, not the prototype's fictional change log or mastery scores. */
-function renderTutorEvidence(panel,{count,priority,observation,recommendations,answers,timeEvidence,diagnosticReview,application,paths}) {
+function renderTutorEvidence(panel,{count,priority,observation,recommendations,answers,timeEvidence,diagnosticReview,application,paths},step=null) {
   const authority=playerStudy.capture();
-  panel.innerHTML='<section class="tutor-reason"><div class="eyebrow">'+uiText("Registros locais do aparelho")+'</div><h2>'+uiText("Por que estas atividades?")+'</h2><p>'+uiText(count===1?"1 partida recente analisada.":"{count} partidas recentes analisadas.",{count})+' '+uiText("{count} de {total} posições respondidas ou puladas.",{count:answers.length,total:DIAGNOSTIC_TASKS.length})+'</p><p class="insight">'+uiText(playerStudy.available()?"O tutor usa as partidas e os exercícios guardados neste aparelho.":"Avaliações provisórias não confirmam uma dificuldade. Prática registrada não equivale a domínio.")+'</p></section>';
+  panel.innerHTML='<section class="tutor-reason"><div class="eyebrow">'+uiText("Guardado neste aparelho")+'</div><h2>'+uiText("Por que esta sugestão?")+'</h2><p>'+uiText(count===1?"1 partida recente analisada.":"{count} partidas recentes analisadas.",{count})+' '+uiText("{count} de {total} posições respondidas ou puladas.",{count:answers.length,total:DIAGNOSTIC_TASKS.length})+'</p><p class="insight">'+uiText(playerStudy.available()?"O tutor usa as partidas e os exercícios guardados neste aparelho.":"Avaliações provisórias não confirmam uma dificuldade. Prática registrada não equivale a domínio.")+'</p></section>';
   for (const {title,facts} of paths.active.slice(0,3)) panel.insertAdjacentHTML("beforeend",'<section class="tutor-event"><div><strong>'+escapeHTML(title)+'</strong>'+facts.map(fact=>'<p>'+escapeHTML(fact)+'</p>').join("")+'</div></section>');
   const items=[];
   if (priority) items.push({item:priority,title:uiText(priority.label),label:"Prioridade do plano",reason:diagnosticDecisionReason(priority)});
@@ -766,7 +777,7 @@ function renderTutorEvidence(panel,{count,priority,observation,recommendations,a
     panel.lastElementChild.querySelector("button").onclick=()=>{if(playerStudy.personalCurrent(authority))openCurriculumApplication(application);};
   }
   renderTutorPathEvidence(panel,paths);
-  if (!items.length&&!diagnosticReview&&!application&&!paths.active.length&&!paths.watch.length) panel.insertAdjacentHTML("beforeend",'<p class="small">'+uiText("Ainda não há evidências suficientes para recomendar uma mudança específica no plano.")+'</p>');
+  if (!items.length&&!diagnosticReview&&!application&&!paths.active.length&&!paths.watch.length) panel.insertAdjacentHTML("beforeend",'<p class="small">'+escapeHTML(step?.kind==="path-step"?uiText("A sugestão segue a ordem do percurso: {title}. Quando um erro se repetir nas suas partidas, ele passa na frente.",{title:step.title}):uiText("Ainda não há evidências suficientes para recomendar uma mudança específica no plano."))+'</p>');
   const link=document.createElement("button");link.type="button";link.className="task tutor-reference";link.id="tutorEvidenceHistory";link.innerHTML='<span class="taskicon">'+learnIcon("history")+'</span><span class="tasktext"><strong>'+uiText("Ver histórico")+'</strong></span>'+learnIcon("chevron",true);link.onclick=()=>selectTab("hist");panel.append(link);
 }
 

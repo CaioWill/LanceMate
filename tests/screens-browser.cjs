@@ -73,7 +73,10 @@ const TOP=["home","explore","jogar","analysis","more"]; // the four menu screens
     await page.setViewportSize({width:844,height:390});
     for (const screen of [SCREENS[0],SCREENS.find(([name])=>name==="training")]) {
       await go(screen);
-      const free=await page.evaluate(()=>document.querySelector("#appNav").getBoundingClientRect().top-document.querySelector(".startband h2").getBoundingClientRect().bottom);
+      const free=await page.evaluate(()=>{ // lying down, the menu stands at the right: the title ends before it and above the end of the screen
+        const nav=document.querySelector("#appNav").getBoundingClientRect(),title=document.querySelector(".startband h2").getBoundingClientRect();
+        return nav.height>nav.width?Math.min(nav.left-title.right,innerHeight-title.bottom):nav.top-title.bottom;
+      });
       assert(free>=0,"the menu covers the title of the card: "+screen[0]+" "+free);
     }
     await page.setViewportSize({width:384,height:832});

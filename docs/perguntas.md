@@ -26,11 +26,11 @@ O Android avisa sempre que um app vem de fora da loja. O Google Play Protect tam
 
 ## Meus dados saem do celular?
 
-Partidas, progresso, anotações e preferências ficam no aparelho. O app não tem telemetria nem rastreador. Ele só usa a internet para o que você liga ou toca:
+Sem conta, partidas, progresso, anotações e preferências ficam no aparelho. Com conta, uma cópia privada vai para ela, e você pode desligar em Sincronização. O app não tem telemetria nem rastreador. Ele só usa a internet para o que você liga ou toca:
 
 - procurar versão nova, no GitHub;
 - buscar suas partidas públicas no Lichess ou no Chess.com;
-- ver transmissões do Lichess;
+- ver transmissões e procurar torneios e jogadores no Lichess;
 - conta e partidas pela internet, se você criar uma conta.
 
 O texto completo está em [Privacidade](../PRIVACY.md).
@@ -53,7 +53,7 @@ Android 8 ou mais novo, com o Android System WebView atualizado (versão 111 ou 
 
 ## Posso jogar com outras pessoas pela internet?
 
-Sim, com uma conta, que é grátis, no app do Android ou no navegador. O app do Linux ainda não tem contas. Sem conta dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um computador fazendo a ponte, na rede de casa.
+Sim, com uma conta, que é grátis, no app do Android ou no navegador. O app do Linux ainda não tem contas. Sem conta dá para jogar contra o app, com outra pessoa no mesmo aparelho e, com um celular Android ou um computador abrindo as salas, na rede de casa.
 
 ## Como crio uma conta?
 
@@ -83,4 +83,4 @@ Não. Os lances e as avaliações foram conferidos por programas; a didática ai
 
 ## Perco meu progresso se trocar de celular?
 
-Antes de trocar, vá em Configurações → Conta e dados e exporte um backup. No aparelho novo, restaure o arquivo.
+Não. Com conta, entre no aparelho novo com a Sincronização ligada, e o progresso aparece sozinho. Sem conta, antes de trocar, vá em Configurações → Conta e dados e exporte um backup. No aparelho novo, restaure o arquivo.

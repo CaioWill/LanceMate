@@ -22,7 +22,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     const p=inCourse(await c.newPage());p.setDefaultTimeout(12000);p.on("pageerror",e=>errors.push(e.message));
     await p.goto(EN);await p.locator(".en-hero").waitFor();await p.locator("[data-a=learn][data-m=explore]").click();
     const tap=async(a,x="")=>{await p.locator(`[data-a=${a}]${x}`).first().click();if(a==="serieabre")await p.locator(".en-path [data-a=serieepi]").first().waitFor();};
-    return {c,p,tap,D:()=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish"))),foot:()=>said(p),
+    return {c,p,tap,D:()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish"))),foot:()=>said(p),
       enter:async()=>{await tap("serieabre");await p.locator(".en-foot [data-a=serieepi]").click();await p.locator("[data-a=serietexto]").first().waitFor();},
       last:()=>p.evaluate(()=>spoken.at(-1)),n:()=>p.evaluate(()=>spoken.length),
       end:async()=>{const n=await p.evaluate(()=>{const n=spoken.length;finish();return n;});await p.waitForFunction(n=>spoken.length>n,n);}};

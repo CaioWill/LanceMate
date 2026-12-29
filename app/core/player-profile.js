@@ -42,7 +42,7 @@ function renderPlayerProfile() {
     '<img src="./raw/lancemate-monogram.svg" alt="" width="42" height="42"></span><div class="profile-identity-copy"><div class="profile-overline">'+uiText("Seu espaço")+'</div><h2 id="playerName">'+uiText(signedIn?"Perfil":"Sem conta")+'</h2>'+
     '<p id="playerVisibility">'+uiText(signedIn?"Consultando…":"Seu progresso fica só neste aparelho.")+'</p></div></div>'+
     (signedIn?"":'<div class="profile-actions profile-account-actions entry-choice">'+accountEntry.buttons("profileSignIn")+'</div>')+'</header>'+
-    (signedIn?appRows([["profileEdit","Perfil e amigos","users"],["profilePrivacy","Privacidade da conta","lock"],["profileAccount","Configurações da conta","person"]])+'<div id="profileBadge" class="support-badge" hidden></div>':"")+
+    (signedIn?appRows([["profileFriends","Amigos","users"],["profileEdit","Editar perfil","note"],["profilePrivacy","Privacidade da conta","lock"],["profileAccount","Configurações da conta","person"]])+'<div id="profileBadge" class="support-badge" hidden></div>':"")+
     studyDaysCard()+
     '<div class="player-profile-grid"><section class="settings-card profile-progress-card" aria-labelledby="profileProgressTitle"><h2 id="profileProgressTitle">'+
     uiText("Progresso de estudo")+'</h2><div class="profile-evidence-list">'+
@@ -111,11 +111,11 @@ function renderPlayerProfile() {
     };
   }
   if (signedIn) {
-    $("#profileEdit").onclick=async()=>{
-      const modal=await openSocial();
-      modal.addEventListener("close",()=>{if (tab==="profile") refreshPlayerProfile();},{once:true});
-    };
-    $("#profilePrivacy").onclick=openAccountPrivacy;
+    // What was changed in a window shows on the page as soon as it closes.
+    const windowed=async open=>{const modal=await open();modal.addEventListener("close",()=>{if (tab==="profile") refreshPlayerProfile();},{once:true});if (!modal.open&&tab==="profile") refreshPlayerProfile();};
+    $("#profileFriends").onclick=()=>void windowed(openSocial);
+    $("#profileEdit").onclick=()=>void windowed(openProfileEdit);
+    $("#profilePrivacy").onclick=()=>void windowed(openAccountPrivacy);
     // The name above follows the switch at once.
     $("#profileBadge").addEventListener("support-mark",refreshPlayerProfile);supportThanks.profile($("#profileBadge"));
     $("#profileAccount").onclick=()=>{selectTab("online",{account:true});$("#ttl").focus({preventScroll:true});};

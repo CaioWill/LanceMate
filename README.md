@@ -26,7 +26,7 @@ Para quem está começando e para quem já joga e quer parar de repetir os mesmo
 - **Ensina do começo.** 20 aulas, 11.620 puzzles, 24 aberturas, 40 finais, 6 livros e 20 partidas comentadas.
 - **Joga com você.** Contra o app, em vários níveis, ou com alguém no mesmo aparelho.
 - **Analisa as suas partidas.** As jogadas aqui e as do Lichess e do Chess.com, só com o nome de usuário.
-- **Também ensina inglês.** Um segundo curso, para quem fala português, do começo ao avançado (A1 a C1): 58 unidades, 5.800 frases, 1.450 palavras com desenho, mais 1.000 das mais usadas, 3 livros, uma série para ouvir e um tutor que explica o erro.
+- **Também ensina inglês.** Um segundo curso, para quem fala português, do começo ao avançado (A1 a C1): 58 unidades, 5.800 frases, 5.000 palavras, todas com cartão, mais de 3.000 com desenho próprio, 3 livros, uma série para ouvir e um tutor que explica o erro.
 - **Conversa por voz em inglês.** No Android, com memória suficiente, você liga para um de seis personagens. Tudo roda no aparelho, e a sua voz não sai dele. É um download à parte.
 
 O xadrez está em português, inglês e espanhol. O curso de inglês é explicado em português.

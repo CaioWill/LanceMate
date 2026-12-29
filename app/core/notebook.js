@@ -144,7 +144,7 @@ function renderNotebook(menu) {
   const authority=playerStudy.capture();
   const heading=document.createElement("header");heading.className="learnhead notebook-head";
   heading.innerHTML='<div><div class="eyebrow">'+uiText("Estudo pessoal")+'</div><h1>'+uiText("Caderno de estudos")+'</h1></div><button class="primary" id="notebookNew"><span aria-hidden="true">＋</span> '+uiText("Nova posição")+'</button>';
-  const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
+  const back=menu.querySelector("#learnHome");learnBackIcon(back);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
   menu.insertAdjacentHTML("beforeend",'<p class="lede">'+uiText("Guarde uma posição e uma pergunta. O tutor oferece caminhos para estudá-la, sem tentar interpretar automaticamente qualquer texto.")+" "+uiText(accountSync.on()?"Fica guardado na sua conta.":"Fica guardado neste aparelho.")+'</p><div class="tabs notebook-filters" role="group" aria-label="'+uiText("Filtrar anotações")+'">'+[["all","Todas"],["open","Dúvidas abertas"],["resolved","Resolvidas"]].map(([id,label])=>'<button type="button" data-note-filter="'+id+'" aria-pressed="'+(notebookFilter===id)+'" class="'+(notebookFilter===id?"on":"")+'">'+uiText(label)+'</button>').join("")+'</div><div class="notebook-list"></div>');
   $("#notebookNew").onclick=()=>editNotebook();
   menu.querySelectorAll("[data-note-filter]").forEach(button=>button.onclick=()=>{notebookFilter=button.dataset.noteFilter;renderLearnMenu();$('[data-note-filter="'+notebookFilter+'"]')?.focus({preventScroll:true});});

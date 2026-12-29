@@ -136,6 +136,7 @@ const rep=`<button class="en-btn" data-a="serierep">${ic("loop")}Repetir a fala<
     screen(){const v=V();return v.p==="ouvir"?player(v):v.p==="perg"?ask(v):v.p==="fim"?end():list();},
     key(){const v=V(),o=mine();return v.p+(v.p==="lista"?"":o.e)+(v.p==="perg"?"."+(o.q?.i||0)+(v.fb?"f":""):"")+(v.back?"v":"");},
     after(){if(V()?.p==="ouvir"&&on)show();},
+    todo:()=>LIST.map((m,i)=>{const o=mine(m);return {m,i,begun:begun(o),at:o.e+1,end:finished(o)>=m.n};}).filter(x=>!x.end),
     exit(){const v=V();if(!v)return false;if(v.p==="ouvir"&&v.pick){v.pick=null;return true;}if(v.back){set("perg",{fb:v.fb});return true;}if(v.p==="lista"){h.leave();return true;}set("lista");return true;},
     act:{
       serieabre:b=>h.load((meta=LIST[+b.dataset.i]||LIST[0]).files).then(()=>set("lista")),

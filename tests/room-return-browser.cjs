@@ -2,7 +2,7 @@
 "use strict";
 // Partida com um amigo, por convite: o aparelho fecha o app no meio e, ao abrir de novo, a pessoa volta para a mesma sala.
 const assert=require("node:assert/strict"),{chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
-const {openWorkspace}=require("./navigation-helpers.cjs"),{adminServer,signedApp}=require("./admin-fixture.cjs");
+const {openOnlineRooms,openWorkspace}=require("./navigation-helpers.cjs"),{adminServer,signedApp}=require("./admin-fixture.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890abcdef12345678";
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
@@ -43,7 +43,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890
       answer="playing";await page.waitForFunction(()=>onlineRoom.room&&!onlineRoom.error,null,{timeout:9000});
     }
     // Pelo caminho da pessoa: Jogar, "Partida em andamento" e o botão principal levam à partida, nunca a buscar outro adversário por cima dela.
-    await reopen();await page.locator('#playSetup [data-network="online"]').click();assert.match(await page.locator("#networkSetupOpen").innerText(),/Voltar à partida/);await page.locator("#networkSetupOpen").click();
+    await reopen();await page.locator('#playSetup [data-network="online"]').click();
     await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual(asked,["state:true"]);
     // O atalho de jogo rápido e a busca do salão, sem internet, também esperam por ela.
     await reopen();await page.evaluate(()=>selectTab("online",{newMatch:true}));await page.waitForFunction(()=>onlineRoom.room);assert.deepEqual(asked,["state:true"]);
@@ -60,9 +60,9 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",code="1234567890
     // O convite do amigo aparece onde a pessoa joga, com o ritmo, e aceita-se ali mesmo.
     looks={queue:"idle",invites:[{code,username:"bia_t",increment_ms:2000},{code:"x",username:"<b>"}],requests:2};answer="playing";
     await reopen();await page.waitForFunction(()=>/@bia_t · Blitz 3\+2/.test(document.querySelector('#playSetup [data-network="online"]')?.innerText));
-    await page.locator('#playSetup [data-network="online"]').click();await page.locator("#networkSetupRooms").click();
+    await openOnlineRooms(page);
     assert.deepEqual(await page.locator(".lobby-invite strong").allTextContents(),["Convite de @bia_t · Blitz 3+2","2 pedidos de amizade"]);
-    await page.locator(".lobby-invite button",{hasText:"Entrar"}).click();await page.waitForFunction(()=>onlineRoom.room);assert.equal(asked.at(-1),"join:true");
+    await page.locator(".lobby-invite button",{hasText:"Jogar"}).click();await page.waitForFunction(()=>onlineRoom.room);assert.equal(asked.at(-1),"join:true");
     looks=null;await page.evaluate(()=>{roomRemember("");});await reopen();await page.evaluate(()=>selectTab("online"));await page.waitForFunction(()=>!onlineRoom.pending);
     // Sair da conta esquece a sala.
     answer="playing";await page.evaluate(code=>roomSend({type:"join",revision:0,code}),code);assert.equal(await page.evaluate(()=>roomRemembered()),code);await page.evaluate(()=>roomLogout());assert.equal(await page.evaluate(()=>localStorage.getItem("lcRoom")),null);

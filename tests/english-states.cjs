@@ -98,6 +98,9 @@ const STATES=[
   ...["37","43","45","46"].map(u=>["teoria-u"+u,d=>{d.unit=u;d.steps={[u]:u%2?2:3};},p=>tap(p,"teoria"),1]),
   ...["43","46"].map(u=>["historia-u"+u,d=>{d.unit=u;},async p=>{await tap(p,"ler");await p.locator(".en-story").waitFor();},1]),
   ["palavras-u45",d=>{d.unit="45";},p=>tap(p,"palavras")],["aprender-u46",d=>{d.unit="46";},null],
+  // palavra que não dá para mostrar em imagem: o português fica no lugar do desenho
+  ["sem-imagem",d=>{d.ses=ses([{k:"card",id:"m46:because"}],{title:"Cartões"});},p=>tap(p,"focus")],["sem-imagem-escolher",card("m46:because",1),p=>tap(p,"focus")],["sem-imagem-lembrar",card("m46:because",2),p=>tap(p,"focus")],
+  ["sem-imagem-virar",d=>{card("m46:because",2)(d);d.cardMode="virar";},p=>tap(p,"focus")],["sem-imagem-virado",d=>{card("m46:because",2)(d);d.cardMode="virar";},async p=>{await tap(p,"focus");await p.locator(".en-flip").click();await p.locator("[data-a=self]").first().waitFor();}],
   ["cartao-expressao",d=>{d.unit="45";d.ses=ses([{k:"card",id:"cost-an-arm-and-a-leg"}],{title:"Cartões"});},p=>tap(p,"focus")],
   ["lembrar-expressao",card("cost-an-arm-and-a-leg",2),p=>tap(p,"focus")],["reconhecer-expressao",card("once-in-a-blue-moon",1),p=>tap(p,"focus")],
   ["trecho-maior",livre("hear",MAIOR.id),async p=>{await tap(p,"focus");await tap(p,"hear",'[data-i="1"]');},0,1],

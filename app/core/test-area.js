@@ -51,7 +51,7 @@
   own(navigator,"share",undefined);
   own(window,"open",()=>null);
   own(window,"Notification",undefined);
-  for (const name of ["LanceOnline","LanceSession","LanceGoogle","LanceNotify","LancePacks","LanceDesktop","LanceLan","LanceDesktopLan"]) own(window,name,undefined);
+  for (const name of ["LanceOnline","LanceSession","LanceGoogle","LanceNotify","LancePacks","LanceDesktop","LanceLan","LanceLanHost","LanceDesktopLan"]) own(window,name,undefined);
   const saved=(format,content)=>{area.files.push({format,content});};
   own(window,"LanceFiles",{
     save:saved, saveStudyDocument:content=>saved("study.json",content), initialInstallation:()=>true,

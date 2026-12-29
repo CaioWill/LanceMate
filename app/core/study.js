@@ -148,8 +148,7 @@ function renderLibraryMenu(menu) {
     }).join("")+'</div></section><section class="library-resources" aria-labelledby="libraryResourcesHeading"><h2 id="libraryResourcesHeading">'+uiText("Ferramentas de estudo")+'</h2><div class="explorelist library-shortcuts">'+
     shortcuts.map(([icon,title,description,section])=>learnTask(icon,title,description,"","library:"+section)).join("")+'</div></section></div>');
   const heading=menu.querySelector(".library-catalog-head"), back=menu.querySelector("#learnHome");
-  back.setAttribute("aria-label",uiText("‹ Aprender"));
-  back.innerHTML=learnIcon("back",true);
+  learnBackIcon(back);
   heading.prepend(back);
   placeQuickPlayConventional(heading);
   const filter=$("#libraryTopic");
@@ -556,13 +555,13 @@ function labPanel() {
   const panel=$("#learnActivity");
   if(studio.labDemo)return labPresentation(panel);
   panel.innerHTML='<article class="fen-lab"><header class="unit-intro"><h2 tabindex="-1">'+uiText("Analisar posição")+'</h2><p class="lede">'+uiText("Jogue pelos dois lados para explorar a posição.")+'</p></header><section class="fen-card"><button class="primary lab-build" id="studioEditor">'+uiText("Montar posição")+'</button><div class="action-grid"><button id="labUndo">'+uiText("Voltar um lance")+'</button><button id="studioReset">'+uiText("Recomeçar")+'</button><button id="studioFlip" aria-pressed="'+flip+'">'+uiText("Inverter tabuleiro")+'</button><button id="studioNotebook">'+uiText("Salvar no caderno")+'</button></div></section>'+
-    (!window.LanceDesktopEngine?'<section class="fen-card lab-analysis"><h3>'+uiText("Análise da posição")+'</h3><div class="action-grid"><button id="labAnalyze">'+uiText("Analisar com Lite")+'</button><button id="labCancelAnalysis" hidden>'+uiText("Cancelar")+'</button></div><p role="status" id="labAnalysisStatus"></p></section>':"")+
+    (!window.LanceDesktopEngine?'<section class="fen-card lab-analysis"><h3>'+uiText("Análise da posição")+'</h3><div class="action-grid"><button id="labAnalyze">'+uiText("Análise rápida")+'</button><button id="labCancelAnalysis" hidden>'+uiText("Cancelar")+'</button></div><p role="status" id="labAnalysisStatus"></p></section>':"")+
     '<section class="fen-card"><details id="labAdvanced"><summary>'+uiText("Opções avançadas")+'</summary><label for="studioFen">'+uiText("Posição FEN")+'</label><textarea id="studioFen" rows="2" spellcheck="false" autocapitalize="none"></textarea><p id="labFenStatus" role="status"></p><button id="studioLoad">'+uiText("Carregar posição")+'</button></details></section>'+
     '<button type="button" class="learn-back" id="studioBack" hidden>'+uiText("Voltar")+'</button></article>';
   const advanced=$("#labAdvanced");advanced.open=labAdvancedOpen;advanced.ontoggle=()=>{if(advanced.isConnected)labAdvancedOpen=advanced.open;};
   const field=$("#studioFen");field.value=studio.fenDraft??g.fen();
   const demo=document.createElement("button");
-  demo.id="studioDemo";demo.type="button";demo.textContent=uiText("Demonstrar posição");
+  demo.id="studioDemo";demo.type="button";demo.textContent=uiText("Mostrar para alguém");
   $("#studioNotebook").after(demo);
   demo.onclick=()=>{
     if(!demo.isConnected||tab!=="aprender"||learnSection!=="lab"||!studio||studio.editor||studio.notebook||studio.study)return;
@@ -657,10 +656,10 @@ async function bindDesktopAnalysis(panel,activity) {
   if (!state?.supported||studio!==activity||!panel.querySelector("#studioFen")||panel.querySelector("#desktopAnalysis")) return;
   const fen=g.fen();
   panel.insertAdjacentHTML("beforeend",'<section class="study-tools" id="desktopAnalysis"><h3>'+uiText("Análise da posição")+'</h3>'+
-    '<p>'+uiText("O Stockfish completo é opcional. O download usa 81,4 MB e a análise pode usar mais memória que o Lite.")+'</p>'+
-    '<div class="row"><button data-desktop-engine="lite">'+uiText("Analisar com Lite")+'</button>'+
+    '<p>'+uiText("A análise completa é opcional. O download do Stockfish usa 81,4 MB, e ela pode usar mais memória que a rápida.")+'</p>'+
+    '<div class="row"><button data-desktop-engine="lite">'+uiText("Análise rápida")+'</button>'+
     '<button data-desktop-engine="'+(state.installed?"native":"install")+'">'+
-      uiText(state.installed?"Analisar com Stockfish completo":"Baixar Stockfish completo")+'</button>'+
+      uiText(state.installed?"Análise completa":"Baixar Stockfish completo")+'</button>'+
     '<button id="desktopEngineCancel">'+uiText("Cancelar")+'</button></div><p id="desktopEngineStatus" role="status"></p></section>');
   const area=panel.querySelector("#desktopAnalysis");
   if(activity.desktopReport?.result&&activity.desktopReport.fen===g.fen())contentReportRefresh("lab");
@@ -736,11 +735,22 @@ function studyCatalog(menu,section) {
   const endings=section==="endings", heading=document.createElement("header");
   heading.className="learnhead study-catalog-head";
   heading.innerHTML='<div><div class="eyebrow">'+uiText(endings?"Formação individual":"Acervo de formação")+'</div><h1>'+uiText(endings?"Finais":"Enciclopédia")+'</h1><p class="lede">'+uiText(endings?"Entenda a ideia, pratique contra o motor, veja o erro comum e aplique em outra posição.":"Conceitos e definições")+'</p></div>';
-  const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
+  const back=menu.querySelector("#learnHome");learnBackIcon(back);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
   if(endings)endingsMenu(menu);
   else {
     const list=document.createElement("div");list.className="readingpage encyclopedia-list";
-    list.innerHTML=CONCEPTS.map(term=>'<section class="concept-entry"><div class="eyebrow">'+uiText("Conceito")+'</div><h2>'+escapeHTML(uiText(term.title))+'</h2><p>'+escapeHTML(uiText(term.text))+'</p><button class="secondary" data-study="'+term.study+'">'+learnIcon("board",true)+uiText("Ver no tabuleiro")+'</button></section>').join("");menu.append(list);
+    // The index is short and folded: it leads to the concept, and each concept leads back to it.
+    list.innerHTML='<details class="concept-index"><summary>'+uiText("Índice")+'<small>'+uiText("{count} conceitos",{count:CONCEPTS.length})+'</small></summary><ol>'+CONCEPTS.map((term,index)=>'<li><button type="button" data-concept="'+index+'">'+escapeHTML(uiText(term.title))+'</button></li>').join("")+'</ol></details>'+
+      CONCEPTS.map(term=>'<section class="concept-entry"><div class="concept-top"><div class="eyebrow">'+uiText("Conceito")+'</div><button type="button" class="concept-back">'+uiText("Índice")+'</button></div><h2 tabindex="-1">'+escapeHTML(uiText(term.title))+'</h2><p>'+escapeHTML(uiText(term.text))+'</p><button class="secondary" data-study="'+term.study+'">'+learnIcon("board",true)+uiText("Ver no tabuleiro")+'</button></section>').join("");menu.append(list);
+    const index=list.querySelector(".concept-index"), entries=list.querySelectorAll(".concept-entry");
+    index.querySelectorAll("[data-concept]").forEach(button=>button.onclick=()=>{
+      const entry=entries[Number(button.dataset.concept)];
+      entry.scrollIntoView({block:"start"});entry.querySelector("h2").focus({preventScroll:true});
+    });
+    entries.forEach((entry,at)=>entry.querySelector(".concept-back").onclick=()=>{
+      index.open=true;index.scrollIntoView({block:"nearest"});
+      index.querySelector('[data-concept="'+at+'"]').focus();
+    });
     [...list.querySelectorAll(".concept-entry")].forEach((entry,index)=>contentReportAction(entry,()=>tab==="aprender"&&learnSection==="encyclopedia"&&entry.isConnected?crContext("study",CONCEPTS[index].study,"encyclopedia-entry-"+index):null));
   }
 }
@@ -749,7 +759,7 @@ function learnMore(menu,section) {
   if(section==="lab") {
     const heading=document.createElement("header");heading.className="learnhead lab-catalog-head";
     heading.innerHTML='<div><h1>'+uiText("Analisar posição")+'</h1><p class="lede">'+uiText("Monte uma posição ou jogue pelos dois lados.")+'</p></div>';
-    const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
+    const back=menu.querySelector("#learnHome");learnBackIcon(back);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
     menu.insertAdjacentHTML("beforeend",'<section class="explorelist">'+[["openEditor","Montar posição","Arraste as peças para qualquer casa e analise."],["openStudio","Começar da posição inicial","Jogue pelos dois lados e peça a análise."]].map(([id,title,text])=>'<button class="task" id="'+id+'"><span class="taskicon">'+learnIcon("board")+'</span><span class="tasktext"><strong>'+uiText(title)+'</strong><span>'+uiText(text)+'</span></span>'+learnIcon("chevron",true)+'</button>').join("")+'</section>');
   }
   menu.querySelectorAll("[data-study]").forEach(button=>button.onclick=()=>{

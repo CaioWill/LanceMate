@@ -10,6 +10,7 @@ const command=new Map([["studyCreate","create"],["studyJoin","join"],["studyStat
 export const studyActions=new Set([...command.keys(),"studyWrite"]);
 const accepted=data=>({status:200,data});
 const refused=(error,status=409)=>({status,data:{error}});
+const rude=error=>error?.code==="P0451"?refused("Há palavrão no texto. Reescreva para enviar."):null;
 const clean=(value,length)=>{
   if (typeof value!=="string") return null;
   const text=value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").trim();
@@ -92,7 +93,7 @@ export async function handleStudy(db,actor,action) {
       catch (_) {return refused("Posição FEN inválida.",400);}
     }
     const {data,error}=await access(command.get(action.type),title,fen);
-    if (error||!data) return refused("Não foi possível consultar o estudo.",503);
+    if (error||!data) return rude(error)??refused("Não foi possível consultar o estudo.",503);
     return data.error?refused(data.error):accepted(data);
   }
 
@@ -105,6 +106,6 @@ export async function handleStudy(db,actor,action) {
   try {change=validatedStudyChange(room,action.change);}
   catch (error) {return refused(error.message);}
   const {data,error}=await db.rpc("lance_study_write",{actor,room_code:code,expected:action.revision,change});
-  if (error||!data) return refused("Não foi possível atualizar o estudo.",503);
+  if (error||!data) return rude(error)??refused("Não foi possível atualizar o estudo.",503);
   return data.error?refused(data.error):accepted(data);
 }

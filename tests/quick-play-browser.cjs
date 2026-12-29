@@ -18,7 +18,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     const learn=nav.getByRole("button",{name:"Aprender"});
     const play=nav.getByRole("button",{name:"Jogar"});
     assert.equal(await learn.getAttribute("aria-current"),"page");
-    assert.equal(await page.getByRole("region",{name:"Percurso"}).locator("[data-section=training]").count(),1);
+    assert.equal(await page.getByRole("region",{name:"Percurso"}).locator("[data-section=path]").count(),1);
     assert.equal(await page.getByRole("region",{name:"Explorar",includeHidden:true}).locator("[data-section=masters]").count(),1);
     assert.equal(await page.locator("#learnMenu [data-section]").count(),11);
     for (const [width,height] of [[320,640],[800,1200],[1180,780],[390,850]]) {

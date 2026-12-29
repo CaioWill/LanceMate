@@ -10,12 +10,19 @@ const {lanHost,send,host:policy,addresses}=require("../desktop/lan-host.cjs"),ur
   const own=addresses()[0];if (!own) {console.log("Sem rede privada neste computador: não provado.");process.exitCode=1;return;}
   const lan=lanHost((file,args)=>fork(file,args,{stdio:["ignore","pipe","pipe","ipc"]}),path.resolve(__dirname,"../online/lan.mjs")),sent=[];
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[];
+  let house=null;
   const stranger=createServer((_request,response)=>response.writeHead(200,{"Content-Type":"application/json"}).end("{\"printer\":true}")).listen(18999,own);
   try {
     const open=async(kind,viewport,prefs)=>{
       const context=await browser.newContext({viewport,hasTouch:kind==="android",reducedMotion:"reduce",serviceWorkers:"block"}),page=await context.newPage();page.setDefaultTimeout(9000);page.on("pageerror",error=>errors.push(error.message));
       if (kind==="desktop") {await context.exposeFunction("hostState",lan.state);await context.exposeFunction("hostStart",lan.start);await context.exposeFunction("hostStop",lan.stop);await context.exposeFunction("hostSend",lan.send);await context.addInitScript(()=>{window.LanceDesktopLan={state:()=>hostState(),start:address=>hostStart(address),stop:()=>hostStop(),send:(...all)=>hostSend(...all)};});}
-      if (kind==="android") {await context.exposeFunction("houseSend",(...all)=>{sent.push(all);return send(...all);});await context.addInitScript(()=>{const gone=new Set();window.LanceLan={send(id,...all){void houseSend(...all).then(({status,text})=>{if (!gone.has(id)) window.lanceLanReady(id,status,text);});return true;},cancel(id){gone.add(id);}};});}
+      if (kind!=="desktop"&&kind!=="site") {await context.exposeFunction("houseSend",(...all)=>{sent.push(all);return send(...all);});await context.addInitScript(()=>{const gone=new Set();window.LanceLan={send(id,...all){void houseSend(...all).then(({status,text})=>{if (!gone.has(id)) window.lanceLanReady(id,status,text);});return true;},cancel(id){gone.add(id);}};});}
+      if (kind==="host") {
+        // The phone that opens the rooms: the door is of Node here (the real one is LanHouse.java, with its own test), and the rules are the page's.
+        await context.addInitScript(own=>{let open="";const at=new Map(),say=()=>JSON.stringify({address:open,addresses:[own]});
+          window.LanceLanHost={state:say,start(){open=own+":8790";return say();},stop(){open="";return say();},answer(id,status,text){at.get(id)?.({status,text});at.delete(id);}};
+          window.houseAsk=(id,token,text)=>open?new Promise(done=>{at.set(id,done);window.lanceLanAsk(id,token,text);}):null;},own);
+      }
       await context.addInitScript(()=>{if (!localStorage.lcSessionProof) localStorage.lcSessionProof="token-da-conta";});
       await openWorkspace(page,url);await page.evaluate(p=>{Object.assign(prefs,p);applyPrefs();},prefs||{});
       const enter=async()=>{await page.evaluate(()=>{selectTab("jogar");});await page.locator('[data-network="lan"]').click();await page.locator("#networkSetupOpen").click();};
@@ -35,13 +42,13 @@ const {lanHost,send,host:policy,addresses}=require("../desktop/lan-host.cjs"),ur
     await desk.locator(".lan-address").waitFor();const address=await desk.locator(".lan-address").textContent();assert.equal(address.split(":")[0],own);await desk.locator("#roomCreate").waitFor();await computer.shot("computador-salas");await computer.fits("salas");
     await page.locator("#lanAddress").fill("http://"+address+(address.includes(":")?"":":8780")+"/");await page.locator("#lanJoin").click();await page.locator("#roomCreate").waitFor();await phone.shot("celular-salas");await phone.fits("salas do celular");
     // O celular cria, o computador entra, e os lances vão nos dois sentidos.
-    await page.locator("#roomSide").evaluate(node=>{node.value="w";node.dispatchEvent(new Event("change"));});await page.locator("#roomCreate").click();const code=await page.locator("#roomCode").inputValue();
+    await page.locator("#roomSide").evaluate(node=>{node.value="w";node.dispatchEvent(new Event("change"));});await page.locator("#roomCreate").click();const code=await page.locator("#roomCode").textContent();
     await desk.locator("#roomInput").fill(code);await desk.locator("#roomJoin button").click();await desk.waitForFunction(()=>onlineRoom.room?.status==="playing");await page.waitForFunction(()=>roomCanMove());
     const move=(who,...squares)=>squares.reduce((last,square)=>last.then(()=>who.locator('#board [data-square="'+square+'"]').click()),Promise.resolve());
     await move(page,"f2","f3");await desk.waitForFunction(()=>roomCanMove());await move(desk,"e7","e5");await page.waitForFunction(()=>roomCanMove());await phone.shot("celular-partida");
     // O Android fechou o app no meio: ao voltar, a mesma partida, sem digitar nada.
     await page.reload();await openWorkspace(page,url);await phone.enter();await page.waitForFunction(()=>roomCanMove()&&g.history().length===2);
-    await move(page,"g2","g4");await desk.waitForFunction(()=>roomCanMove());await move(desk,"d8","h4");await page.waitForFunction(()=>onlineRoom.room?.result==="0-1"&&g.in_checkmate());
+    await move(page,"g2","g4");await desk.waitForFunction(()=>roomCanMove());await move(desk,"d8","h4");await page.waitForFunction(()=>onlineRoom.room?.result==="0-1"&&g.in_checkmate()&&H.some(entry=>entry.variant==="lan"));
     assert.deepEqual(await page.evaluate(()=>H.filter(entry=>entry.variant==="lan").map(entry=>[entry.r,entry.mv.length,entry.mine])),[["Pretas venceram",4,"w"]]);
     // Só a sessão da casa saiu do aparelho, nunca a da conta.
     assert(sent.every(([,token,body])=>/^([0-9a-f]{48})?$/.test(token)&&!body.includes("token-da-conta")));
@@ -53,7 +60,21 @@ const {lanHost,send,host:policy,addresses}=require("../desktop/lan-host.cjs"),ur
     // Fechar as salas pergunta antes.
     await desk.evaluate(()=>{onlineRoom.room=onlineRoom.position=null;roomRemember("");roomRender();});await computer.enter();await desk.locator("#lanClose").click();await desk.waitForTimeout(500);await desk.locator(".app-ask .main").click();await desk.locator("#lanHost").waitFor();assert.equal(lan.state().address,"");
     for (const [width,height,language] of [[320,640,"es"],[832,339,"en"]]) {await page.setViewportSize({width,height});await page.evaluate(language=>{Object.assign(prefs,{language,textSize:"extra"});applyPrefs();roomRender();},language);await phone.fits(width+" "+language);await phone.shot("celular-"+width);}
+    // Um celular abre as salas, sem computador: o outro entra pelo endereço, joga, e a porta fecha quando ele fecha.
+    const second=await open("host",{width:393,height:852},{palette:"folha"}),keeper=second.page;let asks=0;
+    house=createServer(async(request,response)=>{let text="";for await (const part of request) text+=part;
+      const got=text?await keeper.evaluate(all=>window.houseAsk(...all),[++asks,(request.headers.authorization||"").replace(/^Bearer /,""),text]):await keeper.evaluate(()=>JSON.parse(window.LanceLanHost.state()).address?{status:200,text:"{\"protocol\":1}"}:null);
+      if (!got) {request.socket.destroy();return;}response.writeHead(got.status,{"Content-Type":"application/json"}).end(got.text);}).listen(8790,own);
+    await second.enter();await keeper.locator("#lanHost").waitFor();await second.fits("porta do anfitrião");await second.shot("anfitriao-porta");await keeper.locator("#lanHost").click();
+    await keeper.locator(".lan-address").waitFor();assert.equal(await keeper.locator(".lan-address").textContent(),own+":8790");await keeper.locator("#roomCreate").waitFor();await second.fits("salas do anfitrião");await second.shot("anfitriao-salas");
+    const third=await open("android",{width:360,height:740}),guest=third.page;await third.enter();await guest.locator("#lanAddress").fill(own+":8790");await guest.locator("#lanJoin").click();await guest.locator("#roomCreate").waitFor();
+    await keeper.locator("#roomSide").evaluate(node=>{node.value="w";node.dispatchEvent(new Event("change"));});await keeper.locator("#roomCreate").click();const shared=await keeper.locator("#roomCode").textContent();
+    await guest.locator("#roomInput").fill(shared);await guest.locator("#roomJoin button").click();await keeper.waitForFunction(()=>roomCanMove());
+    await move(keeper,"f2","f3");await guest.waitForFunction(()=>roomCanMove());await move(guest,"e7","e5");await keeper.waitForFunction(()=>roomCanMove());await second.shot("anfitriao-partida");
+    await move(keeper,"g2","g4");await guest.waitForFunction(()=>roomCanMove());await move(guest,"d8","h4");await keeper.waitForFunction(()=>onlineRoom.room?.result==="0-1"&&g.in_checkmate());await guest.waitForFunction(()=>onlineRoom.room?.result==="0-1");
+    await keeper.evaluate(()=>{onlineRoom.room=onlineRoom.position=null;roomRemember("");roomRender();});await second.enter();await keeper.locator("#lanClose").click();await keeper.waitForTimeout(500);await keeper.locator(".app-ask .main").click();await keeper.locator("#lanHost").waitFor();
+    assert.equal((await send(own+":8790","","")).status,0,"fechou, não atende mais");
     assert.deepEqual(errors,[]);
     console.log("Rede local pelo app: "+sent.length+" pedidos do celular imitado ao computador de verdade em "+own.replace(/\d+$/,"x")+": erros, partida até o mate, volta depois de fechar, salas fechadas e reabertas.");
-  } finally {await browser.close();lan.stop();stranger.close();}
+  } finally {await browser.close();lan.stop();stranger.close();house?.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

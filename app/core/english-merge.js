@@ -159,7 +159,8 @@ function hours(d,real){
 /* a = este aparelho; b = a cópia da conta; real = a hora do servidor, se alguém souber */
 function merge(a,b,now=Date.now(),real=0){
   b=obj(b)?unwire(b):{};a=obj(a)?unwire(a):{};
-  mend(a,now);mend(b,now);hours(a,real);hours(b,real);
+  /* sabendo a hora certa, é por ela que todos corrigem: cada aparelho pela sua, eles se corrigiriam para sempre */
+  mend(a,real||now);mend(b,real||now);hours(a,real);hours(b,real);
   const la=lifeOf(a),lb=lifeOf(b);
   if(la.n<lb.n)a={...since(a,lb.at,now),ses:null};else if(lb.n<la.n)b=since(b,la.at,now);
   const out={...b,...a,v:2,began:Boolean(a.began||b.began),M:memory(a.M,b.M),cards:both(a.cards,b.cards,card),steps:most(a.steps,b.steps),
@@ -181,17 +182,22 @@ function pack(data,limit=LIMIT){
   const out=JSON.parse(JSON.stringify(unwire(Object.fromEntries(SHARED.filter(k=>data?.[k]!==undefined).map(k=>[k,data[k]])))));out.v=2;
   if(units(out.calls?.u,data?.calls?.u).length)out.calls={u:units(out.calls?.u,data?.calls?.u)};
   if(obj(out.steps))for(const k of Object.keys(out.steps))if(/^mudo/.test(k))delete out.steps[k];
-  const M=obj(out.M)?out.M:{},all=f=>{for(const o of Object.values(M.pts||{}))if(obj(o))f(o);},last=(o,k,n)=>{if(Array.isArray(o[k]))o[k]=o[k].slice(-n);};
+  const M=obj(out.M)?out.M:{},all=f=>{for(const o of Object.values(M.pts||{}))if(obj(o))f(o);},last=(o,k,n)=>{if(Array.isArray(o[k]))o[k]=n?o[k].slice(-n):[];};
   const cut=[()=>{if(Array.isArray(M.log))M.log=M.log.slice(0,60);out.contest=(out.contest||[]).slice(-20);},
     ()=>all(o=>{if(Array.isArray(o.ev))o.ev=o.ev.slice(0,2);last(o,"tr",15);}),
     ()=>{M.log=[];out.contest=[];all(o=>{o.ev=[];last(o,"tr",12);});},
     ()=>all(o=>{last(o,"tr",6);last(o,"days",5);}),
     ()=>all(o=>{last(o,"tr",3);last(o,"days",3);}),
     /* o caso extremo: o curso todo, as mil palavras mais usadas e erro em cada uma. Encurta só o histórico das palavras */
-    ()=>{for(const [p,o] of Object.entries(M.pts||{}))if(obj(o)&&p.startsWith("w:")){last(o,"tr",1);last(o,"days",1);}}];
+    ()=>{for(const [p,o] of Object.entries(M.pts||{}))if(obj(o)&&p.startsWith("w:")){last(o,"tr",1);last(o,"days",1);}},
+    /* com as três mil palavras: "mb" só serve às regras, e de "não sei" fica o último dia; depois sai o dia, e ficam as contas */
+    ()=>{for(const [p,o] of Object.entries(M.pts||{}))if(obj(o)&&p.startsWith("w:")){delete o.mb;last(o,"kd",1);}},
+    ()=>{for(const [p,o] of Object.entries(M.pts||{}))if(obj(o)&&p.startsWith("w:")){delete o.kd;last(o,"days",0);}}];
   for(const step of cut){const sent=wire(out);if(size(sent)<=limit)return sent;step();}
   const sent=wire(out);return size(sent)<=limit?sent:null;
 }
-root.EnglishMerge={merge,mend,pack,size,LIMIT,open:unwire};
+/* o progresso inteiro, por extenso e sem limite de tamanho: é o que vai para os arquivos da conta (vault.js) */
+const full=data=>unwire(pack(data,Infinity)),same=(a,b)=>text({...a,unit:0})===text({...b,unit:0});
+root.EnglishMerge={merge,mend,pack,size,LIMIT,open:unwire,full,same};
 if(typeof module!=="undefined")module.exports=root.EnglishMerge;
 })(typeof window!=="undefined"?window:globalThis);

@@ -4,7 +4,7 @@
  * Nunca entram partida, tabuleiro da pessoa ou conta: só a referência do material público. A resposta do exercício
  * só vai quando a pessoa escolhe "Minha resposta estava certa", e a janela avisa. O curso de inglês pede a mesma
  * janela por LanceShell.report (english-report.js diz o que está na tela dele). */
-const CR_VERSION="1.3.5",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
+const CR_VERSION="1.4.0",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
 const CR_KINDS=Object.freeze({
  texto:["Texto mal escrito","Badly written text","Texto mal escrito"],traducao:["Tradução errada","Wrong translation","Traducción incorrecta"],
  conceito:["Explicação errada","Wrong explanation","Explicación incorrecta"],posicao:["Posição ou lance errado","Wrong position or move","Posición o jugada incorrecta"],
@@ -147,7 +147,7 @@ function contentReportAdopt(rows){
 function crAdoptSaved(){
  const course=readSaved("lcEnglish",null);
  if(!Array.isArray(course?.reports)||!course.reports.length||!contentReportAdopt(course.reports))return;
- try{localStorage.setItem("lcEnglish",JSON.stringify({...course,reports:[]}));}catch(_){}
+ try{writeSaved("lcEnglish",{...course,reports:[]});}catch(_){}
 }
 /* Muda só os estados, sobre a lista atual: um relato novo ou apagado durante o envio não se perde nem volta. */
 const crStates=rows=>{const states=new Map(rows.map(row=>[row.id,row.estado]));crSave(crList().map(row=>states.has(row.id)?{...row,estado:states.get(row.id)}:row));};
@@ -166,7 +166,7 @@ function contentReportFlush(force=false){
 }
 const crWaiting=()=>crList().some(row=>row.estado==="fila");
 addEventListener("online",()=>{if(crWaiting())void contentReportFlush();});
-if(!appShell.lesson())crAdoptSaved();
+void bigSaved.ready.then(()=>{if(!appShell.lesson())crAdoptSaved();});
 addEventListener("load",()=>{crMore();setTimeout(()=>{if(crWaiting()&&navigator.onLine)void contentReportFlush();},4000);},{once:true});
 
 let activeContentReport=null,activeContentReportCheck=null;

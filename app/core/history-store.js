@@ -367,6 +367,7 @@ class HistoryStore {
       else if (recovery !== undefined) state.put(recovery, "syncRecovery");
       if (restore) {
         if(restore.applyStudy) await restore.applyStudy(state);
+        restore.applyBig?.(state);
         restore.applySettings(pending.after, pending.id, "writing:" + pending.id);
         state.put({id: pending.id, after: pending.after}, "committedRestore");
         state.delete("pendingRestore");

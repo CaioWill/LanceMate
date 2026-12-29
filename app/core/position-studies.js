@@ -70,8 +70,7 @@ function renderPositionStudies(menu) {
   heading.className="learnhead study-reading-head";
   heading.innerHTML='<div><div class="eyebrow">'+uiText("Acervo de formação")+'</div><h1>'+uiText("Estudos de posição")+'</h1></div>';
   const back=menu.querySelector("#learnHome");
-  back.setAttribute("aria-label",uiText("‹ Aprender"));
-  back.innerHTML=learnIcon("back",true);
+  learnBackIcon(back);
   heading.prepend(back);
   menu.append(heading);
 

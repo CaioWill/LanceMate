@@ -4,7 +4,7 @@
 "use strict";
 const KEY="lcEnglish",BEFORE="lcEnglishBefore",DAY=864e5,WEEK=7*DAY,STEPS=[1,3,7,14,30],SOON=6e5;
 const blank=()=>({v:2,tab:"aprender",unit:"1",M:root.EnglishTutor.fresh(),steps:{},quiz:{},cards:{},mode:"escrever",cardMode:"digitar",filter:"todas",size:10,extra:{},modes:{},began:false,ses:null,short:{},ref:{},free:{},reports:[]});
-let data=blank();
+let data=blank(),last=null;
 const obj=x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x);
 /* Um backup antigo ou estragado não pode travar o curso: o que não serve volta ao padrão. */
 function clean(o){
@@ -12,6 +12,12 @@ function clean(o){
   for(const k of ["steps","quiz","cards","extra","modes","short","ref","free"])if(!obj(d[k]))d[k]={};
   if(!obj(d.M)||!obj(d.M.pts)||!obj(d.M.done))d.M=b.M;else d.M={...b.M,...d.M,v:d.M.v||1,log:Array.isArray(d.M.log)?d.M.log:[],back:obj(d.M.back)?d.M.back:{},days:obj(d.M.days)?d.M.days:{}};
   for(const [p,x] of Object.entries(d.M.pts))if(!obj(x)||!Array.isArray(x.ev)||!Array.isArray(x.days)||!Number.isFinite(x.due))delete d.M.pts[p];
+  /* estes números entram na tela: o que não for número vira zero, e nunca texto de uma cópia alterada */
+  const count=(x,keys)=>{for(const k of keys)if(x[k]!==undefined&&!Number.isFinite(x[k]))x[k]=0;};
+  for(const x of Object.values(d.M.pts))count(x,["opp","err","dk","step","run","lesson"]);
+  for(const k of ["book","serie","estudo"])if(d[k]!==undefined){if(!obj(d[k])){delete d[k];continue;}
+    for(const [id,o] of Object.entries(d[k])){if(!obj(o)){delete d[k][id];continue;}if(o.done===undefined)continue;if(!obj(o.done)){delete o.done;continue;}
+      for(const [i,x] of Object.entries(o.done))if(!obj(x))delete o.done[i];else count(x,["ok"]);}}
   for(const [id,x] of Object.entries(d.M.back))if(!obj(x)||!Number.isFinite(x.due)||!Number.isFinite(x.step))delete d.M.back[id];
   for(const [k,x] of Object.entries(d.M.days))if(!obj(x)||!Number.isFinite(x.n))delete d.M.days[k];else for(const c in x)if(!Number.isFinite(x[c]))x[c]=0;   // estes números vão para a tela da semana
   for(const [u,x] of Object.entries(d.short))if(!obj(x)||x.on&&!Array.isArray(x.ids))delete d.short[u];
@@ -32,29 +38,42 @@ function clean(o){
   if(!obj(d.ses)||!Array.isArray(d.ses.items)||!d.ses.items.length||!Number.isInteger(d.ses.i)||d.ses.i<0||d.ses.i>d.ses.items.length-(d.ses.st==="end"?0:1)||!["ask","fb","end"].includes(d.ses.st)||!Array.isArray(d.ses.res)||!obj(d.ses.hit))d.ses=null;
   return d;
 }
+/* Dentro do app, quem guarda é ele (big-saved.js): o progresso de anos não cabe no localStorage. */
+const app=()=>{try{return root.parent?.bigSaved??null;}catch(e){return null;}};
+const text=key=>app()?app().get(key):localStorage.getItem(key);
+function put(values){
+  if(app())return app().set(values);
+  try{for(const [key,value] of Object.entries(values))if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);return true;}catch(e){return false;}
+}
 const store={
   DAY,STEPS,blank,clean,
   get data(){return data;},set data(v){data=v;},
   now:()=>Date.now(),
-  load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(obj(o)&&o.v===2)data=clean(o);}catch(e){}store.mend();return data;},
+  load(){try{const o=JSON.parse(text(KEY)||"null");if(obj(o)&&o.v===2)data=clean(o);}catch(e){}store.mend();return data;},
   /* a data do aparelho estava errada e foi acertada: as revisões voltam para perto de hoje */
   mend(){const n=root.EnglishMerge?.mend(data,store.now());if(n)store.save();return n;},
-  save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true;}catch(e){return false;}},
+  save(){return put({[KEY]:JSON.stringify(data)});},
   /* Recomeçar do zero tem volta: o que havia fica guardado neste aparelho por uma semana. O número do recomeço (vida) viaja, porque sem ele o
      outro aparelho traria tudo de volta; e desfazer é outro número, com hora zero, para ninguém perder o que fez antes nem depois. */
   restart(){
     const at=store.now(),n=(data.M.vida?.n||0)+1,before=data;
     // Sem lugar para guardar a volta, nada se apaga: a tela promete 7 dias para desfazer.
-    try{localStorage.setItem(BEFORE,JSON.stringify({at,data:before}));}catch(e){return false;}
-    data=blank();data.M.vida={n,at};return true;
+    // Os dois juntos: ou a volta e o curso vazio ficam guardados, ou nenhum.
+    const next=blank(),back=text(BEFORE);next.M.vida={n,at};
+    if(app()&&!app().safe()){store.save();return false;}
+    if(!put({[BEFORE]:JSON.stringify({at,data:before}),[KEY]:JSON.stringify(next)})){store.save();return false;}
+    last={data:before,back};data=next;return true;
   },
-  before(){try{const o=JSON.parse(localStorage.getItem(BEFORE)||"null"),age=store.now()-o?.at;if(obj(o)&&obj(o.data)&&o.data.v===2&&age>=0&&age<WEEK)return o;if(o)localStorage.removeItem(BEFORE);}catch(e){}return null;},
+  /* O banco só responde um instante depois. Se não guardou, tudo volta a ser como era. */
+  kept:()=>app()?app().settled():Promise.resolve(true),
+  unrestart(){if(!last)return;data=last.data;put({[KEY]:JSON.stringify(data),[BEFORE]:last.back});last=null;},
+  before(){try{const o=JSON.parse(text(BEFORE)||"null"),age=store.now()-o?.at;if(obj(o)&&obj(o.data)&&o.data.v===2&&age>=0&&age<WEEK)return o;if(o)put({[BEFORE]:null});}catch(e){}return null;},
   undo(){
     const o=store.before();if(!o)return false;
     const was=data,old=clean(o.data);old.M.vida={n:(was.M.vida?.n||0)+1,at:0};
     data=clean(root.EnglishMerge.merge(old,was));
-    if(!store.save()){data=was;return false;}
-    try{localStorage.removeItem(BEFORE);}catch(e){}return true;
+    if(!put({[KEY]:JSON.stringify(data),[BEFORE]:null})){data=was;return false;}
+    return true;
   },
   /* lv 0 = nunca vista, 1 = reconhecer, 2 = lembrar, 3 = usar na frase, 4+ = manter */
   card:id=>data.cards[id]||{lv:0,due:0,n:0,err:0},

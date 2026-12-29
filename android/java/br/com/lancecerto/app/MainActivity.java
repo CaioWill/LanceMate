@@ -88,6 +88,7 @@ public class MainActivity extends Activity {
     private AndroidUpdates updates;
     private NativeOnline online;
     private NativeLan lan;
+    private NativeLanHost lanHost;
     private EnglishVoice voice;
     private AppPacks packs;
     private CallBrain brain;
@@ -511,6 +512,13 @@ public class MainActivity extends Activity {
             }
         }));
         view.addJavascriptInterface(lan,"LanceLan");
+        if (lanHost!=null) lanHost.close();
+        lanHost=new NativeLanHost((id,token,body)->view.post(()->{
+            if (web==view && !isFinishing() && !isDestroyed()) {
+                view.evaluateJavascript("window.lanceLanAsk?.("+id+","+org.json.JSONObject.quote(token)+","+org.json.JSONObject.quote(body)+")",null);
+            }
+        }));
+        view.addJavascriptInterface(lanHost,"LanceLanHost");
         OnlinePolicy policy=NativeOnline.loadPolicy(getAssets());
         Map<String,String> documentHeaders=assetHeaders(policy);
         if (policy!=null) {
@@ -588,7 +596,7 @@ public class MainActivity extends Activity {
                 }
                 String path = uri.getEncodedPath();
                 if (path != null && path.startsWith("/assets/live/")) {
-                    return readBroadcast(path.substring("/assets/live".length()));
+                    return readBroadcast(BroadcastPolicy.address(path.substring("/assets/live".length()), uri.getEncodedQuery()));
                 }
                 if (path != null && path.startsWith("/assets/pacotes/")) {
                     return readPack(path.substring("/assets/pacotes/".length()));
@@ -717,6 +725,7 @@ public class MainActivity extends Activity {
         web = null;
         if (online != null) { online.close(); online = null; }
         if (lan != null) { lan.close(); lan = null; }
+        if (lanHost != null) { lanHost.close(); lanHost = null; }
         if (root == null || isFinishing() || isDestroyed()) return;
         android.util.Log.w("LanceCerto", "Renderizador WebView encerrado, crash=" + detail.didCrash());
         FaultLog.screen(this,detail.didCrash());
@@ -790,10 +799,8 @@ public class MainActivity extends Activity {
     }
 
     private static WebResourceResponse readBroadcast(String path) {
-        boolean streaming = path.matches("/api/stream/broadcast/round/[A-Za-z0-9]{8}\\.pgn");
-        if (!streaming && !path.matches("/api/broadcast/(top|[A-Za-z0-9]{8}|round/[A-Za-z0-9]{8}\\.pgn)")) {
-            return broadcastError(404);
-        }
+        if (path == null) return broadcastError(404);
+        boolean streaming = path.startsWith("/api/stream/");
         HttpsURLConnection connection = null;
         try {
             connection = (HttpsURLConnection) new URL("https://lichess.org" + path).openConnection();
@@ -803,7 +810,7 @@ public class MainActivity extends Activity {
             connection.setReadTimeout(streaming ? 90000 : 12000);
             connection.setRequestProperty("User-Agent","LanceMate-Android");
             int status = connection.getResponseCode();
-            if (status != 200) return broadcastError(status == 429 ? 429 : 502);
+            if (status != 200) return broadcastError(status == 429 || status == 400 ? status : 502);
             if (streaming) {
                 final HttpsURLConnection streamConnection = connection;
                 InputStream stream = new java.io.FilterInputStream(connection.getInputStream()) {
@@ -1229,6 +1236,7 @@ public class MainActivity extends Activity {
         if (updates != null) updates.close();
         if (online != null) { online.close(); online = null; }
         if (lan != null) { lan.close(); lan = null; }
+        if (lanHost != null) { lanHost.close(); lanHost = null; }
         if (voice != null) { voice.close(); voice = null; }
         if (speaker != null) { speaker.end(); speaker = null; }
         if (focus != null) { focus.quiet(); focus = null; }
@@ -1246,6 +1254,7 @@ public class MainActivity extends Activity {
             web.removeJavascriptInterface("LanceFiles");
             web.removeJavascriptInterface("LanceOnline");
             web.removeJavascriptInterface("LanceLan");
+            web.removeJavascriptInterface("LanceLanHost");
             web.removeJavascriptInterface("LanceGoogle");
             FrameLayout parent = (FrameLayout) web.getParent();
             if (parent != null) parent.removeView(web);

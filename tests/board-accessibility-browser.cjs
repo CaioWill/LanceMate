@@ -57,7 +57,7 @@ const axeSource=process.env.LANCE_AXE_SOURCE||require.resolve("axe-core/axe.min.
     });
     await page.locator("#board").scrollIntoViewIfNeeded();
     assert.deepEqual(await axes(),[16,"8","a",true]);
-    await page.locator("#flipGame").click();
+    await require("./navigation-helpers.cjs").gameTool(page,"#flipGame");
     await page.locator("#board").scrollIntoViewIfNeeded();
     assert.deepEqual(await axes(),[16,"1","h",true]);
     assert.match(await square("h1").getAttribute("aria-label"),/^h1 /);

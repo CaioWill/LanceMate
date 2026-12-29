@@ -38,7 +38,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(b
     await reopen();await quiet();await page.evaluate(()=>selectTab("arena"));await page.evaluate(()=>historyWrites);
     assert.equal(await page.evaluate(()=>arena.session.boards[2].end),"Vitória");assert.equal(await page.evaluate(()=>H.length),games);
     // Encerrada, não volta mais.
-    await page.locator("#arenaStop").click();assert.equal(await page.evaluate(()=>localStorage.getItem("lcArena")),null);await reopen();await page.evaluate(()=>selectTab("arena"));assert.equal(await page.locator("#arenaStart").count(),1);
+    await require("./navigation-helpers.cjs").closeEndCard(page,false);await page.locator("#arenaStop").click();assert.equal(await page.evaluate(()=>localStorage.getItem("lcArena")),null);await reopen();await page.evaluate(()=>selectTab("arena"));assert.equal(await page.locator("#arenaStart").count(),1);
 
     // Torneio: fecha entre as rodadas e no meio de uma; o placar e a rodada seguem, e o fim conta uma vez.
     await quiet();await page.evaluate(()=>{const format=document.querySelector("#arenaFormat");format.value="robin";format.onchange();});
@@ -70,18 +70,18 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",origin=new URL(b
       await reopen();await quiet();await page.evaluate(()=>selectTab("arena"));
       assert.deepEqual(await page.evaluate(()=>[arena.session.cup.results.length,JSON.stringify(tournamentTable(arena.session.cup)),arena.session.noticeId]),scored,"a round closed after its end is not counted twice");
       if(await page.evaluate(()=>arena.session.cup.finished))break;
-      await page.locator("#arenaRound").click();assert.ok(round<8);
+      await require("./navigation-helpers.cjs").closeEndCard(page,false);await page.locator("#arenaRound").click();assert.ok(round<8);
     }
     // Acabada e ainda não fechada: a tela Jogar diz que há resultados, e não que a sessão segue, também depois de reabrir.
     const label=()=>page.evaluate(()=>{selectTab("jogar");return document.querySelector("#playOpenTournamentsDetail").innerText;});
     assert.equal(await label(),"Resultados finais");await reopen();await quiet();assert.equal(await label(),"Resultados finais");await page.evaluate(()=>selectTab("arena"));
-    assert.equal(await page.locator("#arenaFinalReport").count(),1);await page.locator("#arenaStop").click();assert.equal(await label(),"Rodadas e classificação");await page.evaluate(()=>selectTab("arena"));
+    assert.equal(await page.locator("#arenaFinalReport").count(),1);await require("./navigation-helpers.cjs").closeEndCard(page,false);await page.locator("#arenaStop").click();assert.equal(await label(),"Rodadas e classificação");await page.evaluate(()=>selectTab("arena"));
 
     // Arena por tempo e sobrevivência.
     await page.evaluate(()=>{const format=document.querySelector("#arenaFormat");format.value="timed";format.onchange();});await page.locator("#arenaStart").click();
     await page.evaluate(()=>{arena.session.points=4;arena.session.completed=2;arena.session.deadline-=60000;});await reopen();await quiet();await page.evaluate(()=>selectTab("arena"));
     const timed=await page.evaluate(()=>[arena.session.points,arena.session.completed,timedArenaLeft(arena.session)]);assert.deepEqual(timed.slice(0,2),[4,2]);assert.ok(timed[2]>530000&&timed[2]<=540000,String(timed[2]));
-    await page.locator("#arenaStop").click();
+    await require("./navigation-helpers.cjs").closeEndCard(page,false);await page.locator("#arenaStop").click();
 
     // Registro estragado, de outra versão ou de lances impossíveis: a Arena abre para começar outra, e nada fica no caminho.
     for(const bad of ["{","null",'{"v":2}','{"v":1,"format":"robin","archive":[],"boards":[{}],"durationLeft":0}','{"v":1,"format":"simultaneous","archive":[],"durationLeft":0,"boards":[{"moves":["e5"],"fen":"x","time":[0,0],"human":"w","left":{"w":null,"b":null}}]}']){

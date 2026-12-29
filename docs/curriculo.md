@@ -26,6 +26,26 @@ O Caderno de estudos guarda posições FEN, notas e dúvidas que o jogador desej
 | Preparação psicológica e competitiva | Administração do tempo e revisão | Preparar uma rotina antes e após partidas, avaliar sua aplicação em eventos e revisar decisões sob pressão. |
 | Análise de partidas próprias e clássicas | Cálculo, avaliação e estratégia | Anotar candidatos e hipóteses antes do motor, verificar os momentos críticos e converter um erro em tarefa de treino. |
 
+## O Percurso
+
+O **Percurso** de Aprender leva o estudante por todo o conteúdo do curso de xadrez, do começo ao fim, em 8 etapas e 192 passos: 57 capítulos, 20 aulas, 40 finais, 25 aberturas, 20 partidas comentadas e 30 séries de puzzles. A lista fica em `app/core/course-path.js`, e `tests/course-path.cjs` falha se um item do catálogo ficar de fora.
+
+| Etapa | Passos |
+| --- | --- |
+| Primeiros passos | 16 |
+| Tática do zero | 25 |
+| Começar bem a partida | 17 |
+| Finais que decidem | 30 |
+| Estratégia sem mistério | 20 |
+| Ataque e defesa do rei | 30 |
+| Seu repertório | 20 |
+| Finais avançados e mestres | 34 |
+
+- Um passo fica feito com o registro que a própria atividade já guarda. Ler não conta como praticar, e o Percurso não tem pontuação própria.
+- O ponto de partida vem da escolha do estudante, do diagnóstico ou do nível informado, nesta ordem. Dúvida nas regras leva à primeira etapa.
+- O tutor pode adiantar uma revisão ou um assunto em que houve erro. Fora isso, recomenda o próximo passo do Percurso.
+- Nada fica trancado: **Todas as etapas** permite seguir de outro ponto, e **Explorar** mostra o catálogo inteiro.
+
 ## As 20 aulas
 
 No aplicativo, estas unidades aparecem como **Aulas** (*Lessons*, *Clases*). Os identificadores internos não mudaram. Cada aula tem uma ideia, com cinco partes: exemplo jogado no tabuleiro, contraste (uma posição parecida em que a ideia falha), prática com nova tentativa, aplicação em outra posição e revisão a partir do dia seguinte. Na prática, o segundo erro traz uma dica e o terceiro mostra a resposta, que ainda precisa ser jogada.

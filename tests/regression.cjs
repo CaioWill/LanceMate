@@ -1,4 +1,4 @@
-const {chooseQuickCorner,goToAppTab,openSettings,openSettingsSection,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {chooseQuickCorner,goToAppTab,openSettings,openSettingsSection,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.LANCE_PLAYWRIGHT_PATH || 'playwright');
 const url = process.env.LANCE_TEST_URL || 'http://127.0.0.1:3762/Lance_Certo.html';
@@ -18,8 +18,8 @@ const unlocked = p => p.waitForFunction('!lock');
 async function exam(p, opening, deviation, translation) {
   await goToAppTab(p,"aprender");
   await openLearnSection(p,"openings");
-  await p.locator('#lib .it').filter({hasText: opening}).first().click();
-  await p.locator('#lib .it').first().click();
+  await p.locator('#lib .task').filter({hasText: opening}).first().click();
+  await p.locator('#lib .task').first().click();
   const color = await p.evaluate(()=>SIDE);
   const before = await p.evaluate(()=>JSON.stringify(RT));
   const line = await p.evaluate(()=>L.map(([san])=>san));
@@ -151,7 +151,7 @@ async function openingTranslations(p) {
 
   await goToAppTab(p,"aprender");
   await openLearnSection(p,"openings");
-  await p.getByRole('button',{name:'Mi repertorio',exact:true}).click();
+  await p.getByRole('button',{name:/^Mi repertorio/}).click();
   await p.locator('#repCreate').getByLabel('Nombre',{exact:true}).fill('Centro <personal>');
   await p.locator('#repCreate').getByLabel('Mi color').selectOption('b');
   await p.getByRole('button',{name:'Crear repertorio'}).click();
@@ -178,7 +178,7 @@ async function openingTranslations(p) {
       const context=await browser.newContext({viewport,hasTouch:true,serviceWorkers:'allow'});
       const p=await context.newPage(), errors=[];
       p.on('pageerror',e=>errors.push(e.message));
-      await openWorkspace(p,url);
+      await openWorkspace(p,url);await closeLessonCards(p);
       await ready(p);
       assert.equal(await p.locator('#ttl').innerText(),'Aprender');
       await visible(p,'#appProfile');
@@ -340,14 +340,14 @@ async function openingTranslations(p) {
       await goToAppTab(p,"jogar");
       assert.equal(await p.getByRole('region',{name:'Nova partida'}).locator('[data-m]').count(),5);
       const playLinks=p.getByRole('region',{name:'Outras formas de jogar'});
-      for (const label of ['Arena Múltiplos tabuleiros','Torneios Rodadas e classificação','Simultâneas Vários adversários','Ao vivo Partidas profissionais','Relógio presencial Dois mostradores em tela cheia']) {
+      for (const label of ['Arena e simultâneas Vários tabuleiros · bots ou pessoas','Torneios Rodadas e classificação','Ao vivo Partidas profissionais','Relógio presencial Dois mostradores em tela cheia']) {
         assert(await playLinks.getByRole('button',{name:label,exact:true}).isVisible());
       }
       assert.equal(await p.locator('#openRooms,#quickOnline').count(),0);
       await p.locator('[data-network="online"]').click();
-      assert(await p.locator('#networkSetupOpen').isVisible());
-      assert(await p.locator('#networkSetupRooms').isVisible());
-      await p.locator('#setupBack').click();
+      assert.equal(await p.evaluate(()=>tab),'online');
+      await p.evaluate(()=>window.lanceNativeBack());
+      assert.equal(await p.evaluate(()=>tab),'jogar');
       await chooseQuickCorner(p);
       await p.locator('#quickPlay').click();
       await unlocked(p);
@@ -367,11 +367,14 @@ async function openingTranslations(p) {
       assert.equal(await p.locator('#board :focus').getAttribute('data-square'),'e2');
       assert.equal(await p.evaluate(()=>clock.left[BS.c]),900000);
       await hidden(p,'#appNav');
-      await p.locator('#workspaceOptions').click();
-      await visible(p,'#appNav');
-      await p.keyboard.press('Escape');
-      await hidden(p,'#appNav');
-      assert.equal(await p.locator('#workspaceOptions:focus').count(),1);
+      if (await p.locator('#workspaceOptions').isVisible()) { // the options of the game, not the main menu
+        await p.locator('#workspaceOptions').click();
+        await visible(p,'.game-menu [data-for="flipGame"]');
+        await hidden(p,'#appNav');
+        await p.keyboard.press('Escape');
+        assert.equal(await p.locator('.game-menu[open]').count(),0);
+        assert.equal(await p.locator('#workspaceOptions:focus').count(),1);
+      } else await visible(p,'#flipGame');
       const beforeExit=await p.evaluate(()=>g.fen());
       await p.locator('#gameFocusBack').click();
       await visible(p,'#leaveDialog');
@@ -396,7 +399,7 @@ async function openingTranslations(p) {
       assert.match(await p.locator('#boardStatus').textContent(),/Último lance: .+ de [a-h][1-8] para [a-h][1-8].*Brancas jogam/);
       if (await p.evaluate(()=>boardFlat.on)) await hidden(p,'#focusBoard'); // lying down, the board already takes the whole height
       else {
-        await p.locator('#focusBoard').click();
+        await require('./navigation-helpers.cjs').gameTool(p,'#focusBoard');
         await hidden(p,'#sidePanel');
         await visible(p,'#board');
         await p.locator('#focusBoard').click();

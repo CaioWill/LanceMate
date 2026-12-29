@@ -9,12 +9,12 @@ const {frameOf}=require("./english-page.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",ok=t=>console.log("ok "+t);
 const DIFFERENT={
   menu:{chess:["Aprender","Jogar","Analisar"],english:["Aprender","Cartões","Tutor"]},
-  more:{chess:["Biblioteca"],english:[]},
+  more:{chess:[],english:[]},
   tiles:{chess:["Jogo"],english:["Inglês"]},
   titles:{ // títulos dentro das Configurações
     chess:["Atelier · Verde LanceMate · Original","Tabuleiro e peças","Jogo","Desempenho","Tutor","Vozes","Bot adaptativo","Durante a partida","Atalho de partida","Arquivo de partida","Documento de estudo"],
     english:["Inglês","Vozes","Estudo","Treino de fala","Recomeçar"]},
-  notices:{chess:["Convites","Partidas","Torneios"],english:[]}
+  notices:{chess:["Convites","Partidas","Torneios","Jogadores seguidos"],english:[]}
 };
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),errors=[];
@@ -51,9 +51,7 @@ const DIFFERENT={
       const {chess,english}=got;
       assert.deepEqual(english.top,chess.top,tag+": o topo é o mesmo, no mesmo lugar");
       if(!size.width)assert.deepEqual(chess.top.map(item=>item[1]).filter(Boolean).slice(0,3),["LanceMateEvolua a cada lance.","LanceMate","Evolua a cada lance."],"marca, nome e frase no topo");
-      // no computador, o menu do lado também tem a Biblioteca, que em telas menores fica em "Mais"
-      const allowed={...DIFFERENT,menu:{...DIFFERENT.menu,chess:[...DIFFERENT.menu.chess,...(size.width>=1100?["Biblioteca"]:[])]},
-        titles:{...DIFFERENT.titles,chess:[...DIFFERENT.titles.chess,...(size.width>=1100?["Painéis no computador"]:[])]}}; // os painéis ao lado do tabuleiro
+      const allowed={...DIFFERENT,titles:{...DIFFERENT.titles,chess:[...DIFFERENT.titles.chess,...(size.width>=1100?["Painéis no computador"]:[])]}}; // os painéis ao lado do tabuleiro
       for(const key of ["menu","more","tiles","titles","notices"]){
         for(const course of ["chess","english"])for(const item of allowed[key][course])assert(got[course][key].includes(item),`${tag} ${key}: "${item}" está na lista do que muda, mas não aparece em ${course}: ${got[course][key]}`);
         assert.deepEqual(without(english[key],allowed[key].english),without(chess[key],allowed[key].chess),`${tag} ${key}: um item existe em um curso só e não está na lista`);
@@ -72,7 +70,7 @@ const DIFFERENT={
       const y=await frame.evaluate(()=>{const main=document.querySelector(".en-main");main.scrollTop=300;return main.scrollTop;});
       await page.locator("#appNav [data-t=more]").click();await page.locator("#moreSettings").click();await page.locator("#englishSize").waitFor({state:"attached"});const part=id=>page.evaluate(id=>settingsPages.open(id),id);await part("settingsLook");
       await page.locator('#settings [data-pref="appearance"]').selectOption("dark");await part("settingsAccess");await page.locator('#settings [data-pref="textSize"]').selectOption("large");await part("settingsEnglish");await page.locator("#englishSize").selectOption("20");
-      assert.deepEqual(await frame.evaluate(()=>[document.documentElement.dataset.theme,document.documentElement.dataset.textSize,JSON.parse(localStorage.lcEnglish).size]),["dark","large",20],"tema e letra chegam ao curso na hora");
+      assert.deepEqual(await frame.evaluate(()=>[document.documentElement.dataset.theme,document.documentElement.dataset.textSize,JSON.parse(top.bigSaved.get("lcEnglish")).size]),["dark","large",20],"tema e letra chegam ao curso na hora");
       await part("settingsAccess");await page.locator('#settings [data-pref="motion"]').selectOption("off");
       assert.deepEqual(await frame.evaluate(()=>{const button=document.querySelector("button");button.style.transition="opacity 1s";return [document.documentElement.dataset.motion,getComputedStyle(button).transitionProperty];}),["off","none"],"Animações: Desativado vale também no curso");
       await page.locator("#appNav [data-part=tutor]").click();await frame.getByText("Seu tutor").waitFor();
@@ -80,7 +78,7 @@ const DIFFERENT={
       assert.equal(await page.evaluate(()=>lanceNativeBack()),false,"na primeira tela do curso, o voltar do Android sai do app");
       await page.locator("#courseSwitch").click();await page.locator("#courseSheet [data-course=chess]").click();
       assert.deepEqual(await page.evaluate(()=>[tab,LanceCourse.current(),document.querySelector("#courseSwitch").getAttribute("aria-label")]),["aprender","chess","Xadrez. Trocar de curso"]);
-      await page.locator("#appNav [data-t=more]").click();assert(await page.locator("#moreLibrary").isVisible());
+      await page.locator("#appNav [data-t=more]").click();assert.equal(await page.locator("#moreLibrary,#appNav [data-t=library]").count(),0,"a Biblioteca é conteúdo: fica em Aprender");
       await page.locator("#courseSwitch").click();await page.locator("#courseSheet [data-course=english]").click();await frame.locator(".en-hero").waitFor();
       // The button says the course and what it does in the language of the app, in both courses.
       assert.deepEqual(await page.evaluate(()=>LanceCourse.COURSES.flatMap(course=>["en","es"].map(language=>UI_MESSAGES[course.name+". Trocar de curso"]?.[language==="en"?0:1]||course.name))),["Chess. Switch course","Ajedrez. Cambiar de curso","English. Switch course","Inglés. Cambiar de curso"]);
@@ -95,20 +93,20 @@ const DIFFERENT={
     {
       const page=await open("english"),frame=await frameOf(page);
       const counts=await frame.evaluate(()=>{
-        const now=Date.now(),D=JSON.parse(localStorage.lcEnglish),ids=EnglishIndex.flatMap(unit=>unit.words).slice(0,6),K=Object.keys(EnglishCoach.K||{});
+        const now=Date.now(),D=JSON.parse(top.bigSaved.get("lcEnglish")),ids=EnglishIndex.flatMap(unit=>unit.words).slice(0,6),K=Object.keys(EnglishCoach.K||{});
         D.cards=Object.fromEntries(ids.map((id,i)=>[id,{lv:i%4,due:now+(i<4?-1:1)*36e5,n:1,err:0}]));
         D.M={...EnglishStore.blank().M,...D.M,pts:{"w:cat":{err:2,dk:0,due:now-5,step:0,opp:3,tr:[],ev:[]},"w:dog":{err:0,dk:0,due:now-5,step:0,opp:3,tr:[],ev:[]},"w:sun":{err:1,dk:0,due:now+36e5,step:0,opp:3,tr:[],ev:[]}},back:{"c5.A1":{n:1,step:0,due:now-5},"c5.A2":{n:1,step:0,due:now+36e5}}};
-        const text=JSON.stringify(D);localStorage.lcEnglish=text;
+        const text=JSON.stringify(D);top.bigSaved.set({lcEnglish:text});
         EnglishStore.load?.();return {want:EnglishCoach.due(D.M,now).length+EnglishCoach.owed(D.M,now).length+ids.filter(id=>D.cards[id].lv>0&&D.cards[id].due<=now).length,text};
       });
-      const seen=await page.evaluate(text=>{localStorage.lcEnglish=text;return englishDueTimes().filter(due=>due<=Date.now()).length;},counts.text);
+      const seen=await page.evaluate(text=>{top.bigSaved.set({lcEnglish:text});return englishDueTimes().filter(due=>due<=Date.now()).length;},counts.text);
       assert(counts.want>=5);assert.equal(seen,counts.want,"a mesma conta que o curso faz");
-      const plan=await page.evaluate(text=>{const plans=[];localStorage.lcEnglish=text;window.LanceNotify={permission:()=>"granted",plan:value=>plans.push(JSON.parse(value)),shown:()=>0,takeOpen:()=>"",dismiss(){},post(){}};notifications.configure({system:true,details:true,studyAt:"19:00"});return plans.at(-1).reminders.find(item=>item.id==="review");},counts.text);
+      const plan=await page.evaluate(text=>{const plans=[];top.bigSaved.set({lcEnglish:text});window.LanceNotify={permission:()=>"granted",plan:value=>plans.push(JSON.parse(value)),shown:()=>0,takeOpen:()=>"",dismiss(){},post(){}};notifications.configure({system:true,details:true,studyAt:"19:00"});return plans.at(-1).reminders.find(item=>item.id==="review");},counts.text);
       assert.match(plan.body,/Revisões prontas: [5-9]/);
       const tap=type=>page.evaluate(type=>{window.LanceNotify.takeOpen=()=>type;lanceNoticeOpen();return [tab,document.documentElement.dataset.course,learnSection];},type);
       assert.deepEqual((await tap("study")).slice(0,2),["english","english"],"o horário de estudo abre o curso em uso");
       await page.evaluate(()=>LanceCourse.go("chess"));assert.deepEqual(await tap("study"),["aprender","chess","training"]);
-      await page.evaluate(text=>{localStorage.lcEnglish=text;},counts.text);assert.deepEqual((await tap("review")).slice(0,2),["english","english"],"só o inglês tem o que rever");
+      await page.evaluate(text=>{top.bigSaved.set({lcEnglish:text});},counts.text);assert.deepEqual((await tap("review")).slice(0,2),["english","english"],"só o inglês tem o que rever");
       await page.context().close();ok("um lembrete para os dois cursos");
     }
     /* o aviso não entra por cima de um exercício: sai quando ele começa e volta quando ele acaba */

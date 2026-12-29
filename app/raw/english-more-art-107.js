@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos das palavras do dia a dia: quem é quem. O que está em coral é a palavra. As peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{at,c,face,flat,GLASS,GOLD,ground,HAIR,HOT,HOT2,house,INK,line,p,person,r,room,shine,SKIN,SKIN2,sky,STONE,street,txt,WALL}=A.kit;
+const bg=(f=WALL)=>flat("M0 0H320V240H0z",f),el=(x,y,a,b,f,t=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${A.kit.S}${t?` transform="rotate(${t} ${x} ${y})"`:""}/>`,big=(d,f,w=15,k=INK)=>line(d,k,w)+line(d,f,w-6),eye=(x,y,q=4)=>c(x,y,q,INK,"");
+A.add({
+"m107:officer": street(196)+at(150,104,1.45,r(-15,46,13,44,"#35505a",4)+r(2,46,13,44,"#35505a",4)+p("M-22 50V10Q-22-2-8-2H8Q22-2 22 10V50z",HOT)+line("M-22 40H22",INK,7)+shine(11,14,.55)+c(0,-20,17,SKIN)+p("M-21-28Q-20-46 0-46T21-28z",HOT2)+r(-22,-31,44,7,INK,3)+shine(0,-38,.4)+eye(-6,-18,2)+eye(7,-18,2)+line("M-6-10Q0-6 7-10",INK,2.4)+big("M-18 8-30 34",HOT,12)+big("M18 8 38-6 36-30",HOT,12)+c(36,-34,7,SKIN)),
+"m107:neighbor": sky()+ground(196)+at(0,0,1,house(14,60,{s:1.05,wall:"#fff"}))+house(182,60,{s:1.05,roof:HOT2})+person(250,130,{s:.95,b:HOT,l:"M-17 8 -34 -14 -32 -34"})+person(66,136,{s:.85,b:"#8dbccb",long:1,r:"M17 8 32 -10 32 -28"})+line("M160 206V150M144 206V156M176 206V156M136 170H184","#fff",6),
+"m107:player": sky()+flat("M0 150H320V240H0z","#8fbf74")+line("M0 150H320",INK,3)+at(136,100,1.4,line("M-8 44-20 80M8 44 44 62",INK,17)+line("M-8 44-20 80M8 44 44 62",SKIN,11)+r(-22,36,44,18,"#fff",3)+p("M-20 40V10Q-20-2-8-2H8Q20-2 20 10V40z",HOT)+txt(0,30,"10",20,"#fff")+c(0,-20,17,SKIN)+p("M-18-24C-20-50 20-50 18-24 10-34-8-35-18-24z",HAIR)+eye(-6,-20,2)+eye(7,-20,2)+line("M-6-12Q0-7 7-12",INK,2.4)+big("M-18 8-38 22",HOT,12)+big("M18 8 36-6",HOT,12))+at(236,190,1.1,c(0,0,20,"#fff")+p("M0-9 9-2 5 8H-5L-9-2z",INK)+line("M0-9V-19M9-2 18-6M5 8 11 16M-5 8-11 16M-9-2-18-6",INK,3)),
+"m107:gentleman": street(200)+at(150,112,1.4,r(-15,46,13,44,INK,3)+r(2,46,13,44,INK,3)+p("M-22 60V10Q-22-2-8-2H8Q22-2 22 10V60L8 50H-8z",HOT)+p("M-9-2 0 20 9-2z","#fff")+p("M-9 1V9L0 5 9 9V1L0 5z",INK)+c(0,-20,17,SKIN)+eye(-6,-20,2)+eye(7,-20,2)+line("M-9-10Q-4-14 0-10 4-14 9-10",INK,3.4)+r(-15,-62,30,30,INK,2)+r(-24,-34,48,7,INK,3)+line("M-14-40H14",HOT,5)+big("M-18 8-30 32",HOT,12)+big("M18 8 32 30",HOT,12)+line("M34 32V88",INK,7)+c(34,30,6,GOLD)),
+"m107:journalist": bg("#dfe6ee")+person(104,104,{s:1.4,b:HOT,r:"M17 8 44 -4"})+line("M160 104 178 84",INK,11)+c(180,80,13,INK)+r(150,100,.1,.1,INK)+person(238,116,{s:1.2,b:"#5a7a84",k:SKIN2,h:INK})+at(40,60,1,r(-26,-18,52,34,INK,5)+c(0,0,11,GLASS)+r(-16,-26,18,10,INK,2)),
+"m107:infant": bg("#fbe9dc")+at(160,136,1.6,el(0,30,46,24,HOT)+c(0,-20,30,SKIN)+p("M-8-49Q4-60 8-46 2-42-2-42z",HAIR)+eye(-10,-20,2.8)+eye(10,-20,2.8)+c(0,-8,8,"#8dbccb")+c(0,-8,3.5,"#fff","")+big("M-26 20-42 6",HOT,13)+big("M26 20 42 6",HOT,13)),
+"m107:servant": room("#e9efe6")+person(150,104,{s:1.4,b:HOT,r:"M17 8 42 -8",bib:"#fff"})+at(218,84,1,el(0,0,40,8,STONE)+p("M-24-4Q-22-32 0-32T24-4z",STONE)+c(0,-36,5,STONE)),
+"m107:listener": bg("#fbe9dc")+face(150,126,1.6,{h:HAIR,shut:1})+line("M80 124Q74 34 150 32T226 124",INK,13)+line("M80 124Q74 34 150 32T226 124",HOT2,7)+r(64,104,28,50,HOT,10)+r(208,104,28,50,HOT,10)+line("M268 70V104M268 70l20-6v28",GOLD,6)+c(262,106,8,GOLD,"")+c(282,94,8,GOLD,""),
+});
+})(typeof window!=="undefined"?window:globalThis);

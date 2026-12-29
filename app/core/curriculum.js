@@ -218,7 +218,7 @@ function openCurriculumRecommendation(item){
 }
 
 function studyCurriculumFromReview(unit,game,ply,evidence,stage="example",fromPlan=false) {
-  const stableId=historyIds.get(game);
+  const stableId=historyIds.get(game), from=R?.from;
   selectTab("aprender");
   openLearn("curriculum");
   const returnToReview=()=>{
@@ -226,7 +226,7 @@ function studyCurriculumFromReview(unit,game,ply,evidence,stage="example",fromPl
       (stableId!==undefined&&historyIds.get(game)===stableId?game:null);
     if (!entry) return selectTab("hist");
     openHistoryGame(entry);
-    R.self=false;
+    R.self=false;R.from=from;
     go(ply);
     $("#ml .cur")?.focus();
   };

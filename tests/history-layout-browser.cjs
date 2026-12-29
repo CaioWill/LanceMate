@@ -17,6 +17,10 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  await p.locator(".history-item").first().waitFor();assert.equal(await p.locator(".history-item").count(),3);
  assert.deepEqual(await p.locator("#hl .stats-outcome strong").allTextContents(),["1","1","1"]);
  assert.equal(await p.locator(".rating-chart").count(),1);await geometry();await axe("populated");
+ // The games come first: the growth and the import wait folded, and the first game is already on the first screen of a common phone.
+ const first=await p.evaluate(()=>({folds:[...document.querySelectorAll("#hl .history-fold")].map(fold=>fold.open),top:document.querySelector(".history-item").getBoundingClientRect().top+scrollY,screen:innerHeight,more:[...document.querySelectorAll(".history-more")].every(more=>more.hidden),go:document.querySelector(".history-go").checkVisibility()}));
+ assert.deepEqual([first.folds,first.more,first.go],[[false,false],true,true]);if(height>=800)assert(first.top<first.screen,JSON.stringify(first));
+ await p.locator("[data-history-fold=evolution] > summary").click();
  const expanded=async scope=>{
    const tables=p.locator(scope+" .stats-breakdown");
    assert.equal(await tables.count(),3);
@@ -47,11 +51,12 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  await openHistory(p);await p.locator("#historyFilterStatus").waitFor();
 
  await p.locator("#statsPeriod").selectOption("30");assert.deepEqual(await p.locator("#hl .stats-outcome strong").allTextContents(),["1","1","0"]);await p.locator("#statsPeriod").selectOption("all");
- // The star is one drawing of the app: only the outline, or filled in the favorite. Its box is as tall as the game, and the two buttons under it are equal.
+ // The star is one drawing of the app: only the outline, or filled in the favorite. The star and the three dots share one column, and the two buttons behind the dots are equal.
+ for(const dots of await p.locator(".history-dots").all()){await dots.click();assert.equal(await dots.getAttribute("aria-expanded"),"true");}
  const cards=await p.evaluate(()=>[...document.querySelectorAll(".history-item")].map(item=>{
    const box=node=>node.getBoundingClientRect(),star=item.querySelector(".st"),mark=star.querySelector("svg.icon"),open=box(item.querySelector(".history-open")),at=box(star),ink=mark&&box(mark),[one,two]=[...item.querySelectorAll(".history-actions button")].map(box),entry=box(item.querySelector(".history-entry"));
    const text=item.querySelector(".tasktext"),area=box(text),dots=[...text.querySelectorAll(".history-line i")].filter(dot=>dot.checkVisibility()).map(dot=>{const d=box(dot),fact=dot.parentElement,row=[...fact.parentElement.children].filter(other=>other!==fact&&Math.abs(box(other).top-box(fact).top)<4);return innerWidth>560||row.length>0||d.right<=area.left+1;});
-   return {star:star.textContent===""&&Math.abs(at.width-44)<=1&&Math.abs(at.height-open.height)<=1&&at.height>=44,mark:Boolean(ink)&&Math.abs(ink.left+ink.width/2-at.left-at.width/2)<=1&&Math.abs(ink.top+ink.height/2-at.top-at.height/2)<=1,filled:(getComputedStyle(mark??star).fill!=="none")===(star.getAttribute("aria-pressed")==="true"),
+   return {star:star.textContent===""&&Math.abs(at.width-44)<=1&&at.height>=44&&(d=>Math.abs(d.left-at.left)<=1&&d.width===at.width&&d.height>=44&&d.top>=at.bottom&&d.bottom<=open.bottom+1)(box(item.querySelector(".history-dots"))),mark:Boolean(ink)&&Math.abs(ink.left+ink.width/2-at.left-at.width/2)<=1&&Math.abs(ink.top+ink.height/2-at.top-at.height/2)<=1,filled:(getComputedStyle(mark??star).fill!=="none")===(star.getAttribute("aria-pressed")==="true"),
      pair:Math.abs(one.width-two.width)<=1&&Math.abs((one.left-entry.left)-(entry.right-two.right))<=1&&one.height===two.height,dots:dots.every(Boolean),lines:text.querySelectorAll(".history-line").length===3};
  }));
  assert.equal(cards.length,3);for(const card of cards)assert.deepEqual(card,{star:true,mark:true,filled:true,pair:true,dots:true,lines:true},[width,theme,language].join(" "));
@@ -61,7 +66,7 @@ for(const [width,height,touch] of [[320,640,true],[390,844,true],[844,390,true],
  await p.waitForFunction(()=>document.querySelectorAll(".history-item").length===4);await p.locator(".history-item").first().locator("select").selectOption("w");await p.waitForFunction(()=>historyPageGames[0].mine==="w");
  await p.locator(".history-item").first().locator(".history-open").click();assert.deepEqual(await p.evaluate(()=>[tab,R.g.players[0],R.g.mv.length,R.g.mine]),["rev","Ana",2,"w"]);
  await openHistory(p);await p.locator(".history-item").first().waitFor();assert.equal(await p.locator(".history-item").count(),4);
- await p.locator(".history-item").first().locator("[data-delete-history]").click();await p.locator("#historyDeleteCancel").click();assert.equal(await p.locator(".history-item").count(),4);
+ await p.locator(".history-item").first().locator(".history-dots").click();await p.locator(".history-item").first().locator("[data-delete-history]").click();await p.locator("#historyDeleteCancel").click();assert.equal(await p.locator(".history-item").count(),4);
  assert.deepEqual(errors,[]);console.log("PASS history",width,height,theme,language);
  }finally{await c.close()}}
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

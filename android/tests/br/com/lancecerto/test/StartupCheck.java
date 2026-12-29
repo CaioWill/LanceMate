@@ -826,7 +826,7 @@ public final class StartupCheck extends Instrumentation {
     private void checkLichessBroadcast(WebView web) throws InterruptedException {
         awaitJs(web,"((document.querySelector('#appNav [data-t=jogar]').click(),document.querySelector('#playOpenLive').click()),tab==='broadcast')");
         awaitJs(web,"broadcast.tours.some(tour=>tour.kind==='Encerrados') && !broadcast.loading");
-        awaitJs(web,"(() => {const tour=broadcast.tours.find(item=>item.kind==='Encerrados');"
+        awaitJs(web,"(() => {document.querySelector('[data-live-section=events]').click();const tour=broadcast.tours.find(item=>item.kind==='Encerrados');"
                 + "[...document.querySelectorAll('[data-live-tour]')].find(button=>button.dataset.liveTour===tour.id).click();return true;})()");
         awaitJs(web,"!broadcast.loading && broadcast.tour?.rounds?.some(round=>round.finished)");
         awaitJs(web,"(() => {const round=[...broadcast.tour.rounds].reverse().find(item=>item.finished);"
@@ -835,8 +835,8 @@ public final class StartupCheck extends Instrumentation {
         awaitJs(web,"(() => {const game=broadcast.games.find(item=>item.moves.length>1);"
                 + "[...document.querySelectorAll('[data-live-game]')].find(button=>button.dataset.liveGame===game.id).click();"
                 + "window.lcLiveOfficial={fen:g.fen(),index:broadcast.index};return true;})()");
-        awaitJs(web,"(() => {const moves=document.querySelector('#liveMoves');moves.value='0';"
-                + "moves.dispatchEvent(new Event('change'));return broadcast.index===0&&lcLiveOfficial.index>0;})()");
+        awaitJs(web,"(() => {document.querySelector('[data-live-ply=\"0\"]').click();"
+                + "return broadcast.index===0&&lcLiveOfficial.index>0;})()");
         awaitJs(web,"(document.querySelector('#liveBranch').click(),!!broadcast.branch)");
         awaitJs(web,"(() => {const move=g.moves({verbose:true})[0];if (!move) return false;"
                 + "submitMove(move);return true;})()");
@@ -1768,9 +1768,9 @@ public final class StartupCheck extends Instrumentation {
         awaitJs(web,"roomRealtime?.topic==='realtime:lance-social' && roomRealtime.ready && "
                 + "!roomRealtime.dirty && !socialWork.has(socialInbox) && (clearTimeout(socialTimer),true)");
         signalRealtimeReady();
-        awaitJs(web,"!![...socialInbox.querySelectorAll('.social-contacts button')].find(button=>button.textContent==='Aceitar')");
+        awaitJs(web,"!![...socialInbox.querySelectorAll('.social-invites button')].find(button=>button.textContent==='Aceitar')");
         awaitJs(web,"(() => {"
-                + "[...socialInbox.querySelectorAll('.social-contacts button')].find(button=>button.textContent==='Aceitar').click();"
+                + "[...socialInbox.querySelectorAll('.social-invites button')].find(button=>button.textContent==='Aceitar').click();"
                 + "return true;})()");
         awaitJs(web,"!!socialInbox.querySelector('.social-invites button')");
         awaitJs(web,"(socialInbox.querySelector('[data-social-close]').click(), !socialInbox?.open)");

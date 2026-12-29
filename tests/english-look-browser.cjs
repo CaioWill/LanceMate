@@ -9,14 +9,14 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
   const open=async(items,{w=390,h=844,theme="light",size="normal",...change}={})=>{
     const c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,reducedMotion:"reduce",serviceWorkers:"block",colorScheme:theme});
     await c.addInitScript(([d,theme,size])=>{
-      if(!localStorage.lcEnglish){localStorage.lcEnglish=d;localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({appearance:theme,textSize:size});}
+      if(!localStorage.t_ingles){localStorage.t_ingles=1;localStorage.lcEnglish=d;localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({appearance:theme,textSize:size});}
       window.__voz=[];window.LanceVoice={disponivel:()=>true,falar(t){window.__voz.push(t);},parar(){}};
     },[JSON.stringify({...studied(),began:true,...change,ses:{title:"Prova",at:Date.now(),i:0,hit:{},add:0,res:[],st:"ask",try:0,items}}),theme,size]);
     const p=inCourse(await c.newPage());p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));
     await p.goto(EN);await p.locator("[data-a=focus]").first().click();await p.locator(".en-bar").waitFor();return p;
   };
   const shut=p=>p.context().close(),see=async p=>{await p.locator("[data-a=dunno]").first().click();await p.locator(".en-res .en-t").first().waitFor();};
-  const word=(p,w)=>p.locator(".en-res .en-t").filter({hasText:new RegExp("^"+w+"$","i")}).first(),win=p=>p.locator(".en-look"),kept=p=>p.evaluate(()=>{const d=JSON.parse(localStorage.lcEnglish);return Object.keys(d.extra||{});});
+  const word=(p,w)=>p.locator(".en-res .en-t").filter({hasText:new RegExp("^"+w+"$","i")}).first(),win=p=>p.locator(".en-look"),kept=p=>p.evaluate(()=>{const d=JSON.parse(top.bigSaved.get("lcEnglish"));return Object.keys(d.extra||{});});
   const tap=async(p,w)=>{await word(p,w).click();await p.locator(".en-exs h3,.en-keep button").first().waitFor();await p.waitForTimeout(120);};
   const said=(p,wait=250)=>p.waitForTimeout(wait).then(()=>p.evaluate(()=>window.__voz.splice(0)));
   const model=(p,id)=>p.evaluate(id=>window.EnglishPoints.units.flatMap(window.EnglishPoints.sentences).find(s=>s.id===id).model,id);
@@ -40,7 +40,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     await tap(p,"work");await p.waitForTimeout(400);await p.app.mouse.click(195,12);assert.equal(await win(p).count(),0);assert.equal(await p.locator(".en-said").count(),1);
     /* guardar: a expressão inteira, na forma de dicionário, com a frase */
     await tap(p,"gotten home");await p.locator("[data-look=keep]").click();assert.ok(await p.locator("[data-look=keep]").isDisabled());assert.match(await win(p).innerText(),/Guardada nos seus cartões/);
-    const x=await p.evaluate(()=>{const d=JSON.parse(localStorage.lcEnglish);return [d.extra["x:get home"],d.cards["x:get home"].lv];});assert.deepEqual(x,[{en:"get home",pt:"chegar em casa",form:"gotten home",s:[m,"Minha esposa acabou de chegar do trabalho."]},1]);
+    const x=await p.evaluate(()=>{const d=JSON.parse(top.bigSaved.get("lcEnglish"));return [d.extra["x:get home"],d.cards["x:get home"].lv];});assert.deepEqual(x,[{en:"get home",pt:"chegar em casa",form:"gotten home",s:[m,"Minha esposa acabou de chegar do trabalho."]},1]);
     await p.locator("[data-look=close]").click();await tap(p,"gotten home");assert.ok(await p.locator("[data-look=keep]").isDisabled(),"já guardada");await p.locator("[data-look=close]").click();
     /* palavrinha não vira cartão */
     await tap(p,"from");assert.equal(await p.locator("[data-look=keep]").count(),0);await p.locator("[data-look=close]").click();

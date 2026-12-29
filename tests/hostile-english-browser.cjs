@@ -6,9 +6,9 @@ require("./silencio.cjs");
 const assert=require("node:assert/strict"),{chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright"),{inCourse,frameOf}=require("./english-page.cjs"),{STATES,studied}=require("./english-states.cjs");
 const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",EN=base+"raw/english.html",origin=new URL(base).origin;
 const RUN="(window.top.__furo=window.top.__furo||[]).push(1)";
-const ATTACK=`<img src=x-furo onerror="${RUN}">"' data-furo="1" onfocus="${RUN}" autofocus x='<svg data-furo onload="${RUN}">`;
+const ATTACK=`<img src=x-furo onerror="${RUN}">"' data-furo="1" onfocus="${RUN}" autofocus x='<svg data-furo onload="${RUN}"><iframe srcdoc="<script>${RUN}</script>"></iframe>`;
 const LISTEN=()=>{ // vê também a peça que aparece e some
-  const bad=()=>document.querySelector("[data-furo],[src*='x-furo'],[onerror],[onfocus],[onload]"),look=()=>{const e=bad();if(e)(window.top.__furo=window.top.__furo||[]).push(e.outerHTML.slice(0,120));};
+  const bad=()=>document.querySelector("[data-furo],[src*='x-furo'],[onerror],[onfocus],[onload],iframe[srcdoc]"),look=()=>{const e=bad();if(e)(window.top.__furo=window.top.__furo||[]).push(e.outerHTML.slice(0,120));};
   new MutationObserver(look).observe(document,{subtree:true,childList:true,attributes:true});};
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]}),bad=[],out=[];let screens=0,shown=0,fields=0;
@@ -17,7 +17,7 @@ const LISTEN=()=>{ // vê também a peça que aparece e some
   const literal=p=>p.evaluate(()=>(document.querySelector(".en-main")?.textContent||"").includes("<img src=x-furo"));
   try{
     const c=await browser.newContext({viewport:{width:390,height:820},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});await guard(c);
-    await c.addInitScript(()=>{localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};});
+    await c.addInitScript(()=>{localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};});
     const p=inCourse(await c.newPage()),errors=[];p.setDefaultTimeout(8000);p.on("pageerror",e=>errors.push(e.message));await p.goto(EN);
     const open=async(d,where)=>{await p.evaluate(s=>sessionStorage.setItem("seed",s),JSON.stringify(d));const app=p.app;await app.reload();
       const fine=await app.waitForFunction(()=>{const f=document.querySelector("#englishFrame");return !document.documentElement.dataset.startup&&f?.contentWindow?.EnglishCourse&&f.contentDocument.querySelector(".en-main")?.textContent.trim();},null,{timeout:4000}).then(()=>true,()=>false);
@@ -50,18 +50,23 @@ const LISTEN=()=>{ // vê também a peça que aparece e some
 
     // 3. cópia de segurança alterada: um campo de cada vez leva o ataque, no valor e no nome
     const full=studied();STATES.find(x=>x[0]==="fim-da-sessao")[1](full);full.extra={"x:heavy":{en:"heavy",pt:"pesado",form:"heavy",s:["He lifted a heavy box.","Ele levantou uma caixa pesada."]}};full.cards["x:heavy"]={lv:2,due:0,n:2,err:0};
-    full.free={"23.F":"I went home."};full.short={1:{on:1,ids:["1.A1"]}};full.serie={"1.A":{n:3,at:1}};full.book={"1":1};full.quiz={"1q0":1};full.ref={1:1};full.fala={n:3,at:Date.now()};full.contest=[{id:"1.A1",resp:"x"}];
+    full.free={"23.F":"I went home."};full.short={1:{on:1,ids:["1.A1"]}};full.serie={s1:{e:1,l:0,seen:1,done:{0:{ok:2}}}};full.book={b1:{c:1,p:0,seen:1,done:{0:{ok:2}}}};full.estudo={friends:{seen:1,done:{0:{ok:2},1:{ok:1}}}};for(const x of Object.values(full.M.pts))Object.assign(x,{opp:3,err:1,dk:0});full.M.pts[Object.keys(full.M.pts)[0]].ev=[];full.quiz={"1q0":1};full.ref={1:1};full.fala={n:3,at:Date.now()};full.contest=[{id:"1.A1",resp:"x"}];
     full.calls={n:2,u:["1"],rever:[{antes:"I has",depois:"I have",porque:"Com I, use have.",ts:Date.now()}]};full.reports=[{id:"r1",at:Date.now(),where:"1.A1",text:"x",kind:"frase"}];full.slow=2;
     const kinds=new Map(),walk=(x,path)=>{if(x&&typeof x==="object"){for(const [k,v] of Object.entries(x))walk(v,[...path,k]);}else{const name=path.map((k,i)=>Array.isArray(path.slice(0,i).reduce((o,q)=>o[q],full))||["pts","done","cards","back","days","steps","tal","hit","extra"].includes(path[i-1])?"*":k).join(".");(kinds.get(name)||kinds.set(name,[]).get(name)).push(path);}};walk(full,[]);
     assert(kinds.size>50,"campos guardados: "+kinds.size);
-    const poisoned=async(what,d)=>{if(!await open(d,what))return;await check(p,what);await tabs(what);if(d.ses&&await click("focus")){await check(p,what+" › sessão");for(const a of ["dunno","next"])if(await click(a))await check(p,what+" › "+a);}};
+    // as listas do livro, da série e do estudo, onde os acertos guardados aparecem escritos
+    const stories=async where=>{for(const steps of [["livro",'data-i="0"'],["serieabre",'data-i="0"'],["estudo",'data-t="serie"',"estudoobra",'data-u="friends"']]){
+      if(await p.locator("[data-a=exit]").count())await click("exit");await p.evaluate(()=>{if(!document.querySelector("dialog[open]"))window.EnglishCourse.tab("explorar");});const ran=await p.evaluate(async steps=>{const h=window.EnglishApp??window,out=[];for(let i=0;i<steps.length;i+=2){let b=null;for(let n=0;n<40&&!b;n++){b=document.querySelector(`[data-a=${steps[i]}][${steps[i+1]}]`)??document.querySelector(`[data-a=${steps[i]}]`);if(!b)await new Promise(done=>setTimeout(done,25));}if(!b)return out;b.click();out.push(steps[i]);await new Promise(done=>setTimeout(done,120));}return out;},steps);
+      if(ran.length===steps.length/2)lists.add(steps[0]);if(await literal(p))shown++;await check(p,where+" › "+steps[0]);}},lists=new Set();
+    const poisoned=async(what,d)=>{if(!await open(d,what))return;await check(p,what);await tabs(what);if(/book|serie|estudo/.test(what))await stories(what);if(d.ses&&await click("focus")){await check(p,what+" › sessão");for(const a of ["dunno","next"])if(await click(a))await check(p,what+" › "+a);}};
     for(const [name,paths] of kinds){const d=JSON.parse(JSON.stringify(full));for(const q of paths)q.slice(0,-1).reduce((o,k)=>o[k],d)[q.at(-1)]=ATTACK;await poisoned("cópia, "+name,d);}
     for(const box of ["cards","extra","steps","quiz","short","ref","free","book","serie","modes"]){const d=JSON.parse(JSON.stringify(full));d[box]={...d[box],[ATTACK]:Object.values(d[box]||{})[0]??1,["x:"+ATTACK]:Object.values(d[box]||{})[0]??1};await poisoned("cópia, nome em "+box,d);}
     for(const box of ["pts","done","back","days"]){const d=JSON.parse(JSON.stringify(full));d.M[box][ATTACK]=d.M[box]["w:"+ATTACK]=Object.values(d.M[box])[0]??1;await poisoned("cópia, nome em M."+box,d);}
+    assert.deepEqual([...lists].sort(),["estudo","livro","serieabre"],"as três listas precisam abrir");
     // sessão salva no meio, com a correção na tela: cada campo dela também
     for(const name of ["erro","certa","pode-estar-certa","ditado-quase","cartao-quase","escrita-livre-falta","fim-da-sessao","aula-comparou","encurtar"]){
       const s=STATES.find(x=>x[0]===name);assert(s,name);const d=studied();s[1]?.(d);await open(d);await s[2]?.(p);await p.waitForTimeout(50);
-      const kept=JSON.parse(await p.evaluate(()=>localStorage.getItem("lcEnglish"))),leaves=new Map();if(!kept.ses)continue;
+      const kept=JSON.parse(await p.evaluate(()=>top.bigSaved.get("lcEnglish"))),leaves=new Map();if(!kept.ses)continue;
       const dig=(x,path)=>{if(x&&typeof x==="object")for(const [k,v] of Object.entries(x))dig(v,[...path,k]);else if(path.at(-1)!=="undo"){const n=path.map(k=>/^\d+$/.test(k)?"*":k).join(".");(leaves.get(n)||leaves.set(n,[]).get(n)).push(path);}};dig(kept.ses,["ses"]);fields+=leaves.size;
       for(const [leaf,paths] of leaves){const x=JSON.parse(JSON.stringify(kept));for(const q of paths)q.slice(0,-1).reduce((o,k)=>o[k],x)[q.at(-1)]=ATTACK;if(!await open(x,name+" salva, "+leaf))continue;await check(p,name+" salva, "+leaf);if(await click("focus"))await check(p,name+" salva, "+leaf+" › sessão");}}
     for(const i of [-1,99]){const d=JSON.parse(JSON.stringify(full));d.ses.i=i;await poisoned("sessão na posição "+i,d);}

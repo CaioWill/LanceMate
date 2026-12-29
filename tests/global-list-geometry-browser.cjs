@@ -9,7 +9,7 @@ const pages=[
  ["Mais",()=>selectTab("more"), "#morePage .task"],
  ["Biblioteca",()=>{selectTab("aprender");openLearn("masters")}, ".library-shortcuts > .task"],
  ["Finais",()=>{selectTab("aprender");openLearn("endings")}, ".study-catalog .task"],
- ["Aberturas",()=>{selectTab("aprender");openLearn("openings")}, "#lib button.it"],
+ ["Aberturas",()=>{selectTab("aprender");openLearn("openings")}, "#lib button.task"],
  ["Jogar",()=>selectTab("jogar"), "#playSetup .playextra > .task"],
  ["Modalidades",()=>{}, "#playSetup .playrow"]
 ];

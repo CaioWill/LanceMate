@@ -40,7 +40,7 @@ const cases={
   async "conta nova nos dois aparelhos vazios: o primeiro a guardar chega no outro sem reabrir"(x){
     const {device,enter,play,answer,calm,until,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);await enter(b);await enter(a);await until(b,()=>accountSync.state().line,null,"escutando");
     const calls=server.log.length;await b.waitForTimeout(3000);assert.equal(server.log.length,calls,"vazio e ainda pedindo");
-    const id=await play(a,["e4"]);await answer(a,"Guardar seu progresso na conta?","Guardar");await until(b,has,id,"a primeira partida da conta",8000);await calm(b);assert.equal(await b.locator("dialog[open]").count(),0);
+    const id=await play(a,["e4"]);await until(b,has,id,"a primeira partida da conta",8000);assert.equal(await a.locator("dialog[open]").count(),0,"perguntou o que já era da conta");await calm(b);assert.equal(await b.locator("dialog[open]").count(),0);
   },
   async "fechado à força antes de o Android gravar: o texto novo volta da conta, e o velho não vai por cima"(x){
     const {device,enter,play,answer,calm,until,equal}=x,a=await device("celular",phone),b=await device("tablet",tablet),n={id:"d".repeat(32),fen:"8/8/8/8/8/8/8/K1k5 w - - 0 1",title:"T",question:""};
@@ -103,7 +103,7 @@ const cases={
   async "apagar a cópia: o outro para e pergunta, e nenhum aparelho perde nada"(x){
     const {device,enter,play,answer,calm,until,view,server}=x,a=await device("celular",phone),b=await device("tablet",tablet);
     await play(a,["e4","e5"]);await enter(a);await answer(a,"Guardar seu progresso na conta?","Guardar");await calm(a);await enter(b);await until(b,()=>H.length===1,null,"recebe");await calm(b);await until(b,()=>accountSync.state().line,null,"linha");
-    await a.evaluate(()=>openSync());await a.locator("#syncDelete").click();await answer(a,"Apagar os dados da conta?","Apagar");await a.waitForFunction(()=>/Cópia apagada/.test(document.querySelector(".account-sync-dialog .social-status").textContent));
+    await a.evaluate(()=>openSync());await a.locator(".sync-delete > summary").click();await a.locator("#syncDelete").click();await answer(a,"Apagar os dados da conta?","Apagar");await a.waitForFunction(()=>/Cópia apagada/.test(document.querySelector(".account-sync-dialog .social-status").textContent));
     await answer(b,"Continuar guardando na conta?","Parar");await b.waitForTimeout(1500);for(const p of [a,b])assert.equal((await view(p)).games.length,1);
     assert.deepEqual((await server.db.query("select payload from public.account_sync")).rows[0].payload,{},"o outro aparelho não devolveu a cópia sozinho");
     await b.evaluate(()=>openSync());await b.locator(".sync-switch").click();await calm(b);assert.equal((await server.db.query("select payload from public.account_sync")).rows[0].payload.history.lch.length,1);

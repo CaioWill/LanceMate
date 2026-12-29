@@ -55,6 +55,7 @@
     <string name="notice_match">Partidas</string>
     <string name="notice_tournament">Torneios</string>
     <string name="notice_study">Estudos</string>
+    <string name="notice_follow">Jogadores seguidos</string>
     <string name="notice_review">Revisões</string>
     <string name="notice_update">Atualizações</string>
     <string name="notice_update_body">LanceMate %1$s está pronto para instalar. Toque para abrir.</string>
@@ -67,8 +68,12 @@
     <plurals name="widget_days_row"><item quantity="one">dia seguido</item><item quantity="other">dias seguidos</item></plurals>
     <plurals name="widget_days_best"><item quantity="one">Recorde: %1$d dia</item><item quantity="other">Recorde: %1$d dias</item></plurals>
     <string name="widget_days_done">Hoje já contou</string>
+    <string name="widget_days_evening">Ainda dá tempo de estudar</string>
+    <string name="widget_days_late">Estude antes da meia-noite</string>
+    <string name="widget_days_act">Estudar</string>
+    <plurals name="widget_days_short"><item quantity="one">dia · até 0h</item><item quantity="other">dias · até 0h</item></plurals>
     <string name="widget_days_open">Falta a lição de hoje</string>
-    <string name="widget_days_again">Volte quando quiser</string>
+    <string name="widget_days_again">Que tal recomeçar?</string>
     <string name="widget_days_start">Comece hoje</string>
     <string name="widget_go">Continuar</string>
     <string name="widget_call_name">Ligação em inglês</string>
@@ -76,8 +81,8 @@
     <string name="widget_call_go">Ligar</string>
     <string name="widget_call_line">Conversar em inglês</string>
     <string name="widget_call_say">Ligar para %1$s, em inglês</string>
-    <string name="widget_call_ask">Quem vai aparecer no widget?</string>
-    <string name="widget_call_ai">São personagens com inteligência artificial, não pessoas.</string>
+    <string name="widget_call_ask">Quem aparece nos widgets?</string>
+    <string name="widget_call_ai">A escolha vale para todos os widgets com personagem. São personagens com inteligência artificial, não pessoas.</string>
     <string name="widget_admin_name">Administração</string>
     <string name="widget_admin_about">Só números: o que espera pela equipe</string>
     <string name="widget_admin_content">Relatos novos</string>

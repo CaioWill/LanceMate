@@ -19,7 +19,7 @@ const appNotice=(()=>{
   /* {id, title, body, icon, picture, stay, act(), gone(), waited()}: gone when it left for good, waited when something started
      and it has to come back later. picture is an element in place of the icon, and wide puts it under the words; body can be an element too. */
   function show(notice) {
-    if (busy()) {queueMicrotask(()=>notice.waited?.());return notice;}
+    if (busy(notice)) {queueMicrotask(()=>notice.waited?.());return notice;}
     if (shown()) {queue.push(notice);if (queue.length>ROOM) queue.shift();return notice;}
     draw(notice);return notice;
   }
@@ -91,12 +91,13 @@ const appNotice=(()=>{
     notice.gone?.();
     if (queue.length) setTimeout(next,260);
   }
-  function next() {if (!shown()&&queue.length&&!giveWay()) draw(queue.shift());}
-  /* A game, a lesson or a window started: everything leaves at once, before the screen changes, and who sent it is told. */
+  function next() {if (shown()||!queue.length) return;giveWay();if (queue.length) draw(queue.shift());}
+  /* A game, a lesson or a window started: what cannot stay leaves at once, before the screen changes, and who sent it is told. */
   function giveWay() {
-    if (!busy()) return false;
-    const waiting=[...(shown()?[current.notice]:[]),...queue];queue=[];
-    if (current) {const here=current;off(here);here.node.remove();}
+    const waiting=[...(shown()?[current.notice]:[]),...queue].filter(notice=>busy(notice));
+    if (!waiting.length) return Boolean(busy());
+    queue=queue.filter(notice=>!waiting.includes(notice));
+    if (current&&waiting.includes(current.notice)) {const here=current;off(here);here.node.remove();}
     for (const notice of waiting) notice.waited?.();
     return true;
   }

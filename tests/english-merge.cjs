@@ -53,10 +53,17 @@ const fs=require("node:fs"),raw=__dirname+"/../app/raw/",B=require(raw+"english-
 // e, junto, as mil palavras mais usadas, com a frase de cada uma
 globalThis.EnglishMoreSets=new Function(fs.readFileSync(raw+"english-more-index.js","utf8")+";return EnglishMoreSets;")();const more=require("../app/core/english-more.js");globalThis.EnglishMoreSets.forEach((_,i)=>new Function("EnglishMore",fs.readFileSync(raw+`english-more-${i+1}.js`,"utf8"))(more));
 const ids=[...B.units.flatMap(B.sentences),...B.R,...more.sentences()].map(x=>x.id),words=[...B.words,...more.words()].map(w=>w.id||w[0]);assert(ids.length>7000&&words.length>=2450);
-const full=store.blank();full.began=true;ids.forEach((id,i)=>full.M.done[id]={ok:i%9>0,ts:clock-i*61e3,times:1+i%4});for(const w of words)full.cards[w]={lv:4,due:clock,n:12,err:3,run:3,last:clock};
+let full=store.blank();full.began=true;ids.forEach((id,i)=>full.M.done[id]={ok:i%9>0,ts:clock-i*61e3,times:1+i%4});for(const w of words)full.cards[w]={lv:4,due:clock,n:12,err:3,run:3,last:clock};
 const heavy=()=>({opp:40,err:9,days:["2026-12-1","2026-12-2","2026-12-13"],step:-1,due:clock,run:3,ev:Array.from({length:6},(_,k)=>({ts:clock-k,id:"12.D"+k,resp:"She has been waiting for the bus since morning.",right:"She has been waiting for the bus since this morning."})),lesson:1,dk:2,kd:["2026-11-30"],mb:[clock-5,clock],tr:Array.from({length:40},(_,k)=>[clock-4e6+k*1e5,k%3])});
 for(const p of [...Object.keys(B.P),...words.map(w=>"w:"+w)])full.M.pts[p]=heavy();
 for(let i=0;i<300;i++)full.M.log.push({id:"12.D"+i,ok:false,state:"errada",resp:"She has been waiting for the bus since morning.",right:"She has been waiting for the bus since this morning.",p:["perfcont"],ts:clock-i});
+// As 5.000 palavras, no pior caso, não cabem na cópia que a 1.3.5 lê: ela não é cortada, e o progresso inteiro vai para os arquivos da conta (vault.js).
+const all=full,Format=require("../app/core/vault-format.js");assert(words.length>=5000,"palavras: "+words.length);assert.equal(pack(all),null,"cortou o que não cabe em vez de dizer");
+const inFile=(async()=>{const now=globalThis.EnglishMerge?.full??require("../app/core/english-merge.js").full,every=now(all),file=await Format.encode(every),back=await Format.decode(file);assert.deepEqual(back,every,"o arquivo não guardou tudo");
+  assert.equal(Object.keys(back.cards).length,words.length);assert.equal(Object.keys(back.M.done).length,ids.length);assert(file.length<4e6,"o arquivo passa do limite de 4 MB");return file.length;})();
+// Com o tanto da versão de 3.000 palavras, ela ainda cabe, e nada do que a pessoa fez sai.
+const FIRST=3000,DONE=8649,kept=new Set(words.slice(0,FIRST)),some=o=>Object.fromEntries(Object.entries(o).filter(([p])=>!p.startsWith("w:")||kept.has(p.slice(2))));
+full={...all,cards:Object.fromEntries(Object.entries(all.cards).filter(([w])=>kept.has(w))),M:{...all.M,done:Object.fromEntries(Object.entries(all.M.done).slice(0,DONE)),pts:some(all.M.pts)}};
 const loose=pack(full,Infinity),whole=size(loose),sent=pack(full),got=open(sent);
 assert(sent&&size(sent)<=LIMIT,"o curso inteiro não cabe");
 // escrito curto e lido de volta, nada muda: nem frase, nem cartão, nem regra
@@ -80,4 +87,4 @@ assert.deepEqual(merge(store.blank(),{v:2,M:{done:{"9.A1":[1,55,2]}},cards:{w:{l
 // tirada dos cartões em um aparelho: some no outro, na mesma ordem ou na contrária, e só volta se a palavra foi estudada depois
 {const one={v:2,cards:{w:{lv:3,due:9,n:4,err:1,last:50}}},off={v:2,cards:{w:{lv:0,due:0,n:0,err:0,last:60,off:60}}},later={v:2,cards:{w:{lv:1,due:9,n:1,err:0,last:70}}},of=(a,b)=>merge(copy(a),copy(pack(b,Infinity))).cards.w;
   for(const [a,b] of [[one,off],[off,one]])assert.equal(of(a,b).lv,0,"a palavra tirada voltou");for(const [a,b] of [[later,off],[off,later]])assert.equal(of(a,b).lv,1,"a palavra estudada depois sumiu");}
-console.log("ok junção do inglês: 40 separações, três aparelhos, dado estragado; cópia comum "+Math.round(worst/1024)+" KiB; curso inteiro ("+ids.length+" frases, "+words.length+" palavras) "+Math.round(whole/1024)+" KiB, enviado com "+Math.round(size(sent)/1024)+" KiB");
+inFile.then(bytes=>console.log("ok junção do inglês: 40 separações, três aparelhos, dado estragado; cópia comum "+Math.round(worst/1024)+" KiB; "+DONE+" frases e "+FIRST+" palavras: "+Math.round(whole/1024)+" KiB, enviado com "+Math.round(size(sent)/1024)+" KiB; curso inteiro ("+ids.length+" frases, "+words.length+" palavras) no arquivo da conta: "+Math.round(bytes/1024)+" KiB")).catch(error=>{console.error(error);process.exit(1);});

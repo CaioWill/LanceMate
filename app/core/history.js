@@ -47,6 +47,7 @@ async function loadHistory() {
       location.reload();
       return false;
     }
+    await bigSaved.open(store);
     await store.migrate(() => JSON.parse(localStorage.getItem("lch") ?? "[]"));
     const [{entries,next},rating] = await Promise.all([store.page(HISTORY_PAGE_SIZE),store.latestRating()]);
     H = entries.map(({id, game}) => {
@@ -57,6 +58,7 @@ async function loadHistory() {
     basicHistoryReady = next === null;
     if (rating?.n > RT.n) RT = rating;
   } catch (_) {
+    bigSaved.start();
     basicHistoryReady = true;
     analysesReady = true;
     historyStatus();

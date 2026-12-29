@@ -66,6 +66,8 @@ function adminServer(options={}) {
     switch(name) {
       case "access":return yes([{member_role:s.role,permissions:s.permissions}]);
       case "pending":return yes({reports:s.permissions.includes("reports.review")?waiting+(s.measures??[]).filter(row=>row.reply&&!row.seen).length:0,contributions:s.permissions.includes("community.review")?s.suggestions.filter(row=>["received","reviewing"].includes(row.state)).length:0,features:["names","find","queue",...(s.measures?["replies"]:[])]});
+      case "rude":return s.rude?yes(body.texts.flatMap((text,at)=>{const bad=text.split(/\s+/).filter(piece=>s.rude.includes(piece));return bad.length?[{place:at+1,bad}]:[];})):no(404,"PGRST202");
+      case "rude_names":return s.rude?yes([{user_id:PEOPLE.ana,username:"zorbo_antigo"}]):no(404,"PGRST202");
       case "names":return yes(body.ids.filter(nameOf).map(user_id=>({user_id,username:nameOf(user_id)})));
       case "find":if(!s.permissions.some(grant=>["staff.manage","reports.review"].includes(grant)))return no(403,"42501");return yes(Object.entries(PEOPLE).filter(([name])=>name.startsWith(body.name_start)).map(([username,user_id])=>({user_id,username,avatar:"knight",member_role:s.staff.find(row=>row.user_id===user_id)?.member_role??null})));
       case "reports":return yes(page(s.reports,"case_id",body.before_case,50));
@@ -77,6 +79,9 @@ function adminServer(options={}) {
         record("report.review",row.case_id,{decision:row.decision,revision:row.revision});return yes(row.revision);
       }
       case "contributions":return yes(page(s.suggestions.filter(row=>row.state===body.queue_state),"id",body.before_id,25));
+      // The Community (proposal 052). Without it the server does not know the call and the screen stays as it was.
+      case "community":return s.community?yes(s.community):no(404,"PGRST202");
+      case "show_contribution":{const row=s.community?.find(item=>item.id===body.target);if(!row)return no(404,"PGRST202");row.shown=body.show;s.writes.push([name,body]);return yes(row.shown);}
       case "review_contribution":{
         const row=s.suggestions.find(item=>item.id===body.target),moves={received:["reviewing","duplicate","declined"],reviewing:["accepted","duplicate","declined"],accepted:["planned","implemented","reviewing"],planned:["implemented","reviewing"]};
         if(!row)return no(500,"P0404");if(s.own===row.id)return no(500,"P0422");if(row.revision!==body.expected_revision)return no(500,"P0409");if(!(moves[row.state]??["reviewing"]).includes(body.next_state))return no(400,"22023");
@@ -157,6 +162,7 @@ async function signedApp(browser,openWorkspace,base,server,{width=390,height=844
     if(server.down.has("*"))return route.abort("internetdisconnected");
     if(action==="token"){server.level=0;server.sessions++;return route.fulfill({json:server.auth()});}
     if(["rooms","logout"].includes(action))return route.fulfill({json:{}});
+    if(action==="lance_waiting")return route.fulfill({json:{invites:0,invite_mark:"",contacts:0,contact_mark:""}}); // is a friend calling: not of the Administration
     if(action==="lance_sponsor")return route.fulfill({status:404,json:{code:"PGRST202"}}); // the badge of who supports, asked by the profile: not of the Administration
     if(new URL(request.url()).pathname==="/functions/v1/support"){server.calls.push("connect");const wait=server.waits?.shift();if(wait!==undefined)return route.fulfill({status:409,json:{error:"wait",...(wait!==null&&{seconds:wait})}});const word=server.connect??"";if(!word)server.support.connected=new Date().toISOString();return route.fulfill(word?{status:409,json:{error:word}}:{json:{connected:true}});}
     const answer=server.respond(action,request.postDataJSON()??{});

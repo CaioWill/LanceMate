@@ -1,4 +1,4 @@
-const {goToAppTab,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {goToAppTab,openSettings,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
@@ -19,7 +19,7 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
   };
   const card=(heading)=>page.locator("#collectionList article").filter({hasText:heading});
   try {
-    await openWorkspace(page,base);
+    await openWorkspace(page,base);await closeLessonCards(page);
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     await openCenter();
     const tactics=card("Táticas do Lichess"), games=card("Xadrez clássico");
@@ -141,9 +141,9 @@ const puzzlePack="taticas-lichess-v1", gamesPack="xadrez-classico-v1";
     assert.equal(await page.evaluate(key=>localStorage.getItem("lcCollection:"+key),gamesPack),null);
     assert(await page.evaluate(()=>Object.keys(libraryState).some(key=>key.includes("reti-tartakower"))));
     for (const [language,heading,install,rejected,verified,removed] of [
-      ["en","Classic chess · Double check","Install from file","The file size does not match this collection.",
+      ["en","Classic chess · Double check","Use a file","The file size does not match this collection.",
         "Classic chess · Double check installed and verified.","Collection removed. Your progress was kept."],
-      ["es","Ajedrez clásico · Jaque doble","Instalar archivo","El tamaño del archivo no coincide con el de esta colección.",
+      ["es","Ajedrez clásico · Jaque doble","Usar un archivo","El tamaño del archivo no coincide con el de esta colección.",
         "Ajedrez clásico · Jaque doble: instalación y verificación completadas.","Colección eliminada. Se ha conservado tu progreso."]
     ]) {
       await openSettings(page,"settingsAccess");

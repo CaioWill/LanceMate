@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0 */
+/* Desenhos de palavras mais usadas, conjunto 31. O que está em coral é a palavra; onde o coral ensinaria errado, vai a cor de verdade. As peças comuns ficam em english-art.js. */
+(function(root){
+"use strict";
+const A=root.EnglishArt||require("./english-art.js"),{NIGHT,at,shine,GLASS,GOLD,HAIR,HOT,HOT2,INK,SKIN,SKIN2,STONE,arrow,c,flat,ground,line,p,r,room}=A.kit;
+const mount=(x,y,w,h,f)=>p(`M${x-w/2} ${y}L${x} ${y-h}L${x+w/2} ${y}z`,f);
+A.add({
+"m31:diamond":flat("M0 0H320V240H0z",NIGHT)+at(160,120,1.3,p("M-46-54H46L78-16 0 72-78-16z",HOT)+p("M-46-54-28-16 0-54 28-16 46-54z","#f7a48f")+line("M-78-16H78M-28-16 0 72 28-16",INK,3))+shine(60,60,1.3,"#fff")+shine(268,74,1.5,"#fff")+shine(250,190,1,"#fff")+shine(74,184,.9,"#fff"),
+"m31:pray":room()+r(206,28,72,96,GLASS,4)+p("M206 60Q206 28 242 28T278 60V124H206z",GLASS)+line("M242 28V124M206 80H278",INK,4)+at(134,96,1.4,p("M-22 4Q0-6 20 4L26 50Q22 74 60 76V92H-34Q-34 40-22 4z",HOT)+p("M-32 78H58Q66 78 66 92H-34z","#4b5f63")+c(4,-22,20,SKIN2)+p("M-17-20C-22-50 24-50 24-32Q10-36 2-28-4-16-17-20z",HAIR)+line("M12-21Q16-17 20-21",INK,2.6)+line("M10-9Q14-7 17-10",INK,2.6)+line("M-4 14Q4 44 38 24",INK,16)+line("M-4 14Q4 44 38 24",HOT2,10)+p("M34 28 38-10Q44-16 47-8L48 26Q42 34 34 28z",SKIN2)+line("M42-8 41 26",INK,2)),
+"m31:stomach":flat("M0 0H320V240H0z","#dfeae3")+at(160,46,1,p("M-26 20H26V34Q78 38 88 66L98 210H-98L-88 66Q-78 38-26 34z",STONE)+c(0,-6,38,SKIN)+p("M-40-8C-44-60 44-60 40-8Q24-30 0-30T-40-8z",HAIR)+c(-13,0,3.4,INK,"")+c(13,0,3.4,INK,"")+line("M-9 14Q0 20 9 14",INK,3.2)+line("M-66 88-70 206M66 88 70 206",INK,3))+p("M168 92V118Q206 104 210 146Q210 192 164 196Q132 196 122 178L134 166Q150 178 160 162Q164 150 154 136V92z",HOT)+line("M182 132Q192 146 184 164",HOT2,5)+arrow("M274 146H226",220,146,180),
+"m31:dragon":flat("M0 0H320V240H0z","#f4ecd8")+mount(270,206,130,80,STONE)+ground(204)+p("M150 104Q150 34 214 22Q206 44 226 50Q214 62 230 76Q200 78 192 116z",HOT2)+p("M196 200Q262 214 282 172L298 178 292 150 268 160 276 168Q252 190 210 160z",HOT)+p("M112 84Q96 64 104 44L116 58 126 38 138 60Q152 72 146 92Q214 104 212 200H124Q132 164 118 132Q96 138 64 122Q54 112 68 104Q84 102 112 84z",HOT)+p("M136 126Q176 138 172 200H130Q140 160 136 126z","#f3b49f")+line("M138 148H160M140 166H168M138 184H170",HOT2,3)+c(112,92,4.6,INK,"")+line("M72 122Q90 122 100 116",INK,3)+p("M62 108Q40 96 42 112Q18 106 22 124Q8 136 32 138Q48 142 62 124z",GOLD)+p("M150 200Q152 170 180 176Q200 184 196 200z",HOT)+[[156,64],[178,44]].map(([x,y])=>line(`M${x} ${y+30}L${x+22} ${y+2}`,HOT,3)).join("")
+});
+})(typeof window!=="undefined"?window:globalThis);

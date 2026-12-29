@@ -19,14 +19,14 @@ const ok=t=>console.log("ok "+t);
     // relógio que o teste adianta, e uma voz de mentira igual à ponte do Android
     await c.addInitScript(voz=>{
       const real=Date.now;Date.now=()=>real()+Number(localStorage.getItem("t_shift")||0);
-      const s=sessionStorage.getItem("seed");if(s!==null){sessionStorage.removeItem("seed");s?localStorage.setItem("lcEnglish",s):localStorage.removeItem("lcEnglish");}
+      const s=sessionStorage.getItem("seed");if(s!==null){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");if(s)localStorage.setItem("lcEnglish",s);}
       if(voz){window.falas=[];window.LanceVoice={disponivel:()=>true,falar:(t,v)=>window.falas.push([t,v]),parar(){}};}
     },Boolean(o.voz));
     const p=inCourse(await c.newPage());p.on("pageerror",e=>errors.push(e.message));
     p.on("console",m=>{if(m.type()==="error"&&/english|course/.test(m.location().url||""))errors.push(m.text());});
     return p;
   };
-  const D=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")||"null"));
+  const D=p=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")||"null"));
   const tap=async(p,a,x="")=>{if(a==="serie"&&!await p.locator("[data-a=serie]").count())await p.locator("[data-a=frases]").click();return p.locator(`[data-a=${a}]${x}`).first().click();};// as cinco séries abrem em "Frases"
   // quem abre sem progresso passa pela tela de primeira vez; quem já tem progresso cai direto na aula
   const home=async p=>{await p.locator(".en-starts, .en-hero").first().waitFor();if(await p.locator(".en-starts").count())await tap(p,"start","[data-m=zero]");await p.locator(".en-hero").waitFor();};
@@ -43,7 +43,7 @@ const ok=t=>console.log("ok "+t);
     // primeira vez: três caminhos, nada guardado antes de escolher; o voltar do celular sai do teste de nível
     assert.equal(await p.locator("[data-a=start]").count(),3);assert(!await p.app.locator("#appNav").isVisible());
     await tap(p,"start","[data-m=teste]");await p.locator("[data-a=lvl]").first().waitFor();await back(p);await p.locator(".en-starts").waitFor();
-    const level=async pick=>{let n=0;while(await p.locator("[data-a=lvlgo]").count()===0){n++;assert(n<=8,"teste de nível longo demais");const i=pick(n);if(i===9)await tap(p,"lvl",'[data-i="9"]');else await choose(p,`[data-a=lvl][data-i="${i}"]`);}return [n,await p.locator("[data-a=lvlgo]").getAttribute("data-u")];};
+    const level=async pick=>{let n=0;while(await p.locator("[data-a=lvlgo]").count()===0){n++;assert(n<=9,"teste de nível longo demais");const i=pick(n);if(i===9)await tap(p,"lvl",'[data-i="9"]');else await choose(p,`[data-a=lvl][data-i="${i}"]`);}return [n,await p.locator("[data-a=lvlgo]").getAttribute("data-u")];};
     await tap(p,"start","[data-m=teste]");let [asked,to]=await level(()=>9);assert.equal(to,await p.evaluate(()=>EnglishIndex[0].id),"quem não sabe nada começa do começo");
     await tap(p,"exit");await tap(p,"start","[data-m=teste]");[asked,to]=await level(()=>0);assert.equal(to,await p.evaluate(()=>EnglishIndex.at(-1).id),"quem acerta tudo vai para o fim");
     for(let k=0;k<3;k++){await tap(p,"exit");await tap(p,"start","[data-m=teste]");while(await p.locator("[data-a=lvlgo]").count()===0){const c=p.locator(".en-opts [data-a=lvl]").nth(k);await c.click();await tap(p,"confirm");}const at=await p.evaluate(id=>EnglishIndex.findIndex(u=>u.id===id),await p.locator("[data-a=lvlgo]").getAttribute("data-u"));assert(at<12,`tocar sempre na opção ${k+1} leva à unidade ${at+1}`);}
@@ -68,7 +68,7 @@ const ok=t=>console.log("ok "+t);
 
     /* 1b. Começo: escolher, depois montar, depois escrever; escolher errado mostra o sentido e a frase volta */
     await seed(p,{v:2,unit:"c1"});await p.reload();await p.locator(".en-path").waitFor();await tap(p,"serie","[data-s=A]");
-    const at=()=>p.evaluate(()=>{const Z=JSON.parse(localStorage.lcEnglish).ses,it=Z.items[Z.i];return {k:it.k,id:it.id,n:Z.items.length};});
+    const at=()=>p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,it=Z.items[Z.i];return {k:it.k,id:it.id,n:Z.items.length};});
     let it=await at();assert.equal(await p.locator("[data-a=chosen]").count(),3);assert.equal(await p.locator("#ans").count(),0);
     await choose(p,`[data-a=chosen]:not([data-i="${it.id}"])`);assert.match(await foot(p),/quer dizer/);assert.match(await foot(p),/volta no fim/);
     assert.equal((await at()).n,it.n+1);await tap(p,"next");it=await at();await choose(p,`[data-a=chosen][data-i="${it.id}"]`);assert.match(await h(p),CERTA);
@@ -173,8 +173,8 @@ const ok=t=>console.log("ok "+t);
     /* 5b. resposta que o corretor não conhece, mas sem erro: as duas frases lado a lado, sem contar falha */
     const list=require("fs").readFileSync(__dirname+"/english-right.txt","utf8").trim().split("\n").map(l=>[l.slice(0,l.indexOf("|")),l.slice(l.indexOf("|")+1)]);let may=null;
     for(let n=0;n<12&&!may;n++){
-      may=await p.evaluate(list=>{const Z=JSON.parse(localStorage.getItem("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id);return list.filter(l=>l[0]===id).map(l=>l[1]).find(r=>EnglishTutor.analyze(r,s).state==="talvez")||null;},list);
-      if(!may){await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(localStorage.getItem("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;}));await tap(p,"check");await tap(p,"next");}
+      may=await p.evaluate(list=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id);return list.filter(l=>l[0]===id).map(l=>l[1]).find(r=>EnglishTutor.analyze(r,s).state==="talvez")||null;},list);
+      if(!may){await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;}));await tap(p,"check");await tap(p,"next");}
     }
     assert(may,"uma frase com resposta nova");d=await D(p);const before={n:d.ses.items.length,err:Object.values(d.M.pts).reduce((a,o)=>a+(o.err||0),0)};
     await p.fill("#ans",may);await tap(p,"check");assert.equal(await h(p),"Pode estar certa!");
@@ -183,12 +183,12 @@ const ok=t=>console.log("ok "+t);
     ok("pode estar certa: compara as duas frases e não conta erro");
 
     /* 5c. resposta com outro sentido é erro, e o motivo é a palavra */
-    await p.waitForFunction(()=>window.EnglishGloss);await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(localStorage.getItem("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id),l=s.model.split(" ");for(let i=l.length-1;i>0;i--){const m=l.map((w,k)=>k===i?w.replace(/[a-z]+/i,"banana"):w).join(" "),x=EnglishTutor.analyze(m,s);if(x.causes?.[0]?.msg.includes("Banana"))return m;}}));await tap(p,"check");assert.equal(await h(p),"Quase lá!");assert.match(await foot(p),/Banana é “banana”, e a frase não fala disso/);await tap(p,"contest");assert.equal(await h(p),"Anotado!");await tap(p,"next");
+    await p.waitForFunction(()=>window.EnglishGloss);await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id),l=s.model.split(" ");for(let i=l.length-1;i>0;i--){const m=l.map((w,k)=>k===i?w.replace(/[a-z]+/i,"banana"):w).join(" "),x=EnglishTutor.analyze(m,s);if(x.causes?.[0]?.msg.includes("Banana"))return m;}}));await tap(p,"check");assert.equal(await h(p),"Quase lá!");assert.match(await foot(p),/Banana é “banana”, e a frase não fala disso/);await tap(p,"contest");assert.equal(await h(p),"Anotado!");await tap(p,"next");
     ok("resposta de outro sentido é erro, com o motivo");
 
     /* 6. montar com palavras */
     await tap(p,"mode","[data-m=montar]");
-    const model=await p.evaluate(()=>{const Z=JSON.parse(localStorage.getItem("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;});
+    const model=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;});
     for(const w of model.replace(/[.?,]/g,"").split(" "))await p.locator("[data-a=tile]:not(.used)").filter({hasText:new RegExp("^"+w.replace(/[^\w]/g,"\\$&")+"$","i")}).first().click();
     await tap(p,"check");assert.match(await h(p),CERTA);await tap(p,"next");
     await tap(p,"mode","[data-m=escrever]");
@@ -214,7 +214,7 @@ const ok=t=>console.log("ok "+t);
     await p.locator(".en-hero h2",{hasText:"Revisão de hoje"}).waitFor();await tap(p,"focus");
     d=await D(p);assert.deepEqual(d.ses.items.map(x=>x.k),["fix","rev"]);
     assert.equal(await p.inputValue("#ans"),"The man what lives downstairs is a plumber","a frase errada volta para ser corrigida");
-    for(let i=0;i<2;i++){const m=await p.evaluate(()=>{const Z=JSON.parse(localStorage.getItem("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;});await p.fill("#ans",m);await tap(p,"check");assert.match(await h(p),CERTA);await tap(p,"next");}
+    for(let i=0;i<2;i++){const m=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;});await p.fill("#ans",m);await tap(p,"check");assert.match(await h(p),CERTA);await tap(p,"next");}
     await tap(p,"finish");d=await D(p);const o=d.M.pts.relwhat,now=await p.evaluate(()=>Date.now());
     assert(o.step>=0&&o.due>now+.9*864e5&&o.due<now+3.1*864e5,"acertou: volta em outro dia");
     ok("revisão no outro dia");
@@ -239,7 +239,7 @@ const ok=t=>console.log("ok "+t);
     const kept=await p.evaluate(async v=>{
       const old=structuredClone(v);delete old.lcEnglish;delete old.lcCourse;
       const {revision}=await savedHistory();await restoreData(validateBackupValues(old),revision);
-      return JSON.parse(localStorage.getItem("lcEnglish")).M.done;
+      return JSON.parse(top.bigSaved.get("lcEnglish")).M.done;
     },pack.values);
     assert.deepEqual(kept,mine.M.done,"backup antigo preserva o inglês");
     const bad=await p.evaluate(v=>{try{validateBackupValues({...v,lcEnglish:"x"});return false;}catch(e){return true;}},pack.values);
@@ -273,7 +273,7 @@ const ok=t=>console.log("ok "+t);
 
     /* 15. aviso do xadrez tocado com o inglês aberto, com o app fechado no inglês, e pelo navegador */
     p=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"}).then(async c=>{
-      await c.addInitScript(()=>{const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");localStorage.setItem("lcEnglish",s);}const q=()=>localStorage.getItem("t_aviso")||"";
+      await c.addInitScript(()=>{const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}const q=()=>localStorage.getItem("t_aviso")||"";
         window.LanceNotify={permission:()=>"granted",takeOpen:()=>{const v=q();localStorage.removeItem("t_aviso");return v;},request(){},post(){},dismiss(){},schedule(){},cancel(){}};});
       return inCourse(await c.newPage());});
     p.on("pageerror",e=>errors.push(e.message));
@@ -296,11 +296,11 @@ const ok=t=>console.log("ok "+t);
     /* memória cheia no meio da frase: avisa ali mesmo, a resposta continua valendo e entra quando houver espaço */
     p=await open();await p.goto(EN);await home(p);const one={v:2,ses:{title:"t",items:[{k:"new",id:"1.A1"},{k:"new",id:"1.A2"}],i:0,hit:{},add:0,res:[],st:"ask",try:0}};
     await seed(p,one);await p.reload();await home(p);await tap(p,"focus");
-    await p.evaluate(()=>{window.gravar=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new DOMException("cheio","QuotaExceededError");};});
+    await p.app.evaluate(()=>{window.gravar=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(String(key).startsWith("saved:")){this.transaction.abort();throw new DOMException("cheio","QuotaExceededError");}return window.gravar.apply(this,arguments);};});
     await p.fill("#ans","I am a zebra");await p.locator("#enNext").click();await p.locator("[role=alert]",{hasText:"sem espaço"}).waitFor();
     assert.match(await p.locator("main").innerText(),/zebra/,"a resposta dada continua na tela");
-    const held=await p.evaluate(()=>{Storage.prototype.setItem=window.gravar;return Object.keys(EnglishStore.data.M.done).length;});assert.equal(held,1);
-    await p.locator("#enNext").click();assert.equal(await p.locator("[role=alert]",{hasText:"sem espaço"}).count(),0);
+    await p.app.evaluate(()=>{IDBObjectStore.prototype.put=window.gravar;});const held=await p.evaluate(()=>{return Object.keys(EnglishStore.data.M.done).length;});assert.equal(held,1);
+    await p.locator("#enNext").click();await p.locator("[role=alert]",{hasText:"sem espaço"}).waitFor({state:"detached"});
     assert.equal(Object.keys((await D(p)).M.done).length,held,"o que foi respondido sem espaço ficou guardado");await p.context().close();
     ok("memória cheia no meio da frase avisa e não perde a resposta");
 

@@ -41,7 +41,7 @@ const names=page=>page.evaluate(()=>{
         await page.evaluate(row=>crSave(row?[row]:[]),reports?REPORT:null);
         const {side,more}=await names(page);
         assert.deepEqual([...side].sort(),[...more].sort(),size+": o menu do lado e o Mais oferecem o mesmo");
-        assert.equal(side.length,reports?11:10,size+" "+side);
+        assert.equal(side.length,reports?10:9,size+" "+side);
         assert(side.includes({"pt-BR":"Compartilhar",en:"Share",es:"Compartir"}[language]),size+": traduzido "+side);
       }
       const order=await page.evaluate(()=>[...document.querySelectorAll("#appNav .desktop-destinations button")].map(e=>e.id||e.dataset.t).slice(-6));

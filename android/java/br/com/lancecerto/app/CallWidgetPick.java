@@ -22,7 +22,9 @@ public final class CallWidgetPick extends Activity {
         int id = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         Intent answer = new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         setResult(RESULT_CANCELED, answer); // leaving without choosing places no widget
-        if (!ours(id)) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(this);
+        AppWidgetProviderInfo info = manager.getAppWidgetInfo(id);
+        if (info == null || !ours(info.provider)) {
             finish();
             return;
         }
@@ -34,7 +36,8 @@ public final class CallWidgetPick extends Activity {
         GridLayout people = findViewById(R.id.people);
         int columns = getResources().getConfiguration().screenWidthDp >= 560 ? 3 : 2;
         people.setColumnCount(columns);
-        String now = CallWidget.chosen(this, id);
+        String now = new ComponentName(this, CallWidget.class).equals(info.provider)
+                ? CallWidget.person(this, id) : CallWidget.companion(this);
         for (String person : CallPlan.PEOPLE) {
             View card = getLayoutInflater().inflate(R.layout.widget_call_person, people, false);
             GridLayout.LayoutParams place = new GridLayout.LayoutParams(card.getLayoutParams());
@@ -55,7 +58,12 @@ public final class CallWidgetPick extends Activity {
                 }
             });
             card.setOnClickListener(tapped -> {
-                CallWidget.choose(this, id, person);
+                AppWidgetProviderInfo current = manager.getAppWidgetInfo(id);
+                if (current == null || !info.provider.equals(current.provider)) {
+                    finish();
+                    return;
+                }
+                CallWidget.choose(this, person);
                 setResult(RESULT_OK, answer);
                 finish();
             });
@@ -63,8 +71,9 @@ public final class CallWidgetPick extends Activity {
         }
     }
 
-    private boolean ours(int id) {
-        AppWidgetProviderInfo widget = AppWidgetManager.getInstance(this).getAppWidgetInfo(id);
-        return widget != null && new ComponentName(this, CallWidget.class).equals(widget.provider);
+    private boolean ours(ComponentName provider) {
+        return new ComponentName(this, CallWidget.class).equals(provider)
+                || new ComponentName(this, DaysWidget.class).equals(provider)
+                || new ComponentName(this, AdminWidget.class).equals(provider);
     }
 }

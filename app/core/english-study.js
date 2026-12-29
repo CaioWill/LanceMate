@@ -74,7 +74,7 @@ root.EnglishStudy={KINDS,attach(h){
   const guard=w=>{if(!h.known(id(w)))h.keep({en:w[0],w:w[5]||w[0]},{en:w[2],pt:w[3]},plain(w[1]));};
   const file=id=>`english-study-${id}.js`;
   return {
-    card,about,screen:()=>SCREEN[V().p](),
+    card,about,todo:()=>LIST.find(x=>finished(x)<x.n)||null,screen:()=>SCREEN[V().p](),
     key(){const v=V();return [v.p,v.t,v.id,v.e,v.q?.i,v.fb?"f":""].join(".");},
     exit(){
       const v=V();if(!v)return false;

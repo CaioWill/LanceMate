@@ -11,7 +11,7 @@ const assert=require("node:assert/strict"),{openDevices}=require("./account-sync
   const o=await openDevices({rooms:true}),a=await o.device("quem abre"),b=await o.device("quem foi convidado");
   try {
     await a.signIn("ana");await b.signIn("bia");
-    await a.page.evaluate(()=>{selectTab("jogar");document.querySelector("#playOpenSimultaneous").click();});await a.page.locator("#arenaSimulOnline").click();await a.page.locator("#simulCreate").click();
+    await a.page.evaluate(()=>{selectTab("jogar");document.querySelector("#playOpenArena").click();});await a.page.locator("#arenaSimulOnline").click();await a.page.locator("#simulCreate").click();
     await a.page.waitForFunction(()=>onlineRoom.simultaneous?.length===2);const codes=await a.page.evaluate(()=>onlineRoom.simultaneous.map(b=>b.room.code));
     const play=(d,uci)=>d.page.evaluate(uci=>roomSend({type:"move",uci}),uci),boards=()=>a.page.evaluate(()=>onlineRoom.simultaneous?.map(b=>[b.room.status,b.room.moves.join(" ")]));
     const sees=(d,test,value)=>d.page.waitForFunction(test,value,{timeout:15000});
@@ -27,7 +27,7 @@ const assert=require("node:assert/strict"),{openDevices}=require("./account-sync
     await sees(b,()=>onlineRoom.room?.moves.length===2);assert.equal(await b.page.evaluate(()=>onlineRoom.simultaneous),null);
     // Fechar o painel não esquece o que está aberto; acabado um tabuleiro, o outro ainda chama de volta.
     await play(a,"g1f3");await sees(b,()=>onlineRoom.room.moves.length===3&&!roomBusy());await b.page.evaluate(()=>roomSend({type:"resign"}));await sees(a,()=>onlineRoom.simultaneous[0].room.status==="over");
-    await a.page.locator("#simulClose").click();assert.equal(await a.page.evaluate(()=>roomWaits()),true);
+    await require("./navigation-helpers.cjs").closeEndCard(a.page);await a.page.locator("#simulClose").click();assert.equal(await a.page.evaluate(()=>roomWaits()),true);
     await a.reopen();await a.page.waitForFunction(()=>Boolean(onlineRoom.session));await a.page.evaluate(()=>selectTab("online"));await sees(a,()=>onlineRoom.simultaneous?.length===2);
     // Tudo acabado, nada mais chama.
     await sees(a,()=>!roomBusy());await a.page.evaluate(code=>{roomPosition(onlineRoom.simultaneous.find(b=>b.room.code===code));return roomSend({type:"cancel"});},codes[1]);

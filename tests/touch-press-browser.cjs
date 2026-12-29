@@ -39,7 +39,7 @@ const VIEWS=[
       await send("touchStart",size.width/2,from);
       for(let i=1;i<=7;i++){await send("touchMove",size.width/2,from-step*i);await page.waitForTimeout(8);}
       await send("touchEnd");
-      const moving=await page.evaluate(async()=>{const main=document.querySelector("#appMain"),a=main.scrollTop;await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));return main.scrollTop-a;});
+      const moving=await page.evaluate(async()=>{const main=document.querySelector("#appMain"),a=main.scrollTop;for(let i=0;i<12&&main.scrollTop===a;i++)await new Promise(requestAnimationFrame);return main.scrollTop-a;});
       assert.ok(moving>0,"the page must still be gliding, moved "+moving);
     };
     const touchAt=async(x,y,{path=[],hold=30}={})=>{await send("touchStart",x,y);for(const [dx,dy] of path)await send("touchMove",x+dx,y+dy);await page.waitForTimeout(hold);await send("touchEnd");await page.waitForTimeout(120);};
@@ -57,20 +57,30 @@ const VIEWS=[
     await one("trembling finger","jogar",async()=>{const b=await t.box(nav("jogar"));await t.touchAt(b.x-8,b.y,{path:[[6,2],[12,-3],[18,1],[22,0]]});});
     await one("long touch","analysis",async()=>{const b=await t.box(nav("analysis"));await t.touchAt(b.x,b.y,{hold:900});});
     // The last pixels of the screen and the space around the menu belong to the nearest button.
+    // Lying down the phone has the menu on the right side: the edges change place with it.
+    const beside=await page.evaluate(()=>document.documentElement.hasAttribute("data-rails"));
+    check(name+", menu beside the page",beside,width>height&&height<550);
+    if(beside){
+      await one("side edge","jogar",async()=>{const b=await t.box(nav("jogar"));await t.touchAt(width-1,b.y);});
+      await one("inner edge","aprender",async()=>{const b=await t.box(nav("aprender"));await t.touchAt(b.left-7,b.y);});
+      await one("under the last icon","more",async()=>{const b=await t.box(nav("more"));await t.touchAt(b.x,Math.min(height-9,b.bottom+18));});
+      await one("between two icons","aprender",async()=>{const b=await t.box(nav("aprender"));await t.touchAt(b.x,b.bottom+12);});
+    } else {
     await one("bottom edge","jogar",async()=>{const b=await t.box(nav("jogar"));await t.touchAt(b.x,height-1);});
     await one("left edge","aprender",async()=>{const b=await t.box(nav("aprender"));await t.touchAt(Math.max(1,b.left-14),b.y);});
     await one("right edge","more",async()=>{const b=await t.box(nav("more"));await t.touchAt(Math.min(width-1,b.right+14),b.y);});
-    const leaks=await page.evaluate(()=>{const r=document.querySelector("#appNav").getBoundingClientRect(),out=[];
-      for(let y=Math.ceil(r.top)+1;y<innerHeight;y+=2)for(let x=Math.max(0,Math.ceil(r.left)-11);x<Math.min(innerWidth,r.right+11);x+=3)
+    }
+    const leaks=await page.evaluate(()=>{const r=document.querySelector("#appNav").getBoundingClientRect(),out=[],around=document.documentElement.hasAttribute("data-rails")?0:11;
+      for(let y=Math.ceil(r.top)+1;y<innerHeight;y+=2)for(let x=Math.max(0,Math.ceil(r.left)-around);x<Math.min(innerWidth,r.right+around);x+=3)
         if(!document.elementFromPoint(x,y)?.closest("#appNav,#quickPlay"))out.push([x,y]);
       return out.length;});
     check(name+", points that reach the page behind",leaks,0);
     // Starting on one button and releasing on another is a change of mind.
     await t.reset();
-    {const a=await t.box(nav("aprender")),b=await t.box(nav("analysis"));await t.touchAt(a.x,a.y,{path:[[40,0],[(b.x-a.x)/2,0],[b.x-a.x,0]]});}
+    {const a=await t.box(nav("aprender")),b=await t.box(nav("analysis"));await t.touchAt(a.x,a.y,{path:beside?[[0,40],[0,(b.y-a.y)/2],[0,b.y-a.y]]:[[40,0],[(b.x-a.x)/2,0],[b.x-a.x,0]]});}
     check(name+", released on another button",await t.result(),[]);
     await t.reset();
-    {const b=await t.box(nav("jogar"));await t.touchAt(b.x,b.y,{path:[[0,-40],[0,-120]]});}
+    {const b=await t.box(nav("jogar"));await t.touchAt(b.x,b.y,{path:beside?[[-60,0],[-160,0]]:[[0,-40],[0,-120]]});}
     check(name+", released outside the menu",await t.result(),[]);
     await t.reset();
     {const b=await t.box(nav("jogar"));await t.touchAt(b.x,b.y,{hold:10});await t.touchAt(b.x,b.y,{hold:10});}
@@ -82,7 +92,7 @@ const VIEWS=[
       const rest=await paint("analysis"), b=await t.box(nav("analysis"));
       await t.send("touchStart",b.x,b.y);await page.waitForTimeout(250);
       check(name+", feedback while pressed",await paint("analysis")!==rest,true);
-      await t.send("touchMove",b.x,b.y-150);await t.send("touchEnd");await page.waitForTimeout(250);
+      await t.send("touchMove",beside?b.x-160:b.x,beside?b.y:b.y-150);await t.send("touchEnd");await page.waitForTimeout(250);
       check(name+", nothing marked after leaving",await paint("analysis"),rest);
       await t.touchAt(b.x,b.y);const other=await t.box(nav("jogar"));await t.touchAt(other.x,other.y);await page.waitForTimeout(250);
       check(name+", nothing marked after another tab",await paint("analysis"),rest);

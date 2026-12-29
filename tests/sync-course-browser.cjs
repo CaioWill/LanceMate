@@ -42,11 +42,11 @@ const base=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/").replace(/\/$/,
     await phone.evaluate(()=>{window.touched=[];document.querySelector("#englishFrame").contentWindow.EnglishCourse.back();});
     await phone.waitForFunction(()=>syncCourse.english.can()&&window.touched.includes("english"),null,{timeout:8000});
     await join(phone,extra);now=await course(phone);assert.deepEqual([now.stamp,now.done.includes("1.A7"),now.estudo,now.ses,now.i],[1,true,3,before.ses,before.i],"a lição pausada tem de continuar de onde parou");
-    // 5. sem espaço: o aparelho fica como estava, e nada é dito como feito
+    // 5. sem espaço: quem sincroniza fica sabendo que nada ficou guardado, e tenta de novo; com espaço, entra
     const full=structuredClone(extra);full.M.done["1.A8"]=[1,Date.now(),1];
-    await phone.evaluate(()=>{const w=document.querySelector("#englishFrame").contentWindow;w.Storage.prototype.keep=w.Storage.prototype.setItem;w.Storage.prototype.setItem=()=>{throw new w.DOMException("cheio","QuotaExceededError");};});
-    await assert.rejects(join(phone,full),/Sem espaço/);now=await course(phone);assert(!now.done.includes("1.A8")&&!now.saved.includes("1.A8"));
-    await phone.evaluate(()=>{const w=document.querySelector("#englishFrame").contentWindow;w.Storage.prototype.setItem=w.Storage.prototype.keep;});
+    await phone.evaluate(()=>{const real=IDBObjectStore.prototype.put;window.room=()=>{IDBObjectStore.prototype.put=real;};IDBObjectStore.prototype.put=function(value,key){if(String(key).startsWith("saved:")){this.transaction.abort();throw new DOMException("cheio","QuotaExceededError");}return real.apply(this,arguments);};});
+    await assert.rejects(join(phone,full),/Sem espaço/);assert.equal(await phone.evaluate(()=>bigSaved.settled()),false);
+    await phone.evaluate(()=>window.room());await join(phone,full);assert.equal(await phone.evaluate(()=>bigSaved.settled()),true);assert((await course(phone)).saved.includes("1.A8"));
     // 6. recomeçar o curso, pelo botão de verdade das Configurações: o número viaja, e o outro não traz de volta
     await phone.evaluate(()=>document.querySelector("#englishFrame").contentWindow.EnglishStore.data.M.vida??null).then(v=>assert.equal(v,null));
     await phone.evaluate(()=>{const box=document.createElement("div");box.id="setBox";document.body.append(box);const draw=()=>document.querySelector("#englishFrame").contentWindow.EnglishCourse.settings(box);draw();box.querySelector("#englishReset").click();box.querySelector("#englishWipe").click();box.remove();});

@@ -112,17 +112,19 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
     await chapter(page);await page.evaluate(async()=>{guideCard(2);await guideQueue;});
     await page.reload();await page.waitForFunction(()=>typeof openLearn==="function"&&document.documentElement.dataset.startup===undefined);
     await page.evaluate(async()=>{await historyReady;await playerStudy.ensure?.();selectTab("aprender");learnMode="path";openLearn("home");});
-    await page.locator('[data-learn-action="resume-guide"]').click();
+    // The chapter left in the middle is the next step of the path: one button, not two.
+    assert.equal(await page.locator('[data-learn-action="resume-guide"]').count(),0);
+    await page.locator('[data-learn-action="journey-next"]').click();
     await page.waitForFunction(()=>studio?.guide?.kind==="book"&&studio.guide.index===2);
     await page.evaluate(()=>window.lanceNativeBack());await page.waitForTimeout(300);
     assert.equal(await page.evaluate(()=>LEARN_SECTIONS.curriculum[1]===LEARN_SECTIONS.masters[1]||!/Livros/.test(LEARN_SECTIONS.masters[1])),false,"lessons and books are explained");
   });
   await check("P10",async page=>{
     await page.evaluate(()=>{selectTab("aprender");openLearn("training");openDiagnosticProgress();});
-    for (let index=0;index<6;index++) {await page.locator("#diagnosticSkip").click();await page.locator("#diagnosticNext").click();await page.waitForTimeout(150);}
-    await page.waitForFunction(()=>learnSection==="training"&&document.querySelector("#trainingDiagnostic"));await page.waitForTimeout(300);
-    const got=await page.evaluate(()=>{const card=document.querySelector("#trainingDiagnostic"),box=card.getBoundingClientRect();return {open:card.closest("details").open,top:box.top<innerHeight&&box.bottom>0,plan:document.querySelector("#tutorNext").innerText};});
-    assert(got.open&&got.top,"the result is hidden");assert.doesNotMatch(got.plan,/Nada se repetiu/);assert.match(got.plan,/diagnóstico/);
+    for (let index=0;index<6;index++) {await page.waitForFunction(at=>studio?.index===at&&!studio.saving,index);await page.locator("#diagnosticSkip").click();}
+    await page.waitForFunction(()=>learnSection==="training"&&document.querySelector("#tutorDiagnosticAnswers"));await page.waitForTimeout(300);
+    const got=await page.evaluate(()=>{const card=document.querySelector("#tutorNext"),box=card.getBoundingClientRect();return {open:document.activeElement===card.querySelector("h2"),top:box.top<innerHeight&&box.bottom>0,plan:document.querySelector("#tutorNext").innerText};});
+    assert(got.open&&got.top,"the suggestion is not what the player sees first");assert.doesNotMatch(got.plan,/Nada se repetiu/);assert.match(got.plan,/diagnóstico/);
   });
   await check("P11",async page=>{
     const sides=await page.evaluate(async()=>{const bad=[];selectTab("aprender");for (const opening of OP.filter(item=>!item.personal&&item.fit)) {openLearn("openings");if (!await openGuide("opening",opening.id,{card:0})) {bad.push(opening.id+"?");continue;}for (let index=0;index<studio.guide.cards.length;index++) {guideCard(index);if (flip!==(opening.lado==="b")) bad.push(opening.id+":"+index);}}return bad;});
@@ -153,7 +155,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
     await page.locator("#confirmLeave").click();await page.locator("#openResultReview").waitFor();
     assert.equal(await page.evaluate(()=>RT.me),before-points,"the warning tells the real price");
     assert.equal(await page.evaluate(()=>[Boolean(outcome),matchOpen,H[0].finish?.reason].join()),"true,true,Abandono");
-    await page.locator("#openResultReview").click();await page.waitForFunction(()=>tab==="rev"&&R?.g===H[0]);
+    await require("./navigation-helpers.cjs").closeEndCard(page,false);await page.locator("#openResultReview").click();await page.waitForFunction(()=>tab==="rev"&&R?.g===H[0]);
   });
   await check("P15",async page=>{
     await start(page);await tapMove(page,"e2","e4");await tapMove(page,"e7","e5");
@@ -232,7 +234,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/", origin=new URL(u
       await page.setViewportSize({width,height});
       const bad=await page.evaluate(async letter=>{
         prefs.textSize=letter;applyPrefs();selectTab("aprender");openLearn("openings");await new Promise(done=>setTimeout(done,150));
-        [...document.querySelectorAll("#lib button.it")].find(node=>/Italiana/.test(node.textContent)).click();await new Promise(done=>setTimeout(done,250));
+        [...document.querySelectorAll("#lib button.task")].find(node=>/Italiana/.test(node.textContent)).click();await new Promise(done=>setTimeout(done,250));
         const main=document.querySelector("#appMain").getBoundingClientRect(), box=node=>node.getBoundingClientRect(), out=[];
         const words=node=>{const range=document.createRange();range.selectNodeContents(node);return range.getBoundingClientRect();};
         const title=words(document.querySelector(".opening-detail h1")), report=box(document.querySelector(".opening-detail .content-report-action svg"));

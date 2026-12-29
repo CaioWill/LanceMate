@@ -15,7 +15,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       const page=await context.newPage();
       if (firstAccess) await openWorkspace(page,url);
       else await page.goto(url);
-      await page.locator('[data-section="curriculum"]').waitFor();
+      await page.locator('[data-section="path"]').waitFor();
       return page;
     };
     let page=await open(true);

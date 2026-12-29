@@ -48,6 +48,11 @@ public final class CallPlanTest {
             paces.add(CallPlan.blinks(person));
         }
         if (paces.size() != CallPlan.PEOPLE.size() || CallPlan.blinks("nobody") != CallPlan.blinks(CallPlan.known("nobody"))) throw new AssertionError(paces);
+        // From an older version: the oldest widget chooses; what is not a widget or not a person does not count.
+        java.util.Map<String, Object> old = new java.util.HashMap<>();
+        check(CallPlan.first(old).equals("clari"), "nobody chosen");
+        old.put("41", "zoe"); old.put("7", "finn"); old.put("120", "kai"); old.put("3", "noor"); old.put("-2", "maya"); old.put("0", "maya"); old.put("x", "diego"); old.put("5", 9);
+        check(CallPlan.first(old).equals("finn"), "oldest widget");
         System.out.println("Call widget: sizes and people");
     }
 }

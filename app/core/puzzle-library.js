@@ -287,6 +287,7 @@ function preparePuzzles() {
   void loadPuzzleBand(puzzleRatingBand(Number.isFinite(rating)?rating:1000)).catch(()=>{});
 }
 function updatePuzzleFilterStatus() {
+  if ($("#puzzleFilterUsed")) $("#puzzleFilterUsed").textContent=puzzleFiltersUsed()||uiText("Todos os temas");
   const status=$("#puzzleFilterStatus"); if (!status) return;
   const filter=puzzleFilter();
   if (!filter) {status.textContent=uiText("Informe uma faixa válida de rating, entre 100 e 4000.");return;}

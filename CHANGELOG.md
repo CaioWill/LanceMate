@@ -2,6 +2,43 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.4.0 — 2026-12-29
+
+### Adicionado
+
+- **Percurso de xadrez do começo ao fim:** 192 passos em 8 etapas, com capítulos, aulas, finais, aberturas e puzzles na ordem. Dá para começar pelas regras ou descobrir o nível.
+- **O tutor de inglês alcança o curso inteiro:** unidades, histórias, livros, séries e conjuntos de palavras.
+- **Inglês com 5.000 palavras,** todas com cartão, som e frase de exemplo, ligadas às unidades e ao tutor. Mais de 3.000 têm desenho próprio.
+- **Widgets:** o personagem que você escolher aparece nos dias seguidos e na ligação. À noite o widget lembra da lição, e ganha uma coroa quando ela está feita.
+- **O inglês inteiro na sua conta:** em outro aparelho você encontra tudo, também o histórico e os textos dos erros. Antes, quem estudava muito tinha uma parte só no aparelho.
+- **Cartão sem desenho** mostra a palavra em português, grande, e pergunta como se diz em inglês.
+- **Ao vivo:** partidas de agora primeiro, busca de torneios e jogadores seguidos, com aviso quando um deles joga e o app está aberto.
+- **Comunidade:** quem envia uma sugestão pode deixar que os outros a vejam, e cada conta vota a favor ou contra.
+- **Palavrões:** nome de jogador, estudo em grupo e sugestão mostrada aos outros pedem para ser reescritos. Relato para a equipe chega sempre.
+- **Mesma rede:** um celular Android também abre as salas, sem computador.
+- **Alinhamento dos textos** em Configurações: justificado ou à esquerda.
+
+### Alterado
+
+- **Fim da partida, do puzzle e da lição:** um cartão só, com o motivo e o próximo passo. Um toque fora fecha.
+- **Histórico:** as partidas já na primeira tela.
+- **Celular deitado:** o menu fica nas laterais e as telas ganham altura.
+- **Lições:** os botões ficam no rodapé e seguem o ajuste do menu, Flutuante ou Barra fixa.
+- **Dica:** o objetivo continua escrito e a dica entra embaixo.
+- **Sair de uma partida** oferece continuar depois, continuar jogando ou abandonar.
+- **Convites e amizades:** o número aparece no menu, e o que espera resposta vem primeiro.
+- **Conta nova já sincroniza** o progresso. Quem desligou continua desligado, e dá para mudar em Configurações.
+
+### Corrigido
+
+- **Abertura do app:** virar o aparelho bem na hora de abrir podia mostrar "Não foi possível inicializar o aplicativo".
+- **Aparelho com a data errada** em meses fazia os outros gravarem o inglês na conta sem parar.
+- **Conta:** quem sai depois de outra pessoa usar o aparelho continua vendo o próprio progresso.
+- **Voltar da revisão** leva ao resultado, à sala ou ao mesmo ponto do Histórico.
+- **Lance feito sem conexão** aparece como não enviado, e o app confere a partida ao voltar.
+- **Aviso de jogador seguido** abre a partida certa.
+- **App no navegador, com duas abas:** fechar uma não troca mais a versão por baixo da outra.
+
 ## v1.3.5 — 2026-12-28
 
 ### Adicionado

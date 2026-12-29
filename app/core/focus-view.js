@@ -9,6 +9,39 @@ function closeFocusMenu(returnFocus=true) {
   return true;
 }
 
+/* The three dots. In a game with the device standing they open what can be done to that board; the buttons are the ones of the page,
+   that leave the page while they are here. In the other activities they open the main menu, as always. In a game nothing here leaves
+   it or gives it up: that is the arrow at the top, that asks first. */
+const gameMenu=(()=>{
+  const ACTIONS=[["flipGame","M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"],["pen","M5 19 19 5M10 5h9v9"],["focusBoard","M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"]];
+  const at=id=>document.getElementById(id), usable=([id])=>at(id)&&!at(id).closest("[hidden]");
+  const here=()=>document.body.dataset.focusView==="game"&&talkUpright.matches&&!boardFlat.fits()&&!outcome?ACTIONS.filter(usable):[];
+  let list=null;
+  return {
+    sync(route) {
+      const actions=route==="game"?here():[], name=route==="game"?"Opções da partida":"Menu principal";
+      document.body.toggleAttribute("data-game-menu",actions.length>0);
+      workspaceOptions.hidden=!route||route==="game"&&!actions.length;
+      if (workspaceOptions.dataset.uiLabel!==name||workspaceOptions.getAttribute("aria-label")!==uiText(name)) {workspaceOptions.dataset.uiLabel=name;workspaceOptions.setAttribute("aria-label",uiText(name));}
+      if (route==="game") {workspaceOptions.setAttribute("aria-haspopup","dialog");workspaceOptions.removeAttribute("aria-controls");workspaceOptions.removeAttribute("aria-expanded");}
+      else if (!workspaceOptions.hasAttribute("aria-controls")) {workspaceOptions.removeAttribute("aria-haspopup");workspaceOptions.setAttribute("aria-controls","appNav");workspaceOptions.setAttribute("aria-expanded","false");}
+      if (!actions.length&&list?.open) list.close();
+    },
+    open() {
+      const actions=here();if (!actions.length) return;
+      list=appWindows.open({title:uiText("Opções da partida"),className:"app-choice game-menu"});
+      for (const [id,path] of actions) {
+        const button=document.createElement("button"), text=document.createElement("span");button.type="button";button.dataset.for=id;
+        button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';text.textContent=id==="pen"?uiText(pen?"Parar de desenhar setas":"Desenhar setas"):at(id).textContent;button.append(text);
+        button.onclick=()=>{list.close();at(id)?.click();};
+        list.body.append(button);
+      }
+      list.body.querySelector("button").focus({preventScroll:true});
+    }
+  };
+})();
+Object.assign(UI_MESSAGES,{"Opções da partida":["Game options","Opciones de la partida"],"Menu principal":["Main menu","Menú principal"],"Desenhar setas":["Draw arrows","Dibujar flechas"],"Parar de desenhar setas":["Stop drawing arrows","Dejar de dibujar flechas"]});
+
 /* CG-HEADING-02: explicitly opt in shared headers, never local card titles.
    Keep the slot in DOM before the board; center on the useful region union,
    including a board column narrower than its grid track. */
@@ -191,7 +224,7 @@ const talkReveal={at:0,home:null,
 };
 for (const kind of ["pointerup","keydown"]) document.addEventListener(kind,event=>{if (event.target.closest?.("#board,#sidePanel")) talkReveal.at=performance.now();},true);
 new MutationObserver(()=>requestAnimationFrame(()=>talkReveal.show())).observe(document.querySelector("#msg"),{childList:true,subtree:true,characterData:true});
-talkUpright.addEventListener("change",()=>{if (TALK_ROUTES.has(document.body.dataset.focusView)) draw();});
+talkUpright.addEventListener("change",()=>{gameMenu.sync(document.body.dataset.focusView||"");if (TALK_ROUTES.has(document.body.dataset.focusView)) draw();});
 
 function renderFocusView(route,room) {
   const body=document.body;
@@ -211,7 +244,7 @@ function renderFocusView(route,room) {
   else delete $("#board").dataset.dragSide;
   $("#bookFocusLine").hidden=route!=="book";
   $("#bookFocusSteps").hidden=route!=="book";
-  workspaceOptions.hidden=!route;
+  gameMenu.sync(route);
   if (route==="game") {
     // The title and pace describe both the position and the game controls.
     const parent=localGame||boardFlat.fits()?$("#appMain"):$("#sidePanel");
@@ -279,11 +312,12 @@ function bindFocusView() {
       const restoresStudyFocus=tab==="aprender"&&Boolean(master||contextualActivityOrigin||contextualBackStack.length);
       closeFocusMenu(false);
       window.lanceNativeBack();
-      if (!restoresStudyFocus&&!$("#leaveDialog").open&&!document.body.dataset.focusView) shellPageHeading().focus({preventScroll:true});
+      if (!restoresStudyFocus&&tab!=="broadcast"&&!$("#leaveDialog").open&&!document.body.dataset.focusView) shellPageHeading().focus({preventScroll:true});
     };
   }
   workspaceOptions.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
   workspaceOptions.onclick=()=>{
+    if (document.body.dataset.focusView==="game") return gameMenu.open();
     if (closeFocusMenu()||!document.body.dataset.focusView) return;
     document.body.dataset.workspaceMenu="open";
     workspaceOptions.setAttribute("aria-expanded","true");

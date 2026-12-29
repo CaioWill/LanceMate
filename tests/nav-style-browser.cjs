@@ -49,14 +49,15 @@ const measure=p=>p.evaluate(()=>{
           const m=await measure(p),info=name+" "+tab+" "+JSON.stringify(m);
           assert(m.overflow<=1,info);
           if (desktop) { assert(m.position!=="fixed"&&m.left===0&&m.height>=height-1,info);continue; }
-          assert.equal(m.position,"fixed",info);assert(m.radius>=m.height/2-1,info);
-          assert(m.left>=11&&m.right>=11&&m.bottom>=7,info);assert(Math.abs(m.left-m.right)<=1,info);
+          assert.equal(m.position,"fixed",info);
+          if (height<550) assert(m.right===0&&m.top===0&&m.bottom===0&&m.width<=64,info); // deitado: na lateral, ver side-bars-browser
+          else {assert(m.radius>=m.height/2-1,info);assert(m.left>=11&&m.right>=11&&m.bottom>=7,info);assert(Math.abs(m.left-m.right)<=1,info);}
           assert.deepEqual(m.covered,[],info);
           assert.deepEqual(m.items.map(item=>item.text),labels[language],info);
           assert(m.items.every(item=>item.w>=44&&item.h>=44&&!item.named&&item.icon.length===1&&item.icon[0]),info);
-          if (m.fabVisible) assert(m.fabGap>=8,info);
+          if (m.fabVisible&&height>=550) assert(m.fabGap>=8,info);
           const on=m.items.filter(item=>item.current),off=m.items.filter(item=>!item.current);
-          assert(on.length===1&&on[0].round>=20&&!/inset 0px -3px/.test(on[0].shadow),info);
+          assert(on.length===1&&on[0].round>=(height<550?16:20)&&!/inset 0px -3px/.test(on[0].shadow),info);
           assert(off.every(item=>item.background!==on[0].background),info);
         }
         await p.evaluate(()=>{selectTab("aprender");draw();});
@@ -79,8 +80,9 @@ const measure=p=>p.evaluate(()=>{
         if (!desktop) {
           const m=await measure(p),info=name+" barra fixa "+JSON.stringify(m);
           assert(m.items.every(item=>!item.named),info);
-          assert(m.position!=="fixed"&&m.left===0&&m.right===0&&m.bottom===0&&Math.abs(m.mainBottom-m.top)<=1,info);
-          if (m.fabVisible) assert(m.fabGap>=8,info);
+          if (height<550) assert(m.right===0&&m.top===0&&m.bottom===0&&m.width<=64,info);
+          else assert(m.position!=="fixed"&&m.left===0&&m.right===0&&m.bottom===0&&Math.abs(m.mainBottom-m.top)<=1,info);
+          if (m.fabVisible&&height>=550) assert(m.fabGap>=8,info);
         }
         // Before any application script runs, the first paint already knows the saved style.
         await p.addInitScript(()=>document.addEventListener("readystatechange",()=>{window.firstNavStyle??=document.documentElement.dataset.navStyle;}));
@@ -91,7 +93,7 @@ const measure=p=>p.evaluate(()=>{
         assert.equal(await p.evaluate(()=>document.documentElement.dataset.navStyle),"floating");
 
         // Activities hide the menu and reopen it as the usual side list, in either style.
-        await p.evaluate(()=>{prefs.quickMode="2p";selectTab("jogar");quickPlay();});await settle(p);
+        await p.evaluate(()=>{selectTab("aprender");openLab();});await settle(p);
         assert(await p.locator("#appNav").isHidden());
         await p.locator("#workspaceOptions").click();await settle(p);
         const menu=await p.locator("#appNav").evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {column:s.flexDirection,radius:s.borderTopLeftRadius,top:r.top,bottom:r.bottom,right:r.right,vw:innerWidth,vh:innerHeight};});

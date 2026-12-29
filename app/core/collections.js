@@ -193,7 +193,7 @@ function renderCollections(menu) {
         (running.file?'':'<button data-collection-action="cancel">'+uiText("Cancelar download")+'</button>'):
         '<div class="row">'+(installed?
           '<button data-collection-action="open">'+uiText("Abrir")+'</button><button data-collection-action="remove">'+uiText("Remover coleção")+'</button>':
-          '<button data-collection-action="download">'+uiText("Baixar")+'</button><button data-collection-action="import">'+uiText("Instalar arquivo")+'</button>'+
+          '<button data-collection-action="download">'+uiText("Baixar")+'</button><button data-collection-action="import">'+uiText("Usar um arquivo")+'</button>'+
           '<input type="file" accept=".json,application/json" hidden>')+'</div>')+
       '<details><summary>'+uiText("Detalhes do arquivo")+'</summary><p>'+uiText("Licença")+": "+escapeHTML(spec.license)+'</p><code class="collection-digest">'+spec.sha256+'</code></details>';
     const run=(key,action)=>{

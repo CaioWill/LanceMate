@@ -28,7 +28,7 @@ const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celula
     for (const [width,height,language,theme,textSize,course] of [[320,640,"es","dark","extra","chess"],[384,781,"pt-BR","light","normal","chess"],[384,781,"pt-BR","dark","normal","english"],[781,352,"en","light","normal","english"],[800,1280,"pt-BR","light","large","chess"],[1280,800,"en","dark","normal","chess"]]) {
       const context=await browser.newContext({viewport:{width,height},hasTouch:width<1100,serviceWorkers:"block"}),page=await context.newPage(),errors=[],where=[width,height,language,theme,course].join(" ");
       // Someone who already chose a level in English: before that, every road of the course leads to the choice.
-      await context.addInitScript(()=>{localStorage.lcEnglish||=JSON.stringify({v:2,began:true,unit:"c5"});});
+      await context.addInitScript(()=>{if(!localStorage.t_ingles){localStorage.t_ingles=1;localStorage.lcEnglish=JSON.stringify({v:2,began:true,unit:"c5"});}});
       page.on("pageerror",error=>errors.push(error.message));
       await openWorkspace(page,base);
       await page.evaluate(([language,appearance,textSize,course])=>{Object.assign(prefs,{language,appearance,textSize});applyPrefs();appShell.setCourse(course);if (course==="english") appShell.show("aprender");else selectTab("more");},[language,theme,textSize,course]);
@@ -52,8 +52,9 @@ const SEARCH=[["sem som","sound"],["não sai áudio","sound"],["trocar de celula
           for (const icon of document.querySelectorAll("#helpPage svg")) if (icon.checkVisibility()) {const r=box(icon),o=box(icon.closest("button,.help-search"));if (r.left<o.left||r.right>o.right||r.top<o.top-1||r.bottom>o.bottom+1) bad.push("icon out of place");}
           for (const line of document.querySelectorAll("#helpPage p:not(.sr-only)")) if (line.checkVisibility()&&getComputedStyle(line).textAlignLast!=="center") bad.push("last line not centred");
           const text=$("#helpPage").innerText;if (/undefined|\{|\}/.test(text)) bad.push("raw text");
-          const nav=$("#appNav"),end=$("#helpTeam");main.scrollTop=main.scrollHeight;
-          if (innerWidth<1100&&box(end).bottom>box(nav).top+1) bad.push("under the menu "+box(end).bottom+" "+box(nav).top);main.scrollTop=0;
+          const nav=$("#appNav"),end=$("#helpTeam");main.scrollTop=main.scrollHeight;const m=box(nav),e=box(end);
+          // Lying down the menu stands at the side: the end of the page has to be on the screen and beside it, not above it.
+          if (innerWidth<1100&&(m.height>m.width?e.bottom>innerHeight+1||e.right>m.left+1&&e.left<m.right-1:e.bottom>m.top+1)) bad.push("under the menu "+[e.right,e.bottom,m.left,m.top]);main.scrollTop=0;
           return bad;
         });
         assert.deepEqual(bad,[],where+" "+name);

@@ -13,8 +13,14 @@ const menu=selector=>{
 };
 async function frameOf(page) {
   const handle=await page.waitForSelector("#englishFrame",{state:"attached",timeout:30000}),frame=await handle.contentFrame();
-  await frame.waitForFunction(()=>window.EnglishCourse&&document.querySelector(".en-main"),null,{timeout:30000});
-  await page.waitForFunction(()=>!document.documentElement.dataset.startup,null,{timeout:30000});
+  const opened=async()=>{
+    await frame.waitForFunction(()=>window.EnglishCourse&&document.querySelector(".en-main"),null,{timeout:30000});
+    await page.waitForFunction(()=>!document.documentElement.dataset.startup,null,{timeout:30000});
+  };
+  await opened().catch(async error=>{
+    const seen=await Promise.race([page.evaluate(()=>{const f=document.querySelector("#englishFrame"),w=f?.contentWindow;return {startup:document.documentElement.dataset.startup,page:document.readyState,history:Boolean(historyStore),home:bigSaved.home("lcEnglish"),src:f?.src,at:w?.location.href,frame:w?.document.readyState,course:Boolean(w?.EnglishCourse),main:Boolean(w?.document.querySelector(".en-main")),body:w?.document.body?.innerText.slice(0,200)};}).catch(e=>e.message),new Promise(ok=>setTimeout(()=>ok("a página não responde"),3000))]);
+    throw new Error("o curso não abriu: "+JSON.stringify(seen)+" "+error.message.split("\n")[0]);
+  });
   return frame;
 }
 function inCourse(page) {

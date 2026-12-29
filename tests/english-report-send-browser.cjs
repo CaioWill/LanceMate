@@ -20,7 +20,7 @@ const HOST="https://testlance.supabase.co",KEY="sb_publishable_test_only_0000000
       await guest();try{const [row]=await rows("select public.lance_report_content($1,$2) as r",[body.sender_code,JSON.stringify(body.report)]);return r.fulfill({headers,json:row.r});}catch(e){return r.fulfill({status:400,headers,json:{code:e.code}});}
     });
     await c.addInitScript(saved=>{if(localStorage.lcCourse)return;localStorage.lcCourse='"english"';if(saved.length)localStorage.lcContentReports=JSON.stringify(saved);
-      localStorage.lcEnglish=JSON.stringify({v:2,began:true,unit:"1",steps:{1:6},mode:"escrever",ses:{title:"t",items:[{k:"new",id:"1.A1"},{k:"new",id:"1.A2"}],i:0,hit:{},add:0,res:[],st:"ask",try:0}});},saved);
+      localStorage.setItem("lcEnglish",JSON.stringify({v:2,began:true,unit:"1",steps:{1:6},mode:"escrever",ses:{title:"t",items:[{k:"new",id:"1.A1"},{k:"new",id:"1.A2"}],i:0,hit:{},add:0,res:[],st:"ask",try:0}}));},saved);
     const p=inCourse(await c.newPage());p.setDefaultTimeout(10000);p.on("pageerror",e=>errors.push(e.message));await p.goto(EN);await p.locator(".en-nav").waitFor();return {p,c,sent,net};
   };
   const tap=(p,a)=>p.locator(`[data-a=${a}]`).first().click(),W=p=>p.app.locator(".content-report-dialog"),R=p=>p.evaluate(()=>JSON.parse(localStorage.lcContentReports||"[]")),

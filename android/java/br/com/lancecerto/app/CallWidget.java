@@ -32,18 +32,41 @@ public final class CallWidget extends AppWidgetProvider {
     }
 
     static String person(Context context, int id) {
-        return CallPlan.known(chosen(context, id));
+        String saved = chosen(context, id);
+        return saved.isEmpty() ? companion(context) : CallPlan.known(saved);
     }
 
-    /** Empty until somebody was chosen. */
+    private static final String COMPANION = "companion";
+
+    // Preserve old individual call shortcuts until the first explicit shared selection.
     static String chosen(Context context, int id) {
-        return stored(context).getString(String.valueOf(id), "");
+        SharedPreferences prefs = stored(context);
+        return prefs.getString(COMPANION, prefs.getString(String.valueOf(id), ""));
     }
 
-    static void choose(Context context, int id, String person) {
-        stored(context).edit().putString(String.valueOf(id), CallPlan.known(person)).apply();
-        AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        manager.updateAppWidget(id, draw(context, id, manager.getAppWidgetOptions(id)));
+    static String companion(Context context) {
+        SharedPreferences prefs = stored(context);
+        if (prefs.contains(COMPANION)) return CallPlan.known(prefs.getString(COMPANION, ""));
+        return CallPlan.first(prefs.getAll());
+    }
+
+    static void choose(Context context, String person) {
+        if (!CallPlan.PEOPLE.contains(person)) return;
+        stored(context).edit().putString(COMPANION, person).apply();
+        refresh(context);
+        DaysWidget.refresh(context);
+        AdminWidget.refresh(context);
+    }
+
+    static int mini(String person) {
+        switch (person) {
+            case "kai": return R.drawable.friend_kai;
+            case "zoe": return R.drawable.friend_zoe;
+            case "finn": return R.drawable.friend_finn;
+            case "clari": return R.drawable.friend_clari;
+            case "diego": return R.drawable.friend_diego;
+            default: return R.drawable.friend_maya;
+        }
     }
 
     static void refresh(Context context) {
@@ -104,8 +127,10 @@ public final class CallWidget extends AppWidgetProvider {
     }
 
     /** Who asked Android for no animations gets the still picture. */
-    private static boolean still(Context context) {
-        return Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0;
+    static boolean still(Context context) {
+        return !android.animation.ValueAnimator.areAnimatorsEnabled()
+                || Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1) == 0
+                || Settings.Global.getFloat(context.getContentResolver(), Settings.Global.WINDOW_ANIMATION_SCALE, 1) == 0;
     }
 
     /** The plain colour of the drawing, which goes on to the edges of the widget. */
@@ -166,7 +191,7 @@ public final class CallWidget extends AppWidgetProvider {
         view.setImageViewResource(R.id.smile, smile(person));
         view.setImageViewResource(R.id.blink, blink(person));
         view.setImageViewResource(R.id.blink_again, blink(person));
-        // Each one at their own pace (JEITO, in call-faces.js), so two in the same screen soon part.
+        // Each portrait has its own launcher timing, independent of the in-call animation.
         view.setInt(R.id.blinks, "setFlipInterval", CallPlan.blinks(person));
         view.setInt(R.id.smiles, "setFlipInterval", CallPlan.smiles(person));
         view.setInt(R.id.back, "setColorFilter", context.getColor(back(person)));

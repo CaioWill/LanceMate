@@ -92,7 +92,7 @@ function renderRepertoire(menu) {
   const authority=playerStudy.capture(),groups=repertoireItems();
   const heading=document.createElement("header");heading.className="learnhead repertoire-head";
   heading.innerHTML='<div><div class="eyebrow">'+uiText("Formação individual")+'</div><h1>'+uiText("Meu repertório")+'</h1><p class="lede">'+uiText("Organize linhas pessoais e pratique suas variantes.")+" "+uiText(accountSync.on()?"Fica guardado na sua conta.":"Fica guardado neste aparelho.")+'</p></div>';
-  const back=menu.querySelector("#learnHome");back.setAttribute("aria-label",uiText("‹ Aprender"));back.innerHTML=learnIcon("back",true);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
+  const back=menu.querySelector("#learnHome");learnBackIcon(back);heading.prepend(back);menu.append(heading);placeQuickPlayConventional(heading);
   const group=groups.find(item=>item.id===repertoireGroup);
   if (!group) { renderRepertoireGroups(menu,authority,groups); return; }
   const next=group.lines.find(line=>{

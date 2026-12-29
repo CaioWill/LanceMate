@@ -52,7 +52,9 @@ final class OnlinePolicyTest {
         for (String inner : new String[]{"_record","_token","_link","_linked","_look","_keep"}) require(!config.permits(OnlinePolicy.SUPPORT+inner,"") && !config.permits(OnlinePolicy.SUPPORT+inner,jwt));
         require(config.permits(OnlinePolicy.SUPPORT_CONNECT,jwt) && !config.permits(OnlinePolicy.SUPPORT_CONNECT,"") && !config.permits(OnlinePolicy.SUPPORT_CONNECT+"/abc",jwt) && !config.permits(admin+"support_connect",jwt));
         require(OnlinePolicy.requestLimit(admin+"support_save")==12*1024);
-        for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE,OnlinePolicy.SYNC_VERSIONS,OnlinePolicy.WAITING,OnlinePolicy.LOOK})
+        for (String path : new String[]{OnlinePolicy.MY_MEASURES,OnlinePolicy.REPLY_MEASURE,OnlinePolicy.SYNC_VERSIONS,OnlinePolicy.WAITING,OnlinePolicy.LOOK,
+                OnlinePolicy.COMMUNITY_LIST,OnlinePolicy.COMMUNITY_MINE,OnlinePolicy.COMMUNITY_VOTE,OnlinePolicy.COMMUNITY_SHARE,
+                OnlinePolicy.RUDE,admin+"rude",admin+"rude_names"})
             require(config.permits(path,jwt) && !config.permits(path,"") && !config.permits(path+"?x=1",jwt) && OnlinePolicy.method(path).equals("POST"));
         for (String inner : new String[]{"","_ask","_cancel","_show"})
             require(config.permits(OnlinePolicy.SPONSOR+inner,jwt) && !config.permits(OnlinePolicy.SPONSOR+inner,"") && !config.permits(OnlinePolicy.SPONSOR+inner+"?x=1",jwt) && OnlinePolicy.method(OnlinePolicy.SPONSOR+inner).equals("POST"));
@@ -70,8 +72,20 @@ final class OnlinePolicyTest {
         require(!config.permits(OnlinePolicy.ROOMS,""));
         require(!config.permits("//foreign.example/functions/v1/rooms",jwt));
         require(!config.permits(OnlinePolicy.ROOMS+"?sync=1&extra=1",jwt));
+        // The files of the person: four calls and one address per file, always with the session, and nothing around them.
+        String one="a0000000-0000-4000-8000-000000000001", file="progresso/"+one+"/english/"+one, up="/storage/v1/object/"+file, down="/storage/v1/object/authenticated/"+file;
+        for (String call : new String[]{"ticket","commit","read","clear"})
+            require(config.permits(OnlinePolicy.VAULT+call,jwt) && !config.permits(OnlinePolicy.VAULT+call,"") && OnlinePolicy.requestLimit(OnlinePolicy.VAULT+call)==4096);
+        for (String call : new String[]{"sweep","swept","","read?x=1"}) require(!config.permits(OnlinePolicy.VAULT+call,jwt));
+        require(config.permits(up,jwt) && !config.permits(up,"") && OnlinePolicy.method(up).equals("POST") && OnlinePolicy.requestLimit(up)==4000000 && OnlinePolicy.responseLimit(up)==64*1024);
+        require(config.permits(down,jwt) && !config.permits(down,"") && OnlinePolicy.method(down).equals("GET") && OnlinePolicy.responseLimit(down)==4000000 && OnlinePolicy.requestLimit(down)==4096);
+        for (String bad : new String[]{up+"?x=1",up+"/",up+"/../"+one,up.replace("english","chess"),up.replace("progresso","outro"),"/storage/v1/object/public/"+file,
+                "/storage/v1/object/sign/"+file,"/storage/v1/object/upload/sign/"+file,"/storage/v1/object/list/progresso","/storage/v1/object/progresso","/storage/v1/bucket/progresso",up.toUpperCase(java.util.Locale.ROOT)})
+            require(!config.permits(bad,jwt) && !OnlinePolicy.sendsFile(bad) && !OnlinePolicy.bringsFile(bad));
+        require(OnlinePolicy.timeout(up)>60000 && OnlinePolicy.timeout(down)>60000 && OnlinePolicy.timeout(OnlinePolicy.SYNC)==12000);
         require(OnlinePolicy.requestLimit(OnlinePolicy.ROOMS)==3000);
         require(OnlinePolicy.requestLimit(OnlinePolicy.COMMUNITY)==14*1024);
+        require(OnlinePolicy.requestLimit(OnlinePolicy.RUDE)==14*1024 && OnlinePolicy.requestLimit(admin+"rude")==26*1024);
         require(OnlinePolicy.responseLimit(OnlinePolicy.COMMUNITY)==512*1024);
         require(OnlinePolicy.requestLimit(OnlinePolicy.SYNC)>512*1024);
         require(OnlinePolicy.responseLimit(OnlinePolicy.SYNC)>512*1024);

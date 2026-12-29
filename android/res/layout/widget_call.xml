@@ -7,7 +7,7 @@
         <ImageView android:id="@+id/face" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/call_clari" android:importantForAccessibility="no" />
         <!-- The launcher itself turns these, only while it is on the screen. The app is not awake for it.
              The empty turns have no size: nothing is drawn again for them. -->
-        <ViewFlipper android:id="@+id/smiles" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:autoStart="true" android:flipInterval="4000" android:inAnimation="@anim/call_smile_in" android:outAnimation="@anim/call_smile_out" android:importantForAccessibility="noHideDescendants">
+        <ViewFlipper android:id="@+id/smiles" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:animateFirstView="false" android:autoStart="true" android:flipInterval="4000" android:inAnimation="@anim/call_smile_in" android:outAnimation="@anim/call_smile_out" android:importantForAccessibility="noHideDescendants">
             <ImageView android:layout_width="0dp" android:layout_height="0dp" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/smile" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/call_clari_smile" android:importantForAccessibility="no" />
             <ImageView android:layout_width="0dp" android:layout_height="0dp" android:importantForAccessibility="no" />
@@ -15,7 +15,7 @@
             <ImageView android:layout_width="0dp" android:layout_height="0dp" android:importantForAccessibility="no" />
             <ImageView android:layout_width="0dp" android:layout_height="0dp" android:importantForAccessibility="no" />
         </ViewFlipper>
-        <ViewFlipper android:id="@+id/blinks" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:autoStart="true" android:flipInterval="4000" android:inAnimation="@anim/call_blink" android:importantForAccessibility="noHideDescendants">
+        <ViewFlipper android:id="@+id/blinks" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:animateFirstView="false" android:autoStart="true" android:flipInterval="4000" android:inAnimation="@anim/call_blink" android:importantForAccessibility="noHideDescendants">
             <ImageView android:layout_width="0dp" android:layout_height="0dp" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/blink" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/call_clari_blink" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/blink_again" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitCenter" android:src="@drawable/call_clari_blink" android:importantForAccessibility="no" />

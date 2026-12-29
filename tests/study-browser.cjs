@@ -1,4 +1,4 @@
-const {acceptQuestions,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {openOnlineRooms,acceptQuestions,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 /* SPDX-License-Identifier: AGPL-3.0-only */
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
@@ -53,7 +53,7 @@ const host="https://testlance.supabase.co",key="sb_publishable_test_only_0000000
       await openSettings(page,"settingsAccess");
       await page.locator('[data-pref=language]').selectOption(language);
       await page.locator('[data-t="jogar"]').click();
-      await page.locator('[data-network="online"]').click(); await page.locator("#networkSetupRooms").click();
+      await openOnlineRooms(page);
       await page.locator('#roomLogin [name=email]').fill(name+"@example.org");
       await page.locator('#roomLogin [name=password]').fill("fixture-only");
       await page.locator("#roomLogin button[type=submit]").click();

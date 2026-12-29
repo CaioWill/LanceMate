@@ -18,7 +18,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     },{voz,data});
     const p=inCourse(await c.newPage());p.setDefaultTimeout(10000);p.on("pageerror",e=>errors.push(e.message));await p.goto(EN);await p.locator(".en-hero").waitFor();return p;
   };
-  const D=p=>p.evaluate(()=>JSON.parse(localStorage.getItem("lcEnglish")||"null")),tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click();
+  const D=p=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")||"null")),tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click();
   const said=p=>p.evaluate(()=>window.falas.splice(0)),item=async p=>{const Z=(await D(p)).ses;return Z.items[Z.i];};
   const info=(p,id)=>p.evaluate(id=>{const u=EnglishPoints.units.find(u=>id.startsWith(u.id+".")),x=[...u.H,...u.L].find(x=>x.id===id);return {...x,falada:x.model?EnglishTutor.natural(x.model):x.o[0]};},id);
   try{

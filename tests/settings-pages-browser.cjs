@@ -17,7 +17,7 @@ const SIZES=[[320,640,"es","dark","extra","chess"],[390,844,"pt-BR","dark","norm
     page.setDefaultTimeout(8000);page.on("pageerror",error=>errors.push(error.message));
     // With an account service open to new accounts, as in the app of Android. With it closed, "Criar conta" leaves as soon as the settings of the service arrive.
     await context.route("**/raw/online.json",route=>route.fulfill({json:{url:"https://fixture.supabase.co",publishableKey:"sb_publishable_test_only_0000000000000",allowSignUp:true,emailSignupCode:true}}));
-    await context.addInitScript(()=>{localStorage.lcEnglish??=JSON.stringify({v:2,began:true,unit:"c5"});});
+    await context.addInitScript(()=>{if(!localStorage.t_ingles){localStorage.t_ingles=1;localStorage.lcEnglish=JSON.stringify({v:2,began:true,unit:"c5"});}});
     await openWorkspace(page,base);
     await page.evaluate(([language,appearance,textSize,course])=>{Object.assign(prefs,{language,appearance,textSize});savePrefs();applyPrefs();appShell.setCourse(course);openShellDestination(appShell.home(),"aprender");},[language,appearance,textSize,course]);
     return page;
@@ -119,7 +119,7 @@ const SIZES=[[320,640,"es","dark","extra","chess"],[390,844,"pt-BR","dark","norm
       const page=await open(size);await page.evaluate(()=>selectTab("jogar"));
       const rows=await page.evaluate(()=>{const lists=[".playchoice .playrow",".playextra .task"].map(s=>[...document.querySelectorAll("#playSetup "+s)]),q=n=>n.getBoundingClientRect();
         return {count:lists.map(l=>l.length),lines:lists.flat().map(n=>[Math.round(q(n).left),Math.round(q(n).width),Math.round(q(n.querySelector("strong")).left),getComputedStyle(n.querySelector("strong")).fontSize].join()),icons:lists.flat().every(n=>n.querySelector(".taskicon")&&n.lastElementChild.checkVisibility()),fits:lists.flat().every(n=>q(n).height>=56&&n.scrollWidth<=n.clientWidth+1)};});
-      assert.deepEqual(rows.count,[7,5]);assert.equal(new Set(rows.lines).size,1,"Jogar "+size+": "+[...new Set(rows.lines)].join(" | "));assert(rows.icons&&rows.fits,JSON.stringify(rows));await page.context().close();
+      assert.deepEqual(rows.count,[7,4]);assert.equal(new Set(rows.lines).size,1,"Jogar "+size+": "+[...new Set(rows.lines)].join(" | "));assert(rows.icons&&rows.fits,JSON.stringify(rows));await page.context().close();
     }
     ok("Jogar em lista");
     { // a regra: botão que só faz a página pular não existe mais nas telas de lista

@@ -48,7 +48,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",axe=process.env.
     await p.evaluate(()=>openShellDestination("english","explorar"));await p.f.locator("[data-a=learn][data-m=explore][aria-pressed=true]").waitFor();assert.equal(await p.evaluate(()=>appShell.part()),"aprender");
     // com uma sessão pausada também: a pausa fica guardada e o Explorar aparece
     await side(p,"path");await p.f.locator(".en-hero .en-go").first().click();await p.f.waitForFunction(()=>document.body.classList.contains("en-focus"));await p.f.evaluate(()=>lanceNativeBack());await p.f.waitForFunction(()=>!document.body.classList.contains("en-focus"));
-    assert.equal(await p.f.evaluate(()=>Boolean(JSON.parse(localStorage.lcEnglish).ses)),true,"a sessão ficou pausada");await p.f.evaluate(()=>EnglishCourse.tab("explorar"));await p.f.locator("[data-a=learn][data-m=explore][aria-pressed=true]").waitFor();
+    assert.equal(await p.f.evaluate(()=>Boolean(JSON.parse(top.bigSaved.get("lcEnglish")).ses)),true,"a sessão ficou pausada");await p.f.evaluate(()=>EnglishCourse.tab("explorar"));await p.f.locator("[data-a=learn][data-m=explore][aria-pressed=true]").waitFor();
     await p.context().close();ok("o Mais aponta para o Explorar, e a Ajuda abre lá");
 
     const no=await open({able:false});await side(no,"explore");assert.equal(await has(no,"[data-a=ligarlivre]"),0);assert.equal(await has(no,"[data-a=livro]")>0,true);await no.context().close();

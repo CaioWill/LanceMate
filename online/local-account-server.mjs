@@ -12,12 +12,15 @@ import {register} from "node:module";
 import {PGlite} from "@electric-sql/pglite";
 import {ana,bia,carla,init} from "./db-fixture.mjs";
 import {ROOM_PROPOSALS,announcer,tables} from "./local-rooms.mjs";
+import {openVault} from "./local-vault.mjs";
 
 const PEOPLE={ana,bia,carla};
-export async function startAccountServer({port=0,without=[],origins=[],rooms=false}={}) {
+export async function startAccountServer({port=0,without=[],origins=[],rooms=false,files=false}={}) {
   const db=new PGlite();await init(db);
   for (const name of ["032_english_progress","037_local_awards","047_study_days","048_sync_updates",...rooms?ROOM_PROPOSALS:[]]) if (!without.includes(name.slice(0,3)))
     await db.exec(await readFile(new URL("./supabase/optional/"+name+".sql",import.meta.url),"utf8"));
+  // O cofre só entra quando o teste pede: sem ele, o servidor é o de hoje.
+  let vault=files&&!without.includes("048")?await openVault(db):null;
   const as=(role,id,sql,values)=>db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claim.sub',$1,true)",[id??""]);await tx.exec("set local role "+role);return tx.query(sql,values);});
   const userOf=token=>{const id=Buffer.from(String(token).split(".")[1]??"","base64url").toString();return Object.values(PEOPLE).includes(id)?id:null;};
   const client={
@@ -68,6 +71,17 @@ export async function startAccountServer({port=0,without=[],origins=[],rooms=fal
         return answer(200,{access_token:"teste."+Buffer.from(person).toString("base64url")+"."+Date.now(),refresh_token:"volta-"+person,expires_in:3600,user:{id:person,email:Object.keys(PEOPLE).find(k=>PEOPLE[k]===person)+"@example.org",created_at:"2026-01-01T00:00:00Z",last_sign_in_at:stamp,identities:[{provider:"email"}]}});
       }
       if (url.pathname==="/auth/v1/logout") return answer(204,null);
+      if (vault) {
+        const wanted=url.pathname.split("lance_vault_")[1]??(request.method==="GET"?"download":"upload");
+        const early=state.cut===wanted&&!state.after, result=early?null:await vault.handle(request.method,url.pathname,id,body);
+        if (early||result&&state.cut===wanted) {state.cut=null;await tell();return request.socket.destroy();}
+        if (result) {
+          const sent=result.file??Buffer.from(JSON.stringify(result.value??null));
+          count(id,result.file?"arquivos baixados":wanted==="upload"?"arquivos enviados":"chamadas do cofre");count(id,"bytes enviados",body.length);count(id,"bytes baixados",sent.length);
+          log.push({at:Date.now(),person:Object.keys(PEOPLE).find(k=>PEOPLE[k]===id),type:"vault "+wanted,up:body.length,down:sent.length,status:result.status});await tell();
+          response.writeHead(result.status,{...cors,"Content-Type":result.file?"application/octet-stream":"application/json","Content-Length":sent.length});return response.end(sent);
+        }
+      }
       if (url.pathname==="/rest/v1/rpc/lance_sync_versions") {
         if (without.includes("048")) return answer(404,{code:"PGRST202",message:"not found"});
         if (!id) return answer(401,{code:"42501",message:"permission denied"});
@@ -129,6 +143,6 @@ export async function startAccountServer({port=0,without=[],origins=[],rooms=fal
     });
   });
   await new Promise(ok=>server.listen(port,"127.0.0.1",ok));
-  return {url:"http://127.0.0.1:"+server.address().port,db,state,spent,log,sockets,people:PEOPLE,async close() {for (const s of sockets) s.end();server.closeAllConnections();await new Promise(ok=>server.close(ok));await db.close();}};
+  return {get vault() {return vault;},url:"http://127.0.0.1:"+server.address().port,db,state,spent,log,sockets,people:PEOPLE,async close() {for (const s of sockets) s.end();server.closeAllConnections();await new Promise(ok=>server.close(ok));await db.close();}};
 }
 if (process.argv[1]&&import.meta.url.endsWith("/"+process.argv[1].split("/").at(-1))) {const s=await startAccountServer({port:+process.argv[2]||0,origins:process.argv.slice(3)});console.log("servidor de contas de teste em "+s.url);}

@@ -271,8 +271,17 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     server.down.add("*");await panel.locator("[data-answer=dismissed]").first().click();await named("Falta de prova").click();await panel.getByText("Sem internet. Tente de novo quando a conexão voltar.").waitFor();server.down.clear();
     server.permissions=["community.review"];await named("Falta de prova").click();await page.locator("dialog.adm-dialog input").fill("123456");await work.status("Sua conta não tem mais acesso a esta área.");
     assert.deepEqual(await panel.locator(".adm-row").evaluateAll(rows=>rows.map(row=>row.dataset.area)),["contributions","content","faults"]);
-    server.denied=true;await panel.locator("[data-area=contributions]").click();await page.locator("#adminBack").click();await work.page.evaluate(()=>adminView.panel.go("contributions"));
-    await work.page.waitForTimeout(200);await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+120000;});await page.evaluate(()=>adminView.panel.go("contributions"));await page.locator("dialog.adm-dialog input").fill("123456");
+    // Rechecking permissions clears the lists. Wait for the home screen to repopulate
+    // the suggestions before testing the cached view and then the expired one.
+    await work.ready();assert.match(await work.line("contributions"),/^2 esperando/);
+    const suggestionReads=()=>server.calls.filter(name=>name==="contributions").length,loaded=suggestionReads();
+    const cachedSuggestion=panel.locator('[data-id="'+id("d",1)+'"]');
+    server.denied=true;await panel.locator("[data-area=contributions]").click();await cachedSuggestion.waitFor();
+    await page.locator("#adminBack").click();await work.ready();
+    await panel.locator("[data-area=contributions]").click();await cachedSuggestion.waitFor();
+    assert.equal(suggestionReads(),loaded);assert.equal(await page.locator("dialog.adm-dialog").count(),0);
+    await page.evaluate(()=>{const now=Date.now;Date.now=()=>now()+120000;adminView.panel.go("contributions");});
+    await page.locator("dialog.adm-dialog input").fill("123456");assert(suggestionReads()>loaded);
     await panel.getByText("Sua conta não tem acesso à administração.").waitFor();assert.equal(await panel.locator(".adm-card,.adm-row").count(),0);
     assert.deepEqual(errors,[]);await work.context.close();
     server=adminServer();work=await app(server);await work.enter();server.expired=true;await work.page.evaluate(()=>{onlineRoom.session.refreshToken=null;adminView.panel.go("audit");});

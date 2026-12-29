@@ -7,6 +7,7 @@
 const screenEdges=(()=>{
   const KEY="lcScreenEdges", AIR=6, STEP=4, MOST=72, root=document.documentElement, main=()=>document.getElementById("appMain");
   const flat=matchMedia("(orientation:landscape)"), low=matchMedia("(orientation:landscape) and (max-height:550px)");
+  const slim=matchMedia("(orientation:landscape) and (max-height:550px) and (min-width:560px) and (max-width:1099px)");
   let device={left:0,right:0,spots:[]}, own=read(), seen=[];
 
   function read() {
@@ -44,8 +45,30 @@ const screenEdges=(()=>{
       }
     }
     root.toggleAttribute("data-edges",Boolean(lying));
-    fit();
+    rails();fit();
     for (const work of seen) work();
+  }
+  /* A phone lying down, on the pages that have the top bar and the menu: the bar stands on the left and the menu on the
+     right, and the page gets the whole height. The boards, the entry and the full lessons have their own places and stay out.
+     In the middle of each one there is room for the camera; near a corner there is none, so the buttons step inwards. */
+  const RAIL=64, INSET=10, GROUP=104, typing=()=>document.activeElement?.matches?.("input:not([type=checkbox],[type=radio],[type=range]),textarea");
+  let railWidth=0;
+  function rails() {
+    const page=document.body, now=root.hasAttribute("data-rails");
+    let on=slim.matches&&!page.dataset.focusView&&!["welcome","account"].includes(page.dataset.entry)&&!page.hasAttribute("data-english-full")&&!page.hasAttribute("data-english-first");
+    // The keyboard makes a standing screen look like a lying one: while someone writes, the bars stay where they were.
+    if (on&&!now&&typing()&&railWidth===innerWidth) on=false;
+    railWidth=innerWidth;
+    for (const side of ["left","right"]) {
+      const names=["pad","top","low"].map(name=>"--rail-"+side+"-"+name);
+      const spots=on?device.spots.filter(([left,,right])=>side==="left"?left<innerWidth/2:right>innerWidth/2):[];
+      const asked=on&&manual()?rooms()[side]:0;
+      if (!on||!device[side]&&!asked) {for (const name of names) root.style.removeProperty(name);continue;}
+      const top=spots.length?Math.min(...spots.map(spot=>spot[1]))-AIR:0, low=spots.length?innerHeight-Math.max(...spots.map(spot=>spot[3]))-AIR:0, middle=device[side]&&top>=GROUP&&low>=GROUP;
+      put(names[0],Math.max(0,(middle||!device[side]?asked:Math.max(asked,covered(side)))-INSET));
+      if (middle) {put(names[1],Math.floor(top));put(names[2],Math.floor(low));} else for (const name of names.slice(1)) root.style.removeProperty(name);
+    }
+    if (on!==now) root.toggleAttribute("data-rails",on);
   }
   /* A page that scrolls passes by the camera whole, so its text starts after it. Each screen has its own margins and
      width: only what is missing is added, the same on both sides, so the page stays in the middle. */
@@ -78,14 +101,17 @@ const screenEdges=(()=>{
   try {const first=window.LanceFiles?.edges?.();if (first) told(JSON.parse(first));} catch (_) {}
   addEventListener("resize",paint);flat.addEventListener("change",paint);
   document.addEventListener("DOMContentLoaded",()=>{
-    const watch=new MutationObserver(fit);
-    watch.observe(document.body,{attributes:true,attributeFilter:["data-focus-view","data-entry","class"]});
+    const watch=new MutationObserver(()=>{
+      const before=root.hasAttribute("data-rails");rails();fit();
+      if (before!==root.hasAttribute("data-rails")) for (const work of seen) work();
+    });
+    watch.observe(document.body,{attributes:true,attributeFilter:["data-focus-view","data-entry","data-english-full","data-english-first","class"]});
     watch.observe(main(),{attributes:true,attributeFilter:["class","hidden"]});
     watch.observe(root,{attributes:true,attributeFilter:["data-board-flat","data-text-size"]});
     paint();
   });
   return Object.freeze({set,paint,fit,rooms,manual,camera,least,MOST,STEP,
-    get device() {return device;},get own() {return own;},get lying() {return low.matches;},
+    get device() {return device;},get own() {return own;},get lying() {return low.matches;},get rails() {return root.hasAttribute("data-rails");},RAIL,
     tell() {own={...own,told:true};keep();},
     watch(work) {seen.push(work);}});
 })();

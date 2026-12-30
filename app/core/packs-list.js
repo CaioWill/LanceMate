@@ -4,6 +4,7 @@
    the computer app and tools/build-website.py read this same list: below this line, only JSON. */
 globalThis.LancePackList=
 {
+  "escrita-en-1":{"site":"escrita/en-1","files":[["caneta.bin",5707162,"4d0b7d8518d9d2773a48688ed218c0726ff10258eb119fefa8308c1d7a7eafe2"]]},
   "fala-en-1": {
     "site": "fala/en-1",
     "files": [

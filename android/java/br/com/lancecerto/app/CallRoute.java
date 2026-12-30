@@ -30,7 +30,7 @@ final class CallRoute {
         return has(found,SPEAKER)?SPEAKER:NONE;
     }
 
-    /** A tablet has no ear piece: there is nothing to choose, and no button. */
+    /** A tablet has no ear piece: there is nothing to choose, so the control is informational. */
     static boolean choice(int[] found) {
         return has(found,EAR) && has(found,SPEAKER);
     }

@@ -28,6 +28,13 @@ final class CallSpeaker {
     private boolean open, touched, before, sco;
     /** null: the person never chose, and the way out is the one the device gives. */
     private Boolean loud;
+    // Android can accept a route before it becomes active. Read back, without
+    // forcing another route when a headset was connected in the meantime.
+    private final Runnable report=()->{
+        synchronized (CallSpeaker.this) {
+            if (open) tell(state());
+        }
+    };
     private final Runnable again=()->{
         String state;
         synchronized (CallSpeaker.this) {
@@ -85,26 +92,32 @@ final class CallSpeaker {
         return "{\"out\":\""+CallRoute.name(now())+"\",\"choice\":"+CallRoute.choice(found())+"}";
     }
 
-    private void apply() {
+    private boolean apply() {
         int[] found=found();
         // Nothing worn and nothing chosen: the device decides.
         if (CallRoute.worn(found)==CallRoute.NONE && loud==null) {
             if (touched) giveBack();
-            return;
+            return true;
         }
         int want=CallRoute.pick(found,loud!=null && loud);
-        if (want==CallRoute.NONE) return;
-        touched=true;
+        if (want==CallRoute.NONE) return false;
         if (Build.VERSION.SDK_INT>=Build.VERSION_CODES.S) {
             for (AudioDeviceInfo device:audio.getAvailableCommunicationDevices()) {
-                if (device.getType()==want) {audio.setCommunicationDevice(device);return;}
+                if (device.getType()!=want) continue;
+                if (!audio.setCommunicationDevice(device)) return false;
+                touched=true;
+                main.removeCallbacks(report);
+                main.postDelayed(report,SETTLE*2);
+                return true;
             }
-            return;
+            return false;
         }
+        touched=true;
         boolean blue=CallRoute.bluetooth(want);
         if (blue && !sco) {audio.startBluetoothSco();audio.setBluetoothScoOn(true);sco=true;}
         else if (!blue && sco) {audio.setBluetoothScoOn(false);audio.stopBluetoothSco();sco=false;}
         audio.setSpeakerphoneOn(want==CallRoute.SPEAKER);
+        return true;
     }
 
     private void giveBack() {
@@ -131,8 +144,14 @@ final class CallSpeaker {
     @JavascriptInterface
     public synchronized String set(boolean on) {
         if (!open) return "{\"out\":\"\",\"choice\":false}";
+        int[] routes=found();
+        if (!CallRoute.choice(routes) || CallRoute.worn(routes)!=CallRoute.NONE) return state();
+        Boolean old=loud;
         loud=on;
-        apply();
+        if (!apply()) {
+            loud=old;
+            return state().replace("}",",\"failed\":true}");
+        }
         return state();
     }
 
@@ -148,6 +167,7 @@ final class CallSpeaker {
     public synchronized void end() {
         if (!open) return;
         open=false;
+        main.removeCallbacks(report);
         main.removeCallbacks(again);
         audio.unregisterAudioDeviceCallback(devices);
         focus.call(false);

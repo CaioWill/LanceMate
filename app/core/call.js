@@ -90,7 +90,7 @@ const appCall=(()=>{
      The choice of the person is kept for the next call; without one, the device decides. */
   const loudspeaker=window.LanceSpeaker?{
     comeca() {const kept=memory().alto;return JSON.parse(LanceSpeaker.begin(kept===undefined?"":kept?"loud":"ear"));},
-    troca(on) {const state=JSON.parse(LanceSpeaker.set(on));if (state.out!=="headset") keep({alto:on});return state;},
+    troca(on) {const state=JSON.parse(LanceSpeaker.set(on));if (state.choice&&!state.failed&&state.out!=="headset") keep({alto:on});return state;},
     acaba() {LanceSpeaker.end();}}:null;
   window.lanceSpeaker=state=>screen?.saida(state);
   async function open({unidade=1,livre=false,pessoa="",aoRever=null,aoFim=null}={}) {

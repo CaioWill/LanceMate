@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LanceMate · Teste de escrita</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#181f20;--ink:#f1f4ef;--soft:#202b2b;--line:#425954;--accent:#80cce2;--muted:#bdceca}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6faf8;--ink:#182a2a;--soft:#fff;--line:#bbcfc9;--accent:#07677b;--muted:#45605e}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+main{max-width:1100px;margin:auto;padding:12px 0 32px}
+h1,h2,p{margin:0}h1{font-size:1.16rem}h2{font-size:clamp(20px,2.3vw,30px);line-height:1.3}
+header,nav,.row,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,nav,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:10px}
+small,.sub{font-size:.91rem;color:var(--muted)}
+label{display:block}
+button,textarea,summary{font:inherit;color:inherit}
+button,summary{min-height:48px;cursor:pointer;font-weight:650}
+button{border:1px solid var(--line);padding:8px 16px;border-radius:14px;background:var(--soft)}
+.primary,button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#work{display:grid;gap:12px;padding-top:14px}
+#progress{color:var(--accent);font-weight:bold}
+#sheet{background:var(--soft);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1000/320;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#read{flex:1;min-width:min(100%,270px);font-size:1.12rem;overflow-wrap:anywhere;white-space:pre-wrap}
+b,#lead{color:var(--accent)}
+#lead{font-size:.86rem;letter-spacing:.07em;font-weight:700;margin-bottom:3px}
+#save{min-width:min(100%,300px)}
+textarea{width:100%;padding:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details p{margin:8px 0}summary{display:list-item;padding:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;max-width:min(94vw,590px);padding:20px}
+dialog::backdrop{background:#0009}dialog p,dialog .tools{margin-top:16px}
+#stats{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:670px){button{padding:7px 10px;font-size:.94rem}#save{width:100%}canvas{aspect-ratio:600/320}}
+@media(max-height:680px) and (min-width:680px){#work{gap:7px;padding-top:8px}canvas{max-height:39vh}header{padding-bottom:4px}main{padding-top:4px}}
+#sheet{position:relative}
+#ring{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 0 1px var(--soft),inset 0 0 0 1px var(--soft);background:color-mix(in srgb,var(--accent) 20%,transparent);pointer-events:none}
+#inkTools button{width:50px;height:50px;padding:11px;display:grid;place-items:center;touch-action:manipulation}
+#inkTools svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#pen{position:relative}
+#pen:after{content:"";position:absolute;bottom:4px;width:18px;border-radius:2px;height:3px;background:var(--sample,currentColor)}
+#tip{padding:4px 6px;color:var(--muted);font-size:.9rem;font-weight:500;background:none;border:none}
+#styles{width:min(94vw,440px)}
+#closeStyle{border:none;padding:0;width:48px;font-size:28px;font-weight:400}
+#nibs{margin:14px 0}
+#nibs button{flex:auto;padding-inline:8px;font-size:.94rem}
+#preview{border-radius:14px;background:var(--bg);margin-bottom:16px;overflow:hidden}
+#swatch{display:block;width:100%}
+#widthText{float:right;color:var(--accent)}
+#size{width:100%;margin:0;accent-color:var(--accent);height:46px}
+#colors{margin:6px 0 16px}
+#colors button{width:48px;height:48px;padding:7px;border-radius:50%;background:transparent;border:2px solid transparent}
+#colors button:before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--swatch)}
+#colors button[aria-pressed=true]{border-color:var(--accent)}
+#apply,#backPad{width:100%}
+#done{padding-top:10px}
+#sheet.erasing canvas{cursor:none}
+@media (max-width:780px){#tip{order:3;width:100%;text-align:left;min-height:32px}}
+#styles,#picker{width:min(94vw,500px);max-height:94dvh;padding:22px}
+#colors{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;justify-items:center}
+#colors button{position:relative;padding:6px}
+#colors button:last-child:before{background:conic-gradient(#f25362,#ffbf48,#8cdc56,#2cd2c9,#4583ff,#af55e6,#f25362)}
+#colors button:last-child:after{position:absolute;inset:12px;display:grid;place-items:center;content:"+";font-size:18px;background:var(--soft);color:var(--ink);border-radius:50%;line-height:1}
+#colors button[aria-pressed=true]:last-child:after{content:"";background:var(--swatch);border:2px solid var(--soft)}
+#colors button:not(:last-child)[aria-pressed=true]:after{content:"";position:absolute;inset:19px;border-radius:50%;background:var(--soft)}
+#picker{width:min(94vw,440px)}
+#spectrum{position:relative;margin:14px 0 10px;height:clamp(130px,29vh,220px);border-radius:12px;background:linear-gradient(transparent,#000),linear-gradient(to right,white,transparent),hsl(var(--h) 100% 50%);touch-action:none;cursor:crosshair}
+#target{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px #0006,inset 0 0 0 1px #0005;border:3px solid white;pointer-events:none}
+#hue{appearance:none;width:100%;height:48px;background:transparent;touch-action:none;margin:0}
+#hue::-webkit-slider-runnable-track{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);height:16px;border-radius:9px}
+#hue::-webkit-slider-thumb{appearance:none;background:transparent;border:3px solid white;border-radius:50%;height:24px;width:24px;margin-top:-4px;box-shadow:0 0 0 1px #0009}
+#chip{display:block;width:48px;height:48px;border-radius:14px;border:1px solid var(--line)}
+#hex{padding:10px;width:130px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:18px monospace}
+#hex[aria-invalid=true]{border-color:#d04b59}
+#picker .tools{margin-top:16px}
+#picker button{flex:1}
+#inkTools svg{pointer-events:none}
+#pen{touch-action:none;user-select:none;-webkit-user-select:none}
+#tip{color:var(--accent);display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:48px}
+#tip svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(max-width:480px){#colors{grid-template-columns:repeat(4,1fr)}#styles,#picker{padding:16px}}
+@media(max-height:480px) and (min-width:610px){
+ #styles,#picker{width:min(94vw,760px);padding:14px 18px;grid-template-columns:1fr 1fr;gap:8px 18px;align-items:center}
+ #styles[open],#picker[open]{display:grid}
+ #styles>.row,#picker>h2{grid-column:1/-1}
+ #colors{grid-template-columns:repeat(4,1fr);grid-column:2;grid-row:2/span 2;margin:0}
+ #preview{grid-column:1;grid-row:3;margin:0}
+ #nibs{margin:0;gap:3px}#nibs button{font-size:14px;padding:3px}
+ #styles label{grid-column:1}#size{grid-column:1}#apply{grid-row:4/span 2;grid-column:2}
+ #spectrum{grid-column:1;grid-row:2/span 3;margin:0;height:45vh}
+}
+</style>
+<main>
+<header><h1>LanceMate · Teste de escrita</h1><span id="progress"></span><button id="pause">Pausar</button></header>
+<p id="warning" role="alert"></p>
+<section id="done" hidden><div class="row"><h2>Pauta livre</h2><button id="results">Resultado das frases</button></div><p class="sub">Suas 30 frases estão guardadas. Escreva aqui sem mudar o resultado.</p></section>
+<section id="work">
+<div id="prompt"><div id="lead">COPIE SEM MUDAR AS PALAVRAS</div><h2 id="phrase" lang="en"></h2></div>
+<nav aria-label="Ferramentas de escrita">
+<div class="tools" id="inkTools"><button id="pen" aria-label="Caneta" title="Caneta" aria-pressed="true" aria-haspopup="dialog" aria-describedby="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4M4 20l4.5-1 12-12a2 2 0 0 0 0-3l-.5-.5a2 2 0 0 0-3 0l-12 12L4 20zM5 15.5l3.5 3.5"/></svg></button><button id="eraser" aria-label="Borracha" title="Borracha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17.5l-2-2a2 2 0 0 1 0-3l9.5-9.5a2 2 0 0 1 3 0l5.5 5.5a2 2 0 0 1 0 3L12.5 20H7.5L5 17.5zM8 8l8 8M12 20h9"/></svg></button><button id="undo" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l-6 6 6 6M3 11h11c4 0 6 2 6 6v2"/></svg></button><button id="clear" aria-label="Limpar" title="Limpar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
+<button id="tip" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Estilo da caneta</button>
+<span class="sub" id="mode">Preparando o leitor…</span></nav>
+<div id="sheet"><canvas id="pad" aria-label="Pauta de quatro linhas para a caneta"></canvas><span id="ring" aria-hidden="true" hidden></span></div>
+<div class="row"><b>Li isto:</b><span lang="en" id="read" aria-live="polite"></span><button id="wrong">Li errado</button></div>
+<div class="row"><span id="time" class="sub" role="status"></span><button class="primary" id="save" disabled>Confirmar o que escrevi</button></div>
+</section>
+<section id="rest" hidden><h2 id="restTitle"></h2><p id="stats"></p><button id="resume">Continuar</button></section>
+<details><summary>Leitura, caneta e privacidade</summary>
+<p>Exercício de teste, sem nota nem treino. Algumas frases contêm erros de propósito. Confirme apenas se “Li isto” reproduzir a sua escrita. Se houver diferença, toque em “Li errado” e transcreva o que realmente escreveu.</p>
+<p>Toque duas vezes no ícone da caneta para abrir os estilos. O último círculo da paleta permite escolher qualquer cor. Use a caneta na pauta. Segure o botão lateral para apagar ou selecione Borracha. O dedo rola a página. Escreva em até quatro linhas. Para continuar a mesma palavra, mantenha as letras na mesma linha.</p>
+<p><button id="touch" aria-pressed="false">Caneta que funciona como dedo</button></p>
+<p>Ative apenas para caneta passiva. Nesse modo, o dedo também desenha na pauta. Role pela margem.</p>
+<p id="signal"></p><p id="raw"></p><p id="score"></p>
+<p>Os traços e os textos ficam neste navegador, sem envio à conta, sem rede e sem treino. Use o mesmo navegador e arquivo ao voltar. No modo privado ou se o armazenamento estiver bloqueado, os dados podem desaparecer ao fechar.</p>
+<button id="eraseAll">Apagar meus dados de escrita</button>
+</details>
+<details><summary>Créditos e licenças</summary><p>LanceMate · AGPL-3.0-only. Grape 3.0 · Joost · Apache 2.0. FineNotes · Joost · GPL-3.0-or-later. Leitor compilado a partir de 47f9017 com adaptador próprio. Fontes em tools/caneta no código fornecido.</p><pre>LEGAL_HERE</pre></details>
+<dialog id="styles" aria-labelledby="styleTitle">
+<div class="row"><h2 id="styleTitle">Estilo da caneta</h2><button id="closeStyle" aria-label="Fechar">×</button></div>
+<div id="nibs" class="tools" role="group" aria-label="Traço">
+<button data-nib="0">Esferográfica</button><button data-nib="1">Tinteiro</button><button data-nib="2">Pincel</button>
+</div>
+<div id="preview"><svg viewBox="0 0 340 74" aria-hidden="true" id="swatch"></svg></div>
+<label for="size">Espessura <output id="widthText"></output></label>
+<input id="size" type="range" min="1" max="6" step=".5">
+<div id="colors" class="tools" role="group" aria-label="Cor da tinta"></div>
+<button id="apply" class="primary">Usar caneta</button>
+</dialog>
+<dialog id="picker" aria-labelledby="pickTitle">
+<h2 id="pickTitle">Escolha sua cor</h2>
+<div id="spectrum" tabindex="0" role="group"><span id="target"></span></div>
+<input type="range" min="0" max="359" id="hue" aria-label="Matiz">
+<div class="row"><span id="chip"></span><label for="hex">Hexadecimal</label><input id="hex" maxlength="7" spellcheck="false" autocomplete="off"></div>
+<div class="tools"><button id="cancelColor">Voltar</button><button id="setColor" class="primary">Usar cor</button></div>
+</dialog>
+<dialog id="summary"><h2>Resultado das frases</h2><p id="finished"></p><button id="backPad" class="primary">Voltar à pauta</button></dialog>
+<dialog id="correct"><h2>O que você escreveu?</h2><p>Copie sua letra, mesmo se houver erros de inglês. Só confirme se estiver igual ao papel.</p>
+<label>Transcrição literal<textarea rows="3" id="literal" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" lang="en"></textarea></label>
+<div class="tools"><button id="cancel">Voltar</button><button id="confirm" class="primary">Confirmar transcrição</button></div></dialog>
+<dialog id="remove"><h2>Apagar tudo deste teste?</h2><p>Isso remove os traços, as confirmações e o rascunho deste navegador.</p><div class="tools"><button id="keep">Voltar</button><button id="removeOK">Apagar tudo</button></div></dialog>
+</main>
+<script>
+"use strict";
+const workerSource=WORKER_HERE;
+const model64="MODEL_HERE";
+LAB_HERE
+</script>
+</html>

@@ -52,3 +52,21 @@
 .lig .bt{font-size:calc(var(--base,.8125rem) - var(--big)*.4)}.lig-folha{padding-inline:clamp(8px,18px - var(--big)*10,18px)}.lig-botoes{grid-template-columns:1fr 1fr clamp(74px,84px - var(--big)*10,84px) 1fr 1fr;gap:clamp(0px,2px - var(--big),2px)}.lig .mic{width:clamp(66px,76px - var(--big)*10,76px);height:clamp(66px,76px - var(--big)*10,76px)}
 @media(max-height:560px) and (orientation:landscape){.lig .bt{--base:.72rem}.lig-folha{padding-inline:8px}.lig-botoes{grid-template-columns:1fr 1fr 78px 1fr 1fr;gap:0}.lig .mic{width:60px;height:60px}.lig .lig-fala{flex:1 0 auto}.lig .lig-ideias>*,.lig .lig-fala>.m{font-size:calc(1em - var(--big)*.45)}.lig-folha{padding-block:clamp(6px,20px - var(--big)*2,20px) clamp(6px,18px - var(--big)*2 + env(safe-area-inset-bottom),18px + env(safe-area-inset-bottom));gap:clamp(4px,10px - var(--big),10px);justify-content:safe center}.lig-botoes{position:sticky;bottom:0;background:var(--bg)}}
 @media(max-width:350px){.lig .bt{--base:.72rem}.lig-folha{padding-inline:8px}.lig-botoes{grid-template-columns:1fr 1fr 74px 1fr 1fr;gap:0}.lig .mic{width:66px;height:66px}}
+
+/* Os seis retratos usam a arte inteira, sem ampliar o centro da foto. */
+.lig .lig-gente .p{align-content:start;grid-template-rows:auto 1fr}
+.lig .lig-gente .p svg{aspect-ratio:1;justify-self:center}
+.lig .lig-gente .p span{align-content:start;gap:3px;text-wrap:balance}
+@media (orientation:landscape) and (min-width:680px){
+ .lig-rola:has(.lig-gente){max-width:1230px;gap:10px;justify-content:safe center}
+ .lig-gente{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+ .lig .lig-gente .p svg{max-width:clamp(84px,29vh,194px)}
+}
+@media (orientation:landscape) and (max-height:480px){
+ .lig:has(.lig-gente) .lig-topo{min-height:48px;padding-block:0}
+ .lig-rola:has(.lig-gente){padding-block:2px;gap:6px}
+ .lig-rola:has(.lig-gente) h1{font-size:1.35rem}
+ .lig-rola:has(.lig-gente) .m{font-size:.9375rem}
+ .lig:has(.lig-gente) .lig-pe{padding-block:6px calc(8px + env(safe-area-inset-bottom))}
+ .lig:has(.lig-gente) .go{min-height:48px}
+}

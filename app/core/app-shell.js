@@ -103,6 +103,11 @@ const appShell=(()=>{
     changed() {syncTouch("english");},
     text:(...words)=>uiText(...words),
     packs:appPacks,
+    inkOwner:()=>{
+      // O curso pode carregar antes das contas. Atualizar o perfil a cada abertura.
+      try{return onlineRoom.session?.userId&&!onlineRoom.lan?JSON.stringify([onlineRoom.config?.url||"",onlineRoom.session.userId]):"local";}
+      catch(_){return "local";}
+    },
     get voices() {return window.LanceVoices;},
     /* Another voice was chosen, or the pack came or went: the course draws its listening buttons again. */
     voiceChanged() {frame?.contentWindow?.lanceVoiceReady?.();},
@@ -135,6 +140,9 @@ const appShell=(()=>{
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change",look);
   screenEdges.watch(look);
   side.addEventListener("change",look);
+  // A ponte nativa usa a largura da janela inteira. A pauta desconta o recuo do curso.
+  window.labStylus=(...args)=>{if(place()==="english")frame?.contentWindow?.labStylus?.(...args);};
+  window.labPenTap=()=>{if(place()==="english")frame?.contentWindow?.labPenTap?.();};
   window.lanceVoiceReady=()=>frame?.contentWindow?.lanceVoiceReady?.();
   window.lanceVoiceDone=line=>frame?.contentWindow?.lanceVoiceDone?.(line); // Android speaks to the page, and the course waits inside it
   only();

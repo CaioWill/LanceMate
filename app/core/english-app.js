@@ -332,7 +332,12 @@ function partsDone(){
   return u=>{const o=c[u.id]||{},n=k=>o[k]||0,z=D.short[u.id],all=n("A")+n("B")+n("C")+n("D")+n("E");return [seenIn(u)>=u.words.length,(D.steps[u.id]||0)>=6,...["A","B","C","D","E"].map(k=>n(k)>=20||z?.on&&all>=z.tot),n("L")+n("H")>=10,n("T")+n("Q")>=4].filter(Boolean).length;};
 }
 const ring=(v,inner)=>`<span class="en-ring" style="--v:${v<=0?0:Math.max(4,Math.round(v*100))}%"><span>${inner}</span></span>`;
-const unitBar=u=>`<div class="en-head"><button class="en-un" data-a="units" aria-haspopup="dialog" aria-label="${uName(u)} de ${IDX.length}. Ver todas as unidades">${uName(u)} de ${IDX.length}${ic("go")}</button><h1>${esc(u.title)}</h1></div>`;
+const wideHome=matchMedia("(orientation:landscape) and (min-width:560px)");
+wideHome.addEventListener("change",()=>{
+  const title=$(".en-head h1[data-unit-title]");
+  if(title)title.textContent=wideHome.matches?"Aprender":title.dataset.unitTitle;
+});
+const unitBar=u=>`<div class="en-head"><button class="en-un" data-a="units" aria-haspopup="dialog" aria-label="${uName(u)} de ${IDX.length}. Ver todas as unidades">${uName(u)} de ${IDX.length}${ic("go")}</button><h1 data-unit-title="${esc(u.title)}">${wideHome.matches?"Aprender":esc(u.title)}</h1></div>`;
 const wordTile=id=>{const o=X.card(id),w=word(id);return `<button class="en-mini" data-a="open" data-w="${id}">${art(id,1)}<span><span ${o.lv?'lang="en"':""}>${esc(o.lv||!w?enOf(id):nameOf(w))}</span><span class="en-dots" role="img" aria-label="nível ${Math.min(4,o.lv)} de 4">${[1,2,3,4].map(i=>`<i class="${o.lv>=i?"on":""}"></i>`).join("")}</span></span></button>`;};
 /* a ligação: opcional, só onde o aparelho aguenta. O curso guarda em que unidades a pessoa já conversou e a frase que ela pode melhorar */
 /* Aprender tem dois lados, como no xadrez: o percurso das unidades e o que se faz fora de ordem */
@@ -355,7 +360,7 @@ aprender(){
   const cur=st.findIndex(s=>s[3]<1&&s[4]!=="falar"&&s[4]!=="ligar"&&!(s[4]==="ouvir"&&deaf())),nx=IDX[IDX.findIndex(x=>x.id===D.unit)+1];
   const now=st[cur],sers=st.filter(x=>x[4]==="serie"),full=sers.filter(x=>x[3]>=1).length,phr=["pen","Frases",full>=5?"prontas":full||sers.some(x=>x[3])?`${full} de 5 séries prontas`:short()?"5 séries curtas":"5 séries de 20",full/5,"frases"],rows=[...st.slice(0,2),phr,...st.slice(2).filter(x=>x[4]!=="serie"),...MR.inUnit(u.id).map(o=>["cards",o.name,o.seen>=o.n?"prontas":o.seen?`${o.seen} de ${o.n}`:`mais ${o.n} palavras`,o.seen/o.n,"maisunidade",o.id])];
   const step=([i,n,s,v,a,k],on,more="")=>`<button class="en-step ${v>=1?"en-done":on?"en-now":""}" data-a="${a}" ${k?`data-s="${k}"`:""} ${a==="frases"?`aria-expanded="${phrases}"`:""}><span class="en-ring"><span>${ic(v>=1?"check":i)}</span></span><b>${n}</b><span class="en-sm">${esc(s)}</span>${more}${ic(a==="frases"?"down":"go")}</button>`;
-  return `<div class="en-page en-home">${unitBar(u)}${LEARN()}${hero()}${invite(u)}<section class="en-list-sec"><h2>Nesta unidade</h2><ol class="en-path">${rows.map(x=>x===phr?`<li>${step(x,now?.[4]==="serie",`<span class="en-five" aria-hidden="true">${sers.map(o=>`<i style="--v:${Math.round(100*Math.min(1,o[3]))}%"></i>`).join("")}</span>`)}${phrases?`<ol class="en-path en-sub">${sers.map(o=>`<li>${step(o,o===now)}</li>`).join("")}</ol>`:""}</li>`:`<li>${step(x,x===now)}</li>`).join("")}</ol></section>${nx?`<section class="en-list-sec"><h2>Depois desta</h2>${unitRow(nx)}</section>`:""}</div>`;
+  return `<div class="en-page en-home">${unitBar(u)}${LEARN()}${hero()}${invite(u)}<section class="en-list-sec"><h2><span class="en-unit-title">Nesta unidade</span><span class="en-flat-title">${esc(u.title)}</span></h2><ol class="en-path">${rows.map(x=>x===phr?`<li>${step(x,now?.[4]==="serie",`<span class="en-five" aria-hidden="true">${sers.map(o=>`<i style="--v:${Math.round(100*Math.min(1,o[3]))}%"></i>`).join("")}</span>`)}${phrases?`<ol class="en-path en-sub">${sers.map(o=>`<li>${step(o,o===now)}</li>`).join("")}</ol>`:""}</li>`:`<li>${step(x,x===now)}</li>`).join("")}</ol></section>${nx?`<section class="en-list-sec"><h2>Depois desta</h2>${unitRow(nx)}</section>`:""}</div>`;
 },
 cartoes(){
   const due=X.dueCards(IDS()),list=cardItems(),f=D.filter,known=IDS().filter(id=>X.card(id).lv>1).length;
@@ -363,7 +368,7 @@ cartoes(){
   const groups=[...IDX,...(extras().length?[{id:"x",title:"Das histórias",words:extras()}]:[]),...(f==="hoje"&&mores().length?[{id:"m",title:"Palavras mais usadas",words:mores()}]:[])].map(u=>[u,show(u)]).filter(([,l])=>l.length);
   const open=u=>f==="hoje"||(D.open||D.unit)===u.id;
   const none={hoje:["Nada vence hoje","Os cartões voltam sozinhos, no dia certo."],novas:["Você já viu todas","Agora elas voltam na revisão."]}[f];
-  return `<div class="en-page en-home"><div class="en-head"><h1>Cartões</h1><p class="en-mut">${known} de ${allWords().toLocaleString("pt-BR")} palavras conhecidas.</p></div><section class="en-hero en-plain"><div><div><h2>${due.length?pl(due.length,"cartão para hoje","cartões para hoje"):list.length?pl(list.length,"palavra nova","palavras novas"):"Tudo em dia"}</h2><p class="en-mut">${list.length?"Conhecer, lembrar e usar na frase.":"Volte quando o próximo cartão vencer, ou abra um abaixo."}</p></div>${list.length?`${seg("cardmode",[["digitar","Digitar"],["virar","Virar"]],D.cardMode,"Como responder")}<button class="en-btn en-go en-wide" data-a="cards">Começar</button>`:""}</div></section>${DK.card()}${MR.card()}
+  return `<div class="en-page en-home"><div class="en-head"><h1>Cartões</h1><button class="en-flat-title en-un" data-a="findword">Procurar</button><p class="en-mut">${known} de ${allWords().toLocaleString("pt-BR")} palavras conhecidas.</p></div><section class="en-hero en-plain"><div><div><h2>${due.length?pl(due.length,"cartão para hoje","cartões para hoje"):list.length?pl(list.length,"palavra nova","palavras novas"):"Tudo em dia"}</h2><p class="en-mut">${list.length?"Conhecer, lembrar e usar na frase.":"Volte quando o próximo cartão vencer, ou abra um abaixo."}</p></div>${list.length?`${seg("cardmode",[["digitar","Digitar"],["virar","Virar"]],D.cardMode,"Como responder")}<button class="en-btn en-go en-wide" data-a="cards">Começar</button>`:""}</div></section>${DK.card()}${MR.card()}
   ${FD.box()}<section class="en-list-sec">${seg("filter",[["hoje","Para hoje"],["novas","Novas"],["todas","Todas"]],f,"Quais cartões mostrar")}
   ${groups.length?`<p class="en-sm en-legend"><span class="en-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Quanto mais bolinhas, melhor você sabe a palavra.</p>`:""}
   ${groups.map(([u,l])=>`<div class="en-group"><button class="en-grouphead" data-a="group" data-u="${u.id}" aria-expanded="${open(u)}"><span><b>${/^[xm]$/.test(u.id)?u.title:`${uNum(u)}. ${esc(u.title)}`}</b></span><span class="en-sm">${pl(l.length,"cartão","cartões")}</span>${ic("down")}</button>${open(u)?`<div class="en-grid">${l.map(wordTile).join("")}</div>`:""}</div>`).join("")||`<div class="en-empty"><h2>${none[0]}</h2><p class="en-mut">${none[1]}</p><button class="en-btn en-wide" data-a="filter" data-m="todas">Ver todas</button></div>`}</section></div>`;
@@ -664,6 +669,74 @@ const SHEETS={
 const sheetHTML=()=>{if(!sheet)return "";const [t,h]=SHEETS[sheet]();const full=sheet==="unidades",title=`<h2 id="enSheetT" tabindex="-1">${t}</h2>`;return `<dialog class="en-sheet ${full?"en-full":""} ${sheetWas===sheet?"":"new"}" aria-labelledby="enSheetT"><div>${full?`<div class="en-sheethead"><button class="en-round" data-a="unsheet" aria-label="Fechar">${ic("x")}</button>${title}</div>`:title}${h}</div></dialog>`;};
 /* o mesmo botão, depois de redesenhar */
 const sign=e=>{if(!e||!e.dataset?.a)return "";return Object.entries(e.dataset).filter(([k])=>k!=="x").map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join("");};
+/* A página tem uma única rolagem. Ao girar, preserva os próprios campos, a seleção
+   e os controles de áudio. Não duplicar IDs nem reconstruir a sessão. */
+const landscape=matchMedia("(orientation:landscape) and (min-width:640px) and (min-height:300px)");
+const ink=window.EnglishInk?.(SHELL,arrangeLesson,ripe);
+function arrangeLesson(){
+  const page=$(".en-focus .en-page");
+  if(!page||page.classList.contains("en-ink-page"))return;
+  const focused=document.activeElement,foot=$(".en-foot>div");
+  if(page.restoreColumns)page.restoreColumns();
+  if(landscape.matches&&!page.querySelector(".en-alert,.en-res")){
+    const parts=[...page.children],find=s=>parts.find(e=>e.matches(s));
+    const intro=find(".en-cx"),picture=find(".en-card"),story=find(".en-story"),settings=find(".serie-ajustes");
+    const card=find(".en-cardwrap:not(.en-small)"),answer=find("#ans"),free=find(".en-escrita");
+    let kind="",left=[],right=[],omit=[];
+    if(story||settings||picture&&find("ol.en-path")){
+      kind=story?"reading":settings?"episode":"catalog";
+      const gloss=foot?.querySelector(".en-gloss")?.parentElement;
+      if(gloss){
+        left=[intro,gloss,gloss.nextElementSibling];
+        omit=[picture,find(".en-note")];
+      }else left=[intro,picture,story&&find(".en-note")];
+      if(!story)left=[picture,intro];
+      if(settings&&!story){
+        right=[settings,find('[data-a="serieperg"]'),foot?.querySelector('[data-a="seriepula"]')?.parentElement];
+      }
+    }else if(card?.querySelector(":scope>.art")){
+      kind="word";left=[card.querySelector(":scope>.art")];
+    }else if(find(".en-flip")){
+      kind="turn";left=[intro,find(".en-player")];
+    }else if(free){
+      kind="write";left=[intro,free.querySelector(".en-cx")];
+    }else if(find(".en-drop")){
+      kind="assemble";left=parts.filter(e=>!e.matches(".en-tiles"));
+    }else if(answer&&intro){
+      kind="write";left=parts.filter(e=>e!==answer&&!e.matches(".en-tools,[data-a=dunno],[data-a=reread]"));
+    }else if(intro&&find(".en-ev")&&find(".en-pair,.en-blocks")){
+      kind="rule";left=[intro,find(".en-ev")];
+    }else if(view?.k==="teoria"&&find(".en-table")&&find("h2")){
+      kind="rule";left=parts.slice(0,parts.indexOf(find("h2")));
+    }
+    if(kind){
+      const groups=[left,right].map(list=>list.filter(Boolean));
+      const moved=new Set(groups.flat());
+      const hidden=omit.filter(Boolean);
+      groups[1].push(...parts.filter(e=>!moved.has(e)&&!hidden.includes(e)));
+      if(groups.every(g=>g.length)){
+        const undo=[];
+        const take=e=>{const slot=document.createComment("en");e.before(slot);undo.push(()=>slot.replaceWith(e));};
+        for(const e of hidden){take(e);e.remove();}
+        const cols=groups.map(list=>{
+          const section=document.createElement("div");section.className="en-col";
+          for(const e of list){take(e);section.append(e);}
+          return section;
+        });
+        page.dataset.split=kind;
+        page.append(...cols);
+        page.restoreColumns=()=>{
+          for(const fn of undo)fn();
+          cols.forEach(e=>e.remove());
+          delete page.dataset.split;delete page.restoreColumns;
+        };
+      }
+    }
+  }
+  if(focused!==document.body&&focused?.isConnected&&focused!==document.activeElement)focused.focus({preventScroll:true});
+}
+landscape.addEventListener("change",()=>{arrangeLesson();$(".en-w.on")?.scrollIntoView({block:"nearest"});below();});
+
 function render(){
   pen();F.at(D.ses?.st==="ask"&&D.ses.items[D.ses.i]?.k==="say"&&!view);
   const Z=D.ses,b=document.body,old=$(".en-main"),keep=old?old.scrollTop:0,back=sign(document.activeElement)||(sheetWas&&!sheet?wasFocus:"");let full=null,key;
@@ -704,6 +777,7 @@ function render(){
     b.className="en";
     b.innerHTML=`<main class="en-main">${unsaved?FULL:""}${strip}${V[D.tab]()}</main>${sheetHTML()}`;badges={tutor:n,cartoes:c};
   }
+  if(full)arrangeLesson();
   if(full&&!view&&Z?.st==="ask"&&!Z.try&&key!==lastKey&&voice&&navigator.userActivation?.hasBeenActive){const t=said(Z.items[Z.i]);if(t)setTimeout(()=>say(t),300);}
   const same=key===lastKey;if(same)$(".en-main").scrollTop=keep;else if(/^(palavras|mais|assunto)$/.test(view?.k)&&view.at)$(".en-main").scrollTop=view.at;lastKey=key;if(view?.k==="livro")BK.after(!same);if(view?.k==="serie")SR.after();
   $(".en-w.on")?.scrollIntoView({block:"nearest"});       // a palavra tocada nunca fica atrás do significado
@@ -715,7 +789,7 @@ document.addEventListener("scroll",below,true);addEventListener("resize",below);
 let wasFocus="",dayAt="";
 /* nenhuma palavra sozinha na última linha: as duas últimas andam juntas, quando cabem */
 /* Conferir só acende quando há o que conferir, como nas telas de escolher */
-function ripe(){const n=$("#enNext"),m=$("#ans");if(n&&/^check/.test(n.dataset.a)&&(m||D.ses?.tiles))n.disabled=!(m?m.value.trim():(D.ses.put||[]).length);}
+function ripe(){if(ink?.visible())return;const n=$("#enNext"),m=$("#ans");if(n&&/^check/.test(n.dataset.a)&&(m||D.ses?.tiles))n.disabled=!(m?m.value.trim():(D.ses.put||[]).length);}
 document.addEventListener("input",ripe);
 /* o que está sendo escrito fica guardado mesmo se o app for fechado à força */
 let typing=0;document.addEventListener("input",e=>{if(e.target.id!=="ans")return;clearTimeout(typing);typing=setTimeout(()=>{if($("#ans")&&D.ses){keepDraft();save();}},400);});
@@ -731,11 +805,13 @@ function tie(){
 /* folha aberta de verdade, e o foco no lugar certo para teclado e leitor de tela */
 function after(back,full){
   tie();ripe();below();FD.after();SHELL?.state({tab:D.tab,badges,first:!D.began,full:Boolean(sheet)||document.body.classList.contains("en-focus")});
+  const z=D.ses;
+  ink?.mount(z&&z.st==="ask"?JSON.stringify([z.at,z.i,z.items[z.i]?.id,z.try]):"");
   const d=$(".en-sheet");
   if(d){d.showModal();if(sheet==="unidades"&&sheetWas!==sheet)d.querySelector(".en-unitrow[aria-current=true]")?.scrollIntoView({block:"center"});(sheetWas===sheet&&back&&d.querySelector(back)||d.querySelector("h2")).focus({preventScroll:true});}
   else{
     const i=$("#ans"),h=$(".en-res h1,.fala-res h2");
-    if(i&&(matchMedia("(pointer:fine)").matches||D.ses?.typed)){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length);}
+    if(i&&!i.hidden&&(matchMedia("(pointer:fine)").matches||D.ses?.typed)){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length);}
     else if(h)h.focus({preventScroll:true});
     else if(back)$(back)?.focus({preventScroll:true});
     else if(full&&!i){const m=$(".en-main");m.tabIndex=-1;m.focus({preventScroll:true});}
@@ -927,9 +1003,30 @@ function voices(){
   if(voice!==before&&L()&&D.began){keepDraft();render();}
 }
 window.lanceVoiceReady=voices;
-const keepDraft=()=>{const m=$("#ans");if(m)draft=m.value;if(D.ses)D.ses.draft=draft;};
-function run(name,b){
+const keepDraft=()=>{const m=$("#ans");if(m&&!m.hidden)draft=m.value;if(D.ses)D.ses.draft=draft;};
+// Só depois do toque explícito. Nenhum gabarito entra na leitura ou no treino.
+function confirmSpacing(){
+ const z=D.ses,it=z.items[z.i],text=$("#ans").value;
+ let expected=BY[it.id]?.model;
+ if(it.k==="card"){
+  const w=word(it.id);expected=X.card(w.id).lv>=3?gapAnswer(w):w.en;
+ }else if(it.k==="gap"){
+  const [w,a,b]=hole(it);expected=w.slice(a,b+1).join(" ");
+ }
+ const norm=s=>s.trim().toLowerCase().replace(/[.!?]+$/,""),join=s=>s.replace(/\s/g,"");
+ if(typeof expected!=="string"||norm(expected)===norm(text)||join(norm(expected))!==join(norm(text)))return true;
+ return window.confirm("Confira os espaços em “"+text+"”. Quer conferir assim mesmo?");
+}
+function run(name,b,read=false){
   if(busy)return;
+  if(!read&&b?.id==="enNext"&&ink?.visible()){
+    void ink.check(()=>{
+      if(!b.isConnected||!confirmSpacing())return;
+      if(name==="freecheck"&&$("#ans").value.trim().split(/\s+/).length<3){note("Escreva pelo menos três palavras.");return;}
+      run(name,b,true);
+    });
+    return;
+  }
   const typed=document.activeElement?.id==="ans";keepDraft();hush();
   if(D.ses)D.ses.typed=typed||(["next","mode","hint","retry"].includes(name)&&D.ses.typed);
   if(/^(tile|untile|word|livropal|seriepal|flip)$/.test(name))SD.play("toque");
@@ -949,6 +1046,7 @@ function select(b){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||b.disabled||swiped&&b.matches(".en-flip,[data-a=tile],[data-a=untile]"))return;
+  if(b.dataset.a==="findword")return $(".en-find input")?.focus();
   if(b.dataset.a==="relatar"){keepDraft();return tellProblem();}                      // por cima da tela: não apaga o que foi escrito nem corta o som
   if(b.dataset.a==="som")return SD.toggle();
   if(b.dataset.a==="olhar")return look(b);
@@ -957,7 +1055,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("cancel",e=>{if(e.target.matches("dialog.en-sheet")){e.preventDefault();run("unsheet");}},true);
 document.addEventListener("toggle",e=>{const p=e.target.dataset?.p;if(p)opened[e.target.open?"add":"delete"](p);},true);
 document.addEventListener("keydown",e=>{
-  if(sheet||LK.on()||e.isComposing)return;
+  if(sheet||LK.on()||e.isComposing||e.target.closest?.(".en-ink")||ink?.visible()&&e.key==="Enter")return;
   const n=$("#enNext");
   /* na história, uma parada só no teclado: as setas andam de palavra em palavra */
   if(e.target.matches?.(".en-w")){
@@ -1035,7 +1133,7 @@ function start(){
   wire();render();means();
   return loadAll([D.unit,...(D.ses?.items||[]).map(itemUnit)]).then(()=>D.ses?.items.some(x=>x.k==="story"||x.q)?script("english-gloss.js"):0).then(()=>{gone();if(L())render();voices();const more=[...new Set(dueUnits())].filter(id=>exists(id)&&!loaded(id));return more.length?loadAll(more).then(()=>{if(!D.ses||view?.k==="menu")render();}).catch(()=>{}):0;},()=>{failed="start";render();});
 }
-const SET=window.EnglishSettings.attach({D:()=>D,addVoice:draw=>SHELL.voices.add(draw),save:()=>{save();render();},voice:()=>voice,canSpeak:()=>F.can(),spoken:()=>F.ready(),calls:()=>canCall()?SHELL.calls:null,text:(...t)=>SHELL.text(...t),reset:()=>{const was=X.data;run("reset");return X.data!==was;},kept:()=>X.kept(),unreset:()=>{X.unrestart();D=X.data;lastKey="";save();void start();},before:()=>X.before(),undo:()=>run("undoreset"),speech:()=>{D.ses&&pause();run("falapacote");SHELL.open("english");}});
+const SET=window.EnglishSettings.attach({ink,D:()=>D,addVoice:draw=>SHELL.voices.add(draw),save:()=>{save();render();},voice:()=>voice,canSpeak:()=>F.can(),spoken:()=>F.ready(),calls:()=>canCall()?SHELL.calls:null,text:(...t)=>SHELL.text(...t),reset:()=>{const was=X.data;run("reset");return X.data!==was;},kept:()=>X.kept(),unreset:()=>{X.unrestart();D=X.data;lastKey="";save();void start();},before:()=>X.before(),undo:()=>run("undoreset"),speech:()=>{D.ses&&pause();run("falapacote");SHELL.open("english");}});
 /* o que o app pede ao curso */
 window.EnglishCourse={
   /* From the widget of the phone: a free call, with the person already chosen. Without a phone that can call, the course just opens. */

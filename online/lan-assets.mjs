@@ -83,6 +83,8 @@ export const lanAssets = new Set([
   "/core/board-flat.js",
   "/core/screen-edges.js",
   "/core/screen-edges-card.js",
+  "/core/english-ink.js",
+  "/core/english-ink-worker.js",
   "/core/english-app.js",
   "/core/english-book-core.js",
   "/core/english-book.css",

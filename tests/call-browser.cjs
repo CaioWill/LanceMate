@@ -131,11 +131,19 @@ const TOTAL={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":7226
     await p.evaluate(()=>window.lanceCall("error",0,"gone"));await title(p,"A ligação não abriu");await closed();
     await stage(p,"[data-a=liga]").click();await speaker.waitFor();await p.evaluate(()=>{Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));});await closed();await p.context().close();
     // tablet: não há o que escolher. Sem microfone, a conversa é por escrito e o som é o de sempre
-    const t=await open({sound:{tablet:true}});await enter(t);await stage(t,"[data-q=kai]").click();await stage(t,"[data-a=liga]").click();await stage(t,".lig-folha").waitFor();assert.equal(await stage(t,".lig-alto").count(),0);await t.context().close();
+    const t=await open({sound:{tablet:true}});await enter(t);await stage(t,"[data-q=kai]").click();await stage(t,"[data-a=liga]").click();await stage(t,".lig-folha").waitFor();const fixed=stage(t,".lig-alto");
+    assert.equal(await fixed.getAttribute("aria-pressed"),"true");await fixed.click();
+    assert.equal(await stage(t,".lig-nota").textContent(),"Este aparelho só tem viva-voz");
+    assert.equal(await t.evaluate(()=>saida.alto),null,"não tenta desligar a única saída");
+    await t.evaluate(()=>{saida.fones=true;lanceSpeaker(JSON.parse(saida.estado()));});
+    assert.equal(await fixed.getAttribute("aria-label"),"Som no fone");await t.context().close();
     const n=await open();await enter(n);await dial(n);assert.equal(await stage(n,".lig-alto").count(),0);await n.context().close();
     for(const [width,height] of [[320,640],[781,384]]){const q=await open({width,height,letter:"extra",look:"dark",sound:{nasce:"speaker"}});await enter(q);await stage(q,"[data-q=diego]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-fala[data-k=vez]").waitFor();await stage(q,".lig-alto").click();await inside(q,"viva-voz "+width);
       const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),a=b(".lig-alto"),p=b(".lig-placa"),n=b(".lig-nota"),x=b(".lig-aviso");const longe=(i,j)=>i.right<=j.left||j.right<=i.left||i.bottom<=j.top+2||j.bottom<=i.top+2;return {nome:longe(a,p)&&longe(p,x)&&longe(a,x),nota:longe(n,p)&&n.left>=0&&n.right<=innerWidth};});assert.deepEqual(c,{nome:true,nota:true},"nada se encosta em "+width);await shot(q,"viva-voz-"+width);await q.context().close();}
-    for(const [width,height] of [[1300,812],[781,384]]){const q=await open({width,height});await enter(q);await stage(q,"[data-q=kai]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-cham").waitFor();
+    for(const [width,height] of [[1300,812],[781,384]]){const q=await open({width,height});await enter(q);
+      const faces=await stage(q,".lig-gente .p svg").evaluateAll(nodes=>nodes.map(e=>[e.getAttribute("viewBox"),e.getAttribute("preserveAspectRatio"),e.getBoundingClientRect().bottom<=document.querySelector(".lig-pe").getBoundingClientRect().top]));
+      assert.deepEqual(faces,Array(6).fill(["0 0 400 400","xMidYMin meet",true]));
+      await stage(q,"[data-q=kai]").click();await stage(q,"[data-a=liga]").click();await stage(q,".lig-cham").waitFor();
       const corte=s=>q.locator("#callStage "+s+">svg").first().getAttribute("viewBox"),chamando=await corte(".lig-anel"),largo=(await stage(q,".lig-anel").boundingBox()).width;await stage(q,".lig-folha").waitFor();
       assert.equal(chamando,await corte(".lig-palco"),"deitado, chamando tem o mesmo corte da conversa");assert.equal(largo,(await stage(q,".lig-palco").boundingBox()).width);
       const c=await q.evaluate(()=>{const b=s=>document.querySelector("#callStage "+s).getBoundingClientRect(),f=b(".lig-palco"),p=b(".lig-placa"),x=b(".lig-aviso");return {aviso:x.left>=f.right&&innerWidth-x.right<20,nome:p.top>f.height*.7&&p.bottom<=innerHeight&&p.right<=f.right};});assert.deepEqual(c,{aviso:true,nome:true},"deitado, nada em cima do rosto em "+width);await q.context().close();}

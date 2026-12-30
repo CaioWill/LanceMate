@@ -113,3 +113,13 @@ Os avisos e suas preferências ficam neste aparelho e não entram em backups. N�
 ## Testes do app
 
 Em Administração, o dono e os administradores podem pedir que o app se confira sozinho. O teste usa uma área separada, sem conta e sem servidor, apagada no fim. Os últimos dez resultados ficam só neste aparelho. O relatório exportado traz versão, modelo, Android, tamanho da janela, tempos e falhas. Não traz nome, e-mail, conta, número de série, partidas nem anotações, e nada é enviado.
+
+## Laboratório separado de escrita
+
+A página de teste da caneta guarda os traços, tempos de leitura e transcrições no armazenamento local da página. Não envia dados, não treina o modelo e não participa da sincronização ou da cópia de segurança do LanceMate. O APK do laboratório não pede acesso à internet e desativa a cópia de segurança do Android. Use “Apagar meus dados de escrita” no próprio laboratório para excluir os exemplos e o rascunho. O curso não instala o laboratório.
+
+## Escrita nas aulas de inglês
+
+Baixar o pacote de escrita consulta o site do LanceMate ou o GitHub, como os demais pacotes. Depois, a leitura e o ajuste à sua letra funcionam no aparelho. O rascunho inclui os traços, a pressão, o horário dos pontos e o estilo. Marcar “É isso que escrevi” ou confirmar uma transcrição em “Li errado” guarda a linha e o texto para o ajuste. O gabarito não participa desse processo. O modelo pode interpretar uma palavra de forma diferente da que você escreveu. Revise “Li isto” antes de conferir.
+
+Os traços, os exemplos, as medições do ajuste e o leitor personalizado ficam em uma base local separada por perfil. Eles não entram na sincronização nem na cópia de segurança do LanceMate. Pessoas que usam o mesmo perfil local sem conta compartilham essa personalização. A resposta em texto segue as regras normais da aula. Nas configurações do inglês, você pode voltar ao leitor original ou apagar os dados da letra do perfil atual. O pacote é compartilhado pelo aparelho. Removê-lo também apaga os dados de escrita do perfil atual. As preferências visuais da caneta são locais.

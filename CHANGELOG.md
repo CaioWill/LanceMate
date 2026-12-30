@@ -2,6 +2,19 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.4.2 — 2026-12-29
+
+### Adicionado
+
+- Escrita com caneta no curso de inglês. Baixe o pacote em Configurações do inglês para escrever na pauta e ver o que o aparelho leu. Só o botão Conferir envia a resposta ao tutor.
+- Dois toques no ícone de caneta abrem o traço e as cores. A borracha aparece na tela e também responde ao botão de canetas compatíveis.
+- A leitura pode se adaptar à sua letra com as linhas que você confirmar durante as aulas. Os exemplos ficam neste aparelho. Não é necessário copiar frases antes de começar.
+
+### Corrigido
+
+- Em paisagem, o curso de inglês organiza a explicação e a atividade lado a lado quando há espaço. Os campos de resposta são preservados ao girar.
+- A escolha de personagem mostra os seis retratos inteiros. Em ligações no Android, o controle de áudio identifica o fone ou a única saída disponível e informa quando a troca falha.
+
 ## v1.4.1 — 2026-12-29
 
 ### Corrigido

@@ -26,7 +26,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for pack in fala-en-1 vozes-en-1; do gh release download "$pack" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/pacotes/$pack"; done
+          for pack in fala-en-1 vozes-en-1 escrita-en-1; do gh release download "$pack" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/pacotes/$pack"; done
       - env:
           SEM_FALA: ${{ inputs.sem_fala }}
           # Public configuration, the same that goes in the APK. A copy of the repository has no such variable and gets a site without a server.

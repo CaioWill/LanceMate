@@ -41,3 +41,7 @@ O cálculo de rating usa o método publicado por Mark Glickman, com implementaç
 ### Google Sign-In brand mark
 
 `app/raw/google-signin-mark.png`: unmodified-color center crop (80 × 80 px at 4×) of the approved light square icon-only Android/Web button in Google’s official [Sign-In branding assets](https://developers.google.com/static/identity/images/signin-assets.zip), retrieved 2026-12-14. Google trademarks remain Google’s property; use only to identify the official Google authentication action under the [Google Identity branding guidelines](https://developers.google.com/identity/branding-guidelines). No affiliation implied.
+
+## Escrita com caneta e laboratório
+
+Leitor de [FineNotes](https://github.com/Joost-8/FineNotes/tree/47f9017/src/recognition/hwr), de Joost, GPL-3.0-or-later. Modelo [Grape 3.0](https://github.com/Joost-8/Grape/tree/1ca7e4a), Apache-2.0. Fontes, adaptador e avisos em `tools/caneta/`. O pacote caneta.bin inclui o modelo original, NOTICE e LICENSE. O leitor e o treino em app/core/english-ink-worker.js são gerados por tools/caneta/build-course.cjs. O arquivo tune.ts foi adaptado para comparar pesos locais e validar com a mesma configuração de leitura do curso. O código de FineNotes mantém sua licença GPL-3.0-or-later em tools/caneta/finenotes/LICENSE.

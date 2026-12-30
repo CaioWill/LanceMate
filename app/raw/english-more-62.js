@@ -26,4 +26,4 @@ humor|humor|a sense of humor|humour/humor|“De bom humor” é *in a good mood*
 fortune|fortuna|cost a fortune|fortunes/fortune|||Aquela casa custou uma fortuna.||That house cost a fortune.
 tale|conto|a fairy tale|tales/tale|||É um conto antigo.|use tale|It is an old tale.
 surprise|surpresa|a nice surprise|surprises/surprise|||Que surpresa boa!|boa = nice|What a {nice|good|lovely} surprise!
-`);
+`,["A strange sound breaks the silence in the darkness. I turn on my flashlight and see a rabbit in my shoe. Our laughter wakes the others.","O que acorda os outros no acampamento?","laughter","darkness","Estava escuro quando a pessoa encontrou o coelho. Foi a risada que acordou os outros.","O acampamento"]);

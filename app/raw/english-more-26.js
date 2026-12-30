@@ -26,4 +26,4 @@ settle|resolver; instalar-se|settle in a new city|settling/settles/settled/settl
 surround|cercar|surround the house|surrounding/surrounded/surrounds/surround|||Árvores cercam a casa.||Trees surround the house.
 universal|universal|a universal language|universaling/universaled/universals/universal|||A música é uma linguagem universal.||Music is a universal language.
 vast|vasto, imenso|a vast desert|vasting/vasted/vasts/vast|||O deserto é imenso.|imenso = vast|The desert is vast.
-`);
+`,["The gallery installed a contemporary sculpture inside a glass cabinet. Visitors could barely see its details. After some criticism, the gallery added a strip of light inside the case.","Onde a escultura foi colocada dentro da galeria?","cabinet","gallery","A obra ficou dentro de um armário de vidro. A iluminação foi instalada ali.","Uma sala escura"]);

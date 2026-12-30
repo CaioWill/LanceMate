@@ -16,7 +16,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     const saved=()=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")));
     const text=()=>p.locator(".en-main").innerText();
     await p.locator("[data-a=tab][data-t=cartoes]").click();await p.locator("[data-a=mais]").waitFor();const {unit}=await saved();
-    assert.match(await p.locator("[data-a=mais]").innerText(),/3\.550 palavras que ainda não apareceram no curso, como banana e escova de dentes\./);
+    assert.match(await p.locator("[data-a=mais]").innerText(),/3\.550 palavras para praticar nas unidades, como banana e escova de dentes\./);
     await p.locator("[data-a=mais]").click();await p.locator(".en-path").waitFor();
     assert.equal(await p.locator("[data-a=maisum]").count(),143,"cento e quarenta e dois conjuntos e o botão de começar");
     // os temas do dia a dia vêm primeiro, com nome em português; os numerados continuam com o mesmo número

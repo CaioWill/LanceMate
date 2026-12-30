@@ -26,4 +26,4 @@ gang|gangue; turma|a gang of thieves|ganging/ganged/gangs/gang|||A polícia pren
 inner|interior, interno|inner peace|innering/innered/inners/inner|||Ela encontrou a paz interior.||She {found|has found} inner peace.
 monthly|mensal|a monthly payment|monthlying/monthlies/monthlied/monthly|||É um pagamento mensal.||It is a monthly payment.
 outstanding|excepcional, notável|an outstanding student|outstandinging/outstandinged/outstandings/outstanding|||Ela fez um trabalho excepcional.|fazer = do|She did an outstanding job.
-`);
+`,["Steam regularly rose from a pipe near the clock tower on campus. A student made a detailed comparison of old maps and found a forgotten heating system beneath the path.","O que saía do cano?","steam","tower","O cano soltava vapor perto da torre do relógio.","O velho relógio"]);

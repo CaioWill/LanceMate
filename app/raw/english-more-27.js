@@ -26,4 +26,4 @@ healthcare|assistência médica, saúde|free healthcare|healthcaring/healthcares
 household|casa, família que mora junto|a large household|householding/householded/households/household|||Cada casa recebe uma carta.|casa = household; receber = receive|{Each|Every} household {receives|gets} {a|one} letter.
 immigration|imigração|the immigration office|immigrationing/immigrationed/immigrations/immigration|||A fila da imigração estava longa.||The immigration line was long.
 impressive|impressionante|an impressive building|impressiving/impressives/impressived/impressive|||O resultado é impressionante.||The result is impressive.
-`);
+`,["The chart showed that a growing percentage of students preferred audio lessons. A partnership with a local radio station gave us a practical way to reach them without a stable internet connection.","O que tornou possível oferecer aulas pelo rádio?","partnership","chart","O gráfico mostrou a preferência dos alunos. A parceria com a rádio viabilizou as aulas.","Como ouvir melhor"]);

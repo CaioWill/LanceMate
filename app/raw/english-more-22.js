@@ -26,4 +26,4 @@ grace|graça, elegância|dance with grace|gracing/graces/graced/grace|||Ela se m
 importance|importância|the importance of sleep|importancing/importances/importanced/importance|||Eu entendo a importância disso.||I understand the importance of {this|that|it}.
 manufacturing|fabricação|car manufacturing|manufacturing|||A fabricação dos carros mudou muito.||Car manufacturing {has changed|changed} a lot.
 mining|mineração|a mining town|mining|||A mineração polui o rio.||Mining {pollutes|is polluting} the river.
-`);
+`,["The academy keeps a permanent record of every academic prize. A student couldn't find one winner in the index. The entry was there, but under the wrong category.","O que estava incorreto no registro?","category","index","A entrada existia no índice, mas estava na categoria errada.","O arquivo perdido"]);

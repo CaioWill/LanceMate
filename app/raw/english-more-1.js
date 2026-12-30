@@ -26,4 +26,4 @@ action|ação|take action|actioning/actioned/actions/action|*Take action* é agi
 issue|questão, problema|a serious issue|issuing/issues/issued/issue||assunto|É uma questão séria.||It is a serious issue.
 period|período|a short period|perioding/perioded/periods/period|Também é o ponto final da frase.||Foi um período difícil.||It was a {difficult|hard|tough} period.
 common|comum|a common mistake|commoning/commoned/commons/common|||Este é um erro comum.||This is a common mistake.
-`);
+`,["Our group has a new member. She is nervous about her first performance, so we include a short rehearsal in the program. By the end, she knows every line.","O que deixou a novata nervosa?","performance","program","Ela estava nervosa com a apresentação. O ensaio ajudou a prepará-la.","O ensaio"]);

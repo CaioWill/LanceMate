@@ -26,4 +26,4 @@ ownership|posse, propriedade|land ownership|ownershiping/ownershiped/ownerships/
 poetry|poesia|a poetry book|poetrying/poetries/poetried/poetry|Um só poema é *a poem*.||Ela escreve poesia em segredo.|em segredo = in secret|She writes poetry in secret.
 sake|bem, causa de alguém|for the sake of the children|saking/sakes/saked/sake|*For God’s sake!* é “Pelo amor de Deus!”.||Eles ficaram juntos pelo bem dos filhos.|pelo bem de = for the sake of|They stayed together for {the sake of the children|the sake of the kids|the children's sake|the sake of their children|their children's sake|the kids' sake|the sake of their kids}.
 smooth|liso, suave|smooth skin|smoothing/smoothed/smooths/smooth|||A superfície é lisa.||The surface is smooth.
-`);
+`,["On my way to work I often rush past a little memorial by the rail line. One morning I stopped to read the names. That quiet moment became the inspiration for my next book.","O que a pessoa encontrou junto à ferrovia?","memorial","inspiration","O memorial ficava junto à linha férrea. A inspiração veio depois da visita.","A ponte antiga"]);

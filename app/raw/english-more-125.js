@@ -26,4 +26,4 @@ touchscreen|tela sensível ao toque|a broken touchscreen|touchscreens/touchscree
 hardware|hardware, equipamento|new hardware|hardware||ferragens|O problema é no hardware, não no programa.|no = with the|The problem is {with|in} the hardware, not {|with |in }the {program|software}.
 keyword|palavra-chave|search by keyword|keywords/keyword|||Digite uma palavra-chave na busca.|digitar = type; na busca = in the search box|Type a keyword {in|into} the search {box|bar}.
 prompt|comando (que pede uma resposta); imediato|a prompt on the screen|prompting/prompted/prompts/prompt||levar a|Escreva um comando claro e curto.|curto = short|Write a {clear, short|clear and short|short, clear|short and clear} prompt.
-`);
+`,["I searched my inbox for the missing figures. The email itself contained only a greeting, but the attachment held the entire spreadsheet.","Onde estavam os números dentro da mensagem?","attachment","inbox","A mensagem estava na caixa de entrada. A planilha com os números estava no anexo."]);

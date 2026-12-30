@@ -26,4 +26,4 @@ airplane|avião|an airplane ticket|airplanes/airplane|Também se diz *plane*.||O
 hot-air-balloon|balão (de voar)|a ride in a hot-air balloon|hot-air balloons/hot air balloons/hot-air balloon/hot air balloon|||O balão vai subir às seis da manhã.|subir = go up|The {hot-air balloon|hot air balloon} will go up at six in the morning.
 spaceship|nave espacial|an alien spaceship|spaceships/spaceship|||A nave espacial vai voltar para a Terra.|Terra = Earth|The spaceship will {return|come back|go back} to {|the }Earth.
 runway|pista (de pouso)|a long runway|runways/runway|||O avião vai parar no fim da pista.||The {plane|airplane} will stop at the end of the runway.
-`);
+`,["There are two of us and the kayak has only one seat. We take the rowboat and sit side by side.","Em que embarcação os dois saem juntos?","rowboat","kayak","Só há um lugar no caiaque. Eles saem no barco a remo."]);

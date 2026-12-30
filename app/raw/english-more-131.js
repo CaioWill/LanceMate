@@ -26,4 +26,4 @@ serious|sério, grave|a serious problem|serious|||Eu estou falando sério.|I am 
 medium|médio|a medium pizza|medium|||Eu uso tamanho médio.|I wear a …|I wear {a |}medium.
 dynamic|dinâmico|a dynamic team|dynamic|||Eles procuram uma pessoa jovem e dinâmica.|procurar = be looking for|They are looking for {a young and dynamic person|a young, dynamic person|someone young and dynamic}.
 principal|principal; diretor (de escola)|the principal reason|principals/principal|||O diretor da escola conhece todos pelo nome.|pelo nome = by name|The {school principal|principal of the school|school's principal|principal} knows {everyone|everybody} by name.
-`);
+`,["The first sketch was abstract enough to suggest either a bird or a leaf. For the final logo, the artist gave the wings a distinct outline. No one saw a leaf again.","Qual palavra descreve o contorno na versão final?","distinct","abstract","O esboço inicial era abstrato. Na versão final, o contorno bem definido deixou as asas claras."]);

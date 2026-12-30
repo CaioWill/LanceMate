@@ -26,4 +26,4 @@ column|coluna de texto ou de prédio|a stone column|columning/columned/columns/c
 compensation|compensação, indenização|ask for compensation|compensationing/compensationed/compensations/compensation|||Os passageiros receberam uma indenização.|indenização = compensation, sem artigo|The passengers {received|got} compensation.
 composition|composição|a musical composition|compositioning/compositioned/compositions/composition|||A composição do solo é diferente.||The {composition of the soil|soil composition|soil's composition} is different.
 density|densidade|population density|densitying/densities/densitied/density|||A densidade da população é baixa.||{The population density|Population density|The density of the population} is low.
-`);
+`,["A former tennis champion returned to our town. Her greatest contribution was a free clinic where children could practice their swing. She taught with the same ease she had shown on the court.","Que movimento as crianças praticaram?","swing","tennis","O esporte era tênis. As crianças praticaram o movimento da raquete.","O primeiro torneio"]);

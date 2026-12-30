@@ -26,4 +26,4 @@ consent|consentimento; consentir|without my consent|consenting/consented/consent
 destruction|destruição|the destruction of the forest|destructioning/destructioned/destructions/destruction|||A destruição da floresta continua.||The destruction of the forest continues.
 extraordinary|extraordinário|an extraordinary woman|extraordinarying/extraordinaries/extraordinaried/extraordinary|||Ela tem uma memória extraordinária.||She has an extraordinary memory.
 frequency|frequência|radio frequency|frequencying/frequencies/frequencied/frequency|||Com que frequência o ônibus passa? A frequência mudou.|na primeira parte, How often; passar = come|How often does the bus come? The frequency {changed|has changed}.
-`);
+`,["The signature in a rare book looked genuine. Our librarian checked the publication log. That edition had been printed ten years after the writer died. The signature was a fraud.","Como a assinatura foi classificada após a investigação?","fraud","genuine","Ela parecia autêntica, mas a investigação revelou uma falsificação.","Uma assinatura suspeita"]);

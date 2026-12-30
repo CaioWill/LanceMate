@@ -26,4 +26,4 @@ engage|envolver, participar|engage the students|engaging/engages/engaged/engage|
 fantasy|fantasia|a fantasy novel|fantasying/fantasies/fantasied/fantasy|A roupa de fantasia é *costume*.||Ele vive num mundo de fantasia.||He lives in a fantasy world.
 immediate|imediato|an immediate answer|immediating/immediates/immediated/immediate|||Nós precisamos de ajuda imediata.||We need immediate help.
 introduction|introdução, apresentação|a short introduction|introductioning/introductioned/introductions/introduction|||A introdução do livro é longa.||The {introduction of the book|introduction to the book|book's introduction} is long.
-`);
+`,["A visitor entered our sandcastle contest with a model of an entire empire. The model was impressive, but the judges had announced that only height would count. A single tower won.","Qual foi o critério decisivo?","height","contest","O concurso premiava a altura. Uma torre sozinha superou a maquete inteira.","Um castelo de areia"]);

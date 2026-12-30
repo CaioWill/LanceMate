@@ -26,4 +26,4 @@ buyer|comprador|find a buyer|buyers/buyer|||Nós ainda não achamos um comprador
 dollar|dólar|a hundred dollars|dollars/dollar|||O dólar subiu de novo esta semana.|subir = go up|The dollar {went|has gone} up again this week.
 credit-card|cartão de crédito|pay by credit card|credit cards/credit card|||Posso pagar com cartão de crédito?|começar com Can|{Can|May|Could} I pay {by|with|with a|with my} credit card?
 pension|aposentadoria (o dinheiro), pensão|live on a pension|pensions/pension|||A aposentadoria dele mal paga os remédios.|mal = barely|His pension {barely|hardly} {pays for|covers} his {medicine|medicines|medication}.
-`);
+`,["The price tag says twenty dollars. At the checkout I hand over a coupon and pay only fifteen. I save enough for lunch.","O que permite pagar menos?","coupon","price tag","A etiqueta informa o preço original. O cupom dá o desconto."]);

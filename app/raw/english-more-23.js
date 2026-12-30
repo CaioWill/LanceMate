@@ -26,4 +26,4 @@ baseball|beisebol|a baseball cap|baseballing/baseballed/baseballs/baseball|||Eu 
 championship|campeonato|win the championship|championshiping/championshiped/championships/championship|||O campeonato começa no sábado.||The championship {starts|begins} on Saturday.
 constant|constante|constant noise|constanting/constanted/constants/constant|||O barulho é constante.||The noise is constant.
 dumb|burro, bobo|a dumb question|dumbing/dumbed/dumbs/dumb|O *b* do fim não soa. É informal.||Não existe pergunta boba.|não existe = there are no; boba = dumb|There are no dumb questions.
-`);
+`,["During the tournament, I noticed a pattern in my opponent's moves. Every time I attacked on the left, she moved her queen to the right. In the final round I used that habit to win the game.","O que permitiu prever a reação da adversária?","pattern","tournament","Foi a repetição das jogadas que revelou um padrão durante o torneio.","A final de xadrez"]);

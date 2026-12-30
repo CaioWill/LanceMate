@@ -54,6 +54,15 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     for(const [set,next] of [["m49",/Mais palavras[\s\S]*Números[\s\S]*Seguir para a Unidade 3/],["m64",/Unidade 3: /]]){
       await row(set).click();await p.locator(".en-names").waitFor();
       await p.evaluate(set=>{const D=EnglishStore.data,t=Date.now();for(const w of EnglishMore.words().filter(w=>w.unit===set))D.cards[w.id]={lv:4,due:t+6*864e5,err:0,n:4,run:2,last:t};EnglishStore.save();},set);
+      await p.reload();await row(set).waitFor();
+      assert.match(await row(set).innerText(),/25 de 25 cartões · 0 de 25 frases/);
+      assert.equal(await row(set).evaluate(el=>el.classList.contains("en-done")),false);
+      assert.match(await hero(),/0 de 25 frases/);
+      await p.evaluate(set=>{
+        const D=EnglishStore.data;
+        for(let i=1;i<=25;i++)D.M.done[set+".S"+i]={ok:true,ts:Date.now(),times:1};
+        EnglishStore.save();
+      },set);
       await p.reload();await row(set).waitFor();assert.match(await row(set).innerText(),/prontas/);assert.match(await hero(),next);
     }assert.doesNotMatch(await hero(),/Natureza e cores/);
 
@@ -61,7 +70,11 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     for(const [lv,flip] of [[0,"digitar"],[1,"digitar"],[2,"digitar"],[2,"virar"]]){
       await p.evaluate(([lv,flip])=>{const D=EnglishStore.data;if(lv)D.cards["m46:because"]={lv,due:1,err:0,n:lv};D.cardMode=flip;D.ses={title:"Cartões",items:[{k:"card",id:"m46:because"}],i:0,st:"ask",res:[],hit:{},at:Date.now(),try:0};EnglishStore.save();},[lv,flip]);
       await p.reload();await p.locator("[data-a=focus]").click();const box=p.locator(".en-ptword").first();await box.waitFor();
-      assert.match(await box.innerText(),/porque \(na resposta\)\s+Eu estou feliz porque você está aqui\./);assert.doesNotMatch(await box.innerText(),/because/);
+      if(lv===1){
+        assert.match(await box.innerText(),/^porque \(na resposta\)$/);
+        assert.equal(await p.locator("h1 .en-gap").count(),1);
+      }else assert.match(await box.innerText(),/porque \(na resposta\)\s+Eu estou feliz porque você está aqui\./);
+      assert.doesNotMatch(await box.innerText(),/because/);
       const [a,b]=[await box.boundingBox(),await box.evaluate(e=>e.scrollHeight-e.clientHeight)];assert(a.width>250&&b<=1,"o texto cabe no lugar da imagem");
       if(lv===1)assert.equal(await p.locator("[data-a=opt]").filter({hasText:/^(head|face|nose|mouth|ear|arm|finger|foot|knee|heart)$/}).count(),0,"as outras opções são do mesmo tipo");
       if(lv===2&&flip==="digitar")assert(!(await p.locator(".en-main").innerText()).includes("because"));

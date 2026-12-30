@@ -26,4 +26,4 @@ tan|bronzeado|get a tan|tans/tan|||Você voltou da praia com um belo bronzeado.|
 manicure|unhas feitas, manicure (o serviço)|a manicure at the salon|manicures/manicure|A pessoa que faz é *manicurist*.||Eu faço as unhas a cada duas semanas.|fazer = get; a cada duas semanas = every two weeks|I get a manicure every {two weeks|other week}.
 floss|fio dental|dental floss|flossing/flosses/flossed/floss|||O dentista perguntou se eu uso fio dental.|se = if|The dentist asked {me |}{if|whether} I {use|used} {|dental }floss.
 mouthwash|enxaguante bucal|rinse with mouthwash|mouthwash|||Não engula o enxaguante bucal.|engolir = swallow|Do not swallow the mouthwash.
-`);
+`,["I used to wear a ponytail on stage. For this dance I need to keep my hair close to my head, so I twist it into a bun.","Qual é o penteado desta apresentação?","bun","ponytail","Antes a pessoa usava rabo de cavalo. Para a dança de hoje, faz um coque."]);

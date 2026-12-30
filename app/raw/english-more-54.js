@@ -26,4 +26,4 @@ microphone|microfone|a wireless microphone|microphones/microphone|||O microfone 
 headphones|fones de ouvido|wireless headphones|headphones|||Os meus fones de ouvido estavam na mochila.|mochila = backpack|My headphones were in {my|the} backpack.
 referee|árbitro, juiz (de jogo)|a football referee|referees/referee|||O árbitro parou o jogo.||The referee stopped the {game|match}.
 cards|cartas (de baralho)|a deck of cards|cards|Uma só é *a card*. Cartão também é *card*.||Nós jogamos cartas depois do jantar.||We played cards after dinner.
-`);
+`,["Our basketball game is over. We have a new trophy. We put it next to the old volleyball trophy.","De que esporte é o troféu novo?","basketball","volleyball","O de vôlei já estava lá. O time acaba de jogar basquete."]);

@@ -26,4 +26,4 @@ car-wash|lava-rápido|a cheap car wash|car washes/car wash|||Se o carro ficar su
 cyclist|ciclista|a careful cyclist|cyclists/cyclist|||Se um ciclista estiver na sua frente, espere.|na sua frente = in front of you|If a cyclist is in front of you, wait.
 hitchhiker|caroneiro, quem pede carona na estrada|pick up a hitchhiker|hitchhikers/hitchhiker|||Se nós virmos alguém pedindo carona, não vamos parar.|quem pede carona, uma palavra só|If we see a hitchhiker, we will not stop.
 spare-tire|estepe|check the spare tire|spare tires/spare tire|||Se o estepe estiver vazio, nós vamos precisar de ajuda.|vazio = flat|If the spare tire is flat, we will need help.
-`);
+`,["We hit a pothole on the way home. We pull over with a flat tire. Luckily, there is a spare tire in the trunk.","O que estava no porta-malas?","spare tire","flat tire","O pneu que furou estava em uso. No porta-malas havia um estepe."]);

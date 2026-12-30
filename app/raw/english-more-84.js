@@ -26,4 +26,4 @@ seedling|muda (de planta)|plant a seedling|seedlings/seedling|||Se nós regásse
 compost|adubo orgânico, composto|a bag of compost|compost|||Se você pusesse adubo na terra, teria mais flores.|terra = soil|If you put compost in the soil, you would have more flowers.
 crop|plantação, safra|a good crop|crops/crop|||Se chovesse, os fazendeiros não perderiam a safra.||If it rained, the farmers would not lose {the|their} {crop|crops}.
 silo|silo|a grain silo|silos/silo|||Se o silo fosse maior, nós guardaríamos mais milho.|guardar = store|If the silo {were|was} {bigger|larger}, we would {store|keep} more corn.
-`);
+`,["A storm is coming. I move the little seedling from the patio into the greenhouse before the wind gets stronger.","Onde a muda fica protegida?","greenhouse","patio","A muda sai do pátio e vai para a estufa antes da ventania."]);

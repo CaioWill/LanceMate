@@ -26,4 +26,4 @@ anymore|não mais|not anymore|anymore|Vem no fim de uma frase com *not*.||Ela n�
 equally|igualmente|equally important|equally|||Os dois são igualmente bons.||{Both are|They are both|Both of them are} equally good.
 partly|em parte|partly true|partly|||Isso é em parte verdade.|verdade = true|{That|This|It} is partly true.
 weekly|semanal|a weekly meeting|weekly|||Nós temos uma reunião semanal.|reunião = meeting|We have a weekly meeting.
-`);
+`,["I used to run only occasionally. Nowadays I run every morning. I gradually increase the distance each week.","Qual palavra indica que a distância muda aos poucos?","gradually","occasionally","Gradually descreve um aumento gradual. Occasionally indica que antes a pessoa só corria de vez em quando.","O corredor"]);

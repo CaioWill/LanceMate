@@ -26,4 +26,4 @@ discuss|discutir, conversar sobre|discuss the plan|discussing/discusses/discusse
 escape|escapar, fugir|escape from prison|escaping/escapes/escaped/escape|||O pássaro escapou da gaiola.|gaiola = cage|The bird escaped {from |}{its|the} cage.
 shake|sacudir, tremer; apertar a mão|shake hands|shaking/shakes/shaken/shake/shook||milk-shake|Sacuda a garrafa antes de abrir.|abrir = you open it|Shake the bottle before {you open|opening} it.
 holiday|feriado|a public holiday|holidaying/holidayed/holidays/holiday||férias, no inglês britânico|Segunda-feira é feriado.||Monday is a holiday.
-`);
+`,["The teenager looks bored at first. Then the teacher brings out a robot. Now she is excited and asks to try it.","Como a adolescente se sente no fim?","excited","bored","Ela começa entediada. A chegada do robô desperta seu entusiasmo.","A primeira aula"]);

@@ -26,4 +26,4 @@ addition|soma, acréscimo|in addition to|additioning/additioned/additions/additi
 difference|diferença|the main difference|differencing/differences/differenced/difference|||Eu não vejo a diferença.||I {do not|can not} see the difference.
 double|dobro, duplo; dobrar|a double bed|doubling/doubles/doubled/double|||Nós queremos um quarto com cama de casal.|cama de casal = double bed|We want a room with a double bed.
 certainly|certamente, com certeza|certainly not|certainlying/certainlies/certainlied/certainly|||Ela certamente vai ganhar.||She {will|is going to} certainly win.
-`);
+`,["Two paths lead to the lake. The original path is still wet after the rain. We check the park website and take the new route across higher ground.","Onde o grupo consulta as informações antes de sair?","website","ground","O grupo consulta o site do parque e depois segue pelo terreno mais alto.","A trilha certa"]);

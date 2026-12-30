@@ -26,4 +26,4 @@ courthouse|fórum, tribunal (o prédio)|the old courthouse|courthouses/courthous
 embassy|embaixada|the American embassy|embassies/embassy|||Você precisa ligar para a embaixada.|ligar para = call|You need to call the embassy.
 nightclub|boate, balada|a crowded nightclub|nightclubs/nightclub|||Eles querem ir a uma boate.||They want to go to a nightclub.
 laundromat|lavanderia (de moedas)|a 24-hour laundromat|laundromats/laundromat|||Eu vou lavar isto na lavanderia.||I am going to wash {this|these} at the laundromat.
-`);
+`,["I wait at the bus stop near the bookstore. The bus is late, so I go into the bookstore and buy a comic.","Onde a pessoa compra a revista em quadrinhos?","bookstore","bus stop","A pessoa espera no ponto de ônibus e depois entra na livraria.","Um desvio"]);

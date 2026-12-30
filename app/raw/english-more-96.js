@@ -26,4 +26,4 @@ symmetrical|simétrico|a symmetrical face|symmetrical|||As asas da borboleta sã
 vertical|vertical|a vertical line|vertical|||A camisa tem listras verticais.||The shirt has vertical stripes.
 horizontal|horizontal|a horizontal line|horizontal|||Vire o celular para a foto ficar horizontal.|virar = turn; para … ficar = so … is|Turn {your|the} phone so {|that }the {photo|picture} is horizontal.
 upside-down|de cabeça para baixo|hang upside down|upside down/upside/down|||Você está segurando o mapa de cabeça para baixo.||You are holding the map upside down.
-`);
+`,["Our map uses a triangle for each tent and a rectangle for each cabin. After a night of rain, we trade our tent for a dry cabin.","Que símbolo indica a nova acomodação?","rectangle","triangle","O triângulo marca uma barraca. O novo abrigo é uma cabana, indicada pelo retângulo."]);

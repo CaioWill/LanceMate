@@ -26,4 +26,4 @@ creative|criativo|a creative mind|creativing/creatives/creatived/creative|||As c
 educational|educativo|an educational game|educationaling/educationaled/educationals/educational|||É um jogo educativo.||It is an educational game.
 entertainment|entretenimento|live entertainment|entertainmenting/entertainmented/entertainments/entertainment|||A internet virou entretenimento.|virar = become|The internet {became|has become} entertainment.
 extreme|extremo|extreme cold|extreming/extremes/extremed/extreme|||Eles praticam esportes radicais.|radical = extreme; praticar = do|They do extreme sports.
-`);
+`,["The usual editor of our literature magazine was away. I had to choose a theme for Sunday's issue. A tiny poem about a stream inspired an entire selection of stories about water.","Qual palavra indica o assunto que uniu os textos?","theme","editor","O tema foi a água. Editor é a pessoa que normalmente prepara a edição.","A edição de domingo"]);

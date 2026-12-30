@@ -26,4 +26,4 @@ cancel|cancelar|cancel a flight|cancelling/cancelled/canceling/canceled/cancels/
 satisfy|satisfazer|satisfy a customer|satisfying/satisfies/satisfied/satisfy|||A resposta não satisfez o cliente.|cliente = customer|The answer did not satisfy the {customer|client}.
 injure|ferir|injure a leg|injuring/injures/injured/injure|||O acidente feriu duas pessoas.||The accident injured two people.
 respond|responder, reagir|respond to a message|responding/responded/responds/respond|Antes da coisa, vem *to*.||Ele não respondeu ao meu e-mail.|use respond|He did not respond to my email.
-`);
+`,["We compare the prices of two bikes. Then we calculate how much each of us can pay. Together we have enough for the blue one.","Qual ação ajuda a saber quanto cada pessoa pode pagar?","calculate","compare","Primeiro o grupo compara os preços. Depois calcula a contribuição de cada um.","O presente"]);

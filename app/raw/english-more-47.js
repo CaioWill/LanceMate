@@ -26,4 +26,4 @@ squirrel|esquilo|a red squirrel|squirrels/squirrel|||O esquilo é rápido.|rápi
 rat|rato, ratazana|a dirty rat|rats/rat|O ratinho pequeno é *mouse*.||O rato está no jardim.|jardim = garden|The rat is in the {garden|yard}.
 crocodile|crocodilo|a hungry crocodile|crocodiles/crocodile|||Os crocodilos estão na água.||The crocodiles are in the water.
 kangaroo|canguru|a baby kangaroo|kangaroos/kangaroo|||O canguru tem três anos.|a idade usa be|The kangaroo is three{| years old}.
-`);
+`,["A frog is on a rock. A turtle is in the water. Now the frog is in the water too!","Quem estava na pedra no começo?","frog","turtle","O sapo estava na pedra. A tartaruga já estava na água."]);

@@ -26,4 +26,4 @@ footpath|trilha, caminho a pé|a narrow footpath|footpaths/footpath|||Eles fecha
 quicksand|areia movediça|sink in quicksand|quicksand|||Você já viu areia movediça?||Have you ever seen quicksand?
 riverbank|margem do rio|sit on the riverbank|riverbanks/riverbank|||Nós já acampamos na margem do rio.|acampar = camp|We have {|already }camped {on|by|at} the riverbank.
 hillside|encosta|houses on the hillside|hillsides/hillside|||Eles construíram casas na encosta.|use have|They {have built|built} houses on the hillside.
-`);
+`,["We follow a narrow footpath to a creek. The bridge is gone, so we stop for lunch on the riverbank.","O que eles seguem para chegar à água?","footpath","creek","Eles seguem uma trilha até um riacho. A ponte já não está lá."]);

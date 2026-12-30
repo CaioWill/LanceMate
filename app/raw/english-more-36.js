@@ -26,4 +26,4 @@ vital|vital|a vital organ|vitaling/vitaled/vitals/vital|||A água é vital para 
 currency|moeda de um país|foreign currency|currencying/currencies/currencied/currency|A moedinha é *coin*.||Qual é a moeda do Japão?||What is {the currency of Japan|Japan's currency|the Japanese currency|the currency in Japan}?
 emotion|emoção|strong emotions|emotioning/emotioned/emotions/emotion|||Ele esconde as emoções.|esconder = hide|He hides his emotions.
 exhibition|exposição de arte|an art exhibition|exhibitioning/exhibitioned/exhibitions/exhibition|||A exposição termina no domingo.||The exhibition {ends|finishes} on Sunday.
-`);
+`,["My opponent had a dominant position. A spectator made a casual suggestion after the game. Moving my bishop to a defensive square would have changed the angle of the attack.","Qual peça poderia ter mudado a partida?","bishop","angle","A sugestão era mover o bispo. A mudança de ângulo seria a consequência.","O lance improvável"]);

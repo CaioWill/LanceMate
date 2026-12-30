@@ -26,4 +26,4 @@ zone|zona|a danger zone|zoning/zones/zoned/zone|||É uma zona de guerra.||It is 
 advance|avanço; avançar|in advance|advancing/advances/advanced/advance|*In advance* é “com antecedência”.||Obrigado desde já.|desde já = in advance|Thank you in advance.
 capacity|capacidade|a capacity of 50 people|capacitying/capacities/capacitied/capacity|||O estádio tem capacidade para dez mil pessoas.|capacidade para = capacity of|The stadium has a capacity of {ten thousand|10,000|10000} people.
 duty|dever; plantão|on duty|dutying/duties/dutied/duty|*On duty* é de plantão.||A enfermeira está de plantão hoje.||The nurse is on duty today.
-`);
+`,["A festival by the bay was about to start. I found a description of the best seats on a local blog and saved the map for reference. At sunset we had a perfect view.","Onde foi publicada a dica sobre os lugares?","blog","bay","A descrição estava em um blog. O festival aconteceria perto da baía.","Luzes sobre a baía"]);

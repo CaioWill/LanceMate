@@ -26,4 +26,4 @@ defense|defesa|a strong defense|defences/defenses/defense/defence|Os britânicos
 master|mestre; dominar|master a skill|mastering/mastered/masters/master|||Ele é um mestre da cozinha.|cozinha = cooking|He is a master of cooking.
 stock|estoque; ação da bolsa|out of stock|stocking/stocked/stocks/stock|*Out of stock* é esgotado.||O livro está esgotado.|esgotado = out of stock|The book is out of stock.
 trumpet|trompete|play the trumpet|trumpeting/trumpeted/trumpets/trumpet|||Ela toca trompete.||She plays {the |}trumpet.
-`);
+`,["A clock in our collection stops every night. We watch it throughout the evening and notice a tiny movement just before it stops. One additional screw keeps the loose part in place.","Qual pista aparece pouco antes de o relógio parar?","movement","collection","Um movimento pequeno revelou uma peça solta em um relógio da coleção.","Peças em movimento"]);

@@ -26,4 +26,4 @@ sensitive|sensível|sensitive skin|sensitiving/sensitives/sensitived/sensitive|*
 supporter|torcedor, apoiador|a loyal supporter|supportering/supportered/supporters/supporter|||Os torcedores cantaram o jogo inteiro.|torcedor = supporter; o jogo inteiro = the whole game|The supporters sang {|for |during |through }the {whole|entire} {game|match}.
 ton|tonelada|tons of work|tonning/toning/tonned/toned/tons/ton|*Tons of* é “um monte de”.||Eu tenho um monte de trabalho.|um monte de = tons of|I have tons of work{| to do}.
 transition|transição|a smooth transition|transitioning/transitioned/transitions/transition|||A transição foi difícil.||The transition was {difficult|hard|tough}.
-`);
+`,["Our climbing club had a reputation for expensive trips. Shortly after I joined, the founder introduced a membership that included all the gear. My first adventure cost less than I expected.","O que passou a fazer parte da inscrição?","gear","reputation","A inscrição passou a incluir os equipamentos. A fama anterior do clube era de viagens caras.","Um clube de montanha"]);

@@ -26,4 +26,4 @@ seatbelt|cinto de segurança|a tight seatbelt|seatbelts/seatbelt|||Eu não consi
 track|trilho|a train track|tracks/track|Pista de corrida também é *track*.|pista|Você não pode andar no trilho.|andar = walk|You can not walk on the {|train }{track|tracks}.
 sled|trenó|a wooden sled|sleds/sled|||Os cachorros conseguem puxar o trenó.|puxar = pull|The dogs can pull the sled.
 taxi|táxi|a yellow taxi|taxis/taxi|Também se diz *cab*.||Nós podemos ir de táxi.|de táxi = by taxi|We can {go by|take a} taxi.
-`);
+`,["We ride our scooters to the river. There is no bridge. I leave my scooter by a tree. We take the ferry to the other side.","Que transporte leva as pessoas até a outra margem?","ferry","scooter","O grupo vai de patinete até o rio e faz a travessia de balsa.","A travessia"]);

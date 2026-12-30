@@ -26,4 +26,4 @@ tap|tocar de leve, dar um toque|tap the screen|tapping/tapped/taps/tap||torneira
 hint|dar a entender; dica|give me a hint|hinting/hinted/hints/hint|||Ela me deu uma dica enquanto eu estava pensando.||She gave me a hint while I was thinking.
 amaze|deixar maravilhado, impressionar|amaze the audience|amazing/amazes/amazed/amaze|||O mágico impressionou as crianças.|mágico = magician|The magician amazed the {children|kids}.
 recall|lembrar-se de|recall the name|recalling/recalled/recalls/recall|Mais formal que *remember*.||Eu não conseguia me lembrar do nome dela.|formal|I {could not|was not able to} recall her name.
-`);
+`,["We take a quick glance at the garden. A tiny bird is on the fence. We sit down and gaze at it for ten minutes.","Qual palavra indica que as pessoas ficaram olhando por bastante tempo?","gaze","glance","Glance indica uma olhada rápida. Gaze descreve o olhar demorado.","No quintal"]);

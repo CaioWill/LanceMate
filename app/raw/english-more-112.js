@@ -26,4 +26,4 @@ back-up|fazer cópia de segurança; dar ré|back up your files|backing up/backed
 let-down|decepcionar|let down a friend|letting down/lets down/let down|O passado é igual. A pessoa fica no meio: *let me down*.||Você nunca decepcionou os seus amigos.|use have; antes de friends|You have never let down your friends.
 come-true|realizar-se (um sonho)|a dream come true|coming true/comes true/come true/came true|||O meu sonho se realizou há um mês.||My dream came true {a|one} month ago.
 go-on|continuar; acontecer|go on with the story|going on/goes on/went on/gone on/go on|||A festa continua desde ontem à noite!|desde ontem à noite = since last night; use have been|The party has been going on since last night!
-`);
+`,["I want to save up for a bike. First I need to pay back the money I borrowed from my sister. I give her the last ten dollars today.","Qual ação a pessoa termina hoje?","pay back","save up","A pessoa acaba de devolver o dinheiro emprestado. Juntar dinheiro para a bicicleta é o próximo passo.","A bicicleta"]);

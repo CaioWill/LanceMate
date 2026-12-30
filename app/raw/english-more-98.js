@@ -26,4 +26,4 @@ humble|humilde|a humble man|humblest/humbler/humble|||Ele ganhou tudo e continua
 arrogant|arrogante|an arrogant answer|arrogant|||Ninguém quer trabalhar com alguém arrogante.||{Nobody|No one} wants to work with {someone|somebody} arrogant.
 cowardly|covarde|a cowardly act|cowardly|||Fugir teria sido covarde.|fugir = running away|Running away would have been cowardly.
 open-minded|de mente aberta|an open-minded person|open-minded/open minded|||Os meus pais são mais mente aberta do que os seus.||My parents are more open-minded than yours.
-`);
+`,["My usually cheerful roommate has been quiet since we moved abroad. She says she is homesick, so we plan a video call with her family.","Como ela se sente agora?","homesick","cheerful","Ela costuma ser alegre, mas agora sente saudade de casa."]);

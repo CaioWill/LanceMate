@@ -26,4 +26,4 @@ grade|nota; série na escola|a good grade|grading/grades/graded/grade|||Ele tiro
 gain|ganhar, aumentar|gain weight|gaining/gained/gains/gain||adquirir|Eu ganhei três quilos.||I {gained|have gained} {three|3} {kilos|kilograms}.
 soul|alma|body and soul|souling/souled/souls/soul|||Não havia uma alma na rua.||There was not a soul {on|in} the street.
 spread|espalhar, se espalhar|spread the news|spreading/spreads/spread|O passado é igual: *spread*.||A notícia se espalhou rápido.||The news {spread|has spread} {quickly|fast}.
-`);
+`,["The captain checks the score on a mobile app. We have won an award, but the location of the ceremony has changed. We run to the new spot just in time.","O que a equipe ganhou?","award","score","O capitão consulta o placar e vê que o time ganhou um prêmio.","Uma mudança de lugar"]);

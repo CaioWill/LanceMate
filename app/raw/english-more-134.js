@@ -26,4 +26,4 @@ occupy|ocupar|occupy a seat|occupying/occupies/occupied/occupy|||O exército ocu
 retreat|recuar; retirada|a slow retreat|retreating/retreated/retreats/retreat||retiro|O exército recuou para o rio.|para = to|The army retreated to the river.
 patrol|patrulha; patrulhar|a police patrol|patrolling/patrolled/patrols/patrol|||Dois barcos patrulham a costa.|costa = coast|Two boats patrol the coast.
 ceasefire|cessar-fogo|agree to a ceasefire|ceasefires/ceasefire|||O cessar-fogo começa à meia-noite.||The ceasefire {starts|begins} at midnight.
-`);
+`,["The two sides agreed to a temporary truce so that families could leave the town. Neither side accepted the other's demand for surrender. Talks resumed the next morning.","Com o que os dois lados concordaram?","truce","surrender","Os dois lados aceitaram uma trégua temporária. Nenhum aceitou se render."]);

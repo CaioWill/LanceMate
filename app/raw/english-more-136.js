@@ -26,4 +26,4 @@ highlight|destacar; ponto alto|highlight a word|highlighting/highlighted/highlig
 flashcard|cartão de memorização|a set of flashcards|flashcards/flashcard|||Eu estudo com cartões no ônibus.|uma palavra só|I study with flashcards on the bus.
 beginner|iniciante|a class for beginners|beginners/beginner|||O curso começa no nível de iniciante.|nível = level; no = at|The course {starts|begins} at {the |a }beginner level.
 recite|recitar, declamar|recite a poem|reciting/recites/recited/recite|||Ela recitou o poema sem olhar o papel.|olhar para = look at|She recited the poem without looking at the paper.
-`);
+`,["The syllabus promised a field trip to the coast. When the bus broke down, our tutor brought rock samples to the classroom instead. We examined them there all afternoon.","Onde a turma examinou as amostras?","classroom","syllabus","O plano de ensino previa uma viagem, mas a turma acabou estudando as rochas na sala de aula."]);

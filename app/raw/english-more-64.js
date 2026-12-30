@@ -26,4 +26,4 @@ eighty|oitenta|eighty years|eighty|||Este livro tem oitenta páginas?|é de oite
 ninety|noventa|ninety percent|ninety|||Aquela mulher tem noventa anos.||That woman is ninety {|years old}.
 first|primeiro, primeira|the first day|first|||Este é o meu primeiro carro.||This is my first car.
 third|terceiro, terceira|the third floor|third||um terço|Aquela é a terceira porta.||That is the third door.
-`);
+`,["I have eleven points. You have thirteen points. You win!","Quantos pontos tem quem ganhou?","thirteen","eleven","Quem ganha tem treze pontos. A outra pessoa tem onze.","O jogo"]);

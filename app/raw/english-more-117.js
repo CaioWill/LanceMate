@@ -26,4 +26,4 @@ machinery|maquinário|heavy machinery|machinery|Não se conta: *some machinery*.
 blueprint|planta (de construção), projeto|the blueprint of the house|blueprints/blueprint|||A planta da casa foi perdida.||The blueprint {of|for} the house was lost.
 patent|patente; patentear|apply for a patent|patenting/patented/patents/patent|||A ideia nunca foi patenteada.||The idea was never patented.
 prototype|protótipo|build a prototype|prototypes/prototype|||O protótipo vai ser testado amanhã.|vai ser = will be|The prototype {will|is going to} be tested tomorrow.
-`);
+`,["We ask a local artist to illustrate our book. When the drawings are ready, we publish it online and distribute copies to the schools.","Qual tarefa foi atribuída a quem trabalha com arte?","illustrate","publish","A tarefa é ilustrar o livro. O grupo publica a obra e distribui exemplares.","A história do bairro"]);

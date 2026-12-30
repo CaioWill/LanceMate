@@ -26,4 +26,4 @@ all|todos, todas, tudo|all day|all|||Todas as crianças sabem nadar.||All {the |
 such|tão, um … tão|such a good day|such|Vem antes de *a*: *such a nice house*.||É uma cidade tão bonita!|use a tal palavra e a|It is such a {beautiful|pretty} city!
 yourself|você mesmo, se|help yourself|yourself|||Você pode fazer isso você mesmo?|fazer = do|Can you do {this|it|that} yourself?
 myself|eu mesmo, me|by myself|myself|||Eu consigo me ver no espelho.|espelho = mirror|I can see myself in the mirror.
-`);
+`,["I am at the bottom of the hill. My dog runs toward me from the top. Now we are together.","Onde o cachorro começa a correr?","top","bottom","O cachorro começa no alto do morro e corre até a pessoa que está embaixo.","No alto"]);

@@ -26,4 +26,4 @@ competitive|competitivo|a competitive price|competitive|||O mercado de trabalho 
 audit|auditoria|an annual audit|auditing/audited/audits/audit|||A auditoria encontrou um erro de cem reais.|de cem reais = hundred-real|The audit found a hundred-real {error|mistake}.
 fiscal|fiscal, do orçamento|the fiscal year|fiscal|||O ano fiscal termina em junho.||The fiscal year ends in June.
 commodity|mercadoria, matéria-prima|a valuable commodity|commodities/commodity|||O café é uma mercadoria valiosa.|valiosa = valuable|Coffee is a valuable commodity.
-`);
+`,["A retailer sells notebooks one at a time. When our school needs five hundred, she introduces us to a wholesaler who supplies whole boxes at a lower price.","Quem oferece as caixas a preço menor?","wholesaler","retailer","A varejista vende por unidade. Ela indica o atacadista para a compra em quantidade."]);

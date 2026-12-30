@@ -26,4 +26,4 @@ tuxedo|smoking|a black tuxedo|tuxedos/tuxedo|A palavra *smoking*, em inglês, é
 bow|laço|a red bow|bows/bow|O arco de flecha também é *bow*.|arco|Ela usa um laço no cabelo.||She wears a bow in her hair.
 clothes|roupas|clean clothes|clothes|Só existe no plural.||Você gosta das minhas roupas?||Do you like my clothes?
 shoelace|cadarço|a loose shoelace|shoelaces/shoelace|||Meus tênis não têm cadarço.|tênis = sneakers|My sneakers do not have {|any }shoelaces.
-`);
+`,["My cap is dry. My swimsuit is wet. I put the swimsuit in a bag and wear the cap.","O que vai para a bolsa?","swimsuit","cap","A roupa de banho molhada vai na bolsa. A pessoa põe o boné na cabeça.","Na piscina"]);

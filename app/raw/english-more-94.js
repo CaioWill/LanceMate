@@ -26,4 +26,4 @@ spotlight|holofote|under the spotlight|spotlights/spotlight|||O holofote seguiu 
 backstage|nos bastidores|go backstage|backstage|||Nós conhecemos a banda nos bastidores.|conhecer alguém = meet|We met the band backstage.
 duet|dueto|sing a duet|duets/duet|||Eles cantaram um dueto no casamento.||They sang a duet at the wedding.
 chorus|refrão|sing the chorus|choruses/chorus||coro|Todo mundo sabia cantar o refrão.|saber de cor = know|{Everybody|Everyone} knew {|how to sing }the chorus.
-`);
+`,["The choir is ready, but the orchestra is still on the bus. The singers decide to open the concert without instruments.","Quem começa a apresentação?","choir","orchestra","O coral começa a cantar enquanto a orquestra ainda está a caminho."]);

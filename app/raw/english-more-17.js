@@ -26,4 +26,4 @@ originally|originalmente, de origem|originally from Peru|originallying/originall
 supreme|supremo|the supreme court|supreming/supremes/supremed/supreme|||O caso chegou à Suprema Corte.|chegar a = reach|The case reached the Supreme Court.
 combine|combinar, juntar|combine the ingredients|combining/combines/combined/combine|Marcar com alguém não é *combine*, é *arrange*.||Combine os ovos com o leite.||Combine the eggs {with|and} the milk.
 communication|comunicação|good communication|communicationing/communicationed/communications/communication|||A comunicação é a chave.||Communication is the key.
-`);
+`,["The governor came to open the new steel bridge. Before the ceremony, the crew made one last inspection to ensure that the tracks were clear. The first train crossed at noon.","Quem fez a inspeção final?","crew","governor","A equipe verificou os trilhos. O governador veio para a inauguração.","De volta aos trilhos"]);

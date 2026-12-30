@@ -2,6 +2,20 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.4.3 — 2026-12-30
+
+### Adicionado
+
+- O curso de inglês tem 142 leituras curtas opcionais. Toque nas palavras sublinhadas para abrir os cartões e volte à pergunta sem perder a resposta.
+- Os cartões extras agora usam expressões com lacunas. Depois de estudar, pratique as palavras em frases e ditados.
+- Durante uma série, você pode praticar uma palavra já vista ou deixar para depois.
+
+### Corrigido
+
+- O percurso mostra cartões e frases separadamente. Ver todos os cartões já não marca o conjunto inteiro como pronto. As unidades concluídas continuam concluídas.
+- Em telas deitadas, a escolha do nível fica ao lado da ilustração. No tablet com caneta, abrir o teclado mantém o campo de resposta no lugar.
+- Se a lista de pacotes ainda for antiga, as configurações de inglês continuam disponíveis e você pode usar o teclado.
+
 ## v1.4.2 — 2026-12-29
 
 ### Adicionado

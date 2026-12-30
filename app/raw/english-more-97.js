@@ -26,4 +26,4 @@ juicy|suculento|a juicy orange|juiciest/juicier/juicy|||Este é o melhor pêsseg
 crunchy|crocante|crunchy cookies|crunchiest/crunchier/crunchy|||A cenoura crua é mais crocante.|crua = raw|Raw {carrots are|carrot is} {crunchier|more crunchy}.
 creamy|cremoso|creamy soup|creamiest/creamier/creamy|||O molho ficou cremoso por causa do queijo.|ficar = turn out|The sauce {turned out|was|became|got} creamy because of the cheese.
 greasy|gorduroso|greasy food|greasiest/greasier/greasy|||A pizza estava boa, mas gordurosa demais.||The pizza was good but too greasy.
-`);
+`,["The kitchen floor was sticky after the juice spill. I washed it, but now it is slippery. I put up a sign until it dries.","Como está o chão quando a placa é colocada?","slippery","sticky","O suco deixou o chão pegajoso. Depois da lavagem ele ficou escorregadio."]);

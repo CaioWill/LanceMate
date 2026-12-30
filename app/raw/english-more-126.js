@@ -26,4 +26,4 @@ wipe-out|varrer do mapa, acabar com|wipe out the crops|wiping out/wipes out/wipe
 catch-up|alcançar, pôr em dia|catch up with the others|catching up/catches up/caught up/catch up|||Vá na frente, eu te alcanço.|ir na frente = go ahead; promessa = will; com with you|Go ahead, I will catch up {with|to} you.
 cope-with|dar conta de, suportar|cope with stress|coping with/copes with/coped with/cope with|||Como você dá conta de tanto barulho?|tanto = so much|How do you cope with so much noise?
 bring-about|provocar, causar|bring about change|bringing about/brought about/brings about/bring about|||A internet provocou grandes mudanças.||The internet {brought|has brought} about {big|great|major} changes.
-`);
+`,["We need to put together a short guide for new students. To keep it under two pages, we decide to leave out the history of the building.","O que a equipe decide fazer com a parte histórica?","leave out","put together","A equipe vai montar um guia, mas vai omitir a história do prédio para respeitar o limite."]);

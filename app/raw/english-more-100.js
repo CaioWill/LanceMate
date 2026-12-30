@@ -26,4 +26,4 @@ aisle|corredor (do avião, do mercado)|an aisle seat|aisles/aisle|||Você prefer
 turbulence|turbulência|a flight with turbulence|turbulence|||A turbulência durou uns vinte minutos.|uns = about|The turbulence lasted {about|around} twenty minutes.
 round-trip|ida e volta|a round-trip ticket|round trips/round-trip/round trip|||Quanto custa a passagem de ida e volta?|passagem = ticket|How much {is {the|a} round-trip ticket|does {the|a} round-trip ticket cost}?
 one-way|só de ida; mão única|a one-way street|one-way/one way|||Ela comprou uma passagem só de ida para Lisboa.||She bought a one-way ticket to Lisbon.
-`);
+`,["My boarding pass slips out of my pocket during a layover. A cleaner finds it under a seat and returns it just as boarding begins.","O que a pessoa recupera a tempo?","boarding pass","layover","A perda acontece durante a escala. O documento recuperado é o cartão de embarque."]);

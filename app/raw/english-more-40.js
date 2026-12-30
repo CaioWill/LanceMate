@@ -26,4 +26,4 @@ aggressive|agressivo|an aggressive dog|aggressiving/aggressives/aggressived/aggr
 apparent|aparente|for no apparent reason|apparenting/apparented/apparents/apparent|||Ela riu sem motivo aparente.|sem = for no|She laughed for no apparent reason.
 desperate|desesperado|a desperate cry|desperating/desperates/desperated/desperate|||Eles estão desesperados por ajuda.||They are desperate for help.
 feedback|retorno, avaliação|positive feedback|feedbacking/feedbacked/feedbacks/feedback|Não tem plural.||O retorno dos clientes foi positivo.|retorno = feedback; de = from|The feedback from {the |}{customers|clients} was positive.
-`);
+`,["A fleet of fishing boats was returning to shore when one boat developed a mechanical problem. With guidance from a nearby crew, the captain brought the last boat safely into port.","Qual palavra se refere ao conjunto de barcos?","fleet","shore","Fleet é a frota. Shore é a margem ou a costa à qual os barcos voltavam.","O barco que faltava"]);

@@ -26,4 +26,4 @@ age|idade; envelhecer|at the age of ten|ageing/aging/ages/aged/age||era|Qual é 
 view|vista; visão, opinião|a room with a view|viewing/viewed/views/view|||Eles estão olhando a vista.|para = at|They are looking at the view.
 sort|tipo; separar, organizar|all sorts of music|sorting/sorted/sorts/sort|||Eu estou separando as roupas.||I am sorting the clothes.
 anything|nada (com not); alguma coisa (em pergunta)|anything else|anything|||Ele não está fazendo nada.|comece com He is not|He is not doing anything.
-`);
+`,["There is a large park in our area. We climb a hill in the park. The view from the top is beautiful.","O que é bonito lá de cima?","view","area","A região tem um parque grande. Do alto do morro, a vista é bonita.","Um passeio"]);

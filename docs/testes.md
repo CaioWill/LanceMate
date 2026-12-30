@@ -6,6 +6,7 @@ Node.js 22 ou mais novo. Levam segundos.
 
 ```sh
 node tests/asset-lists.cjs           # arquivos da página, da cópia sem internet e da rede local
+bash tools/test-english.sh          # cartões, expressões, leituras e adaptadores da caneta
 node tests/voices.cjs               # vozes em inglês: lista, pacote, amostras e fala lenta
 node tests/error-messages.cjs        # frases sem tradução e mensagens técnicas na tela
 node tests/device-tests.cjs          # toda função do app tem linha em testes-no-aparelho.md

@@ -26,4 +26,4 @@ voice|voz|a soft voice|voices/voice|||Eu ouvi a sua voz no corredor.|corredor = 
 color|cor|a dark color|colors/color||colorir|Nós escolhemos uma cor diferente.|escolhemos = chose|We {chose|picked} a different color.
 animal|animal, bicho|a wild animal|animals/animal|||As crianças desenharam os animais.|desenharam = drew|The {children|kids} drew the animals.
 base|base|the base of the lamp|bases/base|||Eles construíram uma base na lua.|construíram = built|They built a base on the moon.
-`);
+`,["I hear a familiar voice on the radio. I know every word of the song. My sister is singing!","O que a pessoa reconhece antes de identificar a cantora?","voice","word","A voz soa familiar. A pessoa também conhece cada palavra da música.","Meu rádio"]);

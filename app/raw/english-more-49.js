@@ -26,4 +26,4 @@ iron|ferro de passar|a hot iron|irons/iron|O metal ferro também é *iron*.|ferr
 hanger|cabide|a coat hanger|hangers/hanger|||Aquilo é um cabide.||That is a hanger.
 wardrobe|guarda-roupa|a big wardrobe|wardrobes/wardrobe|O armário embutido é *closet*.||O guarda-roupa está aberto.|aberto = open|The wardrobe is open.
 mattress|colchão|a soft mattress|mattresses/mattress|||Este colchão é macio.|macio = soft|This mattress is soft.
-`);
+`,["The mug is on the tray. My tea is in the mug.","Em que está o chá?","mug","tray","A caneca está na bandeja. O chá está dentro da caneca."]);

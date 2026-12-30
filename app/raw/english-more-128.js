@@ -26,4 +26,4 @@ substitute|substituir; substituto|substitute honey for sugar|substituting/substi
 supplement|complementar; suplemento|a vitamin supplement|supplementing/supplemented/supplements/supplement|||Ele dá aulas para complementar a renda.|dar aulas = teach; renda = income|He teaches to supplement his income.
 trigger|desencadear; gatilho|trigger an alarm|triggering/triggered/triggers/trigger|||A fumaça desencadeou o alarme.|fumaça = smoke; use o passado|The smoke triggered the alarm.
 twist|torcer|twist your ankle|twisting/twisted/twists/twist||reviravolta|Ela torceu o tornozelo dançando.|tornozelo = ankle|She twisted her ankle {|while }dancing.
-`);
+`,["Our sensors detect a faint sound every night. To isolate its source, we turn off one machine at a time. The noise stops when the fan goes off.","Qual verbo descreve o objetivo de desligar uma máquina por vez?","isolate","detect","Os sensores já detectaram o ruído. O teste serve para isolar sua origem."]);

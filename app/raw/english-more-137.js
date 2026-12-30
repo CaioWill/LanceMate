@@ -26,4 +26,4 @@ gratitude|gratidão|a letter of gratitude|gratitude|||Eu não sei como mostrar a
 compassion|compaixão|show compassion|compassion|||A enfermeira tratou todos com compaixão.|tratar = treat|The nurse treated {everyone|everybody} with compassion.
 empathy|empatia|feel empathy|empathy|||Falta empatia nesta conversa.|faltar = lack; comece com This|This conversation lacks empathy.
 forgiveness|perdão|ask for forgiveness|forgiveness|||Ele pediu perdão, mas ela não respondeu.|pedir = ask for|He asked for forgiveness, but she did not {answer|reply|respond}.
-`);
+`,["At our farewell dinner, we promised to meet again in ten years. When the reunion finally came, we chose the very same table and ordered the very same meal.","Qual encontro aconteceu dez anos depois?","reunion","farewell","O jantar de despedida marcou a promessa. O reencontro aconteceu dez anos depois."]);

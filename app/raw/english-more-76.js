@@ -26,4 +26,4 @@ meteor|meteoro|a bright meteor|meteors/meteor|||O meteoro estava caindo no mar.|
 galaxy|galáxia|a distant galaxy|galaxies/galaxy|||O professor estava falando das galáxias.||The teacher was talking about {the |}galaxies.
 eclipse|eclipse|a solar eclipse|eclipses/eclipse|||Todo mundo estava esperando o eclipse.||{Everybody|Everyone} was waiting for the eclipse.
 asteroid|asteroide|a huge asteroid|asteroids/asteroid|||O asteroide estava passando perto da Terra.|Terra = Earth|The asteroid was passing {near|close to} {|the }Earth.
-`);
+`,["At sunrise there is a big puddle by the gate. By noon the sunlight has dried it up.","O que desaparece até o meio-dia?","puddle","sunlight","A luz do sol seca a poça que havia junto ao portão."]);

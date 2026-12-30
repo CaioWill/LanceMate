@@ -26,4 +26,4 @@ limitation|limitação|know your limitations|limitations/limitation|||Todo apare
 measurement|medida, medição|take the measurements|measurements/measurement|||Confira as medidas antes de cortar o tecido.|tecido = fabric|Check the measurements before {cutting|you cut} the {fabric|cloth}.
 phenomenon|fenômeno|a natural phenomenon|phenomenon/phenomena|||O arco-íris é um fenômeno bem simples.|arco-íris = rainbow; bem = quite|{The|A} rainbow is {quite a simple|a very simple|a pretty simple|a simple} phenomenon.
 preparation|preparação, preparo|preparation for the test|preparations/preparation|||A festa exigiu semanas de preparação.|exigir = take|The party {took|required|needed} weeks of preparation.
-`);
+`,["The main constraint was time. With only a day left, the two teams shared their tools. Their cooperation allowed them to finish before sunset.","O que ajudou as equipes a cumprir o prazo?","cooperation","constraint","O prazo era a limitação. A colaboração entre as equipes permitiu terminar a tempo."]);

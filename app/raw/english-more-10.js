@@ -26,4 +26,4 @@ focus|foco; concentrar-se|focus on the goal|focusing/focuses/focused/focus|||Con
 individual|indivíduo; individual|individual rooms|individualing/individualed/individuals/individual|||Cada indivíduo é diferente.||{Each|Every} individual is different.
 previous|anterior|the previous page|previousing/previouses/previoused/previous|||Volte para a página anterior.||Go back to the previous page.
 section|seção, parte|the sports section|sectioning/sectioned/sections/section|||Leia só a primeira seção.||{Read only|Only read|Just read} the first section.
-`);
+`,["The district library has a digital version of every local newspaper. At first, only members of a professional association had access. Now anyone can read the papers from home.","O que passou a ser oferecido a todos?","access","version","A versão digital já existia. O que mudou foi quem podia acessá-la.","Um arquivo aberto"]);

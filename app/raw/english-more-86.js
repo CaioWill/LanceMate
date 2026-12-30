@@ -26,4 +26,4 @@ tweezers|pinça|a pair of tweezers|tweezers/tweezer|||A pinça deve estar na gav
 eye-drops|colírio|use eye drops|eye drops/eye drop|||Ela deve usar o colírio duas vezes por dia.|duas vezes por dia = twice a day|She must use {the|her|} eye drops twice a day.
 scar|cicatriz|a scar on her chin|scars/scar|||Pode ficar uma cicatriz.|talvez haja = there might be|There {might|may|could} be a scar.
 itch|coceira|an itch on my back|itching/itches/itched/itch||coçar|A coceira deve ser do mosquito.|do = from the|The itch must be from the mosquito.
-`);
+`,["The smoke detector goes off during a drill. We leave through the emergency exit and meet in the yard.","O que dá o aviso no simulado?","smoke detector","emergency exit","O detector dispara. A saída de emergência é por onde todos passam."]);

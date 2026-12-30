@@ -26,4 +26,4 @@ nickname|apelido|a funny nickname|nicknames/nickname|||Você tem um apelido?||{D
 surname|sobrenome|a common surname|surnames/surname|Também se diz *last name*.||O sobrenome dela é Costa.|uma palavra só|Her surname is Costa.
 pet|animal de estimação|a pet shop|pets/pet|||Nós temos dois animais de estimação.||We have two pets.
 ancestor|antepassado|our ancestors|ancestors/ancestor|||Os meus antepassados são de Portugal.||My ancestors are from Portugal.
-`);
+`,["Grandma is in the photo. Grandpa is behind the camera. He takes the photo.","Quem está com a câmera?","grandpa","grandma","A avó aparece na foto. O avô tira a foto.","A foto de família"]);

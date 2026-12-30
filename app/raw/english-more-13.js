@@ -26,4 +26,4 @@ critical|crítico, decisivo|a critical moment|criticaling/criticaled/criticals/c
 mostly|principalmente, na maior parte|mostly cloudy|mostlying/mostlies/mostlied/mostly|||Eu como principalmente legumes.|principalmente = mostly|I mostly eat vegetables.
 previously|anteriormente, antes|previously unknown|previouslying/previouslies/previouslied/previously|||Ele trabalhava antes num banco.|antes = previously; no passado simples|He previously worked {at|in|for} a bank.
 scale|escala; balança|on a large scale|scaling/scales/scaled/scale|||Numa escala de um a dez, dou nota nove.|dar nota = give it|On a scale {of|from} one to ten, I give it a nine.
-`);
+`,["I sent my application to the northern division a month ago. Today I checked its status and saw the word “approved”. Now I can finish my studies.","O que a pessoa enviou um mês atrás?","application","status","Ela enviou a inscrição. Hoje consultou a situação do pedido e descobriu que foi aprovado.","A bolsa de estudos"]);

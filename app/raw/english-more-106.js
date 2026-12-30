@@ -26,4 +26,4 @@ true|verdadeiro|a true story|truest/truer/true|||Eles vão fazer um filme de uma
 real|de verdade, real|a real diamond|real|||Eu quero ver um cavalo de verdade.||I want to see a real horse.
 simple|simples|a simple question|simplest/simpler/simple|||Nós vamos fazer algo simples.|algo = something|We are going to {do|make} something simple.
 typical|típico|a typical day|typical|||Vocês precisam provar um prato típico.|provar comida = try; prato = dish|You need to try a typical dish.
-`);
+`,["The bus is slow today. We take a quick walk to the next stop. We get there before the bus.","Qual palavra descreve a caminhada?","quick","slow","A caminhada é rápida. Quem está lento é o ônibus.","No ponto de ônibus"]);

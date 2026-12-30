@@ -26,4 +26,4 @@ salad|salada|a green salad|salads/salad|||Nossa salada está pronta.|pronta = re
 vinegar|vinagre|a drop of vinegar|vinegars/vinegar|||Nós temos sal e vinagre.||We have salt and vinegar.
 cream|creme (de leite)|whipped cream|creams/cream|O creme de pele também é *cream*.||Meu café tem creme.||My coffee has cream.
 avocado|abacate|a ripe avocado|avocados/avocado|||Meu abacate está maduro.|maduro = ripe|My avocado is ripe.
-`);
+`,["I have an egg and a pancake. I put salt on the egg and honey on the pancake.","O que vai na panqueca?","honey","salt","O sal vai no ovo. Quem adoça a panqueca é o mel."]);

@@ -26,4 +26,4 @@ acrobat|acrobata|a circus acrobat|acrobats/acrobat|||O acrobata que anda na cord
 musician|músico, música (a pessoa)|a street musician|musicians/musician|||Os músicos que tocaram ontem são cubanos.|cubanos = Cuban|The musicians {who|that} played yesterday are Cuban.
 drummer|baterista|the band's drummer|drummers/drummer|||Nós estamos procurando um baterista que tenha carro.|que tenha = who has|We are looking for a drummer {who|that} has a car.
 pianist|pianista|a jazz pianist|pianists/pianist|||O pianista que mora aqui toca à noite.||The pianist {who|that} lives here plays {at night|in the evening}.
-`);
+`,["My dog has a sore paw. The hairdresser next door knows a good veterinarian. We have an appointment there today.","Com quem o cachorro tem uma consulta?","veterinarian","hairdresser","Quem corta cabelo indicou o profissional que cuida de animais."]);

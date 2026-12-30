@@ -26,4 +26,4 @@ concrete|concreto|a concrete wall|concreting/concretes/concreted/concrete|||A pa
 expectation|expectativa|high expectations|expectationing/expectationed/expectations/expectation|||O filme superou as minhas expectativas.|superar = exceed|The {movie|film} {exceeded|has exceeded} my expectations.
 exposure|exposição|exposure to the sun|exposuring/exposures/exposured/exposure|||Evite a exposição ao sol.||Avoid exposure to the sun.
 fiction|ficção|science fiction|fictioning/fictioned/fictions/fiction|||Eu adoro ficção científica.||I love science fiction.
-`);
+`,["The photography contest had one unusual rule. Anyone who used a flash near the birds would receive a penalty. I waited quietly for a cloud to move and took my picture in sunlight.","O uso de que recurso causaria uma punição?","flash","penalty","Usar o flash perto das aves causaria a penalidade. A pessoa esperou a luz natural.","Sem assustar as aves"]);

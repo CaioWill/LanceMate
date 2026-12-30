@@ -26,4 +26,4 @@ lover|amante; quem adora algo|a music lover|lovers/lover|||Este é um livro para
 servant|criado, servo|the king's servant|servants/servant|||O criado que servia o rei sabia de tudo.|servir = serve|The servant {who|that} served the king knew everything.
 listener|ouvinte|a good listener|listeners/listener|||A ouvinte que ligou ganhou o prêmio.|ligar = call; prêmio = prize|The listener {who|that} called won the prize.
 peer|colega (da mesma idade), par|pressure from peers|peers/peer|||Ele não tem colegas que gostem de xadrez.|quatro letras; que gostem = who like|He {does not have|has no} peers {who|that} like chess.
-`);
+`,["A journalist visits our school. A pupil asks her about her job. For once, she answers the questions instead of asking them.","Quem faz as perguntas durante a visita?","pupil","journalist","Um aluno faz as perguntas. A jornalista é a entrevistada desta vez.","Uma entrevista"]);

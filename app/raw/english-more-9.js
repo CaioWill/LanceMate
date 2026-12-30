@@ -26,4 +26,4 @@ code|código, senha|a secret code|coding/codes/coded/code|||Digite o código.|di
 financial|financeiro|financial help|financialing/financialed/financials/financial|||A empresa tem problemas financeiros.||The company has financial problems.
 foreign|estrangeiro|a foreign language|foreigning/foreigned/foreigns/foreign|||Ela fala três línguas estrangeiras.||She speaks {three|3} foreign languages.
 staff|equipe, funcionários|the hotel staff|staffing/staffed/staffs/staff|||Os funcionários do hotel foram gentis.|gentil = kind|The hotel staff {was|were} kind.
-`);
+`,["An old factory once stood between the church and the river. The county bought the property last year. Now the community grows vegetables there every spring.","O que foi comprado para dar lugar à horta?","property","church","O terreno da antiga fábrica foi comprado. A igreja ficava ao lado.","Uma horta para todos"]);

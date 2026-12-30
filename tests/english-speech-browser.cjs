@@ -18,14 +18,14 @@ const WORKER=`let n=0;self.onmessage=({data})=>{if(data.type==="load")return pos
   const start=async(sound,{size={width:390,height:844},permission=true,voz=true,pack="bom",text="normal",theme="light",mic=true}={})=>{
     const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox","--use-fake-device-for-media-stream","--use-file-for-fake-audio-capture="+sound+"%noloop",...(permission?["--use-fake-ui-for-media-stream"]:["--deny-permission-prompts"])]});browsers.push(browser);
     const c=await browser.newContext({viewport:size,hasTouch:true,serviceWorkers:"block"}),state={answer:{},pack,asked:0,opened:0};
-    await c.addInitScript(({voz,text,theme,mic})=>{
+    await c.addInitScript(({voz,text,theme,mic,permission})=>{
       if(!mic)Object.defineProperty(Navigator.prototype,"mediaDevices",{get:()=>undefined});
       const real=Date.now;Date.now=()=>real()+Number(localStorage.getItem("t_shift")||0);
       if(!localStorage.getItem("t_seed")){localStorage.setItem("t_seed","1");localStorage.setItem("lcCourse",'"english"');localStorage.setItem("lcEnglish",JSON.stringify({v:2,unit:"c1"}));localStorage.setItem("lcPrefs",JSON.stringify({textSize:text,appearance:theme}));}
       if(voz){window.falas=[];window.LanceVoice={disponivel:()=>true,falar:(t,v)=>window.falas.push([t,v]),parar(){}};}
-      window.trilhas=[];if(mic){const get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async o=>{window.pedidos=(window.pedidos||[]).concat(o);const s=await get(o);window.trilhas.push(...s.getTracks());return s;};}
+      window.trilhas=[];if(mic){const get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async o=>{window.pedidos=(window.pedidos||[]).concat(o);if(!permission)throw new DOMException("Permission denied","NotAllowedError");const s=await get(o);window.trilhas.push(...s.getTracks());return s;};}
       const W=window.Worker;window.vivos=0;window.Worker=class extends W{constructor(...a){super(...a);window.vivos++;}terminate(){window.vivos--;super.terminate();}};
-    },{voz,text,theme,mic});
+    },{voz,text,theme,mic,permission});
     const p=inCourse(await c.newPage());p.setDefaultTimeout(15000);p.on("pageerror",e=>errors.push(e.message));
     const others=[];p.on("request",r=>{if(!r.url().startsWith(new URL(EN).origin)&&!/^(data|blob):/.test(r.url()))others.push(r.url());});
     if(!REAL)await p.route("**/core/english-speech-worker.js",r=>r.fulfill({contentType:"text/javascript",body:WORKER}));

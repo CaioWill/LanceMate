@@ -26,4 +26,4 @@ mom|mãe|mom and dad|moms/mom|Mais carinhoso que *mother*.||Minha mãe está em 
 dad|pai|my dad's car|dads/dad|Mais carinhoso que *father*.||Meu pai é alto.|pai, com carinho|My dad is tall.
 sir|senhor|yes, sir|sirs/sir|Para chamar um homem com respeito. Com o sobrenome é *Mr.*||Bom dia, senhor.||Good morning, sir.
 okay|tudo bem, certo|okay, thanks|okay|Também se escreve *OK*.||Você está bem?|quatro letras|Are you okay?
-`);
+`,["Mom is home. I say hello. Dad is at the door. He is leaving. I say goodbye.","O que a pessoa diz ao pai?","goodbye","hello","A mãe chegou e recebeu um oi. O pai está saindo e recebe um tchau.","Na porta"]);

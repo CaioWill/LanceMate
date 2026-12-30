@@ -26,4 +26,4 @@ podium|pódio|on top of the podium|podiums/podium|||Os três atletas choraram no
 athlete|atleta|a professional athlete|athletes/athlete|||Os atletas dormem mais do que nós.||Athletes sleep more than {we do|us|we}.
 cheerleader|líder de torcida|a team of cheerleaders|cheerleaders/cheerleader|||As líderes de torcida ensaiam três vezes por semana.|ensaiar = practice|The cheerleaders practice three times a week.
 goalkeeper|goleiro, goleira|a brave goalkeeper|goalkeepers/goalkeeper|No dia a dia, *goalie*.||O goleiro defendeu o pênalti.|defender = save; pênalti = penalty|The goalkeeper saved the penalty.
-`);
+`,["I signed up for archery, but the class was full. A friend invited me to try fencing instead. Now we train together on Fridays.","Qual atividade os dois praticam juntos?","fencing","archery","Não havia vaga no tiro com arco. Os dois passaram a treinar esgrima."]);

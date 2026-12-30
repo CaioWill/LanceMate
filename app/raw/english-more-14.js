@@ -26,4 +26,4 @@ negative|negativo|a negative answer|negativing/negatives/negatived/negative|||O 
 spirit|espírito|team spirit|spiriting/spirited/spirits/spirit|||Este time tem espírito de luta.|espírito de luta = fighting spirit|This team has {a |}fighting spirit.
 shoot|atirar; filmar|shoot a movie|shooting/shoots/shoot/shot|||Não atire!||{Do not|Never} shoot!
 background|fundo; formação, origem|music in the background|backgrounding/backgrounded/backgrounds/background|||Quem é o homem no fundo da foto?|no fundo de = in the background of|Who is the man in the background of the {photo|picture}?
-`);
+`,["The surface of the painting looked clean, but the wooden frame was starting to crack. A local foundation offered to fund the repairs. The museum accepted the offer.","Quem se ofereceu para pagar o conserto?","foundation","surface","Uma fundação se ofereceu para financiar o reparo da moldura. A superfície da pintura parecia limpa.","A restauração"]);

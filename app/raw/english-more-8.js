@@ -26,4 +26,4 @@ shame|vergonha, pena|what a shame|shaming/shames/shamed/shame|*What a shame!* é
 surely|certamente, sem dúvida|surely not|surelying/surelies/surelied/surely|||Certamente há outra saída.|comece com Surely; saída = way|Surely there is another way.
 sight|visão, vista|love at first sight|sighting/sighted/sights/sight|||Foi amor à primeira vista.||It was love at first sight.
 anniversary|aniversário de casamento ou de data|a wedding anniversary|anniversarying/anniversaries/anniversaried/anniversary|O dos anos de vida é *birthday*.||Hoje é o nosso aniversário de casamento.||Today is our {wedding |}anniversary.
-`);
+`,["A bright spot appears on the screen whenever I increase the resolution. I take the laptop to the service counter. An expert wipes the screen, and the spot is gone.","Quem fez a mancha sumir?","expert","counter","O especialista limpou a tela. Counter é o balcão de atendimento.","A imagem na tela"]);

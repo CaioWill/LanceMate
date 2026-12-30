@@ -26,4 +26,4 @@ sand|areia|sand in my shoes|sanding/sanded/sands/sand|||Tem areia no meu sapato.
 wage|salário por hora ou dia|the minimum wage|waging/wages/waged/wage|||O salário mínimo subiu.|salário mínimo = minimum wage; subir = go up|The minimum wage {went up|has gone up|rose|has risen|increased|has increased}.
 commitment|compromisso, dedicação|a serious commitment|commitmenting/commitmented/commitments/commitment|||Casar é um compromisso sério.|comece com Marriage|Marriage is a serious commitment.
 label|rótulo, etiqueta|read the label|labeling/labeled/labels/label|||Leia o rótulo antes de comprar.|antes de comprar = before you buy it|Read the label before {you buy it|buying it|you buy|buying}.
-`);
+`,["Several neighbors oppose the plan to divide the broad public garden. They agree to a temporary fence only after the organizers guarantee that it will come down on Monday.","Qual palavra indica que a cerca ficará por pouco tempo?","temporary","broad","A cerca é temporária. Broad descreve o tamanho do jardim.","Uma mudança provisória"]);

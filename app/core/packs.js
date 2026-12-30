@@ -148,6 +148,6 @@ const appPacks=(()=>{
   window.lancePack=event;window.LanceDesktopPacks?.listen(event);
   return Object.freeze({state,start,pause,erase,read,dismiss,
     size:id=>Math.round(total(id)/1e6)+" MB",
-    offered:id=>Boolean(native()||LIST[id]?.site),
+    offered:id=>Boolean(LIST[id]?.files?.length&&(native()||LIST[id].site)),
     watch(fn) {watchers.add(fn);return ()=>watchers.delete(fn);}});
 })();

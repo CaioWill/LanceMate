@@ -26,4 +26,4 @@ charm|charme, encanto|the charm of the old town|charming/charmed/charms/charm||e
 barrier|barreira|a language barrier|barriers/barrier|||A língua não foi uma barreira entre eles.||Language was not a barrier between them.
 release|lançamento; soltar, lançar|the release of the film|releasing/releases/released/release|||Eles soltaram a tartaruga no mar.||They released the turtle into the {sea|ocean}.
 notion|noção, ideia|a strange notion|notions/notion|||Ele não tem a menor noção do perigo.|a menor = the slightest|He does not have the slightest notion of the danger.
-`);
+`,["Registration for the workshop was free, but a restriction kept anyone under sixteen from attending. After several families wrote in, the organizers lifted it.","O que os organizadores retiraram?","restriction","registration","A inscrição já era gratuita. O que deixou de valer foi a restrição de idade."]);

@@ -26,4 +26,4 @@ antique|antiguidade; antigo (e valioso)|an antique clock|antiques/antique|||Aque
 replica|réplica|a replica of the ship|replicas/replica|||O que está no museu é só uma réplica.|comece com The one|The one in the museum is {only|just} a replica.
 silhouette|silhueta|a silhouette in the window|silhouettes/silhouette|||Eu reconheci a silhueta dele na neblina.|neblina = fog; reconhecer = recognize|I recognized his silhouette in the fog.
 lace|renda (o tecido)|a lace dress|laces/lace||cadarço|A toalha de renda era da minha avó.|toalha de mesa = tablecloth|The lace tablecloth {was my grandmother's|was my grandma's|belonged to my grandmother|belonged to my grandma}.
-`);
+`,["A museum displayed an antique beside a replica. The label had fallen off, but a tiny date on the base revealed that the piece on the left was made last week.","Qual peça estava à esquerda?","replica","antique","A data recente revelou que a peça da esquerda era a réplica, e não a antiguidade."]);

@@ -26,4 +26,4 @@ mail|correio, correspondência|open the mail|mail||enviar pelo correio|Chegou al
 record|recorde; registro; disco|break the record|records/record||gravar; disco|Ela quebrou o recorde mundial.|mundial = world|She broke the world record.
 event|evento|a big event|eventing/evented/events/event|||O evento começa às oito.||The event {starts|begins} at eight{| o'clock}.
 art|arte|modern art|arts/art|||Nós fomos a um museu de arte.||We {went to|visited} {an art museum|a museum of art}.
-`);
+`,["My toothbrush is in the bathroom, but my comb is gone. I look in the basket and find it under a towel.","O que estava embaixo da toalha?","comb","toothbrush","A pessoa encontra o pente na cesta. A escova de dentes já estava no banheiro.","Na hora de sair"]);

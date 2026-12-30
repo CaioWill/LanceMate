@@ -3,7 +3,8 @@
 window.EnglishInk=(shell,layout,ripe)=>{
 "use strict";
 const packs=shell?.packs,id="escrita-en-1",src="../core/english-ink-worker.js";
-if(!packs||!window.Worker)return null;
+// Um catálogo anterior à escrita ainda permite estudar pelo teclado.
+if(!packs?.offered(id)||!window.Worker)return null;
 const profile=()=>shell.inkOwner();
 let owner=profile(),db,training,step=0,notice="",panel,epoch=0;
 const record=(name,value)=>{

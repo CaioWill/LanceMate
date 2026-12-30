@@ -26,4 +26,4 @@ stew|ensopado, cozido|beef stew|stews/stew|||Você quer mais ensopado?||Do you w
 cinnamon|canela|cinnamon roll|cinnamon|||O bolo tem canela?||Does the cake have cinnamon {|in it}?
 pickle|picles|a sour pickle|pickles/pickle|||Eu não quero picles no hambúrguer.|hambúrguer = burger|I do not want {|any }pickles {on|in} {my|the} {burger|hamburger}.
 turnip|nabo|a white turnip|turnips/turnip|||Você não come nabo?||Do you not eat {turnips|turnip}?
-`);
+`,["The soup is hot. I add basil to the soup and mint to my cold tea.","Qual erva vai na bebida?","mint","basil","O manjericão vai na sopa e a hortelã vai no chá gelado."]);

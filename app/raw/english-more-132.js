@@ -26,4 +26,4 @@ cartoon|desenho animado; charge|watch cartoons|cartoons/cartoon|||O meu pai ri m
 comic-book|revista em quadrinhos, gibi|an old comic book|comic books/comic book|||Eu aprendi a ler com gibis.|aprendi a = learned to|I learned {|how }to read with comic books.
 animation|animação|a Japanese animation|animations/animation|||A animação levou cinco anos para ficar pronta.|levar tempo … para ficar pronta = take … to make|The animation took five years to {make|finish|complete}.
 sequel|continuação (de filme, de livro)|the sequel to the film|sequels/sequel|||A continuação é pior do que o primeiro filme.||The sequel is worse than the first {movie|film|one}.
-`);
+`,["I wrote a caption for a photo from the last scene. The editor pointed out that it contained a spoiler, so I rewrote it without naming the winner.","O que a nova legenda evita?","spoiler","caption","A legenda continua na foto. O que saiu foi a revelação antecipada do resultado."]);

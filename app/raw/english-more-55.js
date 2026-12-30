@@ -26,4 +26,4 @@ bride|noiva (no casamento)|a happy bride|brides/bride|Antes do casamento, a noiv
 groom|noivo (no casamento)|a nervous groom|grooms/groom|||O noivo esqueceu os anéis.||The groom forgot the rings.
 sailor|marinheiro|a young sailor|sailors/sailor|||O marinheiro escreveu para a família.||The sailor wrote to his family.
 diver|mergulhador|a deep-sea diver|divers/diver|||O mergulhador viu um polvo.|polvo = octopus|The diver saw an octopus.
-`);
+`,["The baker needs a new table. The carpenter makes one and gets a warm loaf of bread in return.","Quem recebe o pão?","carpenter","baker","O carpinteiro faz a mesa e recebe pão do padeiro em troca."]);

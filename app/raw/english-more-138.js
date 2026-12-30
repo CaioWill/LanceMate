@@ -26,4 +26,4 @@ explicit|explícito|explicit instructions|explicit|||As instruções não podiam
 implicit|implícito|an implicit threat|implicit|||Havia uma ameaça implícita na carta.|ameaça = threat|There was an implicit threat in the letter.
 arbitrary|arbitrário|an arbitrary decision|arbitrary|||A escolha da data foi arbitrária.||The choice of {the |}date was arbitrary.
 obsolete|obsoleto|obsolete technology|obsolete|||O meu celular ficou obsoleto em três anos.|ficar = become; em = within|My {phone|cell phone} became obsolete {within|in} three years.
-`);
+`,["The first proposal sounded plausible, but it required twice our annual budget. After we cut the travel costs, the plan became feasible without extra funding.","Qual adjetivo indica que o plano passou a ser executável?","feasible","plausible","A ideia já parecia plausível. Com os cortes, tornou-se viável dentro do orçamento."]);

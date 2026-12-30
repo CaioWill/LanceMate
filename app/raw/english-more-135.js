@@ -26,4 +26,4 @@ in-charge|no comando, responsável|the person in charge|in charge/charge/in|||Qu
 by-chance|por acaso|meet by chance|by chance/chance/by|||Nós nos conhecemos por acaso num trem.|conhecer-se = meet|We met by chance on a train.
 on-the-other-hand|por outro lado|on the other hand, it's cheap|on the other hand/other/hand/the/on|||O apartamento é pequeno; por outro lado, é barato.||The apartment is small; on the other hand, it is cheap.
 at-all|nem um pouco, de jeito nenhum|not at all|at all/all/at|Reforça o *not*.||Eu não gosto nem um pouco disto.|só not e as duas palavras no fim|I do not like {this|it|that} at all.
-`);
+`,["We usually plan our trips in advance. This time we met by chance at the station and discovered we had tickets for the same train.","Qual expressão mostra que o encontro foi inesperado?","by chance","in advance","By chance indica que o encontro foi por acaso. In advance descreve como eles costumam planejar as viagens.","Um encontro na estação"]);

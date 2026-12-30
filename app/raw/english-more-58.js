@@ -26,4 +26,4 @@ awful|horrível|awful weather|awful|||O café estava horrível.|use awful|The co
 lovely|adorável|a lovely day|loveliest/lovelier/lovely|||Que jardim adorável!|jardim = garden|What a lovely garden!
 calm|calmo|stay calm|calmest/calmer/calm|||Fique calmo, por favor.|ficar = stay|{{Stay|Keep} calm, please|Please {stay|keep} calm}.
 wise|sábio|a wise decision|wisest/wiser/wise|||Minha avó é uma mulher sábia.||My {grandmother|grandma} is a wise woman.
-`);
+`,["We find a small wooden boat by the lake. The water here is shallow. We can see the bottom from the boat.","Que palavra explica por que é fácil ver o fundo?","shallow","wooden","A água é rasa. A madeira é o material do barco.","O barco"]);

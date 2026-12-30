@@ -26,4 +26,4 @@ chopsticks|pauzinhos, hashi|eat with chopsticks|chopsticks/chopstick|||Eu ainda 
 toothpick|palito de dente|a wooden toothpick|toothpicks/toothpick|||Espete o bolo com um palito para ver se está pronto.|espetar = poke|Poke the cake with a toothpick to see if it is {ready|done}.
 foil|papel-alumínio|wrap it in foil|foil|||Cubra o peixe com papel-alumínio.|cobrir = cover|Cover the fish with {foil|aluminum foil}.
 cork|rolha, cortiça|a wine cork|corks/cork|||A rolha voou e bateu no teto.|teto = ceiling|The cork flew and hit the ceiling.
-`);
+`,["We have a saucepan full of soup but no ladle. My brother finds a measuring cup and uses it to fill each bowl.","Qual utensílio substitui a concha?","measuring cup","saucepan","A panela contém a sopa. O copo medidor serve para encher as tigelas."]);

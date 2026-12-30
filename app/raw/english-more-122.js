@@ -26,4 +26,4 @@ propaganda|propaganda (política)|war propaganda|propaganda|A de produtos é *ad
 spokesperson|porta-voz|the company's spokesperson|spokespersons/spokesperson/spokespeople|||A porta-voz não quis comentar.|não quis = refused to|The spokesperson {refused to|did not want to|would not} comment.
 diplomat|diplomata|a French diplomat|diplomats/diplomat|||O diplomata fala seis línguas.||The diplomat speaks six languages.
 coup|golpe de Estado|a military coup|coups/coup|O *p* não se fala.||O golpe fracassou em poucas horas.|fracassar = fail; em = within|The coup failed {within|in} a few hours.
-`);
+`,["The town council could not agree on the future of the old station. A referendum gave residents the final say, and they voted to turn it into a library.","Qual mecanismo permitiu que os moradores decidissem?","referendum","council","O conselho não chegou a um acordo. A decisão foi submetida a uma votação popular."]);

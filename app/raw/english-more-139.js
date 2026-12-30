@@ -26,4 +26,4 @@ reconcile|reconciliar|reconcile two friends|reconciling/reconciles/reconciled/re
 withstand|resistir a, aguentar|withstand the wind|withstanding/withstands/withstand/withstood|||A ponte aguenta ventos muito fortes.|use can|The bridge can withstand very strong winds.
 yield|ceder; render, produzir|yield to pressure|yielding/yielded/yields/yield|||O governo cedeu à pressão.|a = to|The government yielded to {the |}pressure.
 undermine|minar, enfraquecer aos poucos|undermine your confidence|undermining/undermines/undermined/undermine|||As mentiras minaram a nossa confiança.|mentiras = lies; confiança em alguém = trust|{The|His|Her|Their} lies undermined our {trust|confidence}.
-`);
+`,["The illustrator wanted to depict an empty station at dawn. A single cup of steaming coffee was enough to convey the feeling that someone had just left.","Qual verbo expressa a transmissão de uma sensação?","convey","depict","A imagem retrata a estação. O detalhe da xícara transmite a sensação de que alguém acabou de sair."]);

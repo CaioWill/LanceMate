@@ -26,4 +26,4 @@ seem|parecer|seem tired|seeming/seemed/seems/seem|“Parecer com alguém” é *
 worth|que vale (a pena)|worth the money|worth|||Este curso vale a pena.|valer a pena = be worth it|This course is worth it.
 probably|provavelmente|probably not|probably|||Ela provavelmente está em casa.||She is probably {at |}home.
 sometimes|às vezes|sometimes late|sometimes|||Às vezes eu trabalho em casa.||{Sometimes I work|I sometimes work} {from|at} home.
-`);
+`,["My face has a big nose in this picture. One ear is green. I touch my nose and laugh.","Qual parte do rosto está verde?","ear","nose","Uma orelha está verde. O nariz ficou grande.","Um desenho engraçado"]);

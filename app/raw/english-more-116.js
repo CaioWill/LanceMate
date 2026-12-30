@@ -26,4 +26,4 @@ disgust|nojo|a look of disgust|disgusting/disgusted/disgusts/disgust|||Ele olhou
 pity|pena, dó|feel pity for him|pitying/pities/pitied/pity|||Seria uma pena se nós perdêssemos o show.|perder um evento = miss; uma pena = a pity|It would be a pity if we missed the {concert|show}.
 astonished|pasmo, atônito|astonished by the result|astonished|||Os meus colegas ficariam pasmos se eu dançasse.||My {colleagues|coworkers|classmates} would be astonished if I danced.
 confusion|confusão|a moment of confusion|confusions/confusion|||Se os nomes fossem diferentes, não haveria confusão.||If the names were different, there would {be no|not be any} confusion.
-`);
+`,["I felt frustrated when I couldn't find my key. I emptied my bag twice. What a surprise to find it in the door! I was relieved to be home at last.","Como a pessoa se sentiu ao encontrar a chave?","relieved","frustrated","A procura causou frustração. Quando encontrou a chave, a pessoa sentiu alívio.","A chave"]);

@@ -13,7 +13,7 @@ const DIFFERENT={
   tiles:{chess:["Jogo"],english:["Inglês"]},
   titles:{ // títulos dentro das Configurações
     chess:["Atelier · Verde LanceMate · Original","Tabuleiro e peças","Jogo","Desempenho","Tutor","Vozes","Bot adaptativo","Durante a partida","Atalho de partida","Arquivo de partida","Documento de estudo"],
-    english:["Inglês","Vozes","Estudo","Treino de fala","Recomeçar"]},
+    english:["Inglês","Vozes","Escrita com caneta","Estudo","Treino de fala","Recomeçar"]},
   notices:{chess:["Convites","Partidas","Torneios","Jogadores seguidos"],english:[]}
 };
 (async()=>{

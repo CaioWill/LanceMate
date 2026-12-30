@@ -26,4 +26,4 @@ picture-frame|porta-retratos, moldura|a silver picture frame|picture frames/pict
 coat-rack|cabideiro|a coat rack by the door|coat racks/coat rack|||Pendure o casaco no cabideiro.|pendurar = hang|Hang {|up }{your|the} {coat|jacket} on the coat rack.
 drain|ralo|hair in the drain|draining/drained/drains/drain||escoar|O meu anel caiu no ralo.|no = down the|My ring fell {down|into|in} the drain.
 mousetrap|ratoeira|set a mousetrap|mousetraps/mousetrap|||O rato comeu o queijo e escapou da ratoeira.|escapar de = escape|The {mouse|rat} ate the cheese and escaped {|from }the mousetrap.
-`);
+`,["The dryer stopped working halfway through the first load. Luckily, the sun came out. We hung everything on the clothesline and left the empty laundry basket underneath.","Onde as roupas terminaram de secar?","clothesline","dryer","A secadora parou no meio do ciclo. As roupas terminaram de secar no varal.","O dia de lavar roupa"]);

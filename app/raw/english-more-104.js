@@ -26,4 +26,4 @@ tear|rasgar|tear the paper|tearing/tears/tear/tore/torn||lágrima|Cuidado, você
 wake|acordar|wake the baby|waking/wakes/woken/wake/woke|||O barulho pode acordar o bebê.|talvez = might|The noise {might|may|could} wake {the baby|up the baby|the baby up}.
 beat|vencer; bater|beat the champion|beating/beaten/beats/beat||batida|Este time talvez vença o campeão.|campeão = champion|This team {might|may|could} beat the champion{|s}.
 bore|entediar|bore the class|boring/bores/bored/bore|||O filme pode entediar as crianças.|talvez = might|The {movie|film} {might|may|could} bore the {children|kids}.
-`);
+`,["I want to act in the school play. To prove that I know the lines, I perform the first scene without looking at the page.","Qual verbo expressa o desejo de participar da peça como ator?","act","prove","Act significa atuar. A primeira cena serve para provar que a pessoa sabe as falas.","O teatro"]);

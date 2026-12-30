@@ -26,4 +26,4 @@ confidence|confiança, segurança em si|gain confidence|confidencing/confidences
 fake|falso, de mentira|a fake smile|faking/fakes/faked/fake|||O quadro é falso.|falso, imitação = fake|The {painting|picture} is {fake|a fake}.
 identity|identidade|a secret identity|identitying/identities/identitied/identity|||Ninguém sabe a identidade dele.||{No one|Nobody} knows his identity.
 maintain|manter, conservar|maintain a machine|maintaining/maintained/maintains/maintain|||É caro manter um castelo.|manter = maintain|It is expensive to maintain a castle.
-`);
+`,["A small theater won a grant to bring live drama to rural schools. The money paid for transport and equipment, so the theater could offer free entry to every student.","O que permitiu ao teatro cobrir os custos?","grant","entry","O financiamento cobriu transporte e equipamento. Assim a entrada ficou gratuita.","Entrada gratuita"]);

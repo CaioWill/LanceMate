@@ -26,4 +26,4 @@ christmas|Natal|Merry Christmas|christmas|||O Natal é em dezembro.||Christmas i
 easter|Páscoa|Easter egg|easter|||A Páscoa é em abril.||Easter is in April.
 halloween|Dia das Bruxas|a Halloween costume|halloween|||O Dia das Bruxas é em outubro.||Halloween is in October.
 carnival|carnaval|carnival in Rio|carnivals/carnival||parque de diversões que viaja|O carnaval é em fevereiro.||{|The }Carnival is in February.
-`);
+`,["It is April. My birthday is in August. I put a star on my birthday.","Em que mês é o aniversário?","august","april","Agora é abril. A estrela marca o aniversário em agosto.","O calendário"]);

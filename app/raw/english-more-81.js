@@ -26,4 +26,4 @@ buffalo|búfalo|a herd of buffalo|buffaloes/buffalos/buffalo|||O búfalo é mais
 llama|lhama|a llama in Peru|llamas/llama|||A lhama é mais baixa que o camelo.|baixa = short|The llama is shorter than the camel.
 hedgehog|ouriço|a tiny hedgehog|hedgehogs/hedgehog|||O ouriço é menor que o coelho.||The hedgehog is smaller than the rabbit.
 bat|morcego|a bat in the cave|bats/bat||taco (de beisebol)|O morcego voa mais baixo que o pássaro.|baixo = low|The bat flies lower than the bird.
-`);
+`,["An otter is swimming near our boat. A beaver is carrying a branch to the bank. Only one of them is building a home.","Quem está levando material para a margem?","beaver","otter","O castor carrega um galho. A lontra está nadando perto do barco."]);

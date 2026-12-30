@@ -78,7 +78,9 @@ const failed=result=>result.results.filter(item=>item.state!=="passed"&&!["notic
     await work.context.close();
 
     // Owner: suggestion once, quick test, identical data, nothing sent.
-    work=await admin(browser);
+    // Headless Chrome can deny desktop notifications even with a browser grant.
+    // Fix the positive fixture explicitly, mirroring the denied case below.
+    work=await admin(browser,{init:"if(window===top)Object.defineProperty(Notification,'permission',{get:()=>'granted'});"});
     let {page,context,errors,outside}=work;
     await page.getByText("O app foi atualizado. Vale um teste rápido.").waitFor();
     await openTests(page);
@@ -87,6 +89,7 @@ const failed=result=>result.results.filter(item=>item.state!=="passed"&&!["notic
     const before=await contents();
     const quick=await run(page,"quick");
     assert.deepEqual(failed(quick),[],JSON.stringify(failed(quick)));
+    assert.equal(quick.results.find(item=>item.id==="notices.device").state,"passed");
     assert.equal(await page.locator(".device-test-result h2").textContent(),"Tudo certo neste aparelho");
     assert.equal(quick.results.find(item=>item.id==="data.untouched").state,"passed");
     assert.equal(await contents(),before,"real data changed");

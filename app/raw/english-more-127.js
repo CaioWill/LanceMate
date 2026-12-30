@@ -26,4 +26,4 @@ cite|citar (uma fonte)|cite a source|citing/cites/cited/cite|||O artigo cita tr�
 specify|especificar|specify the color|specifying/specifies/specified/specify|||O contrato não especifica a data.||The contract does not specify the date.
 anticipate|prever, antecipar|anticipate a problem|anticipating/anticipates/anticipated/anticipate|||Ninguém previu um resultado assim.|assim = like this|{Nobody|No one} anticipated a result like {this|that}.
 adapt|adaptar-se|adapt to change|adapting/adapted/adapts/adapt|||Os gatos se adaptam bem a apartamentos.|a = to|Cats adapt well to apartments.
-`);
+`,["The two clubs dispute the right to use the field on Sundays. Rather than cancel the season, they agree to negotiate a schedule that gives each team a turn.","Qual ação busca um acordo?","negotiate","dispute","Os clubes disputam o campo. Negociar os horários é a saída que encontraram."]);

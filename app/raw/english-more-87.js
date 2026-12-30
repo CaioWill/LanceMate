@@ -26,4 +26,4 @@ dungeon|masmorra, calabouço|locked in the dungeon|dungeons/dungeon|||O cavaleir
 coffin|caixão|a wooden coffin|coffins/coffin|||O vampiro tinha saído do caixão.|sair de = get out of|The vampire had {gotten|got|come} out of {the|his} coffin.
 tombstone|lápide|a name on a tombstone|tombstones/tombstone|||Alguém tinha deixado flores na lápide.||{Someone|Somebody} had left flowers on the tombstone.
 crystal-ball|bola de cristal|look into a crystal ball|crystal balls/crystal ball|||A mulher tinha visto tudo na bola de cristal.||The woman had seen everything in {the|her} crystal ball.
-`);
+`,["The fairy drops her wand into the moat. A small dragon dives in and brings it back. She uses it to dry his wings.","O que o dragão recupera?","wand","moat","A varinha cai no fosso. O dragão mergulha para buscá-la e a fada seca as asas dele."]);

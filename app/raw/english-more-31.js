@@ -26,4 +26,4 @@ boost|impulso; aumentar|boost sales|boosting/boosted/boosts/boost|||O anúncio a
 bureau|agência, órgão|a travel bureau|bureaus/bureaux/bureau|Soa como “biúrou”.||Ele trabalha para um órgão do governo.|órgão = bureau|He works for a government bureau.
 dragon|dragão|a green dragon|dragoning/dragoned/dragons/dragon|||O dragão tem medo de ratos.|rato = mouse|The dragon is {afraid|scared} of mice.
 dramatic|dramático|a dramatic change|dramaticing/dramaticed/dramatics/dramatic|||Não seja tão dramático!||{Do not|Never} be so dramatic!
-`);
+`,["Our designer had to stay at the lab to finish an efficient water filter. I attended the ceremony on her behalf. When I brought the award back, she put it beside the first prototype.","Quem recebeu o prêmio por meio de um representante?","designer","lab","A designer ficou no laboratório. Outra pessoa foi à cerimônia em nome dela.","Em nome da equipe"]);

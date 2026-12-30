@@ -26,4 +26,4 @@ manufacturer|fabricante|a car manufacturer|manufacturering/manufacturered/manufa
 poll|pesquisa de opinião, enquete|an online poll|polling/polled/polls/poll|||A enquete termina hoje à noite.||The poll {ends|closes} tonight.
 removal|remoção, retirada|the removal of the tree|removaling/removaled/removals/removal|||A remoção da árvore custou caro.|custar caro = be expensive|The removal of the tree was expensive.
 sequence|sequência|in sequence|sequencing/sequences/sequenced/sequence|||Os números estão em sequência.||The numbers are in sequence.
-`);
+`,["Our initiative began with a box of photographs at the old railway headquarters. We traced the changing landscape around the station and built an exhibition about the neighborhood's heritage.","Qual palavra descreve o que mudou ao redor da estação?","landscape","headquarters","As fotos mostram mudanças na paisagem. A sede da ferrovia era onde as fotos estavam guardadas.","Um bairro em fotos"]);

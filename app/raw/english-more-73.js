@@ -26,4 +26,4 @@ beak|bico (de ave)|a long beak|beaks/beak|||O pássaro quebrou o bico.|quebrou =
 cage|gaiola, jaula|an empty cage|cages/cage|||O pássaro saiu da gaiola.|saiu de = got out of|The bird {got|came|flew|went} out of the cage.
 flock|bando (de aves), rebanho|a flock of birds|flocks/flock|||Um bando de pássaros voou sobre nós.|sobre nós = over us|A flock of birds flew over us.
 wingspan|envergadura das asas|a huge wingspan|wingspans/wingspan|||A águia tinha uma envergadura enorme.|águia = eagle; enorme = huge|The eagle had a {huge|enormous} wingspan.
-`);
+`,["A pigeon is on the roof. I hear a noise in a tree. A woodpecker is making a hole in the tree.","Qual ave faz barulho na árvore?","woodpecker","pigeon","O pombo está no telhado. O pica-pau está abrindo um buraco na árvore.","O som na árvore"]);

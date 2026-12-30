@@ -26,4 +26,4 @@ charger|carregador|a phone charger|chargers/charger|||Eu preciso do seu carregad
 oil|óleo|a drop of oil|oils/oil|O petróleo também é *oil*.|petróleo|O carro precisa de óleo.||The car needs oil.
 string|barbante|a piece of string|strings/string|A corda do violão também é *string*.|corda (de violão)|Eu quero barbante para a pipa.|pipa = kite|I want {|some }string for the kite.
 stool|banquinho|a wooden stool|stools/stool|||Você quer sentar no banquinho?||Do you want to sit on the stool?
-`);
+`,["I want to plant a tree. I use a shovel to dig a hole. Then I use the hose to water the tree.","Qual ferramenta abre o buraco?","shovel","hose","A pá abre o buraco. A mangueira serve para regar."]);

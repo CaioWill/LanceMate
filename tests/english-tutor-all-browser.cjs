@@ -86,6 +86,8 @@ async function start(p,n){
     D.steps[u.id]=6;D.ref["+"+u.id]=1;D.ref[u.id]=1;X.save();
   },n);
   await p.reload();await p.locator(".en-main").waitFor();
+  // A moldura aparece antes de a aula da unidade terminar de carregar.
+  await p.waitForFunction(n=>window.EnglishPoints?.units?.some(x=>x.id===EnglishIndex[n].id),n,{timeout:15000});
   await p.evaluate(n=>{                                   // leitura e escuta desta unidade, já prontas: têm os testes delas
     const D=EnglishStore.data,u=EnglishPoints.units.find(x=>x.id===EnglishIndex[n].id),t=Date.now();
     for(const id of [...u.H,...(u.L||[]),...u.T.ask,u.T.Q,u.T.F].filter(Boolean).map(x=>x.id))D.M.done[id]={ok:true,ts:t,times:1};

@@ -26,4 +26,4 @@ illegal|ilegal|illegal parking|illegaling/illegaled/illegals/illegal|||É ilegal
 select|selecionar, escolher|select an option|selecting/selected/selects/select|||Selecione o seu idioma.||Select your language.
 appeal|apelo; atrair, agradar|appeal to everyone|appealing/appealed/appeals/appeal|||A ideia não me agrada.|agradar a = appeal to|The idea does not appeal to me.
 feed|dar comida, alimentar|feed the dog|feeding/feeds/feed/fed|O passado é *fed*.||Você deu comida ao gato?||{Did you feed|Have you fed} the cat?
-`);
+`,["A guard notices a massive box blocking the entrance. His initial reaction is to call the manager. Then an assistant arrives with a cart and moves the box.","Quem resolve o problema com o carrinho?","assistant","guard","O segurança percebe a caixa. O assistente chega com o carrinho e tira a caixa da entrada.","No museu"]);

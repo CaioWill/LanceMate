@@ -26,4 +26,4 @@ acorn|bolota (do carvalho)|a squirrel with an acorn|acorns/acorn|||O esquilo esc
 pinecone|pinha|a dry pinecone|pinecones/pinecone|||Nós usamos pinhas para enfeitar a casa.|enfeitar = decorate|We used pinecones to decorate the house.
 stump|toco (de árvore)|sit on a stump|stumps/stump|||Ele se sentou num toco para descansar.||He sat {|down }on a {stump|tree stump} to rest.
 vine|trepadeira, videira|a vine on the fence|vines/vine|||A trepadeira subiu pela cerca.|subir por = climb; cerca = fence|The vine climbed {|up }the fence.
-`);
+`,["I planted a sunflower beside a tulip. By July the sunflower was so tall that the tulip spent most of the day in its shade.","Qual planta passou a receber menos luz?","tulip","sunflower","O girassol cresceu e fez sombra sobre a tulipa."]);

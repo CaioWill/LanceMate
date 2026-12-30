@@ -26,4 +26,4 @@ chaos|caos|total chaos|chaosing/chaoses/chaosed/chaos|O *ch* soa como *k*: “K�
 concentration|concentração|lose concentration|concentrationing/concentrationed/concentrations/concentration|||O xadrez exige concentração.|exigir = require|Chess requires concentration.
 concentrate|concentrar-se|concentrate on the exam|concentrating/concentrates/concentrated/concentrate|||Eu não consigo me concentrar com este barulho.|com = with|I can not concentrate with {this|all this} noise.
 gather|reunir, juntar|gather information|gathering/gathered/gathers/gather|||A família se reúne no Natal.|no = at|The family gathers at Christmas.
-`);
+`,["My little brother was certain that a ghost lived in the attic. A camera revealed an ordinary cat playing with a rubber ball. The unexpected visitor is now part of the family.","De que material era a bola?","rubber","ghost","A bola era de borracha. O suposto fantasma era um gato.","Barulho no sótão"]);

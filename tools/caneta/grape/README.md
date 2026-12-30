@@ -1,5 +1,7 @@
 # Grape
 
+> LanceMate adapted relative links to files hosted in the original Grape repository at revision 1ca7e4a.
+
 An open, on-device handwriting recogniser for pen and stylus ink. It reads
 lines of handwriting from the pen's strokes (not from an image) and returns
 text. Grape is the model behind the on-device reading in
@@ -14,7 +16,7 @@ plugin for Obsidian.
 
 | | |
 |---|---|
-| File | [`grape-3.0.bin`](grape-3.0.bin), 5.69 MB |
+| File | [`grape-3.0.bin`](https://github.com/Joost-8/Grape/blob/1ca7e4a/grape-3.0.bin), 5.69 MB |
 | SHA-256 | `43db407cee241db9ec009a0469e370c5cc68f37568352d6739f46ccf02701692` |
 | Network | 5-layer bidirectional LSTM, 192 units per direction, reading Bézier curves, CTC, int8 weights (3.9 M parameters) |
 | Language model | 6-gram character model in the same file |
@@ -24,19 +26,19 @@ plugin for Obsidian.
 
 ## What is here
 
-- [`grape-3.0.bin`](grape-3.0.bin): the model, network and language model in
+- [`grape-3.0.bin`](https://github.com/Joost-8/Grape/blob/1ca7e4a/grape-3.0.bin): the model, network and language model in
   one file. Earlier versions are on the releases page (v1.0, v2.0).
-- [`MODEL-CARD.md`](MODEL-CARD.md): what it does, what it is for and not for,
+- [`MODEL-CARD.md`](https://github.com/Joost-8/Grape/blob/1ca7e4a/MODEL-CARD.md): what it does, what it is for and not for,
   how it was trained, and on what data (written for Grape 2.0; 3.0 adds the
   donated handwriting and the maths signs).
-- [`eval.md`](eval.md): Grape 2.0's accuracy on held-out writers from every
+- [`eval.md`](https://github.com/Joost-8/Grape/blob/1ca7e4a/eval.md): Grape 2.0's accuracy on held-out writers from every
   source.
-- [`FORMAT.md`](FORMAT.md): the file format, enough to write a reader in any
+- [`FORMAT.md`](https://github.com/Joost-8/Grape/blob/1ca7e4a/FORMAT.md): the file format, enough to write a reader in any
   language.
 - [`NOTICE`](NOTICE): the datasets it was trained on, their authors and the
   terms they were used under. It must travel with every copy of the model.
 
-- [`reader.py`](reader.py): a plain-Python reader (numpy only) for model
+- [`reader.py`](https://github.com/Joost-8/Grape/blob/1ca7e4a/reader.py): a plain-Python reader (numpy only) for model
   files of format 1, such as Grape 1.0 (the v1.0 release). Grapes 2.0 and
   3.0 are format 2, which also reads Bézier curves: FineNotes' reader
   (`src/recognition/hwr/`, `curves.ts`) is the reference for it.
@@ -78,7 +80,7 @@ Grape 2.0's character error rate with the language model, on writers the model n
 saw: 1.0 % to 5.5 % across the public test sets (IAM-OnDB, UNIPEN,
 DeepWriting, ImadocSen, BRUSH). On one writer's handwriting on an iPad it is
 10 % (copied lines) to 13 % (real lecture notes). Details and every test set
-are in [`eval.md`](eval.md).
+are in [`eval.md`](https://github.com/Joost-8/Grape/blob/1ca7e4a/eval.md).
 
 ## Real data is the main constraint
 
@@ -109,7 +111,7 @@ UJIpenchars2, plus synthetic lines built from their writers' ink, and, since
 3.0, handwriting that FineNotes users chose to donate for training an open
 model. The donated handwriting is not published, and the model file holds
 no sample of any training data. The full list, with credits and the changes made
-to each source, is in [`NOTICE`](NOTICE) and [`MODEL-CARD.md`](MODEL-CARD.md).
+to each source, is in [`NOTICE`](NOTICE) and [`MODEL-CARD.md`](https://github.com/Joost-8/Grape/blob/1ca7e4a/MODEL-CARD.md).
 
 ## Licence
 

@@ -26,4 +26,4 @@ log-in|entrar (com senha)|log in to the site|logging in/logged in/logs in/log in
 sign-up|inscrever-se|sign up for a class|signing up/signed up/signs up/sign up|||Você já se inscreveu no curso?|no = for the; use have|Have you signed up for the course {yet|already}?
 stop-by|dar uma passada|stop by the office|stopping by/stopped by/stops by/stop by|||A Ana passou aqui duas vezes hoje.|só o verbo; duas vezes = twice; use have|Ana has stopped by twice today.
 get-back|voltar, chegar de volta|get back from a trip|getting back/gotten back/gets back/get back/got back|||Os seus pais já voltaram da viagem?|use have|Have your parents {gotten|got} back from {the|their} trip {yet|already}?
-`);
+`,["We need to get up early for the trip. My friends want to stay up late and watch a film. We agree to watch it on the bus tomorrow.","O que o grupo precisa fazer amanhã cedo?","get up","stay up","O grupo precisa se levantar cedo. Por isso, deixa o filme para a viagem.","O passeio"]);

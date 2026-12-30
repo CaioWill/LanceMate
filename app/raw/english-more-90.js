@@ -26,4 +26,4 @@ lobster|lagosta|a red lobster|lobsters/lobster|||A lagosta é o prato mais caro 
 shrimp|camarão|a shrimp salad|shrimps/shrimp|||Eu não posso comer camarão, porque sou alérgico.|alérgico = allergic|I {cannot|can not} eat shrimp because I am allergic{| to it}.
 oyster|ostra|a fresh oyster|oysters/oyster|||Nós provamos ostras pela primeira vez.|provar = try|We tried oysters for the first time.
 clam|marisco, vôngole|clam soup|clams/clam|||A minha tia faz uma sopa de mariscos maravilhosa.|maravilhosa = wonderful|My aunt makes {a |}{wonderful|amazing|great} clam soup.
-`);
+`,["A caterpillar eats holes in the leaves. A ladybug walks across one leaf without stopping. I draw the animal that left the holes.","Qual bichinho aparece no desenho?","caterpillar","ladybug","Foi a lagarta que comeu partes das folhas. A joaninha só passou por ali."]);

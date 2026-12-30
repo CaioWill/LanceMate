@@ -26,4 +26,4 @@ fight|brigar, lutar; briga|fight with your brother|fighting/fights/fought/fight|
 pretty|bonito; bem, bastante|a pretty dress|prettiest/prettier/pretty|||O vestido era muito bonito.|seis letras|The dress was {very|really|so} pretty.
 pause|pausar; pausa|pause the video|pausing/pauses/paused/pause|||Ela pausou o filme e foi até a cozinha.|ir até = go to|She paused the {movie|film} and went to the kitchen.
 science|ciência|a science class|sciences/science|||Nós tivemos aula de ciências na segunda-feira.|aula de ciências = science class|We had {|a }science class on Monday.
-`);
+`,["I play one note on the piano. Then I take a short pause. The next sound comes from my cat on the keys!","O que separa os dois sons?","pause","note","Depois da primeira nota há uma pequena pausa. O gato faz o som seguinte.","A música"]);

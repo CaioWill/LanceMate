@@ -26,4 +26,4 @@ milkshake|milk-shake|a vanilla milkshake|milkshakes/milkshake|||O milk-shake est
 smoothie|vitamina de frutas|a banana smoothie|smoothies/smoothie|||Eu tomei uma vitamina de frutas depois da academia.|tomei = drank; academia = gym|I {drank|had} a smoothie after the gym.
 lemonade|limonada|cold lemonade|lemonades/lemonade|||A limonada estava azeda.|azeda = sour|The lemonade was sour.
 wine|vinho|a glass of wine|wines/wine|||Eles beberam vinho no jantar.|beberam = drank; no jantar = at dinner|They drank wine {at|with|for} dinner.
-`);
+`,["We have one muffin and one waffle. I cut the waffle in half. We share it and save the muffin for tomorrow.","O que os dois dividem hoje?","waffle","muffin","Os dois comem metade do waffle cada um. O bolinho fica para amanhã.","Um lanche para dois"]);

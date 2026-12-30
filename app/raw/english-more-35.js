@@ -26,4 +26,4 @@ pole|poste, vara; polo|the North Pole|poling/poles/poled/pole|||O carro bateu nu
 shed|galpão, barracão|a garden shed|shedding/sheding/shedded/sheded/sheds/shed|||As ferramentas estão no galpão.||The tools are in the shed.
 cruise|cruzeiro|a cruise ship|cruising/cruises/cruised/cruise|Soa como “cruz”.||Eles fizeram um cruzeiro pelo Caribe.|fazer um cruzeiro = go on a cruise; por = around|They went on a cruise {around|in|through|to} the Caribbean.
 modify|modificar|modify the plan|modifying/modifies/modified/modify|||Nós modificamos a receita.|no passado|We modified the recipe.
-`);
+`,["At first, the scope of our project was limited to a map for visitors. A diverse team of residents suggested an upgrade. Now each destination includes a short audio guide recorded by a local speaker.","Que palavra indica a melhoria sugerida pelos moradores?","upgrade","destination","Acrescentar os áudios foi uma melhoria. Cada destino do mapa recebeu uma gravação.","O guia da cidade"]);

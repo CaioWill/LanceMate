@@ -26,4 +26,4 @@ lion|leão|a hungry lion|lioning/lioned/lions/lion|||O leão dorme o dia inteiro
 elephant|elefante|a baby elephant|elephanting/elephanted/elephants/elephant|||Elefantes têm uma memória ótima.|ótima = great|Elephants have {a great memory|great memories}.
 bee|abelha|a bee sting|beeing/bees/beed/bee|||Uma abelha me picou no braço.|picar = sting, passado stung|A bee stung {me on the|me on my|my} arm.
 spider|aranha|a big spider|spidering/spidered/spiders/spider|||Tem uma aranha no banheiro!||There is a spider in the bathroom!
-`);
+`,["A goat pulls at my sweater. A sheep walks over and takes a bite of my apple. I put the rest in my bag.","Que animal come um pedaço da maçã?","sheep","goat","A cabra puxa o suéter. A ovelha morde a maçã.","Na fazenda"]);

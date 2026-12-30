@@ -26,4 +26,4 @@ mature|maduro (pessoa)|mature for her age|maturing/matures/matured/mature||amadu
 telephone|telefone|answer the telephone|telephones/telephone|||Nós só tínhamos um telefone na rua toda.|a palavra inteira|We only had one telephone {on|in} the {whole|entire} street.
 television|televisão|watch television|televisions/television|||As televisões eram pequenas e pesadas.|a palavra inteira; antes eram = used to be|Televisions used to be small and heavy.
 cigarette|cigarro|light a cigarette|cigarettes/cigarette|||O meu pai fumava dez cigarros por dia.|hábito antigo = used to|My {father|dad} used to smoke ten cigarettes {a|per} day.
-`);
+`,["Our boat leaves the port and goes north. An hour later, we turn west to reach the island.","Em qual direção o barco segue depois da curva?","west","north","O barco começa a viagem rumo ao norte e depois vira para o oeste.","O mapa"]);

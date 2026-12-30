@@ -26,4 +26,4 @@ violence|violência|stop the violence|violencing/violences/violenced/violence|||
 weapon|arma|a dangerous weapon|weaponing/weaponed/weapons/weapon|||Ele não tinha nenhuma arma.||He {did not have any weapons|did not have a weapon|had no weapon|had no weapons}.
 youth|juventude|in my youth|youthing/youthed/youths/youth|||Na minha juventude, eu dançava muito.|costume do passado: used to|In my youth, I used to dance a lot.
 parliament|parlamento|a member of parliament|parliamenting/parliamented/parliaments/parliament|||O parlamento aprovou a lei.|aprovar = pass|{The parliament|Parliament} passed the law.
-`);
+`,["At a public meeting on housing, the host gave each group a set of tiny wooden houses. Moving them around the map helped us understand the concept of balance between homes and parks.","Quem distribuiu as casinhas?","host","concept","Quem conduziu a reunião entregou as miniaturas para cada grupo.","Casas em miniatura"]);

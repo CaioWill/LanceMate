@@ -26,4 +26,4 @@ probability|probabilidade|a high probability|probabilities/probability|||A proba
 uncertainty|incerteza|a time of uncertainty|uncertainties/uncertainty|||A incerteza é pior do que a má notícia.|má notícia = bad news|{The uncertainty|Uncertainty} is worse than {the |}bad news.
 precise|preciso|precise instructions|precise|||Você pode ser mais precisa?|sete letras|{Can|Could} you be more precise?
 exact|exato|the exact time|exact|||Eu não me lembro das palavras exatas dele.||I do not remember his exact words.
-`);
+`,["Our hypothesis was that the plants needed more water. To evaluate it, we gave half of them extra water for a week. Both groups grew at the same rate.","Que palavra nomeia a explicação que os pesquisadores testaram?","hypothesis","evaluate","A falta de água era uma hipótese. O verbo evaluate descreve a ação de avaliar essa ideia."]);

@@ -26,4 +26,4 @@ each|cada|each day|each|||Cada aluno tem um livro.||Each student has a book.
 both|os dois, ambos|both hands|both|||Os dois moram aqui?|os dois = both of them|Do {both of them|they both|both} live here?
 more|mais|more time|more|||Você quer mais arroz?||Do you want {|some }more rice?
 most|a maioria de, mais|most people|most|||A maioria das pessoas não trabalha aos domingos.||Most people do not work on Sundays.
-`);
+`,["We both have the same coat. We each have a hat, too. My hat is red and yours is blue.","Que palavra apresenta as duas pessoas juntas?","both","each","Both fala das duas pessoas em conjunto. Each se refere a cada uma delas.","Os casacos"]);

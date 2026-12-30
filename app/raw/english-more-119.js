@@ -26,4 +26,4 @@ slang|gíria|English slang|slang|Não se conta: *some slang*.||Eu não entendo a
 vocabulary|vocabulário|a rich vocabulary|vocabularies/vocabulary|||Ler é o melhor jeito de aumentar o vocabulário.|aumentar = increase|Reading is the best way to {increase|build|expand|improve} your vocabulary.
 pronunciation|pronúncia|good pronunciation|pronunciations/pronunciation|||A pronúncia dela melhorou muito.|use have|Her pronunciation {has improved|improved} a lot.
 accent|sotaque|a strong accent|accents/accent|||Ele fala inglês com sotaque italiano.||He speaks English with an Italian accent.
-`);
+`,["I read a biography of a famous pilot last year. Now I am reading her autobiography. This time the pilot herself describes the first flight.","Em que obra a própria piloto conta sua história?","autobiography","biography","Na autobiografia, a pessoa narra a própria vida. A primeira obra foi escrita por outra pessoa.","Duas versões de uma vida"]);

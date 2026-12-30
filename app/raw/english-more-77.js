@@ -26,4 +26,4 @@ hide-and-seek|esconde-esconde|play hide-and-seek|hide-and-seek/hide and seek|||N
 treehouse|casa na árvore|build a treehouse|treehouses/treehouse|||Nós tínhamos uma casa na árvore.|antes tínhamos = used to have|We {used to have|had} a treehouse.
 dollhouse|casa de bonecas|an old dollhouse|dollhouses/dollhouse|||A minha irmã brincava com esta casa de bonecas.|hábito antigo = used to|My sister used to play with this dollhouse.
 piggy-bank|cofrinho|a full piggy bank|piggy banks/piggy bank|||Eu guardava dinheiro num cofrinho.|guardar = keep; hábito antigo = used to|I used to {keep|put|save} {|my }money in a piggy bank.
-`);
+`,["I want to send a note to my sister. I put it on a paper plane, but it lands on her teddy bear instead.","O que transporta o bilhete?","paper plane","teddy bear","O avião de papel carrega a mensagem e pousa no ursinho."]);

@@ -26,4 +26,4 @@ unzip|abrir o zíper|unzip the bag|unzipping/unzipped/unzips/unzip|||Você pode 
 sprinkle|polvilhar, salpicar|sprinkle some salt|sprinkling/sprinkles/sprinkled/sprinkle|||Você pode polvilhar açúcar no bolo.||You can sprinkle {|some }sugar on the cake.
 scrub|esfregar|scrub the floor|scrubbing/scrubbed/scrubs/scrub|||Eu posso esfregar o chão.||I can scrub the floor.
 rinse|enxaguar|rinse the glass|rinsing/rinses/rinsed/rinse|||Você pode enxaguar os copos?||{Can|Could} you rinse the glasses?
-`);
+`,["The baby is asleep. We tiptoe past the door. Outside, we giggle.","O que as pessoas fazem para não acordar o bebê?","tiptoe","giggle","Elas passam na ponta dos pés e só dão risadinhas lá fora."]);

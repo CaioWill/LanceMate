@@ -26,4 +26,4 @@ overtime|hora extra|work overtime|overtime|||Se eu fizer hora extra, vou ganhar 
 freelancer|freelancer, autônomo|hire a freelancer|freelancers/freelancer|||Um freelancer vai fazer o site.|site = website|A freelancer will {make|build|create} the {website|site}.
 day-off|dia de folga|take a day off|days off/day off|||Amanhã vai ser o meu dia de folga.||Tomorrow will be my day off.
 payroll|folha de pagamento|on the payroll|payrolls/payroll|||O novo sistema vai calcular a folha de pagamento.|calcular = calculate|The new system will calculate the payroll.
-`);
+`,["A trainee starts an internship at our office. Her supervisor puts a tour of the building on the agenda. By noon she knows where every team works.","Quem planeja a visita ao prédio?","supervisor","trainee","Quem supervisiona o estágio põe a visita na programação para receber a pessoa em treinamento.","O primeiro dia"]);

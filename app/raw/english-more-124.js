@@ -26,4 +26,4 @@ mathematics|matemática|a degree in mathematics|mathematics|No dia a dia, *math*
 physics|física|the laws of physics|physics|||A física explica por que o céu é azul.||Physics explains why the sky is blue.
 biology|biologia|a biology book|biology|||Eu escolhi biologia por causa dos animais.|escolher = choose|I chose biology because of the animals.
 geology|geologia|the geology of the region|geology|||Ela estudou geologia para entender os vulcões.|vulcões = volcanoes|She studied geology to understand volcanoes.
-`);
+`,["We roll the same ball down two ramps. The rough ramp slows it down more. Gravity pulls the ball down both slopes, but friction is greater on the rough one.","Qual efeito é maior na superfície áspera?","friction","gravity","A gravidade atua nas duas rampas. O texto atribui a diferença ao atrito."]);

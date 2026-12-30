@@ -26,4 +26,4 @@ whether|se (sim ou não)|whether or not|whether|O “se” de condição é *if*
 however|no entanto|big, however|however|||É caro; no entanto, é bom.|use however|It is expensive; however, it is good.
 wherever|aonde quer que|wherever you go|wherever|||O cachorro me segue aonde quer que eu vá.|seguir = follow|The dog follows me wherever I go.
 yet|ainda (em frase com não)|not yet|yet|||Ele ainda não chegou.|use yet|He {has not {arrived|come}|did not arrive} yet.
-`);
+`,["There is a bakery across the street and a small bookshop beside it. I cross the street and walk into the bookshop to buy a book.","Que palavra indica que a loja fica ao lado da padaria?","beside","across","Beside indica a posição da loja em relação à padaria. Across indica o outro lado da rua.","A livraria"]);

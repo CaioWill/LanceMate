@@ -26,4 +26,4 @@ tablet|tablet|a cheap tablet|tablets/tablet||comprimido|Ela tem este tablet desd
 antenna|antena|a TV antenna|antennas/antennae/antenna|||A antena está no telhado há muito tempo.||The antenna has been on the roof for a long time.
 remote-control|controle remoto|lose the remote control|remote controls/remote control|||Eu procuro o controle remoto há meia hora.|há meia hora = for half an hour|I have been looking for the remote control for half an hour.
 flash-drive|pen drive|a tiny flash drive|flash drives/flash drive|Em inglês, ninguém diz *pen drive*.||Ele perdeu o pen drive há dois dias.||He lost {his|the} flash drive two days ago.
-`);
+`,["I write the meeting time on a sticky note. It falls off my screen, so I copy the time onto the whiteboard.","Onde o horário fica no fim?","whiteboard","sticky note","O papel adesivo cai da tela. O horário acaba no quadro branco."]);

@@ -26,4 +26,4 @@ roundabout|rotatória|a busy roundabout|roundabouts/roundabout|||Há uma rotató
 hole|buraco|a deep hole|holes/hole|||Há um buraco na rua.||There is a hole in the {street|road}.
 university|universidade|a public university|universities/university|||Há uma universidade aqui?||Is there a university here?
 aquarium|aquário|a big aquarium|aquariums/aquarium|||Há vinte peixes no aquário.||There are twenty fish in the aquarium.
-`);
+`,["The library is closed today. I take my book to the playground and read under a tree.","Onde a pessoa lê o livro?","playground","library","A biblioteca está fechada. A pessoa lê debaixo de uma árvore no parquinho."]);

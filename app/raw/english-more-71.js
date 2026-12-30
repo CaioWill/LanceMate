@@ -26,4 +26,4 @@ bounce|quicar|bounce a ball|bouncing/bounces/bounced/bounce|||A bola está quica
 mow|cortar (grama)|mow the lawn|mowing/mowed/mows/mown/mow|||O meu vizinho está cortando a grama.|grama = grass|My neighbor is mowing the {grass|lawn}.
 meditate|meditar|meditate every day|meditating/meditates/meditated/meditate|||Silêncio, ela está meditando.|silêncio = quiet|Quiet, she is meditating.
 somersault|dar cambalhota|somersault on the grass|somersaulting/somersaulted/somersaults/somersault||cambalhota|As crianças estão dando cambalhotas na grama.|use só o verbo|The {children|kids} are somersaulting {on|in} the grass.
-`);
+`,["I type my old address by mistake. I erase it and type the new one. Now I can send the form.","O que a pessoa faz para tirar o endereço antigo?","erase","type","Primeiro a pessoa apaga o que estava errado. Depois digita o novo endereço.","Um novo endereço"]);

@@ -26,4 +26,4 @@ white|branco|a white shirt|whitest/whiter/white|||A camisa é branca.||The shirt
 yellow|amarelo|a yellow taxi|yellowest/yellower/yellow|||A bolsa é amarela.||The {bag|purse|handbag} is yellow.
 pink|rosa, cor-de-rosa|a pink dress|pinkest/pinker/pink|A flor é *rose*.||O vestido é rosa.||The dress is pink.
 gray|cinza|a gray cat|grayer/greyer/grays/greys/gray/grey|Na Inglaterra se escreve *grey*.||O gato é cinza.||The cat is {gray|grey}.
-`);
+`,["It is night. The moon is in the sky. The sun is gone.","O que ainda está no céu?","moon","sun","É noite. A lua está no céu e o sol já se foi."]);

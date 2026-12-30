@@ -26,4 +26,4 @@ unable|incapaz, sem conseguir|unable to sleep|unabling/unables/unabled/unable|||
 upset|chateado; chatear|feel upset|upsetting/upsets/upset|||Por que você está chateado?||Why are you upset?
 cycle|ciclo; pedalar|the water cycle|cycling/cycles/cycled/cycle|||O ciclo começa de novo.||The cycle {starts|begins} again.
 danger|perigo|in danger|dangering/dangered/dangers/danger|||A vida dele está em perigo.||His life is in danger.
-`);
+`,["The two paths are equal in length. Even a minor storm can affect the river route, so we cycle through the village. We get home before the rain.","Qual palavra indica que os caminhos têm a mesma extensão?","equal","minor","Equal compara as distâncias. Minor indica que até uma tempestade pequena pode afetar o caminho.","Pelo rio"]);

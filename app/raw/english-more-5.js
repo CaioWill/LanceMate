@@ -26,4 +26,4 @@ forever|para sempre|last forever|forevering/forevered/forevers/forever|||Nada du
 somewhere|em algum lugar|somewhere quiet|somewhering/somewheres/somewhered/somewhere|||As chaves estão em algum lugar.||The keys are somewhere.
 core|centro, núcleo|the core of the problem|coring/cores/cored/core||miolo|Este é o centro do problema.|centro, miolo = core|This is the core of the problem.
 excellent|excelente|excellent work|excellenting/excellented/excellents/excellent|||A comida estava excelente.||The food was excellent.
-`);
+`,["The winner of the race has an unusual option. She can keep the prize or give her club a year's supply of shoes. After a tough conversation, she chooses the shoes.","Quem teve de tomar a decisão?","winner","option","A vencedora podia ficar com o prêmio, mas escolheu os tênis para o clube.","Uma escolha difícil"]);

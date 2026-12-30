@@ -26,4 +26,4 @@ solid|sólido|a solid wall|solids/solid|||A mesa de madeira é mais sólida do q
 liquid|líquido|a clear liquid|liquids/liquid|||Qual líquido é mais pesado, água ou óleo?|óleo = oil|Which liquid is heavier, water or oil?
 frequent|frequente|frequent visits|frequent|||As tempestades são mais frequentes no verão.|tempestades = storms|Storms are more frequent in {|the }summer.
 smart|inteligente, esperto|a smart kid|smartest/smarter/smart|||Ela é a aluna mais inteligente da turma.|cinco letras; da turma = in the class|She is the smartest student in {the|her|our} class.
-`);
+`,["I ask for a kilogram of apples and a liter of juice. The bag of apples is too heavy, so I give it to my brother to carry.","Qual medida foi usada para as maçãs?","kilogram","liter","As maçãs foram compradas por peso. O litro mede o volume de suco.","Na feira"]);

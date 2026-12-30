@@ -26,4 +26,4 @@ necessary|necessário|if necessary|necessarying/necessaries/necessaried/necessar
 skin|pele|dry skin|skinning/skining/skinned/skined/skins/skin|||A minha pele é sensível.|sensível = sensitive|My skin is sensitive.
 glad|contente, feliz|glad to help|gladding/glading/gladded/gladed/glads/glad||satisfeito|Eu estou contente por você estar aqui.||I am glad {|that }you are here.
 basic|básico|a basic course|basicing/basiced/basics/basic|||Eu só sei o básico.|o básico = the basics|I only know the basics.
-`);
+`,["Our tour of the region nearly ended at noon. A local guide showed us a path beyond the bridge, and we found a waterfall. She deserves all the credit.","Qual palavra dá à guia o mérito pela descoberta?","credit","tour","O passeio quase acabou ao meio-dia. A guia recebeu o mérito por mostrar outro caminho.","Uma boa indicação"]);

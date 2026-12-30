@@ -26,4 +26,4 @@ plot|enredo; tramar|the plot of the movie|plotting/ploting/plotted/ploted/plots/
 possibility|possibilidade|a real possibility|possibilitying/possibilities/possibilitied/possibility|||Há outra possibilidade.||There is another possibility.
 random|aleatório, qualquer|a random number|randoming/randomed/randoms/random|||Escolha um número aleatório.||{Choose|Pick} a random number.
 represent|representar|represent the country|representing/represented/represents/represent|||Ela representa os alunos.||She represents the students.
-`);
+`,["A large corporation planned to close its only branch in a rural area. Residents set aside their differences and offered space in the town hall. The branch stayed open.","O que os moradores conseguiram manter em funcionamento?","branch","corporation","A empresa queria fechar a filial local. A oferta de espaço ajudou a manter essa unidade aberta.","Um banco mais perto"]);

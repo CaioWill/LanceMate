@@ -26,4 +26,4 @@ grammar|gramática|English grammar|grammars/grammar|||Nós estamos estudando gra
 noun|substantivo|a common noun|nouns/noun|||Esta palavra é um substantivo.||This word is a noun.
 paragraph|parágrafo|a short paragraph|paragraphs/paragraph|||Eu estou lendo o segundo parágrafo.|segundo = second|I am reading the second paragraph.
 teach|ensinar|teach English|teaching/teaches/taught/teach|||Ela está ensinando matemática este ano.|matemática = math|She is teaching {math|maths|mathematics} this year.
-`);
+`,["I need to draw a line. My ruler is in my bag, but my eraser is at home. No mistakes today!","O que ficou em casa?","eraser","ruler","A régua está na mochila. A borracha ficou em casa."]);

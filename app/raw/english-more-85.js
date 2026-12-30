@@ -26,4 +26,4 @@ charcoal|carvão (de churrasco)|a bag of charcoal|charcoal|O da mina é *coal*.|
 gravel|cascalho, brita|a gravel road|gravel|||O caminho foi coberto de cascalho.|caminho = path; de = with|The path was covered {with|in} gravel.
 tar|piche, alcatrão|hot tar|tar|||O piche foi posto no telhado.||{The t|T}ar was put on the roof.
 sawdust|serragem|sawdust on the floor|sawdust|||A serragem é usada na gaiola.|gaiola = cage|{The s|S}awdust is used in the cage.
-`);
+`,["The shop sells silk and denim. I need strong fabric for a work apron, so I leave the silk on the shelf and buy the denim.","Qual tecido a pessoa leva?","denim","silk","A seda fica na prateleira. A pessoa leva o tecido jeans para o avental."]);

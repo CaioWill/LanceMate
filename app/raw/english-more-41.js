@@ -26,4 +26,4 @@ candy|doce, bala|a piece of candy|candies/candy|||As crianças comeram todas as 
 pumpkin|abóbora|pumpkin soup|pumpkining/pumpkined/pumpkins/pumpkin|||Nós fizemos sopa de abóbora ontem à noite.||{We made pumpkin soup last night|Last night we made pumpkin soup}.
 oven|forno|a hot oven|ovening/ovened/ovens/oven|||O bolo ainda está no forno.|ainda = still|The cake is still in the oven.
 fork|garfo|a plastic fork|forking/forked/forks/fork|||Falta um garfo na mesa.|comece com There is; faltando = missing|There is {a|one} fork missing {from|on} the table.
-`);
+`,["I have a peach and a lemon. My sister uses the lemon for her pie. I use the peach for mine.","O que a irmã usa na torta?","lemon","peach","A irmã usa o limão. A outra pessoa usa o pêssego.","Duas tortas"]);

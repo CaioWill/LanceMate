@@ -26,4 +26,4 @@ agency|agência|a travel agency|agencying/agencies/agencied/agency|||A agência 
 coast|costa, litoral|the west coast|coasting/coasted/coasts/coast|||Nós dirigimos pela costa.|por = along|We drove along the coast.
 executive|executivo|a young executive|executiving/executives/executived/executive|||O executivo viaja toda semana.||The executive travels every week.
 mission|missão|a secret mission|missioning/missioned/missions/mission|||A missão foi um sucesso.||The mission was a success.
-`);
+`,["Our organization ran a writing competition for senior students. An analysis of their entries showed an unexpected impact. Several students had started writing together after school.","Qual atividade reuniu os alunos inicialmente?","competition","analysis","Os alunos participaram de um concurso. A análise dos textos veio depois.","Mais que uma medalha"]);

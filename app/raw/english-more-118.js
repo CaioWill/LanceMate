@@ -26,4 +26,4 @@ violate|violar|violate the rules|violating/violates/violated/violate|||A empresa
 testify|depor, testemunhar|testify in court|testifying/testifies/testified/testify|||A testemunha tem medo de depor.|testemunha = witness|The witness is {afraid|scared} {to testify|of testifying}.
 prohibit|proibir|prohibit smoking|prohibiting/prohibited/prohibits/prohibit|||A lei proíbe a venda de álcool a menores.|venda = sale; menores = minors|The law prohibits the sale of alcohol to minors.
 entitle|dar direito a|entitle you to a discount|entitling/entitles/entitled/entitle|||O ingresso dá direito a uma bebida grátis.|ingresso = ticket; use you depois do verbo|The ticket entitles you to a free drink.
-`);
+`,["The jury listened to the last witness's testimony on Friday. After discussing the evidence all weekend, it reached a verdict on Monday.","O que só ficou definido na segunda-feira?","verdict","testimony","O depoimento foi ouvido na sexta. A decisão do júri veio depois do fim de semana."]);

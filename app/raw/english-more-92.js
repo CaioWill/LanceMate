@@ -26,4 +26,4 @@ hinge|dobradiça|a door hinge|hinges/hinge|||A dobradiça está fazendo barulho.
 plank|tábua|a wooden plank|planks/plank|||Uma das tábuas do piso está solta.|solta = loose; do piso = in the floor|One of the planks {in|on|of} the floor is loose.
 tripod|tripé|a camera on a tripod|tripods/tripod|||Sem tripé, a foto saiu tremida.|tremida = blurry; sair = come out|Without a tripod, the {photo|picture} {came out|was} blurry.
 lens|lente|a camera lens|lenses/lens|||Limpe a lente com um pano seco.|pano = cloth|Clean the lens with a dry cloth.
-`);
+`,["The door keeps making a noise. I tighten a loose hinge with a screwdriver. For the first time in weeks I can close it quietly.","Que peça estava solta?","hinge","screwdriver","A dobradiça estava frouxa. A chave de fenda foi a ferramenta do conserto."]);

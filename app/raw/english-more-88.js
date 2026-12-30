@@ -26,4 +26,4 @@ pendant|pingente|a silver pendant|pendants/pendant|||O pingente tem a forma de u
 briefcase|pasta (de executivo), maleta|a leather briefcase|briefcases/briefcase|||Ele perguntou se eu tinha visto a pasta dele.|se = if|He asked {me |}{if|whether} I had seen his briefcase.
 contact-lens|lente de contato|wear contact lenses|contact lenses/contact lens|||Eu tiro as lentes de contato antes de dormir.|tirar = take out|I take {out my contact lenses|my contact lenses out} before {bed|I go to bed|I sleep|going to bed}.
 hairpin|grampo de cabelo|a metal hairpin|hairpins/hairpin|||Ela abriu a fechadura com um grampo de cabelo.|fechadura = lock|She opened the lock with a hairpin.
-`);
+`,["I pack a blouse for dinner and a sweatshirt for the hike. It gets cold on the train, so I put on the sweatshirt early.","Que peça a pessoa usa antes do previsto?","sweatshirt","blouse","O frio no trem faz a pessoa vestir o moletom que guardava para a caminhada."]);

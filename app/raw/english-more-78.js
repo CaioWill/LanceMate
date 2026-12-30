@@ -26,4 +26,4 @@ vein|veia|a blue vein|veins/vein|||A enfermeira não achou a minha veia.|achar =
 belly-button|umbigo|the baby's belly button|belly buttons/belly button|||Você deveria limpar o umbigo do bebê.||You should clean the baby's belly button.
 mustache|bigode|a thick mustache|mustaches/mustache|||Você acha que eu deveria deixar o bigode crescer?|deixar crescer = grow|Do you think {|that }I should grow {a|my} mustache?
 bruise|hematoma, roxo|a bruise on my arm|bruises/bruise|||Você deveria pôr gelo nesse roxo.||You should put {|some }ice on {that|this} bruise.
-`);
+`,["A drop of paint falls on my forehead. I try to wipe it off with my wrist. Now I have two blue spots.","Onde caiu a primeira gota?","forehead","wrist","A tinta caiu na testa. Só depois a pessoa sujou o pulso."]);

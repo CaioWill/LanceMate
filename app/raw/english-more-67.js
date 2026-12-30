@@ -26,4 +26,4 @@ cashew|castanha de caju|roasted cashews|cashews/cashew|||Castanha de caju é car
 pistachio|pistache|pistachio ice cream|pistachios/pistachio|||Ele quer sorvete de pistache.||He wants pistachio ice cream.
 chestnut|castanha portuguesa|hot chestnuts|chestnuts/chestnut|||Eles vendem castanhas quentes na rua.||They sell hot chestnuts {on|in} the street.
 fruit-salad|salada de frutas|a fresh fruit salad|fruit salads/fruit salad|||A minha mãe faz salada de frutas aos domingos.||My {mother|mom} makes {|a }fruit salad on Sundays.
-`);
+`,["We have a mango and a kiwi. The mango is green inside. I eat the kiwi.","Qual fruta a pessoa come?","kiwi","mango","A manga está verde por dentro. A pessoa come o kiwi."]);

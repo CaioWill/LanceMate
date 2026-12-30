@@ -26,4 +26,4 @@ our|nosso, nossa|our dog|our|||O nosso cachorro come muito.||Our dog eats a lot.
 their|deles, delas|their children|their|||Os filhos deles moram em Londres.|filhos = children; Londres = London|Their {children|kids} live in London.
 some|algum, alguma, um pouco de|some water|some|||Eu quero um pouco de pão.||I want some bread.
 any|nenhum; algum (em pergunta)|any questions|any||qualquer|Eu não tenho nenhuma pergunta.|comece com I do not|I do not have any questions.
-`);
+`,["These shoes are here with me. Those shoes are over there with my brother. I like these shoes.","Que palavra aponta para os sapatos mais distantes?","those","these","Those aponta para os sapatos que estão longe. These indica os que estão perto.","Dois pares"]);

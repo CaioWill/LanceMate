@@ -26,4 +26,4 @@ erosion|erosão|soil erosion|erosion|||Se cortarem as árvores, a erosão vai au
 biodiversity|biodiversidade|protect biodiversity|biodiversity|||Se protegermos a floresta, vamos salvar a biodiversidade.||If we protect the forest, we will save {its |the |}biodiversity.
 turbine|turbina|a wind turbine|turbines/turbine|||Se o vento parar, as turbinas vão parar também.||If the wind stops, the turbines will stop too.
 humidity|umidade|high humidity|humidity|||Se a umidade for alta, a tinta não vai secar.|tinta de parede = paint; secar = dry|If the humidity is high, the paint will not dry.
-`);
+`,["Our school used to send hundreds of cups to a landfill every week. Now each student brings a reusable bottle. We have far less litter in the playground.","Para onde iam os copos descartados?","landfill","litter","Os copos iam para um aterro. Litter se refere ao lixo espalhado no pátio.","Menos lixo"]);

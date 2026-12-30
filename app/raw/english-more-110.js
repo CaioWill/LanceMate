@@ -26,4 +26,4 @@ swelling|inchaço|reduce the swelling|swellings/swelling|||O gelo deveria diminu
 cramp|cãibra; cólica|a leg cramp|cramps/cramp|||Você deveria alongar a perna se tiver cãibra.|alongar = stretch|You should stretch your leg if you {have|get} {a cramp|cramps}.
 numb|dormente, sem sensação|a numb finger|numb|||A minha boca ainda está dormente por causa do dentista.||My mouth is still numb because of the dentist.
 contagious|contagioso|a contagious disease|contagious|||Ela deveria ficar em casa, porque é contagioso.||She should stay {home|at home} because it is contagious.
-`);
+`,["I feel anxious before my first exam. I think I might panic. Then I see a friend, and the tension in my shoulders goes away.","O que a pessoa sente diminuir quando encontra alguém conhecido?","tension","panic","A pessoa tinha medo de entrar em pânico. O que ela sente desaparecer é a tensão nos ombros.","Antes da prova"]);

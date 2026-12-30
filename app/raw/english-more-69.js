@@ -26,4 +26,4 @@ hammock|rede (de deitar)|sleep in a hammock|hammocks/hammock|||Há uma rede entr
 grill|churrasqueira|a hot grill|grilling/grilled/grills/grill|O verbo *grill* é grelhar.|grelhar|Há carne na churrasqueira.||There is {|some }meat on the grill.
 trash-can|lixeira|a full trash can|trash cans/trash can|||Há uma lixeira perto da porta.||There is a trash can {near|by} the door.
 flowerpot|vaso de planta|a clay flowerpot|flowerpots/flowerpot|||Não há terra neste vaso.|terra = soil|There is no soil in this flowerpot.
-`);
+`,["My book is not on the bookshelf. I look under the cushion on my armchair. There it is!","O que a pessoa levanta para encontrar o livro?","cushion","bookshelf","O livro está debaixo da almofada da poltrona. A estante foi o primeiro lugar onde a pessoa procurou.","O livro perdido"]);

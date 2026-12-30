@@ -26,4 +26,4 @@ listen|escutar|listen to music|listening/listened/listens/listen|Antes da coisa,
 wipe|limpar (com pano)|wipe the table|wiping/wipes/wiped/wipe|||Limpe a mesa com um pano.|use wipe; pano = cloth|Wipe the table with a cloth.
 weigh|pesar|weigh the fruit|weighing/weighed/weighs/weigh|||Quanto você pesa?||How much do you weigh?
 bend|entortar, curvar|bend a spoon|bending/bends/bend/bent|||Você consegue entortar esta colher?||Can you bend this spoon?
-`);
+`,["I peel a potato and chop an onion. My friend puts them in a pot. We take turns to stir the soup.","Qual ação os dois fazem em turnos?","stir","peel","Uma pessoa descasca a batata. Depois, as duas se revezam para mexer a sopa.","A sopa"]);

@@ -66,6 +66,7 @@ Lista de todas as funções do LanceMate e de como cada uma é conferida em **Ma
 | Trocar de curso | `english` `course.js` | automático | `english.switch` abre o inglês, volta ao xadrez e abre o inglês de novo |
 | Inglês nas Configurações | `settingsEnglish` `english-settings.js` `english-sound.js` | automático | `english.open` abre a seção |
 | Pacotes para baixar | `packs-list.js` `packs.js` `AppPacks.java` `PackStore.java` | à mão | Baixar, pausar, continuar e apagar em Configurações, Treino de fala. No computador: `packs`, `packs-browser` e o teste em Java |
+| Escrita em inglês com caneta | `english-ink.js` `english-ink-worker.js` | à mão | Baixar o pacote, escrever sem rede, apagar parte do texto e girar a tela. Conferir se a resposta só vai para a correção ao tocar em Conferir. No computador, usar `english-ink-browser` com o pacote. |
 | Telas do inglês | `english-app.js` `english-boot.js` | automático | `english.open` `english.look-all` |
 | Unidades, frases, histórias e desenhos | `english-store.js` | automático | `english.files` `english.units-all` `english.cards` `english.story`; o backup leva o inglês junto: `data.backup` |
 | Tocar em uma palavra da frase | `english-look.js` `english-words.js` | automático | `english.files` abre os arquivos. O sentido e a janela: `english-senses` e `english-look-browser`, no computador |

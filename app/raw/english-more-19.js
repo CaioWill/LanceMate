@@ -26,4 +26,4 @@ mode|modo|airplane mode|moding/modes/moded/mode|||Ponha o celular no modo silenc
 novel|romance (livro)|write a novel|noveling/noveled/novels/novel|O amor é *romance*.||Este é o primeiro romance dele.|romance, livro = novel|This is his first novel.
 vision|visão|night vision|visioning/visioned/visions/vision|||Os gatos têm boa visão noturna.||Cats have good night vision.
 champion|campeão|the world champion|championing/championed/champions/champion|||Ela é campeã mundial.||She is {the|a} world champion.
-`);
+`,["Our team used a small aircraft to photograph an urban park. We needed numerous images, specifically of the paths hidden by trees. In the final phase we combined them into a map.","Que meio a equipe usou para obter as fotos?","aircraft","phase","A equipe fotografou o parque de uma aeronave. O mapa foi o resultado do trabalho.","A cidade vista do alto"]);

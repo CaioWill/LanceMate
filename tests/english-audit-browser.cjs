@@ -37,7 +37,10 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",ok=t=>console.lo
     await seed(p,ses([{k:"new",id:"c1.A2"},{k:"new",id:"c1.A1"}]));await tap(p,"focus");await tap(p,"mode","[data-m=montar]");await p.locator("[data-a=tile]").first().waitFor();await tap(p,"mode","[data-m=escolher]");await p.locator("[data-a=chosen]").first().waitFor();ok("42: dá para voltar a escolher");
     await seed(p,ses([{k:"new",id:"c1.C1"}]));await tap(p,"focus");assert.match(await p.locator(".en-tools .en-seg").innerText(),/Ditado/);ok("41: o modo se chama Ditado");
     for(let i=0;i<12;i++){await seed(p,{...card("teacher",1),ses:{...ses([]).ses,i,items:Array.from({length:i+1},()=>({k:"card",id:"teacher"}))}});await tap(p,"focus");assert.doesNotMatch(await p.locator(".en-opts").innerText(),/^(woman|man|boy|girl|person)$/m);}ok("43: nenhuma opção errada combina com o desenho");
-    await seed(p,card("student",2,{cardMode:"virar"}));await tap(p,"focus");assert.match(await p.locator(".en-face:not(.back)").innerText(),/estudante/);await p.locator(".en-flip").click();await p.locator(".en-player").waitFor();ok("44: virar diz a palavra em português e tem som");
+    await seed(p,card("student",2,{cardMode:"virar"}));await tap(p,"focus");assert.doesNotMatch(await p.locator(".en-face:not(.back)").innerText(),/estudante/);
+    assert.equal(await p.locator(".en-face:not(.back) svg.art").count(),1);
+    await tap(p,"reveal");assert.match(await p.locator(".en-pt2").innerText(),/estudante/);
+    await p.locator(".en-flip").click();await p.locator(".en-player").waitFor();ok("44: virar mostra só a imagem, revela a tradução com a pista e tem som");
     await seed(p,ses([{k:"story",u:"c1"}]));await tap(p,"focus");assert.equal(await p.locator(".en-story .livro-ouvir").count(),await p.locator(".en-story>p").count());ok("45: cada parágrafo da história pode ser ouvido");
     await seed(p,{...ses([{k:"new",id:"c1.A2"}],{at:Date.now()-31*DAY}),steps:{c1:6}});assert.doesNotMatch(await p.locator(".en-hero").innerText(),/Continuar de onde parou/);ok("46: sessão velha não passa na frente da revisão");
     await seed(p,{began:false});await tap(p,"start","[data-m=teste]");await p.locator("[data-a=lvl]").first().waitFor();assert.match(await main(p),/Como se diz em inglês/);for(let i=0;i<20&&!await p.locator("[data-a=lvlgo]").count();i++){await tap(p,"lvl",'[data-i="0"]');if(await p.locator("[data-a=confirm]").count())await tap(p,"confirm");}assert.match(await main(p),/Você acertou \d+ de \d+/);ok("40: o teste diz o que fazer e quanto acertou");
@@ -69,7 +72,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",ok=t=>console.lo
     await p.context().close();
 
     for(const [w,h0,text] of [[844,390,"normal"],[320,640,"extra"]]){p=await open(w,h0,text);
-      for(const d of [ses([{k:"hear",id:"c1.H1"}]),card("apartment",1),ses([{k:"ask",id:"c1.T1"}])]){await seed(p,d);await tap(p,"focus");const f=await p.locator(".en-foot").boundingBox();for(const o of await p.locator(".en-opt").all()){const r=await o.boundingBox();assert(r.y+r.height<=f.y+1,`${w}: opção escondida`);}}
+      for(const d of [ses([{k:"hear",id:"c1.H1"}]),card("apartment",1),ses([{k:"ask",id:"c1.T1"}])]){await seed(p,d);await tap(p,"focus");const f=await p.locator(".en-foot").boundingBox();for(const o of await p.locator(".en-opt").all()){const r=await o.boundingBox();assert(r.y+r.height<=f.y+1,`${w}: opção escondida em ${d.ses.items[0].id} por ${r.y+r.height-f.y}px`);}}
       await seed(p,{...ses([{k:"new",id:"9.D11"}]),mode:"montar",unit:"9"});await tap(p,"focus");await p.locator("[data-a=tile]").first().waitFor();const cue=()=>p.locator(".en-foot").evaluate(e=>e.classList.contains("en-below")),more=()=>p.locator(".en-main").evaluate(e=>e.scrollHeight-e.clientHeight>14);
       assert.equal(await cue(),await more(),"a seta avisa que há mais abaixo");await p.locator(".en-main").evaluate(e=>{e.scrollTop=1e6;});await p.waitForTimeout(100);assert.equal(await cue(),false,"no fim, sem seta");await p.context().close();}
     ok("66: opções à vista; quando não cabe, uma seta avisa");
@@ -79,7 +82,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",ok=t=>console.lo
     await seed(p,card("sunday",1,{unit:"c3"}));await tap(p,"focus");assert((await p.locator(".en-opt").allInnerTexts()).map(x=>x.trim()).includes("Sunday"));
     await seed(p,card("monday",2,{unit:"c3"}));await tap(p,"focus");await p.fill("#ans","mondey");await tap(p,"checkcard");assert(!/\bmonday\b/.test(await main(p)));assert.match(await main(p),/Monday/);
     await seed(p,card("monday",2,{unit:"c3"}));await tap(p,"focus");await p.fill("#ans","monday");await tap(p,"checkcard");assert.notEqual(await h(p),"Quase lá!");ok("Monday e Sunday com maiúscula nos cartões; digitar com minúscula vale");
-    await seed(p,{...ses([{k:"new",id:"c3.A1"},{k:"new",id:"c3.A2"}]),unit:"c3",modes:{c3:"escrever"}});await tap(p,"focus");const typed=await p.evaluate(()=>EnglishPoints.units.find(u=>u.id==="c3").S.find(s=>s.id==="c3.A1").model.replace(/[.?!]$/,"").toUpperCase()+" Chile");
+    await seed(p,{...ses([{k:"new",id:"c3.A1"},{k:"new",id:"c3.A2"}]),unit:"c3",modes:{c3:"escrever"}});await tap(p,"focus");await tap(p,"prepared");const typed=await p.evaluate(()=>EnglishPoints.units.find(u=>u.id==="c3").S.find(s=>s.id==="c3.A1").model.replace(/[.?!]$/,"").toUpperCase()+" Chile");
     await p.fill("#ans",typed);await tap(p,"check");assert((await p.locator(".en-res").innerText()).replace(/\s+/g," ").includes("Chile"),"68: mostra o que foi digitado");
     await seed(p,{unit:"c1",steps:{c1:4},teoria:1});await p.evaluate(()=>{});const none=await p.evaluate(()=>EnglishPoints.units.find(u=>u.id==="c1").CHECK.findIndex(c=>c.o.includes("(nada)")));assert(none>=0);
     await tap(p,"teoria");for(let i=0;i<8&&!await p.locator(`[data-a=quiz][data-q=c${none}]`).count();i++)await p.locator("#enNext").click();

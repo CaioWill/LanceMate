@@ -145,13 +145,13 @@ const appWindows=(()=>{
     return {heading,words,row};
   }
   let asking=null;
-  /* await ask({title,text,yes,no}): true with a touch on "yes", false on "no", null when it was only closed. One at a time:
+  /* await ask({title,text,yes,no,middle}): middle puts the window in the middle of the screen. True with a touch on "yes", false on "no", null when it was only closed. One at a time:
      a second question is not asked.
      What was true before may have changed when the answer comes, so who asks looks again. */
-  function ask({title,text,yes,no="Cancelar"}) {
+  function ask({title,text,yes,no="Cancelar",middle=false}) {
     if (asking?.open) return Promise.resolve(null);
     return new Promise(answer=>{
-      asking=open({label:uiText(title),className:"app-say app-ask",closed:value=>answer(value??null)});
+      asking=open({label:uiText(title),className:"app-say app-ask"+(middle?" app-middle":""),closed:value=>answer(value??null)});
       const here=asking, {words,row}=say(here.body,{title:uiText(title),text:uiText(text),buttons:[{label:uiText(no),act:()=>here.close(false)},{label:uiText(yes),main:true,act:()=>here.close(true)}]});
       words.id="appAskText";here.dialog.setAttribute("aria-describedby",words.id);
       row.firstElementChild.focus({preventScroll:true}); // a key pressed without looking never erases anything

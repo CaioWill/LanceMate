@@ -139,7 +139,7 @@ function adminWelcome(view,role) {
     },
     async elevate(factor,code) {
       await adminElevate(view,factor,code);
-      view.session.adminConfirmed=true;view.factors=[factor];adminAccess={user:view.session.userId,factors:[factor],invited:""};
+      view.session.adminConfirmed=true;view.session.adminConfirmedAt=Date.now();view.factors=[factor];adminAccess={user:view.session.userId,factors:[factor],invited:""};
     },
     done() {if(view===adminView&&tab==="admin")adminShowPanel(view);},
     title(text) {view.title=text;draw();$("#appMain").scrollTop=0;},
@@ -152,14 +152,14 @@ function adminShowPanel(view) {
     language:()=>uiLanguage,user:view.session.userId,factors:view.factors.map(id=>({id})),
     confirmed:view.session.adminConfirmed===true, // in memory only: closing the app asks for the code again
     rpc:(name,body)=>adminRPC(view,name,body),
-    async elevate(factor,code) {await adminElevate(view,factor,code);view.session.adminConfirmed=true;},
+    async elevate(factor,code) {await adminElevate(view,factor,code);view.session.adminConfirmed=true;view.session.adminConfirmedAt=Date.now();},
     entered() {if(view.session.userId)try{writeSaved("lcAdminEntry",view.session.userId);}catch(_){}},
     title(text,focus) {view.title=text;draw();$("#appMain").scrollTop=0;if(focus)$("#ttl").focus({preventScroll:true});},
     placeBack(button) {if(view===adminView&&tab==="admin"){button.id="adminBack";screenBack(button);}},
     leave:adminExit,
     lost(message) {if(view===adminView)adminLeave(message);},
     pending(count) {adminWaiting={user:view.session.userId,count,at:Date.now()};adminBadge();},
-    numbers(found) {homeWidgets.admin(view.session.userId,found);},widget:Boolean(window.LanceNotify?.widgetAdmin), // only the Android app has it
+    numbers(found) {adminWidgetTell(view.session,found);},widget:Boolean(window.LanceNotify?.widgetAdmin), // only the Android app has it
     // The function answers in one word what is missing; it may ask LivePix up to five things.
     connectSupport:()=>roomAuthorized("/functions/v1/support",{},AbortSignal.timeout(30000),view.session,true),
     tests:{open:(body,status)=>adminOpenTests(view,body,status),hint:adminTestHint}
@@ -176,6 +176,39 @@ function adminLeave(message) {
   $("#mobileAdmin").replaceChildren(text);draw();screenBack(back);
 }
 const adminBack=()=>Boolean(adminView?.panel&&!adminView.panel.closed&&adminView.panel.back());
+
+/* The widget of the Administration. The code of the authenticator gives it one day; while the app is open the numbers are read
+   again, and that does not start the day over. With the app closed nothing is asked: the widget holds no access to the account. */
+const ADMIN_WIDGET_EVERY=15*60000,ADMIN_WIDGET_DAY=24*3600000;
+let adminWidgetAt=0;
+function adminWidgetTell(session,found) {
+  session.adminNumbers=Object.keys(found).filter(name=>Number.isSafeInteger(found[name])); // the areas this person sees
+  adminWidgetAt=Date.now();
+  homeWidgets.admin(session.userId,found,session.adminConfirmedAt);
+}
+async function adminWidgetRefresh() {
+  const session=adminSession();
+  if (!session?.adminNumbers?.length||document.hidden||adminAccess.user!==session.userId) return;
+  if (!(Date.now()-session.adminConfirmedAt<ADMIN_WIDGET_DAY)||Date.now()-adminWidgetAt<ADMIN_WIDGET_EVERY) return;
+  adminWidgetAt=Date.now();
+  const view={session,lifecycle:new AbortController()},ask=name=>adminRPC(view,name);
+  const read={content:async()=>Number(await ask("content_waiting")),ideas:async()=>(await ask("pending")).contributions,
+    seals:async()=>(await ask("sponsors")).requests.length,money:async()=>(await ask("support")).raised};
+  try {
+    const found={};
+    for (const name of session.adminNumbers) found[name]=await read[name]();
+    if (session===adminSession()) homeWidgets.admin(session.userId,found,session.adminConfirmedAt);
+  } catch (error) {
+    if (session!==adminSession()) return;
+    // A refusal means the access ended: the numbers go away. Without a connection the last reading stays, and says so.
+    if ([401,403].includes(error.status)) {delete session.adminNumbers;homeWidgets.team("");}
+    else {adminWidgetAt=0;homeWidgets.adminOffline(session.userId);}
+  }
+}
+if (window.LanceNotify?.widgetAdmin) {
+  setInterval(()=>void adminWidgetRefresh(),60000);
+  document.addEventListener("visibilitychange",()=>void adminWidgetRefresh());
+}
 
 async function adminElevate(view,factor,code) {
   const session=view.session;

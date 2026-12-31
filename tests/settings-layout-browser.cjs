@@ -29,7 +29,7 @@ async function verifySettingsLayout(p,{url,width,height,theme,language,errors=[]
  });assert(part.overflow<=1&&part.groups&&part.dividers&&part.icons&&part.appearance&&part.hidden&&part.controls,id+JSON.stringify(part));m.count+=part.count;m.iconCount+=part.iconCount;
  // The mode of the quick game only changes the subject "Jogo": the others are looked at once.
  if(axeSource&&(mode==="fixed"||id==="settingsPlay")){const v=await p.evaluate(async()=>(await axe.run({include:[["#settings"]]},{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));assert.deepEqual(v,[],JSON.stringify(v));console.log("PASS axe",width,height,theme,language,mode,id);}}
- assert(m.iconCount===(mode==="fixed"?18:mode==="bot"?17:16)+(width<1100?4:3)&&m.count===(mode==="fixed"?8:mode==="bot"?7:6)+(width<1100?3:2),JSON.stringify(m));
+ assert(m.iconCount===(mode==="fixed"?19:mode==="bot"?18:17)+(width<1100?4:3)&&m.count===(mode==="fixed"?8:mode==="bot"?7:6)+(width<1100?3:2),JSON.stringify(m));
  await p.locator("#settingsTechClose").click();
  assert(await p.locator("#settingsTech").isHidden());
  assert.equal(await p.locator("#settingsTechText").inputValue(),"");

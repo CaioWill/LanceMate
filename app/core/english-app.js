@@ -2,7 +2,7 @@
 /* Telas do curso de inglês. Sem nomes globais, fora window.lanceNativeBack, lanceUpdateSafe e lanceVoiceReady, que o Android chama. */
 (function(){
 "use strict";
-const T=window.EnglishTutor,X=window.EnglishStore,ART=window.EnglishArt,B=window.EnglishPoints,IDX=window.EnglishIndex,P=B.P,K=window.EnglishSkills.K,MW=window.EnglishMore;
+const Q=window.EnglishPlan,T=window.EnglishTutor,X=window.EnglishStore,ART=window.EnglishArt,B=window.EnglishPoints,IDX=window.EnglishIndex,P=B.P,K=window.EnglishSkills.K,MW=window.EnglishMore;
 let D=X.load(),ALL=[],BY={};
 let voice=null,draft="",sheet="",busy=false,failed="",unsaved=false;
 let view=null;                               // tela cheia que não é sessão: teoria, cartão aberto; "menu" = sessão pausada
@@ -25,7 +25,7 @@ const unitOf=wid=>MW.setOf(wid)||IDX.find(u=>u.words.includes(wid))?.id,ofPhrase
 const easyU=id=>String(id)[0]==="c",uNum=u=>IDX.indexOf(IDX.find(x=>x.id===u.id))+1,uName=u=>"Unidade "+uNum(u),stage=id=>easyU(id)?0:+id<=22?1:+id<=34?2:3,level=e=>IDX.filter(u=>stage(u.id)===e),easyS=s=>s.lv==="c"||easyU(s.unit||"");
 const loaded=id=>B.units.some(u=>u.id===id)||MW.loaded(id),exists=id=>IDX.some(u=>u.id===id)||MW.has(id),jobs={};
 if(!IDX.some(u=>u.id===D.unit))D.unit="1";
-function wire(){ALL=[...B.units.flatMap(B.sentences),...B.R,...MW.sentences()];BY=Object.fromEntries(ALL.map(s=>[s.id,s]));T.setup([...B.words,...MW.words()],ALL,window.EnglishGloss);}
+function wire(){for(const s of window.EnglishPractice)s.w=Q.words(s.id);ALL=[...B.units.flatMap(B.sentences),...B.R,...MW.sentences(),...window.EnglishPractice];BY=Object.fromEntries(ALL.map(s=>[s.id,s]));T.setup([...B.words,...MW.words()],ALL,window.EnglishGloss);}
 /* inOrder: roda na ordem pedida, mesmo que o segundo arquivo chegue antes (os desenhos de uma série usam peças da outra) */
 const script=(src,inOrder)=>jobs[src]=jobs[src]||new Promise((ok,no)=>{
   const s=document.createElement("script");s.src=src;if(inOrder)s.async=false;
@@ -39,7 +39,7 @@ const resume=Z=>{const late=Z.items.map(itemUnit).filter(id=>id&&id!=="x"&&!(MW.
 const itemUnit=x=>x.k==="card"?unitOf(x.id):x.k==="story"?x.u:ofPhrase(x.id);
 /* o que os erros e os cartões de hoje precisam ter carregado */
 const unitsOf=p=>[ofPhrase(D.M.pts[p]?.ev[0]?.id),isW(p)?unitOf(p.slice(2)):K[p]?.u];
-const dueUnits=()=>[...T.due(D.M,now()).slice(0,8).flatMap(unitsOf),...T.owed(D.M,now()).slice(0,6).map(ofPhrase),...X.dueCards(IDS()).map(unitOf)];
+const dueUnits=()=>[...T.due(D.M,now()).slice(0,8).flatMap(unitsOf),...T.owed(D.M,now()).slice(0,6).map(ofPhrase),...X.dueCards(IDS()).slice(0,12).map(unitOf)];
 const extras=()=>Object.keys(D.extra).filter(id=>!X.card(id).off),mores=()=>Object.keys(D.cards).filter(id=>!X.card(id).off&&MW.has(MW.setOf(id))),IDS=()=>[...IDX.flatMap(u=>u.words),...extras(),...mores()],L=()=>B.units.find(u=>u.id===D.unit),words=()=>IDX.find(u=>u.id===D.unit).words;
 /* palavra do curso, ou palavra que o aluno mandou de uma história: sem desenho, com a frase no lugar */
 const own=id=>{const x=D.extra[id];return x&&{id,x:1,en:x.en,pt:x.pt,col:"",care:"",syn:[],re:new RegExp("\\b"+x.form.replace(/[^\w' -]/g,"")+"\\b"),s:{model:x.s[0],pt:x.s[1]}};};
@@ -77,7 +77,7 @@ const gapAnswer=w=>hitOf(w,example(w))[0].toLowerCase();
 /* ---------- escolher o que treinar ---------- */
 /* unidade encurtada: só as frases que provam a regra; o resto fica livre */
 const short=()=>D.short[D.unit]?.on?D.short[D.unit]:null,wanted=()=>{const z=short();return z?L().S.filter(s=>z.ids.includes(s.id)||D.M.done[s.id]):L().S;};
-const newOnes=k=>wanted().filter(s=>(!k||s.serie===k)&&!D.M.done[s.id]);
+const newOnes=k=>wanted().filter(s=>readyPhrase(s)&&(!k||s.serie===k)&&!D.M.done[s.id]);
 const doneIn=k=>L().S.filter(s=>s.serie===k&&D.M.done[s.id]).length;
 const seenIn=u=>u.words.filter(id=>X.card(id).lv>0).length,seen=()=>seenIn({words:words()});
 const stepOf=()=>D.steps[D.unit]||0;
@@ -86,8 +86,8 @@ const doneOf=l=>l.filter(x=>D.M.done[x.id]).length,ears=u=>[...u.H,...u.L],reads
 const deaf=()=>!voice&&Boolean(D.steps["mudo"+D.unit]);
 /* frases que testam a habilidade: as de reforço, as que ele já fez e as próximas da unidade */
 function pool(p){
-  if(!isW(p)){const soon=new Set(newOnes().slice(0,30).map(s=>s.id)),lv=T.rank(D.unit);return ALL.filter(s=>(D.M.done[s.id]||!s.unit&&T.levelOf(s)<=lv||soon.has(s.id))&&T.tests(s)[p]);}
-  const id=p.slice(2);return ALL.filter(s=>word(id)?s.w.includes(id):T.tokens(s.model).some(t=>T.baseOf(t)===id));
+  if(!isW(p)){const soon=new Set(newOnes().slice(0,30).map(s=>s.id)),lv=T.rank(D.unit);return ALL.filter(readyPhrase).filter(s=>(D.M.done[s.id]||!s.unit&&T.levelOf(s)<=lv||soon.has(s.id))&&T.tests(s)[p]);}
+  const id=p.slice(2);return ALL.filter(readyPhrase).filter(s=>word(id)?s.w.includes(id):T.tokens(s.model).some(t=>T.baseOf(t)===id));
 }
 /* uma frase ainda não vista; se acabaram, a mais antiga */
 function pick(p,not=[]){const all=pool(p).filter(s=>!not.includes(s.id)),he=p==="pron.he"?all.filter(s=>/\b(he|she)\b/i.test(s.model)):[],l=he.length?he:all,at=easyU(D.unit),same=l.filter(s=>easyS(s)===at||D.M.done[s.id]);if(at)l.splice(0,l.length,...same);else l.sort((a,b)=>easyS(a)-easyS(b));   // no Começo, só frases do Começo
@@ -95,9 +95,9 @@ function pick(p,not=[]){const all=pool(p).filter(s=>!not.includes(s.id)),he=p===
 /* quanto cada habilidade aparece nas próximas frases da unidade */
 const ahead=()=>{const c={};if(L())for(const s of newOnes().slice(0,20))for(const p in T.tests(s))c[p]=(c[p]||0)+1;return c;};
 /* Limite de cada dia: quem ficou uma semana fora encontra o mesmo tanto, com o mais importante primeiro. */
-const REV=12,CARDS=24,FIRM=4,day=()=>T.today(D.M,now()),left=()=>Math.max(0,REV-day().rv);
+const REV=()=>Math.ceil(Q.pace(D)*1.2),CARDS=()=>Q.reviewLimit(D),FIRM=4,day=()=>T.today(D.M,now()),left=()=>Math.max(0,Math.min(REV()-day().rv,CARDS()-day().rv-(day().rc||0)));
 function reviewItems(max=left()){
-  const M=D.M,t=now(),ids=[],put=(k,id,p,x)=>{if(!id||!BY[id]||ids.includes(id))return null;ids.push(id);return {k,id,p,day:1,...x};},A=[],B=[],C=[];
+  const M=D.M,t=now(),ids=[],put=(k,id,p,x)=>{if(!id||!readyPhrase(BY[id])||ids.includes(id))return null;ids.push(id);return {k,id,p,day:1,...x};},A=[],B=[],C=[];
   for(const p of T.due(M,t,ahead()).slice(0,8)){
     const e=M.pts[p].ev[0];if(e?.id&&e.ts>(M.pts[p].fx||0)&&A.length<8){const x=put("fix",e.id,p,{old:e.resp});if(x)A.push(x);}
     const s=pick(p,ids),x=s&&put("rev",s.id,p);if(x)A.push(x);
@@ -116,9 +116,9 @@ function mixed(items){
   add.forEach((x,i)=>items.splice(Math.min(items.length,3+i*4),0,x));return items;
 }
 /* as novas são as da unidade; vistas todas, as do conjunto ligado a ela, ou a uma anterior que ficou por ver */
-const setNow=()=>MR.due([D.unit])||MR.due(IDX.slice(0,IDX.findIndex(u=>u.id===D.unit)).map(u=>u.id)),allWords=()=>IDX.flatMap(u=>u.words).length+extras().length+MR.total,newCards=n=>{const l=words().filter(id=>!X.card(id).lv),s=l.length?null:setNow();return (s?MR.fresh(s.id):l).slice(0,n);};
+const setNow=()=>MR.due([D.unit])||MR.due(IDX.slice(0,IDX.findIndex(u=>u.id===D.unit)).map(u=>u.id)),allWords=()=>IDX.flatMap(u=>u.words).length+extras().length+MR.total,newCards=n=>Q.queue(D,n).fresh;
 /* "mais palavras": as novas primeiro; das que venceram, só três, e só se ainda couber no dia */
-const moreCards=()=>[...newCards(5).map(id=>({k:"card",id})),...cardItems(3).filter(x=>X.card(x.id).lv).slice(0,Math.max(0,CARDS-day().ct))];
+const moreCards=()=>[...newCards(5).map(id=>({k:"card",id})),...cardItems(3).filter(x=>X.card(x.id).lv).slice(0,Math.max(0,CARDS()-(day().rc||0)-day().rv))];
 function cardItems(n=8){const due=X.dueCards(IDS()).sort((a,b)=>(X.card(b).err||0)-(X.card(a).err||0)||X.card(a).due-X.card(b).due);return [...due.slice(0,n),...newCards(Math.max(0,Math.min(5,n-due.length)))].map(id=>({k:"card",id}));}
 /* o trecho que ele errou, curto: “in Monday” */
 const slip=p=>{const e=D.M.pts[p]?.ev[0],c=e&&T.change(e.resp,e.right);return c?`“*${c[0]}*” no lugar de “*${c[1]}*”`:e?`“*${e.resp}*”`:"";};
@@ -146,6 +146,92 @@ function away(){
   const t=at(T.dayOf(now())),was=l.filter(d=>d<=t),n=was.length?Math.round((t-Math.max(...was))/864e5):0;return n>=14?n:0;
 }
 /* O tutor escolhe um passo só, com o motivo: continuar, aula curta, revisão do dia, cartões do dia, novidade. */
+const program=()=>Q.daily(D,now());
+const readyPhrase=s=>!!s&&Q.allowed(D,s.id);
+function practice(ids,title,card=false){
+ const items=ids.map(id=>card?{id,k:"card",practice:true}:{id,k:"rev",m:"escrever",practice:true});
+ if(!items.length)return;
+ return loadAll(items.map(itemUnit)).then(()=>begin(title,items));
+}
+function randomSet(cards){
+ const ids=cards?IDS().filter(id=>Q.learned(D,id)):Object.keys(D.M.done).filter(id=>Q.phrase(id)&&Q.indexed(id)&&Q.allowed(D,id));
+ const l=Q.sample(ids);
+ return practice(l,pl(l.length,cards?"palavra":"frase",cards?"palavras":"frases"),cards);
+}
+// Só perguntas escritas no curso. Nenhum rascunho ou texto da pessoa vai para a ligação.
+function guidedQuestions(){
+ const list=[...L().S,...window.EnglishPractice.filter(s=>s.unit===D.unit)];
+ return [...new Set(list.filter(s=>readyPhrase(s)&&!Q.preview(D,s.id).length&&s.model.endsWith("?")&&s.model.length<=95).map(s=>s.model))].slice(0,16);
+}
+function practiceBox(){
+ const count=Object.keys(D.M.done).filter(id=>Q.phrase(id)&&Q.indexed(id)).length;
+ return `<section class="en-list-sec"><h2>Treino livre</h2><p class="en-sm">${count<10?count?pl(count,"frase disponível","frases disponíveis")+".":"Complete uma frase para treinar aqui.":"Só o que você já estudou, em ordem aleatória."}</p>${two(wide("mixwords","Treinar palavras","cards",IDS().some(id=>Q.learned(D,id))?"":"disabled"),wide("mixsent","10 frases","pen",count?"":"disabled"))}</section>`;
+}
+function recent(){
+ const key=T.dayOf(now());
+ return Object.keys(D.M.done).filter(id=>Q.phrase(id)&&Q.indexed(id)&&T.dayOf(D.M.done[id].ts)===key)
+  .sort((a,b)=>D.M.done[b].ts-D.M.done[a].ts).slice(0,5);
+}
+async function useToday(){
+ const ids=recent();if(!ids.length)return;
+ await loadAll(ids.map(ofPhrase));view={k:"practice",ids,at:0};
+}
+function readToday(){
+ const s=BY[view.ids[view.at]],end=view.at===view.ids.length-1;
+ return [`${top("Leia em voz alta",esc(s.model),"en-pt",1)}
+ <p class="en-mut">${esc(s.pt)}</p>${voice&&!quiet()?player(s.model):""}
+ ${F.ready()?wide("speaktoday","Praticar a fala","mic"):""}`,
+ go("nexttoday",end?"Concluir":"Próxima frase"),"",(view.at+1)/view.ids.length];
+}
+function optionalToday(){
+ const x=program();
+ return !x.paused&&!x.today.length&&!(x.due.length&&x.room);
+}
+function dayPanel(){
+ const x=program(),d=day(),r=Math.min(x.cap,(d.rc||0)+d.rv),active=x.rule||D.unit;
+ const extra=unitDone()&&optionalToday()&&dailyFocus();
+ const goal=x.paused?x.today.length:Math.max(x.today.length,Math.min(x.n,x.today.length+x.left));
+ const counts=[["Revisão",r,Math.min(x.cap,r+x.due.length+T.due(D.M,now()).length+T.owed(D.M,now()).length)],
+  ["Regra",Math.min(6,D.steps[active]||0),6],["Palavras",x.today.length,goal],["Frases",x.uses,goal*3]];
+ // Só o trabalho de hoje entra no total. Uma regra antiga e uma fila vazia não dão pontos.
+ if(x.paused&&!x.today.length)counts.splice(1);
+ const goalSteps=counts.filter(([name,,b])=>b&&(name!=="Regra"||x.rule||d.rule));
+ const score=goalSteps.length?Math.round(100*goalSteps.reduce((v,[,a,b])=>v+Math.min(1,a/b),0)/goalSteps.length):100;
+ return `<section class="en-today"><h2>Hoje <span>${score}%</span></h2><progress max="100" value="${score}" aria-label="Plano de hoje"></progress>
+ <div>${counts.map(([name,a,b])=>`<div><span>${name}</span><b>${b?a+" de "+b:"Em dia"}</b><progress max="${b||1}" value="${b?Math.min(a,b):1}" aria-label="${name}"></progress></div>`).join("")}</div>
+ <p class="en-sm">${x.paused?"Novidades em pausa. Faça só a revisão de hoje, o restante fica guardado.":x.left?pl(x.n,"palavra nova","palavras novas")+" por dia · cerca de "+pl(x.days,"dia de estudo","dias de estudo")+" até concluir o vocabulário.":"Você percorreu a fila de palavras."}</p>
+ ${extra&&(!D.ses||D.ses.st==="end")?wide("resumeplan",esc(extra.h),"go"):""}
+ ${recent().length?two(wide("readtoday",voice&&!quiet()?"Ler e ouvir":"Ler em voz alta","page"),canCall()?wide("ligar","Ligação opcional","phone"):""):""}
+ ${x.today.length>=goal&&x.left&&!x.paused?wide("aheadwords","Adiantar palavras","go"):""}</section>`;
+}
+async function lessonFor(u){
+ if(D.unit!==u)await openUnit(u);
+ view={k:"teoria"};
+}
+function aheadWords(){
+ const q=Q.queue(D,Q.pace(D));
+ return q.fresh.length?startCards(q.fresh.map(id=>({k:"card",id}))):q.rule?lessonFor(q.rule):undefined;
+}
+async function dailyReview(ids){
+ const used=new Set(),items=ids.map(id=>{
+  const s=Q.reviewPhrase(D,id);
+  if(!s||used.has(s))return {k:"card",id};
+  used.add(s);return {k:"rev",id:s,m:"escrever",day:1};
+ });
+ await loadAll(items.map(itemUnit));begin("Revisão de hoje",items);
+}
+function dailyFocus(){
+ const x=program(),again=x.today.filter(id=>X.card(id).due<=now()&&X.card(id).lv<3);
+ if(x.room&&x.due.length)return {h:"Revisão de hoje",why:"Primeiro as palavras que deram mais trabalho.",art:"repair",b:"Revisar",go:()=>dailyReview(x.due.slice(0,Math.min(x.room,D.size)))};
+ if(again.length)return {h:"Relembrar as palavras de hoje",why:"Olhe a imagem e tente escrever em inglês.",art:"building",b:"Continuar",go:()=>startCards(again.map(id=>({id,k:"card"})))};
+ if(x.fresh.length)return {h:"Palavras de hoje",why:pl(x.fresh.length,"palavra nova","palavras novas")+". Ouça, diga e escreva.",art:ART.has(x.fresh[0])?x.fresh[0]:"building",b:"Começar",go:()=>startCards(x.fresh.map(id=>({k:"card",id})))};
+ if(x.rule)return {h:"Entender a regra",why:IDX.find(u=>u.id===x.rule).title+". Seis passos curtos antes das palavras.",b:"Abrir",art:"agree",go:()=>lessonFor(x.rule)};
+ if(x.pending.length)return {h:"Frases de hoje",why:"Use as palavras que aprendeu hoje em frases completas.",art:"move",b:"Escrever",go:()=>loadAll(x.pending.slice(0,D.size).map(ofPhrase)).then(()=>begin("Frases de hoje",x.pending.slice(0,D.size).map(id=>({id,k:"new",m:"escrever"}))))};
+ if(x.paused)return {h:"Revisão de hoje concluída",why:"As próximas palavras voltam quando o atraso diminuir.",art:"repair",b:"Ver cartões",go:()=>{D.tab="cartoes";}};
+ if(!day().reading&&recent().length&&x.today.length>=x.n)return {h:"Usar o que aprendeu",why:"Leia as frases de hoje. Se puder, ouça e repita em voz alta.",art:"listen",b:"Ler",go:useToday};
+ if(x.left&&x.today.length>=x.n)return {h:"Continue no seu ritmo",why:"Você já estudou as palavras de hoje. Treine mais se quiser.",art:"move",b:"Treinar palavras",go:()=>randomSet(true)};
+}
+
 function focus(){
   const t=now(),Z=D.ses,fresh=newCards(1)[0];
   // a última coisa aberta vem primeiro: a regra deixada no meio passa na frente de um exercício pausado antes dela
@@ -153,11 +239,16 @@ function focus(){
   // sessão largada há dias não passa na frente da revisão: o que foi respondido já está guardado
   if(Z&&Z.st!=="end"&&(!Z.at||t-Z.at<2*864e5))return {h:"Continuar de onde parou",why:`${Z.title}: ${Z.items.length-Z.i===1?"falta":"faltam"} ${pl(Z.items.length-Z.i,"item","itens")}.`,b:"Continuar",art:Z.items[Z.i].k==="card"&&ART.has(Z.items[Z.i].id)?Z.items[Z.i].id:"move",go:()=>resume(Z)};
   // já fez 12 exercícios hoje e nada foi novidade: a próxima coisa é frase nova; o que falta de revisão e cartões vem depois dela
-  const d=day(),A=ahead(),hungry=d.n>=REV&&!d.nv&&newOnes().length>0,les=!hungry&&d.au<2&&T.lessons(D.M,t,A).find(p=>pool(p).length>1||!loaded(K[p].u));
+  const d=day(),A=ahead(),hungry=d.n>=REV()&&!d.nv&&newOnes().length>0,les=!hungry&&d.au<2&&T.lessons(D.M,t,A).find(p=>pool(p).length>1||!loaded(K[p].u));
   if(les){const o=D.M.pts[les],l=T.look(o),n=o.les?.n||0,b=K[K[les].base],w=l.err?`Você escreveu ${slip(les)}`:"Você ainda não soube esta regra";return {h:K[les].n,tag:"Aula curta",why:n?`${l.err&&o.ev[0]?.ts>(o.les.ts||0)?`Depois da aula, você escreveu ${slip(les)}`:"Depois da aula, uma frase desta regra ainda não saiu"}. Agora por um caminho mais fácil${b?`, que começa em “${b.n}”`:""}.`:`${w}${l.days>1?`, e isso apareceu em ${l.days} dias`:""}. São cinco passos curtos antes de seguir.`,b:"Ver a aula",art:"repair",go:()=>act.lesson({dataset:{p:les}})};}
   const err=T.due(D.M,t,A),owe=T.owed(D.M,t),rest=!newOnes().length&&d.fm<FIRM&&T.firm(D.M,t).length;
-  if(!hungry&&left()&&(err.length||owe.length||rest)){const its=reviewItems(),n=its.length||Math.min(left(),err.length+owe.length),a=new Set(its.filter(x=>!x.why).map(x=>x.p)).size,b=its.filter(x=>x.why==="back").length,what=[a&&pl(a,"ponto","pontos")+" para firmar",b&&pl(b,"frase","frases")+" que você não sabia"].filter(Boolean).join(" e ");return {h:"Revisão de hoje",why:`${err.length?`Começa por “${ptName(err[0])}”. `:""}${what?`${T.cap(what)}, em ${pl(n,"exercício","exercícios")}.`:"Regras que você já acertou voltam, para não esquecer."}`,b:"Fazer revisão",art:"repair",go:()=>loadAll(dueUnits()).then(()=>{const l=reviewItems();l.length?begin("Revisão do tutor",l):putOff();})};}
-  const cd=X.dueCards(IDS()),room=CARDS-d.ct;
+  if(left()&&reviewItems().length&&(err.length||owe.length||rest)){const its=reviewItems(),n=its.length||Math.min(left(),err.length+owe.length),a=new Set(its.filter(x=>!x.why).map(x=>x.p)).size,b=its.filter(x=>x.why==="back").length,what=[a&&pl(a,"ponto","pontos")+" para firmar",b&&pl(b,"frase","frases")+" que você não sabia"].filter(Boolean).join(" e ");return {h:"Revisão de hoje",why:`${err.length?`Começa por “${ptName(err[0])}”. `:""}${what?`${T.cap(what)}, em ${pl(n,"exercício","exercícios")}.`:"Regras que você já acertou voltam, para não esquecer."}`,b:"Fazer revisão",art:"repair",go:()=>loadAll(dueUnits()).then(()=>{const l=reviewItems();l.length?begin("Revisão do tutor",l):putOff();})};}
+  const talkDue=F.back();if(talkDue)return talkDue;
+  const suggested=dailyFocus();
+  // Quem já concluiu a unidade continua com acesso ao livro e à unidade seguinte.
+  // A cota de palavras continua disponível no painel Hoje.
+  if(suggested&&(!unitDone()||!optionalToday()))return suggested;
+  const cd=X.dueCards(IDS()),room=CARDS()-(d.rc||0)-d.rv;
   if(!hungry&&cd.length&&room>0)return {h:"Cartões de hoje",why:`${pl(Math.min(cd.length,room),"cartão espera","cartões esperam")} por você${cd.length>room?", os mais importantes primeiro":""}.`,b:"Começar",art:ART.has(cd[0])?cd[0]:"building",go:startCards};
   const u0=D.unit===IDX[0].id,s=seen(),step=stepOf(),all=words().length,talk=!hungry&&F.back();
   if(talk)return talk;
@@ -165,7 +256,7 @@ function focus(){
   if(step<6)return {h:step?"Continuar a regra":"Entender a regra",why:"Primeiro você tenta. Depois descobre, entende e confere.",b:"Abrir",art:"agree",go:()=>{view={k:"teoria"};}};
   if(s<all&&s<5+doneIn("A"))return {h:"Mais palavras",why:`Você já viu ${s} de ${all}.`,b:"Abrir cartões",art:fresh,go:()=>startCards(moreCards())};
   const n=newOnes()[0],past=k=>!n||n.serie>=k,u=L();
-  if(voice&&!quiet()&&past("C")&&doneOf(ears(u))<ears(u).length)return {h:"Ouvir",why:"Frases curtas em voz alta. Dá para ouvir devagar.",b:"Ouvir",art:"listen",go:listen};
+  if(voice&&!quiet()&&past("C")&&ears(u).some(s=>readyPhrase(s)&&!D.M.done[s.id]))return {h:"Ouvir",why:"Frases curtas em voz alta. Dá para ouvir devagar.",b:"Ouvir",art:"listen",go:listen};
   if(past("E")&&doneOf(reads(u))<reads(u).length)return {h:"Ler uma história",why:`“${u.T.title}”. Toque em qualquer palavra para ver o que ela quer dizer.`,b:"Ler",art:u.T.art,go:()=>act.ler()};
   if(n&&canShort())return {h:"Encurtar esta unidade",why:"Você acertou as últimas 15 de primeira. Prove a regra em poucas frases, e o resto fica livre. Se errar, volta o caminho completo.",b:"Provar a regra",art:"contract",go:()=>act.shorten(),alt:["Fazer todas as frases","full"]};
   if(n){const z=short(),m=newOnes().length;return {h:"Escrever frases",why:z?`Você foi muito bem até aqui. ${m===1?"Falta 1 frase":`Faltam ${m} frases`} para concluir. As outras são livres.`:`${serName(n.serie)}: ${20-newOnes(n.serie).length} de 20 prontas. O que você errar volta na mesma sessão.`,b:"Escrever",art:"contract",go:()=>z?act.prove():series(n.serie)};}
@@ -218,19 +309,19 @@ function choices(s){
 }
 /* o dicionário também serve ao corretor: com ele, palavra trocada por outra de sentido diferente é erro */
 const means=()=>{if(D.ses&&!window.EnglishGloss)script("english-gloss.js").then(wire).catch(()=>{});};
-function begin(title,items){if(!items.length)return;D.ses={title,items,at:now(),i:0,hit:{},add:0,res:[],st:"ask",try:0};draft="";view=null;means();}
-const startCards=l=>{l=Array.isArray(l)?l:cardItems();return loadAll(l.map(x=>unitOf(x.id))).then(()=>begin("Cartões",l));};
+function begin(title,items){if(!items.length){note("Estude primeiro a regra e as palavras desta parte.");return;}D.ses={title,items,at:now(),i:0,hit:{},add:0,res:[],st:"ask",try:0};draft="";view=null;means();}
+const startCards=l=>{l=Array.isArray(l)?l:cardItems();if(!l.length&&program().rule)return lessonFor(program().rule);return loadAll(l.map(x=>unitOf(x.id))).then(()=>begin("Cartões",l));};
 // Uma aplicação opcional por rodada, sem ocupar o lugar das frases da série.
 async function series(k){
-  const l=newOnes(k),items=mixed((l.length?l:[...L().S.filter(s=>s.serie===k&&!D.M.done[s.id]),...L().S.filter(s=>s.serie===k&&D.M.done[s.id]).sort((a,b)=>D.M.done[a.id].ts-D.M.done[b.id].ts)]).slice(0,D.size).map(s=>({k:"new",id:s.id})));
+  const l=newOnes(k),items=mixed((l.length?l:[...L().S.filter(s=>s.serie===k&&readyPhrase(s)&&!D.M.done[s.id]),...L().S.filter(s=>s.serie===k&&D.M.done[s.id]).sort((a,b)=>D.M.done[a.id].ts-D.M.done[b.id].ts)]).slice(0,D.size).map(s=>({k:"new",id:s.id})));
   if(l.length&&!short()&&!D.ref["="+D.unit]){
     const item=await MR.extra(D.unit,items.map(x=>x.id));
-    if(item)items.splice(Math.min(3,items.length),0,item);
+    if(item&&Q.allowed(D,item.id))items.splice(Math.min(3,items.length),0,item);
   }
   begin(serName(k),items);
 }
 /* ouvir: ditado e "o que foi dito?", intercalados; primeiro o que falta */
-function listen(){const u=L(),l=[],h=u.H.map(x=>({k:"hear",id:x.id})),d=u.L.map(x=>({k:"dit",id:x.id}));while(h.length||d.length)l.push(...h.splice(0,1),...d.splice(0,h.length?1:2));const left=l.filter(x=>!D.M.done[x.id]);begin("Ouvir",left.length?left:l);}
+function listen(){const u=L(),l=[],h=u.H.filter(readyPhrase).map(x=>({k:"hear",id:x.id})),d=u.L.filter(readyPhrase).map(x=>({k:"dit",id:x.id}));while(h.length||d.length)l.push(...h.splice(0,1),...d.splice(0,h.length?1:2));const left=l.filter(x=>!D.M.done[x.id]);begin("Ouvir",left.length?left:l);}
 const read=()=>begin("Ler",[{k:"story",u:D.unit},...L().T.ask.map(x=>({k:"ask",id:x.id})),{k:"new",id:L().T.Q.id,q:1},...(L().T.F?[{k:"free",id:L().T.F.id}]:[])]);
 const part=id=>{const u=B.units.find(u=>u.id===ofPhrase(id));return u&&[...u.H,...(u.T?.ask||[])].find(x=>x.id===id);};
 /* escolha certa ou errada, em Ouvir e em Ler: o erro entra no mesmo mapa e na mesma revisão */
@@ -252,7 +343,7 @@ const tally=(Z,p,ok)=>{const t=(Z.tal=Z.tal||{})[p]=Z.tal[p]||[0,0];t[ok?0:1]++;
 /* Aula curta: explicar, comparar, completar, montar, escrever. Se ela já aconteceu e o erro voltou,
    o caminho muda: começa na habilidade de base e troca a escrita por montar e comparar. */
 function lesson(p){
-  const o=T.point(D.M,p),ids=[],one=(k,q,x={})=>{const s=pick(q,ids);if(s){ids.push(s.id);items.push({k,id:s.id,p:q,les:1,...x});}return Boolean(s);},items=[];
+  const o=T.point(D.M,p),ids=[],one=(k,q,x={})=>{const s=pick(q,ids)||pick(q);if(s){ids.push(s.id);items.push({k,id:s.id,p:q,les:1,...x});}return Boolean(s);},items=[];
   o.lesson=o.err;
   if(!K[p]){items.push({k:"mini",p});for(let n=0;n<3;n++)one("rev",p);return begin(ptName(p),items);}
   const n=o.les?.n||0,b=n?K[K[p].base]&&K[p].base:"",cmp=(q,e)=>{const s=pick(q);if(s)items.push({k:"cmp",id:s.id,p:q,e:e%K[q].ex.length,les:1});};
@@ -270,6 +361,12 @@ function answer(text){
   if(Z.try){Z.fb={...Z.fb,state:r.state,tip:r.tip,right:good?r.right:Z.fb.right,alt:r.alt,causes:good?[]:cs,spell:r.spell,u:r.u,marks,resp:text,self:good,end:true,...(dit?{heard:T.heard(text,s.model)}:{})};Z.st="fb";return;}
   Z.undo=JSON.stringify({M:D.M,cards:D.cards,items:Z.items,hit:Z.hit,add:Z.add,res:Z.res,tal:Z.tal||{},short:D.short});
   const rec=T.record(D.M,s,r,text,now(),it.p,Z.hint>1||it.again),bad=rec.bad,t=day(),plan=[],slipped=[],back=[];
+  if(good&&!Z.hint&&!it.again&&it.k!=="gap"&&modeOf(it,s)!=="montar"&&modeOf(it,s)!=="escolher"){
+    for(const id of Q.words(it.id)){
+      const o=X.card(id);
+      if(o.lv>0&&!o.off&&o.due<=now()&&Q.written(id,text))X.grade(id,true);
+    }
+  }
   if(it.k==="new")t.nv++;else if(it.why==="firm")t.fm++;else if(it.day)t.rv++;
   if(it.k==="fix"&&it.p&&D.M.pts[it.p])D.M.pts[it.p].fx=now();
   if(good&&!it.again)for(const p in T.tests(s))tally(Z,p,1);for(const p of bad)tally(Z,p,0);
@@ -278,7 +375,7 @@ function answer(text){
     if(isW(p))cardSlip(p.slice(2));
     if(rec.slips.includes(p)){slipped.push(`Foi um deslize: você quase sempre acerta “${ptName(p)}”. Esse ponto volta em dois dias.`);continue;}
     Z.hit[p]=(Z.hit[p]||0)+1;
-    if(dit||it.les||Z.add>=6||back.length>1)continue;
+    if(it.practice||dit||it.les||Z.add>=6||back.length>1)continue;
     const ids=Z.items.map(x=>x.id),n=pick(p,ids);if(!n)continue;
     const at=Math.min(Z.items.length,Z.i+3+back.length+plan.length);
     if(Z.hit[p]===2){const m=pick(p,[...ids,n.id]);Z.items.splice(at,0,{k:"mini",p},{k:"rev",id:n.id,p},...(m?[{k:"rev",id:m.id,p}]:[]));T.point(D.M,p).lesson=D.M.pts[p].err;plan.push("É a segunda vez nesta sessão. Daqui a pouco vem uma explicação.");}
@@ -287,7 +384,7 @@ function answer(text){
   }
   if(slipped.length&&!plan.some(x=>x.startsWith("É a segunda")))plan.push(slipped[0]);
   if(back.length&&!slipped.length)plan.push("Isso volta daqui a pouco, em outra frase.");
-  if(!good&&!maybe&&!it.again&&it.k!=="fix")Z.items.push({k:dit?"dit":"again",id:it.id,p:bad[0],again:1});
+  if(!it.practice&&!good&&!maybe&&!it.again&&it.k!=="fix")Z.items.push({k:dit?"dit":"again",id:it.id,p:bad[0],again:1});
   if(!good&&!maybe&&!bad.length&&!dit)T.owe(D.M,s.id,now());
   if(dit&&!good)plan.push("Esta frase volta no fim. O que faltou volta na revisão do tutor.");
   if(good&&it.p&&D.M.pts[it.p]?.err&&D.M.pts[it.p].due>now())plan.push(`Este ponto volta ${when(D.M.pts[it.p].due)}, para fixar.`);
@@ -306,8 +403,11 @@ function hole(it){
 }
 function filled(it,v){const s=BY[it.id],[w,a,b]=hole(it),t=v.trim();const n=t.split(/\s+/).length;if(n>b-a+1&&(n>=w.length-2||T.analyze(t,s).state==="certa"))return t;const end=w[b].match(/[.!?,]+$/)?.[0]||"";return [...w.slice(0,a),t.replace(/[.!?,]+$/,"")+end,...w.slice(b+1)].join(" ");}
 /* confere o que foi digitado no cartão: certa, quase (grafia ou forma) ou errada */
+/* The expression of a word with a picture is left out of the choosing, so it is completed in the remembering. */
+const recallCue=(w,lv)=>lv===2&&!noArt(w)&&MW.has(w.unit)?MW.expression(w):null;
 function cardCheck(w,v,lv){
-  const want=lv>=3?gapAnswer(w):w.en,bare=v.replace(/^(to|a|an|the) /,"");
+  const want=lv>=3?gapAnswer(w):w.en,bare=v.replace(/^(to|a|an|the) /,""),cue=recallCue(w,lv)?.answer.toLowerCase();
+  if(cue&&(v===cue||bare===cue))return {ok:true,want}; // what fills the gap may be in another form, like the plural
   if([want,...w.syn].includes(v)||lv<3&&[w.en,w.en+"s",...w.syn].includes(bare))return {ok:true,want};
   if(lv>=3&&(bare===w.en||new RegExp("^(?:"+w.re.source+")$").test(bare)))return {near:"forma",want};
   if(!T.known(bare)&&T.close(bare,want))return {near:"letra",want};
@@ -315,21 +415,22 @@ function cardCheck(w,v,lv){
   return {ok:false,want};
 }
 function cardAnswer(ok,resp,near,want){
-  const Z=D.ses,it=Z.items[Z.i],w=word(it.id),was=X.card(it.id).lv;if(was>0){const t=day();t.ct++;t.n++;if(ok&&!near||near==="outra")t.ok++;}const again=n=>Z.items.splice(Math.min(Z.items.length,Z.i+n),0,{k:"card",id:it.id});
-  if(near){X.near(it.id);again(4);}
+  const Z=D.ses,it=Z.items[Z.i],w=word(it.id),was=X.card(it.id).lv;if(it.reveal)near="pista";
+  if(was>0){const t=day();if(D.M.intro?.[it.id]!==T.dayOf(now())&&X.card(it.id).due<=now())t.rc=(t.rc||0)+1;t.ct++;t.n++;if(ok&&!near||near==="outra")t.ok++;}const again=n=>!it.practice&&Z.items.splice(Math.min(Z.items.length,Z.i+n),0,{k:"card",id:it.id});
+  if(near){X.near(it.id);if(near!=="pista")again(4);}
   else{
     X.grade(it.id,ok);
     if(was===0)again(3);else if(!ok){Z.off=Z.off||{};if((Z.off[it.id]=(Z.off[it.id]||0)+1)<=2)again(4);}else if(was===1)again(4);   // errou três vezes na mesma sessão: chega por hoje
-    if(!ok&&was>1&&!w.x)T.lapse(D.M,"w:"+it.id,{resp:resp||"não lembrei",right:want||w.en,msg:`*${T.cap(w.en)}* é “${w.pt}”.`},now());
+    if(!ok&&was>0&&!w.x)T.lapse(D.M,"w:"+it.id,{resp:resp||"não lembrei",right:want||w.en,msg:`*${T.cap(w.en)}* é “${w.pt}”.`},now());
   }
-  if(was>0){Z.res.push({id:it.id,ok:ok&&!near,card:1,p:[],...(near==="outra"?{maybe:1}:{})});Z.fb={ok,near,resp,want,lv:was};Z.st="fb";}else next();
+  if(was>0){Z.res.push({id:it.id,ok:ok&&!near,card:1,p:[],...(near==="outra"||near==="pista"?{maybe:1}:{})});Z.fb={ok,near,resp,want,lv:was};Z.st="fb";}else next();
 }
 function next(){const Z=D.ses;Z.i++;Object.assign(Z,{pick:null,sel:null,st:Z.i>=Z.items.length?"end":"ask",try:0,fb:null,undo:null,tiles:null,put:null,hint:0,flip:0,at:now()});draft="";if(Z.st==="end")studied();}
 function contest(){const Z=D.ses,o=JSON.parse(Z.undo),id=Z.items[Z.i].id,f=Z.fb;(D.contest=D.contest||[]).push({id,resp:f.resp});D.M=o.M;D.cards=o.cards;D.short=o.short;Object.assign(Z,{items:o.items,hit:o.hit,add:o.add,tal:o.tal,res:[...o.res,{id,ok:true,maybe:1,p:[]}],try:0,st:"fb",fb:{state:"talvez",said:1,resp:f.resp,right:f.right,causes:[],plan:[],end:true}});D.M.done[id]={ok:true,ts:now(),times:(D.M.done[id]?.times||0)+1};}
 
 /* ---------- telas com menu ---------- */
 /* o que ainda cabe hoje: o número das abas e o primeiro dia do gráfico são a mesma conta */
-const todo=()=>({tutor:Math.min(left(),T.due(D.M,now()).length+T.owed(D.M,now()).length),cartoes:Math.min(X.dueCards(IDS()).length,Math.max(0,CARDS-day().ct))});
+const todo=()=>({tutor:Math.min(left(),T.due(D.M,now()).length+T.owed(D.M,now()).length),cartoes:Math.min(X.dueCards(IDS()).length,Math.max(0,CARDS()-(day().rc||0)-day().rv))});
 const hero=()=>{const f=focus(),n=away();if(n){f.tag="";f.why=`Faz ${n} dias, e nada do que você aprendeu se perdeu. Comece por aqui.`;}SHELL?.nextStep?.(`${uName(L())}: ${f.h}`);return `<section class="en-hero">${ART.svg(f.art,"")}<div><div><span class="en-tag">${n?"Que bom ver você de novo":`Próximo passo${f.tag?" · "+f.tag:""}`}</span><h2>${esc(f.h)}</h2><p class="en-mut">${md(f.why)}</p></div><button class="en-btn en-go en-wide" data-a="focus">${esc(f.b)}</button>${f.alt?`<button class="en-link" data-a="${f.alt[1]}">${f.alt[0]}</button>`:""}</div></section>`;};
 const seg=(a,list,on,name)=>`<div class="en-seg" role="group" aria-label="${name}">${list.map(([k,t])=>`<button data-a="${a}" data-m="${k}" aria-pressed="${on===k}">${t}</button>`).join("")}</div>`;
 const share=u=>{const s=seenIn(u)/u.words.length,mine=Object.keys(D.M.done).filter(id=>ofPhrase(id)===u.id),z=D.short[u.id],n1=mine.filter(id=>/\.[A-E]/.test(id)).length,n=z?.on?Math.min(1,n1/z.tot):n1/100,o=mine.filter(id=>/\.[LH]/.test(id)).length/10,l=mine.filter(id=>/\.[TQ]/.test(id)).length/4,t=(D.steps[u.id]||0)/6;return (s+t+n*5+Math.min(1,o)+Math.min(1,l))/9;};
@@ -369,23 +470,23 @@ aprender(){
   const sets=MR.inUnit(u.id),readings=sets.filter(o=>o.story);
   const now=st[cur],sers=st.filter(x=>x[4]==="serie"),full=sers.filter(x=>x[3]>=1).length,phr=["pen","Frases",full>=5?"prontas":full||sers.some(x=>x[3])?`${full} de 5 séries prontas`:short()?"5 séries curtas":"5 séries de 20",full/5,"frases"],rows=[...st.slice(0,2),phr,...st.slice(2).filter(x=>x[4]!=="serie"),...sets.map(o=>["cards",o.name,o.v>=1?"prontas":o.seen||o.s?o.progress:`mais ${o.n} palavras`,o.v,"maisunidade",o.id])];
   const step=([i,n,s,v,a,k],on,more="")=>`<button class="en-step ${v>=1?"en-done":on?"en-now":""}" data-a="${a}" ${k?`data-s="${k}"`:""} ${a==="frases"?`aria-expanded="${phrases}"`:""}><span class="en-ring"><span>${ic(v>=1?"check":i)}</span></span><b>${n}</b><span class="en-sm">${esc(s)}</span>${more}${ic(a==="frases"?"down":"go")}</button>`;
-  return `<div class="en-page en-home">${unitBar(u)}${LEARN()}${hero()}${invite(u)}<section class="en-list-sec"><h2><span class="en-unit-title">Nesta unidade</span><span class="en-flat-title">${esc(u.title)}</span></h2><ol class="en-path">${rows.map(x=>x===phr?`<li>${step(x,now?.[4]==="serie",`<span class="en-five" aria-hidden="true">${sers.map(o=>`<i style="--v:${Math.round(100*Math.min(1,o[3]))}%"></i>`).join("")}</span>`)}${phrases?`<ol class="en-path en-sub">${sers.map(o=>`<li>${step(o,o===now)}</li>`).join("")}${readings.map(r=>`<li>${step(["page",esc(r.story),"Leitura curta opcional",0,"maisleitura",r.id],false)}</li>`).join("")}</ol>`:""}</li>`:`<li>${step(x,x===now)}</li>`).join("")}</ol></section>${nx?`<section class="en-list-sec"><h2>Depois desta</h2>${unitRow(nx)}</section>`:""}</div>`;
+  return `<div class="en-page en-home">${unitBar(u)}${LEARN()}${hero()}${dayPanel()}${invite(u)}<section class="en-list-sec"><h2><span class="en-unit-title">Nesta unidade</span><span class="en-flat-title">${esc(u.title)}</span></h2><ol class="en-path">${rows.map(x=>x===phr?`<li>${step(x,now?.[4]==="serie",`<span class="en-five" aria-hidden="true">${sers.map(o=>`<i style="--v:${Math.round(100*Math.min(1,o[3]))}%"></i>`).join("")}</span>`)}${phrases?`<ol class="en-path en-sub">${sers.map(o=>`<li>${step(o,o===now)}</li>`).join("")}${readings.map(r=>`<li>${step(["page",esc(r.story),"Leitura curta opcional",0,"maisleitura",r.id],false)}</li>`).join("")}</ol>`:""}</li>`:`<li>${step(x,x===now)}</li>`).join("")}</ol></section>${nx?`<section class="en-list-sec"><h2>Depois desta</h2>${unitRow(nx)}</section>`:""}</div>`;
 },
 cartoes(){
-  const due=X.dueCards(IDS()),list=cardItems(),f=D.filter,known=IDS().filter(id=>X.card(id).lv>1).length;
+  const due=X.dueCards(IDS()),list=cardItems(),rule=list.length?"":program().rule,f=D.filter,known=IDS().filter(id=>X.card(id).lv>1).length;
   const show=u=>u.words.filter(id=>f==="todas"||(f==="novas"?!X.card(id).lv:due.includes(id)));
   const groups=[...IDX,...(extras().length?[{id:"x",title:"Das histórias",words:extras()}]:[]),...(f==="hoje"&&mores().length?[{id:"m",title:"Palavras mais usadas",words:mores()}]:[])].map(u=>[u,show(u)]).filter(([,l])=>l.length);
   const open=u=>f==="hoje"||(D.open||D.unit)===u.id;
   const none={hoje:["Nada vence hoje","Os cartões voltam sozinhos, no dia certo."],novas:["Você já viu todas","Agora elas voltam na revisão."]}[f];
-  return `<div class="en-page en-home"><div class="en-head"><h1>Cartões</h1><button class="en-flat-title en-un" data-a="findword">Procurar</button><p class="en-mut">${known} de ${allWords().toLocaleString("pt-BR")} palavras conhecidas.</p></div><section class="en-hero en-plain"><div><div><h2>${due.length?pl(due.length,"cartão para hoje","cartões para hoje"):list.length?pl(list.length,"palavra nova","palavras novas"):"Tudo em dia"}</h2><p class="en-mut">${list.length?"Conhecer, lembrar e usar na frase.":"Volte quando o próximo cartão vencer, ou abra um abaixo."}</p></div>${list.length?`${seg("cardmode",[["digitar","Digitar"],["virar","Virar"]],D.cardMode,"Como responder")}<button class="en-btn en-go en-wide" data-a="cards">Começar</button>`:""}</div></section>${DK.card()}${MR.card()}
-  ${FD.box()}<section class="en-list-sec">${seg("filter",[["hoje","Para hoje"],["novas","Novas"],["todas","Todas"]],f,"Quais cartões mostrar")}
+  return `<div class="en-page en-home"><div class="en-head"><h1>Cartões</h1><button class="en-flat-title en-un" data-a="findword">Procurar</button><p class="en-mut">${known} de ${allWords().toLocaleString("pt-BR")} palavras conhecidas.</p></div><section class="en-hero en-plain"><div><div><h2>${due.length?pl(due.length,"cartão para hoje","cartões para hoje"):list.length?pl(list.length,"palavra nova","palavras novas"):rule?"Entender a regra":"Tudo em dia"}</h2><p class="en-mut">${list.length?"Conhecer, lembrar e usar na frase.":rule?IDX.find(u=>u.id===rule).title+". Seis passos curtos antes das palavras.":"Volte quando o próximo cartão vencer, ou abra um abaixo."}</p></div>${rule?`<button class="en-btn en-go en-wide" data-a="cards">Abrir</button>`:""}${list.length?`${seg("cardmode",[["digitar","Digitar"],["virar","Virar"]],D.cardMode,"Como responder")}<button class="en-btn en-go en-wide" data-a="cards">Começar</button>`:""}</div></section>${DK.card()}${MR.card()}
+  ${practiceBox()}${FD.box()}<section class="en-list-sec">${seg("filter",[["hoje","Para hoje"],["novas","Novas"],["todas","Todas"]],f,"Quais cartões mostrar")}
   ${groups.length?`<p class="en-sm en-legend"><span class="en-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>Quanto mais bolinhas, melhor você sabe a palavra.</p>`:""}
   ${groups.map(([u,l])=>`<div class="en-group"><button class="en-grouphead" data-a="group" data-u="${u.id}" aria-expanded="${open(u)}"><span><b>${/^[xm]$/.test(u.id)?u.title:`${uNum(u)}. ${esc(u.title)}`}</b></span><span class="en-sm">${pl(l.length,"cartão","cartões")}</span>${ic("down")}</button>${open(u)?`<div class="en-grid">${l.map(wordTile).join("")}</div>`:""}</div>`).join("")||`<div class="en-empty"><h2>${none[0]}</h2><p class="en-mut">${none[1]}</p><button class="en-btn en-wide" data-a="filter" data-m="todas">Ver todas</button></div>`}</section></div>`;
 },
 tutor(){
   const M=D.M,t=now(),r=T.ranking(M,ahead()),open=r.filter(([,o])=>T.status(o)==="foco"),rev=r.filter(([,o])=>T.status(o)==="revendo"),up=Object.entries(M.pts).map(([p,o])=>[p,K[p]&&T.growth(o)]).filter(([,g])=>g).sort((a,b)=>b[1].was[0]-a[1].was[0]).slice(0,4);
   const firm=Object.entries(M.pts).filter(([p,o])=>K[p]&&!T.LOOSE.has(p)&&T.status(o)==="firme"&&(o.tr?.length||o.opp)>=5).sort((a,b)=>T.rank(K[b[0]].u)-T.rank(K[a[0]].u));
-  const today=todo(),cards=Object.values(D.cards).filter(o=>o.lv>1),days=[...Array(7)].map((_,i)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const a=+d;d.setDate(d.getDate()+1);const b=+d,on=o=>o.due<b&&(!i||o.due>=a);return {n:!i?today.tutor+today.cartoes:Math.min(REV+CARDS,r.filter(([,o])=>on(o)).length+Object.values(M.back||{}).filter(on).length+cards.filter(on).length),l:i?["dom","seg","ter","qua","qui","sex","sáb"][new Date(a).getDay()]:"hoje"};}),mx=Math.max(1,...days.map(d=>d.n));
+  const today=todo(),cards=Object.values(D.cards).filter(o=>o.lv>1),days=[...Array(7)].map((_,i)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+i);const a=+d;d.setDate(d.getDate()+1);const b=+d,on=o=>o.due<b&&(!i||o.due>=a);return {n:!i?today.tutor+today.cartoes:Math.min(REV()+CARDS(),r.filter(([,o])=>on(o)).length+Object.values(M.back||{}).filter(on).length+cards.filter(on).length),l:i?["dom","seg","ter","qua","qui","sex","sáb"][new Date(a).getDay()]:"hoje"};}),mx=Math.max(1,...days.map(d=>d.n));
   return `<div class="en-page en-home"><div class="en-head"><h1>Seu tutor</h1><p class="en-mut">O que você já domina e o que volta hoje.</p></div>${r.length||firm.length||cards.length||D.ses||F.back()||Object.values(M.days||{}).some(x=>x.n||x.ct||x.rv||x.nv)?hero():`<section class="en-hero en-plain"><div><div><h2>Ainda não há erro para rever</h2><p class="en-mut">Faça os primeiros exercícios. Quando você errar, a explicação e o treino aparecem aqui.</p></div><button class="en-btn en-go en-wide" data-a="tounit">Ir para a unidade</button></div></section><section class="en-list-sec"><h2>Como ele ajuda</h2><div>${line("ask","Explica o erro","Na hora, em uma ou duas frases")}${line("redo","Traz de volta","No dia certo, até ficar firme")}${line("check","Mostra o que firmou","Você vê cada regra que aprendeu")}</div></section>`}
   ${up.length?`<section class="en-list-sec"><h2>O que melhorou</h2>${up.map(([p,g])=>`<div class="en-ev"><b>${esc(ptName(p))}</b><span class="en-sm">${grew(g)}</span></div>`).join("")}</section>`:""}
   ${open.length?`<section class="en-list-sec"><div><h2>Em treino</h2><p class="en-sm">Toque para ver o que você escreveu e a regra.</p></div><div class="en-pts">${open.slice(0,6).map(ptRow).join("")}</div>${open.length>6?`<p class="en-sm">Mais ${open.length-6} esperam a vez. Um pouco de cada por dia.</p>`:""}</section>`:""}
@@ -445,29 +546,39 @@ function letters(a,b){
 }
 /* dentro do botão de virar só cabe texto corrido */
 const ptFlip=w=>`<span class="art en-noart en-ptword"><b>${ptBig(w)}</b><span>${esc(w.s.pt)}</span></span>`,ask1=t=>`<p class="en-mut en-askline">${t}</p>`;
+function practiceLevel(it,w){
+  const lv=X.card(it.id).lv;
+  if(it.practice)return 2;
+  if(lv>=3&&(!readyPhrase(example(w))||Q.preview(D,example(w)?.id).length))return 2;
+  return lv;
+}
 function cardScreen(Z,it){
-  const w=word(it.id),lv=X.card(it.id).lv,f=Z.fb,L0=f?f.lv:lv;
+  const w=word(it.id),lv=X.card(it.id).lv,f=Z.fb,L0=f?f.lv:practiceLevel(it,w);
+  const clue=noArt(w)?"":it.reveal?`<p role="status" class="en-pt2">${esc(w.pt)}</p>`:wide("reveal","Não entendi","bulb");
   if(!f&&lv===0)return [whole(w),go("cardnew","Continuar")];
   if(f){
     const due=X.card(it.id).due,want=f.want||w.en,ok=f.ok&&!f.near,s=example(w);
-    const why=f.near==="letra"?`Olhe a letra: <b class="en-letters" lang="en">${letters(f.resp,named(f.want))}</b>`:f.near==="outra"?`Também é “${esc(w.pt.split(/[,;(]/)[0].trim())}”, e não conta como erro. Este cartão treina <b lang="en">${esc(named(w.en))}</b>.`:f.near==="forma"?`É a palavra certa, em outra forma. Aqui ela é <b lang="en">${esc(named(f.want))}</b>.`:ok?due>now()?`Esta palavra volta ${when(due)}.`:"Esta palavra volta daqui a pouco, um pouco mais difícil.":f.resp?"":w.s?"Diga a palavra em voz alta.":"Olhe o desenho e diga a palavra em voz alta.";
-    return result({k:ok?"good":f.near==="outra"?"maybe":"bad",h:ok?praise(Z.i):f.near==="outra"?"Também serve!":!f.resp?"Olhe de novo":"Quase lá!",why,show:`${!ok&&f.resp?pairs([["Você respondeu",f.near==="outra"?esc(f.resp):mark(f.resp,want,"u")]]):""}<div class="en-card en-cardwrap en-small ${noArt(w)?"en-solo":""}">${noArt(w)?"":art(w.id)}<div><p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p>${L0===1&&MW.has(w.unit)?`<p class="en-ex" lang="en">${esc(w.col)}</p>`:""}${ok?"":`<p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>`}</div></div>`,say:w.en,more:ok?"":`<p class="en-sm">${f.near?"Esta palavra volta daqui a pouco.":"Esta palavra volta daqui a pouco, e amanhã dentro de uma frase."}</p>`});
+    const why=f.near==="pista"?"A pista não muda seu nível. Tente de novo em dez minutos.":f.near==="letra"?`Olhe a letra: <b class="en-letters" lang="en">${letters(f.resp,named(f.want))}</b>`:f.near==="outra"?`Também é “${esc(w.pt.split(/[,;(]/)[0].trim())}”, e não conta como erro. Este cartão treina <b lang="en">${esc(named(w.en))}</b>.`:f.near==="forma"?`É a palavra certa, em outra forma. Aqui ela é <b lang="en">${esc(named(f.want))}</b>.`:ok?due>now()?`Esta palavra volta ${when(due)}.`:"Esta palavra volta daqui a pouco, um pouco mais difícil.":f.resp?"":w.s?"Diga a palavra em voz alta.":"Olhe o desenho e diga a palavra em voz alta.";
+    return result({k:f.near==="pista"?"maybe":ok?"good":f.near==="outra"?"maybe":"bad",h:f.near==="pista"?"Com uma pista":ok?praise(Z.i):f.near==="outra"?"Também serve!":!f.resp?"Olhe de novo":"Quase lá!",why,show:`${!ok&&f.resp?pairs([["Você respondeu",f.near==="outra"?esc(f.resp):mark(f.resp,want,"u")]]):""}<div class="en-card en-cardwrap en-small ${noArt(w)?"en-solo":""}">${noArt(w)?"":art(w.id)}<div><p class="en-word" lang="en">${esc(named(w.en))}</p><p class="en-pt2">${esc(w.pt)}</p>${(L0===1||L0===2&&!noArt(w))&&MW.has(w.unit)?`<p class="en-ex" lang="en">${esc(w.col)}</p>`:""}${ok?"":`<p class="en-ex" lang="en">${tap(marked(w),s.pt)}</p><p class="en-sm">${esc(s.pt)}</p>`}</div></div>`,say:w.en,more:ok?"":`<p class="en-sm">${f.near?"Esta palavra volta daqui a pouco.":"Esta palavra volta daqui a pouco, e amanhã dentro de uma frase."}</p>`});
   }
   if(L0===1){
-    const cue=MW.has(w.unit)?MW.expression(w):null;
+    const cue=noArt(w)&&MW.has(w.unit)?MW.expression(w):null;
     const gap='<b class="en-gap"><span class="en-sr" lang="pt-BR">lacuna</span></b>';
     const head=cue?top(noArt(w)?"Complete a expressão":esc(w.pt),cue.parts.map(esc).join(gap),"en-pedido",1)
-      :noArt(w)?ask1("Escolha em inglês"):top("Escolha em inglês",w.alt?esc(w.pt):"Qual é a palavra?");
+      :noArt(w)?ask1("Escolha em inglês"):top("Escolha em inglês","Qual é a palavra?");
     const choices=options(w).map(x=>opt("opt","w",x.id,esc(named(cue&&x===w?cue.answer:x.en))));
     // O exemplo traduzido do cartão é outra frase. Ele volta na etapa de lembrar.
     const hint=cue?.parts.length===3?cue.answer.includes(" ")?"Uma parte da expressão em cada espaço.":"Use a mesma palavra nos dois espaços.":"";
     const front=!noArt(w)?art(w.id):!cue?ptFront(w):
       `<div class="art en-noart en-ptword"><h2>${ptBig(w)}</h2>${hint?`<p>${hint}</p>`:""}</div>`;
-    return [`${head}<div class="en-ask"><div class="en-card">${front}</div><div class="en-opts" lang="en">${choices.join("")}</div></div>`,check1()];
+    return [`${head}<div class="en-ask"><div class="en-card">${front}${clue}</div><div class="en-opts" lang="en">${choices.join("")}</div></div>`,check1()];
   }
-  if(D.cardMode==="virar"&&L0<3)return [`${top(Z.flip?"Arraste para a direita se lembrou":"Diga em voz alta e depois vire",Z.flip?"Você lembrou?":"Como se diz em inglês?")}<button class="en-flip" data-a="flip"><span class="en-inner ${Z.flip?"on":""}"><span class="en-face" ${Z.flip?'aria-hidden="true"':""}>${noArt(w)?ptFlip(w):art(w.id)}<span class="en-under">${noArt(w)?"":`<b class="en-pt2">${esc(w.pt)}</b>`}<span class="en-mut">Toque para virar</span></span></span><span class="en-face back" ${Z.flip?"":'aria-hidden="true"'}>${noArt(w)?ptFlip(w):art(w.id)}<span class="en-under"><span class="en-word" lang="en">${esc(named(w.en))}</span>${noArt(w)?"":`<span>${esc(w.pt)}</span>`}</span></span></span></button>${Z.flip?hear2(w.en):""}`,Z.flip?`<div class="en-two en-choice"><button class="en-btn" data-a="self" data-ok="">Não lembrei</button><button class="en-btn en-go" data-a="self" data-ok="1">Lembrei</button></div>`:go("flip","Virar")];
+  const cue=recallCue(w,L0),empty='<b class="en-gap"><span class="en-sr" lang="pt-BR">lacuna</span></b>';
+  const cueHead=cue?top("Complete a expressão",`<span lang="en">${cue.parts.map(esc).join(empty)}</span>`,"en-pedido",1)+
+    (cue.parts.length===3?`<p class="en-sm">${cue.answer.includes(" ")?"Uma parte da expressão em cada espaço.":"Use a mesma palavra nos dois espaços."}</p>`:""):"";
+  if(D.cardMode==="virar"&&L0<3)return [`${cue&&!Z.flip?cueHead:top(Z.flip?"Arraste para a direita se lembrou":"Diga em voz alta e depois vire",Z.flip?"Você lembrou?":"Como se diz em inglês?")}<button class="en-flip" data-a="flip"><span class="en-inner ${Z.flip?"on":""}"><span class="en-face" ${Z.flip?'aria-hidden="true"':""}>${noArt(w)?ptFlip(w):art(w.id)}<span class="en-under"><span class="en-mut">Toque para virar</span></span></span><span class="en-face back" ${Z.flip?"":'aria-hidden="true"'}>${noArt(w)?ptFlip(w):art(w.id)}<span class="en-under"><span class="en-word" lang="en">${esc(named(w.en))}</span>${noArt(w)?"":`<span>${esc(w.pt)}</span>`}</span></span></span></button>${Z.flip?hear2(w.en):clue}`,Z.flip?`<div class="en-two en-choice"><button class="en-btn" data-a="self" data-ok="">Não lembrei</button><button class="en-btn en-go" data-a="self" data-ok="1">Lembrei</button></div>`:go("flip","Virar")];
   const ctx=L0>=3,s=example(w);
-  return [`${ctx?`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt" lang="en">${tap(marked(w,1),s.pt)}</h1><p class="en-mut">${esc(s.pt)}</p></div>`:noArt(w)?`<div class="en-recall"><div class="en-card">${ptFront(w)}</div>${ask1("Como se diz em inglês?")}</div>`:`<div class="en-recall"><div class="en-card">${art(w.id)}</div>${top("Como se diz em inglês?",esc(w.pt),"en-pt")}</div>`}<input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Palavra em inglês" placeholder="Escreva aqui" value="${esc(draft)}">${wide("self","Não sei","ask",'data-ok=""')}`,go("checkcard","Conferir")];
+  return [`${ctx?`<div class="en-cx"><p class="en-sm">Complete a frase</p><h1 class="en-pt" lang="en">${tap(marked(w,1),s.pt)}</h1><p class="en-mut">${esc(s.pt)}</p></div>`:noArt(w)?`<div class="en-recall"><div class="en-card">${ptFront(w)}</div>${ask1("Como se diz em inglês?")}</div>`:`<div class="en-recall">${cueHead}<div class="en-card">${art(w.id)}</div>${cue?"":ask1("Como se diz em inglês?")}${clue}</div>`}<input class="en-input" id="ans" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Palavra em inglês" placeholder="Escreva aqui" value="${esc(draft)}">${wide("self","Não sei","ask",'data-ok=""')}`,go("checkcard","Conferir")];
 }
 /* homem, mulher ou criança também combinam com o desenho de uma profissão */
 const ANYONE=new Set("man woman boy girl person people child children baby friend adult kid someone guest".split(" ")),WHO=/^(professor|médic|alun|estudant|motorist|enfermeir|cozinheir|garçom|vizinh|chefe|gerente|vendedor|encanador|bombeir|policia|cantor|ator|atriz|autor|jogador|carteir|guia|turista|pai|mãe|irm|avó|avô|filh|marid|espos|ti[oa]|prim[oa]|client|passageir|fazendeir|dentista|repórter|artista|homem|mulher|menin|amig|pesso|criança|bebê)/i;
@@ -614,6 +725,12 @@ function tiles(s){
 }
 /* explicação: o trecho do aluno, um dos três jeitos de explicar e as peças da frase */
 const WAYS=["A regra","Comparando com o português","Imagine assim"];
+function preparation(Z,it){
+ if(!it||Z.st!=="ask"||Z.try||it.prepared||!["new","rev","hear","dit","gap","cmp","fix","say"].includes(it.k))return null;
+ const list=Q.preview(D,it.id);
+ if(!list.length)return null;
+ return [top("Antes do exercício","Palavras de apoio")+list.map(([en,pt])=>`<p class="en-note"><b lang="en">${esc(en)}</b> · ${esc(pt)}</p>`).join(""),go("prepared","Continuar")];
+}
 function mini(it){
   if(it.x===undefined){it.x=T.explain(D.M,it.p);save();}
   const p=it.p,k=K[p],o=D.M.pts[p],e=o?.ev[0],w=isW(p)&&word(p.slice(2)),c=e&&T.change(e.resp,e.right),ex=k&&k.ex[it.x%k.ex.length];
@@ -776,6 +893,7 @@ function render(){
   else if(view?.k==="livro"){full=BK.screen();key="b"+BK.key();}
   else if(view?.k==="serie"){full=SR.screen();key="a"+SR.key();}
   else if(view?.k==="estudo"){full=ST.screen();key="e"+ST.key();}
+  else if(view?.k==="practice"){full=readToday();key="pr"+view.at;}
   else if(view?.k==="mudo"){full=noVoice();key="m";}
   else if(view?.k==="teoria"){full=theory();key="t"+stepOf();}
   else if(view?.k==="historia"&&Z){full=story(B.units.find(u=>u.id===ofPhrase(Z.items[Z.i].id)),Z);full[3]=Z.bar;key="h"+Z.i;}
@@ -784,7 +902,7 @@ function render(){
   else if(view?.k==="palavras"){full=unitWords();key="p"+D.unit;}
   else if(view?.k==="mais"){full=MR.screen();key="q"+MR.key();}
   else if(view?.k==="assunto"){full=DK.screen();key="d"+DK.key();}
-  else if(Z&&view?.k!=="menu"){const it=Z.items[Z.i];full=Z.st==="end"?(Z.items[0].k==="say"?F.report(Z):report(Z)):it.k==="say"?F.screen(Z,it):it.k==="card"?cardScreen(Z,it):it.k==="mini"?mini(it):it.k==="cmp"?compare(Z,it):it.k==="hear"?hear(Z,it):it.k==="dit"?dictation(Z,it):it.k==="story"?story(B.units.find(u=>u.id===it.u),Z):it.k==="ask"?ask(Z,it):it.k==="free"?freeText(Z,it):phrase(Z,it);if(Z.st!=="end")full[3]=Z.bar=Math.max(Z.bar||0,Z.i/Z.items.length);key="s"+Z.i+Z.st+Z.try;}
+  else if(Z&&view?.k!=="menu"){const it=Z.items[Z.i],pre=preparation(Z,it);full=pre?pre:Z.st==="end"?(Z.items[0].k==="say"?F.report(Z):report(Z)):it.k==="say"?F.screen(Z,it):it.k==="card"?cardScreen(Z,it):it.k==="mini"?mini(it):it.k==="cmp"?compare(Z,it):it.k==="hear"?hear(Z,it):it.k==="dit"?dictation(Z,it):it.k==="story"?story(B.units.find(u=>u.id===it.u),Z):it.k==="ask"?ask(Z,it):it.k==="free"?freeText(Z,it):phrase(Z,it);if(Z.st!=="end")full[3]=Z.bar=Math.max(Z.bar||0,Z.i/Z.items.length);key=pre?"prepare"+Z.i:"s"+Z.i+Z.st+Z.try;}
   // o dia concluído é contado no fim da lição, dentro da página, e sai com ela
   const over=full&&(!view&&Z?.st==="end"||view?.p==="fim"),spot=over||!full&&D.tab==="aprender"&&learn==="path";
   if(!full)key=D.tab+D.unit+(D.tab==="aprender"?learn:"");
@@ -801,7 +919,7 @@ function render(){
     b.innerHTML=`<main class="en-main">${unsaved?FULL:""}${strip}${V[D.tab]()}</main>${sheetHTML()}`;badges={tutor:n,cartoes:c};
   }
   if(full)arrangeLesson();
-  if(full&&!view&&Z?.st==="ask"&&!Z.try&&key!==lastKey&&voice&&navigator.userActivation?.hasBeenActive){const t=said(Z.items[Z.i]);if(t)setTimeout(()=>say(t),300);}
+  if(full&&!view&&!key.startsWith("prepare")&&Z?.st==="ask"&&!Z.try&&key!==lastKey&&voice&&navigator.userActivation?.hasBeenActive){const t=said(Z.items[Z.i]);if(t)setTimeout(()=>say(t),300);}
   const same=key===lastKey;if(same)$(".en-main").scrollTop=keep;else if(/^(palavras|mais|assunto)$/.test(view?.k)&&view.at)$(".en-main").scrollTop=view.at;lastKey=key;if(view?.k==="livro")BK.after(!same);if(view?.k==="serie")SR.after();
   $(".en-w.on")?.scrollIntoView({block:"nearest"});       // a palavra tocada nunca fica atrás do significado
   after(same?back:"",Boolean(full));
@@ -827,9 +945,9 @@ function tie(){
 }
 /* folha aberta de verdade, e o foco no lugar certo para teclado e leitor de tela */
 function after(back,full){
-  tie();ripe();below();FD.after();SHELL?.state({tab:D.tab,badges,first:!D.began,full:Boolean(sheet)||document.body.classList.contains("en-focus")});
+  keyboardArea();tie();ripe();below();FD.after();SHELL?.state({tab:D.tab,badges,first:!D.began,full:Boolean(sheet)||document.body.classList.contains("en-focus")});
   const z=D.ses;
-  ink?.mount(z&&z.st==="ask"?JSON.stringify([z.at,z.i,z.items[z.i]?.id,z.try]):"");
+  ink?.mount(z&&z.st==="ask"?JSON.stringify([z.at,z.i,z.items[z.i]?.id,z.try]):"",Boolean(z?.try));
   const d=$(".en-sheet");
   if(d){d.showModal();if(sheet==="unidades"&&sheetWas!==sheet)d.querySelector(".en-unitrow[aria-current=true]")?.scrollIntoView({block:"center"});(sheetWas===sheet&&back&&d.querySelector(back)||d.querySelector("h2")).focus({preventScroll:true});}
   else{
@@ -859,11 +977,11 @@ const SR=window.EnglishSeries.attach({D:()=>D,studied:()=>studied(),ic,esc,md,go
 const ST=window.EnglishStudy.attach({line,D:()=>D,studied:()=>studied(),ic,esc,md,go,wide,two,top,opt,order,result,praise,check:check1,voice:()=>voice,outside:(place,text)=>SHELL?.search?.(place,text)??false,view:()=>view,setView:v=>{view=v;},leave:pause,...shelf});
 /* Palavras mais usadas (english-more.js): recebe daqui só o que usa */
 const DK=window.EnglishDecks.attach({D:()=>D,ic,esc,go,top,ring,tile:wordTile,load:l=>loadAll(l.map(unitOf)),sort:l=>IDX.flatMap(u=>u.words.filter(w=>l.includes(w))),due:l=>X.dueCards(l),lv:id=>X.card(id).lv,view:()=>view,setView:v=>{view=v;},begin:(title,items,set)=>{begin(title,items);if(D.ses)D.ses.set=set;}});
-const MR=MW.attach({D:()=>D,named,hear:()=>voice&&!quiet(),audio:t=>voice?player(t):"",ic,esc,go,wide,top,ring,tile:wordTile,load,due:l=>X.dueCards(l),lv:id=>X.card(id).lv,view:()=>view,setView:v=>{view=v;},begin:(title,items,set,from)=>{begin(title,items);D.ses.set=set;if(from)D.ses.from=from;}});
+const MR=MW.attach({note,allowed:readyPhrase,D:()=>D,named,hear:()=>voice&&!quiet(),audio:t=>voice?player(t):"",ic,esc,go,wide,top,ring,tile:wordTile,load,due:l=>X.dueCards(l),lv:id=>X.card(id).lv,view:()=>view,setView:v=>{view=v;},begin:(title,items,set,from)=>{begin(title,items);D.ses.set=set;if(from)D.ses.from=from;}});
 /* Procurar palavra (english-find.js): recebe daqui só o que usa */
 const FD=window.EnglishFind.attach({D:()=>D,esc,script,name:named});
 /* Falar (english-speech.js): recebe daqui só o que usa */
-const F=window.EnglishSpeech.attach({D:()=>D,ic,esc,md,go,seg,player,now,begin,loadAll,next,natural:T.natural,save:()=>save(),hush:()=>hush(),voice:()=>voice,by:id=>BY[id],all:()=>ALL,unit:()=>L(),setView:v=>{view=v;},render:()=>{keepDraft();render();}});
+const F=window.EnglishSpeech.attach({D:()=>D,ic,esc,md,go,seg,player,now,begin,loadAll,next,natural:T.natural,save:()=>save(),hush:()=>hush(),voice:()=>voice,by:id=>BY[id],all:()=>ALL.filter(readyPhrase),unit:()=>({...L(),S:L().S.filter(readyPhrase)}),setView:v=>{view=v;},render:()=>{keepDraft();render();}});
 /* Efeitos sonoros e o botão de alto-falante (english-sound.js): as duas chaves ficam com as preferências do curso */
 const SD=window.EnglishSound.attach({ic,voice:()=>voice,hush:()=>hush(),effects:()=>D.fx!==0,reads:()=>D.ler!==0,set:(k,on)=>{if(on)delete D[k];else D[k]=0;save();}});
 /* Tocar em uma palavra da frase (english-look.js): as palavras viram botão depois da tela pronta, e a janela abre por cima, sem redesenhar */
@@ -929,14 +1047,17 @@ const about=()=>{
 };
 const tellProblem=()=>SHELL?.report(window.EnglishReport.subject(about(),id=>{const u=IDX.find(u=>u.id===id);return u?uName(u):MW.name(id);},q=>Boolean(document.querySelector(q))));
 const act={
+  prepared:()=>{const z=D.ses,it=z?.items[z.i];if(it&&preparation(z,it))it.prepared=true;},
   confirm:()=>{const h=holder(),x=h?.sel;if(!x)return;h.sel=null;return act[x.a]({dataset:x});},
   tab:b=>{D.tab=b.dataset.t;pause();lastKey="";},learn:b=>{learn=b.dataset.m;},tounit:()=>{learn="path";D.tab="aprender";lastKey="";},frases:()=>{phrases=!phrases;},
+  resumeplan:()=>dailyFocus()?.go(),
   focus:()=>{const f=focus();if(D.ses?.st==="end")D.ses=null;return f.go();},
-  palavras:()=>{view={k:"palavras"};},newwords:()=>startCards(moreCards()),teoria:()=>{if(stepOf()>=6){D.steps[D.unit]=0;for(const k in D.quiz)if(new RegExp("^"+D.unit+"[a-bd-z]").test(k))delete D.quiz[k];}view={k:"teoria"};},
+  palavras:()=>{view={k:"palavras"};},// A escolha manual pertence à unidade aberta. Só o plano segue a fila global.
+  newwords:()=>startCards(words().filter(id=>!X.card(id).lv&&!X.card(id).off).slice(0,5).map(id=>({k:"card",id}))),teoria:()=>{if(stepOf()>=6){D.steps[D.unit]=0;for(const k in D.quiz)if(new RegExp("^"+D.unit+"[a-bd-z]").test(k))delete D.quiz[k];}view={k:"teoria"};},
   serie:b=>series(b.dataset.s),lesson:b=>{const p=b.dataset.p;return loadAll([...unitsOf(p),K[K[p]?.base]?.u,...(D.M.pts[p]?.ev||[]).map(e=>ofPhrase(e.id))]).then(()=>{if(D.ses?.st==="end")D.ses=null;lesson(p);});},
   shorten:()=>{const ids=proof(),n=L().S.filter(s=>D.M.done[s.id]).length;D.short[D.unit]={on:1,ids,tot:n+ids.length};return act.prove();},prove:()=>begin("Provar a regra",mixed(newOnes().slice(0,D.size).map(s=>({k:"new",id:s.id})))),full:()=>{D.short[D.unit]={off:1};},skipset:()=>{D.ref["="+D.unit]=1;},skipmore:()=>{D.ref["+"+D.unit]=D.ref["="+D.unit]=1;},beyond:()=>beyond()?.go(),skipref:()=>{D.ref[D.unit]=1;},
   vozes:()=>{SHELL.openVoices();},
-  ligarlivre:()=>act.ligar(null,true),ligar:(_,livre=false,pessoa="")=>{const id=D.unit,mine=()=>D.calls=D.calls||{u:[],rever:[]};hush();SHELL.calls.open({livre:livre===true,pessoa,unidade:IDX.findIndex(x=>x.id===id)+1,
+  ligarlivre:()=>act.ligar(null,true),ligar:(_,livre=false,pessoa="")=>{const id=D.unit,mine=()=>D.calls=D.calls||{u:[],rever:[]};hush();SHELL.calls.open({livre:livre===true,pessoa,perguntas:livre===true?null:guidedQuestions(),unidade:IDX.findIndex(x=>x.id===id)+1,
     aoRever:f=>{mine().rever=[{antes:f.antes,depois:f.depois,porque:f.porque,ts:now()},...mine().rever].slice(0,6);save();render();},
     aoFim:r=>{if(r.falas>=3)studied();if(livre!==true&&r.falas>=3&&!mine().u.includes(id))mine().u.push(id);const t=day();t.lg=(t.lg||0)+1;save();render();}});},
   ouvir:()=>{if(voice){delete D.steps["mudo"+D.unit];return listen();}view={k:"mudo"};},mute:()=>{D.steps["mudo"+D.unit]=1;D.ses=null;view=null;D.tab="aprender";},
@@ -951,8 +1072,12 @@ const act={
   level:()=>script("english-level.js").then(()=>{sheet="";view=levelStart();}),lvl:b=>levelAnswer(b.dataset.i),lvlgo:b=>openUnit(b.dataset.u).then(()=>{D.began=true;view=null;D.ses=null;}),lvlpick:()=>openUnit(IDX[0].id).then(()=>{D.began=true;view=null;sheet="unidades";}),
   exit:()=>{if(BK.exit()||SR.exit()||ST.exit()||MR.exit()||DK.exit()||toList())return;if(view?.k==="nivel"){view=null;if(D.began)pause();return;}if(view?.k==="historia"){view=null;return;}if(view&&view.k!=="menu"){pause();return;}if(D.ses?.st==="end")D.ses=null;pause();},
   finish:()=>{const n=D.ses?.set,from=D.ses?.from;D.ses=null;view=n?DK.has(n.slice(2))?{k:"assunto",n:n.slice(2)}:{k:"mais",n,...(from?{from}:{})}:null;D.tab=n&&!from?"cartoes":"aprender";},
-  cardnew:()=>cardAnswer(true),opt:b=>{const w=D.ses.items[D.ses.i].id;cardAnswer(b.dataset.w===w,word(b.dataset.w).en);},flip:()=>{if(!D.ses.flip){D.ses.flip=1;$(".en-inner")?.classList.add("on");}},self:b=>{const Z=D.ses,w=word(Z.items[Z.i].id);cardAnswer(Boolean(b.dataset.ok),"",false,X.card(w.id).lv>=3?gapAnswer(w):w.en);},
-  checkcard:()=>{const v=($("#ans")?.value||"").trim().toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ");if(!v)return;const Z=D.ses,w=word(Z.items[Z.i].id),r=cardCheck(w,v,X.card(w.id).lv);draft="";cardAnswer(Boolean(r.ok),v,r.near,r.want);},
+  readtoday:useToday,nexttoday:()=>{if(++view.at>=view.ids.length){day().reading=1;pause();}},
+  speaktoday:()=>{if(view?.k==="practice"&&F.ready())return F.act.falar(null,view.ids);},
+  mixwords:()=>randomSet(true),mixsent:()=>randomSet(false),aheadwords:aheadWords,
+  reveal:()=>{keepDraft();D.ses.items[D.ses.i].reveal=true;},
+  cardnew:()=>cardAnswer(true),opt:b=>{const w=D.ses.items[D.ses.i].id;cardAnswer(b.dataset.w===w,word(b.dataset.w).en);},flip:()=>{if(!D.ses.flip){D.ses.flip=1;$(".en-inner")?.classList.add("on");}},self:b=>{const Z=D.ses,w=word(Z.items[Z.i].id);cardAnswer(Boolean(b.dataset.ok),"",false,practiceLevel(Z.items[Z.i],w)>=3?gapAnswer(w):w.en);},
+  checkcard:()=>{const v=($("#ans")?.value||"").trim().toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?]+$/,"").replace(/\s+/g," ");if(!v)return;const Z=D.ses,w=word(Z.items[Z.i].id),r=cardCheck(w,v,practiceLevel(Z.items[Z.i],w));draft="";cardAnswer(Boolean(r.ok),v,r.near,r.want);},
   chosen:b=>{
     const Z=D.ses,it=Z.items[Z.i],s=BY[it.id],x=BY[b.dataset.i];
     if(it.k==="cmp"){const ok=b.dataset.i===it.id;Z.fb={ok,pick:ok?0:1};Z.st="fb";if(!ok&&!it.again)Z.items.push({...it,again:1});return;}
@@ -967,7 +1092,7 @@ const act={
   skipask:skipAsk,hint:()=>{D.ses.hint=(D.ses.hint||0)+1;},dunno:()=>{const Z=D.ses,it=Z.items[Z.i],dit=it.k==="dit",know=it.again||dit?[]:T.dunno(D.M,BY[it.id],now(),it.p);know.forEach(p=>tally(Z,p,0));if(!it.again&&it.k==="new")day().nv++;else if(it.day)day().rv++;if(!it.again){Z.items.push({k:it.k==="dit"?"dit":"again",id:it.id,p:it.p,again:1});Z.res.push({id:it.id,ok:false,p:[]});}Z.fb={state:"nao-reconhecida",dunno:1,right:BY[it.id].model,causes:[],resp:"",end:true,teach:know.map(p=>`<b>${esc(ptName(p))}.</b> ${md(ptRule(p,T.explain(D.M,p)))}`).join(" "),plan:[it.again?"":dit?"Esta frase volta no fim.":"Esta frase volta no fim, e de novo amanhã."].filter(Boolean)};Z.st="fb";},
   check:()=>{const Z=D.ses,m=$("#ans"),v=m?m.value:(Z.put||[]).map(i=>Z.tiles[i]).join(" ");if(v.trim()){draft="";answer(v);}},
   retry:()=>{const Z=D.ses;draft=Z.items[Z.i].k==="gap"?"":Z.fb.resp;Z.try=1;Z.st="ask";Z.fb0=Z.fb;Z.put=[];Z.tiles=null;},show:()=>{D.ses.fb.end=true;},next,contest,
-  tnext:()=>{D.steps[D.unit]=Math.min(6,stepOf()+1);inRule();if(stepOf()>=6)pause();},tback:()=>{D.steps[D.unit]=Math.max(0,stepOf()-1);},
+  tnext:()=>{day().rule=1;D.steps[D.unit]=Math.min(6,stepOf()+1);inRule();if(stepOf()>=6)pause();},tback:()=>{D.steps[D.unit]=Math.max(0,stepOf()-1);},
   quiz:b=>{
     const {q,i,r}=b.dataset;D.quiz[D.unit+q]=+i;inRule();if(q[0]!=="c")return;
     const c=L().CHECK[+q.slice(1)],fill=k=>c.f?(c.o[0]==="Sim"?`${c.f} ${c.o[k]}`:c.f.replace(/___ ?/,c.o[k]==="(nada)"?"":m=>c.o[k]+m.slice(3))):c.o[k],p=isW(c.p)?c.p:T.skillFrom(c.p,fill(+i===+r?+!c.a:+i),fill(c.a),{unit:D.unit})||c.p,t=day();t.n++;if(+i===+r){t.ok++;T.praise(D.M,p,now());return;}
@@ -1145,7 +1270,20 @@ window.lanceNativeBack=()=>{
   return false;
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden){keepDraft();hush();save();}else if(!frozen&&X.mend(),L()&&D.began&&!sheet&&(!D.ses||view?.k==="menu")&&!view?.w&&!/teoria|nivel/.test(view?.k||""))render();});
-/* caneta: o exercício fica parado no alto, para o campo não sair de baixo dela quando o teclado abre.
+/* Em tablets o campo sobe quando a área visível encolhe com o teclado.
+   Focar com a caneta ou com um teclado físico não deve deslocar a página. */
+let fullHeight=0,layoutWidth=0;
+function keyboardArea(){
+ const v=SHELL?parent.visualViewport:window.visualViewport,h=Math.min(innerHeight,v?.height||innerHeight);
+ if(Math.abs(layoutWidth-innerWidth)>60){fullHeight=0;layoutWidth=innerWidth;}
+ fullHeight=Math.max(fullHeight,h);
+ const writing=document.activeElement?.id==="ans"&&!document.activeElement.hidden;
+ document.documentElement.toggleAttribute("data-writing-keyboard",writing&&fullHeight-h>110);
+}
+window.addEventListener("resize",keyboardArea);
+if(SHELL)parent.visualViewport?.addEventListener("resize",keyboardArea);
+for(const name of ["focusin","focusout"])document.addEventListener(name,()=>requestAnimationFrame(keyboardArea));
+/* caneta: o exercício não muda de tamanho durante o primeiro traço.
    A caneta avisa ao chegar perto; se o primeiro sinal já for um traço, a tela só muda no próximo passo. */
 const pen=()=>{if(D.pen)document.documentElement.dataset.pen="";};
 document.addEventListener("pointerover",e=>{if(e.pointerType==="pen"&&!D.pen){D.pen=1;save();if(!e.buttons)pen();}},true);
@@ -1166,7 +1304,7 @@ window.EnglishCourse={
   back:()=>window.lanceNativeBack(),
   day:()=>{keepDraft();render();},
   visible:on=>{if(!on){keepDraft();hush();F.at(false);if(D.ses&&view?.k!=="menu"){if(D.ses.st==="end")D.ses=null;pause();render();}else if(view?.k==="serie")render();save();}else if(L()&&!sheet&&(!D.ses||view?.k==="menu"))render();},
-  busy:()=>Boolean(D.ses&&view?.k!=="menu"||view?.k==="livro"||view?.k==="serie"||view?.k==="estudo"||F.busy()),
+  busy:()=>Boolean(view?.k==="teoria"||D.ses&&view?.k!=="menu"||view?.k==="livro"||view?.k==="serie"||view?.k==="estudo"||F.busy()),
   freeze:(keep=true)=>{if(keep){keepDraft();save();}frozen=true;},
   /* O que veio de outro aparelho entra aqui, na memória, sem recarregar a página. No meio de qualquer coisa, nada entra: quem pede tenta depois. */
   quiet:()=>!frozen&&!sheet&&!window.EnglishCourse.busy()&&!(view&&view.k!=="menu"),

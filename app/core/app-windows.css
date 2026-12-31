@@ -6,6 +6,9 @@ dialog.app-window[open] {
   overflow:hidden; border:0; border-radius:22px 22px 0 0; background:var(--panel); color:var(--text);
   box-shadow:0 -8px 30px rgb(20 35 30/.22); animation:app-window-up .24s cubic-bezier(.2,.8,.3,1);
 }
+/* An offer that asks to be seen in the middle of the screen: same window, all corners round, and nothing to pull down. */
+dialog.app-window.app-middle[open] { inset:0; width:min(420px,calc(100% - 32px)); height:fit-content; margin:auto; padding:0; border-radius:22px; box-shadow:0 12px 40px rgb(20 35 30/.3); animation:app-window-veil .2s; }
+.app-window.app-middle .app-window-grip { height:14px; cursor:default; visibility:hidden; }
 dialog.app-window::backdrop { background:rgb(20 30 26/.46); animation:app-window-veil .2s; }
 @keyframes app-window-up { from { transform:translateY(100%); } }
 @keyframes app-window-veil { from { opacity:0; } }

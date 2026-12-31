@@ -639,7 +639,7 @@ body:not([data-workspace-menu="open"]) #appNav button[data-t].on { box-shadow:in
 <button id="cancelPremove" type="button" hidden></button>
 <button id="focusBoard" hidden aria-pressed="false">Modo concentração</button></section>
 <div id="sidePanel"><section id="liveControls" hidden></section><section id="arenaControls" hidden></section><section id="roomControls" data-pt-content hidden></section><section id="learnActivity" data-pt-content hidden></section><div id="match" class="match"></div><section id="examPanel" aria-live="polite" hidden></section><p id="gameResultSummary" role="status" hidden></p><div class="row" id="resultActions" hidden><button id="openResultReview" data-ui-text="Revisar partida">Revisar partida</button><button type="button" id="playAgain" data-ui-text="Jogar de novo" hidden>Jogar de novo</button></div><section id="tutorAfter" class="tutor-after-match" aria-live="polite" hidden></section><div class="row" id="gameTools" hidden><button id="flipGame" data-ui-text="Inverter tabuleiro">Inverter tabuleiro</button><button id="newOptions" data-ui-text="Nova partida">Nova partida</button><button id="returnExam" hidden data-ui-text="Voltar à abertura">Voltar à abertura</button><button id="returnLibrary" hidden data-ui-text="Voltar à leitura">Voltar à leitura</button><button id="abandonGame" hidden data-ui-text="Abandonar partida">Abandonar partida</button></div>
-<div class="row" id="tools"><button id="back" data-ui-text="Voltar">Voltar</button><button id="pen" data-ui-text="Setas">Setas</button><button id="lessonHint" data-ui-text="Dica">Dica</button><button id="next" data-ui-text="Próximo">Próximo</button></div><div id="rv"><header class="review-intro"><div class="eyebrow" data-ui-text="Revisão pós-partida">Revisão pós-partida</div><h2 data-ui-text="Entenda suas decisões">Entenda suas decisões</h2><p id="reviewPosition"></p></header><div class="tabs" id="reviewPhases"><button id="engineReview" data-ui-text="Revisão do tutor">Revisão do tutor</button><button id="selfReview" data-ui-text="Minha análise">Minha análise</button></div>
+<div class="row" id="tools"><button id="back" data-ui-text="Voltar">Voltar</button><button id="pen" data-ui-text="Setas">Setas</button><button id="lessonHint" data-ui-text="Dica">Dica</button><button id="next" data-ui-text="Próximo">Próximo</button></div><div id="rv"><div class="tabs" id="reviewPhases"><button id="engineReview" data-ui-text="Revisão do tutor">Revisão do tutor</button><button id="selfReview" data-ui-text="Minha análise">Minha análise</button></div>
 <div class="row action-grid" id="reviewActions"><button id="tut" data-ui-text="Tutor">Tutor</button><button id="br"></button></div>
 <div class="row" id="bm"><button data-b="2p" class="on" data-ui-text="Jogar os dois lados">Jogar os dois lados</button><button data-b="bot" data-ui-text="Bot responde">Bot responde</button></div>
 <div id="studyPanel"></div><div id="analysisStatus" role="status"></div><details id="reviewMoves" open><summary data-ui-text="Lances da partida">Lances da partida</summary><div id="ml" role="group" aria-label="Lances da partida" data-ui-label="Lances da partida"></div></details></div>
@@ -3806,7 +3806,7 @@ function formatPawnScore(cp,maximumFractionDigits=1){
 }
 function summary(){let A=["w","b"].map(side=>R.an.filter((j,k)=>recordTurn(R.g,k)===side&&Number.isFinite(j.acc))),acc=["w","b"].map(side=>{const value=accuracyOf(ratedMoves(R.g,side,R.an));return value===null?"-":value.toFixed(0)+"%";});
 // The two longest words may break in the middle: in a narrow card with large text they pushed the numbers out.
-return"<b>"+uiText("Resumo da partida")+"</b><table class='sm'><tr><th></th><th>"+uiText("Brancas")+"</th><th>"+uiText("Pretas")+"</th></tr><tr><td>🎯 "+uiText("Precisão")+"</td><td>"+acc[0]+"</td><td>"+acc[1]+"</td></tr>"+CL.map((c,ci)=>"<tr><td>"+c[0]+" "+uiText(c[1]).replace(/^(Oportu|Impreci)(?=nid|si)/,"$1\u00ad")+"</td>"+A.map(a=>"<td>"+a.filter(j=>moveClass(j)===ci).length+"</td>").join("")+"</tr>").join("")+"</table><small>"+uiText("Use Anterior e Próximo para rever os lances.")+(R?.tutor?"":" "+uiText("Ligue o Tutor para ver as explicações."))+"</small>"}
+return"<table class='sm'><tr><th></th><th>"+uiText("Brancas")+"</th><th>"+uiText("Pretas")+"</th></tr><tr><td>🎯 "+uiText("Precisão")+"</td><td>"+acc[0]+"</td><td>"+acc[1]+"</td></tr>"+CL.map((c,ci)=>"<tr><td>"+c[0]+" "+uiText(c[1]).replace(/^(Oportu|Impreci)(?=nid|si)/,"$1\u00ad")+"</td>"+A.map(a=>"<td>"+a.filter(j=>moveClass(j)===ci).length+"</td>").join("")+"</tr>").join("")+"</table>"}
 let KEY="",SIDE="b",view="lib",CO=null,TK=0;
 const OPENING_DIFFICULTIES={beginner:"Iniciante",intermediate:"Intermediário",advanced:"Avançado"};
 const openingFilters={search:"",side:"",difficulty:""};
@@ -4185,15 +4185,15 @@ function step() {
 }
 let VOZ=0;try{let v=localStorage.getItem("lcv");if(v!==null)VOZ=+v}catch(e){}
 function messageLanguage() {return tab==="rev"||tab==="arena"||tab==="online"&&sharedStudy.active||tab==="aprender"&&isOpeningStudy()?uiLanguage:"pt-BR";}
-function msg(t,e,narration){if(tab==="jogar"){$("#msg").innerHTML=t;return}$("#msg").innerHTML='<div class="tu"><button class="av'+(VOZ?"":" mute")+'" data-page-action="voice" aria-pressed="'+Boolean(VOZ)+'" title="'+uiText("Ligar ou desligar a voz do tutor")+'" aria-label="'+uiText("Ligar ou desligar a voz do tutor")+'">'+learnIcon("voice")+'</button><div class="bb'+(e?" err":"")+(narration?.text&&!t.includes("<table")?" reading-prose":"")+'">'+t+"</div></div>";if(tab==="aprender"||tab==="rev"&&R?.tutor&&!R?.loading&&!t.includes("<table"))speak(narration?.text??t,narration?.lang??messageLanguage())}
+function msg(t,e,narration){if(tab==="jogar"){$("#msg").innerHTML=t;return}$("#msg").classList.remove("review-panels");$("#msg").innerHTML='<div class="tu"><button class="av'+(VOZ?"":" mute")+'" data-page-action="voice" aria-pressed="'+Boolean(VOZ)+'" title="'+uiText("Ligar ou desligar a voz do tutor")+'" aria-label="'+uiText("Ligar ou desligar a voz do tutor")+'">'+learnIcon("voice")+'</button><div class="bb'+(e?" err":"")+(narration?.text&&!t.includes("<table")?" reading-prose":"")+'">'+t+"</div></div>";if(tab==="aprender"||tab==="rev"&&R?.tutor&&!R?.loading&&!t.includes("<table"))speak(narration?.text??t,narration?.lang??messageLanguage())}
 /* Os botões escritos em HTML dizem o que fazem por data-page-action: a página recusa qualquer código dentro de um atributo (ver o alto do arquivo). */
 const PAGE_ACTIONS={voice:()=>tv(),dueLesson:()=>startDueLesson(),plan:()=>{selectTab("aprender");openLearn("training");},practice:()=>practiceNext(),scan:()=>scanHistory(),
-  go:ply=>go(ply),solution:()=>revealExercise(),finish:()=>endExercise(),redo:ply=>startExercise(ply),hint:()=>exerciseHint()};
+  go:ply=>go(ply),reviewJump:ply=>{if (tab!=="rev"||!R) return;R.self=false;go(ply);revealReviewMove();},tutorOn:()=>{R.tutor=true;show();},solution:()=>revealExercise(),finish:()=>endExercise(),redo:ply=>startExercise(ply),hint:()=>exerciseHint()};
 document.addEventListener("click",event=>{
   const button=event.target.closest?.("[data-page-action]"),name=button?.dataset.pageAction;
   if(name&&Object.hasOwn(PAGE_ACTIONS,name))PAGE_ACTIONS[name](Number(button.dataset.value));
 });
-function tv(){VOZ=VOZ?0:1;try{localStorage.setItem("lcv",VOZ)}catch(e){}if(!VOZ)deviceVoice.stop();let a=$(".av");if(a){a.classList.toggle("mute",!VOZ);a.setAttribute("aria-pressed",Boolean(VOZ));}if(VOZ){const body=$(".bb"), passage=body?.querySelector("span[lang]");speak(passage?.textContent||body?.innerHTML||"",passage?.lang??messageLanguage())}}
+function tv(){VOZ=VOZ?0:1;try{localStorage.setItem("lcv",VOZ)}catch(e){}if(!VOZ)deviceVoice.stop();let a=$(".av");if(a){a.classList.toggle("mute",!VOZ);a.setAttribute("aria-pressed",Boolean(VOZ));}if(VOZ&&tab==="rev"&&$("#msg.review-panels"))speak(reviewNarration(),messageLanguage());else if(VOZ){const body=$(".bb"), passage=body?.querySelector("span[lang]");speak(passage?.textContent||body?.innerHTML||"",passage?.lang??messageLanguage())}}
 function speak(t,language="pt-BR"){if(!VOZ||!deviceVoice.has())return;let s=t.replace(/<br>/g,". ").replace(/<[^>]+>/g,"").replace(/[^\p{L}\p{N}\s.,:;!?()+#=%\-]/gu,"").trim();
 if(s.length<20||/^(Analisando|Brancas jogam|Pretas jogam|Lance jogado|Bot pensando|Lance \d)/.test(s))return;
 if(language==="pt-BR")s=VoicesPtCore.moves(s);
@@ -5161,7 +5161,7 @@ function historyFacts(game) {
   return [[reason&&game.r!=="Abandono"?
     uiText("{result} por {reason}",{result,reason:uiText(reason).toLocaleLowerCase(uiLanguage)}):result],
     [date,game.time&&uiText(game.time)],[moves===1?uiText("1 lance"):uiText("{count} lances",{count:moves}),
-    validAnalysis(game)&&uiText("revisada"),delta]].map(line=>line.filter(Boolean));
+    delta]].map(line=>line.filter(Boolean));
 }
 const HISTORY_PAGE_SIZE=50;
 let historyPage=0, historyShown=Promise.resolve();
@@ -5172,12 +5172,15 @@ const historyFiltering=()=>Boolean(historySearch.trim())||historyFilter!=="all";
 function historyMatches(game) {
   const text=[historyTitle(game),historyDetails(game),...(Array.isArray(game.players)?game.players:[]),...(Array.isArray(game.eco)?game.eco:[])].join(" ");
   if (!compactSearchText(text).includes(compactSearchText(historySearch).trim())) return false;
-  return historyFilter==="favorite"?Boolean(game.fav):historyFilter==="all"||validAnalysis(game)===(historyFilter==="reviewed");
+  if (historyFilter==="favorite") return Boolean(game.fav);
+  // "Reviewed" is the review that was opened, the same as the button says; the analysis is another thing.
+  if (historyFilter==="reviewed") return Boolean(game.opened);
+  return historyFilter==="all"||!validAnalysis(game);
 }
 // More games than one page: the search looks at all of them, not only at the ones on the screen.
 async function readHistoryMatches(page) {
   await loadBasicHistory();
-  if (historyFilter==="reviewed"||historyFilter==="pending") await loadHistoryAnalyses();
+  if (historyFilter==="pending") await loadHistoryAnalyses();
   const found=H.filter(historyMatches), selected=Math.max(0,Math.min(page,Math.ceil(found.length/HISTORY_PAGE_SIZE)-1)), start=selected*HISTORY_PAGE_SIZE;
   return {total:found.length,page:selected,games:found.slice(start,start+HISTORY_PAGE_SIZE)};
 }
@@ -5235,7 +5238,7 @@ async function hist() {
     ['','w','b'].map((c,i)=>'<option value="'+c+'"'+((x.mine||"")===c?' selected':'')+'>'+uiText(["Indefinida","Brancas","Pretas"][i])+'</option>').join("")+'</select></label>':"";
     // The game opens in the review. What is rare stays behind the three dots, with the deletion apart.
     return '<article class="it history-item"><div class="history-entry"><div class="history-entry-head"><button class="history-open task"><span class="taskicon">'+learnIcon("history")+'</span><span class="tasktext"><strong>'+
-    escapeHTML(historyTitle(x))+'</strong>'+historyFactsHTML(x)+'<span class="history-go">'+uiText("Revisar")+learnIcon("chevron",true)+'</span></span></button><div class="history-side"><button class="st" type="button" aria-label="'+uiText("Favorito")+'" aria-pressed="'+Boolean(x.fav)+'">'+learnIcon("star")+'</button>'+
+    escapeHTML(historyTitle(x))+'</strong>'+historyFactsHTML(x)+'<span class="history-go">'+uiText(x.opened?"Revisado":"Revisar")+learnIcon("chevron",true)+'</span></span></button><div class="history-side"><button class="st" type="button" aria-label="'+uiText("Favorito")+'" aria-pressed="'+Boolean(x.fav)+'">'+learnIcon("star")+'</button>'+
     '<button class="history-dots" type="button" aria-label="'+uiText("Mais opções")+'" aria-expanded="false" aria-controls="historyMore'+index+'"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div></div>'+
     (x.mine?"":colour)+'<div class="history-more" id="historyMore'+index+'" hidden>'+(x.mine?colour:"")+
     '<div class="history-actions"><button type="button" class="pgnExport" data-history="'+index+'">'+uiText("Exportar PGN")+'</button>'+
@@ -5431,8 +5434,8 @@ function scanHistory() {
     }
   })();
 }
-function openG(k) {
-  openHistoryGame(H[k]);
+function openG(k,options) {
+  openHistoryGame(H[k],options);
 }
 /* Where a review was opened from: the end of the game, the room, or the page and the point of its list. Back goes there. */
 function reviewPlace(x) {
@@ -5469,7 +5472,9 @@ function reviewReturn() {
   $("#appMain").scrollTop=0;$("#openResultReview").focus({preventScroll:true});
   return true;
 }
-function openHistoryGame(x) {
+// review: false when the game is opened to practise one position, which is not reading its review.
+function openHistoryGame(x,{review=true}={}) {
+  if (review&&!x.opened) updateHistoryGame(x,{opened:1}).catch(()=>{});
   const from=reviewPlace(x);
   cancelHistoryScan();
   leaveGame();
@@ -5477,7 +5482,8 @@ function openHistoryGame(x) {
   cancelReviewAnalysis();
   $("#reviewMoves").open=true; $("#reviewChart").open=false;
   R={g:x,idx:0,an:validAnalysis(x)?x.an:null,level:levelChoice(x.analysisLevel),
-    tutor:true,br:false,bm:"2p",exercise:null,self:!x.mv.length,from};
+    tutor:prefs.reviewTutor!=="off",br:false,bm:"2p",exercise:null,self:!x.mv.length,from};
+  concentration=false; reviewSpoken="";
   tab="rev"; flip=(historyColor(x)||recordTurn(x,0))==="b"; SP=0;
   show();
   // The review starts at the board, wherever the list it came from was.
@@ -5520,15 +5526,102 @@ function showStudy(n) {
     } catch (_) { status.textContent=""; }
   };
 }
-function criticalMoments() {
+const reviewJump=(ply,label,kind="")=>'<button type="button" data-page-action="reviewJump" data-value="'+ply+'"'+(kind?' data-kind="'+kind+'"':"")+'><span>'+label+'</span>'+learnIcon("chevron",true)+'</button>';
+const reviewMoveName=(ply,move)=>recordMoveNumber(R.g,ply-1)+escapeHTML(localizedNotation(move.san));
+function criticalMoments(shown=new Set()) {
   if (!R.an) return "";
   const color=historyColor(R.g);
   const moments=R.an.map((move,k)=>({move,k}))
-    .filter(({move,k})=>move.cls>=4&&(!color||color===recordTurn(R.g,k)))
+    .filter(({move,k})=>!shown.has(k+1)&&move.cls>=4&&(!color||color===recordTurn(R.g,k)))
     .sort((a,b)=>b.move.drop-a.move.drop).slice(0,3);
-  return moments.length?'<p><b>'+uiText("Posições para rever primeiro")+'</b></p><div class="annotation-list">'+
-    moments.map(({move,k})=>'<button data-page-action="go" data-value="'+(k+1)+'">'+recordMoveNumber(R.g,k)+
-      escapeHTML(localizedNotation(move.san))+' · '+escapeHTML(tutorMomentTitle(R.g,k,move))+'</button>').join("")+'</div>':"";
+  return moments.length?'<h4>'+uiText("Posições para rever primeiro")+'</h4><div class="review-jumps">'+
+    moments.map(({move,k})=>reviewJump(k+1,reviewMoveName(k+1,move)+' · '+escapeHTML(tutorMomentTitle(R.g,k,move)))).join("")+'</div>':"";
+}
+// Walking through the moves does not look for the highlights again while the analysis is the same.
+function reviewHighlights() {
+  const rows=R.g.an, key=rows&&[uiLanguage,analysesReady,rows.map(row=>row.cls+"/"+row.drop+"/"+Boolean(row.provisional)).join()].join("|");
+  if (!rows||!historyColor(R.g)||!trainingGameEligible(R.g)) return {moves:[],note:"",next:null};
+  if (R.highlights?.key!==key) R.highlights={key,moves:tutorKeyMoves(R.g),note:tutorGoodMove(R.g),
+    next:analysesReady?tutorNextStep(tutorOwnGames().slice(0,TRAINING_GAME_LIMIT)):null};
+  const {moves,note,next}=R.highlights;
+  return {moves,note:note&&!note.ply?note.text:"",next};
+}
+/* The summary of the whole game. It does not change with the move on the board. */
+function reviewSummaryHTML(found) {
+  const {moves,note,next}=found, personal=historyColor(R.g);
+  let t=summary()+(R.tutor?"":'<p class="small">'+uiText("Ligue o Tutor para ver as explicações.")+'</p><button type="button" class="review-tutor-on" data-page-action="tutorOn">'+uiText("Ligar o tutor")+'</button>');
+  t+=criticalMoments(new Set(moves.map(item=>item.ply)));
+  if (moves.length||note) t+='<h4>'+uiText("Destaques da partida")+'</h4>'+(note?'<p>'+escapeHTML(note)+'</p>':"")+'<div class="review-jumps">'+
+    moves.map(({ply,kind})=>reviewJump(ply,reviewMoveName(ply,R.an[ply-1])+' · '+uiText(kind==="good"?"O que foi bem":"O que mais custou"),kind)).join("")+'</div>';
+  if (next) t+='<ul class="tutor-after">'+tutorNextLine(next)+'</ul>';
+  const mistakes=R.an.filter((m,k)=>m.cls>=4&&personal===recordTurn(R.g,k));
+  const points=mistakes.length?tutorPointsOf(R.g):[];
+  if (points.length) t+='<h4>'+uiText("Seus pontos de treino")+'</h4>'+
+    points.map(([point,count])=>'<p>'+escapeHTML(tutorTitle(point))+' · '+count+'</p>').join("");
+  const provisional=R.an.filter(move=>move.provisional).length;
+  if (R.g.eco) t+='<p><b>'+escapeHTML(R.g.eco.join(" · "))+'</b></p>';
+  return t+'<p class="review-engine">'+uiText("Motor: {name}",{name:STOCKFISH_SOURCE})+(provisional?' · '+uiText("Lances sem classificação definitiva: {count}",{count:provisional}):'')+'</p>';
+}
+function reviewFrame() {
+  const box=$("#msg");
+  if (!box.querySelector(":scope > .review-note")) {
+    box.innerHTML='<div class="review-card review-note"><div class="review-head"><p class="review-title"></p></div><div class="bb"></div></div>'+
+      '<section class="review-card review-summary" aria-labelledby="reviewSummaryTitle"><div class="review-head"><h3 id="reviewSummaryTitle"></h3></div><div class="review-body"></div></section>';
+    box.classList.add("review-panels");
+  }
+  return {box,note:box.querySelector(":scope > .review-note"),summary:box.querySelector(":scope > .review-summary")};
+}
+// Only the box of the move is drawn again: the summary stays where it was, and is not read out again.
+function renderReview(text,heading,body,next) {
+  const {box,note,summary}=reviewFrame(), moving=R.idx>0||body===null;
+  note.hidden=!moving;
+  note.querySelector(".review-title").innerHTML=heading;
+  note.querySelector(".bb").innerHTML=moving?text:"";
+  summary.hidden=body===null;
+  if (body!==null) {
+    const title=summary.querySelector("h3"), inner=summary.querySelector(".review-body");
+    if (title.textContent!==uiText("Resumo da partida")) title.textContent=uiText("Resumo da partida");
+    if (inner.drawn!==body) {inner.innerHTML=body;inner.drawn=body;tutorBindAfter(inner,R.g,next);}
+  }
+  let voice=box.querySelector(".av");
+  if (!voice) {
+    voice=document.createElement("button");voice.type="button";voice.dataset.pageAction="voice";voice.innerHTML=learnIcon("voice");
+  }
+  voice.className="av"+(VOZ?"":" mute");voice.setAttribute("aria-pressed",String(Boolean(VOZ)));
+  voice.title=uiText("Ligar ou desligar a voz do tutor");voice.setAttribute("aria-label",voice.title);
+  const first=(moving?note:summary).querySelector(".review-head").firstElementChild;
+  if (first.nextElementSibling!==voice) first.after(voice);
+}
+// What the voice says in the review: the words of the move, never the buttons nor the table.
+function reviewNarration() {
+  const note=$("#msg > .review-note:not([hidden])");
+  if (note) {
+    const copy=note.querySelector(".bb").cloneNode(true);
+    copy.querySelectorAll("button,select,label,details,.action-grid").forEach(part=>part.remove());
+    return [note.querySelector(".review-title").textContent,copy.innerHTML].join(". ").replace(/<\/(p|div|li|h3|h4)>|<br>/g,". ")
+      .replace(/<[^>]+>/g," ").replace(/([.!?:])(\s*\.)+/g,"$1").replace(/\s+/g," ").trim();
+  }
+  if (!R.an||!R.g.an||!historyColor(R.g)||!trainingGameEligible(R.g)) return "";
+  const {good,worst}=tutorHighlights(R.g);
+  return [good?.text,worst&&tutorStory(worst)].filter(Boolean).join(" ");
+}
+// A tap on a move reads it again; the screen only being brought up to date does not.
+let reviewSpoken="", reviewAsked=false;
+function reviewSay() {
+  const text=R.idx&&R.an&&R.tutor&&!R.loading?reviewNarration():"", key=text&&R.idx+"|"+text;
+  if (key===reviewSpoken&&!reviewAsked) return;
+  reviewAsked=false;
+  if (reviewSpoken) deviceVoice.stop(); // an old move is not read over the new one
+  reviewSpoken=key;
+  if (text) speak(text,messageLanguage());
+}
+function revealReviewMove() {
+  const behavior=prefs.motion==="off"||matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+  const main=$("#appMain"), box=$("#board").getBoundingClientRect(), area=main.getBoundingClientRect();
+  if (box.top<area.top||box.bottom>innerHeight) main.scrollBy({top:box.top-area.top-Math.max(8,Math.min(60,(innerHeight-area.top-box.height)/2)),behavior});
+  // Lying down, the panel scrolls by itself: it must not stay at the end of the list.
+  for (let part=$("#msg").parentElement;part&&part!==main;part=part.parentElement)
+    if (part.scrollHeight>part.clientHeight+1&&/auto|scroll/.test(getComputedStyle(part).overflowY)) part.scrollTo({top:0,behavior});
 }
 let analysisController=null;
 let openingIndex;
@@ -5637,9 +5730,10 @@ reviewStacked.addEventListener("change",()=>placeReviewMessage(tab==="rev"&&Bool
 function renderReviewPresentation(review,self,e) {
   const active=review&&R;
   placeReviewMessage(active);
-  for (const id of ["reviewSession","reviewTools"]) $("#"+id).hidden=!active;
+  $("#reviewSession").hidden=!active;
+  $("#reviewTools").hidden=true; // turning the board and the arrows are in the three dots
   $("#reviewMoves").hidden=!active||self||Boolean(e)||Boolean(R?.br);
-  $("#reviewActions").hidden=!active||self||Boolean(e?.fromTutor&&e.done);
+  $("#reviewActions").hidden=!active||self||!(R.br||e)||Boolean(e?.fromTutor&&e.done);
   const chart=$("#reviewChart");
   chart.hidden=!active||self||Boolean(e)||Boolean(R?.br)||!R?.an?.length;
   if (!active) return;
@@ -5647,7 +5741,6 @@ function renderReviewPresentation(review,self,e) {
   const position=uiText("Lance {index} de {total}",{index:idx,total})+" · "+(idx?recordMoveNumber(game,idx-1)+localizedNotation(game.mv[idx-1]):uiText("Posição inicial"));
   $("#reviewSessionText").textContent=game.eco?.join(" · ")||uiText("Partida da sessão");
   $("#reviewSessionPosition").textContent=R.br?uiText("Sua variante"):e?uiText("Exercício"):position;
-  $("#reviewPosition").textContent=$("#reviewSessionPosition").textContent;
   $("#reviewFlip").setAttribute("aria-pressed",String(flip));
   $("#pen").setAttribute("aria-pressed",String(pen));
   $("#reviewTop").querySelectorAll("[data-review-step]").forEach(button=>{
@@ -5664,8 +5757,19 @@ function renderReviewPresentation(review,self,e) {
   $("#reviewChartBody").innerHTML='<p class="review-chart-label">'+escapeHTML(label)+(provisional?' · '+uiText("Avaliação provisória"):"")+'</p><svg viewBox="0 0 300 104" aria-hidden="true" class="review-chart-svg"><path d="M8 52H292" stroke="var(--line)" fill="none"/><polyline points="'+points.map(p=>p.join(",")).join(" ")+'" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="'+points[idx][0]+'" cy="'+points[idx][1]+'" r="4" fill="var(--accent)"/></svg><p class="small">'+uiText("Perspectiva das brancas · escala visual limitada a ±6 peões")+'</p>';
 }
 function go(n) {
+  reviewAsked=true;
   if (tab!=="rev" || !R || R.br || R.exercise) return;
   R.idx=Math.max(0,Math.min(R.g.mv.length,n)); sel=null; show();
+}
+// A message about the move goes into its box, when the review has one: the summary stays.
+function reviewShow(html) {
+  const note=tab==="rev"&&$("#msg > .review-note");
+  if (!note) return msg(html);
+  note.hidden=false;
+  note.querySelector(".bb").innerHTML=html;
+  const voice=$("#msg .av"), first=note.querySelector(".review-head").firstElementChild;
+  if (voice&&first.nextElementSibling!==voice) first.after(voice);
+  if (R.tutor) {reviewSpoken="demo";speak(reviewNarration(),messageLanguage());}
 }
 function show() {
   const n=R.idx, j=R.an?.[n-1];
@@ -5680,26 +5784,14 @@ function show() {
     showStudy(n);
     return draw();
   }
-  let t=n?uiText("Lance {index} de {total}",{index:n,total:R.g.mv.length})+".":R.an?summary():R.g.mv.length&&!R.loading?uiText(autoAnalysis.state().enabled&&trainingGameEligible(R.g)&&H.indexOf(R.g)<TRAINING_GAME_LIMIT?"O tutor está lendo a partida. A revisão aparece aqui em instantes.":"Toque em Analisar, logo abaixo, para ver a revisão."):uiText("Selecione um lance na lista.");
+  let t=n?uiText("Lance {index} de {total}",{index:n,total:R.g.mv.length})+".":R.an?"":R.g.mv.length&&!R.loading?uiText(autoAnalysis.state().enabled&&trainingGameEligible(R.g)&&H.indexOf(R.g)<TRAINING_GAME_LIMIT?"O tutor está lendo a partida. A revisão aparece aqui em instantes.":"Toque em Analisar, logo abaixo, para ver a revisão."):uiText("Selecione um lance na lista.");
   const personal=historyColor(R.g);
-  let recommendation=null,studyLink=null,after=null;
-  if (!n&&R.an) {
-    if (personal&&trainingGameEligible(R.g)) {
-      after=analysesReady?tutorNextStep(tutorOwnGames().slice(0,TRAINING_GAME_LIMIT)):null;
-      t=tutorAfterGame(R.g,after)+t;
-    }
-    t+=criticalMoments();
-    const mistakes=R.an.filter((m,k)=>m.cls>=4&&personal===recordTurn(R.g,k));
-    const points=mistakes.length?tutorPointsOf(R.g):[];
-    if (points.length) t+='<p><b>'+uiText("Seus pontos de treino")+'</b></p>'+
-      points.map(([point,count])=>'<p>'+escapeHTML(tutorTitle(point))+' · '+count+'</p>').join("");
-    const provisional=R.an.filter(move=>move.provisional).length;
-    if (R.g.eco) t+='<p><b>'+escapeHTML(R.g.eco.join(" · "))+'</b></p>';
-    t+='<p class="review-engine">'+uiText("Motor: {name}",{name:STOCKFISH_SOURCE})+(provisional?' · '+uiText("Lances sem classificação definitiva: {count}",{count:provisional}):'')+'</p>';
-  }
+  let recommendation=null,studyLink=null,heading="";
+  const found=R.an?reviewHighlights():null;
   if (j) {
-    t=(j.cls===null?"":CL[moveClass(j)][0]+" ")+"<b>"+escapeHTML(localizedNotation(j.san))+"</b> · "+
+    heading=(j.cls===null?"":CL[moveClass(j)][0]+" ")+"<b>"+escapeHTML(localizedNotation(j.san))+"</b> · "+
       uiText(j.cls===null?"Avaliação provisória":CL[moveClass(j)][1]);
+    t="";
     const note=R.g.notes?.[n-1];
     if(note) t+="<p><b>"+uiText("Minha anotação antes do lance")+"</b><br>"+escapeHTML(note)+"</p>";
     if (R.tutor) {
@@ -5731,9 +5823,8 @@ function show() {
     }
   }
   if (n===R.g.mv.length&&R.g.finish) t+="<p><b>"+escapeHTML(uiText(R.g.finish.headline))+" · "+escapeHTML(uiText(R.g.finish.reason))+"</b></p>";
-  msg(t);
+  renderReview(t,heading,R.an?reviewSummaryHTML(found):null,found?.next);
   reviewConfirm.rest();
-  tutorBindAfter($("#msg"),R.g,after);
   tutorBindExplain();
   if ($("#reviewLoadRecurrence")) $("#reviewLoadRecurrence").onclick=async event=>{
     const button=event.currentTarget;
@@ -5756,6 +5847,7 @@ function show() {
   }
   if (studyLink) $("#reviewStudy").onclick=studyLink.open;
   renderAnalysisControls();
+  contentReportRefresh(document.body.dataset.focusView||"");
   $("#ml").innerHTML=R.g.mv.map((s,k)=>'<button type="button" data-review-ply="'+(k+1)+'" class="'+(k+1===n?"cur":"")+'"'+(k+1===n?' aria-current="step"':"")+' style="grid-column:'+(recordTurn(R.g,k)==="w"?1:2)+'" >'+
     recordMoveNumber(R.g,k)+escapeHTML(localizedNotation(s))+(R.an&&R.an[k].cls!==null?" "+CL[moveClass(R.an[k])][0]:"")+'</button>').join("");
   $("#ml").querySelectorAll("[data-review-ply]").forEach(button=>button.onclick=()=>{
@@ -5763,6 +5855,7 @@ function show() {
     $('[data-review-ply="'+ply+'"]')?.focus({preventScroll:true});
   });
   draw();
+  reviewSay();
   followReviewMove(n);
 }
 // The list goes along with the move being read. Drawn again on the same move, as when the analysis advances, it stays where the person left it.
@@ -5785,7 +5878,7 @@ function showBoardAgain() {
 function practiceNext() {
   const due=reviewEntries().filter(({x,k})=>reviewDue(x.drills?.[k]?.due)).sort((a,b)=>b.j.drop-a.j.drop)[0];
   if (!due) { $("#scan").textContent=uiText("Exercícios em dia para este tema."); return; }
-  openG(due.h); startExercise(due.k+1,true);
+  openG(due.h,{review:false}); startExercise(due.k+1,true);
 }
 function startExercise(n,fromHistory=false,prompt="",fromTutor=false,goal="") {
   const mateInOne=fromTutor&&goal==="mate-in-one";
@@ -5981,7 +6074,7 @@ const PIECE_SETS=[
 ownLook.load();
 const DEFAULT_PREFS={appearance:"auto",navStyle:"floating",palette:"original",board:"lm-verde",pieces:"atelier",
   seasonMode:"off",seasonTheme:"",language:"pt-BR",performance:navigator.deviceMemory<=2?"light":"balanced",
-  premove:"off",botDelay:"auto",sound:"on",boardScale:"full",showCaptures:"on",showRating:"on",motion:"auto",autoAnalysis:"on",tutorVoice:"auto",tutorReminder:"on",botName:"",textSize:"normal",prose:"justify",trainingMinutes:"20",trainingConfigured:"no",learnEntry:"path",quickMode:"bot",quickBot:"bia",quickTime:"10+0"};
+  premove:"off",botDelay:"auto",sound:"on",boardScale:"full",showCaptures:"on",showRating:"on",motion:"auto",autoAnalysis:"on",tutorVoice:"auto",reviewTutor:"on",tutorReminder:"on",botName:"",textSize:"normal",prose:"justify",trainingMinutes:"20",trainingConfigured:"no",learnEntry:"path",quickMode:"bot",quickBot:"bia",quickTime:"10+0"};
 const prefs={...DEFAULT_PREFS};
 let PREF_VALUES={};
 // A choice made on another device, or in another version, that does not exist here is left alone.
@@ -5991,7 +6084,7 @@ try {
   if(stored.palette==="ameixa")stored.palette="cobre";
   const sets=PREF_VALUES={
     seasonMode:SEASONAL_MODES,seasonTheme:["",...SEASONAL_THEMES.map(x=>x.id)],language:Object.keys(UI_LANGUAGES),appearance:["auto","light","dark"],navStyle:["floating","classic"],textSize:["normal","large","extra"],prose:["justify","start"],trainingMinutes:["10","20","40"],trainingConfigured:["no","yes"],learnEntry:["path","explore"],palette:APP_PALETTES.map(x=>x.id),board:BOARD_PALETTES.map(x=>x.id),
-    boardScale:["full","medium","small"],showCaptures:["on","off"],showRating:["on","off"],motion:["auto","off"],sound:["on","off"],autoAnalysis:["on","off"],tutorVoice:["auto","simple","ideas","lines"],tutorReminder:["on","off"],premove:["off","on"],botDelay:["auto","0","250","500","1000"],pieces:PIECE_SETS.map(x=>x.id),performance:Object.keys(PERFORMANCE_PROFILES),quickMode:[...PLAY_MODES.map(x=>x.id),"online"],quickBot:BOT_LEVELS.map(x=>x.id),
+    boardScale:["full","medium","small"],showCaptures:["on","off"],showRating:["on","off"],motion:["auto","off"],sound:["on","off"],autoAnalysis:["on","off"],tutorVoice:["auto","simple","ideas","lines"],tutorReminder:["on","off"],reviewTutor:["on","off"],premove:["off","on"],botDelay:["auto","0","250","500","1000"],pieces:PIECE_SETS.map(x=>x.id),performance:Object.keys(PERFORMANCE_PROFILES),quickMode:[...PLAY_MODES.map(x=>x.id),"online"],quickBot:BOT_LEVELS.map(x=>x.id),
     quickTime:TIME_CONTROLS.flatMap(x=>x.options.map(([min,inc])=>min+"+"+inc))
   };
   for (const key of Object.keys(sets)) if (sets[key].includes(stored[key])) prefs[key]=stored[key];
@@ -6231,6 +6324,7 @@ const SETTINGS_LABEL_ICONS={
   navStyle:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="14" width="12" height="4" rx="2"/>',
   tutorVoice:'<path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5"/>',
   autoAnalysis:'<path d="M3 3v18h18M7 15l3-4 3 2 5-7"/>',
+  reviewTutor:LEARN_ICONS.learn,
   tutorReminder:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',
   boardScale:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M13 7h4v4M17 7l-5 5M11 17H7v-4M7 17l5-5"/>',
   showCaptures:'<circle cx="12" cy="7" r="3"/><path d="M9 11h6M10.500 11c0 3-1 5-2.500 7h8c-1.500-2-2.500-4-2.500-7M6 21h12"/>',
@@ -6327,6 +6421,7 @@ function showSettings() {
     '<p>'+uiText("Vale para as análises do tutor. Leve é mais rápido e gasta menos bateria. Máximo procura mais fundo e demora mais.")+'</p></section>'+
     '<section class="settings-card"><h2>'+uiText("Tutor")+'</h2>'+
     plain("tutorVoice","Como o tutor explica",TUTOR_VOICE_NAMES.map(([id,label])=>opt(id,uiText(label),"tutorVoice")).join(""))+
+    toggle("reviewTutor","Tutor na revisão da partida")+
     toggle("autoAnalysis","Análise automática das partidas")+
     '<p>'+uiText("Depois de cada partida, o tutor analisa sozinho e em silêncio. Ele para quando você joga ou estuda, com bateria fraca e com o app fechado.")+'</p>'+
     toggle("tutorReminder","Lembrete antes de jogar")+'</section>'+
@@ -6405,7 +6500,7 @@ function showSettings() {
 
   $("#gameDefaults").onclick=event=>{
     if(prefs.performance!==DEFAULT_PREFS.performance)evaluations.clear();
-    for(const key of ["performance","tutorVoice","autoAnalysis","tutorReminder","premove","botDelay","sound","boardScale","showCaptures","showRating"]){
+    for(const key of ["performance","tutorVoice","reviewTutor","autoAnalysis","tutorReminder","premove","botDelay","sound","boardScale","showCaptures","showRating"]){
       prefs[key]=DEFAULT_PREFS[key];
       showPref(panel.querySelector('[data-pref="'+key+'"]'));
     }
@@ -6484,9 +6579,9 @@ function ui() {
     if (heading.parentElement!==$("#competitionTitle")) $("#competitionEyebrow").after(heading);
   } else if (heading.parentElement!==$("#appMain")) $("#appMain").prepend(heading);
   screenBack();
-  const focused=playing&&concentration&&!outcome&&!boardFlat.fits();
+  const focused=(playing&&!outcome||review&&Boolean(R))&&concentration&&!boardFlat.fits();
   $("#appMain").classList.toggle("concentration",focused);
-  $("#focusBoard").hidden=!playing||Boolean(outcome);
+  $("#focusBoard").hidden=(!playing||Boolean(outcome))&&!(review&&focused);
   $("#focusBoard").setAttribute("aria-pressed",String(focused));
   $("#focusBoard").textContent=uiText(focused?"Sair do modo concentração":"Modo concentração");
   $("#appMain").classList.toggle("lesson-workspace",lesson);
@@ -6571,7 +6666,7 @@ function ui() {
   $("#bm").hidden=!review||!R?.br;
   $("#tut").hidden=Boolean(e)||self||!R?.an&&!R?.br; // before the analysis there is nothing to explain
   $("#br").hidden=self;
-  $("#reviewPhases").hidden=!review||Boolean(e)||Boolean(R?.br);
+  $("#reviewPhases").hidden=!self; // the way back from the own analysis; going to it is in the three dots
   $("#studyPanel").hidden=!self;
   $("#analysisStatus").hidden=self||Boolean(e)||Boolean(R?.br);
   $("#selfReview").classList.toggle("on",self);
@@ -6737,11 +6832,12 @@ $("#reviewTop").querySelectorAll("[data-review-step]").forEach(button=>button.on
   go(({start:0,previous:R.idx-1,next:R.idx+1,end:R.g.mv.length})[step]);
   if (button.disabled) $("#reviewTop button:enabled")?.focus({preventScroll:true});
 });
-$("#reviewFlip").onclick=()=>{flip=!flip;sel=null;draw();};
+function flipReview() {flip=!flip;sel=null;draw();}
+$("#reviewFlip").onclick=flipReview;
 $("#selfReview").onclick=()=>switchReview(true);
 $("#engineReview").onclick=()=>switchReview(false);
 $("#tut").onclick=()=>{R.tutor=!R.tutor;if(!R.tutor) deviceVoice.stop();if(R.br)ui();else show()};
-$("#br").onclick=()=>{
+function playFromHere() {
   if (R.exercise) return endExercise();
   if (R.br) {TK++;lock=false;R.br=false;R.loading=false;return show()}
   if (g.game_over()) {
@@ -6752,18 +6848,20 @@ $("#br").onclick=()=>{
   R.br=true; arrows=[]; hint=null; sel=null; TK++;
   msg(uiText("Teste outra ideia a partir desta posição.")); draw();
   if (R.tutor) evalFen(g.fen());
-};
+}
+$("#br").onclick=playFromHere;
 $$("#bm button").forEach(b=>b.onclick=()=>{
   if (lock) return;
   R.bm=b.dataset.b;
   $$("#bm button").forEach(x=>x.classList.toggle("on",x===b));
 });
-$("#focusBoard").onclick=()=>{
+function toggleConcentration() {
   concentration=!concentration;
   draw();
   $("#appMain").scrollTop=0;
   $('#board [tabindex="0"]')?.focus({preventScroll:true});
-};
+}
+$("#focusBoard").onclick=toggleConcentration;
 // In-memory return destination for the account hub, not a global history stack.
 function returnFromAccount() {
   if (welcomeAuth) return returnToWelcome();

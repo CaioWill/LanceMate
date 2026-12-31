@@ -6,6 +6,7 @@ const RECOGNITION_RULES=Object.freeze({torneio:{version:1,goal:1,source:"tournam
   siciliana:{version:1,goal:5,source:"local-game"},italiana:{version:1,goal:5,source:"local-game"},francesa:{version:1,goal:5,source:"local-game"},najdorf:{version:1,goal:3,source:"local-game"},
   fundamentos:{version:1,goal:3,source:"study-task"},calculo:{version:1,goal:3,source:"study-task"},garfo:{version:1,goal:3,source:"study-task"},finais:{version:1,goal:4,source:"study-task"},aplicacao:{version:1,goal:2,source:"study-task"},defesa:{version:1,goal:3,source:"study-task"},revisao:{version:1,goal:3,source:"study-task"},evolucao:{version:1,goal:2,source:"study-task"},cavalos:{version:1,goal:3,source:"study-task"},estrategia:{version:1,goal:3,source:"study-task"},mate:{version:1,goal:3,source:"study-task"},impossivel:{version:1,goal:3,source:"study-task"},
   "en-unidade":{version:1,goal:1,source:"course"},"en-meio":{version:1,goal:1,source:"course"},"en-completo":{version:1,goal:1,source:"course"},"en-frases":{version:1,goal:1,source:"course"},"en-palavras":{version:1,goal:1,source:"course"},"en-livro":{version:1,goal:1,source:"course"},"en-serie":{version:1,goal:1,source:"course"},"en-fala":{version:1,goal:1,source:"course"},"en-ligacao":{version:1,goal:1,source:"course"},"en-dias":{version:1,goal:1,source:"course"},
+  "platina-xadrez":{version:1,goal:1,source:"course"},"platina-ingles":{version:1,goal:1,source:"course"},"platina-lancemate":{version:1,goal:1,source:"course"},
   "dias-semana":{version:1,goal:1,source:"course"},"dias-mes":{version:1,goal:1,source:"course"},"dias-cem":{version:1,goal:1,source:"course"},"dias-ano":{version:1,goal:1,source:"course"}});
 const RECOGNITION_DEPENDENCIES=Object.freeze({"local-game":"rules-engine,history-write","library-exercise":"library-exercise,library-write","study-task":"study-exercise,study-write",tournament:"tournament-engine,arena-session",course:"course-tutor,course-store"});
 const RECOGNITION_PROOFS=["issued-grant+authenticated-read+source-v1","device+source-v1"];
@@ -35,16 +36,19 @@ function recognitionMore(data,id,fact){
   return recognitionRose(id,award.date,before,before+1);
 }
 // How many, whoever counts: the ledger, the course or the server. Null when it cannot be known now.
-function recognitionCount(item,data,course=item.course?courseFacts():null,server=recognitionServer()){
+function recognitionCount(item,data,course=item.course&&!item.platinum?courseFacts():null,server=recognitionServer()){
+  if(item.platinum)return platinumParts(item.id,data).reduce((sum,[,done,total])=>sum+Math.min(done,total),0);
   if(item.course)return Math.max(course?.[item.id]??0,data.awards.find(a=>a.id===item.id)?.best??0);
   if(item.authority==="local")return recognitionTold(data,item.id);
   return server?.counts[item.id]===undefined?null:Math.max(server.counts[item.id],server.best?.[item.id]??0);
 }
+/* A medal that was joined to another one (merged) stays as its silver: who had it keeps that metal, and what it gave. */
+const recognitionHeld=(item,data,date)=>Math.max(recognitionKept(item.id,date),RECOGNITION_CATALOG.some(old=>old.merged===item.id&&recognitionAwards(data).some(a=>a.id===old.id))?2:0);
 // 0 without the medal; 1, 2 or 3 in a medal with levels.
 function recognitionLevel(item,data,count=recognitionCount(item,data)){
   const grant=recognitionAwards(data).find(a=>a.id===item.id);
   if(!grant||!item.levels)return 0;
-  return Math.max(1,recognitionStep(item.id,count||0),recognitionKept(item.id,grant.date));
+  return Math.max(1,recognitionStep(item.id,count||0),recognitionHeld(item,data,grant.date));
 }
 // Last unlocks read from the ledger, so a cosmetic stays selectable offline. Cosmetic only; never an authority.
 function recognitionRemember(data,key){
@@ -76,7 +80,8 @@ async function recognitionAsk(scope){
   const last=recognitionServer(scope.key),best=Object.fromEntries(Object.keys(counts).map(id=>[id,Math.max(counts[id],last?.best?.[id]??0,last?.counts?.[id]??0)]));
   const up=({id,date})=>last&&recognitionRose(id,date,Math.max(last.best?.[id]??0,last.counts?.[id]??0),best[id]??0);
   try{localStorage.setItem(RECOGNITION_SERVER,JSON.stringify({key:scope.key,badge:answer.badge||"",counts,best,awards}))}catch(_){}
-  return awards.filter(a=>!before.some(x=>x.id===a.id)||up(a));
+  // The joined one is not told: the medal it became part of tells that it went up.
+  return awards.filter(a=>!RECOGNITION_CATALOG.find(item=>item.id===a.id).merged&&(!before.some(x=>x.id===a.id)||up(a)));
 }
 const recognitionIssued=new WeakMap(),recognitionDenied=new WeakSet();
 let recognitionGeneration=0,recognitionExpiry=0,recognitionDB=null,recognitionGame=null,recognitionView=null,recognitionNotice=null,recognitionPending=false,recognitionPresenting=false;
@@ -193,7 +198,10 @@ function recognitionValidate(data,key){
   if(new Set(data.awards.map(a=>a.id)).size!==data.awards.length)throw new Error("Recognition duplicate award");
   // Presentation fields remain strictly scoped to awards really earned.
   data.showcase??=[];data.avatar??="";data.frame??="";data.title??="";
-  const earned=new Set(recognitionAwards(data,key).map(a=>a.id)),kept=RECOGNITION_CATALOG.filter(a=>a.authority==="server"&&!earned.has(a.id));
+  const earned=new Set(recognitionAwards(data,key).map(a=>a.id));
+  // A joined medal left in the showcase is shown as the one it became.
+  if(Array.isArray(data.showcase))data.showcase=[...new Set(data.showcase.map(id=>{const into=RECOGNITION_CATALOG.find(a=>a.id===id)?.merged;return into&&earned.has(into)?into:id;}))];
+  const kept=RECOGNITION_CATALOG.filter(a=>a.authority==="server"&&!earned.has(a.id));
   // The answer of the server can be gone from this device: what depended on it goes back to the default.
   if(Array.isArray(data.showcase))data.showcase=data.showcase.filter(id=>!kept.some(a=>a.id===id));
   for(const field of ["avatar","frame","title"])if(kept.some(a=>a.reward===field+":"+data[field])&&!RECOGNITION_CATALOG.some(a=>a.reward===field+":"+data[field]&&earned.has(a.id)))data[field]="";

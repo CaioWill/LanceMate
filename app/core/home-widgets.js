@@ -7,8 +7,8 @@ const homeWidgets=(()=>{
   function tell() {
     clearTimeout(timer);timer=0;
     if (!bridge()?.widgetDays) return;
-    const {last,lastRun,best,lastWeek}=studyDays.state(),steps=readSaved(KEY,null);
-    const text=JSON.stringify({last,run:lastRun,best,week:lastWeek,next:String((record(steps)&&steps[appShell.course()])||"")});
+    const {last,lastRun,best,lastWeek,since}=studyDays.state(),steps=readSaved(KEY,null);
+    const text=JSON.stringify({last,run:lastRun,best,week:lastWeek,since,next:String((record(steps)&&steps[appShell.course()])||"")});
     if (text!==told&&bridge().widgetDays(text)) told=text;
   }
   const soon=()=>{timer||=setTimeout(tell,400);};
@@ -20,11 +20,13 @@ const homeWidgets=(()=>{
     soon();
   }
   /* The Administration: quantities only, and only the ones the panel gave to this person. An area that is not theirs does not travel. */
-  function admin(user,found) {
+  function admin(user,found,confirmed) {
     const numbers=Object.fromEntries(["content","ideas","seals","money"].filter(name=>Number.isSafeInteger(found?.[name])&&found[name]>=0).map(name=>[name,found[name]]));
-    if (user) bridge()?.widgetAdmin?.(JSON.stringify({user,...numbers}));
+    // confirmed: when the code of the authenticator was accepted. The widget keeps the numbers for one day from then.
+    if (user&&confirmed>0) bridge()?.widgetAdmin?.(JSON.stringify({user,confirmed,...numbers}));
   }
-  /* Who belongs to the team, or "" for nobody: signed out, another account, or out of the team. The numbers go away with it. */
+  const adminOffline=user=>{if (user) bridge()?.widgetAdmin?.(JSON.stringify({user,offline:true}));};
+  /* Who belongs to the team,adminOffline, or "" for nobody: signed out, another account, or out of the team. The numbers go away with it. */
   const team=user=>bridge()?.widgetAdminFor?.(user||"");
   /* The puzzle of the day. Two weeks are prepared at a time, only while the widget is on the home screen: positions of the level of
      the person that they have not solved, and the pieces and the board they chose, as pictures. */
@@ -83,5 +85,5 @@ const homeWidgets=(()=>{
   window.addEventListener("study-days",soon);
   document.addEventListener("visibilitychange",()=>{if (document.hidden) {tell();void puzzles();} else soon();}); // the course may have changed
   soon();
-  return {next,go,admin,team};
+  return {next,go,admin,adminOffline,team};
 })();

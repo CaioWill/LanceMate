@@ -23,6 +23,7 @@ function englishFacts() {
     "en-palavras":Object.values(box(saved.cards)).filter(card=>card?.lv>=3).length,
     "en-livro":Object.keys(ends).filter(id=>size(book[id]?.done)>=ends[id]).length,
     "en-serie":size(box(saved.serie).s1?.done),
+    "en-episodios":size(box(saved.serie).s1?.done)+size(box(saved.serie).s2?.done),
     "en-fala":size(box(saved.fala).done),
     "en-ligacao":Array.isArray(saved.calls?.u)?saved.calls.u.length:0,
     "en-dias":Object.values(box(saved.M?.days)).filter(day=>day?.n>0).length
@@ -30,6 +31,24 @@ function englishFacts() {
 }
 // The days in a row are of the two courses: the longest row ever counts, so a day without a lesson takes no medal away.
 const courseFacts=()=>{const {best}=studyDays.state();return {...englishFacts(),"dias-semana":best,"dias-mes":best,"dias-cem":best,"dias-ano":best};};
+/* The three platinums. Each is a list of parts with their real totals: [name, done, total]. None counts another platinum of its own kind,
+   the thank you of who supports, or what only the first ones can earn: there is no circle and nothing that nobody can reach. */
+const platinumEligible=()=>RECOGNITION_CATALOG.filter(item=>!item.platinum&&!item.thanks&&!item.merged&&!item.limited);
+function platinumParts(id,data) {
+  if (id==="platina-xadrez") {
+    let done=0;try {done=coursePath().done;} catch(_) {}
+    let answered=0;try {answered=diagnosticAnswers().filter(answer=>answer!=="skipped").length;} catch(_) {}
+    return [["Passos do caminho",done,COURSE_PATH.reduce((sum,stage)=>sum+stage.steps.length,0)],["Perguntas do diagnóstico",answered,DIAGNOSTIC_TASKS.length]];
+  }
+  const facts=courseFacts();
+  if (id==="platina-ingles") return [["Unidades",facts["en-completo"]??0,58],["Livros",facts["en-livro"]??0,3],["Episódios",facts["en-episodios"]??0,12],["Frases faladas",facts["en-fala"]??0,300]];
+  const awards=data?recognitionAwards(data):[], has=name=>awards.some(award=>award.id===name), eligible=platinumEligible();
+  const top=eligible.filter(item=>has(item.id)&&(!item.levels||recognitionLevel(item,data,recognitionCount(item,data,item.course?facts:null))===item.levels.length));
+  return [["Platina de Xadrez",has("platina-xadrez")?1:0,1],["Platina de Inglês",has("platina-ingles")?1:0,1],["Medalhas no nível máximo",top.length,eligible.length]];
+}
+// The goal of a platinum is the sum of its real totals, so it follows the course when the course grows.
+for (const item of RECOGNITION_CATALOG) if (item.platinum) Object.defineProperty(item,"goal",{enumerable:true,get:()=>item.id==="platina-lancemate"?2+platinumEligible().length:
+  item.id==="platina-ingles"?373:COURSE_PATH.reduce((sum,stage)=>sum+stage.steps.length,0)+DIAGNOSTIC_TASKS.length});
 async function recognitionRise(scope,id,count,tell=true) {
   const up=await recognitionTransaction(scope,data=>{
     const award=data.awards.find(award=>award.id===id);
@@ -42,12 +61,16 @@ async function recognitionRise(scope,id,count,tell=true) {
   if (typeof syncTouch==="function") syncTouch("awards");
   if (tell&&recognitionCurrent(scope)) {recognitionPending=true;if (tab==="achievements") renderAchievements();else recognitionMaybeCelebrate();}
 }
-async function recognitionCourse() {
+// platinumOnly: with an account, opening the page does not bring by itself what was done on the device without it.
+async function recognitionCourse(platinumOnly=false) {
   try {
     const facts=courseFacts();
-    for (const item of RECOGNITION_CATALOG) if (item.course&&facts[item.id]>=item.goal) {
+    // The platinum of everything comes last in the catalogue: it sees the other two already given.
+    for (const item of RECOGNITION_CATALOG) if (item.course&&(item.platinum||!platinumOnly&&facts[item.id]>=item.goal)) {
       const scope=recognitionPlace()||recognitionOnDevice();if (!scope) return;
-      const award=(await recognitionTransaction(scope)).awards.find(award=>award.id===item.id), count=facts[item.id];
+      const data=await recognitionTransaction(scope), award=data.awards.find(award=>award.id===item.id);
+      const count=item.platinum?recognitionCount(item,data):facts[item.id];
+      if (count<item.goal) continue;
       if (award) {
         // The medal went up: the count of now stays with it, so the level does not depend on the course staying on this device.
         if (recognitionStep(item.id,count)>recognitionStep(item.id,award.best??item.goal)) await recognitionRise(scope,item.id,count);

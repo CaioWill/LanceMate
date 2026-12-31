@@ -65,16 +65,16 @@ function cria({ia,abreIA=async()=>{},fechaIA=()=>{},abreVoz,abreOuvido,tap="core
  /* abre a voz e o ouvido antes: chamado quando a pessoa escolhe com quem falar, para o telefone tocar pouco */
  let abrindo=null,abrindoK="",feita=null;
  /* a conversa também fica pronta antes: a IA lê o pedido inteiro enquanto a voz e o ouvido abrem */
- function monta({pessoa,minutos=5,unidade=1,livre=false,memoria=[]}){const Q=root.PessoasChamada,k=JSON.stringify([pessoa,minutos,unidade,livre,memoria]);if(feita&&feita.k===k)return feita;if(feita&&!viva)cerebro.para();
-  const t0=performance.now(),n=root.Chamada.cria({cerebro,unidade,temas:root.TemasChamada,tema:livre?Q.LIVRE:null,memoria,...Q.paraMotor(pessoa,minutos)}),f=feita={k,c:n};f.p=Promise.resolve(abreIA()).then(()=>feita===f?n.toca():null).then(()=>nota("aqueceu",Math.round(performance.now()-t0)));f.p.catch(()=>{if(feita===f)feita=null;});return f;}
+ function monta({pessoa,minutos=5,unidade=1,livre=false,perguntas=null,memoria=[]}){const Q=root.PessoasChamada,k=JSON.stringify([pessoa,minutos,unidade,livre,perguntas,memoria]);if(feita&&feita.k===k)return feita;if(feita&&!viva)cerebro.para();
+  const t0=performance.now(),n=root.Chamada.cria({cerebro,unidade,temas:root.TemasChamada,tema:livre?Q.LIVRE:perguntas?{...root.TemasChamada[unidade-1],perguntas,curso:true}:null,memoria,...Q.paraMotor(pessoa,minutos)}),f=feita={k,c:n};f.p=Promise.resolve(abreIA()).then(()=>feita===f?n.toca():null).then(()=>nota("aqueceu",Math.round(performance.now()-t0)));f.p.catch(()=>{if(feita===f)feita=null;});return f;}
  function prepara(pessoa,unidade=1,o=null){if(o&&!viva)monta({...o,pessoa,unidade});const Q=root.PessoasChamada,d=Q.pausaVoz(unidade),k=Q.P[pessoa].voz+d;if(abrindo&&abrindoK===k)return abrindo;abrindoK=k;
   const t0=performance.now(),p=abrindo=Promise.all([ouvidoPronto(),abreVoz(Q.P[pessoa].voz,d),abreIA()]).then(([,t])=>{nota("preparou",Math.round(performance.now()-t0));return t;});p.catch(()=>{if(abrindo===p)abrindo=null;});return p;}
  let ouvidoP=null;function ouvidoPronto(){return ouvidoP=ouvidoP||(async()=>{W=await abreOuvido();W.onmessage=({data})=>{const e=esp.get(data.id);esp.delete(data.id);if(e)data.ok?e[0](data):e[1](new Error(data.erro));};await pede({tipo:"abre",base:W.base,fios:2});await pede({tipo:"ouve",som:new Float32Array(32000)});})().catch(e=>{ouvidoP=null;throw e;});}
- async function liga({pessoa,minutos=5,unidade=1,livre=false,memoria=[],avisos}){
+ async function liga({pessoa,minutos=5,unidade=1,livre=false,perguntas=null,memoria=[],avisos}){
   aviso=avisos||{};const eu=++sessao;FALAS.length=0;const t0=performance.now(),Q=root.PessoasChamada,p=Q.P[pessoa];aviso.chamando&&aviso.chamando();
   try{
    voz=p.voz;
-   const f=monta({pessoa,minutos,unidade,livre,memoria});tts=await prepara(pessoa,unidade);if(eu!==sessao)return;
+   const f=monta({pessoa,minutos,unidade,livre,perguntas,memoria});tts=await prepara(pessoa,unidade);if(eu!==sessao)return;
    const temMic=await abreMic(eu);if(eu!==sessao){fechaMic();return;}
    await f.p;if(eu!==sessao){return;}c=f.c;feita=null;
    const falta=1800-(performance.now()-t0);if(falta>0)await espera(falta);if(eu!==sessao)return;

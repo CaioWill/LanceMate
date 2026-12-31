@@ -13,7 +13,7 @@ const DIFFERENT={
   tiles:{chess:["Jogo"],english:["Inglês"]},
   titles:{ // títulos dentro das Configurações
     chess:["Atelier · Verde LanceMate · Original","Tabuleiro e peças","Jogo","Desempenho","Tutor","Vozes","Bot adaptativo","Durante a partida","Atalho de partida","Arquivo de partida","Documento de estudo"],
-    english:["Inglês","Vozes","Escrita com caneta","Estudo","Treino de fala","Recomeçar"]},
+    english:["Inglês","Vozes","Escrita com caneta","Plano de hoje","Estudo","Treino de fala","Recomeçar"]},
   notices:{chess:["Convites","Partidas","Torneios","Jogadores seguidos"],english:[]}
 };
 (async()=>{
@@ -65,7 +65,7 @@ const DIFFERENT={
     /* tudo na mesma página: nada recarrega entre um curso e outro, e o que a pessoa fez continua */
     {
       const page=await open("english",{language:"pt-BR"}),frame=await frameOf(page);let loads=0;page.on("load",()=>loads++);
-      await frame.locator("[data-a=focus]").click();assert.equal(await page.locator("#appNav").isVisible(),false,"no exercício, o topo e o menu saem");assert.equal(await page.locator("#appHeader").isVisible(),false);
+      await frame.locator("[data-a=focus]").click();await page.locator("#appNav").waitFor({state:"hidden"});assert.equal(await page.locator("#appNav").isVisible(),false,"no exercício, o topo e o menu saem");assert.equal(await page.locator("#appHeader").isVisible(),false);
       assert.equal(await page.evaluate(()=>lanceNativeBack()),true);await page.locator("#appNav").waitFor();
       const y=await frame.evaluate(()=>{const main=document.querySelector(".en-main");main.scrollTop=300;return main.scrollTop;});
       await page.locator("#appNav [data-t=more]").click();await page.locator("#moreSettings").click();await page.locator("#englishSize").waitFor({state:"attached"});const part=id=>page.evaluate(id=>settingsPages.open(id),id);await part("settingsLook");

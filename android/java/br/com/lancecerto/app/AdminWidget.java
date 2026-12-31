@@ -21,10 +21,10 @@ import org.json.JSONObject;
 /**
  * The Administration on the home screen: quantities only, of the areas this person may see. Never a name, a message or
  * an address: anything that is not a number is refused here. The page writes them when the Administration is open; with
- * the app closed they stay as they were read, so the moment of the reading is always there, and after a week they go away.
+ * the app closed they stay as they were read, so the moment of the reading is always there, and one day after the code
+ * of the authenticator they go away. The widget holds no key of the account and asks the network for nothing.
  */
 public final class AdminWidget extends AppWidgetProvider {
-    private static final long DAY = 86400000L, KEPT = 7 * DAY;
     private static final String[] NAMES = {"content", "ideas", "seals", "money"};
     private static final int[] ROWS = {R.id.row0, R.id.row1, R.id.row2, R.id.row3};
     private static final int[] VALUES = {R.id.value0, R.id.value1, R.id.value2, R.id.value3};
@@ -34,13 +34,23 @@ public final class AdminWidget extends AppWidgetProvider {
             R.drawable.widget_icon_seals, R.drawable.widget_icon_support};
     private static final int[] WORDS = {R.string.widget_admin_content, R.string.widget_admin_ideas, R.string.widget_admin_seals, R.string.widget_admin_money};
 
-    /** From the page: {"user":id,"content":n,"ideas":n,"seals":n,"money":cents}. An area the person may not see does not come. */
+    /** From the page: {"user":id,"confirmed":ms,"content":n,"ideas":n,"seals":n,"money":cents}. An area the person may not see
+        does not come. {"user":id,"offline":true} only says that the last try did not reach the server. */
     static boolean write(Context context, String json) {
         try {
             JSONObject told = new JSONObject(json);
             String user = told.getString("user");
             if (!user.matches("[0-9a-fA-F-]{36}")) return false;
-            SharedPreferences.Editor edit = stored(context).edit().clear().putString("user", user).putLong("at", System.currentTimeMillis());
+            if (told.optBoolean("offline")) {
+                SharedPreferences saved = stored(context);
+                if (!user.equals(saved.getString("user", ""))) return false;
+                saved.edit().putBoolean("offline", true).apply();
+                refresh(context);
+                return true;
+            }
+            long now = System.currentTimeMillis(), until = AdminPlan.until(now, told.optLong("confirmed", 0));
+            if (until == 0) return false;
+            SharedPreferences.Editor edit = stored(context).edit().clear().putString("user", user).putLong("at", now).putLong("until", until);
             for (String name : NAMES) {
                 if (!told.has(name)) continue;
                 Object value = told.get(name);
@@ -76,7 +86,7 @@ public final class AdminWidget extends AppWidgetProvider {
         if (manager == null) return;
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, AdminWidget.class));
         for (int id : ids) manager.updateAppWidget(id, draw(context, manager.getAppWidgetOptions(id)));
-        // Drawn again every day, also with the app closed: old numbers must really go away.
+        // Drawn again when the day of the code ends, also with the app closed: old numbers must really go away.
         DaysWidget.midnight(context, AdminWidget.class, ids.length > 0);
     }
 
@@ -104,9 +114,10 @@ public final class AdminWidget extends AppWidgetProvider {
     private static RemoteViews draw(Context context, Bundle options) {
         SharedPreferences saved = stored(context);
         Context words = Notifier.localized(context);
-        if (saved.contains("at") && System.currentTimeMillis() - saved.getLong("at", 0) >= KEPT) saved.edit().clear().apply();
         long now = System.currentTimeMillis(), at = saved.getLong("at", 0);
-        boolean fresh = at > 0 && now >= at && now - at < KEPT;
+        boolean fresh = AdminPlan.shows(now, at, saved.getLong("until", 0));
+        // Over: the numbers do not stay on the device either.
+        if (!fresh && saved.contains("at") && now >= at) saved.edit().clear().apply();
         int width = DaysWidget.width(context, options), height = DaysWidget.height(context, options);
         int available = 0;
         for (String key : NAMES) if (fresh && saved.contains(key)) available++;
@@ -146,13 +157,19 @@ public final class AdminWidget extends AppWidgetProvider {
             shown++;
         }
         String foot = shown == 0 ? words.getString(R.string.widget_admin_empty)
-                : words.getString(R.string.widget_admin_read, now - at < DAY ? DateFormat.getTimeFormat(context).format(new Date(at))
-                        : DateFormat.getDateFormat(words).format(new Date(at)));
+                : words.getString(saved.getBoolean("offline", false) ? R.string.widget_admin_offline : R.string.widget_admin_read,
+                        DateFormat.getTimeFormat(context).format(new Date(at)));
         view.setTextViewText(R.id.title, words.getString(R.string.widget_admin_name));
         view.setTextViewText(R.id.foot, foot);
         view.setContentDescription(R.id.widget, spoken.append(foot));
         view.setOnClickPendingIntent(R.id.widget, DaysWidget.open(context, "widgetadmin"));
         return view;
+    }
+
+    /** The end of the day of the code, when it comes before the given moment. */
+    static long nextChange(Context context, long otherwise) {
+        long until = stored(context).getLong("until", 0);
+        return until > System.currentTimeMillis() ? Math.min(until, otherwise) : otherwise;
     }
 
     private static SharedPreferences stored(Context context) {

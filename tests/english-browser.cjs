@@ -67,7 +67,7 @@ const ok=t=>console.log("ok "+t);
     ok("troca de curso nos dois sentidos");
 
     /* 1b. Começo: escolher, depois montar, depois escrever; escolher errado mostra o sentido e a frase volta */
-    await seed(p,{v:2,unit:"c1"});await p.reload();await p.locator(".en-path").waitFor();await tap(p,"serie","[data-s=A]");
+    await seed(p,{v:2,unit:"c1",steps:{c1:6},cards:Object.fromEntries(["student","teacher","doctor","nurse","driver"].map(id=>[id,{lv:3,due:Date.now()+864e5,n:3,err:0}]))});await p.reload();await p.locator(".en-path").waitFor();await tap(p,"serie","[data-s=A]");
     const at=()=>p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,it=Z.items[Z.i];return {k:it.k,id:it.id,n:Z.items.length};});
     let it=await at();assert.equal(await p.locator("[data-a=chosen]").count(),3);assert.equal(await p.locator("#ans").count(),0);
     await choose(p,`[data-a=chosen]:not([data-i="${it.id}"])`);assert.match(await foot(p),/quer dizer/);assert.match(await foot(p),/volta no fim/);
@@ -92,7 +92,7 @@ const ok=t=>console.log("ok "+t);
     }
     await tap(p,"mode","[data-m=escrever]");await p.locator("#ans").waitFor();assert.equal((await D(p)).modes.c1,"escrever");assert.notEqual((await D(p)).mode,"montar");
     ok("Começo: escolher, montar e escrever");
-    await seed(p,{v:2});await p.reload();await p.locator(".en-hero").waitFor();
+    await seed(p,{v:2,unit:"c1",steps:{c1:6},plan:{n:5,ts:Date.now()}});await p.reload();await p.locator(".en-hero").waitFor();
 
     /* 2. cartões: quatro níveis, quase, erro e volta no outro dia */
     const cards=async(resp={})=>{                  // responde a sessão inteira; resp[id] = primeira resposta diferente
@@ -115,14 +115,16 @@ const ok=t=>console.log("ok "+t);
       return seen;
     };
     await tap(p,"focus");
+    await p.waitForFunction(()=>EnglishStore.data.ses?.items.length);
     const r1={2:w=>w.slice(0,-1)+(w.endsWith("x")?"z":"x")},s1=await cards(r1);
     assert.deepEqual([...new Set(s1)].sort(),[0,1,2],"primeiro dia: conhecer, reconhecer, lembrar");
     assert.match(r1.saw[0],/Quase lá!/);assert.match(r1.saw[0],/Olhe a letra/);
     let d=await D(p);assert.equal(Object.keys(d.cards).length,5);
     assert.deepEqual(Object.values(d.cards).map(o=>o.lv).sort(),[2,3,3,3,3],"quatro prontos para a frase; o que saiu quase certo não sobe no mesmo dia");
     await p.reload();await p.locator(".en-hero").waitFor();
-    await days(p,1.1);await p.reload();await p.locator(".en-hero h2",{hasText:"Cartões de hoje"}).waitFor();
+    await days(p,1.1);await p.reload();await p.locator(".en-hero h2",{hasText:"Revisão de hoje"}).waitFor();
     await tap(p,"focus");
+    await p.waitForFunction(()=>EnglishStore.data.ses?.items.length);
     const r2={3:()=>"zebra"},s2=await cards(r2);
     assert(s2.includes(3),"segundo dia: usar na frase");assert.match(r2.saw[0],/Quase lá!|Vamos ver juntos/);assert.match(r2.saw[0],/aluguel|“|[A-Z]/,"mostra a palavra certa e a tradução");
     d=await D(p);assert(Object.keys(d.M.pts).some(k=>k.startsWith("w:")),"palavra errada entra no mapa do tutor");
@@ -155,6 +157,12 @@ const ok=t=>console.log("ok "+t);
     }
     d=await D(p);assert.equal(d.steps["1"],6);assert.equal(Object.keys(d.M.pts).filter(k=>d.M.pts[k].err).length,1);
     ok("teoria completa");
+    // As séries abertas abaixo pressupõem o vocabulário e as regras disponíveis.
+    await p.evaluate(()=>{const d=EnglishStore.data;
+      for(const id of EnglishPlan.order)d.cards[id]={lv:3,due:Date.now()+60*864e5,n:3,err:0};
+      for(const u of EnglishIndex)d.steps[u.id]=6;
+      EnglishStore.save();
+    });
 
     /* 5. escrever: erro com causa, corrigir, reforço em outra frase, resposta sem sentido */
     await tap(p,"serie","[data-s=A]");
@@ -173,8 +181,8 @@ const ok=t=>console.log("ok "+t);
     /* 5b. resposta que o corretor não conhece, mas sem erro: as duas frases lado a lado, sem contar falha */
     const list=require("fs").readFileSync(__dirname+"/english-right.txt","utf8").trim().split("\n").map(l=>[l.slice(0,l.indexOf("|")),l.slice(l.indexOf("|")+1)]);let may=null;
     for(let n=0;n<12&&!may;n++){
-      may=await p.evaluate(list=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id);return list.filter(l=>l[0]===id).map(l=>l[1]).find(r=>EnglishTutor.analyze(r,s).state==="talvez")||null;},list);
-      if(!may){await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;}));await tap(p,"check");await tap(p,"next");}
+      may=await p.evaluate(list=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R,EnglishPractice,EnglishMore.sentences()).find(s=>s.id===id);return list.filter(l=>l[0]===id).map(l=>l[1]).find(r=>EnglishTutor.analyze(r,s).state==="talvez")||null;},list);
+      if(!may){await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R,EnglishPractice,EnglishMore.sentences()).find(s=>s.id===id).model;}));await tap(p,"check");await tap(p,"next");}
     }
     assert(may,"uma frase com resposta nova");d=await D(p);const before={n:d.ses.items.length,err:Object.values(d.M.pts).reduce((a,o)=>a+(o.err||0),0)};
     await p.fill("#ans",may);await tap(p,"check");assert.equal(await h(p),"Pode estar certa!");
@@ -183,12 +191,12 @@ const ok=t=>console.log("ok "+t);
     ok("pode estar certa: compara as duas frases e não conta erro");
 
     /* 5c. resposta com outro sentido é erro, e o motivo é a palavra */
-    await p.waitForFunction(()=>window.EnglishGloss);await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id),l=s.model.split(" ");for(let i=l.length-1;i>0;i--){const m=l.map((w,k)=>k===i?w.replace(/[a-z]+/i,"banana"):w).join(" "),x=EnglishTutor.analyze(m,s);if(x.causes?.[0]?.msg.includes("Banana"))return m;}}));await tap(p,"check");assert.equal(await h(p),"Quase lá!");assert.match(await foot(p),/Banana é “banana”, e a frase não fala disso/);await tap(p,"contest");assert.equal(await h(p),"Anotado!");await tap(p,"next");
+    await p.waitForFunction(()=>window.EnglishGloss);await p.fill("#ans",await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id,s=EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R,EnglishPractice,EnglishMore.sentences()).find(s=>s.id===id),l=s.model.split(" ");for(let i=l.length-1;i>0;i--){const m=l.map((w,k)=>k===i?w.replace(/[a-z]+/i,"banana"):w).join(" "),x=EnglishTutor.analyze(m,s);if(x.causes?.[0]?.msg.includes("Banana"))return m;}}));await tap(p,"check");assert.equal(await h(p),"Quase lá!");assert.match(await foot(p),/Banana é “banana”, e a frase não fala disso/);await tap(p,"contest");assert.equal(await h(p),"Anotado!");await tap(p,"next");
     ok("resposta de outro sentido é erro, com o motivo");
 
     /* 6. montar com palavras */
     await tap(p,"mode","[data-m=montar]");
-    const model=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;});
+    const model=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R,EnglishPractice,EnglishMore.sentences()).find(s=>s.id===id).model;});
     for(const w of model.replace(/[.?,]/g,"").split(" "))await p.locator("[data-a=tile]:not(.used)").filter({hasText:new RegExp("^"+w.replace(/[^\w]/g,"\\$&")+"$","i")}).first().click();
     await tap(p,"check");assert.match(await h(p),CERTA);await tap(p,"next");
     await tap(p,"mode","[data-m=escrever]");
@@ -214,7 +222,7 @@ const ok=t=>console.log("ok "+t);
     await p.locator(".en-hero h2",{hasText:"Revisão de hoje"}).waitFor();await tap(p,"focus");
     d=await D(p);assert.deepEqual(d.ses.items.map(x=>x.k),["fix","rev"]);
     assert.equal(await p.inputValue("#ans"),"The man what lives downstairs is a plumber","a frase errada volta para ser corrigida");
-    for(let i=0;i<2;i++){const m=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R).find(s=>s.id===id).model;});await p.fill("#ans",m);await tap(p,"check");assert.match(await h(p),CERTA);await tap(p,"next");}
+    for(let i=0;i<2;i++){const m=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses,id=Z.items[Z.i].id;return EnglishPoints.units.flatMap(u=>u.S).concat(EnglishPoints.R,EnglishPractice,EnglishMore.sentences()).find(s=>s.id===id).model;});await p.fill("#ans",m);await tap(p,"check");assert.match(await h(p),CERTA);await tap(p,"next");}
     await tap(p,"finish");d=await D(p);const o=d.M.pts.relwhat,now=await p.evaluate(()=>Date.now());
     assert(o.step>=0&&o.due>now+.9*864e5&&o.due<now+3.1*864e5,"acertou: volta em outro dia");
     ok("revisão no outro dia");
@@ -224,7 +232,7 @@ const ok=t=>console.log("ok "+t);
     for(const n of [...every.filter(n=>n!=="1"),"1"]){
       await tap(p,"units");await p.locator(`dialog [data-a=unit][data-u="${n}"]`).click();
       await p.waitForFunction(n=>document.querySelector("h1")?.textContent===EnglishIndex.find(u=>u.id===n).title,n);
-      await tap(p,"serie","[data-s=B]");assert.match((await D(p)).ses.items[0].id,new RegExp("^"+n+"\\.B"));
+      await tap(p,"serie","[data-s=B]");await p.waitForFunction(()=>EnglishStore.data.ses?.items?.length);assert.match((await D(p)).ses.items[0].id,new RegExp("^"+n+"\\.B"));
       await tap(p,"exit");d=await D(p);d.ses=null;d.unit=n;await seed(p,d);await p.reload();await p.locator(".en-path").waitFor();
     }
     ok(every.length+" unidades abrem");
@@ -248,11 +256,11 @@ const ok=t=>console.log("ok "+t);
     await p.context().close();
 
     /* 12. voz: com voz aparece e fala em inglês; sem voz não há botão morto */
-    p=await open({voz:true});await p.goto(EN);await home(p);await tap(p,"focus");
+    p=await open({voz:true});await p.goto(EN);await home(p);await p.evaluate(()=>{EnglishStore.data.steps.c1=6;EnglishStore.save();});await tap(p,"focus");
     await p.locator("[data-a=say]").first().click();const falas=await p.evaluate(()=>window.falas);
     assert.equal(falas.length,1);assert(await p.evaluate(t=>EnglishPoints.words.some(w=>w.en===t),falas[0][0]));
     await p.context().close();
-    p=await open();await p.goto(EN);await home(p);await tap(p,"focus");assert.equal(await p.locator("[data-a=say]").count(),0);
+    p=await open();await p.goto(EN);await home(p);await p.evaluate(()=>{EnglishStore.data.steps.c1=6;EnglishStore.save();});await tap(p,"focus");assert.equal(await p.locator("[data-a=say]").count(),0);
     await p.context().close();
     ok("com voz e sem voz");
 

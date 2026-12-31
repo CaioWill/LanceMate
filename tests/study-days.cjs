@@ -10,7 +10,7 @@ const noon=at("2026-12-01T12:00:00-03:00");
 
 test("an empty or broken record is zero, and never throws",()=>{
   for(const bad of [null,undefined,5,"x",[],{},{v:2,days:{}},{v:1,days:[]},{v:1,days:{"2026-02-30":[1,0,0,0],"x":[1,0,0,0],"2026-12-01":[9,0,0,0],"2026-12-02":[1,5,2,0]}}])
-    {const {week,...r}=read(bad,noon,SP);assert.deepEqual(r,{run:0,best:0,last:-1,lastRun:0,lastWeek:0,total:0,today:0,reached:{}});assert(week.length===7&&week.every(d=>!d.done));}
+    {const {week,...r}=read(bad,noon,SP);assert.deepEqual(r,{run:0,best:0,last:-1,lastRun:0,since:-1,lastWeek:0,total:0,today:0,reached:{}});assert(week.length===7&&week.every(d=>!d.done));}
 });
 test("one lesson is a day; ten lessons are the same day; both courses are one day",()=>{
   let s=add(null,"chess",noon,SP);for(let i=1;i<10;i++)s=add(s,"chess",noon+i*MIN(20),SP);

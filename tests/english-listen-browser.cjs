@@ -16,7 +16,14 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
       if(!localStorage.getItem("t_seed")){localStorage.setItem("t_seed","1");localStorage.setItem("lcCourse",'"english"');localStorage.setItem("lcEnglish",JSON.stringify(data||{v:2}));}
       if(voz||sessionStorage.getItem("voz")){window.falas=[];window.LanceVoice={disponivel:()=>true,falar:(t,v)=>window.falas.push([t,v]),pausado:(t,v,ms)=>window.falas.push([t,v,ms]),parar(){}};}
     },{voz,data});
-    const p=inCourse(await c.newPage());p.setDefaultTimeout(10000);p.on("pageerror",e=>errors.push(e.message));await p.goto(EN);await p.locator(".en-hero").waitFor();return p;
+    const p=inCourse(await c.newPage());p.setDefaultTimeout(10000);p.on("pageerror",e=>errors.push(e.message));await p.goto(EN);await p.locator(".en-hero").waitFor();
+    await p.evaluate(()=>{
+      const d=EnglishStore.data;
+      for(const u of EnglishIndex)d.steps[u.id]=6;
+      for(const id of EnglishPlan.order)d.cards[id]={lv:3,due:Date.now()+7*864e5,n:3,err:0};
+      EnglishStore.save();
+    });
+    return p;
   };
   const D=p=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish")||"null")),tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click();
   const said=p=>p.evaluate(()=>window.falas.splice(0)),item=async p=>{const Z=(await D(p)).ses;return Z.items[Z.i];};
@@ -58,6 +65,7 @@ const EN=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.htm
     /* 4. termina a sessão certo, com contração ou por extenso, e o passo fica completo */
     for(let i=0;i<20;i++){
       if(await p.locator("[data-a=finish]").count())break;
+      if(await p.locator("[data-a=prepared]").count())await tap(p,"prepared");
       it=await item(p);x=await info(p,it.id);
       if(it.k==="hear")await choose(p,'[data-a=hear][data-i="0"]');
       else{await p.fill("#ans",(i%2?x.model:x.falada).toLowerCase().replace(/[.?,]/g,""));await tap(p,"check");}

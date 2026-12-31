@@ -41,6 +41,11 @@ const URL=(process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/")+"raw/english.ht
     /* trecho: o texto não aparece antes; depois aparecem o texto, a tradução e o porquê */
     for(const [size,u] of [[{width:390,height:844},units[0]],[{width:320,height:600},units.at(-1)]]){
       const id=u+".H2",p=await open(size,[{k:"hear",id}],u),x=await p.evaluate(id=>EnglishPoints.units.flatMap(u=>u.H).find(h=>h.id===id),id);
+      if(await p.locator("[data-a=prepared]").count()){
+        assert.equal(await p.locator("[data-a=hear]").count(),0);
+        assert.deepEqual(await say(p),[]);
+        await tap(p,"prepared");
+      }
       assert(x.say,id+" é trecho");assert(!(await p.locator("body").innerText()).includes(x.say.slice(0,20)),"o trecho não aparece antes");await say(p);
       await tap(p,"say");assert.deepEqual(await say(p),[x.say]);await fits(p,id);
       await choose(p,'[data-a=hear][data-i="1"]');const t=await p.locator("body").innerText();assert(t.includes(x.say)&&t.includes(x.pt)&&t.includes(x.o[0]),"mostra o texto, a tradução e a certa");await fits(p,id);

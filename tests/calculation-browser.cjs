@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {goToAppTab,openHistory,openSettings,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
+const {backToTutorReview,goToAppTab,openHistory,openSettings,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -122,7 +122,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await openHistory(page);
     await page.getByLabel("Minha cor").selectOption("w");
     await page.locator(".history-open").click();
-    await page.locator("#engineReview").click();
+    await backToTutorReview(page);
     await page.locator("#analysisLevel").selectOption("full");
     await page.locator("#runAnalysis").click();
     await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);

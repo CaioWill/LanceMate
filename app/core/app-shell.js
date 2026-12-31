@@ -103,6 +103,7 @@ const appShell=(()=>{
     changed() {syncTouch("english");},
     text:(...words)=>uiText(...words),
     packs:appPacks,
+    ask:options=>appAsk(options),
     inkOwner:()=>{
       // O curso pode carregar antes das contas. Atualizar o perfil a cada abertura.
       try{return onlineRoom.session?.userId&&!onlineRoom.lan?JSON.stringify([onlineRoom.config?.url||"",onlineRoom.session.userId]):"local";}

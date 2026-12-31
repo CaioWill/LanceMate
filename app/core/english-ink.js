@@ -111,6 +111,8 @@ async function refresh(){
  action("Forget",s.ready?(eraseChoice===false?"Confirmar exclusão dos dados deste perfil":"Apagar dados da minha letra"):"",()=>remove(false));
  action("Remove",s.ready||s.got?(eraseChoice===true?"Confirmar exclusão do pacote e dos dados deste perfil":"Apagar pacote de escrita"):"",()=>remove(true),!s.running);
  action("CancelErase",eraseChoice===null?"":"Manter meus dados",()=>{eraseChoice=null;refresh();});
+ grid.classList.toggle("settings-action-grid",grid.querySelectorAll("button:not([hidden])").length>1);
+ grid.style.display=grid.classList.contains("settings-action-grid")?"":"grid";
 }
 async function remove(pack){
  if(eraseChoice!==pack){eraseChoice=pack;refresh();return;}
@@ -220,6 +222,7 @@ dialog::backdrop{background:#0009}dialog p,dialog .tools{margin-top:16px}
 :host{display:block;--ink:var(--text);--soft:var(--panel);text-align:left;color:var(--text)}
 #work{padding:0;gap:10px}
 #work>:empty{display:none}
+#styles #touch,#styles #apply{width:100%;min-height:48px;text-align:center}#styles #touch{margin:0 0 10px}
 #keyboard{display:flex;align-items:center;gap:8px}
 #keyboard svg{width:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
 #read{min-width:72px}
@@ -255,8 +258,8 @@ canvas{height:clamp(180px,35vh,370px);aspect-ratio:auto}
 <label for="size">Espessura <output id="widthText"></output></label>
 <input id="size" type="range" min="1" max="6" step=".5">
 <div id="colors" class="tools" role="group" aria-label="Cor da tinta"></div>
+<button id="touch" aria-pressed="false">Caneta que funciona como dedo</button>
 <button id="apply" class="primary">Usar caneta</button>
-<p><button id="touch" aria-pressed="false">Caneta que funciona como dedo</button></p>
 </dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
 <h2 id="pickTitle">Escolha sua cor</h2>
@@ -672,9 +675,18 @@ function open(){
  prompt.append(...page.children);page.append(prompt,host);page.classList.add("en-ink-page");
  buttons();fit();requestAnimationFrame(fit);
 }
+let prompted=false;
+async function offer(){
+ const who=owner,el=input,s=packs.state(id);
+ if(!shell.ask||s.running||s.ready||!el?.isConnected)return;
+ prompted=true;
+ try{localStorage.setItem("lmInkOffered","1");}catch{}
+ const ok=await shell.ask({title:"Escrever com caneta?",text:"Escreva na pauta e veja o que o app leu. A leitura funciona sem internet e sua letra fica neste aparelho. O pacote é opcional ("+packs.size(id)+").",yes:s.got?"Continuar download":"Baixar escrita",no:"Agora não",middle:true});
+ if(ok&&who===profile()&&el.isConnected&&!packs.state(id).ready&&!packs.state(id).running)try{await packs.start(id);}catch{warn();}
+}
 function toggle(){
- const b=document.createElement("button");b.type="button";b.className="en-btn en-pen-mode";b.textContent="Caneta";
- b.onclick=()=>{keyboard=false;open();};
+ const b=document.createElement("button");b.type="button";b.className="en-btn en-pen-mode";b.textContent="Usar caneta";
+ b.onclick=()=>{if(!packs.state(id).ready)return offer();keyboard=false;open();};
  input.after(b);
 }
 $("keyboard").onclick=()=>{
@@ -684,19 +696,27 @@ $("keyboard").onclick=()=>{
  input.hidden=false;input.style.removeProperty("display");input.value=typed||input.value;
  toggle();layout();ripe();input.focus();
 };
-function mount(key){
+function mount(key,retry=false){
  changeProfile();keyNow=key;input=document.querySelector("#ans");
  if(!input||!key){
   if(!key&&sessionKey){reset();sessionKey="";}
   bounds();return;
  }
- if(!packs.state(id).ready)return;
- if(keyboard||input.value&&sessionKey!==key)toggle();else open();
+ if(!packs.state(id).ready){
+  toggle();
+  try{prompted=prompted||localStorage.getItem("lmInkOffered")==="1";}catch{}
+  if(!prompted&&shell.visible&&!packs.state(id).got)void offer();
+  return;
+ }
+ if(keyboard||!retry&&input.value&&sessionKey!==key)toggle();else open();
 }
 packs.watch((name,s)=>{
  if(name!==id)return;
  refresh();
- if(s.ready&&input?.isConnected&&!visible()&&!document.querySelector(".en-pen-mode"))mount(keyNow);
+ const b=document.querySelector(".en-pen-mode");
+ if(b)b.disabled=Boolean(s.running);
+ if(b)b.textContent=s.running?"Baixando escrita…":s.error?"Tentar baixar de novo":"Usar caneta";
+ if(s.ready&&input?.isConnected&&!visible()&&!keyboard&&!input.value)open();
 });
 return {mount,settings,visible,check,bounds};
 };

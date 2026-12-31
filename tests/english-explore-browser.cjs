@@ -11,7 +11,8 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",axe=process.env.
   const open=async({width=384,height=781,able=true,letter="normal",look="light"}={})=>{
     const c=await browser.newContext({viewport:{width,height},hasTouch:true,serviceWorkers:"block",reducedMotion:"reduce"});
     await c.addInitScript(({able,letter,look})=>{
-      if(!localStorage.semente){localStorage.semente=1;localStorage.lcFirstAccess='"done"';localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({textSize:letter,appearance:look});localStorage.lcEnglish=JSON.stringify({v:2,began:true,unit:"12"});}
+      if(!localStorage.semente){localStorage.semente=1;localStorage.lcFirstAccess='"done"';localStorage.lcCourse='"english"';localStorage.lcPrefs=JSON.stringify({textSize:letter,appearance:look});localStorage.lcEnglish=JSON.stringify({v:2,began:true,unit:"12",
+        ses:{title:"Frases",items:[{k:"new",id:"12.A1",prepared:true},{k:"new",id:"12.A2",prepared:true}],i:0,hit:{},add:0,res:[],st:"ask",try:0}});}
       if(window.top!==window)return;
       const total={"ligacao-en-1":1049615680,"ouvido-en-1":136490421,"vozes-en-1":72265148};
       window.LancePacks={state:id=>JSON.stringify({ready:Boolean(total[id]),got:total[id]||0,running:false}),start(){},pause(){},erase(){}};

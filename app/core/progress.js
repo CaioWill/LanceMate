@@ -379,7 +379,7 @@ function renderSquareApplications(menu,observations) {
 
 function openTutorHistoryExercise(game,ply,prompt="",goal=""){
   if(!playerStudy.available()||!trainingGameEligible(game)||!validAnalysis(game))return;
-  contextualDirectActivity(()=>{openHistoryGame(game);startExercise(ply,false,prompt,true,goal);});
+  contextualDirectActivity(()=>{openHistoryGame(game,{review:false});startExercise(ply,false,prompt,true,goal);});
 }
 
 // A diagnostic priority is a study action, not a new evaluation.
@@ -412,7 +412,7 @@ function openTutorHistoryReview(game,{position=0,engine=false}={}) {
     openHistoryGame(game);
     R.fromTutor=true;
     R.self=!engine;
-    if(position||engine)go(position);
+    if(position||engine)go(position);else show(); // the screen says what was chosen
     if(engine)$("#ml .cur")?.focus();
   });
 }

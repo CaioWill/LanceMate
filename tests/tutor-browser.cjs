@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {openHistory,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
+const {backToTutorReview,chooseBoardOption,openHistory,openSettings,openWorkspace}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
@@ -60,7 +60,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await openHistory(page);
     await page.getByLabel("Minha cor").selectOption("w");
     await page.locator(".history-open").first().click();
-    await page.locator("#engineReview").click();
+    await backToTutorReview(page);
     await page.locator("#analysisLevel").selectOption("full");
     await page.locator("#runAnalysis").click();
     await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);
@@ -97,7 +97,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
       await page.locator('[data-pref="language"]').selectOption(language);
       await openHistory(page);
       await page.locator(".history-open").first().click();
-      await page.locator("#selfReview").click();
+      await chooseBoardOption(page,"study");
       await page.locator("#studyNote").fill("Nota original");
       await page.locator("#studyNote").blur();
       await page.getByText(annotation,{exact:true}).waitFor();
@@ -135,7 +135,7 @@ const url=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
     await page.locator('[data-pref="textSize"]').selectOption("extra");
     await openHistory(page);
     await page.locator(".history-open").first().click();
-    await page.getByRole("button",{name:"Revisión del tutor",exact:true}).click();
+    await backToTutorReview(page);
     await page.locator("#ml button").first().click();
     for (const width of [320,360,800,1180]) {
       await page.setViewportSize({width,height:840});

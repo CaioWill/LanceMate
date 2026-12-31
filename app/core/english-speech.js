@@ -206,10 +206,13 @@ function attach(c){
     return {h:"Falar de novo",why:`${l.length===1?"Uma palavra":l.length+" palavras"} para melhorar: *${l.slice(0,3).join(", ")}*.`,b:"Falar",art:"listen",go:()=>act.falar()};
   }
   const act={
-    falar(){
+    falar(_,selected){
       if(!can())return;if(!ask()){wipe=false;packs().dismiss(PACK);c.setView({k:"fala"});return;}
-      const m=M(),t=c.now(),ids=due(m,t).map(w=>m.w[w].id);
-      return c.loadAll(ids.map(id=>id.split(".")[0])).then(()=>{m.day=new Date(t).toDateString();clear();c.begin("Falar",choose(m,c.unit().S,c.all(),c.D().size,t).map(s=>({k:"say",id:s.id})));wake().catch(()=>{});});
+      const m=M(),t=c.now(),ids=selected||due(m,t).map(w=>m.w[w].id);
+      return c.loadAll(ids.map(id=>id.split(".")[0])).then(()=>{const available=c.all(),pool=selected?available.filter(s=>selected.includes(s.id)):c.unit().S;
+        const l=selected?pool:choose(m,pool,available,c.D().size,t);
+        if(!l.length){c.begin("Falar",[]);return;}
+        m.day=new Date(t).toDateString();clear();c.begin("Falar",l.map(s=>({k:"say",id:s.id})));wake().catch(()=>{});});
     },
     falapacote(){wipe=false;packs().dismiss(PACK);c.setView({k:"fala"});},
     falabaixa(){wipe=false;packs().start(PACK);},falapara(){packs().pause(PACK);},

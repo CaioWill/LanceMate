@@ -88,6 +88,12 @@ window.lanceDeviceCases=(()=>{
     need(!issues.length,where+": "+[...new Set(issues)].slice(0,4).join("; "));
   }
   // The English course, where the person uses it: inside the app, with the top and the menu of the app.
+  // The review opens in the tutor or in "my analysis", as the player left it; the button to analyze is in the tutor's one.
+  async function analyzeOpened() {
+    if(R.self)await tap("#engineReview");
+    await tap("#runAnalysis");
+  }
+
   async function english(work,data) {
     const kept=area.local.get("lcCourse"),before=bigSaved.get("lcEnglish");
     const page={
@@ -414,6 +420,9 @@ window.lanceDeviceCases=(()=>{
       await english(async page=>{
         await page.open({...ENGLISH_HOME,unit:"c5",steps:{c5:6}});
         const T=page.win.EnglishCoach,data=page.win.EnglishStore.blank(),item=page.win.EnglishPoints.units.flatMap(unit=>unit.S).find(({id})=>id==="c5.A2"),text=item.model.replace("lives","live");
+        // A sentence is offered only after its words were studied: this student knows the ones of the unit.
+        const plan=page.win.EnglishPlan;
+        for(const sentence of page.win.EnglishPoints.units.flatMap(unit=>unit.id==="c5"?unit.S:[]))for(const word of plan.words(sentence.id))data.cards[word]={lv:3,due:Date.now()+30*864e5,n:3,err:0};
         for(const days of [2.1,1.2,1.1])T.record(data.M,item,T.analyze(text,item),text,Date.now()-days*864e5);
         await page.open({...data,began:true,unit:"c5",steps:{c5:6}});
         need(/Aula curta/.test(page.one(".en-hero").textContent),"no lesson after the repeated mistake");
@@ -526,7 +535,7 @@ window.lanceDeviceCases=(()=>{
     },
     async "tutor.advice"() {
       const game=await foolsMate();
-      openHistoryGame(game);await tap("#runAnalysis").catch(async()=>{await tap("#engineReview");await tap("#runAnalysis");});
+      openHistoryGame(game);await analyzeOpened();
       await until(()=>game.an?.length===4,"analysis",60000);
       await learn("training");await until(()=>$("#learnMenu").textContent.trim().length>200,"plan",10000);
       need(tutorPaths(H),"study suggestions");
@@ -537,7 +546,7 @@ window.lanceDeviceCases=(()=>{
       const game=await foolsMate();
       // A game for two does not say whose side was the player's, and the position to redo depends on it.
       await updateHistoryGame(game,{mine:"w"});
-      openHistoryGame(game);await tap("#engineReview");await tap("#runAnalysis");
+      openHistoryGame(game);await analyzeOpened();
       await until(()=>game.an?.length===4,"analysis",60000);
       go(3);await until(()=>R.an[2].sure===1,"careful look at the mistake",45000);
       await until(()=>shown($("#tutorSeeReply")),"explanation of the mistake");
@@ -613,8 +622,7 @@ window.lanceDeviceCases=(()=>{
     },
     async "analysis.review"() {
       const game=await foolsMate();openHistoryGame(game);
-      if(!shown($("#runAnalysis")))await tap("#engineReview");
-      await tap("#runAnalysis");await until(()=>game.an?.length===4,"analysis of the game",60000);
+      await analyzeOpened();await until(()=>game.an?.length===4,"analysis of the game",60000);
       need(game.an[2].cls>=5,"the losing move was classified as "+CL[game.an[2].cls]?.[1]);
       need(game.an[3].cls===1||game.an[3].cls===0,"the mate was classified as "+CL[game.an[3].cls]?.[1]);
       await savedGames();

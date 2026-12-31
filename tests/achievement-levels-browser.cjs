@@ -81,7 +81,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/",photos=process.e
       return [at("veterano",50,before),at("veterano",50,after),at("classica",3,before),at("classica",3,after),at("classica",30,before),at("blitz",5,before),at("primeiro",1,after)];}),[3,1,2,1,3,1,0]);
 
     // The collection counts one for each medal, whatever the level.
-    assert.equal(await count(),"2 de 39 conquistas");
+    assert.equal(await count(),"2 de 42 conquistas");
 
     // The window: by touch and by keyboard; outside, Back, Esc and the button close it, and the focus comes back.
     await page.evaluate(()=>selectTab("achievements"));const medal=page.locator('[data-recognition-medal="garfo"]'),window_=page.locator("dialog.app-medal");

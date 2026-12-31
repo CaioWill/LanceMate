@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- The pictures carry no words: everything that is read is text here, translated and never over another. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_scene_back" android:clipToOutline="true">
+    <ImageView android:id="@+id/still" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" android:src="@drawable/scene_clari_day_0" />
+    <ViewFlipper android:id="@+id/motion" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="100" android:animateFirstView="false" android:importantForAccessibility="noHideDescendants">
+        <ImageView android:id="@+id/frame0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame8" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame9" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame10" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame11" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame12" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame13" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame14" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame15" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame16" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame17" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame18" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame19" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame20" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame21" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame22" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame23" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame24" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame25" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame26" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame27" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame28" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame29" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame30" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame31" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame32" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame33" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame34" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame35" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame36" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame37" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame38" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/frame39" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    </ViewFlipper>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_scene_shade" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="60" android:orientation="vertical" android:paddingStart="6dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="true">
+                    <TextView android:id="@+id/number" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3" android:textSize="30sp" android:textStyle="bold" android:textColor="@color/widget_scene_text" android:maxLines="1" android:includeFontPadding="false" android:shadowColor="#E60B0D1F" android:shadowRadius="4" android:shadowDy="1" />
+                    <TextView android:id="@+id/label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/widget_days_name" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/widget_scene_text" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#E60B0D1F" android:shadowRadius="4" android:shadowDy="1" />
+                </LinearLayout>
+                <TextView android:id="@+id/state" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_scene_open" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/widget_scene_text" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#E60B0D1F" android:shadowRadius="4" android:shadowDy="1" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="2dp">
+                    <ImageView android:id="@+id/sign" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/scene_clari_sign" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/widget_scene_clari" android:textSize="13sp" android:textColor="@color/widget_scene_text" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" android:shadowColor="#E60B0D1F" android:shadowRadius="4" android:shadowDy="1" />
+                </LinearLayout>
+            </LinearLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="40" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="42dp" android:orientation="horizontal" android:background="@drawable/widget_scene_week" android:paddingTop="2dp" android:paddingBottom="4dp" android:paddingStart="4dp" android:paddingEnd="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_done" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name0" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_done" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_done" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_today" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_empty" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name4" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_empty" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name5" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/scene_day6" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:src="@drawable/scene_clari_empty" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/scene_name6" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:textColor="@color/widget_scene_muted" android:includeFontPadding="false" android:maxLines="1" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

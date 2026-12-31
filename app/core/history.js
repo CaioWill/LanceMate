@@ -171,7 +171,7 @@ function joinHistoryGames(revision,changes,note) {
     for (const game of every) {
       const id=historyIds.get(game);
       if (gone.has(id)) {historyIds.delete(game);left.add(game);}
-      else if (changed.has(id)) {const next=changed.get(id);for (const field of ["notes","drills","mateAttempts","fav","mine"]) if (Object.hasOwn(next,field)) game[field]=next[field];else delete game[field];}
+      else if (changed.has(id)) {const next=changed.get(id);for (const field of ["notes","drills","mateAttempts","fav","mine","opened"]) if (Object.hasOwn(next,field)) game[field]=next[field];else delete game[field];}
     }
     const last=Math.min(...H.map(game=>historyIds.get(game)??Infinity)), fresh=added.filter(([id])=>basicHistoryReady||id>last||H.length<HISTORY_PAGE_SIZE);
     for (const [id,game] of fresh) historyIds.set(game,id);

@@ -14,7 +14,7 @@ const SYNC_HISTORY_PART_LIMIT=256*1024;
 const SYNC_HISTORY_LIMIT=12*1024*1024;
 const SYNC_HISTORY_PARTS=64;
 // The size of the letters, light or dark, and the sound depend on the screen and on the place: they stay on each device.
-const SYNC_PREF_KEYS=["palette","board","pieces","language","premove","botDelay","botName","quickMode","quickBot","quickTime","showRating","showCaptures","autoAnalysis","tutorReminder"];
+const SYNC_PREF_KEYS=["palette","board","pieces","language","premove","botDelay","botName","quickMode","quickBot","quickTime","showRating","showCaptures","autoAnalysis","tutorReminder","reviewTutor"];
 const backupEnvelope=values=>JSON.stringify({app:"Lance Certo",format:1,values});
 
 // The player's own images stay on the device, so the choice of using them does not travel either.

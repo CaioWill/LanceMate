@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Apoio fora dos 5000 cartões. Apresentar antes do exercício.
+1st|first, primeiro em datas
+accidental|acidental, por acaso
+actress|atriz
+ad|anúncio
+ads|anúncios
+alike|parecidos
+allergic|alérgico
+alligators|jacarés
+anytime|a qualquer hora
+apart|separados. Tell apart significa distinguir
+awake|acordado
+back|costas, atrás ou de volta
+backyard|quintal
+bar|bar
+based|baseado
+batman|nome próprio
+biscuit|nome do cachorro. Também significa biscoito
+blocked|bloquearam ou bloqueado
+blood|sangue
+blurry|embaçado, fora de foco
+board|quadro ou conselho de uma empresa
+born|nascido. Was born significa nasceu
+bound|em be bound to, algo que certamente vai acontecer
+breath|respiração, fôlego
+brightly|com muita luz
+bulb|bulbo. Light bulb significa lâmpada
+bulbs|bulbos. Light bulbs significa lâmpadas
+bullet|bala, projétil
+cafe|café, estabelecimento
+calmly|com calma
+card|cartão ou carta de baralho
+cheered|animou, em cheered up
+cheers|anima, em cheers up
+child|criança, filho ou filha
+children|crianças ou filhos
+cloth|pano
+comic|em comic books, histórias em quadrinhos
+congratulations|parabéns
+corrupt|corrupto
+countryside|campo, zona rural
+coworker|colega de trabalho
+creeps|em give me the creeps, me dar arrepios
+crooked|torto
+curiously|curiosamente
+deck|em deck of cards, baralho
+decorate|decorar, enfeitar
+delete|apagar, excluir
+deleted|apaguei ou apagado
+deputy|substituto, vice
+dessert|sobremesa
+diagonally|na diagonal
+died|morreu ou morreram
+dies|morre
+doorman|porteiro
+dotted|pontilhado
+dripping|pingando
+drones|drones
+due|em due to, por causa de
+dying|morrendo
+eighties|anos oitenta
+else|mais, além disso. Someone else significa outra pessoa
+enlarge|ampliar
+ex|prefixo que indica relação anterior
+explode|explodir
+fabric|tecido
+farther|mais longe
+favorite|favorito, preferido
+fewer|menos, com coisas que se podem contar
+fifth|quinto, quinta ou um quinto
+figure|figura ou personagem
+figured|em figured out, descobriu ou entendeu
+final|final
+flavor|sabor
+fled|fugiu ou fugiram
+flip|virar, como uma panqueca
+foreseen|previsto
+formality|formalidade
+formed|formaram ou formado
+fortunately|felizmente
+fourth|quarto ou quarta, na ordem
+freaked|em freaked out, entrou em pânico
+freaking|em freaking out, entrando em pânico
+fun|diversão, divertido
+general|geral
+genius|gênio
+geography|geografia
+grandchildren|netos
+grew|cresceu ou cresci
+grow|crescer ou cultivar
+growing|crescendo ou cultivando
+grows|cresce ou cultiva
+halfway|no meio do caminho
+hey|ei, oi
+hit|atingir ou atingiu
+hundred|cem, cento
+ignorance|ignorância
+ingredient|ingrediente
+insects|insetos
+instrument|instrumento
+instruments|instrumentos
+intelligent|inteligente
+internet|internet
+ironic|irônico
+jazz|jazz, estilo musical
+jigsaw|em jigsaw puzzle, quebra-cabeça de peças
+kilo|quilo
+kilometer|quilômetro
+kilometers|quilômetros
+kilos|quilos
+kitten|filhote de gato
+leash|guia, coleira
+less|menos
+likely|provável
+list|lista
+lists|listas
+loudly|em voz alta, com barulho
+lowered|abaixou, reduziu
+lunchtime|hora do almoço
+mall|shopping, centro comercial
+marked|marquei ou marcado
+marry|casar com
+mask|máscara
+masks|máscaras
+massage|massagem
+menu|cardápio ou menu
+merge|unir, fundir
+merrier|mais alegre. The more, the merrier significa quanto mais gente, melhor
+minus|menos, na subtração
+mule|mula
+newlyweds|recém-casados
+nineteenth|décimo nono
+noisy|barulhento
+o'clock|em ponto, depois da hora
+overnight|durante a noite, de um dia para o outro
+owe|dever a alguém
+pasta|macarrão, massa
+pdf|PDF, formato de arquivo
+personal|pessoal
+photo|foto
+photos|fotos
+poisonous|venenoso, tóxico
+pollutes|polui
+pop|estourar
+precious|precioso
+punished|punido ou punidos
+really|realmente, mesmo
+relieve|aliviar
+resignation|renúncia, pedido de demissão
+restarted|reiniciei ou reiniciado
+rid|em get rid of, se livrar de
+ridiculous|ridículo
+ripped|rasgou, rasgado
+robbery|roubo
+ruined|estragou, arruinou
+ruled|governou
+runner|corredor
+salesman|vendedor
+sauce|molho
+scanning|lendo ou digitalizando
+scare|assustar
+scares|assusta
+scattered|espalhados
+search|busca, pesquisar
+seated|sentado
+second|segundo ou segunda
+seedless|sem sementes
+shop|loja ou oficina
+sleepiness|sonolência
+slowed|diminuiu a velocidade
+smoker|fumante
+spark|faísca
+split|dividir, repartir
+step|passo, degrau ou pisar
+stepped|em stepped down, deixou o cargo
+stone|pedra
+striking|marcante
+stubbed|em stubbed my toe, dei uma topada
+swabs|em cotton swabs, cotonetes
+t|em T-shirt, camiseta
+technician|técnico
+thousand|mil
+thousands|milhares
+tiring|cansativo
+tourism|turismo
+travelers|viajantes
+tv|televisão
+twentieth|vigésimo ou dia vinte
+uglier|mais feio
+ugly|feio
+unavoidable|inevitável
+underestimate|subestimar
+underwater|debaixo da água
+united|em United States, Estados Unidos
+upstairs|no andar de cima
+useless|inútil
+wags|abana
+watered|regou ou regasse
+workers|trabalhadores
+workshop|oficina
+yeah|sim, em conversas informais

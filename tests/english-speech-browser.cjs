@@ -37,6 +37,13 @@ const WORKER=`let n=0;self.onmessage=({data})=>{if(data.type==="load")return pos
     });
     if(!REAL)await c.route("**/core/packs-list.js",r=>r.fulfill({contentType:"text/javascript",body:"globalThis.LancePackList="+JSON.stringify({"fala-en-1":{site:"fala/en-1",files:[["model.int8.onnx",300000,sum(model)],["tokens.txt",tokens.length,sum(tokens)]]}})}));
     await p.goto(EN);await p.locator(".en-hero").waitFor();
+    await p.evaluate(()=>{
+      const d=EnglishStore.data;
+      for(const u of EnglishIndex)d.steps[u.id]=6;
+      for(const s of EnglishPoints.units.find(u=>u.id===d.unit).S)
+        for(const id of EnglishPlan.words(s.id))d.cards[id]={lv:3,due:Date.now()+7*864e5,n:3,err:0};
+      EnglishStore.save();
+    });
     return {p,state,others,c};
   };
   const tap=(p,a,x="")=>p.locator(`[data-a=${a}]${x}`).first().click(),D=p=>p.evaluate(()=>JSON.parse(top.bigSaved.get("lcEnglish"))),foot=p=>p.locator(".en-foot").innerText();

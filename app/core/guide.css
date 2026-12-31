@@ -138,19 +138,19 @@ body #appMain details.guide-clue:is([open],:not([open])):not(#mobileAdmin detail
 body[data-focus-view="review"] #msg .bb .annotation-list { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:6px 0 12px; }
 body[data-focus-view="review"] #msg .bb .annotation-list button { width:100%; min-height:44px; margin:0; text-align:start; background:transparent; color:var(--text); border:1px solid var(--line); }
 /* The numbers end on the same edge as the buttons, under the end of their heading. */
-body[data-focus-view="review"] #msg .bb table.sm { table-layout:auto; font-variant-numeric:tabular-nums; }
-body[data-focus-view="review"] #msg .bb table.sm :is(td,th):nth-child(n+2) { text-align:end; text-align-last:end; white-space:nowrap; padding-inline:6px 0; }
-body[data-focus-view="review"] #msg .bb table.sm :is(td,th):first-child { padding-inline-start:0; width:100%; }
+body[data-focus-view="review"] #msg :is(.bb,.review-body) table.sm { table-layout:auto; font-variant-numeric:tabular-nums; }
+body[data-focus-view="review"] #msg :is(.bb,.review-body) table.sm :is(td,th):nth-child(n+2) { text-align:end; text-align-last:end; white-space:nowrap; padding-inline:6px 0; }
+body[data-focus-view="review"] #msg :is(.bb,.review-body) table.sm :is(td,th):first-child { padding-inline-start:0; width:100%; }
 /* What the tutor explains has two straight edges, with the last line at the start. */
 body[data-focus-view="review"] #msg { container:tutor-card / inline-size; }
-body[data-focus-view="review"] #appMain#appMain #msg .bb :is(.tutor-after p,.reading-prose > p,.reading-prose .tutor-why) { text-align:var(--prose,justify); text-align-last:start; hyphens:var(--prose-hyphens,auto); overflow-wrap:break-word; }
+body[data-focus-view="review"] #appMain#appMain #msg :is(.bb,.review-body) :is(.tutor-after p,.reading-prose > p,.reading-prose .tutor-why) { text-align:var(--prose,justify); text-align-last:start; hyphens:var(--prose-hyphens,auto); overflow-wrap:break-word; }
 @container tutor-card (min-width:18em) {
-  body[data-focus-view="review"] #msg .bb table.sm :is(td,th):nth-child(n+2) { min-width:4.6em; }
+  body[data-focus-view="review"] #msg :is(.bb,.review-body) table.sm :is(td,th):nth-child(n+2) { min-width:4.6em; }
 }
 /* In the review */
 .tutor-see { margin:12px 0; }
 .tutor-see .primary { grid-column:1 / -1; }
-body[data-focus-view="review"] #msg .bb :is(.tutor-see button:not(.primary),#reviewStudy,.tutor-after button:not(.primary),.tutor-demo button:not(.primary)) { background:transparent; color:var(--text); border:1px solid var(--line); }
+body[data-focus-view="review"] #msg :is(.bb,.review-body) :is(.tutor-see button:not(.primary),#reviewStudy,.tutor-after button:not(.primary),.tutor-demo button:not(.primary)) { background:transparent; color:var(--text); border:1px solid var(--line); }
 body[data-focus-view="review"] #msg .bb #reviewLoadRecurrence { background:transparent; color:var(--accent); border:0; padding:0 4px; text-decoration:underline; }
 body[data-focus-view="review"] #msg .bb #reviewStudy { width:100%; }
 .tutor-details { margin:8px 0; }

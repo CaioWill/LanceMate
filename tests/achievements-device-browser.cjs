@@ -23,7 +23,7 @@ const course=()=>{
     const until=async wanted=>{for(let i=0;i<80;i++){if(JSON.stringify(await awards())===JSON.stringify(wanted))return;await page.waitForTimeout(50);}assert.deepEqual(await awards(),wanted);};
 
     // Sem conta: catálogo inteiro, o que é do servidor diz que pede uma conta, e nada vai para a rede.
-    await open();assert.equal(await panel.locator(".achievement-card").count(),45);assert.match(await panel.innerText(),/Sem conta, suas conquistas ficam só neste aparelho/);
+    await open();assert.equal(await panel.locator(".achievement-card").count(),47);assert.match(await panel.innerText(),/Sem conta, suas conquistas ficam só neste aparelho/);
     assert.match(await card("online").innerText(),/Pede uma conta/);assert.equal(await card("online").locator("progress").count(),0);assert.equal(await panel.locator("#recognitionJoin").count(),0);
     // Celular pequeno, letra Muito grande, inglês e espanhol: nenhum botão parte palavra e nada fica em português.
     await page.setViewportSize({width:320,height:640});
@@ -49,7 +49,7 @@ const course=()=>{
     await page.evaluate(()=>studyDays.adopt());
     await until(["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);await open();
     assert.match(await card("en-meio").innerText(),/1 de 29/);assert.match(await card("en-frases").innerText(),/100 de 500/);assert.match(await card("en-palavras").innerText(),/1 de 200/);assert.match(await card("en-serie").innerText(),/2 de 6/);assert.match(await card("en-livro").innerText(),/Concluída/);
-    await panel.locator("#achievementCategory").selectOption("english");assert.equal(await panel.locator(".achievement-card").count(),10);await panel.locator("#achievementCategory").selectOption("all");
+    await panel.locator("#achievementCategory").selectOption("english");assert.equal(await panel.locator(".achievement-card").count(),11);await panel.locator("#achievementCategory").selectOption("all");
     // Progresso estragado ou de outra versão não derruba a tela.
     for(const bad of ["{","null",'{"v":2,"M":null,"cards":[1],"book":3}','{"v":9}']){await page.evaluate(text=>top.bigSaved.set({lcEnglish:text}),bad);await open();}
     assert.deepEqual(await awards(),["dias-semana","en-dias","en-ligacao","en-livro","en-unidade","primeiro"]);

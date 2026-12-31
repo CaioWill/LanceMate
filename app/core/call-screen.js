@@ -65,7 +65,7 @@ function cria(o){
  const quieta=()=>{clearInterval(relogio);toca?.para();ajuda=false;cara?.para();cara=null;};
  const onde={pessoa:()=>rosto(".lig-cara","0 32 400 345"),chamando:()=>rosto(".lig-anel",...corte()),conversa:()=>rosto(".lig-palco","22 0 356 480")};
  function ver(t,x){tela=t;quieta();if(t==="pessoa"&&visual[quem]?.usado)sorteia();el.innerHTML=T[t](x);onde[t]?.();const h=$("h1");if(h)h.focus({preventScroll:true});if(t==="porta"){antes=o.pacote.estado()+(o.pacote.erro?o.pacote.erro():"");barra();}if(t==="pessoa")prepara();if(t==="escolher"&&o.motor.adianta)o.motor.adianta();}
- const lembra=()=>o.memoria?o.memoria(quem):[],prepara=()=>{if(o.motor.prepara)Promise.resolve(o.motor.prepara(quem,o.unidade,{minutos,livre,memoria:lembra()})).catch(()=>{});};
+ const lembra=()=>o.memoria?o.memoria(quem):[],prepara=()=>{if(o.motor.prepara)Promise.resolve(o.motor.prepara(quem,o.unidade,{minutos,livre,perguntas:o.perguntas,memoria:lembra()})).catch(()=>{});};
  function barra(){const h=$("#ligPct");if(!h)return;const p=Math.round(o.pacote.progresso()*100);h.textContent=(o.pacote.estado()==="pausado"?"Pausado em ":"Baixando, ")+p+"%";$("#ligBar").style.width=p+"%";}
  const vezDela=v=>{const f=$(".lig-folha");if(!f)return;f.classList.toggle("vez",v);el.querySelectorAll("[data-vez]").forEach(b=>{b.setAttribute("aria-disabled",String(!v));});};
  let letraEm=0,falaDela=false,passou=0,calada=0;
@@ -91,7 +91,7 @@ function cria(o){
   if(visual[quem]?.usado)sorteia();serio=false;ver("chamando");
   /* em aparelho com pouca memória a IA leva até uns 45 s para abrir: quem espera precisa saber que não travou */
   clearTimeout(demora);demora=setTimeout(()=>{const p=$(".lig-cham p");if(tela==="chamando"&&p)p.textContent="Ainda abrindo. Pode levar até um minuto neste aparelho.";},12000);
-  o.motor.liga({pessoa:quem,minutos,unidade:o.unidade,livre,memoria:lembra(),avisos:{
+  o.motor.liga({pessoa:quem,minutos,unidade:o.unidade,livre,perguntas:o.perguntas,memoria:lembra(),avisos:{
    atendeu(x){suaVez.sem=x.semMicrofone;alto=o.alto&&!x.semMicrofone?o.alto.comeca():null;visual[quem].usado=true;o.viu?.(quem,visual[quem].v);ver("conversa");vezDela(false);const t0=Date.now();relogio=setInterval(()=>{const s=(Date.now()-t0)/1000|0,r=$("#ligRel");if(r)r.textContent=(s/60|0)+":"+String(s%60).padStart(2,"0");},500);},
    diz(t,denovo,s=serio){serio=s;if(denovo){const f=$(".lig-fala");if(f)f.dataset.k="";}vezDela(false);falaDela=true;legenda(t);},
    /* a IA acabou de pensar nesta resposta: agora o rosto pode ter todos os quadros sem tirar processador dela */

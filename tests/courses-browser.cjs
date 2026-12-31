@@ -12,6 +12,7 @@ const ENGLISH={v:2,began:true,unit:"c5",steps:{c5:6},mode:"escrever",modes:{c5:"
   const open=async(width,height,prefs={})=>{
     const context=await browser.newContext({viewport:{width,height},screen:{width,height},hasTouch:true,isMobile:true,serviceWorkers:"block"});
     await context.addInitScript(value=>{if(!localStorage.getItem("lcPrefs"))localStorage.setItem("lcPrefs",value);},JSON.stringify(prefs));
+    await context.addInitScript(()=>localStorage.setItem("lmInkOffered","1"));   // a oferta da caneta é testada em english-ink
     const page=await context.newPage();page.setDefaultTimeout(15000);page.on("pageerror",error=>errors.push(width+"x"+height+": "+error.message));
     await openWorkspace(page,base);return page;
   };

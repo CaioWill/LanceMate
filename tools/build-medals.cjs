@@ -9,7 +9,7 @@
    - One symbol, filled, ivory, inside a circle of 15 around the centre. Details are cut in the dark enamel, 1.4 or wider. Gold only for one accent.
    - No text except one or two letters or digits drawn as shapes. Locked medals use the same file; the page takes the colour away. */
 const fs=require("node:fs"),path=require("node:path");
-const METAL={bronze:["#f3c79b","#b9743f","#74401d"],silver:["#ffffff","#b4bfc6","#66747d"],gold:["#fff0ae","#e2ac35","#93610f"]};
+const METAL={bronze:["#f3c79b","#b9743f","#74401d"],silver:["#ffffff","#b4bfc6","#66747d"],gold:["#fff0ae","#e2ac35","#93610f"],platinum:["#ffffff","#bcd6e8","#4f6f8a"]};
 const GROUP={learning:["#2f8f6b","#0f4a37"],participation:["#3d7fc0","#173f70"],competition:["#c0455c","#65182b"],community:["#8a66c4","#432a74"],english:["#e07b3c","#8a3a10"]};
 const pawn='<circle cy="-8.500" r="5"/><path d="M-5-4H5v2.400H3C3.300 2 4.800 4.600 7.500 7v2.500h-15V7C-4.800 4.600-3.300 2-3-1.600h-2z"/><path d="M-9.500 11h19v4h-19z"/>';
 const rook='<path d="M-9.500-14h4.700v3.600h2.600V-14h4.400v3.600h2.600V-14h4.700v7.300L6.300-3.500v8.800L9 8v2H-9V8l2.700-2.700v-8.800l-3.200-3.200z"/><path d="M-11 11.500h22V15h-22z"/>';
@@ -69,11 +69,17 @@ patrocinador:["silver","community",heart(0,.8,.74)+line("M-13.300 3.500A13.700 1
 "en-fala":["silver","english",'<path d="M0-15.500a5.700 5.700 0 0 1 5.700 5.700V0A5.700 5.700 0 0 1-5.700 0v-9.800A5.700 5.700 0 0 1 0-15.500zM-1.600 9h3.200v3.500H7v3H-7v-3h5.400z"/>'+line("M-10-1.500V0a10 10 0 0 0 20 0v-1.500",2.900),line("M-5.500-8.500h5M-5.500-4.500h5",1.500)],
 "en-ligacao":["bronze","english",'<path d="M-11.500-13.500l4.800-.8c1 0 1.500.5 1.800 1.300l1.900 5c.3.900 0 1.700-.6 2.300l-2.400 2C-4 .500-.500 4 4 6.200l2-2.500c.6-.7 1.400-.9 2.300-.6l5 2c.9.300 1.300 1 1.200 1.900l-.8 4.600c-.3 1.800-1.500 2.800-3.200 2.800C-3 14-14 3-14-10.500c0-1.700.9-2.800 2.500-3z"/>',"",line("M2-8.500a7 7 0 0 1 6.500 6.500M3-14.500A12.500 12.500 0 0 1 14.500-3",2.700)],
 "en-meio":["silver","english",'<path d="M-16 13.500 0-6.500 16 13.500z"/>',line("M-2 11V1",1.900)+'<path d="M-1.500.500 6.500 3.500-1.500 6.500z"/>',star(0,-11.500,5)],
+"platina-xadrez":["platinum","learning",at(0,-.5,.82,king),"",star(0,1,3.600)],
+"platina-ingles":["platinum","english",'<path d="M0-11.500 16-4.500 0 2.500-16-4.500z"/><path d="M-9 .5 0 4.500 9 .5V7c-2 3-5.500 4.500-9 4.500S-9 10-9 7z"/>',"",star(0,-4.500,3.800)],
+"platina-lancemate":["platinum","participation",at(0,1.500,.84,knight),at(0,1.500,.84,eye),star(0,-12.500,4.200)],
 "en-completo":["gold","english",'<path d="M0-11.500 16-4.500 0 2.500-16-4.500z"/><path d="M-9 .5 0 4.500 9 .5V7c-2 3-5.500 4.500-9 4.500S-9 10-9 7z"/>',"",line("M13-3.500V6",1.900)+'<path d="M11.200 5.500h3.600l1 6.500h-5.600z"/>']
 };
 const n=v=>+v.toFixed(2);
 function outline(metal){
   if(metal==="bronze")return '<circle r="26"/>';
+  // Platinum is a sun of many fine points with a gem on each of the four sides.
+  if(metal==="platinum"){const fine=Array.from({length:64},(_,i)=>{const a=i*Math.PI/32,r=i%2?23.800:26.200;return n(r*Math.sin(a))+" "+n(-r*Math.cos(a));});
+    return `<path d="M${fine.join("L")}z"/><path d="M0-28.500 3-25.500 0-22.500-3-25.500zM28.500 0 25.500 3 22.500 0 25.500-3zM0 28.500-3 25.500 0 22.500 3 25.500zM-28.500 0-25.500-3-22.500 0-25.500 3z"/>`;}
   const k=metal==="silver"?16:20,pts=Array.from({length:k*2},(_,i)=>{const a=i*Math.PI/k,r=metal==="silver"?(i%2?24:24.200):(i%2?23.800:27);return [n(r*Math.sin(a)),n(-r*Math.cos(a))];});
   if(metal==="gold")return `<path d="M${pts.map(p=>p.join(" ")).join("L")}z"/>`;
   const even=pts.filter((_,i)=>i%2===0);return `<path d="M${even[0].join(" ")}${[...even.slice(1),even[0]].map(p=>`A4.950 4.950 0 0 1 ${p.join(" ")}`).join("")}z"/>`;

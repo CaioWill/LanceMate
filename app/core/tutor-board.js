@@ -52,7 +52,7 @@ function tutorDemoShow(focus) {
   arrows=move?[[move.from,move.to,better?TUTOR_INK.better:move.color===color?TUTOR_INK.move:TUTOR_INK.threat]]:[];
   const last=R.demo.at>=R.demo.line.length, change=tutorBalance(board,color)-base, side=uiText(color==="w"?"as brancas":"as pretas");
   const total=!last||board.in_checkmate()?"":uiText(change<=-1?"No fim da linha, {side} ficaram com menos material.":change>=1?"No fim da linha, {side} ficaram com mais material.":"No fim da linha, o material continua igual.",{side});
-  msg('<div class="tutor-demo"><p class="eyebrow">'+uiText(better?"O melhor lance":"O que acontece")+' · '+uiText("{done} de {total}",{done:R.demo.at,total:R.demo.line.length})+'</p><p>'+(move?'<b>'+uiText(move.color==="w"?"Brancas":"Pretas")+': '+escapeHTML(localizedNotation(move.san))+'</b> '+escapeHTML(tutorDemoSaid(move,board)):uiText("A posição antes do lance."))+
+  reviewShow('<div class="tutor-demo"><p class="eyebrow">'+uiText(better?"O melhor lance":"O que acontece")+' · '+uiText("{done} de {total}",{done:R.demo.at,total:R.demo.line.length})+'</p><p>'+(move?'<b>'+uiText(move.color==="w"?"Brancas":"Pretas")+': '+escapeHTML(localizedNotation(move.san))+'</b> '+escapeHTML(tutorDemoSaid(move,board)):uiText("A posição antes do lance."))+
     (total?' '+escapeHTML(total):"")+'</p><div class="action-grid"><button type="button" id="tutorDemoBack"'+(R.demo.at?"":" disabled")+'>'+uiText("Lance anterior")+'</button><button type="button" id="tutorDemoNext" class="primary"'+(last?" disabled":"")+'>'+uiText("Próximo lance")+
     '</button><button type="button" id="tutorDemoEnd">'+uiText("Voltar à explicação")+'</button></div></div>');
   const step=(id,by)=>{$(id).onclick=()=>{if (!R?.demo) return;R.demo.at+=by;tutorDemoShow(id.slice(1));};};

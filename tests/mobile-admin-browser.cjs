@@ -245,7 +245,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
 
     // ---- The numbers on the home screen: only the Android app says how to put them there, and nothing leaves the screen
     assert(!/Widgets/.test(await (async()=>{work=await app(adminServer({role:"owner"}));await work.enter();const text=await work.panel.innerText();await work.context.close();return text;})()),"fora do Android não fala em widget");
-    for(const [language,theme,scale,width,height,says] of [["pt-BR","light","normal",320,640,/tela inicial do aparelho: segure/],["en","dark","extra",360,740,/home screen: hold/],["es","light","extra",740,340,/pantalla de inicio: mantén/],["pt-BR","dark","normal",820,1180,/toque em Widgets/]]){
+    for(const [language,theme,scale,width,height,says] of [["pt-BR","light","normal",320,640,/tela inicial do aparelho por 24 horas/],["en","dark","extra",360,740,/24 hours after the code/],["es","light","extra",740,340,/24 horas después del código/],["pt-BR","dark","normal",820,1180,/toque em Widgets/]]){
       work=await app(adminServer({role:"owner",features:true}),{language,theme,scale,width,height,init:()=>{window.LanceNotify=new Proxy({widgetAdmin(){return true;},widgetAdminFor(){}},{get:(o,k)=>o[k]});}});await work.enter();
       const line=work.panel.locator(".adm-list + p");assert.match(await line.innerText(),says);await line.scrollIntoViewIfNeeded();
       assert(await line.evaluate(x=>x.getBoundingClientRect().right<=innerWidth&&x.scrollWidth<=x.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth),language+width);

@@ -33,12 +33,14 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     const learn=async()=>{for(let n=0;n<80;n++){
       const now=await p.evaluate(()=>{const Z=JSON.parse(top.bigSaved.get("lcEnglish")).ses;return Z&&{st:Z.st,id:Z.items[Z.i]?.id};});if(!now||now.st==="end")return;
       const w=await p.evaluate(id=>{const w=EnglishMore.words().find(w=>w.id===id);return {en:w.en,pt:w.pt};},now.id);
-      if(now.st==="ask"&&await p.locator("[data-a=opt]").count()){assert((await p.locator(".en-main").innerText()).includes(w.pt));await p.locator(`[data-a=opt][data-w="${now.id}"]`).click();}
+      if(now.st==="ask"&&await p.locator("[data-a=opt]").count()){assert(!await p.locator(".en-pt2").count());assert.equal(await p.locator("[data-a=reveal]").count(),1);await p.locator(`[data-a=opt][data-w="${now.id}"]`).click();}
       else if(now.st==="ask"&&await p.locator("#ans").count())await p.locator("#ans").fill(w.en);
       await p.locator("#enNext").click();}
       assert.fail("a sessão não acabou");};
     await p.locator("[data-a=maisnovas]").click();await learn();await p.locator("[data-a=finish]").click();await p.locator(".en-names").waitFor();
     await p.locator("[data-a=exit]").click();await row("m45").waitFor();assert.match(await row("m45").innerText(),/5 de 25/);
+    assert.match(await hero(),/Palavras de hoje|Frases de hoje/);
+    await p.evaluate(()=>{EnglishStore.data.M.intro={};EnglishStore.save();});await p.reload();
     assert.match(await hero(),/Natureza e cores[\s\S]*Você já viu 5 de 25/);
 
     // seguir sem o conjunto: o tutor abre a próxima, e o conjunto continua na lista

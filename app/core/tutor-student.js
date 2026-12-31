@@ -102,23 +102,36 @@ function tutorGoodMove(game) {
   if (best) return {...best,ply:best.index+1};
   return own>=4&&top>=2?{ply:null,text:uiText("Você achou o melhor lance em {count} de {total} jogadas.",{count:top,total:own})}:null;
 }
+/* What went well and what cost most: one calculation, for the card after a game and for the review. */
+function tutorHighlights(game) {
+  const good=tutorGoodMove(game), worst=[...tutorGameMistakes(game)].sort((a,b)=>b.drop-a.drop)[0];
+  // Without an explained mistake, the heaviest move is still named: the table of the review shows it anyway.
+  const color=historyColor(game), heavy=worst?null:game.an.map((row,index)=>({...row,ply:index+1})).filter((row,index)=>row.cls>=5&&recordTurn(game,index)===color).sort((a,b)=>b.drop-a.drop||b.cls-a.cls)[0];
+  return {good,worst,heavy};
+}
+// The same two as positions to open. One move is listed once.
+function tutorKeyMoves(game) {
+  const {good,worst,heavy}=tutorHighlights(game), moves=[], cost=(worst??heavy)?.ply;
+  if (good?.ply) moves.push({ply:good.ply,kind:"good"});
+  if (cost&&cost!==good?.ply) moves.push({ply:cost,kind:"worst"});
+  return moves;
+}
+const tutorAfterLine=(id,label,text,ply,action)=>'<li data-after="'+id+'"><div><strong>'+uiText(label)+'</strong><p>'+escapeHTML(text)+'</p></div>'+(action?'<button type="button" data-after-go="'+id+'"'+(ply?' data-ply="'+ply+'"':"")+(id==="next"?' class="primary"':"")+'>'+escapeHTML(action)+'</button>':"")+'</li>';
+const tutorNextLine=focus=>focus?tutorAfterLine("next","Próximo passo",focus.title,null,uiText(focus.action)):"";
 /* Three lines after a game: what went well, what cost most, what to do now */
 function tutorAfterGame(game,focus) {
-  const good=tutorGoodMove(game), worst=[...tutorGameMistakes(game)].sort((a,b)=>b.drop-a.drop)[0];
-  // Without an explained mistake, the heaviest move is still named: the table below shows it anyway.
-  const color=historyColor(game), heavy=worst?null:game.an.map((row,index)=>({...row,ply:index+1})).filter((row,index)=>row.cls>=5&&recordTurn(game,index)===color).sort((a,b)=>b.drop-a.drop||b.cls-a.cls)[0];
+  const {good,worst,heavy}=tutorHighlights(game);
   const at=ply=>uiText("Lance {number}",{number:recordMoveNumber(game,ply-1).match(/\d+/)[0]});
-  const line=(id,label,text,ply,action)=>'<li data-after="'+id+'"><div><strong>'+uiText(label)+'</strong><p>'+escapeHTML(text)+'</p></div>'+(action?'<button type="button" data-after-go="'+id+'"'+(ply?' data-ply="'+ply+'"':"")+(id==="next"?' class="primary"':"")+'>'+escapeHTML(action)+'</button>':"")+'</li>';
-  return '<ul class="tutor-after">'+line("good","O que foi bem",good?(good.ply?at(good.ply)+": ":"")+good.text:uiText("Desta vez nenhum lance se destacou. Partida difícil também ensina."),good?.ply,good?.ply?uiText("Ver no tabuleiro"):"")+
-    line("worst","O que mais custou",worst?at(worst.ply)+": "+tutorStory(worst):heavy?at(heavy.ply)+": "+uiText(heavy.sure===undefined?"{move} foi o lance que mais custou. O tutor ainda confere o motivo.":"{move} foi o lance que mais custou. O motivo não cabe em uma frase: veja a linha no tabuleiro.",{move:localizedNotation(heavy.san)}):uiText("Nenhum erro claro. As diferenças foram pequenas."),(worst??heavy)?.ply,worst||heavy?uiText("Ver no tabuleiro"):"")+
-    (focus?line("next","Próximo passo",focus.title,null,uiText(focus.action)):"")+'</ul>';
+  return '<ul class="tutor-after">'+tutorAfterLine("good","O que foi bem",good?(good.ply?at(good.ply)+": ":"")+good.text:uiText("Desta vez nenhum lance se destacou. Partida difícil também ensina."),good?.ply,good?.ply?uiText("Ver no tabuleiro"):"")+
+    tutorAfterLine("worst","O que mais custou",worst?at(worst.ply)+": "+tutorStory(worst):heavy?at(heavy.ply)+": "+uiText(heavy.sure===undefined?"{move} foi o lance que mais custou. O tutor ainda confere o motivo.":"{move} foi o lance que mais custou. O motivo não cabe em uma frase: veja a linha no tabuleiro.",{move:localizedNotation(heavy.san)}):uiText("Nenhum erro claro. As diferenças foram pequenas."),(worst??heavy)?.ply,worst||heavy?uiText("Ver no tabuleiro"):"")+
+    tutorNextLine(focus)+'</ul>';
 }
 function tutorBindAfter(root,game,focus) {
   root.querySelectorAll("[data-after-go]").forEach(button=>button.onclick=()=>{
     if (button.dataset.afterGo==="next") return focus.start(button,playerStudy.capture());
     const ply=Number(button.dataset.ply);
     if (tab!=="rev"||R?.g!==game) openHistoryGame(game);
-    R.self=false; R.tutor=true; go(ply);
+    R.self=false; go(ply);
   });
 }
 // The step shown after a game is the one of the home and of the plan.
@@ -253,6 +266,7 @@ Object.assign(UI_MESSAGES,{
   "{move} ganhou {piece} de graça.":["{move} won {piece} for free.","{move} ganó {piece} gratis."],"{move} aproveitou o erro do adversário.":["{move} made the most of the opponent's mistake.","{move} aprovechó el error del rival."],
   "{move} atacou duas peças de uma vez.":["{move} attacked two pieces at once.","{move} atacó dos piezas a la vez."],"{move} deixou o rei protegido cedo.":["{move} got the king to safety early.","{move} dejó el rey protegido pronto."],
   "Você achou o melhor lance em {count} de {total} jogadas.":["You found the best move in {count} of {total} turns.","Encontraste la mejor jugada en {count} de {total} turnos."],
+  "Destaques da partida":["Game highlights","Destacados de la partida"],"Ligar o tutor":["Turn the tutor on","Activar el tutor"],"Tutor na revisão da partida":["Tutor in the game review","Tutor en la revisión de la partida"],"Opções da revisão":["Review options","Opciones de la revisión"],"Revisado":["Reviewed","Revisada"],
   "O que foi bem":["What went well","Lo que salió bien"],"O que mais custou":["What cost most","Lo que más costó"],"Próximo passo":["Next step","Próximo paso"],"Ver no tabuleiro":["See on the board","Ver en el tablero"],
   "Desta vez nenhum lance se destacou. Partida difícil também ensina.":["No move stood out this time. A hard game teaches too.","Esta vez ninguna jugada destacó. Una partida difícil también enseña."],
   "{move} foi o lance que mais custou. O tutor ainda confere o motivo.":["{move} cost the most. The tutor is still checking why.","{move} fue la jugada que más costó. El tutor aún revisa el motivo."],

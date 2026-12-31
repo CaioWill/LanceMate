@@ -11,6 +11,8 @@ final class DaysPlan {
     final int best;
     final boolean today;
     final boolean[] week = new boolean[7];
+    /** The row broke because of yesterday: only then the scene says a day was lost. */
+    boolean missed;
 
     enum Mood { START, OPEN, EVENING, LATE, DONE, RETURN }
 
@@ -23,13 +25,29 @@ final class DaysPlan {
 
     // One non-waking alarm. Never schedule a reminder for a day already studied.
     java.time.ZonedDateTime nextChange(java.time.ZonedDateTime now) {
-        if (run > 0 && !today) {
+        if (!today) {
             for (int hour : new int[]{19, 22}) {
                 java.time.ZonedDateTime change = now.toLocalDate().atTime(hour, 0).atZone(now.getZone());
                 if (now.isBefore(change)) return change;
             }
         }
         return now.toLocalDate().plusDays(1).atStartOfDay(now.getZone()).plusSeconds(5);
+    }
+
+    enum Day { DONE, TODAY, LOST, EMPTY }
+
+    /** The week of the calendar, Monday first. since: the first day with a lesson ever, or negative when the page did not say;
+        a day before it was not lost. */
+    static Day[] calendar(long now, long last, int mask, long since) {
+        Day[] days = new Day[7];
+        long monday = now - Math.floorMod(now + 3, 7L); // day 0 was a Thursday
+        for (int i = 0; i < 7; i++) {
+            long day = monday + i, back = last - day;
+            if (last >= 0 && back >= 0 && back < 7 && (mask >> back & 1) == 1) days[i] = Day.DONE;
+            else if (day == now) days[i] = Day.TODAY;
+            else days[i] = day < now && since >= 0 && day > since ? Day.LOST : Day.EMPTY;
+        }
+        return days;
     }
 
     /** last: the number of the last day with a lesson (days since 1970), or a negative number when there is none.
@@ -41,6 +59,7 @@ final class DaysPlan {
         this.run = gap <= 1 ? run : 0;
         this.best = Math.max(0, Math.max(best, any ? run : 0));
         this.today = gap == 0;
+        this.missed = gap == 2;
         for (int back = 0; back < 7; back++) {
             long bit = back - gap;
             week[6 - back] = gap < 7 && bit >= 0 && (mask >> bit & 1) == 1;

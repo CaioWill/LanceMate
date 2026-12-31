@@ -59,7 +59,7 @@ function read(saved,now,zone=zoneAt(now)){
   }
   const last=before?before.n:-1,lastRun=run;                       // for the widget, which goes on counting with the app closed
   if(before&&!follows(before,{n:today,zone}))run=0;
-  return {run,best,last,lastRun,total:list.length,today:days[dateOf(today)]?.[0]||0,reached,
+  return {run,best,last,lastRun,since:list.length?list[0].n:-1,total:list.length,today:days[dateOf(today)]?.[0]||0,reached,
     week:Array.from({length:7},(_,i)=>({n:today-6+i,done:Boolean(days[dateOf(today-6+i)])})),
     lastWeek:last<0?0:Array.from({length:7},(_,i)=>days[dateOf(last-i)]?1<<i:0).reduce((a,b)=>a|b)};
 }

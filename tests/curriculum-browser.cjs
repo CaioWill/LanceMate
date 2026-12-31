@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {goToAppTab,openHistory,openSettings,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
+const {backToTutorReview,goToAppTab,openHistory,openSettings,openWorkspace,closeLessonCards,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -38,7 +38,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
       await page.waitForFunction(fen=>historyPageGames[0]?.initialFen===fen,fen);
       await page.getByLabel("Minha cor").first().selectOption(side);
       await page.locator(".history-open").first().click();
-      await page.locator("#engineReview").click();
+      await backToTutorReview(page);
       await page.locator("#analysisLevel").selectOption("full");
       await page.locator("#runAnalysis").click();
       await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);
@@ -57,7 +57,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await openHistory(page);
     await page.getByLabel("Minha cor").selectOption("w");
     await page.locator(".history-open").first().click();
-    await page.locator("#engineReview").click();
+    await backToTutorReview(page);
     await page.locator("#analysisLevel").selectOption("full");
     await page.locator("#runAnalysis").click();
     await page.waitForFunction(()=>Boolean(R.an)&&!R.loading);
@@ -395,7 +395,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
         historyPageGames.some(game=>game.mv[0]==="Kf2"));
       const squareIndex=await page.evaluate(()=>historyPageGames.findIndex(game=>game.mv[0]==="Kf2"));
       await page.locator(".history-open").nth(squareIndex).click();
-      await page.locator("#engineReview").click();
+      await backToTutorReview(page);
       await page.locator("#ml button").first().click();
       assert.equal(await page.locator("#reviewSquare").textContent(),
         language==="en"?"Study the rule of the square":"Estudiar la regla del cuadrado");

@@ -9,31 +9,47 @@ function closeFocusMenu(returnFocus=true) {
   return true;
 }
 
-/* The three dots. In a game with the device standing they open what can be done to that board; the buttons are the ones of the page,
-   that leave the page while they are here. In the other activities they open the main menu, as always. In a game nothing here leaves
-   it or gives it up: that is the arrow at the top, that asks first. */
+/* The three dots. In a game with the device standing, and in the review, they open what can be done to that board. In the other
+   activities they open the main menu, as always. In a game nothing here leaves it or gives it up: that is the arrow at the top, that
+   asks first. */
 const gameMenu=(()=>{
-  const ACTIONS=[["flipGame","M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"],["pen","M5 19 19 5M10 5h9v9"],["focusBoard","M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"]];
+  const PATHS={flip:"M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4",pen:"M5 19 19 5M10 5h9v9",focus:"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+    play:"M7 5v14l12-7z",study:"M3 3v18h18M7 15l3-4 3 2 5-7",tutor:"M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1zM12 6v14"};
   const at=id=>document.getElementById(id), usable=([id])=>at(id)&&!at(id).closest("[hidden]");
-  const here=()=>document.body.dataset.focusView==="game"&&talkUpright.matches&&!boardFlat.fits()&&!outcome?ACTIONS.filter(usable):[];
+  const arrows=()=>uiText(pen?"Parar de desenhar setas":"Desenhar setas");
+  // In a game the buttons are the ones of the page, that leave the page while they are here.
+  const game=()=>talkUpright.matches&&!boardFlat.fits()&&!outcome?[["flipGame","flip"],["pen","pen"],["focusBoard","focus"]].filter(usable)
+    .map(([id,icon])=>({id,icon,label:id==="pen"?arrows():at(id).textContent,run:()=>at(id)?.click()})):[];
+  const review=()=>{
+    if (tab!=="rev"||!R) return [];
+    const trying=R.br||Boolean(R.exercise), own=R.self&&!trying;
+    return [{id:"flip",icon:"flip",label:uiText("Inverter tabuleiro"),run:flipReview},
+      {id:"pen",icon:"pen",label:arrows(),run:()=>$("#pen").onclick()},
+      !boardFlat.fits()&&{id:"focus",icon:"focus",label:uiText(concentration?"Sair do modo concentração":"Modo concentração"),run:toggleConcentration},
+      !trying&&!own&&R.g.mv.length&&{id:"play",icon:"play",label:uiText("Jogar daqui"),run:playFromHere},
+      !trying&&R.g.mv.length&&{id:"study",icon:own?"tutor":"study",label:uiText(own?"Revisão do tutor":"Minha análise"),run:()=>switchReview(!R.self)}].filter(Boolean);
+  };
+  const here=()=>document.body.dataset.focusView==="game"?game():document.body.dataset.focusView==="review"?review():[];
+  const title=()=>document.body.dataset.focusView==="review"?"Opções da revisão":"Opções da partida";
   let list=null;
   return {
+    opens:route=>route==="game"||route==="review",
     sync(route) {
-      const actions=route==="game"?here():[], name=route==="game"?"Opções da partida":"Menu principal";
-      document.body.toggleAttribute("data-game-menu",actions.length>0);
-      workspaceOptions.hidden=!route||route==="game"&&!actions.length;
+      const sheet=this.opens(route), actions=sheet?here():[], name=sheet?title():"Menu principal";
+      document.body.toggleAttribute("data-game-menu",route==="game"&&actions.length>0);
+      workspaceOptions.hidden=!route||sheet&&!actions.length;
       if (workspaceOptions.dataset.uiLabel!==name||workspaceOptions.getAttribute("aria-label")!==uiText(name)) {workspaceOptions.dataset.uiLabel=name;workspaceOptions.setAttribute("aria-label",uiText(name));}
-      if (route==="game") {workspaceOptions.setAttribute("aria-haspopup","dialog");workspaceOptions.removeAttribute("aria-controls");workspaceOptions.removeAttribute("aria-expanded");}
+      if (sheet) {workspaceOptions.setAttribute("aria-haspopup","dialog");workspaceOptions.removeAttribute("aria-controls");workspaceOptions.removeAttribute("aria-expanded");}
       else if (!workspaceOptions.hasAttribute("aria-controls")) {workspaceOptions.removeAttribute("aria-haspopup");workspaceOptions.setAttribute("aria-controls","appNav");workspaceOptions.setAttribute("aria-expanded","false");}
       if (!actions.length&&list?.open) list.close();
     },
     open() {
       const actions=here();if (!actions.length) return;
-      list=appWindows.open({title:uiText("Opções da partida"),className:"app-choice game-menu"});
-      for (const [id,path] of actions) {
+      list=appWindows.open({title:uiText(title()),className:"app-choice game-menu"});
+      for (const {id,icon,label,run} of actions) {
         const button=document.createElement("button"), text=document.createElement("span");button.type="button";button.dataset.for=id;
-        button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';text.textContent=id==="pen"?uiText(pen?"Parar de desenhar setas":"Desenhar setas"):at(id).textContent;button.append(text);
-        button.onclick=()=>{list.close();at(id)?.click();};
+        button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PATHS[icon]+'"/></svg>';text.textContent=label;button.append(text);
+        button.onclick=()=>{list.close();run();};
         list.body.append(button);
       }
       list.body.querySelector("button").focus({preventScroll:true});
@@ -317,7 +333,7 @@ function bindFocusView() {
   }
   workspaceOptions.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
   workspaceOptions.onclick=()=>{
-    if (document.body.dataset.focusView==="game") return gameMenu.open();
+    if (gameMenu.opens(document.body.dataset.focusView)) return gameMenu.open();
     if (closeFocusMenu()||!document.body.dataset.focusView) return;
     document.body.dataset.workspaceMenu="open";
     workspaceOptions.setAttribute("aria-expanded","true");

@@ -196,9 +196,9 @@ const RECOGNITION_CATALOG=[
       "Construcción colectiva"
     ],
     "description": [
-      "Ter uma sugestão sua colocada no app pela equipe.",
-      "Have one of your suggestions put into the app by the team.",
-      "Consigue que el equipo ponga una sugerencia tuya en la aplicación."
+      "Tenha sugestões suas colocadas no app pela equipe. Enviar sem a equipe aprovar não conta.",
+      "Have your suggestions put into the app by the team. Sending without the team approving does not count.",
+      "Consigue que el equipo ponga sugerencias tuyas en la aplicación. Enviar sin que el equipo apruebe no cuenta."
     ],
     "category": [
       "Comunidade",
@@ -207,7 +207,7 @@ const RECOGNITION_CATALOG=[
     ],
     "group": "community",
     "goal": 1,
-    "next": "legado",
+    "levels": [1, 3, 10],
     "authority": "server",
     "reward": "emblem:comunidade"
   },
@@ -700,6 +700,7 @@ const RECOGNITION_CATALOG=[
     "group": "community",
     "goal": 3,
     "authority": "server",
+    "merged": "comunidade",
     "reward": "frame:folha"
   },
   {
@@ -722,6 +723,7 @@ const RECOGNITION_CATALOG=[
     "group": "community",
     "goal": 1,
     "authority": "server",
+    "limited": true,
     "reward": "emblem:pioneiro"
   },
   {
@@ -1101,6 +1103,75 @@ const RECOGNITION_CATALOG=[
     "goal": 365,
     "authority": "local",
     "course": true
+  },
+  {
+    "id": "platina-xadrez",
+    "title": [
+      "Platina de Xadrez",
+      "Chess platinum",
+      "Platino de ajedrez"
+    ],
+    "description": [
+      "Conclua o caminho inteiro do xadrez: aulas, capítulos, puzzles, finais, aberturas, partidas comentadas e o diagnóstico.",
+      "Finish the whole chess path: lessons, chapters, puzzles, endings, openings, annotated games and the assessment.",
+      "Termina todo el camino del ajedrez: lecciones, capítulos, puzzles, finales, aperturas, partidas comentadas y el diagnóstico."
+    ],
+    "category": [
+      "Aprendizado",
+      "Learning",
+      "Aprendizaje"
+    ],
+    "group": "learning",
+    "goal": 1,
+    "authority": "local",
+    "course": true,
+    "platinum": true
+  },
+  {
+    "id": "platina-ingles",
+    "title": [
+      "Platina de Inglês",
+      "English platinum",
+      "Platino de inglés"
+    ],
+    "description": [
+      "Conclua o curso de inglês inteiro: todas as unidades com escrever e ouvir, os três livros, as duas séries e o ouro da fala.",
+      "Finish the whole English course: every unit with writing and listening, the three books, the two series and the speaking gold.",
+      "Termina todo el curso de inglés: todas las unidades con escribir y escuchar, los tres libros, las dos series y el oro del habla."
+    ],
+    "category": [
+      "Inglês",
+      "English",
+      "Inglés"
+    ],
+    "group": "english",
+    "goal": 1,
+    "authority": "local",
+    "course": true,
+    "platinum": true
+  },
+  {
+    "id": "platina-lancemate",
+    "title": [
+      "Platina LanceMate",
+      "LanceMate platinum",
+      "Platino LanceMate"
+    ],
+    "description": [
+      "Ganhe as platinas de Xadrez e de Inglês e leve ao nível máximo as demais conquistas. Apoio e conquistas por tempo limitado ficam de fora.",
+      "Earn the Chess and English platinums and take every other achievement to its top level. Support and limited-time achievements stay out.",
+      "Gana los platinos de Ajedrez e Inglés y lleva al nivel máximo los demás logros. El apoyo y los logros por tiempo limitado quedan fuera."
+    ],
+    "category": [
+      "Participação",
+      "Participation",
+      "Participación"
+    ],
+    "group": "participation",
+    "goal": 1,
+    "authority": "local",
+    "course": true,
+    "platinum": true
   }
 ];
 const RECOGNITION_METALS=["bronze","silver","gold"],RECOGNITION_LEVELS=Object.freeze(Object.fromEntries(RECOGNITION_CATALOG.filter(item=>item.levels).map(item=>[item.id,item.levels])));

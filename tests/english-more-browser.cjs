@@ -59,6 +59,15 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
     assert.match(await text(),/Você já viu 5 de 25/);
     let D=await saved();assert.equal(D.unit,unit);for(const w of lesson)assert(D.cards[w.id].lv>0,w.id);assert.equal(D.cards[wrong.id].err,1);
 
+    // O cenário de tradução pressupõe que os demais termos da frase e a regra já apareceram.
+    await p.evaluate(()=>{
+      const d=EnglishStore.data;
+      for(const w of EnglishMore.words().filter(w=>w.unit==="m3").slice(0,5)){
+        const row=EnglishPlanIndex.data[w.s.id];if(!row)continue;
+        for(const id of EnglishPlan.words(w.s.id))d.cards[id]??={lv:3,due:Date.now()+86400000,n:3,err:0};
+        d.steps[row[0]<=12?"c"+row[0]:String(row[0]-12)]=6;
+      }
+    });
     // escrever: a tela diz que palavra usar, o erro é explicado e a frase certa conta
     await p.locator("[data-a=maisfrases]").first().click();await p.locator("[data-a=mode][data-m=escrever]").click();
     const s=await p.evaluate(()=>{const s=EnglishMore.sentences().find(s=>s.id==="m3.S1");return {model:s.model,w:s.w[0]};});

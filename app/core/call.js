@@ -93,7 +93,7 @@ const appCall=(()=>{
     troca(on) {const state=JSON.parse(LanceSpeaker.set(on));if (state.choice&&!state.failed&&state.out!=="headset") keep({alto:on});return state;},
     acaba() {LanceSpeaker.end();}}:null;
   window.lanceSpeaker=state=>screen?.saida(state);
-  async function open({unidade=1,livre=false,pessoa="",aoRever=null,aoFim=null}={}) {
+  async function open({unidade=1,livre=false,pessoa="",perguntas=null,aoRever=null,aoFim=null}={}) {
     // The widget was touched with this screen open: the other call takes its place, unless somebody is talking.
     if (stage&&pessoa&&!engine?.viva&&ready()) close();
     if (!able()||stage||opening) return false;
@@ -107,7 +107,7 @@ const appCall=(()=>{
     for (const id of PACKS) appPacks.state(id);
     if (score===null&&!ready()) {try {score=Aguenta.nota(await Aguenta.mede());} catch(_) {score=null;}}
     if (!stage) return false;
-    screen=LigacaoTela.cria({raiz:stage,motor:engine,unidade:unit,livre,amostra:id=>"raw/voices/"+id+".ogg",pacote:pack,
+    screen=LigacaoTela.cria({raiz:stage,motor:engine,unidade:unit,livre,perguntas,amostra:id=>"raw/voices/"+id+".ogg",pacote:pack,
       memoria:id=>memory()[id]??[],visto:id=>memory().visual?.[id],viu:(id,look)=>keep({visual:{...memory().visual,[id]:look}}),guarda:(id,lines)=>keep({[id]:[...(memory()[id]??[]),...lines].slice(-6)}),
       aoRever:phrase=>aoRever?.(phrase),aoFim:result=>{live(false);keep({vezes:(memory().vezes??0)+1});done?.(result);},
       aoRelatar:({pessoa,trecho})=>{const subject=Object.freeze({course:"ingles",area:"ligacao",key:"ligacao:"+pessoa,title:uiText("Ligação"),shown:trecho});contentReportOpen(subject,null,()=>subject);},

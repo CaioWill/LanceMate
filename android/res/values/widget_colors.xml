@@ -13,4 +13,7 @@
     <color name="widget_tile">#EDF3EB</color>
     <color name="widget_dusk">#FFF4E2</color>
     <color name="widget_glow">#00000000</color>
+    <color name="widget_scene_text">#FFF4F6FF</color>
+    <color name="widget_scene_muted">#FFC9CDE8</color>
+    <color name="widget_scene_warm">#FFFFD561</color>
 </resources>

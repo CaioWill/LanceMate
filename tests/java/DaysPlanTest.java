@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 package br.com.lancecerto.app;
 
+import java.util.Arrays;
+
 /** The widget of the days in a row, with the app closed for any number of days. */
 public final class DaysPlanTest {
     private static void check(boolean ok, String what) {
@@ -42,7 +44,32 @@ public final class DaysPlanTest {
             check(seven.nextChange(first).equals(last), zone + " last");
             check(seven.nextChange(last).equals(reset), zone + " midnight");
             check(seven.nextChange(reset.minusSeconds(6)).equals(reset), zone + " last second");
-            check(same.nextChange(t).equals(reset) && lost.nextChange(t).equals(reset), zone + " no evening");
+            check(same.nextChange(t).equals(reset), zone + " no evening after a lesson");
+            check(lost.nextChange(t).equals(first), zone + " the scene gets dark with or without a row");
+        }
+        // The calendar week, Monday first: 2026-12-31 is a Thursday.
+        long thursday = java.time.LocalDate.of(2026, 12, 31).toEpochDay();
+        for (int shift = 0; shift < 7; shift++) {
+            long now = thursday + shift;
+            int place = java.time.LocalDate.ofEpochDay(now).getDayOfWeek().getValue() - 1;
+            DaysPlan.Day[] days = DaysPlan.calendar(now, -1, 0, -1);
+            check(days[place] == DaysPlan.Day.TODAY, "today in its own column " + place);
+            for (int i = 0; i < 7; i++) check(i == place || days[i] == DaysPlan.Day.EMPTY, "never studied, nothing lost " + i);
+        }
+        // Studied Monday and Wednesday of that week, the first lesson ever on the Monday.
+        DaysPlan.Day[] days = DaysPlan.calendar(thursday, thursday - 1, 0b101, thursday - 3);
+        check(Arrays.equals(days, new DaysPlan.Day[]{DaysPlan.Day.DONE, DaysPlan.Day.LOST, DaysPlan.Day.DONE, DaysPlan.Day.TODAY,
+                DaysPlan.Day.EMPTY, DaysPlan.Day.EMPTY, DaysPlan.Day.EMPTY}), Arrays.toString(days));
+        days = DaysPlan.calendar(thursday, thursday, 1, thursday);
+        check(days[0] == DaysPlan.Day.EMPTY && days[3] == DaysPlan.Day.DONE, "days before the first lesson were not lost");
+        check(DaysPlan.calendar(thursday, thursday - 9, 127, thursday - 40)[0] == DaysPlan.Day.LOST, "an old record fills nothing");
+        // A row of 0, 1, 9, 10 and 365 days, each the day after, two days after and much later.
+        for (int row : new int[]{0, 1, 9, 10, 365}) {
+            long last = row == 0 ? -1 : thursday;
+            DaysPlan day1 = new DaysPlan(thursday + 1, last, row, row, 127), day2 = new DaysPlan(thursday + 2, last, row, row, 127);
+            check(day1.run == row && !day1.missed, "holds " + row);
+            check(day2.run == 0 && day2.missed == (row > 0), "lost yesterday " + row);
+            check(!new DaysPlan(thursday + 3, last, row, row, 127).missed, "lost long ago " + row);
         }
         System.out.println("Widget dos dias: sequência, noite, virada e fuso conferidos.");
     }

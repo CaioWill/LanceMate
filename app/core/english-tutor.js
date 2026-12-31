@@ -2674,6 +2674,18 @@ let KNOWN=new Set(),WORDS=[],READ=new Set();
 // palavra do Começo só vira “certeza de palavra trocada” nas frases do Começo: *get* no lugar de *buy* pode estar certo mais adiante
 const glossOf=(w,s)=>w==="left"&&/esquerd/.test(s.pt||"")&&WORDS.find(x=>x.id==="left")||WORDS.find(x=>(!/^c/.test(x.unit)||/^c/.test(s.id))&&(x.id===w||x.re&&new RegExp("^(?:"+x.re.source+")$","i").test(w)));
 function wordKey(w,s){
+  // O plano distingue a expressão completa de cada palavra solta. Se a
+  // mesma palavra também ocorre sozinha, conserve o diagnóstico normal.
+  const ids=globalThis.EnglishPlan?.words(s.id)||[];
+  if(ids.length){
+    const b=baseOf(w);
+    if(w==="left"&&ids.includes("leave")&&!ids.includes("left"))return "leave";
+    const parts=id=>id.replace(/^m[0-9]+:/,"").split("-").map(baseOf);
+    if(!ids.some(id=>parts(id).length===1&&parts(id)[0]===b)){
+      const targets=ids.filter(id=>parts(id).length>1&&parts(id).includes(b));
+      if(targets.length===1&&!/^(?:in|of|on|to|at|by|for|a|the|up|out|off|and)$/.test(w))return targets[0];
+    }
+  }
   if(w==="left"&&/esquerd/.test(s.pt||""))return "left";
   const b=baseOf(w);
   const all=" "+tokens(s.en.replace(/[{}|]/g," ")).map(baseOf).join(" ")+" ";   // "lot" só é parking lot se a frase tem as duas palavras
@@ -2985,6 +2997,12 @@ const ALWAYS=[
 function alwaysWrong(resp,s){
   if(s.exact)return null;
   const us=" "+tokens(resp).join(" ")+" ",opts=accepted(s);if(opts.some(o=>" "+o.k+" "===us))return null;
+  // Um numeral não aponta o objeto de que o enunciado está falando.
+  // Preserve alternativas declaradas e o uso de "this one" sem substantivo.
+  if(us.startsWith(" one ")&&/^(?:este|esta|esse|essa) /i.test(s.pt||"")&&opts.length&&opts.every(o=>o.t[0]==="this"&&o.t[1]!=="one")){
+    const match=opts.find(o=>" one "+o.t.slice(1).join(" ")+" "===us);
+    if(match)return {p:"plur.this",msg:"*One* indica quantidade. Para apontar este item, comece com *this "+match.t[1]+"*."};
+  }
   const l=resp.trim().match(/^let['’‘`´]?s (not )?(?:(to) (\w+)|(\w+ing)\b)/i);
   if(l&&(l[2]||VERB[l[4].toLowerCase()]))return {p:"to",msg:l[2]?`Depois de *let’s* a ação vem sem *to*: *let’s ${l[3]}*.`:`Depois de *let’s* a ação vem na forma simples: *let’s ${VERB[l[4].toLowerCase()][0].b}*.`};
   for(const [re,p,f] of ALWAYS){const m=re.exec(us);if(!m||opts.some(o=>re.test(" "+o.k+" ")&&f(re.exec(" "+o.k+" "))))continue;const msg=f(m);if(msg)return {p,msg};}

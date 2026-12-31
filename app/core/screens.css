@@ -62,12 +62,12 @@ body:not([data-focus-view],[data-entry]:not([data-entry=""])) #appMain#appMain:n
 /* Short text in a narrow column: straight edge on the left, no holes between words. */
 @media(max-width:600px) {
   #appMain:not(.workspace) :is(#learnMenu,#lib,#playSetup,#hl,#settings,#morePage,#playerProfile,#achievementsPage,#communityPage,#roomArea,#arenaArea,#liveArea) p { text-align:start; text-align-last:start; }
-  #appMain #sidePanel #msg .bb,#appMain #sidePanel #msg .bb :is(p,.reading-prose),#appMain #msg .bb,#appMain #msg .bb :is(p,.reading-prose),#appMain #lesson #sub { text-align:start; text-align-last:start; hyphens:manual; }
+  #appMain #sidePanel #msg .bb,#appMain #sidePanel #msg .bb :is(p,.reading-prose),#appMain #msg .bb,#appMain #msg .bb :is(p,.reading-prose),#appMain #msg .review-body p,#appMain #lesson #sub { text-align:start; text-align-last:start; hyphens:manual; }
   #appMain :is(.review-engine-status,.insight) :is(p,.small) { text-align:start; text-align-last:start; }
 }
 /* A button inside the tutor's text keeps its own centre, also with two lines, and the headings of the score table stay whole. */
 #msg .bb button { text-align-last:auto; }
-#msg .bb table.sm :is(td,th) { overflow-wrap:normal; }
+#msg :is(.bb,.review-body) table.sm :is(td,th) { overflow-wrap:normal; }
 /* The two ways to start have the same size and stay on one line each. */
 @media(max-width:600px) { #appMain#appMain.journey-home .journey-actions > button { flex:1 1 100%; } }
 #appMain.journey-home .journey-actions > button { width:100%; max-width:none; margin:0; min-height:48px; font-size:calc(16px*var(--fontScale,1)); font-weight:700; justify-content:center; text-wrap:balance; }

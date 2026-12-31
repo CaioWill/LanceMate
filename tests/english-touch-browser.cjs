@@ -78,7 +78,8 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
       await p.locator(".en-nav [data-t=mais]").focus();await p.keyboard.press("Enter");check((await acts()).join()==="tab:mais",`${tag} teclado`);
       await c.close();ok(tag);
     }
-    /* caneta no tablet: o campo não sai do lugar quando o teclado abre (visto no tablet de verdade: a letra seguinte caía fora) */
+    /* caneta no tablet, como o Caio pediu em 30/12: o campo fica no meio da tela, sobe quando o teclado abre, continua à vista e volta quando
+       o teclado fecha. Até a 1.4.3 ele não se mexia: no tablet de verdade, a letra escrita logo depois podia cair fora. */
     for(const [w,h,k] of [[880,1363,926],[1408,835,439]]){
       const tag="caneta "+w+"x"+h,c=await browser.newContext({viewport:{width:w,height:h},screen:{width:w,height:h},hasTouch:true,isMobile:true,serviceWorkers:"block"});
       await c.addInitScript(()=>{window.LanceVoice={disponivel:()=>true,falar(){},parar(){}};localStorage.setItem("lcCourse",'"english"');const s=sessionStorage.getItem("seed");if(s){sessionStorage.removeItem("seed");indexedDB.deleteDatabase("lance-certo-history");localStorage.setItem("lcEnglish",s);}});
@@ -91,7 +92,9 @@ const blank={v:2,tab:"cartoes",filter:"todas",unit:"1"};
         await p.locator(".en-hero").waitFor();await p.evaluate(()=>document.querySelector("[data-a=focus]").click());await p.locator("#ans").waitFor().catch(async()=>{throw Error(tag+" "+nome+" sem campo: "+(await p.locator("body").innerText()).slice(0,200));});
         const b=await p.locator("#ans").boundingBox();await cdp.send("Input.dispatchMouseEvent",{type:"mouseMoved",x:b.x+30,y:b.y+20,pointerType:"pen"});await wait(60);
         check(await p.evaluate(()=>"pen" in document.documentElement.dataset),`${tag} ${nome}: a tela sabe que há uma caneta`);
-        const A=await place();await size(k);await wait(120);const B=await place();check(A.ok&&B.ok&&Math.abs(A.t-B.t)<1&&Math.abs(A.h-B.h)<1,`${tag} ${nome}: o campo fica parado ${JSON.stringify([A,B])}`);
+        await p.evaluate(()=>document.querySelector("#ans").focus());await wait(120);
+        const A=await place();await size(k);await wait(200);const B=await place();await size(h);await wait(200);const C=await place();
+        check(A.ok&&B.ok&&B.t<A.t-1&&Math.abs(A.h-B.h)<1&&Math.abs(A.t-C.t)<1,`${tag} ${nome}: o campo sobe com o teclado e volta ${JSON.stringify([A,B,C])}`);
       }
       await c.close();ok(tag);
     }

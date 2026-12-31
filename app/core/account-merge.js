@@ -35,7 +35,7 @@ const gameId=({playedAt,d,initialFen,mv,m,variant,c,r,lanMatch})=>hash(JSON.stri
 const travels=game=>Object.fromEntries(Object.entries(game).filter(([k,v])=>!LOCAL_GAME.includes(k)&&v!==undefined));
 /* {id: hour it was deleted}, or minus the hour it came back. The later one stands; at the same hour, coming back. */
 const gameMarks=(a,b)=>{const out={...map(a)};for(const [id,t] of Object.entries(map(b)))if(!own(out,id)||Math.abs(t)>Math.abs(out[id])||Math.abs(t)===Math.abs(out[id])&&t<out[id])out[id]=t;return out;};
-const NOTED={notes:"n",drills:"d",mateAttempts:"m"},ONE=["fav","mine"];
+const NOTED={notes:"n",drills:"d",mateAttempts:"m"},ONE=["fav","mine","opened"];
 /* What a person writes on a game, one entry for each move: {"n.5":"text","d.12":{…},"fav":1} */
 function written(game){
   const out={};

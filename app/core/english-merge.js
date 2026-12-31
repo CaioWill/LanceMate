@@ -9,7 +9,7 @@
 "use strict";
 const LIMIT=460*1024;                                  // o servidor aceita 512 KiB, contando os espaços que o banco põe
 const obj=x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x),num=x=>Number.isFinite(x)?x:0;
-const SHARED=["unit","began","M","steps","quiz","cards","extra","short","ref","book","serie","estudo","fala","contest"];
+const SHARED=["plan","unit","began","M","steps","quiz","cards","extra","short","ref","book","serie","estudo","fala","contest"];
 const both=(a,b,join)=>{const out={...(obj(b)?b:{})};if(obj(a))for(const [k,v] of Object.entries(a))out[k]=Object.hasOwn(out,k)?join(v,out[k],k):v;return out;};
 const most=(a,b)=>both(a,b,(x,y)=>typeof x==="number"&&typeof y==="number"?Math.max(x,y):x==null?y:y==null?x:pick(x,y));
 /* Empate: os dois aparelhos têm de escolher o mesmo lado, qualquer que seja o "este", ou ficariam se corrigindo para sempre. */
@@ -92,15 +92,34 @@ function longPoint(o){
 }
 const each=(o,f)=>obj(o)?Object.fromEntries(Object.entries(o).map(([k,x])=>[k,f(x)])):o;
 const units=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].filter(x=>typeof x==="string"))].sort();
+// Clientes até 1.4.3 aproximam toda data futura a mais de 62 dias.
+// Um espelho relativo ao último estudo atravessa esses clientes dentro de M.
+// Se a pessoa estudou ou apagou o cartão no outro aparelho, não restaurar o prazo.
+function longWait(cards){
+  const entries=[];
+  for(const [id,c] of Object.entries(cards||{}))if(c?.run>=7&&c.run<=8&&whole(c.last)&&whole(c.due)&&c.due-c.last>62*DAY)
+    entries.push([id,[c.last,c.due-c.last,c.n,c.err,c.run]]);
+  return entries.length?Object.fromEntries(entries):undefined;
+}
 const wire=d=>{
-  const {estudo,calls,...out}=d,lig=units(calls?.u);if(obj(d.cards))out.cards=each(d.cards,shortCard);
-  if(obj(d.M)||obj(estudo)||lig.length){const M=obj(d.M)?d.M:{};out.M={...M,done:tight(M.done),...(obj(estudo)?{estudo}:{}),...(lig.length?{lig}:{})};if(obj(M.pts))out.M.pts=each(M.pts,shortPoint);}
+  const waits=longWait(d.cards);
+  const {estudo,calls,plan,...out}=d,lig=units(calls?.u);if(obj(d.cards))out.cards=each(d.cards,shortCard);
+  if(obj(d.M)||obj(estudo)||lig.length){const M=obj(d.M)?d.M:{};out.M={...M,...(waits?{waits}:{}),...(plan?{plan}:{}),done:tight(M.done),...(obj(estudo)?{estudo}:{}),...(lig.length?{lig}:{})};if(obj(M.pts))out.M.pts=each(M.pts,shortPoint);}
   return out;
 };
 const unwire=d=>{
   const out={...d};if(obj(d.cards))out.cards=each(d.cards,longCard);
   if(obj(d.M)){
-    const {estudo,lig,...M}=d.M;out.M={...M,done:loose(M.done)};if(obj(M.pts))out.M.pts=each(M.pts,longPoint);
+    const {estudo,lig,plan,waits,...M}=d.M;
+    if(obj(waits))for(const [id,record] of Object.entries(waits)){
+      const c=out.cards?.[id];
+      if(!obj(c)||c.off||!Array.isArray(record))continue;
+      const [last,delta,n,err,run]=record;
+      if((run===7||run===8)&&whole(last)&&whole(delta)&&delta>62*DAY&&delta<=(run===7?120:240)*DAY&&
+         c.last===last&&c.n===n&&c.err===err&&c.run===run&&c.due<last+delta)
+        out.cards[id]={...c,due:last+delta};
+    }
+    if(plan&&!out.plan)out.plan=plan;out.M={...M,done:loose(M.done)};if(obj(M.pts))out.M.pts=each(M.pts,longPoint);
     if(obj(estudo))out.estudo=shelves(d.estudo,estudo);
     if(Array.isArray(lig)&&lig.length)out.calls={rever:[],...(obj(d.calls)?d.calls:{}),u:units(d.calls?.u,lig)};
   }
@@ -132,8 +151,14 @@ const DAY=864e5,FAR=62*DAY,BORN=Date.UTC(2026,11,1);
 function mend(d,now=Date.now()){
   const far=now+FAR;let n=0;if(!obj(d)||now<BORN)return 0;
   const wait=(list,days)=>{for(const o of Object.values(obj(list)?list:{}))if(obj(o)&&o.due>far){o.due=now+(days(o)||0)*DAY;n++;}};
-  wait(d.cards,o=>[1,3,7,14,30][num(o.run)-1]);wait(d.M?.pts,o=>[1,3,7,14,30,60][num(o.step)]);wait(d.M?.back,o=>[1,3,7][num(o.step)]);wait(d.fala?.w,o=>[3,7,21][num(o.run)-1]);
-  const walk=o=>{for(const k of Object.keys(o)){const v=o[k];if(typeof v==="number"){if(v>far){o[k]=now;n++;}}else if(v&&typeof v==="object")walk(v);}};
+  const scheduled=new Set();
+  for(const o of Object.values(obj(d.cards)?d.cards:{}))if(obj(o)){
+    const days=[1,3,7,14,30,60,120,240][num(o.run)-1]||0;
+    if(o.due>now+Math.max(62,days+2)*DAY){o.due=now+days*DAY;n++;}
+    scheduled.add(o);
+  }
+  wait(d.M?.pts,o=>[1,3,7,14,30,60][num(o.step)]);wait(d.M?.back,o=>[1,3,7][num(o.step)]);wait(d.fala?.w,o=>[3,7,21][num(o.run)-1]);
+  const walk=o=>{for(const k of Object.keys(o)){const v=o[k];if(typeof v==="number"){if(v>far&&!(k==="due"&&scheduled.has(o))){o[k]=now;n++;}}else if(v&&typeof v==="object")walk(v);}};
   walk(d);return n;
 }
 /* A pessoa recomeçou o curso em um aparelho, e o outro ainda não sabia: dele só vale o que foi feito depois do recomeço, ou
@@ -165,6 +190,15 @@ function merge(a,b,now=Date.now(),real=0){
   if(la.n<lb.n)a={...since(a,lb.at,now),ses:null};else if(lb.n<la.n)b=since(b,la.at,now);
   const out={...b,...a,v:2,began:Boolean(a.began||b.began),M:memory(a.M,b.M),cards:both(a.cards,b.cards,card),steps:most(a.steps,b.steps),
     quiz:most(a.quiz,b.quiz),extra:both(a.extra,b.extra,(x,y)=>pick(x,y)),ref:most(a.ref,b.ref),short:both(a.short,b.short,(x,y)=>pick(x,y,(x?.off?1:0)-(y?.off?1:0)))};
+  const valid=p=>Number.isInteger(p?.n)&&p.n>0&&p.n<=20&&Number.isSafeInteger(p.ts)&&p.ts>=0;
+  const plan=[a.plan,b.plan].filter(valid).sort((x,y)=>y.ts-x.ts||y.n-x.n)[0];
+  if(plan)out.plan={n:plan.n,ts:plan.ts};else delete out.plan;
+  if(a.M?.intro||b.M?.intro){
+    const key=x=>/^20\d\d-\d{1,2}-\d{1,2}$/.test(x)?dayTs(x):0;
+    const merged=both(a.M?.intro,b.M?.intro,(x,y)=>key(x)>key(y)?x:y);
+    const end=Math.max(0,...Object.values(merged).map(key));
+    out.M.intro=Object.fromEntries(Object.entries(merged).filter(([,k])=>key(k)===end&&end));
+  }
   /* quem nunca começou neste aparelho segue de onde estava no outro */
   if(!a.began&&b.began&&b.unit)out.unit=b.unit;
   for(const k of ["book","serie","estudo"])if(a[k]||b[k])out[k]=shelves(a[k],b[k]);
@@ -197,7 +231,11 @@ function pack(data,limit=LIMIT){
   const sent=wire(out);return size(sent)<=limit?sent:null;
 }
 /* o progresso inteiro, por extenso e sem limite de tamanho: é o que vai para os arquivos da conta (vault.js) */
-const full=data=>unwire(pack(data,Infinity)),same=(a,b)=>text({...a,unit:0})===text({...b,unit:0});
+const full=data=>{
+  const v=unwire(pack(data,Infinity)),waits=longWait(v.cards);
+  if(v.plan||waits)v.M={...v.M,...(v.plan?{plan:v.plan}:{}),...(waits?{waits}:{})};
+  return v;
+},same=(a,b)=>text({...a,unit:0})===text({...b,unit:0});
 root.EnglishMerge={merge,mend,pack,size,LIMIT,open:unwire,full,same};
 if(typeof module!=="undefined")module.exports=root.EnglishMerge;
 })(typeof window!=="undefined"?window:globalThis);

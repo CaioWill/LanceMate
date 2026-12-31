@@ -96,7 +96,7 @@ root.EnglishMore={add,setOf,has,name,expression,loaded:id=>Boolean(ready[id]),fi
     const at=count(),ids=linked.filter(id=>units.includes(unit(id))).sort((a,b)=>units.indexOf(unit(a))-units.indexOf(unit(b)));
     const id=ids.find(id=>at(id).w<at(id).n);return id?about(id,at):null;
   }
-  const pending=m=>m.words.filter(w=>h.D().cards[w.id]?.lv>0&&!h.D().M.done[w.s.id]);
+  const pending=m=>m.words.filter(w=>h.allowed?.(w.s)!==false&&h.D().cards[w.id]?.lv>0&&!h.D().M.done[w.s.id]);
   // O índice não traz os pares. Carregamos apenas conjuntos com cartões vistos
   // e conferimos se a frase de cada cartão está pendente.
   async function extra(u,avoid){
@@ -108,8 +108,8 @@ root.EnglishMore={add,setOf,has,name,expression,loaded:id=>Boolean(ready[id]),fi
     }
   }
   function practice(m,words,from){
-    const items=words.slice(0,5).map((w,i)=>({k:"new",id:w.s.id,...(i%2&&h.hear()?{m:"ouvir"}:{})}));
-    if(items.length)h.begin(name(m.id),items,m.id,from);
+    const items=words.filter(w=>h.allowed?.(w.s)!==false).slice(0,5).map((w,i)=>({k:"new",id:w.s.id,...(i%2&&h.hear()?{m:"ouvir"}:{})}));
+    if(items.length)h.begin(name(m.id),items,m.id,from);else h.note?.("Estude os cartões desta leitura primeiro.");
   }
   function followup(Z){
     if(!Z.res.some(x=>x.card))return "";
@@ -133,7 +133,7 @@ root.EnglishMore={add,setOf,has,name,expression,loaded:id=>Boolean(ready[id]),fi
     },
     maisnovas:()=>{const m=mine(),l=m.words.map(w=>w.id),old=h.due(l).slice(0,3);begin(name(m.id),[...l.filter(id=>!h.lv(id)).slice(0,5),...old].map(id=>({k:"card",id})),m.id);},
     maisrever:()=>{const m=mine();begin(name(m.id),h.due(m.words.map(w=>w.id)).slice(0,8).map(id=>({k:"card",id})),m.id);},
-    maisfrases:()=>{const m=mine(),D=h.D(),left=m.S.filter(s=>!D.M.done[s.id]),l=left.length?left:[...m.S].sort((a,b)=>D.M.done[a.id].ts-D.M.done[b.id].ts);begin(name(m.id),l.slice(0,D.size).map(s=>({k:"new",id:s.id})),m.id);}
+    maisfrases:()=>{const m=mine(),D=h.D(),left=m.S.filter(s=>h.allowed?.(s)!==false&&!D.M.done[s.id]),l=left.length?left:m.S.filter(s=>D.M.done[s.id]).sort((a,b)=>D.M.done[a.id].ts-D.M.done[b.id].ts);if(!l.length)return h.note?.("Aprenda as palavras e a regra antes de escrever estas frases.");begin(name(m.id),l.slice(0,D.size).map(s=>({k:"new",id:s.id})),m.id);}
   }};
 }};
 if(typeof module!=="undefined")module.exports=root.EnglishMore;

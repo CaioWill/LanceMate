@@ -27,7 +27,7 @@ const ADMIN_CONTENT_KINDS={resposta:"Minha resposta estava certa",portugues:"O p
   texto:"Texto mal escrito",traducao:"Tradução errada",conceito:"Explicação errada",posicao:"Posição ou lance errado",solucao:"Solução errada",incompleto:"Falta alguma coisa",acessibilidade:"Difícil de ler ou usar",creditos:"Crédito errado",outro:"Outra coisa"};
 const ADMIN_FAULT_KINDS={test:"Teste do app",error:"Erro na tela",promise:"Erro na tela",file:"Arquivo",closed:"O app fechou",frozen:"O app travou",screen:"A tela parou"};
 const ADMIN_TEXT={
-  "Estes números também ficam na tela inicial do aparelho: segure um espaço vazio, toque em Widgets, procure LanceMate e escolha Administração.":["These numbers can also stay on your home screen: hold an empty space, tap Widgets, look for LanceMate and choose Administration.","Estos números también pueden quedar en la pantalla de inicio: mantén pulsado un espacio vacío, toca Widgets, busca LanceMate y elige Administración."],
+  "Estes números ficam na tela inicial do aparelho por 24 horas depois do código. Para pôr lá: segure um espaço vazio, toque em Widgets, procure LanceMate e escolha Administração.":["These numbers stay on your home screen for 24 hours after the code. To put them there: hold an empty space, tap Widgets, look for LanceMate and choose Administration.","Estos números quedan en la pantalla de inicio durante 24 horas después del código. Para ponerlos allí: mantén pulsado un espacio vacío, toca Widgets, busca LanceMate y elige Administración."],
   "Apoio":["Support","Apoyo"],"{money} este mês":["{money} this month","{money} este mes"],"Este mês":["This month","Este mes"],"Entrou {money}.":["{money} came in.","Entraron {money}."],"Nada entrou ainda.":["Nothing came in yet.","Aún no ha entrado nada."],
   "Sobrou {money} dos meses passados.":["{money} left over from past months.","Sobraron {money} de los meses pasados."],"Faltam {money} de devoluções.":["{money} still to cover from money given back.","Faltan {money} por devoluciones."],
   "{raised} de {target}":["{raised} of {target}","{raised} de {target}"],"Cada meta só começa a encher quando a de cima está cheia.":["Each goal only starts to fill when the one above is full.","Cada meta solo empieza a llenarse cuando la de arriba está llena."],
@@ -535,7 +535,7 @@ function createAdminPanel(root,options) {
   async function homeScreen(mark) {
     const phrase=node("h2",t("Conferindo…"),"adm-headline"),list=group("adm-list"),role=node("p",t(ADMIN_ROLES[access.member_role]),"adm-muted"),result=new Map();
     phrase.setAttribute("aria-live","polite");body.append(phrase,role,list);
-    if(options.widget)body.append(node("p",t("Estes números também ficam na tela inicial do aparelho: segure um espaço vazio, toque em Widgets, procure LanceMate e escolha Administração."),"adm-muted"));
+    if(options.widget)body.append(node("p",t("Estes números ficam na tela inicial do aparelho por 24 horas depois do código. Para pôr lá: segure um espaço vazio, toque em Widgets, procure LanceMate e escolha Administração."),"adm-muted"));
     const areas=ADMIN_AREAS.filter(([id])=>may(id));
     const lines=new Map(areas.map(([id,label])=>{
       const row=button(undefined,()=>go(id),"adm-row"),text=node("span",undefined,"adm-rowtext"),line=node("span",t("Conferindo…")),count=node("span",undefined,"adm-count"),mark=node("span",undefined,"adm-icon");

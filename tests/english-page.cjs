@@ -23,7 +23,9 @@ async function frameOf(page) {
   });
   return frame;
 }
-function inCourse(page) {
+function inCourse(page,{firstInk=false}={}) {
+  // A oferta inicial é testada separadamente em english-ink e english-plan.
+  if(!firstInk)void page.addInitScript(()=>{localStorage.setItem("lmInkOffered","1");});
   let frame=null;
   const app=async()=>{frame=await frameOf(page);};
   const chess=async()=>{await page.waitForFunction(()=>typeof tab!=="undefined"&&tab!=="english"&&!document.documentElement.dataset.startup);frame=null;};

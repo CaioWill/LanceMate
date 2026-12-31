@@ -39,6 +39,14 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
       assert.deepEqual((await saved()).M.done,before.M.done);
       assert.deepEqual((await saved()).cards,before.cards);
       await button("maiscena").click();
+      assert.equal((await saved()).ses,null,"não cobra conteúdo ainda desconhecido");
+      await p.evaluate(()=>{
+        const d=EnglishStore.data;
+        for(const u of ["c1","c2","c3","c4"])d.steps[u]=6;
+        for(const id of ["student","teacher","strong","today","blue","full","m45:sun","m45:moon","m60:tonight"])d.cards[id]={lv:3,n:3,err:0,due:Date.now()+864e5};
+        EnglishStore.save();
+      });
+      await button("maiscena").click();
       assert.deepEqual((await saved()).ses.items.map(x=>x.id),["m45.S1","m45.S2"]);
       await p.locator("[data-a=mode][data-m=escrever]").click();
       await p.locator("#ans").fill("The sun is strong today.");
@@ -54,7 +62,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:8876/";
       assert.equal((await saved()).ses.i,1);
       await p.locator("#ans").fill("The moon is full tonight.");
       await button("check").click();await button("next").click();await button("finish").click();
-      await button("exit").click();assert.match(await row().innerText(),/0 de 25 cartões · 2 de 25 frases/);
+      await button("exit").click();assert.match(await row().innerText(),/2 de 25 cartões · 2 de 25 frases/);
       // Cartões de duas unidades. A série deve receber só a palavra local ainda sem frase.
       await p.evaluate(()=>{
         const d=EnglishStore.data;

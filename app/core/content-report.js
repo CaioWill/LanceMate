@@ -4,7 +4,7 @@
  * Nunca entram partida, tabuleiro da pessoa ou conta: só a referência do material público. A resposta do exercício
  * só vai quando a pessoa escolhe "Minha resposta estava certa", e a janela avisa. O curso de inglês pede a mesma
  * janela por LanceShell.report (english-report.js diz o que está na tela dele). */
-const CR_VERSION="1.4.3",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
+const CR_VERSION="1.4.4",CR_KEY="lcContentReports",CR_NOTE=500,CR_KEEP=600;
 const CR_KINDS=Object.freeze({
  texto:["Texto mal escrito","Badly written text","Texto mal escrito"],traducao:["Tradução errada","Wrong translation","Traducción incorrecta"],
  conceito:["Explicação errada","Wrong explanation","Explicación incorrecta"],posicao:["Posição ou lance errado","Wrong position or move","Posición o jugada incorrecta"],
@@ -286,7 +286,7 @@ function contentReportRefresh(route){
   else if(["curriculum","diagnostic","endgame"].includes(route)){host=heading?.querySelector(".unit-intro")||activity.querySelector(".unit-intro");anchor=host?.querySelector("h2");}
   else if(route==="notebook"){host=$("#notebookReport");anchor=host?.querySelector("h3");}
   else if(route==="lab"){host=$("#labAnalysisStatus")?.closest(".fen-card")||$("#desktopAnalysis");anchor=host?.querySelector("h3");}
-  else if(route==="review"){host=$("#msg .bb");anchor=host?.querySelector("h3,h4,.eyebrow");}
+  else if(route==="review"){host=$("#msg > .review-note:not([hidden]) > .review-head")||$("#msg .tu > .bb");anchor=host?.querySelector("h3,h4,.eyebrow");}
   else if(route==="game"){host=exam?$("#studyPositionHeading"):$("#match");anchor=host?.querySelector(exam?"strong":"p");}
  }
  for(const row of document.querySelectorAll("[data-cr-focused]")){

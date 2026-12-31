@@ -20,9 +20,14 @@ function studied(){
 }
 const ses=(items,o={})=>({title:"Primeiras frases",items,i:0,hit:{},add:0,res:[],st:"ask",try:0,...o});
 const card=(id,lv)=>d=>{d.cards[id]={lv,due:0,n:3,err:0,run:1};d.ses=ses([{k:"card",id},{k:"card",id:"wall"}],{title:"Cartões"});};
-const frase=(id,x={})=>d=>{d.ses=ses([{k:"new",id,...x},{k:"new",id:"1.A2"}]);};
+// prepared: a tela de palavras de apoio, que vem antes de uma frase com palavra ainda não estudada, já passou.
+const frase=(id,x={})=>d=>{d.ses=ses([{k:"new",id,prepared:true,...x},{k:"new",id:"1.A2"}]);};
 const ear=id=>d=>{d.unit=id[0];d.ses=ses([{k:"dit",id},{k:"new",id:"1.A2"}],{title:"Ouvir"});};
-const livre=(k,id)=>d=>{d.unit="23";d.ses=ses([{k,id},{k:"new",id:"1.A2"}],{title:"Ler"});};
+const livre=(k,id)=>d=>{d.unit="23";d.ses=ses([{k,id,prepared:true},{k:"new",id:"1.A2"}],{title:"Ler"});};
+/* Ouvir só oferece frases de palavras já estudadas. */
+require("../app/raw/english-plan-index.js");
+const estudou=(d,u)=>{const {data,groups}=globalThis.EnglishPlanIndex,order=groups.flatMap(g=>g[2]);d.steps[u]=6;
+  for(const [id,row] of Object.entries(data))if(id.startsWith(u+"."))for(const n of row.slice(1))d.cards[order[n]]={lv:3,due:now+9*DAY,n:3,err:0,run:1};};
 const PICK=/^(chosen|hear|ask|opt|lvl)$/;   // escolher: o toque marca, e Conferir responde
 const tap=async(p,a,x="")=>{await p.locator(`[data-a=${a}]${x}`).first().click();if(PICK.test(a)&&!/data-i="?9/.test(x))await p.locator("[data-a=confirm]").click();};
 const wrong=async p=>{await p.fill("#ans","The man what he live downstair is plumber");await tap(p,"check");await p.locator(".en-res h1").waitFor();};
@@ -73,15 +78,16 @@ const STATES=[
   ["aula-situacao",d=>{d.ses=ses([{k:"mini",p:wide,x:2,les:1},{k:"new",id:"1.A2"}]);},p=>tap(p,"focus")],
   ["aula-comparar",aula("cmp",{e:0}),p=>tap(p,"focus")],["aula-comparou",aula("cmp",{e:0}),async p=>{await tap(p,"focus");await tap(p,"chosen","[data-i=x]");}],
   ["aula-completar",aula("gap"),p=>tap(p,"focus")],["aula-montar",aula("rev",{m:"montar"}),p=>tap(p,"focus")],
-  ["dica-3",frase("1.B12"),async p=>{await tap(p,"focus");for(let i=0;i<3;i++)await tap(p,"hint");}],["nao-sei",frase("1.B12"),async p=>{await tap(p,"focus");await tap(p,"dunno");}],
+  ["dica-3",frase("1.B12"),async p=>{await tap(p,"focus");for(let i=0;i<3;i++)await tap(p,"hint");await p.locator(".en-main").evaluate(m=>{m.scrollTop=0;});}],["nao-sei",frase("1.B12"),async p=>{await tap(p,"focus");await tap(p,"dunno");}],
   ["encurtar",provou,null],["tutor-melhorou",melhorou,p=>tap(p,"tab","[data-t=tutor]")],
   ["fim-da-sessao",d=>{melhorou(d);say(d,"1.C1","I am looking an apartment that is not expensive",0);d.ses=ses([{k:"new",id:"1.A1"}],{res:[{id:"1.A2",ok:true,p:[]},{id:"1.C1",ok:false,p:[]}],tal:{"s3.s":[3,0],"prep.verb":[0,1]}});},async p=>{await tap(p,"focus");await p.fill("#ans","The man who lives downstairs is a plumber");await tap(p,"check");await tap(p,"next");await p.locator("[data-a=finish]").waitFor();}],
-  ["ouvir-escolher",d=>{d.unit="3";},p=>tap(p,"ouvir"),1,1],
-  ["ouvir-escolhido",d=>{d.unit="3";},async p=>{await tap(p,"ouvir");await tap(p,"hear",'[data-i="1"]');},1,1],
+  ["ouvir-escolher",d=>{d.unit="3";estudou(d,"3");},p=>tap(p,"ouvir"),1,1],
+  ["palavras-de-apoio",frase("9.C14",{prepared:false}),p=>tap(p,"focus")],
+  ["ouvir-escolhido",d=>{d.unit="3";estudou(d,"3");},async p=>{await tap(p,"ouvir");await tap(p,"hear",'[data-i="1"]');},1,1],
   ["ditado",ear("2.L6"),p=>tap(p,"focus"),0,1],
   ["ditado-quase",ear("2.L6"),async p=>{await tap(p,"focus");await p.fill("#ans","We were crossing bridge");await tap(p,"check");},0,1],
   ["ditado-fim",ear("2.L2"),async p=>{await tap(p,"focus");await p.fill("#ans","We lost the bus because traffic");await tap(p,"check");await tap(p,"show");},0,1],
-  ["ouvir-sem-voz",()=>{},p=>tap(p,"ouvir"),1,-1],
+  ["ouvir-sem-voz",d=>estudou(d,"1"),p=>tap(p,"ouvir"),1,-1],
   ["historia",d=>{d.unit="4";},async p=>{await tap(p,"ler");await p.locator(".en-story").waitFor();},1],
   ["historia-palavra",d=>{d.unit="4";},async p=>{await tap(p,"ler");await p.locator(".en-w",{hasText:"breathe"}).first().click();},1],
   ["historia-pergunta",d=>{d.unit="4";},async p=>{await tap(p,"ler");await p.locator(".en-story").waitFor();await tap(p,"next");await tap(p,"ask",'[data-i="2"]');},1],

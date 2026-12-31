@@ -2,6 +2,23 @@
 
 Este arquivo segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## v1.4.4 — 2026-12-31
+
+### Adicionado
+
+- O curso de inglês ganhou um plano por dia: dez palavras novas (dá para mudar o número), a regra antes das palavras, revisão primeiro e frases com o que você estudou. As 5.000 palavras têm frases de prática.
+- Antes de uma frase com palavra que você ainda não viu, aparecem as palavras de apoio. Nos cartões, "Não entendi" mostra o sentido em português.
+- O widget dos dias, no tamanho grande, mostra cenas animadas dos seis personagens, a semana de segunda a domingo e uma comemoração depois da lição.
+- Novas conquistas: Construção coletiva em três níveis e as platinas de xadrez, inglês e LanceMate.
+- Em Configurações, dá para escolher se o tutor aparece na revisão da partida.
+
+### Alterado
+
+- A revisão da partida tem uma tela nova, com um resumo e uma voz só. O histórico marca as partidas já revisadas, e o filtro "Revisadas" segue essa marca.
+- O widget da Administração mostra os números por 24 horas depois do código. Com o app fechado, ele não se atualiza.
+- Cartões com desenho: a escolha mostra só a imagem. A expressão é completada depois, na hora de lembrar, e aparece inteira na resposta.
+- No tablet com caneta, a escrita fica no meio da tela e sobe quando o teclado abre. "Usar caneta" aparece mesmo sem o pacote baixado, e quem errou com a caneta continua nela ao tentar de novo.
+
 ## v1.4.3 — 2026-12-30
 
 ### Adicionado

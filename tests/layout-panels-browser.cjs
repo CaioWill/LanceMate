@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs/promises");
 const path=require("node:path");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
-const {openSettings,openHistory}=require("./navigation-helpers.cjs");
+const {backToTutorReview,openSettings,openHistory}=require("./navigation-helpers.cjs");
 
 const app="https://lancemate.test", root=path.join(__dirname,"../app");
 const types={".js":"application/javascript",".html":"text/html; charset=utf-8",".css":"text/css",".svg":"image/svg+xml",
@@ -31,7 +31,7 @@ const types={".js":"application/javascript",".html":"text/html; charset=utf-8","
     const review=async()=>{
       await openHistory(page);
       await page.locator(".history-open").first().click();
-      await page.locator("#engineReview").click().catch(()=>{});
+      await backToTutorReview(page);
       await page.locator("#sidePanel:visible").waitFor();
     };
     const measure=()=>page.evaluate(()=>{

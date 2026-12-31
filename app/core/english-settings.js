@@ -16,6 +16,18 @@ root.EnglishSettings={attach(c){
       ${c.calls()?`<div class="settings-card"><h3 id="englishCall" tabindex="-1">${t("Ligação")}</h3><p>${t("Para ligar, abra Aprender e depois Explorar, no inglês. Tudo acontece neste aparelho.")}</p><div class="settings-action-grid">${c.calls().holds()?`<button type="button" class="settings-action${sure?" danger":""}" id="englishCallErase">${t(sure?"Apagar mesmo? Toque de novo":"Apagar o pacote da ligação ({size} GB)",{size:String(c.calls().size()).replace(".",",")})}</button>`:""}${c.calls().remembers()?`<button type="button" class="settings-action" id="englishCallForget">${t("Esquecer o que lembram de mim")}</button>`:""}</div>${forgot&&!c.calls().remembers()?`<p role="status">${t("Pronto, esqueceram.")}</p>`:""}</div>`:""}
       <div class="settings-card"><h3>${t("Recomeçar")}</h3>${wipe?`<p role="alert"><strong>${t("Apagar todo o seu progresso do inglês? Se você usa conta, ele some nos outros aparelhos também. Por 7 dias, dá para desfazer aqui, neste aparelho.")}</strong></p><div class="settings-action-grid"><button type="button" class="settings-action" id="englishKeep">${t("Cancelar")}</button><button type="button" class="settings-action danger" id="englishWipe">${t("Apagar tudo")}</button></div>`:`${full?`<p role="alert">${t("Falta espaço neste aparelho para guardar o que você tem. Nada foi apagado. Libere espaço e tente de novo.")}</p>`:""}<p>${t("Volta para a primeira unidade. O xadrez não muda.")}</p><button type="button" class="settings-action" id="englishReset">${t("Começar o inglês do zero")}</button>`}${was&&!wipe?`<p>${t("O que você tinha antes de recomeçar está guardado até {day}.",{day:new Date(was.at+7*864e5).toLocaleDateString(doc.documentElement.lang||"pt-BR",{day:"numeric",month:"long"})})}</p><button type="button" class="settings-action" id="englishUndo">${t("Trazer de volta")}</button>`:""}</div>`;
     const at=id=>doc.getElementById(id),on=(id,work)=>{const b=at(id);if(b)b.onclick=work;};
+    const pace=doc.createElement("div");pace.className="settings-card settings-preferences";pace.dataset.only="english";
+    const plan=root.EnglishPlan,remain=()=>plan.daily(c.D(),Date.now()).left;
+    const drawPace=()=>{
+      const n=plan.pace(c.D()),days=Math.ceil(remain()/n);
+      pace.innerHTML=`<h3>${t("Plano de hoje")}</h3>${select("englishPace","Palavras novas por dia",Array.from({length:20},(_,i)=>[i+1,String(i+1)]),n)}
+        <label><span>${t("Dias de estudo")}</span><input id="englishDays" type="number" min="${Math.max(1,Math.ceil(remain()/20))}" max="${Math.max(1,remain())}" value="${days}" ${days?"":"disabled"}></label>
+        <p role="status">${days?"Cerca de "+days+" dias de estudo. As revisões continuam depois.":"Vocabulário concluído."}</p>`;
+      const set=v=>{const d=c.D();d.plan={n:v,ts:Math.max(Date.now(),(d.plan?.ts||0)+1)};c.save();drawPace();};
+      pace.querySelector("select").onchange=e=>set(+e.target.value);
+      pace.querySelector("input").onchange=e=>{const a=e.target;if(!a.value||!a.checkValidity()){a.reportValidity();return;}set(Math.max(1,Math.ceil(remain()/+a.value)));};
+    };
+    box.firstElementChild.after(pace);drawPace();
     c.ink?.settings(box);
     c.addVoice(more=>{
       more.innerHTML=c.voice()?select("englishSlow","Voz devagar",[[1,"Devagar"],[2,"Bem devagar"]],D.slow===2?2:1):`<p>${t("Para ouvir as frases, baixe uma voz aqui ou instale uma voz em inglês no aparelho.")}</p>`;

@@ -5,7 +5,7 @@ const code=fs.readFileSync(path.join(__dirname,"../app/core/home-widgets.js"),"u
 function open(bridge){
   const box=new Map(),timers=[],seen={days:[],admin:[],team:[],shown:[]},listen={};
   const app={bridge:bridge&&{widgetDays:t=>{seen.days.push(JSON.parse(t));return true;},widgetAdmin:t=>{seen.admin.push(JSON.parse(t));return true;},widgetAdminFor:u=>seen.team.push(u)},course:"chess",factors:[],
-    state:{last:20812,lastRun:12,best:15,lastWeek:127}};
+    state:{last:20812,lastRun:12,best:15,lastWeek:127,since:20700}};
   const context={window:{LanceNotify:app.bridge||undefined,addEventListener:(n,f)=>listen[n]=f},document:{hidden:false,addEventListener:(n,f)=>listen[n]=f},setTimeout:f=>timers.push(f),clearTimeout:()=>{},
     studyDays:{state:()=>app.state},appShell:{course:()=>app.course},readSaved:(k,f)=>JSON.parse(box.get(k)??"null")??f,writeSaved:(k,v)=>box.set(k,JSON.stringify(v)),record:x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x),
     adminFindEntry:async()=>{},get adminAccess(){return {factors:app.factors};},openShellDestination:d=>seen.shown.push(d)};
@@ -14,16 +14,31 @@ function open(bridge){
 }
 (async()=>{
   { // the days, in the course that is open, and nothing twice
-    const w=open(true);w.run();assert.deepEqual(w.seen.days,[{last:20812,run:12,best:15,week:127,next:""}]);
+    const w=open(true);w.run();assert.deepEqual(w.seen.days,[{last:20812,run:12,best:15,week:127,since:20700,next:""}]);
     w.widgets.next("english","  Lição 3\n Present  ");w.widgets.next("chess","Garfo".repeat(40));w.run();assert.equal(w.seen.days.at(-1).next.length,90);
     w.app.course="english";w.listen.visibilitychange();w.run();assert.equal(w.seen.days.at(-1).next,"Lição 3 Present");
     const before=w.seen.days.length;w.listen["study-days"]();w.run();assert.equal(w.seen.days.length,before,"the same words are not sent again");
   }
-  { // only numbers: a name, a text, a fraction or an area that is not theirs never leaves
-    const w=open(true);w.widgets.admin("a1",{content:3,ideas:0,seals:undefined,money:12050,name:"Ana",message:"oi",email:"x"});
-    assert.deepEqual(w.seen.admin,[{user:"a1",content:3,ideas:0,money:12050}]);
-    w.widgets.admin("a1",{content:"3",ideas:-1,seals:1.5,money:null});assert.deepEqual(w.seen.admin[1],{user:"a1"});
-    w.widgets.admin("",{content:3});assert.equal(w.seen.admin.length,2);w.widgets.team("");w.widgets.team("a1");assert.deepEqual(plain(w.seen.team),["","a1"]);
+  { // only numbers, with the moment of the code: a name, a text, a fraction or an area that is not theirs never leaves
+    const w=open(true);w.widgets.admin("a1",{content:3,ideas:0,seals:undefined,money:12050,name:"Ana",message:"oi",email:"x"},1000);
+    assert.deepEqual(w.seen.admin,[{user:"a1",confirmed:1000,content:3,ideas:0,money:12050}]);
+    w.widgets.admin("a1",{content:"3",ideas:-1,seals:1.5,money:null},1000);assert.deepEqual(w.seen.admin[1],{user:"a1",confirmed:1000});
+    w.widgets.admin("",{content:3},1000);w.widgets.admin("a1",{content:3});assert.equal(w.seen.admin.length,2); // without the code nothing goes
+    w.widgets.adminOffline("a1");assert.deepEqual(w.seen.admin[2],{user:"a1",offline:true});
+    w.widgets.team("");w.widgets.team("a1");assert.deepEqual(plain(w.seen.team),["","a1"]);
+  }
+  { // read again while the app is open, for one day from the code, without starting the day over
+    const source=fs.readFileSync(path.join(__dirname,"../app/core/mobile-admin.js"),"utf8"),from=source.indexOf("/* The widget of the Administration."),to=source.indexOf("async function adminElevate");
+    let now=1e9,fail=null;const told=[],session={userId:"a1",adminConfirmedAt:now},answers={content_waiting:4,pending:{contributions:2},sponsors:{requests:[1]},support:{raised:700}};
+    const context={Date:{now:()=>now},window:{},document:{hidden:false},AbortController,setInterval(){},adminAccess:{user:"a1"},adminSession:()=>session,
+      adminRPC:async(view,name)=>{if (fail) throw fail;return answers[name];},homeWidgets:{admin:(...a)=>told.push(["numbers",...plain(a)]),adminOffline:u=>told.push(["offline",u]),team:u=>told.push(["team",u])}};
+    const run=vm.runInNewContext(source.slice(from,to)+";({tell:adminWidgetTell,again:adminWidgetRefresh})",context);
+    run.tell(session,{content:3,ideas:1,seals:undefined,money:5});await run.again();assert.equal(told.length,1,"not before a quarter of an hour");
+    now+=16*60000;await run.again();assert.deepEqual(told[1],["numbers","a1",{content:4,ideas:2,money:700},1e9]);
+    now+=16*60000;fail=new TypeError("Failed to fetch");await run.again();assert.deepEqual(told[2],["offline","a1"]);
+    now=1e9+24*3600000;fail=null;await run.again();assert.equal(told.length,3,"after the day nothing is read");
+    now=1e9+3600000;fail=Object.assign(new Error(),{status:403});await run.again();assert.deepEqual(told[3],["team",""]);
+    fail=null;now+=16*60000;await run.again();assert.equal(told.length,4,"and after a refusal nothing more");
   }
   { // the tap: the course that was open; the Administration only for who the server says
     const w=open(true);w.widgets.go("widgetgo");w.app.course="english";w.widgets.go("widgetgo");w.widgets.go("widgetadmin");await new Promise(setImmediate);

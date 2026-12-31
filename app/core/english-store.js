@@ -2,7 +2,7 @@
 /* Progresso do inglês neste aparelho e agenda dos cartões. Não toca em nenhuma chave do xadrez. */
 (function(root){
 "use strict";
-const KEY="lcEnglish",BEFORE="lcEnglishBefore",DAY=864e5,WEEK=7*DAY,STEPS=[1,3,7,14,30],SOON=6e5;
+const KEY="lcEnglish",BEFORE="lcEnglishBefore",DAY=864e5,WEEK=7*DAY,STEPS=[1,3,7,14,30,60,120,240],SOON=6e5;
 const blank=()=>({v:2,tab:"aprender",unit:"1",M:root.EnglishTutor.fresh(),steps:{},quiz:{},cards:{},mode:"escrever",cardMode:"digitar",filter:"todas",size:10,extra:{},modes:{},began:false,ses:null,short:{},ref:{},free:{},reports:[]});
 let data=blank(),last=null;
 const obj=x=>Boolean(x)&&typeof x==="object"&&!Array.isArray(x);
@@ -32,6 +32,7 @@ function clean(o){
   if(!["hoje","novas","todas"].includes(d.filter))d.filter="todas";
   if(![5,10,20].includes(d.size))d.size=10;if(d.slow!==2)delete d.slow;for(const k of ["fx","ler"])if(d[k]!==0)delete d[k];   // som do curso: 0 é desligado
   if(!Number.isFinite(d.quiet))delete d.quiet;                               // "Não posso ouvir agora", até quando
+  if(!Number.isInteger(d.plan?.n)||d.plan.n<1||d.plan.n>20||!Number.isSafeInteger(d.plan.ts))delete d.plan;
   if(!obj(d.watch))delete d.watch;                                           // onde parou em uma série ou música (english-study.js)
   if(typeof d.unit!=="string")d.unit="1";
   if(!Array.isArray(d.reports))d.reports=[];                                 // relatos de problema (english-report.js)
@@ -81,8 +82,9 @@ const store={
     const o=data.cards[id]=data.cards[id]||{lv:0,due:0,n:0,err:0},t=store.now(),early=o.lv>1&&o.due>t;
     o.n++;o.last=t;delete o.off;
     if(!ok){o.err++;o.lv=Math.max(1,o.lv-1);o.run=0;o.due=t+SOON;return o;}
+    if(!o.lv)root.EnglishPlan?.introduced(data,id,t);
     if(o.lv<2){o.lv++;o.due=t;return o;}        // conhecer e reconhecer são do mesmo dia
-    if(!early){o.run=Math.min(STEPS.length,(o.run||0)+1);o.lv=Math.min(5,o.lv+1);o.due=t+STEPS[o.run-1]*DAY;}
+    if(!early){o.run=Math.min(STEPS.length,(o.run||0)+1);o.lv=Math.min(STEPS.length+2,o.lv+1);o.due=t+STEPS[o.run-1]*DAY;}
     return o;
   },
   /* quase certa: não sobe nem desce, e volta ainda hoje */

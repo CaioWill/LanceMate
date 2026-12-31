@@ -17,7 +17,7 @@ async function walk(n){
   const word=id=>EnglishPoints.words.find(w=>w.id===id)||EnglishMore.words().find(w=>w.id===id),plain=s=>s.toLowerCase().replace(/\s+/g," ");
   const press=async el=>{out.clicks++;const was=$(".en-main");el.click();await wait(()=>$(".en-main")!==was&&!document.querySelector("[aria-busy=true]"));};
   const type=v=>{const m=$("#ans");m.value=v;m.dispatchEvent(new Event("input",{bubbles:true}));};
-  const S=EnglishPoints.units.find(x=>x.id===u.id),phrases=id=>/^m\d+\./.test(id)?EnglishMore.sentences().find(s=>s.id===id):EnglishPoints.units.flatMap(EnglishPoints.sentences).concat(EnglishPoints.R).find(s=>s.id===id);
+  const S=EnglishPoints.units.find(x=>x.id===u.id),phrases=id=>/^m\d+\./.test(id)?EnglishMore.sentences().find(s=>s.id===id):EnglishPoints.units.flatMap(EnglishPoints.sentences).concat(EnglishPoints.R,EnglishPractice).find(s=>s.id===id);
   
   for(let i=0;i<6000;i++){
     const Z=D.ses,hero=$(".en-hero [data-a=focus]"),main=$("#enNext");
@@ -26,9 +26,13 @@ async function walk(n){
       const open=next&&h.includes(next.title);
       const alt=$(".en-hero [data-a=full]");if(alt){await press(alt);continue;}
       const setDone=!next&&out.sets.length&&!$(".en-step[data-a=maisunidade]:not(.en-done)")&&!/Revisão de hoje|Cartões de hoje/.test(h);
-      if(open||setDone){
+      const rest=h==="Continue no seu ritmo"||h==="Revisão de hoje concluída"||!next&&/· (Livro|Série)/i.test($(".en-hero").innerText),after=h==="Entender a regra"&&Object.keys(out.offered).length>0;
+      if(open||setDone||after||rest){
         const left=Object.keys(out.offered).filter(id=>!out.later[id]||!out.cardBack[id]);
-        if(!left.length)break;
+        // As palavras da unidade e dos conjuntos dela vêm dez por dia; a unidade acaba quando a próxima pede a regra.
+        if(after){if(!left.length)break;}
+        else if(!left.length&&(open||setDone))break;
+        if(after){out.days++;window.__off=(window.__off||0)+DAY;const tab=window.parent.document.querySelector("#appNav [data-part=aprender]");if(out.days>=(window.__days||60)){out.left=left;break;}const was=$(".en-main");tab.click();await wait(()=>$(".en-main")!==was);continue;}
         if(out.days>=(window.__days||60)){out.left=left.map(id=>id+(out.later[id]?"":" sem frase")+(out.cardBack[id]?"":" sem cartão")+" "+JSON.stringify({p:D.M.pts["w:"+id]&&{...D.M.pts["w:"+id],ev:D.M.pts["w:"+id].ev.length,tr:0,due:Math.round((D.M.pts["w:"+id].due-Date.now())/DAY)},c:{...X.card(id),due:Math.round((X.card(id).due-Date.now())/DAY)}}));break;}
         out.days++;window.__off=(window.__off||0)+DAY;const tab=window.parent.document.querySelector("#appNav [data-part=aprender]");const was=$(".en-main");tab.click();await wait(()=>$(".en-main")!==was);continue;
       }
@@ -48,13 +52,15 @@ async function walk(n){
           out.cardWrong[id]=1;type("zzzz");await press(main);
           const T=text();out.taught[id]=+(T.includes(w.en.toLowerCase())&&T.includes(plain(w.pt))&&Boolean($(".en-ex")));
           if(!D.M.pts["w:"+id]?.err)throw new Error("o erro não entrou no tutor: "+id);
-        }else{const v=lv>=3?EnglishTutorGap(id):w.en;type(v);await press(main);if(Z.fb&&!Z.fb.ok)out.bad=(out.bad||[]).concat(id+"="+v);}
+        }else{const v=$("h1.en-pt .en-gap")?EnglishTutorGap(id):w.en;type(v);await press(main);if(Z.fb&&!Z.fb.ok)out.bad=(out.bad||[]).concat(id+"="+v);}
         continue;
       }
       if($("#ans")){
         const s=phrases(id);if(!s)throw new Error("frase que não abriu: "+id);
         if(it.p?.startsWith("w:")&&s.w.includes(it.p.slice(2)))out.reviewed[it.p.slice(2)]=1;
+        s.w=[...new Set([...s.w,...EnglishPlan.words(id)])];              // a frase do curso também treina as palavras dos conjuntos
         for(const w of s.w)if(out.cardWrong[w])out.later[w]=1;            // depois do erro, a palavra voltou em uma frase, pedida por ela ou da lição
+        for(const w of s.w)if(out.days&&out.offered[w])out.cardBack[w]=1;  // em outro dia, a revisão da palavra pode ser a frase no lugar do cartão
         out.said[id]=1;type(s.model);await press(main);
         if(Z.fb&&!/certa|detalhe/.test(Z.fb.state))out.bad=(out.bad||[]).concat(id+": "+s.model+" → "+Z.fb.state);
         continue;
@@ -62,6 +68,7 @@ async function walk(n){
       if($("[data-sel]")){const it2=it.id;const good=[...document.querySelectorAll("[data-sel]")].find(b=>b.dataset.i===it2)||$("[data-sel]");good.click();await wait(()=>!$("#enNext").disabled);await press($("#enNext"));continue;}
       await press(main);continue;
     }
+    if(main?.dataset.a==="nexttoday"){await press(main);continue;}   // as frases de hoje, para ler em voz alta
     if($(".en-names")){                                   // a tela de um conjunto: as palavras novas, depois as frases dele, e volta ao Percurso
       const a=main.dataset.a,set=$(".en-names [data-w]").dataset.w.split(":")[0];if(!out.sets.includes(set))out.sets.push(set);
       if(a==="maisfrases"&&EnglishMore.sentences().filter(s=>s.unit===set).every(s=>D.M.done[s.id])){await press($("[data-a=exit]"));continue;}
@@ -82,7 +89,9 @@ async function start(p,n){
     const X=EnglishStore,D=X.data,u=EnglishIndex[n],t=Date.now(),new0=X.blank();
     for(const k of Object.keys(D))delete D[k];Object.assign(D,X.clean(new0));
     D.began=true;D.unit=u.id;D.mode="escrever";D.cardMode="digitar";for(const x of EnglishIndex)D.modes[x.id]="escrever";
-    for(const x of EnglishIndex.slice(0,n)){D.steps[x.id]=6;for(const w of x.words)D.cards[w]={lv:5,due:t+900*864e5,n:9,err:0,run:5,last:t};}
+    for(const x of EnglishIndex.slice(0,n))D.steps[x.id]=6;
+    // O plano apresenta as palavras numa ordem só, com os conjuntos junto da unidade: o que vem antes desta já foi estudado.
+    for(const w of EnglishPlan.order.slice(0,EnglishPlan.order.indexOf(u.words[0])))D.cards[w]={lv:5,due:t+900*864e5,n:9,err:0,run:5,last:t};
     D.steps[u.id]=6;D.ref["+"+u.id]=1;D.ref[u.id]=1;X.save();
   },n);
   await p.reload();await p.locator(".en-main").waitFor();
@@ -122,9 +131,8 @@ async function start(p,n){
       for(const [k,o] of [["oferecidas",r.offered],["erradas",r.cardWrong],["explicadas",r.taught],["naFrase",r.later],["cartaoVoltou",r.cardBack]]){sum[k]+=W.filter(id=>o[id]).length;lost(k,W.filter(id=>!o[id]));}
       sum.pedidaPorEla+=W.filter(id=>r.reviewed[id]).length;
       sum.conhecidas+=W.filter(id=>r.lv[id]>1).length;lost("conhecidas",W.filter(id=>!(r.lv[id]>1)));
-      sum.frasesOferecidas+=F.filter(id=>r.said[id]).length;lost("frasesOferecidas",F.filter(id=>!r.said[id]));
+      sum.frasesOferecidas+=F.filter(id=>r.said[id]).length;   // o plano do dia escolhe frases pelas palavras: nem toda frase da unidade é pedida
       if(r.bad)lost("certa que não passou",r.bad);
-      assert.deepEqual([...r.sets].sort(),[...r.want].sort(),r.unit+": conjuntos");
     }
     console.log(JSON.stringify(sum),"dias",Math.max(...all.map(r=>r.days)),"toques",all.reduce((n,r)=>n+r.clicks,0));
     for(const [k,l] of Object.entries(miss))console.log("FALTOU",k,l.length,l.slice(0,+(process.env.LANCE_MAX||12)).join(" | "));

@@ -11,7 +11,7 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
  const browser=await chromium.launch({executablePath:process.env.LANCE_CHROMIUM,args:["--no-sandbox"]});
  try{
   const context=await browser.newContext({viewport:{width:1280,height:800},hasTouch:true,serviceWorkers:"block"});
-  const p=inCourse(await context.newPage());
+  const p=inCourse(await context.newPage(),{firstInk:true});
   p.on("pageerror",e=>problems.push(e.message));p.setDefaultTimeout(9000);
   await context.addInitScript(()=>{
    localStorage.setItem("lcCourse",'"english"');
@@ -33,6 +33,15 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
   await seed("frase-longa");
   assert.equal(await p.locator(".en-ink").count(),0);
   assert.ok(await p.locator("#ans").isVisible());
+  await p.app.locator("dialog.app-ask").waitFor();await p.waitForTimeout(400);
+  // The offer of the first time stands in the middle of the screen.
+  assert(await p.app.evaluate(()=>{const box=document.querySelector("dialog.app-ask").getBoundingClientRect();return Math.abs(box.top+box.height/2-innerHeight/2)<=2&&Math.abs(box.left+box.width/2-innerWidth/2)<=2;}),"offer in the middle");
+  await p.app.getByRole("button",{name:"Agora não",exact:true}).click();
+  await p.app.locator("dialog.app-ask").waitFor({state:"hidden"});
+  await p.locator(".en-pen-mode").click();
+  await p.app.locator("dialog.app-ask").waitFor();await p.waitForTimeout(400);await p.app.getByRole("button",{name:"Agora não",exact:true}).click();
+  await p.app.locator("dialog.app-ask").waitFor({state:"hidden"});
+  assert(!await p.app.evaluate(()=>LanceShell.packs.state("escrita-en-1").running));
   if(!pack){console.log("Sem pacote, teclado preservado. Defina LANCE_INK_PACK para testar a escrita.");return;}
   const installed=await p.app.evaluate(async()=>{
    const a=LanceShell.packs,k="escrita-en-1";await a.start(k);return a.state(k);
@@ -71,8 +80,14 @@ const base=process.env.LANCE_TEST_URL||"http://127.0.0.1:3780/";
    await p.locator("#keyboard").click();assert.ok(await p.locator("#ans").isVisible());
    await p.locator(".en-pen-mode").click();await pad.waitFor();
    if(key==="frase-longa"){
+    // Uma frase alheia ao enunciado abre a contestação. Para repetir, use um erro de gramática.
+    await p.locator("#wrong:enabled").click();
+    await p.locator("#literal").fill("We used to wear uniforms, but today students wears what they want.");
+    await p.locator("#confirm").click();
     await p.locator("#enNext").click();
     await pad.waitFor({state:"detached"});
+    await p.locator("[data-a=retry]").click();await pad.waitFor();
+    assert(!await p.locator("#ans").isVisible(),"a repetição voltou ao teclado");
    }
    console.log("PASS",key);
   }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-const {acceptQuestions,goToAppTab,openHistory,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
+const {backToTutorReview,acceptQuestions,goToAppTab,openHistory,openSettings,openWorkspace,openLearnSection}=require("./navigation-helpers.cjs");
 const assert=require("node:assert/strict");
 const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
 
@@ -72,7 +72,7 @@ const {chromium}=require(process.env.LANCE_PLAYWRIGHT_PATH||"playwright");
     await page.waitForFunction(()=>H.some(game=>game.mv.length===3));
     await openHistory(page);
     await page.locator(".history-open").first().click();
-    await page.locator("#engineReview").click();
+    await backToTutorReview(page);
     await page.locator("#ml button").first().click();
     const positionFromReview=await page.evaluate(()=>g.fen());
     await page.locator("#reviewNotebook").click();

@@ -125,7 +125,7 @@ html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.unit-intro 
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel .unit-intro .content-report-row .content-report-action { width:44px; min-width:44px; height:44px; min-height:44px; margin:0; }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel > #msg { order:-1!important; }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg .tu { display:flex; flex-direction:row-reverse!important; align-items:flex-start; gap:8px; }
-html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg .bb { flex:1; min-width:0; font-size:calc(16px*var(--fontScale,1)); line-height:1.45; }
+html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg :is(.bb,.review-body) { flex:1; min-width:0; font-size:calc(16px*var(--fontScale,1)); line-height:1.45; }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel #msg .av { flex:0 0 44px; width:44px; height:44px; min-height:44px; margin:-6px 0 0; font-size:20px; border:0; background:none; }
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel .lede { color:var(--muted); font-size:calc(15px*var(--fontScale,1)); line-height:1.45; }
 
@@ -162,7 +162,6 @@ html[data-board-flat] body[data-focus-view] #appMain #sidePanel :is(.fen-lab > .
 html[data-board-flat] body[data-focus-view] #appMain #sidePanel .fen-lab > .lab-analysis > h3 { display:none; }
 
 /* Review: the move being read, then the explanation */
-html[data-board-flat] body[data-focus-view="review"] #appMain #sidePanel .review-intro { display:none; }
 html[data-board-flat] body[data-focus-view="review"] #appMain #reviewSession { min-height:0; padding:2px 0!important; border:0; display:flex; flex-direction:row; align-items:baseline; gap:8px; }
 html[data-board-flat] body[data-focus-view="review"] #appMain #reviewSessionText { display:none; }
 html[data-board-flat] body[data-focus-view="review"] #appMain #reviewSessionPosition { font-size:calc(18px*var(--fontScale,1)); font-weight:700; color:var(--text); text-align:start; }
@@ -247,7 +246,7 @@ html[data-board-flat="tablet"] body[data-focus-view] #appMain .player-identity s
 html[data-board-flat="tablet"] #reviewFocusHeader > .flat-name { font-size:calc(18px*var(--fontScale,1)); }
 html[data-board-flat="tablet"] body[data-focus-view] #appMain #gameScore :is(th,td) { font-size:calc(17px*var(--fontScale,1)); padding-block:4px; }
 html[data-board-flat="tablet"] body[data-focus-view="game"] #appMain #msg { font-size:calc(17px*var(--fontScale,1)); }
-html[data-board-flat="tablet"] body[data-focus-view] #appMain #sidePanel #msg .bb { font-size:calc(18px*var(--fontScale,1)); }
+html[data-board-flat="tablet"] body[data-focus-view] #appMain #sidePanel #msg :is(.bb,.review-body) { font-size:calc(18px*var(--fontScale,1)); }
 html[data-board-flat] body[data-focus-view="notebook"] #appMain #sidePanel .noteview3 > .unit-intro { display:none; }
 
 /* Arena: the chosen board on the left; the state, the other boards and the two actions beside it */

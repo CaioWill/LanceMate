@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// One option of the three dots of the game or of the review.
+async function chooseBoardOption(page,id) {
+  await page.locator("#workspaceOptions").click();
+  await page.locator('.game-menu [data-for="'+id+'"]').click();
+}
+
+// From "my analysis" back to the review of the tutor; when already there, there is nothing to tap.
+async function backToTutorReview(page) {
+  await page.waitForFunction(()=>tab==="rev"&&Boolean(R));
+  if (await page.evaluate(()=>R.self)) await page.locator("#engineReview").click();
+}
+
 async function goToAppTab(page,tab) {
   await closeEndCard(page,false);
   const menu=page.locator("#workspaceOptions:visible");
   const target=page.locator('#appNav [data-t="'+tab+'"]:visible');
-  // In a game the three dots are of the game: going somewhere else asks the same question as the arrow at the top.
-  if (!await target.count()&&await page.evaluate(()=>document.body.dataset.focusView==="game")) return page.evaluate(tab=>openShellDestination(tab),tab);
+  // In a game and in a review the three dots are of the board: going somewhere else asks the same question as the arrow at the top.
+  if (!await target.count()&&await page.evaluate(()=>["game","review"].includes(document.body.dataset.focusView))) return page.evaluate(tab=>openShellDestination(tab),tab);
   if (!await target.count()&&await menu.count()) await menu.click();
   await target.first().click();
 }
@@ -19,7 +31,7 @@ const openSettingsSection=async(page,section)=>{
   await page.locator('[data-settings-target="'+section+'"]').click();
 };
 async function openSettingsList(page) {
-  if (await page.evaluate(()=>document.body.dataset.focusView==="game")) await page.evaluate(()=>openShellDestination("more"));
+  if (await page.evaluate(()=>["game","review"].includes(document.body.dataset.focusView))) await page.evaluate(()=>openShellDestination("more"));
   const sidebar=page.locator("#settingsNav");
   const menu=page.locator("#workspaceOptions:visible[aria-expanded=false]");
   if (await menu.count()) await menu.click();
@@ -132,4 +144,4 @@ async function closeLessonCards(page) {
   await page.addInitScript(watch);await page.evaluate(watch);
 }
 
-module.exports={closeEndCard,gameTool,closeLessonCards,openOnlineRooms,acceptQuestions,giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openSettingsSection,openHistory,openPlayDestination,openWorkspace};
+module.exports={backToTutorReview,closeEndCard,chooseBoardOption,gameTool,closeLessonCards,openOnlineRooms,acceptQuestions,giveUpGame,chooseQuickCorner,openLessons,goToAppTab,openLearnSection,openSettings,openSettingsSection,openHistory,openPlayDestination,openWorkspace};

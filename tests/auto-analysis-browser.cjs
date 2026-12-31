@@ -60,7 +60,7 @@ const LINES=["e4 e5 Qh5 Nc6 Qxe5+ Nxe5 d4 Ng6 Nf3 d5 exd5 Qxd5","e4 e5 Nf3 Nc6 B
     const out={}, save=updateHistoryGame, ply=H[0].an.findIndex((row,at)=>row.cls>=4&&recordTurn(H[0],at)==="w");
     const checking=()=>/está conferindo este lance/.test($("#msg").textContent);
     for (const kind of ["exercise","variation","note"]) {
-      const game=H[0]; game.an=game.an.map(({sure,...row})=>row);
+      const game=H[0]; game.an=game.an.map(({sure,...row})=>row); game.opened=1; // so that opening it writes nothing
       let release, held; const wait=new Promise(done=>{release=done;}), reached=new Promise(done=>{held=done;});
       updateHistoryGame=async(...rest)=>{held();await wait;return save(...rest);};
       const ended=new Promise(done=>document.addEventListener("tutor-game-read",done,{once:true}));

@@ -398,7 +398,11 @@ function record(M,s,res,resp,now,target,help){
     const p=doubt(s,resp,res.right);if(p){const o=point(M,p);o.mb=[...(o.mb||[]).filter(x=>x>now-14*DAY),now].slice(-6);}
     return {bad:[],good,slips,maybe:p};
   }
-  const on=Object.keys(tests(s)).filter(p=>!LOOSE.has(p)||M.pts[p]?.err),words=(s.w||[]).map(w=>"w:"+w).filter(w=>M.pts[w]),all=new Set([...on,...words]);
+  // O vocabulário da ficha antiga também inclui alternativas e homônimos.
+  // Não marque uma recuperação quando a resposta usou outra palavra.
+  const q=globalThis.EnglishPlan;
+  const practiced=q?.indexed(s.id)?q.words(s.id).filter(id=>q.written(id,resp)):(s.w||[]);
+  const on=Object.keys(tests(s)).filter(p=>!LOOSE.has(p)||M.pts[p]?.err),words=practiced.map(w=>"w:"+w).filter(w=>M.pts[w]),all=new Set([...on,...words]);
   if(target&&(K[target]||M.pts[target]))all.add(target);
   for(const c of cs){
     if(!c.sk||!bad.includes(c.sk)||all["_"+c.sk])continue;all["_"+c.sk]=1;
